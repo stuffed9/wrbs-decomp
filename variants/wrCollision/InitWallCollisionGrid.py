@@ -3382,7 +3382,5417 @@ VARIANTS = {'none (0, 1, 2, 3)': [('    if (header == 0) {\n'
                                              '    s32 prims = grid->primitivesOffset;\n'
                                              '    s32 lists = grid->indexListsOffset;\n'
                                              '    s32 cells = grid->cellsOffset;\n'),
-                                            ('    if (header == 0) {\n    }\n', '    if (prims / 4 == 0) {\n    }\n')]}
+                                            ('    if (header == 0) {\n    }\n', '    if (prims / 4 == 0) {\n    }\n')],
+ 's_prims_k_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", prims / 1000);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells%1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (cells) % 1000);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells%100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (cells) % 100);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells%10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (cells) % 10);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells%12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (cells) % 12);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells%24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (cells) % 24);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells%5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (cells) % 5);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells/1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (cells) / 1000);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells/100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (cells) / 100);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells/10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (cells) / 10);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells/12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (cells) / 12);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells/24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (cells) / 24);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells/5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (cells) / 5);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims%1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (prims) % 1000);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims%100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (prims) % 100);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims%10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (prims) % 10);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims%12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (prims) % 12);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims%24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (prims) % 24);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims%5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (prims) % 5);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims/1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (prims) / 1000);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims/100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (prims) / 100);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims/10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (prims) / 10);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims/12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (prims) / 12);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims/24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (prims) / 24);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims/5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (prims) / 5);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_hdr_kb_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                     '    s32 header = grid->headerOffset;\n'
+                     '    s32 prims = grid->primitivesOffset;\n'
+                     '    s32 lists = grid->indexListsOffset;\n'
+                     '    s32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    DEBUG_PRINT("%d", header / 1024);\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_hdr_kb_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", header / 1024);\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_hdr_kb_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                     '    s32 header = grid->headerOffset;\n'
+                     '    s32 prims = grid->primitivesOffset;\n'
+                     '    s32 lists = grid->indexListsOffset;\n'
+                     '    s32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    DEBUG_PRINT("%d", header / 1024);\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_hdr_kb_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                  ('    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n',
+                   '    s32 header = grid->headerOffset;\n'
+                   '    s32 prims = grid->primitivesOffset;\n'
+                   '    s32 lists = grid->indexListsOffset;\n'
+                   '    s32 cells = grid->cellsOffset;\n'),
+                  ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                   '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", header / 1024);\n}')],
+ 's_hdr_kb_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                          '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", header / 1024);\n}'),
+                         ('    if (header == 0) {\n    }\n', '')],
+ 's_idx_s_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                   ('    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n'
+                    '\n'
+                    '    if (header == 0) {\n'
+                    '    }\n'
+                    '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                    '    s32 header = grid->headerOffset;\n'
+                    '    s32 prims = grid->primitivesOffset;\n'
+                    '    s32 lists = grid->indexListsOffset;\n'
+                    '    s32 cells = grid->cellsOffset;\n'
+                    '\n'
+                    '    if (header == 0) {\n'
+                    '    }\n'
+                    '    DEBUG_PRINT("indices %d", (cells - lists) / 2);\n'
+                    '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_idx_s_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                     '    s32 header = grid->headerOffset;\n'
+                     '    s32 prims = grid->primitivesOffset;\n'
+                     '    s32 lists = grid->indexListsOffset;\n'
+                     '    s32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    DEBUG_PRINT("indices %d", (cells - lists) / 2);\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_idx_s_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                   ('    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n'
+                    '\n'
+                    '    if (header == 0) {\n'
+                    '    }\n'
+                    '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                    '    s32 header = grid->headerOffset;\n'
+                    '    s32 prims = grid->primitivesOffset;\n'
+                    '    s32 lists = grid->indexListsOffset;\n'
+                    '    s32 cells = grid->cellsOffset;\n'
+                    '\n'
+                    '    DEBUG_PRINT("indices %d", (cells - lists) / 2);\n'
+                    '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_idx_s_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                 ('    u32 header = grid->headerOffset;\n'
+                  '    u32 prims = grid->primitivesOffset;\n'
+                  '    u32 lists = grid->indexListsOffset;\n'
+                  '    u32 cells = grid->cellsOffset;\n',
+                  '    s32 header = grid->headerOffset;\n'
+                  '    s32 prims = grid->primitivesOffset;\n'
+                  '    s32 lists = grid->indexListsOffset;\n'
+                  '    s32 cells = grid->cellsOffset;\n'),
+                 ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                  '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                  '    DEBUG_PRINT("indices %d", (cells - lists) / 2);\n'
+                  '}')],
+ 's_idx_s_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'),
+                        ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                         '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                         '    DEBUG_PRINT("indices %d", (cells - lists) / 2);\n'
+                         '}'),
+                        ('    if (header == 0) {\n    }\n', '')],
+ 's_kb_all_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                     '    s32 header = grid->headerOffset;\n'
+                     '    s32 prims = grid->primitivesOffset;\n'
+                     '    s32 lists = grid->indexListsOffset;\n'
+                     '    s32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    DEBUG_PRINT("wall grid %dKB", (cells - header) / 1024);\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_kb_all_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("wall grid %dKB", (cells - header) / 1024);\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_kb_all_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                     '    s32 header = grid->headerOffset;\n'
+                     '    s32 prims = grid->primitivesOffset;\n'
+                     '    s32 lists = grid->indexListsOffset;\n'
+                     '    s32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    DEBUG_PRINT("wall grid %dKB", (cells - header) / 1024);\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_kb_all_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                  ('    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n',
+                   '    s32 header = grid->headerOffset;\n'
+                   '    s32 prims = grid->primitivesOffset;\n'
+                   '    s32 lists = grid->indexListsOffset;\n'
+                   '    s32 cells = grid->cellsOffset;\n'),
+                  ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                   '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                   '    DEBUG_PRINT("wall grid %dKB", (cells - header) / 1024);\n'
+                   '}')],
+ 's_kb_all_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                          '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                          '    DEBUG_PRINT("wall grid %dKB", (cells - header) / 1024);\n'
+                          '}'),
+                         ('    if (header == 0) {\n    }\n', '')],
+ 's_kb_prims_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    DEBUG_PRINT("walls %dKB", (lists - prims) / 1024);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_kb_prims_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("walls %dKB", (lists - prims) / 1024);\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_kb_prims_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("walls %dKB", (lists - prims) / 1024);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_kb_prims_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n',
+                     '    s32 header = grid->headerOffset;\n'
+                     '    s32 prims = grid->primitivesOffset;\n'
+                     '    s32 lists = grid->indexListsOffset;\n'
+                     '    s32 cells = grid->cellsOffset;\n'),
+                    ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                     '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                     '    DEBUG_PRINT("walls %dKB", (lists - prims) / 1024);\n'
+                     '}')],
+ 's_kb_prims_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                            '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                            '    DEBUG_PRINT("walls %dKB", (lists - prims) / 1024);\n'
+                            '}'),
+                           ('    if (header == 0) {\n    }\n', '')],
+ 's_lists_k_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    DEBUG_PRINT("%d", lists / 1000);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists_k_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", lists / 1000);\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists_k_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", lists / 1000);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists_k_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                   ('    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n',
+                    '    s32 header = grid->headerOffset;\n'
+                    '    s32 prims = grid->primitivesOffset;\n'
+                    '    s32 lists = grid->indexListsOffset;\n'
+                    '    s32 cells = grid->cellsOffset;\n'),
+                   ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                    '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", lists / 1000);\n}')],
+ 's_lists_k_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                           '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", lists / 1000);\n}'),
+                          ('    if (header == 0) {\n    }\n', '')],
+ 's_num_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                 ('    u32 header = grid->headerOffset;\n'
+                  '    u32 prims = grid->primitivesOffset;\n'
+                  '    u32 lists = grid->indexListsOffset;\n'
+                  '    u32 cells = grid->cellsOffset;\n'
+                  '\n'
+                  '    if (header == 0) {\n'
+                  '    }\n'
+                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                  '    s32 header = grid->headerOffset;\n'
+                  '    s32 prims = grid->primitivesOffset;\n'
+                  '    s32 lists = grid->indexListsOffset;\n'
+                  '    s32 cells = grid->cellsOffset;\n'
+                  '\n'
+                  '    if (header == 0) {\n'
+                  '    }\n'
+                  '    DEBUG_PRINT("walls %d", grid->numPrimitives);\n'
+                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_num_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                  ('    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n'
+                   '\n'
+                   '    if (header == 0) {\n'
+                   '    }\n'
+                   '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                   '    s32 header = grid->headerOffset;\n'
+                   '    s32 prims = grid->primitivesOffset;\n'
+                   '    s32 lists = grid->indexListsOffset;\n'
+                   '    s32 cells = grid->cellsOffset;\n'
+                   '\n'
+                   '    DEBUG_PRINT("walls %d", grid->numPrimitives);\n'
+                   '    if (header == 0) {\n'
+                   '    }\n'
+                   '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_num_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                 ('    u32 header = grid->headerOffset;\n'
+                  '    u32 prims = grid->primitivesOffset;\n'
+                  '    u32 lists = grid->indexListsOffset;\n'
+                  '    u32 cells = grid->cellsOffset;\n'
+                  '\n'
+                  '    if (header == 0) {\n'
+                  '    }\n'
+                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                  '    s32 header = grid->headerOffset;\n'
+                  '    s32 prims = grid->primitivesOffset;\n'
+                  '    s32 lists = grid->indexListsOffset;\n'
+                  '    s32 cells = grid->cellsOffset;\n'
+                  '\n'
+                  '    DEBUG_PRINT("walls %d", grid->numPrimitives);\n'
+                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_num_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+               ('    u32 header = grid->headerOffset;\n'
+                '    u32 prims = grid->primitivesOffset;\n'
+                '    u32 lists = grid->indexListsOffset;\n'
+                '    u32 cells = grid->cellsOffset;\n',
+                '    s32 header = grid->headerOffset;\n'
+                '    s32 prims = grid->primitivesOffset;\n'
+                '    s32 lists = grid->indexListsOffset;\n'
+                '    s32 cells = grid->cellsOffset;\n'),
+               ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                '    DEBUG_PRINT("walls %d", grid->numPrimitives);\n'
+                '}')],
+ 's_num_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'),
+                      ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                       '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                       '    DEBUG_PRINT("walls %d", grid->numPrimitives);\n'
+                       '}'),
+                      ('    if (header == 0) {\n    }\n', '')],
+ 's_prims_div_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    DEBUG_PRINT("%d", prims / 32);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims_div_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", prims / 32);\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims_div_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", prims / 32);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims_div_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'),
+                     ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                      '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", prims / 32);\n}')],
+ 's_prims_div_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                             '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", prims / 32);\n}'),
+                            ('    if (header == 0) {\n    }\n', '')],
+ 's_prims_k_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    DEBUG_PRINT("%d", prims / 1000);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims_k_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", prims / 1000);\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims_k_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                   ('    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n',
+                    '    s32 header = grid->headerOffset;\n'
+                    '    s32 prims = grid->primitivesOffset;\n'
+                    '    s32 lists = grid->indexListsOffset;\n'
+                    '    s32 cells = grid->cellsOffset;\n'),
+                   ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                    '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", prims / 1000);\n}')],
+ 's_prims_k_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                           '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", prims / 1000);\n}'),
+                          ('    if (header == 0) {\n    }\n', '')],
+ 's_walls_idx_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    DEBUG_PRINT("walls %d indices %d", (lists - prims) / 32, (cells - lists) / 2);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_walls_idx_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("walls %d indices %d", (lists - prims) / 32, (cells - lists) / 2);\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_walls_idx_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("walls %d indices %d", (lists - prims) / 32, (cells - lists) / 2);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_walls_idx_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'),
+                     ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                      '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                      '    DEBUG_PRINT("walls %d indices %d", (lists - prims) / 32, (cells - lists) / 2);\n'
+                      '}')],
+ 's_walls_idx_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                             '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                             '    DEBUG_PRINT("walls %d indices %d", (lists - prims) / 32, (cells - lists) / 2);\n'
+                             '}'),
+                            ('    if (header == 0) {\n    }\n', '')],
+ 's_walls_s_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    DEBUG_PRINT("walls %d", (lists - prims) / 32);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_walls_s_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("walls %d", (lists - prims) / 32);\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_walls_s_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("walls %d", (lists - prims) / 32);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_walls_s_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                   ('    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n',
+                    '    s32 header = grid->headerOffset;\n'
+                    '    s32 prims = grid->primitivesOffset;\n'
+                    '    s32 lists = grid->indexListsOffset;\n'
+                    '    s32 cells = grid->cellsOffset;\n'),
+                   ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                    '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                    '    DEBUG_PRINT("walls %d", (lists - prims) / 32);\n'
+                    '}')],
+ 's_walls_s_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                           '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                           '    DEBUG_PRINT("walls %d", (lists - prims) / 32);\n'
+                           '}'),
+                          ('    if (header == 0) {\n    }\n', '')],
+ 's_walls_sz_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    DEBUG_PRINT("walls %d", (lists - prims) / (s32)sizeof(WallSegment));\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_walls_sz_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("walls %d", (lists - prims) / (s32)sizeof(WallSegment));\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_walls_sz_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("walls %d", (lists - prims) / (s32)sizeof(WallSegment));\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_walls_sz_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n',
+                     '    s32 header = grid->headerOffset;\n'
+                     '    s32 prims = grid->primitivesOffset;\n'
+                     '    s32 lists = grid->indexListsOffset;\n'
+                     '    s32 cells = grid->cellsOffset;\n'),
+                    ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                     '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                     '    DEBUG_PRINT("walls %d", (lists - prims) / (s32)sizeof(WallSegment));\n'
+                     '}')],
+ 's_walls_sz_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                            '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                            '    DEBUG_PRINT("walls %d", (lists - prims) / (s32)sizeof(WallSegment));\n'
+                            '}'),
+                           ('    if (header == 0) {\n    }\n', '')],
+ 'u_hdr_kb_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                     '    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    DEBUG_PRINT("%d", header / 1024);\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_hdr_kb_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", header / 1024);\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_hdr_kb_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                     '    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    DEBUG_PRINT("%d", header / 1024);\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_hdr_kb_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                  ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                   '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", header / 1024);\n}')],
+ 'u_hdr_kb_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                         ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                          '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", header / 1024);\n}'),
+                         ('    if (header == 0) {\n    }\n', '')],
+ 'u_idx_s_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                   ('    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n'
+                    '\n'
+                    '    if (header == 0) {\n'
+                    '    }\n'
+                    '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                    '    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n'
+                    '\n'
+                    '    if (header == 0) {\n'
+                    '    }\n'
+                    '    DEBUG_PRINT("indices %d", (cells - lists) / 2);\n'
+                    '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_idx_s_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                     '    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    DEBUG_PRINT("indices %d", (cells - lists) / 2);\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_idx_s_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                   ('    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n'
+                    '\n'
+                    '    if (header == 0) {\n'
+                    '    }\n'
+                    '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                    '    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n'
+                    '\n'
+                    '    DEBUG_PRINT("indices %d", (cells - lists) / 2);\n'
+                    '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_idx_s_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                 ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                  '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                  '    DEBUG_PRINT("indices %d", (cells - lists) / 2);\n'
+                  '}')],
+ 'u_idx_s_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                         '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                         '    DEBUG_PRINT("indices %d", (cells - lists) / 2);\n'
+                         '}'),
+                        ('    if (header == 0) {\n    }\n', '')],
+ 'u_kb_all_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                     '    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    DEBUG_PRINT("wall grid %dKB", (cells - header) / 1024);\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_kb_all_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("wall grid %dKB", (cells - header) / 1024);\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_kb_all_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                     '    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    DEBUG_PRINT("wall grid %dKB", (cells - header) / 1024);\n'
+                     '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_kb_all_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                  ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                   '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                   '    DEBUG_PRINT("wall grid %dKB", (cells - header) / 1024);\n'
+                   '}')],
+ 'u_kb_all_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                         ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                          '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                          '    DEBUG_PRINT("wall grid %dKB", (cells - header) / 1024);\n'
+                          '}'),
+                         ('    if (header == 0) {\n    }\n', '')],
+ 'u_kb_prims_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    DEBUG_PRINT("walls %dKB", (lists - prims) / 1024);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_kb_prims_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("walls %dKB", (lists - prims) / 1024);\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_kb_prims_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("walls %dKB", (lists - prims) / 1024);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_kb_prims_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                    ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                     '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                     '    DEBUG_PRINT("walls %dKB", (lists - prims) / 1024);\n'
+                     '}')],
+ 'u_kb_prims_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                           ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                            '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                            '    DEBUG_PRINT("walls %dKB", (lists - prims) / 1024);\n'
+                            '}'),
+                           ('    if (header == 0) {\n    }\n', '')],
+ 'u_lists_k_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    DEBUG_PRINT("%d", lists / 1000);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists_k_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", lists / 1000);\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists_k_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", lists / 1000);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists_k_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                   ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                    '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", lists / 1000);\n}')],
+ 'u_lists_k_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                          ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                           '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", lists / 1000);\n}'),
+                          ('    if (header == 0) {\n    }\n', '')],
+ 'u_num_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                 ('    u32 header = grid->headerOffset;\n'
+                  '    u32 prims = grid->primitivesOffset;\n'
+                  '    u32 lists = grid->indexListsOffset;\n'
+                  '    u32 cells = grid->cellsOffset;\n'
+                  '\n'
+                  '    if (header == 0) {\n'
+                  '    }\n'
+                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                  '    u32 header = grid->headerOffset;\n'
+                  '    u32 prims = grid->primitivesOffset;\n'
+                  '    u32 lists = grid->indexListsOffset;\n'
+                  '    u32 cells = grid->cellsOffset;\n'
+                  '\n'
+                  '    if (header == 0) {\n'
+                  '    }\n'
+                  '    DEBUG_PRINT("walls %d", grid->numPrimitives);\n'
+                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_num_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                  ('    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n'
+                   '\n'
+                   '    if (header == 0) {\n'
+                   '    }\n'
+                   '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                   '    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n'
+                   '\n'
+                   '    DEBUG_PRINT("walls %d", grid->numPrimitives);\n'
+                   '    if (header == 0) {\n'
+                   '    }\n'
+                   '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_num_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                 ('    u32 header = grid->headerOffset;\n'
+                  '    u32 prims = grid->primitivesOffset;\n'
+                  '    u32 lists = grid->indexListsOffset;\n'
+                  '    u32 cells = grid->cellsOffset;\n'
+                  '\n'
+                  '    if (header == 0) {\n'
+                  '    }\n'
+                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                  '    u32 header = grid->headerOffset;\n'
+                  '    u32 prims = grid->primitivesOffset;\n'
+                  '    u32 lists = grid->indexListsOffset;\n'
+                  '    u32 cells = grid->cellsOffset;\n'
+                  '\n'
+                  '    DEBUG_PRINT("walls %d", grid->numPrimitives);\n'
+                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_num_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+               ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                '    DEBUG_PRINT("walls %d", grid->numPrimitives);\n'
+                '}')],
+ 'u_num_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                       '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                       '    DEBUG_PRINT("walls %d", grid->numPrimitives);\n'
+                       '}'),
+                      ('    if (header == 0) {\n    }\n', '')],
+ 'u_prims_div_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    DEBUG_PRINT("%d", prims / 32);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims_div_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", prims / 32);\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims_div_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", prims / 32);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims_div_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                      '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", prims / 32);\n}')],
+ 'u_prims_div_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                            ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                             '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", prims / 32);\n}'),
+                            ('    if (header == 0) {\n    }\n', '')],
+ 'u_prims_k_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    DEBUG_PRINT("%d", prims / 1000);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims_k_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", prims / 1000);\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims_k_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", prims / 1000);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims_k_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                   ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                    '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", prims / 1000);\n}')],
+ 'u_prims_k_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                          ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                           '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d", prims / 1000);\n}'),
+                          ('    if (header == 0) {\n    }\n', '')],
+ 'u_walls_idx_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    DEBUG_PRINT("walls %d indices %d", (lists - prims) / 32, (cells - lists) / 2);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_walls_idx_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("walls %d indices %d", (lists - prims) / 32, (cells - lists) / 2);\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_walls_idx_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("walls %d indices %d", (lists - prims) / 32, (cells - lists) / 2);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_walls_idx_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                      '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                      '    DEBUG_PRINT("walls %d indices %d", (lists - prims) / 32, (cells - lists) / 2);\n'
+                      '}')],
+ 'u_walls_idx_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                            ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                             '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                             '    DEBUG_PRINT("walls %d indices %d", (lists - prims) / 32, (cells - lists) / 2);\n'
+                             '}'),
+                            ('    if (header == 0) {\n    }\n', '')],
+ 'u_walls_s_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    DEBUG_PRINT("walls %d", (lists - prims) / 32);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_walls_s_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("walls %d", (lists - prims) / 32);\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_walls_s_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("walls %d", (lists - prims) / 32);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_walls_s_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                   ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                    '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                    '    DEBUG_PRINT("walls %d", (lists - prims) / 32);\n'
+                    '}')],
+ 'u_walls_s_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                          ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                           '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                           '    DEBUG_PRINT("walls %d", (lists - prims) / 32);\n'
+                           '}'),
+                          ('    if (header == 0) {\n    }\n', '')],
+ 'u_walls_sz_after': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    DEBUG_PRINT("walls %d", (lists - prims) / (s32)sizeof(WallSegment));\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_walls_sz_before': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("walls %d", (lists - prims) / (s32)sizeof(WallSegment));\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_walls_sz_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("walls %d", (lists - prims) / (s32)sizeof(WallSegment));\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_walls_sz_end': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                    ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                     '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                     '    DEBUG_PRINT("walls %d", (lists - prims) / (s32)sizeof(WallSegment));\n'
+                     '}')],
+ 'u_walls_sz_endnocheck': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                           ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                            '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                            '    DEBUG_PRINT("walls %d", (lists - prims) / (s32)sizeof(WallSegment));\n'
+                            '}'),
+                           ('    if (header == 0) {\n    }\n', '')],
+ 's_cells - header%1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    if (header == 0) {\n'
+                                  '    }\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    DEBUG_PRINT("%d", (cells - header) % 1000);\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - header%100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (cells - header) % 100);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - header%1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    if (header == 0) {\n'
+                                  '    }\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    DEBUG_PRINT("%d", (cells - header) % 1024);\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - header%10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - header) % 10);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - header%12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - header) % 12);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - header%24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - header) % 24);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - header%3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - header) % 3);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - header%5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - header) % 5);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - header/1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    if (header == 0) {\n'
+                                  '    }\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    DEBUG_PRINT("%d", (cells - header) / 1000);\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - header/100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (cells - header) / 100);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - header/1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    if (header == 0) {\n'
+                                  '    }\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    DEBUG_PRINT("%d", (cells - header) / 1024);\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - header/10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - header) / 10);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - header/12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - header) / 12);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - header/24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - header) / 24);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - header/3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - header) / 3);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - header/5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - header) / 5);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists%1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (cells - lists) % 1000);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists%100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - lists) % 100);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists%1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (cells - lists) % 1024);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists%10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - lists) % 10);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists%12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - lists) % 12);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists%24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - lists) % 24);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists%3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (cells - lists) % 3);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists%5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (cells - lists) % 5);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists/1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (cells - lists) / 1000);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists/100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - lists) / 100);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists/1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (cells - lists) / 1024);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists/10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - lists) / 10);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists/12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - lists) / 12);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists/24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - lists) / 24);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists/3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (cells - lists) / 3);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells - lists/5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (cells - lists) / 5);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells%1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (cells) % 1024);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells%3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (cells) % 3);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells/1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (cells) / 1024);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_cells/3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (cells) / 3);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header%1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    if (header == 0) {\n'
+                          '    }\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    DEBUG_PRINT("%d", (header) % 1000);\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header%100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (header) % 100);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header%1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    if (header == 0) {\n'
+                          '    }\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    DEBUG_PRINT("%d", (header) % 1024);\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header%10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (header) % 10);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header%12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (header) % 12);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header%24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (header) % 24);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header%3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (header) % 3);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header%5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (header) % 5);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header/1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    if (header == 0) {\n'
+                          '    }\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    DEBUG_PRINT("%d", (header) / 1000);\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header/100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (header) / 100);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header/1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    if (header == 0) {\n'
+                          '    }\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    DEBUG_PRINT("%d", (header) / 1024);\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header/10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (header) / 10);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header/12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (header) / 12);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header/24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (header) / 24);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header/3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (header) / 3);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_header/5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (header) / 5);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims%1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (lists - prims) % 1000);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims%100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (lists - prims) % 100);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims%1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (lists - prims) % 1024);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims%10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (lists - prims) % 10);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims%12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (lists - prims) % 12);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims%24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (lists - prims) % 24);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims%3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (lists - prims) % 3);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims%5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (lists - prims) % 5);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims/1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (lists - prims) / 1000);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims/100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (lists - prims) / 100);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims/1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (lists - prims) / 1024);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims/10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (lists - prims) / 10);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims/12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (lists - prims) / 12);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims/24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (lists - prims) / 24);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims/3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (lists - prims) / 3);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists - prims/5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (lists - prims) / 5);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists%1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (lists) % 1000);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists%100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (lists) % 100);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists%1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (lists) % 1024);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists%10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (lists) % 10);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists%12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (lists) % 12);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists%24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (lists) % 24);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists%3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (lists) % 3);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists%5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (lists) % 5);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists/1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (lists) / 1000);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists/100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (lists) / 100);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists/1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (lists) / 1024);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists/10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (lists) / 10);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists/12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (lists) / 12);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists/24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (lists) / 24);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists/3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (lists) / 3);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_lists/5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (lists) / 5);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_pd_idx_end0': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                   ('    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n',
+                    '    s32 header = grid->headerOffset;\n'
+                    '    s32 prims = grid->primitivesOffset;\n'
+                    '    s32 lists = grid->indexListsOffset;\n'
+                    '    s32 cells = grid->cellsOffset;\n'),
+                   ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                    '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                    '    DEBUG_PRINT("indices %d", WallGridCells - WallGridIndexList);\n'
+                    '}'),
+                   ('    if (header == 0) {\n    }\n', '')],
+ 's_pd_idx_end1': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                   ('    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n',
+                    '    s32 header = grid->headerOffset;\n'
+                    '    s32 prims = grid->primitivesOffset;\n'
+                    '    s32 lists = grid->indexListsOffset;\n'
+                    '    s32 cells = grid->cellsOffset;\n'),
+                   ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                    '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                    '    DEBUG_PRINT("indices %d", WallGridCells - WallGridIndexList);\n'
+                    '}')],
+ 's_pd_idx_l_end0': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'),
+                     ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                      '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                      '    DEBUG_PRINT("indices %d", (u16*)((u8*)grid + cells) - (u16*)((u8*)grid + lists));\n'
+                      '}'),
+                     ('    if (header == 0) {\n    }\n', '')],
+ 's_pd_idx_l_end1': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'),
+                     ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                      '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                      '    DEBUG_PRINT("indices %d", (u16*)((u8*)grid + cells) - (u16*)((u8*)grid + lists));\n'
+                      '}')],
+ 's_pd_idx_l_top0': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("indices %d", (u16*)((u8*)grid + cells) - (u16*)((u8*)grid + lists));\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_pd_idx_l_top1': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    DEBUG_PRINT("indices %d", (u16*)((u8*)grid + cells) - (u16*)((u8*)grid + lists));\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_pd_walls_end0': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'),
+                     ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                      '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                      '    DEBUG_PRINT("walls %d", (WallSegment*)WallGridIndexList - WallSegments);\n'
+                      '}'),
+                     ('    if (header == 0) {\n    }\n', '')],
+ 's_pd_walls_end1': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'),
+                     ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                      '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                      '    DEBUG_PRINT("walls %d", (WallSegment*)WallGridIndexList - WallSegments);\n'
+                      '}')],
+ 's_pd_walls_l_end0': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'),
+                       ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                        '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                        '    DEBUG_PRINT("walls %d", (WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid + '
+                        'prims));\n'
+                        '}'),
+                       ('    if (header == 0) {\n    }\n', '')],
+ 's_pd_walls_l_end1': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'),
+                       ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                        '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                        '    DEBUG_PRINT("walls %d", (WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid + '
+                        'prims));\n'
+                        '}')],
+ 's_pd_walls_l_top0': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("walls %d", (WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid + '
+                        'prims));\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_pd_walls_l_top1': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    DEBUG_PRINT("walls %d", (WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid + '
+                        'prims));\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims%1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (prims) % 1024);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims%3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (prims) % 3);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims/1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (prims) / 1024);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 's_prims/3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (prims) / 3);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header%1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    if (header == 0) {\n'
+                                  '    }\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                  '    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    DEBUG_PRINT("%d", (cells - header) % 1000);\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header%100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (cells - header) % 100);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header%1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    if (header == 0) {\n'
+                                  '    }\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                  '    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    DEBUG_PRINT("%d", (cells - header) % 1024);\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header%10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - header) % 10);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header%12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - header) % 12);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header%24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - header) % 24);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header%3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - header) % 3);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header%5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - header) % 5);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header/1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    if (header == 0) {\n'
+                                  '    }\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                  '    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    DEBUG_PRINT("%d", (cells - header) / 1000);\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header/100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (cells - header) / 100);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header/1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    if (header == 0) {\n'
+                                  '    }\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                  '    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    DEBUG_PRINT("%d", (cells - header) / 1024);\n'
+                                  '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header/10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - header) / 10);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header/12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - header) / 12);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header/24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - header) / 24);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header/3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - header) / 3);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - header/5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - header) / 5);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists%1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (cells - lists) % 1000);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists%100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - lists) % 100);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists%1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (cells - lists) % 1024);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists%10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - lists) % 10);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists%12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - lists) % 12);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists%24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - lists) % 24);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists%3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (cells - lists) % 3);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists%5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (cells - lists) % 5);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists/1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (cells - lists) / 1000);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists/100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (cells - lists) / 100);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists/1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (cells - lists) / 1024);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists/10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - lists) / 10);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists/12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - lists) / 12);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists/24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (cells - lists) / 24);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists/3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (cells - lists) / 3);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells - lists/5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (cells - lists) / 5);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells%1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (cells) % 1000);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells%100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (cells) % 100);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells%1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (cells) % 1024);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells%10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (cells) % 10);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells%12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (cells) % 12);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells%24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (cells) % 24);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells%3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (cells) % 3);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells%5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (cells) % 5);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells/1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (cells) / 1000);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells/100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (cells) / 100);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells/1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (cells) / 1024);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells/10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (cells) / 10);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells/12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (cells) / 12);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells/24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (cells) / 24);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells/3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (cells) / 3);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_cells/5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (cells) / 5);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header%1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    if (header == 0) {\n'
+                          '    }\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                          '    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    DEBUG_PRINT("%d", (header) % 1000);\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header%100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (header) % 100);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header%1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    if (header == 0) {\n'
+                          '    }\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                          '    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    DEBUG_PRINT("%d", (header) % 1024);\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header%10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (header) % 10);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header%12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (header) % 12);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header%24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (header) % 24);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header%3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (header) % 3);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header%5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (header) % 5);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header/1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    if (header == 0) {\n'
+                          '    }\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                          '    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    DEBUG_PRINT("%d", (header) / 1000);\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header/100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (header) / 100);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header/1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    if (header == 0) {\n'
+                          '    }\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                          '    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n'
+                          '\n'
+                          '    DEBUG_PRINT("%d", (header) / 1024);\n'
+                          '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header/10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (header) / 10);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header/12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (header) / 12);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header/24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (header) / 24);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header/3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (header) / 3);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_header/5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (header) / 5);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims%1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (lists - prims) % 1000);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims%100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (lists - prims) % 100);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims%1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (lists - prims) % 1024);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims%10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (lists - prims) % 10);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims%12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (lists - prims) % 12);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims%24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (lists - prims) % 24);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims%3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (lists - prims) % 3);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims%5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (lists - prims) % 5);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims/1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (lists - prims) / 1000);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims/100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                '    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d", (lists - prims) / 100);\n'
+                                '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims/1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                                 '    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("%d", (lists - prims) / 1024);\n'
+                                 '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims/10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (lists - prims) / 10);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims/12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (lists - prims) / 12);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims/24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    if (header == 0) {\n'
+                               '    }\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                               '    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d", (lists - prims) / 24);\n'
+                               '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims/3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (lists - prims) / 3);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists - prims/5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    if (header == 0) {\n'
+                              '    }\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                              '    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n'
+                              '\n'
+                              '    DEBUG_PRINT("%d", (lists - prims) / 5);\n'
+                              '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists%1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (lists) % 1000);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists%100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (lists) % 100);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists%1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (lists) % 1024);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists%10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (lists) % 10);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists%12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (lists) % 12);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists%24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (lists) % 24);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists%3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (lists) % 3);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists%5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (lists) % 5);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists/1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (lists) / 1000);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists/100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (lists) / 100);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists/1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (lists) / 1024);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists/10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (lists) / 10);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists/12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (lists) / 12);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists/24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (lists) / 24);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists/3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (lists) / 3);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_lists/5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (lists) / 5);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_pd_idx_end0': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                   ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                    '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                    '    DEBUG_PRINT("indices %d", WallGridCells - WallGridIndexList);\n'
+                    '}'),
+                   ('    if (header == 0) {\n    }\n', '')],
+ 'u_pd_idx_end1': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                   ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                    '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                    '    DEBUG_PRINT("indices %d", WallGridCells - WallGridIndexList);\n'
+                    '}')],
+ 'u_pd_idx_l_end0': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                      '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                      '    DEBUG_PRINT("indices %d", (u16*)((u8*)grid + cells) - (u16*)((u8*)grid + lists));\n'
+                      '}'),
+                     ('    if (header == 0) {\n    }\n', '')],
+ 'u_pd_idx_l_end1': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                      '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                      '    DEBUG_PRINT("indices %d", (u16*)((u8*)grid + cells) - (u16*)((u8*)grid + lists));\n'
+                      '}')],
+ 'u_pd_idx_l_top0': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("indices %d", (u16*)((u8*)grid + cells) - (u16*)((u8*)grid + lists));\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_pd_idx_l_top1': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    DEBUG_PRINT("indices %d", (u16*)((u8*)grid + cells) - (u16*)((u8*)grid + lists));\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_pd_walls_end0': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                      '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                      '    DEBUG_PRINT("walls %d", (WallSegment*)WallGridIndexList - WallSegments);\n'
+                      '}'),
+                     ('    if (header == 0) {\n    }\n', '')],
+ 'u_pd_walls_end1': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                      '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                      '    DEBUG_PRINT("walls %d", (WallSegment*)WallGridIndexList - WallSegments);\n'
+                      '}')],
+ 'u_pd_walls_l_end0': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                        '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                        '    DEBUG_PRINT("walls %d", (WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid + '
+                        'prims));\n'
+                        '}'),
+                       ('    if (header == 0) {\n    }\n', '')],
+ 'u_pd_walls_l_end1': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    WallGridCells = (u16*)((u8*)grid + cells);\n}',
+                        '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                        '    DEBUG_PRINT("walls %d", (WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid + '
+                        'prims));\n'
+                        '}')],
+ 'u_pd_walls_l_top0': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("walls %d", (WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid + '
+                        'prims));\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_pd_walls_l_top1': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    DEBUG_PRINT("walls %d", (WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid + '
+                        'prims));\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims%1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (prims) % 1000);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims%100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (prims) % 100);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims%1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (prims) % 1024);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims%10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (prims) % 10);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims%12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (prims) % 12);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims%24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (prims) % 24);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims%3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (prims) % 3);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims%5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (prims) % 5);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims/1000_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (prims) / 1000);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims/100_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    if (header == 0) {\n'
+                        '    }\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'
+                        '\n'
+                        '    DEBUG_PRINT("%d", (prims) / 100);\n'
+                        '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims/1024_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    DEBUG_PRINT("%d", (prims) / 1024);\n'
+                         '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims/10_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (prims) / 10);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims/12_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (prims) / 12);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims/24_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    if (header == 0) {\n'
+                       '    }\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'
+                       '\n'
+                       '    DEBUG_PRINT("%d", (prims) / 24);\n'
+                       '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims/3_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (prims) / 3);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'u_prims/5_check': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    if (header == 0) {\n'
+                      '    }\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'
+                      '\n'
+                      '    DEBUG_PRINT("%d", (prims) / 5);\n'
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')]}
 
 TRIED = {'none (0, 1, 2, 3)': "2026-12-04: 9/5 against the source's 2/0; seeded from an earlier agent's scratch file",
  'none (0, 1, 3, 2)': "2026-12-04: 10/5 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -3861,4 +9271,387 @@ TRIED = {'none (0, 1, 2, 3)': "2026-12-04: 9/5 against the source's 2/0; seeded 
  'iwcg_v6: s32 locals, if (s32)grid % 32 == 0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the "
                                                 'TODO; fakematch',
  'iwcg_v6: s32 locals, if prims / 4 == 0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; "
-                                           'fakematch'}
+                                           'fakematch',
+ 's_prims_k_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                    'fakematch',
+ 's_cells%1000_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                       'fakematch',
+ 's_cells%100_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                      'fakematch',
+ 's_cells%10_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                     'fakematch',
+ 's_cells%12_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                     'fakematch',
+ 's_cells%24_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                     'fakematch',
+ 's_cells%5_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                    'fakematch',
+ 's_cells/1000_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                       'fakematch',
+ 's_cells/100_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                      'fakematch',
+ 's_cells/10_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                     'fakematch',
+ 's_cells/12_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                     'fakematch',
+ 's_cells/24_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                     'fakematch',
+ 's_cells/5_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                    'fakematch',
+ 's_prims%1000_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                       'fakematch',
+ 's_prims%100_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                      'fakematch',
+ 's_prims%10_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                     'fakematch',
+ 's_prims%12_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                     'fakematch',
+ 's_prims%24_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                     'fakematch',
+ 's_prims%5_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                    'fakematch',
+ 's_prims/1000_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                       'fakematch',
+ 's_prims/100_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                      'fakematch',
+ 's_prims/10_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                     'fakematch',
+ 's_prims/12_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                     'fakematch',
+ 's_prims/24_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                     'fakematch',
+ 's_prims/5_check': "2026-12-06: 0/0 against the source's 2/0; print replacing the header check (this session); "
+                    'fakematch',
+ 's_hdr_kb_after': "2026-12-06: 8/0 against the source's 2/0",
+ 's_hdr_kb_before': "2026-12-06: 8/0 against the source's 2/0",
+ 's_hdr_kb_check': "2026-12-06: 9/2 against the source's 2/0",
+ 's_hdr_kb_end': "2026-12-06: 11/2 against the source's 2/0",
+ 's_hdr_kb_endnocheck': "2026-12-06: 10/2 against the source's 2/0",
+ 's_idx_s_after': "2026-12-06: 6/0 against the source's 2/0",
+ 's_idx_s_before': "2026-12-06: 6/0 against the source's 2/0",
+ 's_idx_s_check': "2026-12-06: 5/2 against the source's 2/0",
+ 's_idx_s_end': "2026-12-06: 5/2 against the source's 2/0",
+ 's_idx_s_endnocheck': "2026-12-06: 9/5 against the source's 2/0",
+ 's_kb_all_after': "2026-12-06: 7/5 against the source's 2/0",
+ 's_kb_all_before': "2026-12-06: 7/5 against the source's 2/0",
+ 's_kb_all_check': "2026-12-06: 6/4 against the source's 2/0",
+ 's_kb_all_end': "2026-12-06: 9/4 against the source's 2/0",
+ 's_kb_all_endnocheck': "2026-12-06: 9/6 against the source's 2/0",
+ 's_kb_prims_after': "2026-12-06: 6/0 against the source's 2/0",
+ 's_kb_prims_before': "2026-12-06: 6/0 against the source's 2/0",
+ 's_kb_prims_check': "2026-12-06: 7/2 against the source's 2/0",
+ 's_kb_prims_end': "2026-12-06: 8/2 against the source's 2/0",
+ 's_kb_prims_endnocheck': "2026-12-06: 10/5 against the source's 2/0",
+ 's_lists_k_after': "2026-12-06: 2/0 against the source's 2/0",
+ 's_lists_k_before': "2026-12-06: 2/0 against the source's 2/0",
+ 's_lists_k_check': "2026-12-06: 4/2 against the source's 2/0",
+ 's_lists_k_end': "2026-12-06: 6/2 against the source's 2/0",
+ 's_lists_k_endnocheck': "2026-12-06: 6/2 against the source's 2/0",
+ 's_num_after': "2026-12-06: 2/0 against the source's 2/0",
+ 's_num_before': "2026-12-06: 2/0 against the source's 2/0",
+ 's_num_check': "2026-12-06: 9/5 against the source's 2/0",
+ 's_num_end': "2026-12-06: 2/0 against the source's 2/0",
+ 's_num_endnocheck': "2026-12-06: 9/5 against the source's 2/0",
+ 's_prims_div_after': "2026-12-06: 4/0 against the source's 2/0",
+ 's_prims_div_before': "2026-12-06: 4/0 against the source's 2/0",
+ 's_prims_div_check': "2026-12-06: 10/5 against the source's 2/0",
+ 's_prims_div_end': "2026-12-06: 10/4 against the source's 2/0",
+ 's_prims_div_endnocheck': "2026-12-06: 10/5 against the source's 2/0",
+ 's_prims_k_after': "2026-12-06: 2/0 against the source's 2/0",
+ 's_prims_k_before': "2026-12-06: 2/0 against the source's 2/0",
+ 's_prims_k_end': "2026-12-06: 6/2 against the source's 2/0",
+ 's_prims_k_endnocheck': "2026-12-06: 6/2 against the source's 2/0",
+ 's_walls_idx_after': "2026-12-06: 10/4 against the source's 2/0",
+ 's_walls_idx_before': "2026-12-06: 10/4 against the source's 2/0",
+ 's_walls_idx_check': "2026-12-06: 8/4 against the source's 2/0",
+ 's_walls_idx_end': "2026-12-06: 7/4 against the source's 2/0",
+ 's_walls_idx_endnocheck': "2026-12-06: 7/4 against the source's 2/0",
+ 's_walls_s_after': "2026-12-06: 6/0 against the source's 2/0",
+ 's_walls_s_before': "2026-12-06: 6/0 against the source's 2/0",
+ 's_walls_s_check': "2026-12-06: 7/2 against the source's 2/0",
+ 's_walls_s_end': "2026-12-06: 8/2 against the source's 2/0",
+ 's_walls_s_endnocheck': "2026-12-06: 10/5 against the source's 2/0",
+ 's_walls_sz_after': "2026-12-06: 6/0 against the source's 2/0",
+ 's_walls_sz_before': "2026-12-06: 6/0 against the source's 2/0",
+ 's_walls_sz_check': "2026-12-06: 7/2 against the source's 2/0",
+ 's_walls_sz_end': "2026-12-06: 8/2 against the source's 2/0",
+ 's_walls_sz_endnocheck': "2026-12-06: 10/5 against the source's 2/0",
+ 'u_hdr_kb_after': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_hdr_kb_before': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_hdr_kb_check': "2026-12-06: 10/6 against the source's 2/0",
+ 'u_hdr_kb_end': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_hdr_kb_endnocheck': "2026-12-06: 10/6 against the source's 2/0",
+ 'u_idx_s_after': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_idx_s_before': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_idx_s_check': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_idx_s_end': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_idx_s_endnocheck': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_kb_all_after': "2026-12-06: 6/4 against the source's 2/0",
+ 'u_kb_all_before': "2026-12-06: 6/4 against the source's 2/0",
+ 'u_kb_all_check': "2026-12-06: 10/6 against the source's 2/0",
+ 'u_kb_all_end': "2026-12-06: 6/4 against the source's 2/0",
+ 'u_kb_all_endnocheck': "2026-12-06: 10/6 against the source's 2/0",
+ 'u_kb_prims_after': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_kb_prims_before': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_kb_prims_check': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_kb_prims_end': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_kb_prims_endnocheck': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_lists_k_after': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists_k_before': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists_k_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists_k_end': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists_k_endnocheck': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_num_after': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_num_before': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_num_check': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_num_end': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_num_endnocheck': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_prims_div_after': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims_div_before': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims_div_check': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_prims_div_end': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims_div_endnocheck': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_prims_k_after': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims_k_before': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims_k_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims_k_end': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims_k_endnocheck': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_walls_idx_after': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_walls_idx_before': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_walls_idx_check': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_walls_idx_end': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_walls_idx_endnocheck': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_walls_s_after': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_walls_s_before': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_walls_s_check': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_walls_s_end': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_walls_s_endnocheck': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_walls_sz_after': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_walls_sz_before': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_walls_sz_check': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_walls_sz_end': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_walls_sz_endnocheck': "2026-12-06: 9/5 against the source's 2/0",
+ 's_cells - header%1000_check': "2026-12-06: 8/6 against the source's 2/0",
+ 's_cells - header%100_check': "2026-12-06: 8/6 against the source's 2/0",
+ 's_cells - header%1024_check': "2026-12-06: 10/5 against the source's 2/0",
+ 's_cells - header%10_check': "2026-12-06: 8/6 against the source's 2/0",
+ 's_cells - header%12_check': "2026-12-06: 8/6 against the source's 2/0",
+ 's_cells - header%24_check': "2026-12-06: 8/6 against the source's 2/0",
+ 's_cells - header%3_check': "2026-12-06: 7/5 against the source's 2/0",
+ 's_cells - header%5_check': "2026-12-06: 8/6 against the source's 2/0",
+ 's_cells - header/1000_check': "2026-12-06: 8/6 against the source's 2/0",
+ 's_cells - header/100_check': "2026-12-06: 8/6 against the source's 2/0",
+ 's_cells - header/1024_check': "2026-12-06: 6/4 against the source's 2/0",
+ 's_cells - header/10_check': "2026-12-06: 8/6 against the source's 2/0",
+ 's_cells - header/12_check': "2026-12-06: 8/6 against the source's 2/0",
+ 's_cells - header/24_check': "2026-12-06: 8/6 against the source's 2/0",
+ 's_cells - header/3_check': "2026-12-06: 7/5 against the source's 2/0",
+ 's_cells - header/5_check': "2026-12-06: 8/6 against the source's 2/0",
+ 's_cells - lists%1000_check': "2026-12-06: 6/2 against the source's 2/0",
+ 's_cells - lists%100_check': "2026-12-06: 6/2 against the source's 2/0",
+ 's_cells - lists%1024_check': "2026-12-06: 11/9 against the source's 2/0",
+ 's_cells - lists%10_check': "2026-12-06: 6/2 against the source's 2/0",
+ 's_cells - lists%12_check': "2026-12-06: 6/2 against the source's 2/0",
+ 's_cells - lists%24_check': "2026-12-06: 6/2 against the source's 2/0",
+ 's_cells - lists%3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 's_cells - lists%5_check': "2026-12-06: 6/2 against the source's 2/0",
+ 's_cells - lists/1000_check': "2026-12-06: 6/2 against the source's 2/0",
+ 's_cells - lists/100_check': "2026-12-06: 6/2 against the source's 2/0",
+ 's_cells - lists/1024_check': "2026-12-06: 5/2 against the source's 2/0",
+ 's_cells - lists/10_check': "2026-12-06: 6/2 against the source's 2/0",
+ 's_cells - lists/12_check': "2026-12-06: 6/2 against the source's 2/0",
+ 's_cells - lists/24_check': "2026-12-06: 6/2 against the source's 2/0",
+ 's_cells - lists/3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 's_cells - lists/5_check': "2026-12-06: 6/2 against the source's 2/0",
+ 's_cells%1024_check': "2026-12-06: 8/6 against the source's 2/0",
+ 's_cells%3_check': "2026-12-06: 7/5 against the source's 2/0",
+ 's_cells/1024_check': "2026-12-06: 10/4 against the source's 2/0",
+ 's_cells/3_check': "2026-12-06: 7/5 against the source's 2/0",
+ 's_header%1000_check': "2026-12-06: 5/2 against the source's 2/0",
+ 's_header%100_check': "2026-12-06: 5/2 against the source's 2/0",
+ 's_header%1024_check': "2026-12-06: 8/0 against the source's 2/0",
+ 's_header%10_check': "2026-12-06: 5/2 against the source's 2/0",
+ 's_header%12_check': "2026-12-06: 5/2 against the source's 2/0",
+ 's_header%24_check': "2026-12-06: 5/2 against the source's 2/0",
+ 's_header%3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 's_header%5_check': "2026-12-06: 5/2 against the source's 2/0",
+ 's_header/1000_check': "2026-12-06: 5/2 against the source's 2/0",
+ 's_header/100_check': "2026-12-06: 5/2 against the source's 2/0",
+ 's_header/1024_check': "2026-12-06: 9/2 against the source's 2/0",
+ 's_header/10_check': "2026-12-06: 5/2 against the source's 2/0",
+ 's_header/12_check': "2026-12-06: 5/2 against the source's 2/0",
+ 's_header/24_check': "2026-12-06: 5/2 against the source's 2/0",
+ 's_header/3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 's_header/5_check': "2026-12-06: 5/2 against the source's 2/0",
+ 's_lists - prims%1000_check': "2026-12-06: 6/0 against the source's 2/0",
+ 's_lists - prims%100_check': "2026-12-06: 6/0 against the source's 2/0",
+ 's_lists - prims%1024_check': "2026-12-06: 10/5 against the source's 2/0",
+ 's_lists - prims%10_check': "2026-12-06: 6/0 against the source's 2/0",
+ 's_lists - prims%12_check': "2026-12-06: 6/0 against the source's 2/0",
+ 's_lists - prims%24_check': "2026-12-06: 6/0 against the source's 2/0",
+ 's_lists - prims%3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 's_lists - prims%5_check': "2026-12-06: 6/0 against the source's 2/0",
+ 's_lists - prims/1000_check': "2026-12-06: 6/0 against the source's 2/0",
+ 's_lists - prims/100_check': "2026-12-06: 6/0 against the source's 2/0",
+ 's_lists - prims/1024_check': "2026-12-06: 7/2 against the source's 2/0",
+ 's_lists - prims/10_check': "2026-12-06: 6/0 against the source's 2/0",
+ 's_lists - prims/12_check': "2026-12-06: 6/0 against the source's 2/0",
+ 's_lists - prims/24_check': "2026-12-06: 6/0 against the source's 2/0",
+ 's_lists - prims/3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 's_lists - prims/5_check': "2026-12-06: 6/0 against the source's 2/0",
+ 's_lists%1000_check': "2026-12-06: 4/2 against the source's 2/0",
+ 's_lists%100_check': "2026-12-06: 4/2 against the source's 2/0",
+ 's_lists%1024_check': "2026-12-06: 7/2 against the source's 2/0",
+ 's_lists%10_check': "2026-12-06: 4/2 against the source's 2/0",
+ 's_lists%12_check': "2026-12-06: 4/2 against the source's 2/0",
+ 's_lists%24_check': "2026-12-06: 4/2 against the source's 2/0",
+ 's_lists%3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 's_lists%5_check': "2026-12-06: 4/2 against the source's 2/0",
+ 's_lists/1000_check': "2026-12-06: 4/2 against the source's 2/0",
+ 's_lists/100_check': "2026-12-06: 4/2 against the source's 2/0",
+ 's_lists/1024_check': "2026-12-06: 10/6 against the source's 2/0",
+ 's_lists/10_check': "2026-12-06: 4/2 against the source's 2/0",
+ 's_lists/12_check': "2026-12-06: 4/2 against the source's 2/0",
+ 's_lists/24_check': "2026-12-06: 4/2 against the source's 2/0",
+ 's_lists/3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 's_lists/5_check': "2026-12-06: 4/2 against the source's 2/0",
+ 's_pd_idx_end0': "2026-12-06: 10/8 against the source's 2/0",
+ 's_pd_idx_end1': "2026-12-06: 10/6 against the source's 2/0",
+ 's_pd_idx_l_end0': "2026-12-06: 12/10 against the source's 2/0",
+ 's_pd_idx_l_end1': "2026-12-06: 10/7 against the source's 2/0",
+ 's_pd_idx_l_top0': "2026-12-06: 14/8 against the source's 2/0",
+ 's_pd_idx_l_top1': "2026-12-06: 11/8 against the source's 2/0",
+ 's_pd_walls_end0': "2026-12-06: 11/2 against the source's 2/0",
+ 's_pd_walls_end1': "2026-12-06: 8/2 against the source's 2/0",
+ 's_pd_walls_l_end0': "2026-12-06: 15/4 against the source's 2/0",
+ 's_pd_walls_l_end1': "2026-12-06: 9/4 against the source's 2/0",
+ 's_pd_walls_l_top0': "2026-12-06: 14/2 against the source's 2/0",
+ 's_pd_walls_l_top1': "2026-12-06: 14/4 against the source's 2/0",
+ 's_prims%1024_check': "2026-12-06: 8/2 against the source's 2/0",
+ 's_prims%3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 's_prims/1024_check': "2026-12-06: 10/5 against the source's 2/0",
+ 's_prims/3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_cells - header%1000_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells - header%100_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells - header%1024_check': "2026-12-06: 10/6 against the source's 2/0",
+ 'u_cells - header%10_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells - header%12_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells - header%24_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells - header%3_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells - header%5_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells - header/1000_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells - header/100_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells - header/1024_check': "2026-12-06: 10/6 against the source's 2/0",
+ 'u_cells - header/10_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells - header/12_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells - header/24_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells - header/3_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells - header/5_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells - lists%1000_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_cells - lists%100_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_cells - lists%1024_check': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_cells - lists%10_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_cells - lists%12_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_cells - lists%24_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_cells - lists%3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_cells - lists%5_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_cells - lists/1000_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_cells - lists/100_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_cells - lists/1024_check': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_cells - lists/10_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_cells - lists/12_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_cells - lists/24_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_cells - lists/3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_cells - lists/5_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_cells%1000_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells%100_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells%1024_check': "2026-12-06: 9/4 against the source's 2/0",
+ 'u_cells%10_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells%12_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells%24_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells%3_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells%5_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells/1000_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells/100_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells/1024_check': "2026-12-06: 9/4 against the source's 2/0",
+ 'u_cells/10_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells/12_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells/24_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells/3_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_cells/5_check': "2026-12-06: 7/5 against the source's 2/0",
+ 'u_header%1000_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_header%100_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_header%1024_check': "2026-12-06: 10/6 against the source's 2/0",
+ 'u_header%10_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_header%12_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_header%24_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_header%3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_header%5_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_header/1000_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_header/100_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_header/1024_check': "2026-12-06: 10/6 against the source's 2/0",
+ 'u_header/10_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_header/12_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_header/24_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_header/3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_header/5_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists - prims%1000_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists - prims%100_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists - prims%1024_check': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_lists - prims%10_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists - prims%12_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists - prims%24_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists - prims%3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists - prims%5_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists - prims/1000_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists - prims/100_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists - prims/1024_check': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_lists - prims/10_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists - prims/12_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists - prims/24_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists - prims/3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists - prims/5_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists%1000_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists%100_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists%1024_check': "2026-12-06: 9/6 against the source's 2/0",
+ 'u_lists%10_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists%12_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists%24_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists%3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists%5_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists/1000_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists/100_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists/1024_check': "2026-12-06: 9/6 against the source's 2/0",
+ 'u_lists/10_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists/12_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists/24_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists/3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_lists/5_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_pd_idx_end0': "2026-12-06: 10/8 against the source's 2/0",
+ 'u_pd_idx_end1': "2026-12-06: 10/6 against the source's 2/0",
+ 'u_pd_idx_l_end0': "2026-12-06: 12/10 against the source's 2/0",
+ 'u_pd_idx_l_end1': "2026-12-06: 10/7 against the source's 2/0",
+ 'u_pd_idx_l_top0': "2026-12-06: 14/8 against the source's 2/0",
+ 'u_pd_idx_l_top1': "2026-12-06: 11/8 against the source's 2/0",
+ 'u_pd_walls_end0': "2026-12-06: 11/2 against the source's 2/0",
+ 'u_pd_walls_end1': "2026-12-06: 8/2 against the source's 2/0",
+ 'u_pd_walls_l_end0': "2026-12-06: 15/4 against the source's 2/0",
+ 'u_pd_walls_l_end1': "2026-12-06: 9/4 against the source's 2/0",
+ 'u_pd_walls_l_top0': "2026-12-06: 14/2 against the source's 2/0",
+ 'u_pd_walls_l_top1': "2026-12-06: 14/4 against the source's 2/0",
+ 'u_prims%1000_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims%100_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims%1024_check': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_prims%10_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims%12_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims%24_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims%3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims%5_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims/1000_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims/100_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims/1024_check': "2026-12-06: 9/5 against the source's 2/0",
+ 'u_prims/10_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims/12_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims/24_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims/3_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'u_prims/5_check': "2026-12-06: 2/0 against the source's 2/0"}

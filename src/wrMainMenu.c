@@ -1066,6 +1066,9 @@ void AssignCpuCharacters(s32 numHumans) {
 // `course >> 1` (srawi) after the course load gives inDifficulty r12 but swaps course and inDifficulty (r11/r12),
 // and with an empty `if (course < 0 || course >= 10) {}` before it matches (0). Not kept: nothing calls for the
 // arithmetic; `course`, `course / 2`, `course != 0` and `course + 1` printed change nothing.
+// The prints of the other two functions of this kind don't fit here: `course / 10`, `% 10`, `/ 5`, `/ 3` and those
+// of courseSelection or tries give 27 to 50 (the magic division stays), at the course load, after inDifficulty or
+// before `tries++`, with or without the range check; `course - 1` and `tries >> 1` change nothing.
 s32 CourseSelectCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s8 inDifficulty;

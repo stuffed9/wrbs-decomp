@@ -137,6 +137,10 @@ void InitStaticCollisionFromEnvFile(void) {
 // with s32 locals `if (prims % 4 == 0) {}` or `if (!(prims % 4 == 0)) {}` (an alignment assert), matches (0).
 // Not kept: the game's other empty checks test the error case, and `prims % 4 != 0` gives 4 (two dead values);
 // InitTerrainCollisionGrid, the same code, gets worse with the same check (15 to 16).
+// A DEBUG_PRINT in place of the header check also matches (0), with s32 locals and a signed `/` or `%` of prims or
+// cells by a constant that is not a power of two (5, 10, 12, 24, 100, 1000): `DEBUG_PRINT("%d", prims / 1000);`.
+// Not with u32 locals, `/ 3` (no srawi), a power of two, header, lists or a difference such as the wall count
+// `(lists - prims) / 32` (2 to 10), or a print after the stores. Not kept: no meaning found for such a value.
 void InitWallCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
@@ -173,6 +177,8 @@ void InitWallCollisionGrid(CollisionGridDesc* grid) {
 // InitWallCollisionGrid's dead `s32 x = (s32)header / 4;` (and `>> 1`, `% 4`, `/ 2`, `/ 8`) does nothing here
 // (15-16); a dead `x = CourseId / 4` checked with header (`header == 0 || x == 0`) gives 12, with the `lis`
 // late but an extra `cmplwi`.
+// InitWallCollisionGrid's print in place of the check, with s32 locals, gives 8 with `cells / 1000` and 11 with
+// `prims / 1000`; the triangle count `(lists - prims) / 68` (TerrainTriangle is 0x44 bytes) gives 13-15.
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;

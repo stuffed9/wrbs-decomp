@@ -65,16 +65,17 @@ s32 MaxDrawnSubMeshes;
 // but puts its three result temps below the `tmp`s, where the original has none.
 // Spill code gives each instruction its own reload temp (SpillCode_InsertGPRSpillCode): the k++ reload is in r3
 // only because an addi's source can't be r0. So the compare's reload was used by an instruction that excludes r0,
-// or something in r0 lived beside it; either could be an instruction the peephole deletes after colouring (see
-// register-allocation.md). Not a dead carry-writing instruction like InitWallCollisionGrid's: a dead definition
-// interferes only at its own point, and spill code puts the reload just before the compare, so nothing can sit
-// between them; what took r0 lived across the reload (a copy given one register, a store of a value just loaded).
-// Colouring takes the lowest free register (Coloring_SelectColors), and the only r0 edges come from a load/store
-// base or an addi source (InterferenceGraph.c), so r3 needs such a neighbour. Every value live across the reload
-// in our listing is in a saved register, and every use after it (the rest of the block, the loop head before
-// QvInitDynamicNODVDLOAD, the `li 0` after the loop) is in the original's code, so the r0 value was used only by an
-// instruction removed after colouring. mwcc_sched: registers only. print_probe: none of 3091 dead reads helps.
+// or something in r0 lived beside it, used only by an instruction the peephole deletes after colouring.
+// mwcc_sched: registers only. print_probe: none of 3091 dead reads helps.
 // Also no help: cellX/cellZ declared at the top, `if (k != 0)`, `2 > k`, `cellZ * 32` (ledger).
+// It is a dead carry-writing instruction after all (register-allocation.md): a print at the end of the k loop's
+// body (after the i loop) of a scene count shifted right, like `DEBUG_PRINT("%d", scene->numObjects / 2);`,
+// matches (0 masked). The first scheduling run puts the dead srawi last in the block, after the compare, so the
+// lhz of numObjects lives in r0 across the k reload, and the peephole then deletes both. Also 0: numMaterials or
+// numTextureRefs, `/ 1024`, `>> 1`, `* 16 / 1024`, `(0x800 + scene->numObjects * 34) / 1024`, `k / 2`; not:
+// `k >> 1`, the s16 pass totals, `sizeof` (unsigned) in the expression, `(n + 1) / 2`, a non-power-of-two divisor
+// (25, its constant loads stay), or the print at another place in the loop. Not kept: nothing found calls for such
+// a value (variants/wrCourse/InitCourseNST.py).
 void InitCourseNST(u8 course) {
     CourseEnvHeader* header;
     u32* offsets;

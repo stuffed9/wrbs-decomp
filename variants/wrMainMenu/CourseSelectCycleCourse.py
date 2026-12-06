@@ -2555,7 +2555,226 @@ VARIANTS = {'inMode_first': [('        if ((state->champCourseRaced[course] == 0
                                                    '        }\n'),
                                                   ('        inDifficulty = CourseInDifficulty[course];\n',
                                                    '        inDifficulty = CourseInDifficulty[course];\n'
-                                                   '        DEBUG_PRINT("course %d", course >> 2);\n')]}
+                                                   '        DEBUG_PRINT("course %d", course >> 2);\n')],
+ 'Aif 8 - course': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                     '        if (course < 0 || course >= 10) {\n'
+                     '        }\n'
+                     '        DEBUG_PRINT("%d", 8 - course);\n')],
+ 'Aif course >> 1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                      '        if (course < 0 || course >= 10) {\n'
+                      '        }\n'
+                      '        DEBUG_PRINT("%d", course >> 1);\n')],
+ 'A 8 - course': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                   '        DEBUG_PRINT("%d", 8 - course);\n')],
+ 'A course % 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                    '        DEBUG_PRINT("%d", course % 10);\n')],
+ 'A course % 2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                   '        DEBUG_PRINT("%d", course % 2);\n')],
+ 'A course % 3': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                   '        DEBUG_PRINT("%d", course % 3);\n')],
+ 'A course % 5': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                   '        DEBUG_PRINT("%d", course % 5);\n')],
+ 'A course - 1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                   '        DEBUG_PRINT("%d", course - 1);\n')],
+ 'A course / 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                    '        DEBUG_PRINT("%d", course / 10);\n')],
+ 'A course / 2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                   '        DEBUG_PRINT("%d", course / 2);\n')],
+ 'A course / 3': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                   '        DEBUG_PRINT("%d", course / 3);\n')],
+ 'A course / 5': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                   '        DEBUG_PRINT("%d", course / 5);\n')],
+ 'A course >> 1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                    '        DEBUG_PRINT("%d", course >> 1);\n')],
+ 'A course, course / 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                            '        course = CourseMenuOrder[state->courseSelection];\n'
+                            '        DEBUG_PRINT("%d", course, course / 10);\n')],
+ 'A state->courseSelection % 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        DEBUG_PRINT("%d", state->courseSelection % 10);\n')],
+ 'A state->courseSelection - 1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        DEBUG_PRINT("%d", state->courseSelection - 1);\n')],
+ 'A state->courseSelection / 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        DEBUG_PRINT("%d", state->courseSelection / 10);\n')],
+ 'A state->courseSelection >> 1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        DEBUG_PRINT("%d", state->courseSelection >> 1);\n')],
+ 'A tries % 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                   '        DEBUG_PRINT("%d", tries % 10);\n')],
+ 'A tries / 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                   '        DEBUG_PRINT("%d", tries / 10);\n')],
+ 'A tries >> 1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                   '        DEBUG_PRINT("%d", tries >> 1);\n')],
+ 'Aif course % 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                      '        if (course < 0 || course >= 10) {\n'
+                      '        }\n'
+                      '        DEBUG_PRINT("%d", course % 10);\n')],
+ 'Aif course % 2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                     '        if (course < 0 || course >= 10) {\n'
+                     '        }\n'
+                     '        DEBUG_PRINT("%d", course % 2);\n')],
+ 'Aif course % 3': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                     '        if (course < 0 || course >= 10) {\n'
+                     '        }\n'
+                     '        DEBUG_PRINT("%d", course % 3);\n')],
+ 'Aif course % 5': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                     '        if (course < 0 || course >= 10) {\n'
+                     '        }\n'
+                     '        DEBUG_PRINT("%d", course % 5);\n')],
+ 'Aif course - 1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                     '        if (course < 0 || course >= 10) {\n'
+                     '        }\n'
+                     '        DEBUG_PRINT("%d", course - 1);\n')],
+ 'Aif course / 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                      '        if (course < 0 || course >= 10) {\n'
+                      '        }\n'
+                      '        DEBUG_PRINT("%d", course / 10);\n')],
+ 'Aif course / 2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                     '        if (course < 0 || course >= 10) {\n'
+                     '        }\n'
+                     '        DEBUG_PRINT("%d", course / 2);\n')],
+ 'Aif course / 3': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                     '        if (course < 0 || course >= 10) {\n'
+                     '        }\n'
+                     '        DEBUG_PRINT("%d", course / 3);\n')],
+ 'Aif course / 5': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                     '        if (course < 0 || course >= 10) {\n'
+                     '        }\n'
+                     '        DEBUG_PRINT("%d", course / 5);\n')],
+ 'Aif course, course / 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (course < 0 || course >= 10) {\n'
+                              '        }\n'
+                              '        DEBUG_PRINT("%d", course, course / 10);\n')],
+ 'Aif state->courseSelection % 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        if (course < 0 || course >= 10) {\n'
+                                      '        }\n'
+                                      '        DEBUG_PRINT("%d", state->courseSelection % 10);\n')],
+ 'Aif state->courseSelection - 1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        if (course < 0 || course >= 10) {\n'
+                                     '        }\n'
+                                     '        DEBUG_PRINT("%d", state->courseSelection - 1);\n')],
+ 'Aif state->courseSelection / 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        if (course < 0 || course >= 10) {\n'
+                                      '        }\n'
+                                      '        DEBUG_PRINT("%d", state->courseSelection / 10);\n')],
+ 'Aif state->courseSelection >> 1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        if (course < 0 || course >= 10) {\n'
+                                      '        }\n'
+                                      '        DEBUG_PRINT("%d", state->courseSelection >> 1);\n')],
+ 'Aif tries % 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                     '        if (course < 0 || course >= 10) {\n'
+                     '        }\n'
+                     '        DEBUG_PRINT("%d", tries % 10);\n')],
+ 'Aif tries / 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                     '        if (course < 0 || course >= 10) {\n'
+                     '        }\n'
+                     '        DEBUG_PRINT("%d", tries / 10);\n')],
+ 'Aif tries >> 1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                     '        if (course < 0 || course >= 10) {\n'
+                     '        }\n'
+                     '        DEBUG_PRINT("%d", tries >> 1);\n')],
+ 'B 8 - course': [('        inDifficulty = CourseInDifficulty[course];\n',
+                   '        inDifficulty = CourseInDifficulty[course];\n        DEBUG_PRINT("%d", 8 - course);\n')],
+ 'B course % 10': [('        inDifficulty = CourseInDifficulty[course];\n',
+                    '        inDifficulty = CourseInDifficulty[course];\n        DEBUG_PRINT("%d", course % 10);\n')],
+ 'B course % 2': [('        inDifficulty = CourseInDifficulty[course];\n',
+                   '        inDifficulty = CourseInDifficulty[course];\n        DEBUG_PRINT("%d", course % 2);\n')],
+ 'B course % 3': [('        inDifficulty = CourseInDifficulty[course];\n',
+                   '        inDifficulty = CourseInDifficulty[course];\n        DEBUG_PRINT("%d", course % 3);\n')],
+ 'B course % 5': [('        inDifficulty = CourseInDifficulty[course];\n',
+                   '        inDifficulty = CourseInDifficulty[course];\n        DEBUG_PRINT("%d", course % 5);\n')],
+ 'B course - 1': [('        inDifficulty = CourseInDifficulty[course];\n',
+                   '        inDifficulty = CourseInDifficulty[course];\n        DEBUG_PRINT("%d", course - 1);\n')],
+ 'B course / 10': [('        inDifficulty = CourseInDifficulty[course];\n',
+                    '        inDifficulty = CourseInDifficulty[course];\n        DEBUG_PRINT("%d", course / 10);\n')],
+ 'B course / 2': [('        inDifficulty = CourseInDifficulty[course];\n',
+                   '        inDifficulty = CourseInDifficulty[course];\n        DEBUG_PRINT("%d", course / 2);\n')],
+ 'B course / 3': [('        inDifficulty = CourseInDifficulty[course];\n',
+                   '        inDifficulty = CourseInDifficulty[course];\n        DEBUG_PRINT("%d", course / 3);\n')],
+ 'B course / 5': [('        inDifficulty = CourseInDifficulty[course];\n',
+                   '        inDifficulty = CourseInDifficulty[course];\n        DEBUG_PRINT("%d", course / 5);\n')],
+ 'B course >> 1': [('        inDifficulty = CourseInDifficulty[course];\n',
+                    '        inDifficulty = CourseInDifficulty[course];\n        DEBUG_PRINT("%d", course >> 1);\n')],
+ 'B course, course / 10': [('        inDifficulty = CourseInDifficulty[course];\n',
+                            '        inDifficulty = CourseInDifficulty[course];\n'
+                            '        DEBUG_PRINT("%d", course, course / 10);\n')],
+ 'B state->courseSelection % 10': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                    '        inDifficulty = CourseInDifficulty[course];\n'
+                                    '        DEBUG_PRINT("%d", state->courseSelection % 10);\n')],
+ 'B state->courseSelection - 1': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                   '        DEBUG_PRINT("%d", state->courseSelection - 1);\n')],
+ 'B state->courseSelection / 10': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                    '        inDifficulty = CourseInDifficulty[course];\n'
+                                    '        DEBUG_PRINT("%d", state->courseSelection / 10);\n')],
+ 'B state->courseSelection >> 1': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                    '        inDifficulty = CourseInDifficulty[course];\n'
+                                    '        DEBUG_PRINT("%d", state->courseSelection >> 1);\n')],
+ 'B tries % 10': [('        inDifficulty = CourseInDifficulty[course];\n',
+                   '        inDifficulty = CourseInDifficulty[course];\n        DEBUG_PRINT("%d", tries % 10);\n')],
+ 'B tries / 10': [('        inDifficulty = CourseInDifficulty[course];\n',
+                   '        inDifficulty = CourseInDifficulty[course];\n        DEBUG_PRINT("%d", tries / 10);\n')],
+ 'B tries >> 1': [('        inDifficulty = CourseInDifficulty[course];\n',
+                   '        inDifficulty = CourseInDifficulty[course];\n        DEBUG_PRINT("%d", tries >> 1);\n')],
+ 'C 8 - course': [('        tries++;\n', '        DEBUG_PRINT("%d", 8 - course);\n        tries++;\n')],
+ 'C course % 10': [('        tries++;\n', '        DEBUG_PRINT("%d", course % 10);\n        tries++;\n')],
+ 'C course % 2': [('        tries++;\n', '        DEBUG_PRINT("%d", course % 2);\n        tries++;\n')],
+ 'C course % 3': [('        tries++;\n', '        DEBUG_PRINT("%d", course % 3);\n        tries++;\n')],
+ 'C course % 5': [('        tries++;\n', '        DEBUG_PRINT("%d", course % 5);\n        tries++;\n')],
+ 'C course - 1': [('        tries++;\n', '        DEBUG_PRINT("%d", course - 1);\n        tries++;\n')],
+ 'C course / 10': [('        tries++;\n', '        DEBUG_PRINT("%d", course / 10);\n        tries++;\n')],
+ 'C course / 2': [('        tries++;\n', '        DEBUG_PRINT("%d", course / 2);\n        tries++;\n')],
+ 'C course / 3': [('        tries++;\n', '        DEBUG_PRINT("%d", course / 3);\n        tries++;\n')],
+ 'C course / 5': [('        tries++;\n', '        DEBUG_PRINT("%d", course / 5);\n        tries++;\n')],
+ 'C course >> 1': [('        tries++;\n', '        DEBUG_PRINT("%d", course >> 1);\n        tries++;\n')],
+ 'C course, course / 10': [('        tries++;\n',
+                            '        DEBUG_PRINT("%d", course, course / 10);\n        tries++;\n')],
+ 'C state->courseSelection % 10': [('        tries++;\n',
+                                    '        DEBUG_PRINT("%d", state->courseSelection % 10);\n        tries++;\n')],
+ 'C state->courseSelection - 1': [('        tries++;\n',
+                                   '        DEBUG_PRINT("%d", state->courseSelection - 1);\n        tries++;\n')],
+ 'C state->courseSelection / 10': [('        tries++;\n',
+                                    '        DEBUG_PRINT("%d", state->courseSelection / 10);\n        tries++;\n')],
+ 'C state->courseSelection >> 1': [('        tries++;\n',
+                                    '        DEBUG_PRINT("%d", state->courseSelection >> 1);\n        tries++;\n')],
+ 'C tries % 10': [('        tries++;\n', '        DEBUG_PRINT("%d", tries % 10);\n        tries++;\n')],
+ 'C tries / 10': [('        tries++;\n', '        DEBUG_PRINT("%d", tries / 10);\n        tries++;\n')],
+ 'C tries >> 1': [('        tries++;\n', '        DEBUG_PRINT("%d", tries >> 1);\n        tries++;\n')]}
 
 TRIED = {'inMode_first': "2026-12-04: 18/17 against the source's 2/0; seeded from an earlier agent's scratch file",
  'nested': "2026-12-04: 2/0 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -3093,4 +3312,80 @@ TRIED = {'inMode_first': "2026-12-04: 18/17 against the source's 2/0; seeded fro
  'cscc_v4: chk, print after inDiff course >> 1': "2026-12-06: 0/0 against the source's 2/0; matches; invented "
                                                  'arithmetic for a dead carry op; fakematch',
  'cscc_v4: chk, print after inDiff course >> 2': "2026-12-06: 0/0 against the source's 2/0; matches; invented "
-                                                 'arithmetic for a dead carry op; fakematch'}
+                                                 'arithmetic for a dead carry op; fakematch',
+ 'Aif 8 - course': "2026-12-06: 0/0 against the source's 2/0; fakematch",
+ 'Aif course >> 1': "2026-12-06: 0/0 against the source's 2/0; fakematch",
+ 'A 8 - course': "2026-12-06: 6/0 against the source's 2/0",
+ 'A course % 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'A course % 2': "2026-12-06: 27/0 against the source's 2/0",
+ 'A course % 3': "2026-12-06: 50/7 against the source's 2/0",
+ 'A course % 5': "2026-12-06: 50/7 against the source's 2/0",
+ 'A course - 1': "2026-12-06: 2/0 against the source's 2/0",
+ 'A course / 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'A course / 2': "2026-12-06: 27/0 against the source's 2/0",
+ 'A course / 3': "2026-12-06: 50/7 against the source's 2/0",
+ 'A course / 5': "2026-12-06: 50/7 against the source's 2/0",
+ 'A course >> 1': "2026-12-06: 6/0 against the source's 2/0",
+ 'A course, course / 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'A state->courseSelection % 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'A state->courseSelection - 1': "2026-12-06: 2/0 against the source's 2/0",
+ 'A state->courseSelection / 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'A state->courseSelection >> 1': "2026-12-06: 4/0 against the source's 2/0",
+ 'A tries % 10': "2026-12-06: 50/9 against the source's 2/0",
+ 'A tries / 10': "2026-12-06: 50/9 against the source's 2/0",
+ 'A tries >> 1': "2026-12-06: 2/0 against the source's 2/0",
+ 'Aif course % 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'Aif course % 2': "2026-12-06: 27/0 against the source's 2/0",
+ 'Aif course % 3': "2026-12-06: 50/7 against the source's 2/0",
+ 'Aif course % 5': "2026-12-06: 50/7 against the source's 2/0",
+ 'Aif course - 1': "2026-12-06: 2/0 against the source's 2/0",
+ 'Aif course / 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'Aif course / 2': "2026-12-06: 27/0 against the source's 2/0",
+ 'Aif course / 3': "2026-12-06: 50/7 against the source's 2/0",
+ 'Aif course / 5': "2026-12-06: 50/7 against the source's 2/0",
+ 'Aif course, course / 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'Aif state->courseSelection % 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'Aif state->courseSelection - 1': "2026-12-06: 2/0 against the source's 2/0",
+ 'Aif state->courseSelection / 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'Aif state->courseSelection >> 1': "2026-12-06: 4/0 against the source's 2/0",
+ 'Aif tries % 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'Aif tries / 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'Aif tries >> 1': "2026-12-06: 4/0 against the source's 2/0",
+ 'B 8 - course': "2026-12-06: 6/0 against the source's 2/0",
+ 'B course % 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'B course % 2': "2026-12-06: 27/0 against the source's 2/0",
+ 'B course % 3': "2026-12-06: 50/7 against the source's 2/0",
+ 'B course % 5': "2026-12-06: 50/7 against the source's 2/0",
+ 'B course - 1': "2026-12-06: 2/0 against the source's 2/0",
+ 'B course / 10': "2026-12-06: 55/12 against the source's 2/0",
+ 'B course / 2': "2026-12-06: 27/0 against the source's 2/0",
+ 'B course / 3': "2026-12-06: 50/7 against the source's 2/0",
+ 'B course / 5': "2026-12-06: 55/12 against the source's 2/0",
+ 'B course >> 1': "2026-12-06: 6/0 against the source's 2/0",
+ 'B course, course / 10': "2026-12-06: 55/12 against the source's 2/0",
+ 'B state->courseSelection % 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'B state->courseSelection - 1': "2026-12-06: 2/0 against the source's 2/0",
+ 'B state->courseSelection / 10': "2026-12-06: 55/12 against the source's 2/0",
+ 'B state->courseSelection >> 1': "2026-12-06: 4/0 against the source's 2/0",
+ 'B tries % 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'B tries / 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'B tries >> 1': "2026-12-06: 4/0 against the source's 2/0",
+ 'C 8 - course': "2026-12-06: 2/0 against the source's 2/0",
+ 'C course % 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'C course % 2': "2026-12-06: 2/0 against the source's 2/0",
+ 'C course % 3': "2026-12-06: 50/6 against the source's 2/0",
+ 'C course % 5': "2026-12-06: 50/7 against the source's 2/0",
+ 'C course - 1': "2026-12-06: 2/0 against the source's 2/0",
+ 'C course / 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'C course / 2': "2026-12-06: 2/0 against the source's 2/0",
+ 'C course / 3': "2026-12-06: 50/6 against the source's 2/0",
+ 'C course / 5': "2026-12-06: 50/7 against the source's 2/0",
+ 'C course >> 1': "2026-12-06: 2/0 against the source's 2/0",
+ 'C course, course / 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'C state->courseSelection % 10': "2026-12-06: 55/12 against the source's 2/0",
+ 'C state->courseSelection - 1': "2026-12-06: 2/0 against the source's 2/0",
+ 'C state->courseSelection / 10': "2026-12-06: 55/12 against the source's 2/0",
+ 'C state->courseSelection >> 1': "2026-12-06: 8/0 against the source's 2/0",
+ 'C tries % 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'C tries / 10': "2026-12-06: 50/7 against the source's 2/0",
+ 'C tries >> 1': "2026-12-06: 2/0 against the source's 2/0"}

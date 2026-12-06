@@ -116,7 +116,691 @@ VARIANTS = {'before look: CourseId >= 10': [('    lbl_806908B8 = lbl_802C9968[Co
                                ('    if (header == 0) {\n    }\n    TerrainGrid',
                                 '    if (x == 0) {\n    }\n    TerrainGrid')],
  'dead div8 second, check header': [('    u32 header = grid->headerOffset;\n',
-                                     '    u32 header = grid->headerOffset;\n    s32 x = (s32)header / 8;\n')]}
+                                     '    u32 header = grid->headerOffset;\n    s32 x = (s32)header / 8;\n')],
+ 's after (cells - lists) / 2': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    if (header == 0) {\n'
+                                  '    }\n'
+                                  '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    if (header == 0) {\n'
+                                  '    }\n'
+                                  '    DEBUG_PRINT("%d", (cells - lists) / 2);\n'
+                                  '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 's after (lists - prims) / (s32)sizeof(TerrainTriangle)': [('#include <string.h>\n',
+                                                             '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                                            ('    u32 header = grid->headerOffset;\n'
+                                                             '    u32 prims = grid->primitivesOffset;\n'
+                                                             '    u32 lists = grid->indexListsOffset;\n'
+                                                             '    u32 cells = grid->cellsOffset;\n'
+                                                             '\n'
+                                                             '    if (header == 0) {\n'
+                                                             '    }\n'
+                                                             '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                             'header);\n',
+                                                             '    s32 header = grid->headerOffset;\n'
+                                                             '    s32 prims = grid->primitivesOffset;\n'
+                                                             '    s32 lists = grid->indexListsOffset;\n'
+                                                             '    s32 cells = grid->cellsOffset;\n'
+                                                             '\n'
+                                                             '    if (header == 0) {\n'
+                                                             '    }\n'
+                                                             '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                             '(s32)sizeof(TerrainTriangle));\n'
+                                                             '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                             'header);\n')],
+ 's after (lists - prims) / 68': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                  ('    u32 header = grid->headerOffset;\n'
+                                   '    u32 prims = grid->primitivesOffset;\n'
+                                   '    u32 lists = grid->indexListsOffset;\n'
+                                   '    u32 cells = grid->cellsOffset;\n'
+                                   '\n'
+                                   '    if (header == 0) {\n'
+                                   '    }\n'
+                                   '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                   '    s32 header = grid->headerOffset;\n'
+                                   '    s32 prims = grid->primitivesOffset;\n'
+                                   '    s32 lists = grid->indexListsOffset;\n'
+                                   '    s32 cells = grid->cellsOffset;\n'
+                                   '\n'
+                                   '    if (header == 0) {\n'
+                                   '    }\n'
+                                   '    DEBUG_PRINT("%d", (lists - prims) / 68);\n'
+                                   '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 's after (lists - prims) / sizeof(TerrainTriangle)': [('#include <string.h>\n',
+                                                        '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                                       ('    u32 header = grid->headerOffset;\n'
+                                                        '    u32 prims = grid->primitivesOffset;\n'
+                                                        '    u32 lists = grid->indexListsOffset;\n'
+                                                        '    u32 cells = grid->cellsOffset;\n'
+                                                        '\n'
+                                                        '    if (header == 0) {\n'
+                                                        '    }\n'
+                                                        '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                                        '    s32 header = grid->headerOffset;\n'
+                                                        '    s32 prims = grid->primitivesOffset;\n'
+                                                        '    s32 lists = grid->indexListsOffset;\n'
+                                                        '    s32 cells = grid->cellsOffset;\n'
+                                                        '\n'
+                                                        '    if (header == 0) {\n'
+                                                        '    }\n'
+                                                        '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                        'sizeof(TerrainTriangle));\n'
+                                                        '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                        'header);\n')],
+ 's after cells / 1000': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    if (header == 0) {\n'
+                           '    }\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    if (header == 0) {\n'
+                           '    }\n'
+                           '    DEBUG_PRINT("%d", cells / 1000);\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 's after prims / 1000': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    if (header == 0) {\n'
+                           '    }\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    if (header == 0) {\n'
+                           '    }\n'
+                           '    DEBUG_PRINT("%d", prims / 1000);\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 's check (cells - lists) / 2': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    if (header == 0) {\n'
+                                  '    }\n'
+                                  '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    DEBUG_PRINT("%d", (cells - lists) / 2);\n'
+                                  '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 's check (lists - prims) / (s32)sizeof(TerrainTriangle)': [('#include <string.h>\n',
+                                                             '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                                            ('    u32 header = grid->headerOffset;\n'
+                                                             '    u32 prims = grid->primitivesOffset;\n'
+                                                             '    u32 lists = grid->indexListsOffset;\n'
+                                                             '    u32 cells = grid->cellsOffset;\n'
+                                                             '\n'
+                                                             '    if (header == 0) {\n'
+                                                             '    }\n'
+                                                             '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                             'header);\n',
+                                                             '    s32 header = grid->headerOffset;\n'
+                                                             '    s32 prims = grid->primitivesOffset;\n'
+                                                             '    s32 lists = grid->indexListsOffset;\n'
+                                                             '    s32 cells = grid->cellsOffset;\n'
+                                                             '\n'
+                                                             '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                             '(s32)sizeof(TerrainTriangle));\n'
+                                                             '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                             'header);\n')],
+ 's check (lists - prims) / 68': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                  ('    u32 header = grid->headerOffset;\n'
+                                   '    u32 prims = grid->primitivesOffset;\n'
+                                   '    u32 lists = grid->indexListsOffset;\n'
+                                   '    u32 cells = grid->cellsOffset;\n'
+                                   '\n'
+                                   '    if (header == 0) {\n'
+                                   '    }\n'
+                                   '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                   '    s32 header = grid->headerOffset;\n'
+                                   '    s32 prims = grid->primitivesOffset;\n'
+                                   '    s32 lists = grid->indexListsOffset;\n'
+                                   '    s32 cells = grid->cellsOffset;\n'
+                                   '\n'
+                                   '    DEBUG_PRINT("%d", (lists - prims) / 68);\n'
+                                   '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 's check (lists - prims) / sizeof(TerrainTriangle)': [('#include <string.h>\n',
+                                                        '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                                       ('    u32 header = grid->headerOffset;\n'
+                                                        '    u32 prims = grid->primitivesOffset;\n'
+                                                        '    u32 lists = grid->indexListsOffset;\n'
+                                                        '    u32 cells = grid->cellsOffset;\n'
+                                                        '\n'
+                                                        '    if (header == 0) {\n'
+                                                        '    }\n'
+                                                        '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                                        '    s32 header = grid->headerOffset;\n'
+                                                        '    s32 prims = grid->primitivesOffset;\n'
+                                                        '    s32 lists = grid->indexListsOffset;\n'
+                                                        '    s32 cells = grid->cellsOffset;\n'
+                                                        '\n'
+                                                        '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                        'sizeof(TerrainTriangle));\n'
+                                                        '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                        'header);\n')],
+ 's check cells / 1000': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    if (header == 0) {\n'
+                           '    }\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    DEBUG_PRINT("%d", cells / 1000);\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 's check prims / 1000': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    if (header == 0) {\n'
+                           '    }\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    DEBUG_PRINT("%d", prims / 1000);\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 's end (cells - lists) / 2': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                '    DEBUG_PRINT("%d", (cells - lists) / 2);\n')],
+ 's end (lists - prims) / (s32)sizeof(TerrainTriangle)': [('#include <string.h>\n',
+                                                           '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                                          ('    u32 header = grid->headerOffset;\n'
+                                                           '    u32 prims = grid->primitivesOffset;\n'
+                                                           '    u32 lists = grid->indexListsOffset;\n'
+                                                           '    u32 cells = grid->cellsOffset;\n'
+                                                           '\n'
+                                                           '    if (header == 0) {\n'
+                                                           '    }\n'
+                                                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                           'header);\n',
+                                                           '    s32 header = grid->headerOffset;\n'
+                                                           '    s32 prims = grid->primitivesOffset;\n'
+                                                           '    s32 lists = grid->indexListsOffset;\n'
+                                                           '    s32 cells = grid->cellsOffset;\n'
+                                                           '\n'
+                                                           '    if (header == 0) {\n'
+                                                           '    }\n'
+                                                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                           'header);\n'),
+                                                          ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                           '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                                           '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                           '(s32)sizeof(TerrainTriangle));\n')],
+ 's end (lists - prims) / 68': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n'),
+                                ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                 '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                 '    DEBUG_PRINT("%d", (lists - prims) / 68);\n')],
+ 's end (lists - prims) / sizeof(TerrainTriangle)': [('#include <string.h>\n',
+                                                      '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                                     ('    u32 header = grid->headerOffset;\n'
+                                                      '    u32 prims = grid->primitivesOffset;\n'
+                                                      '    u32 lists = grid->indexListsOffset;\n'
+                                                      '    u32 cells = grid->cellsOffset;\n'
+                                                      '\n'
+                                                      '    if (header == 0) {\n'
+                                                      '    }\n'
+                                                      '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                                      '    s32 header = grid->headerOffset;\n'
+                                                      '    s32 prims = grid->primitivesOffset;\n'
+                                                      '    s32 lists = grid->indexListsOffset;\n'
+                                                      '    s32 cells = grid->cellsOffset;\n'
+                                                      '\n'
+                                                      '    if (header == 0) {\n'
+                                                      '    }\n'
+                                                      '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n'),
+                                                     ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                      '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                                      '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                      'sizeof(TerrainTriangle));\n')],
+ 's end cells / 1000': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n'),
+                        ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                         '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", cells / 1000);\n')],
+ 's end prims / 1000': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n'),
+                        ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                         '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", prims / 1000);\n')],
+ 'u after (cells - lists) / 2': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    if (header == 0) {\n'
+                                  '    }\n'
+                                  '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                  '    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    if (header == 0) {\n'
+                                  '    }\n'
+                                  '    DEBUG_PRINT("%d", (cells - lists) / 2);\n'
+                                  '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 'u after (lists - prims) / (s32)sizeof(TerrainTriangle)': [('#include <string.h>\n',
+                                                             '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                                            ('    u32 header = grid->headerOffset;\n'
+                                                             '    u32 prims = grid->primitivesOffset;\n'
+                                                             '    u32 lists = grid->indexListsOffset;\n'
+                                                             '    u32 cells = grid->cellsOffset;\n'
+                                                             '\n'
+                                                             '    if (header == 0) {\n'
+                                                             '    }\n'
+                                                             '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                             'header);\n',
+                                                             '    u32 header = grid->headerOffset;\n'
+                                                             '    u32 prims = grid->primitivesOffset;\n'
+                                                             '    u32 lists = grid->indexListsOffset;\n'
+                                                             '    u32 cells = grid->cellsOffset;\n'
+                                                             '\n'
+                                                             '    if (header == 0) {\n'
+                                                             '    }\n'
+                                                             '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                             '(s32)sizeof(TerrainTriangle));\n'
+                                                             '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                             'header);\n')],
+ 'u after (lists - prims) / 68': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                  ('    u32 header = grid->headerOffset;\n'
+                                   '    u32 prims = grid->primitivesOffset;\n'
+                                   '    u32 lists = grid->indexListsOffset;\n'
+                                   '    u32 cells = grid->cellsOffset;\n'
+                                   '\n'
+                                   '    if (header == 0) {\n'
+                                   '    }\n'
+                                   '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                   '    u32 header = grid->headerOffset;\n'
+                                   '    u32 prims = grid->primitivesOffset;\n'
+                                   '    u32 lists = grid->indexListsOffset;\n'
+                                   '    u32 cells = grid->cellsOffset;\n'
+                                   '\n'
+                                   '    if (header == 0) {\n'
+                                   '    }\n'
+                                   '    DEBUG_PRINT("%d", (lists - prims) / 68);\n'
+                                   '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 'u after (lists - prims) / sizeof(TerrainTriangle)': [('#include <string.h>\n',
+                                                        '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                                       ('    u32 header = grid->headerOffset;\n'
+                                                        '    u32 prims = grid->primitivesOffset;\n'
+                                                        '    u32 lists = grid->indexListsOffset;\n'
+                                                        '    u32 cells = grid->cellsOffset;\n'
+                                                        '\n'
+                                                        '    if (header == 0) {\n'
+                                                        '    }\n'
+                                                        '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                                        '    u32 header = grid->headerOffset;\n'
+                                                        '    u32 prims = grid->primitivesOffset;\n'
+                                                        '    u32 lists = grid->indexListsOffset;\n'
+                                                        '    u32 cells = grid->cellsOffset;\n'
+                                                        '\n'
+                                                        '    if (header == 0) {\n'
+                                                        '    }\n'
+                                                        '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                        'sizeof(TerrainTriangle));\n'
+                                                        '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                        'header);\n')],
+ 'u after cells / 1000': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    if (header == 0) {\n'
+                           '    }\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    if (header == 0) {\n'
+                           '    }\n'
+                           '    DEBUG_PRINT("%d", cells / 1000);\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 'u after prims / 1000': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    if (header == 0) {\n'
+                           '    }\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    if (header == 0) {\n'
+                           '    }\n'
+                           '    DEBUG_PRINT("%d", prims / 1000);\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 'u check (cells - lists) / 2': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    if (header == 0) {\n'
+                                  '    }\n'
+                                  '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                  '    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n'
+                                  '\n'
+                                  '    DEBUG_PRINT("%d", (cells - lists) / 2);\n'
+                                  '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 'u check (lists - prims) / (s32)sizeof(TerrainTriangle)': [('#include <string.h>\n',
+                                                             '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                                            ('    u32 header = grid->headerOffset;\n'
+                                                             '    u32 prims = grid->primitivesOffset;\n'
+                                                             '    u32 lists = grid->indexListsOffset;\n'
+                                                             '    u32 cells = grid->cellsOffset;\n'
+                                                             '\n'
+                                                             '    if (header == 0) {\n'
+                                                             '    }\n'
+                                                             '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                             'header);\n',
+                                                             '    u32 header = grid->headerOffset;\n'
+                                                             '    u32 prims = grid->primitivesOffset;\n'
+                                                             '    u32 lists = grid->indexListsOffset;\n'
+                                                             '    u32 cells = grid->cellsOffset;\n'
+                                                             '\n'
+                                                             '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                             '(s32)sizeof(TerrainTriangle));\n'
+                                                             '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                             'header);\n')],
+ 'u check (lists - prims) / 68': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                  ('    u32 header = grid->headerOffset;\n'
+                                   '    u32 prims = grid->primitivesOffset;\n'
+                                   '    u32 lists = grid->indexListsOffset;\n'
+                                   '    u32 cells = grid->cellsOffset;\n'
+                                   '\n'
+                                   '    if (header == 0) {\n'
+                                   '    }\n'
+                                   '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                   '    u32 header = grid->headerOffset;\n'
+                                   '    u32 prims = grid->primitivesOffset;\n'
+                                   '    u32 lists = grid->indexListsOffset;\n'
+                                   '    u32 cells = grid->cellsOffset;\n'
+                                   '\n'
+                                   '    DEBUG_PRINT("%d", (lists - prims) / 68);\n'
+                                   '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 'u check (lists - prims) / sizeof(TerrainTriangle)': [('#include <string.h>\n',
+                                                        '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                                       ('    u32 header = grid->headerOffset;\n'
+                                                        '    u32 prims = grid->primitivesOffset;\n'
+                                                        '    u32 lists = grid->indexListsOffset;\n'
+                                                        '    u32 cells = grid->cellsOffset;\n'
+                                                        '\n'
+                                                        '    if (header == 0) {\n'
+                                                        '    }\n'
+                                                        '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                                        '    u32 header = grid->headerOffset;\n'
+                                                        '    u32 prims = grid->primitivesOffset;\n'
+                                                        '    u32 lists = grid->indexListsOffset;\n'
+                                                        '    u32 cells = grid->cellsOffset;\n'
+                                                        '\n'
+                                                        '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                        'sizeof(TerrainTriangle));\n'
+                                                        '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                        'header);\n')],
+ 'u check cells / 1000': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    if (header == 0) {\n'
+                           '    }\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    DEBUG_PRINT("%d", cells / 1000);\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 'u check prims / 1000': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    if (header == 0) {\n'
+                           '    }\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'
+                           '\n'
+                           '    DEBUG_PRINT("%d", prims / 1000);\n'
+                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n')],
+ 'u end (cells - lists) / 2': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                '    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                '    DEBUG_PRINT("%d", (cells - lists) / 2);\n')],
+ 'u end (lists - prims) / (s32)sizeof(TerrainTriangle)': [('#include <string.h>\n',
+                                                           '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                                          ('    u32 header = grid->headerOffset;\n'
+                                                           '    u32 prims = grid->primitivesOffset;\n'
+                                                           '    u32 lists = grid->indexListsOffset;\n'
+                                                           '    u32 cells = grid->cellsOffset;\n'
+                                                           '\n'
+                                                           '    if (header == 0) {\n'
+                                                           '    }\n'
+                                                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                           'header);\n',
+                                                           '    u32 header = grid->headerOffset;\n'
+                                                           '    u32 prims = grid->primitivesOffset;\n'
+                                                           '    u32 lists = grid->indexListsOffset;\n'
+                                                           '    u32 cells = grid->cellsOffset;\n'
+                                                           '\n'
+                                                           '    if (header == 0) {\n'
+                                                           '    }\n'
+                                                           '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + '
+                                                           'header);\n'),
+                                                          ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                           '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                                           '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                           '(s32)sizeof(TerrainTriangle));\n')],
+ 'u end (lists - prims) / 68': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                 '    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n'
+                                 '\n'
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n'),
+                                ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                 '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                 '    DEBUG_PRINT("%d", (lists - prims) / 68);\n')],
+ 'u end (lists - prims) / sizeof(TerrainTriangle)': [('#include <string.h>\n',
+                                                      '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                                     ('    u32 header = grid->headerOffset;\n'
+                                                      '    u32 prims = grid->primitivesOffset;\n'
+                                                      '    u32 lists = grid->indexListsOffset;\n'
+                                                      '    u32 cells = grid->cellsOffset;\n'
+                                                      '\n'
+                                                      '    if (header == 0) {\n'
+                                                      '    }\n'
+                                                      '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                                                      '    u32 header = grid->headerOffset;\n'
+                                                      '    u32 prims = grid->primitivesOffset;\n'
+                                                      '    u32 lists = grid->indexListsOffset;\n'
+                                                      '    u32 cells = grid->cellsOffset;\n'
+                                                      '\n'
+                                                      '    if (header == 0) {\n'
+                                                      '    }\n'
+                                                      '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n'),
+                                                     ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                      '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                                      '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                      'sizeof(TerrainTriangle));\n')],
+ 'u end cells / 1000': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n'),
+                        ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                         '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", cells / 1000);\n')],
+ 'u end prims / 1000': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n'
+                         '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n'),
+                        ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                         '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", prims / 1000);\n')]}
 
 TRIED = {'before look: CourseId >= 10': "2026-12-04: 21/12 against the source's 15/13; seeded from an earlier agent's scratch "
                                 'file',
@@ -159,4 +843,40 @@ TRIED = {'before look: CourseId >= 10': "2026-12-04: 21/12 against the source's 
  'dead div2 second, check x': "2026-12-05: 16/11 against the source's 15/13",
  'dead div2 second, check header': "2026-12-05: 15/13 against the source's 15/13",
  'dead div8 second, check x': "2026-12-05: 16/11 against the source's 15/13",
- 'dead div8 second, check header': "2026-12-05: 15/13 against the source's 15/13"}
+ 'dead div8 second, check header': "2026-12-05: 15/13 against the source's 15/13",
+ 's after (cells - lists) / 2': "2026-12-06: 15/13 against the source's 15/13",
+ 's after (lists - prims) / (s32)sizeof(TerrainTriangle)': "2026-12-06: 13/6 against the source's 15/13",
+ 's after (lists - prims) / 68': "2026-12-06: 13/6 against the source's 15/13",
+ 's after (lists - prims) / sizeof(TerrainTriangle)': "2026-12-06: 15/4 against the source's 15/13",
+ 's after cells / 1000': "2026-12-06: 8/4 against the source's 15/13",
+ 's after prims / 1000': "2026-12-06: 11/6 against the source's 15/13",
+ 's check (cells - lists) / 2': "2026-12-06: 16/14 against the source's 15/13",
+ 's check (lists - prims) / (s32)sizeof(TerrainTriangle)': "2026-12-06: 17/8 against the source's 15/13",
+ 's check (lists - prims) / 68': "2026-12-06: 17/8 against the source's 15/13",
+ 's check (lists - prims) / sizeof(TerrainTriangle)': "2026-12-06: 15/10 against the source's 15/13",
+ 's check cells / 1000': "2026-12-06: 8/4 against the source's 15/13",
+ 's check prims / 1000': "2026-12-06: 11/6 against the source's 15/13",
+ 's end (cells - lists) / 2': "2026-12-06: 15/13 against the source's 15/13",
+ 's end (lists - prims) / (s32)sizeof(TerrainTriangle)': "2026-12-06: 17/9 against the source's 15/13",
+ 's end (lists - prims) / 68': "2026-12-06: 17/9 against the source's 15/13",
+ 's end (lists - prims) / sizeof(TerrainTriangle)': "2026-12-06: 15/4 against the source's 15/13",
+ 's end cells / 1000': "2026-12-06: 10/10 against the source's 15/13",
+ 's end prims / 1000': "2026-12-06: 11/6 against the source's 15/13",
+ 'u after (cells - lists) / 2': "2026-12-06: 15/13 against the source's 15/13",
+ 'u after (lists - prims) / (s32)sizeof(TerrainTriangle)': "2026-12-06: 15/4 against the source's 15/13",
+ 'u after (lists - prims) / 68': "2026-12-06: 15/4 against the source's 15/13",
+ 'u after (lists - prims) / sizeof(TerrainTriangle)': "2026-12-06: 15/4 against the source's 15/13",
+ 'u after cells / 1000': "2026-12-06: 15/8 against the source's 15/13",
+ 'u after prims / 1000': "2026-12-06: 12/6 against the source's 15/13",
+ 'u check (cells - lists) / 2': "2026-12-06: 16/15 against the source's 15/13",
+ 'u check (lists - prims) / (s32)sizeof(TerrainTriangle)': "2026-12-06: 15/10 against the source's 15/13",
+ 'u check (lists - prims) / 68': "2026-12-06: 15/10 against the source's 15/13",
+ 'u check (lists - prims) / sizeof(TerrainTriangle)': "2026-12-06: 15/10 against the source's 15/13",
+ 'u check cells / 1000': "2026-12-06: 16/9 against the source's 15/13",
+ 'u check prims / 1000': "2026-12-06: 13/8 against the source's 15/13",
+ 'u end (cells - lists) / 2': "2026-12-06: 15/13 against the source's 15/13",
+ 'u end (lists - prims) / (s32)sizeof(TerrainTriangle)': "2026-12-06: 15/4 against the source's 15/13",
+ 'u end (lists - prims) / 68': "2026-12-06: 15/4 against the source's 15/13",
+ 'u end (lists - prims) / sizeof(TerrainTriangle)': "2026-12-06: 15/4 against the source's 15/13",
+ 'u end cells / 1000': "2026-12-06: 15/4 against the source's 15/13",
+ 'u end prims / 1000': "2026-12-06: 12/6 against the source's 15/13"}
