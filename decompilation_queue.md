@@ -7,12 +7,11 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-53 functions: 0 open, 2 improved, 51 stuck, 0 data-blocked.
+53 functions: 1 open, 0 improved, 52 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| wrRaceLogic | UpdatePlayerRaceProgress | 22 | regs |  | 0x1700 | 10 | 2026-12-06 | improved |  |  | registers only (22, 0 masked): r20-r23 rotated; frame and structure right |
-| wrRiderStuntPose | BuildHandstandPose | 296 | struct | 67 | 0xFCC | 9 | 2026-12-06 | improved |  |  | 296 (67 masked): animFrame local fixed track loops; elbow block scheduling, jetSki/animData regs left |
+| wrRaceLogic | UpdatePlayerRaceProgress | 22 | regs |  | 0x1700 | 11 | 2026-12-06 | open |  | start from ledger entry inplace_sa_after_j_type_first_pad44 (289, 0 masked), where mwcc_explain needs one more neighbour on inside, sameArea or type: look for a source form that coalesces a value into one of them | registers only (22, 0 masked): original likely has a named sameArea; in place it moves every register |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 8 | 2026-12-05 | stuck |  |  | registers only; (int)stage CSE temp must be created before the (u8)s one |
 | wave | WaveGenInit | 80 | struct | 1 | 0x139C | 10 | 2026-12-06 | stuck |  |  | registers only (80, 1): extsh test is a register effect; whatif: original keeps OceanSim+0x10000 base copy (59) |
 | wrTutorial | ShowTutorialControlHints | 11 | struct | 2 | 0xFC | 8 | 2026-12-06 | stuck |  |  | registers plus lbzu: print keeps alpha but same code; sprite/x-load numbering left |
@@ -61,6 +60,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRiderPose | BuildRegularPose | 244 | struct | 52 | 0x319C | 8 | 2026-12-06 | stuck |  |  | colouring: hips colour bases/offsets before hint1, sy*follow first in sched tie; 52 masked |
 | waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 79 | struct | 57 | 0x9DC | 9 | 2026-12-06 | stuck |  |  | setup after sinf: viewport width load stays on our critical path (79, 57) |
 | wave | WavePatch_ComputeNormals | 63 | regs |  | 0x18C | 9 | 2026-12-06 | stuck |  |  | registers only (63, 0): colouring order of SR pointers and col |
+| wrRiderStuntPose | BuildHandstandPose | 296 | struct | 67 | 0xFCC | 10 | 2026-12-06 | stuck |  |  | 296 (67 masked): elbow block dependence graph differs (greedy whatif stops at 60 masked after 8 reversals); jetSki/animData regs |
 | wave | WavePatchInit | 70 | regs |  | 0x948 | 10 | 2026-12-06 | stuck |  |  | registers only (70, 0 masked): backend-hoisted OSPanic address must be numbered after the j loop's memsets, plus j above i; no spelling |
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 93 | struct | 71 | 0x4EC | 8 | 2026-12-05 | stuck |  |  | setup: window-index lha loses a height tie; loop float regs |
 | wave | UpdateJetSkiWake | 119 | regs |  | 0x1254 | 8 | 2026-12-05 | stuck |  |  | registers only (119, 0 regs-masked); no decl order or creation-order move |
