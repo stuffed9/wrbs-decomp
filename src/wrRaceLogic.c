@@ -1219,6 +1219,13 @@ static inline f32 AbsF(f32 x) {
 // PAD_STACK(42) is dead named locals under otherB. The segLen root is assigned in its test: assigned first, the test
 // reads the inline's result instead of segLen after the `fmr` (82 masked to 85), though the two roots above match
 // written plainly. `meter` gives the voice branches' volatile registers (47 masked without it, 37 with it).
+// mwcc_explain.py's replay: the inline's result must be numbered among the named locals, below passed and above
+// pastStart (a named sameArea declared there), with type declared before passed and one more neighbour for type.
+// The original then has a named sameArea, but written in place (if/else, with gotos, `||`, `?:`, or `= 0` then
+// `if (AreasOverlap(..)) = 1`) every other register moves (289 masked, 0 left with PAD_STACK(44), sameArea
+// declared after j, type before passed): there the replay needs only one more neighbour for inside, sameArea or
+// type (a value coalesced into it?). An inline returning s32/u16/u8 into an s16 sameArea, `inside = 0` first (42
+// masked), or the nearestRacingLineIdx store moved did not do it.
 void UpdatePlayerRaceProgress(s16 player) {
     Breakable* breakable;
     JetSki* jetSki;

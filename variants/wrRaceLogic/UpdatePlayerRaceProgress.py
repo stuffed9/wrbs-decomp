@@ -500,7 +500,69 @@ VARIANTS = {'i count, j counter': [('                    numLaps = NumLaps;\n'
                       '        same = 0;\n'
                       '    }\n'
                       '    return same;\n'
-                      '}')]}
+                      '}')],
+ 'type_before_passed': [('    s16 type;\n', ''), ('    s32 passed;\n', '    s16 type;\n    s32 passed;\n')],
+ 'inplace_sa_after_j_type_first_pad44': [('    sameArea = AreasOverlap(&playerA, &playerB, &otherA, &otherB);\n',
+                                          '    if (playerA != -1 && (playerA == otherA || playerA == otherB)) {\n'
+                                          '        sameArea = 1;\n'
+                                          '    } else if (playerB != -1 && (playerB == otherA || playerB == otherB)) '
+                                          '{\n'
+                                          '        sameArea = 1;\n'
+                                          '    } else {\n'
+                                          '        sameArea = 0;\n'
+                                          '    }\n'),
+                                         ('    PAD_STACK(42);\n', '    PAD_STACK(44);\n'),
+                                         ('    s16 sameArea;\n', ''),
+                                         ('    s32 j;\n', '    s32 j;\n    s16 sameArea;\n'),
+                                         ('    s16 type;\n', ''),
+                                         ('    s32 passed;\n', '    s16 type;\n    s32 passed;\n')],
+ 'inplace_base_inside0': [('    sameArea = AreasOverlap(&playerA, &playerB, &otherA, &otherB);\n',
+                           '    if (playerA != -1 && (playerA == otherA || playerA == otherB)) {\n'
+                           '        sameArea = 1;\n'
+                           '    } else if (playerB != -1 && (playerB == otherA || playerB == otherB)) {\n'
+                           '        sameArea = 1;\n'
+                           '    } else {\n'
+                           '        sameArea = 0;\n'
+                           '    }\n'),
+                          ('    PAD_STACK(42);\n', '    PAD_STACK(44);\n'),
+                          ('    s16 sameArea;\n', ''),
+                          ('    s32 j;\n', '    s32 j;\n    s16 sameArea;\n'),
+                          ('    s16 type;\n', ''),
+                          ('    s32 passed;\n', '    s16 type;\n    s32 passed;\n'),
+                          ('        type = buoy->type;\n', '        type = buoy->type;\n        inside = 0;\n')],
+ 'inplace_base_sa_store_after_armed': [('    sameArea = AreasOverlap(&playerA, &playerB, &otherA, &otherB);\n',
+                                        '    if (playerA != -1 && (playerA == otherA || playerA == otherB)) {\n'
+                                        '        sameArea = 1;\n'
+                                        '    } else if (playerB != -1 && (playerB == otherA || playerB == otherB)) {\n'
+                                        '        sameArea = 1;\n'
+                                        '    } else {\n'
+                                        '        sameArea = 0;\n'
+                                        '    }\n'),
+                                       ('    PAD_STACK(42);\n', '    PAD_STACK(44);\n'),
+                                       ('    s16 sameArea;\n', ''),
+                                       ('    s32 j;\n', '    s32 j;\n    s16 sameArea;\n'),
+                                       ('    s16 type;\n', ''),
+                                       ('    s32 passed;\n', '    s16 type;\n    s32 passed;\n'),
+                                       ('            if (sameArea != 0) {\n'
+                                        '                ctx->nearestRacingLineIdx = buoyIdx;\n'
+                                        '            }\n',
+                                        ''),
+                                       ('            ctx->buoyCrossSide = -1;\n            ctx->buoyCrossArmed = 1;\n',
+                                        '            ctx->buoyCrossSide = -1;\n'
+                                        '            ctx->buoyCrossArmed = 1;\n'
+                                        '            if (sameArea != 0) {\n'
+                                        '                ctx->nearestRacingLineIdx = buoyIdx;\n'
+                                        '            }\n')],
+ 'areas_ret_s32_sa_s32_pad44': [('static inline s16 AreasOverlap(', 'static inline s32 AreasOverlap('),
+                                ('    s16 sameArea;\n', '    s32 sameArea;\n'),
+                                ('    PAD_STACK(42);\n', '    PAD_STACK(44);\n')],
+ 'areas_ret_u16_pad44': [('static inline s16 AreasOverlap(', 'static inline u16 AreasOverlap('),
+                         ('    PAD_STACK(42);\n', '    PAD_STACK(44);\n')],
+ 'sa_if_call': [('    sameArea = AreasOverlap(&playerA, &playerB, &otherA, &otherB);\n',
+                 '    sameArea = 0;\n'
+                 '    if (AreasOverlap(&playerA, &playerB, &otherA, &otherB)) {\n'
+                 '        sameArea = 1;\n'
+                 '    }\n')]}
 
 TRIED = {'i count, j counter': "2026-12-04: 541/147 against the source's 401/47; seeded from an earlier agent's scratch file",
  'j count': "2026-12-04: 504/158 against the source's 401/47; seeded from an earlier agent's scratch file",
@@ -540,4 +602,11 @@ TRIED = {'i count, j counter': "2026-12-04: 541/147 against the source's 401/47;
  'area_ins_call_42': "2026-12-06: 22/0 against the source's 22/0; wt5 session",
  'area_j_in1_42': "2026-12-06: 312/10 against the source's 22/0; wt5 session",
  'area_stay_in3_42': "2026-12-06: 350/30 against the source's 22/0; wt5 session",
- 'area_j_named_42': "2026-12-06: 41/19 against the source's 22/0; wt5 session"}
+ 'area_j_named_42': "2026-12-06: 41/19 against the source's 22/0; wt5 session",
+ 'type_before_passed': "2026-12-06: 27/0 against the source's 22/0",
+ 'inplace_sa_after_j_type_first_pad44': "2026-12-06: 289/0 against the source's 22/0",
+ 'inplace_base_inside0': "2026-12-06: 42/1 against the source's 22/0",
+ 'inplace_base_sa_store_after_armed': "2026-12-06: 299/11 against the source's 22/0",
+ 'areas_ret_s32_sa_s32_pad44': "2026-12-06: 22/2 against the source's 22/0",
+ 'areas_ret_u16_pad44': "2026-12-06: 22/0 against the source's 22/0",
+ 'sa_if_call': "2026-12-06: 727/336 against the source's 22/0"}
