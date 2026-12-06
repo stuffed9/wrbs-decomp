@@ -1049,7 +1049,319 @@ VARIANTS = {'masks global local': [('    s32 m;\n', '    s32 m;\n    u8* masks;\
                                               ('                GXPosition3s16(x, 0, y);\n',
                                                '                (void)hx;\n'
                                                '                (void)hy;\n'
-                                               '                GXPosition3s16(x, 0, y);\n')]}
+                                               '                GXPosition3s16(x, 0, y);\n')],
+ 'dyA via u': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n'
+                '                dyA = a;\n',
+                '                u = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n'
+                '                dyA = u;\n')],
+ 'dyA via t': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n'
+                '                dyA = a;\n',
+                '                t = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n'
+                '                dyA = t;\n')],
+ 'dyA via new dy after a': [('    s32 a;\n', '    s32 a;\n    s32 dy;\n'),
+                            ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                             'RIPPLE_GRID_W].height) >> 1;\n'
+                             '                dyA = a;\n',
+                             '                dy = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                             'RIPPLE_GRID_W].height) >> 1;\n'
+                             '                dyA = dy;\n')],
+ 'dyA via new dy after m': [('    s32 m;\n', '    s32 m;\n    s32 dy;\n'),
+                            ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                             'RIPPLE_GRID_W].height) >> 1;\n'
+                             '                dyA = a;\n',
+                             '                dy = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                             'RIPPLE_GRID_W].height) >> 1;\n'
+                             '                dyA = dy;\n')],
+ 'dyA via new dy after t': [('    s32 t;\n', '    s32 t;\n    s32 dy;\n'),
+                            ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                             'RIPPLE_GRID_W].height) >> 1;\n'
+                             '                dyA = a;\n',
+                             '                dy = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                             'RIPPLE_GRID_W].height) >> 1;\n'
+                             '                dyA = dy;\n')],
+ 'dyA via new dy after y1': [('    s32 y1;\n', '    s32 y1;\n    s32 dy;\n'),
+                             ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                              'RIPPLE_GRID_W].height) >> 1;\n'
+                              '                dyA = a;\n',
+                              '                dy = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                              'RIPPLE_GRID_W].height) >> 1;\n'
+                              '                dyA = dy;\n')],
+ 'dyA via new dy after offset': [('    s32 offset;\n', '    s32 offset;\n    s32 dy;\n'),
+                                 ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                  'RIPPLE_GRID_W].height) >> 1;\n'
+                                  '                dyA = a;\n',
+                                  '                dy = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                  'RIPPLE_GRID_W].height) >> 1;\n'
+                                  '                dyA = dy;\n')],
+ 'dyA via block dy': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                       '1;\n'
+                       '                dyA = a;\n',
+                       '                s32 dy;\n'
+                       '                dy = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                       '1;\n'
+                       '                dyA = dy;\n')],
+ 'm 15-offset-m': [('                m = 15 - (m + offset);\n', '                m = 15 - offset - m;\n')],
+ 'm 15-m-offset': [('                m = 15 - (m + offset);\n', '                m = 15 - m - offset;\n')],
+ 'm offset+m': [('                m = 15 - (m + offset);\n', '                m = 15 - (offset + m);\n')],
+ 'm += offset': [('                m = 15 - (m + offset);\n',
+                  '                m += offset;\n                m = 15 - m;\n')],
+ 'dyB via a': [('                dyB = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> 1;\n',
+                '                a = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> 1;\n'
+                '                dyB = a;\n')],
+ 'dxA via a too': [('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n',
+                    '                a = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                    '                dxA = a;\n')],
+ 'dxB via a': [('                dxB = (below[col - 1].height - below[col + 1].height) >> 1;\n',
+                '                a = (below[col - 1].height - below[col + 1].height) >> 1;\n'
+                '                dxB = a;\n')],
+ 'dyB dxB via a': [('                dxB = (below[col - 1].height - below[col + 1].height) >> 1;\n',
+                    '                a = (below[col - 1].height - below[col + 1].height) >> 1;\n'
+                    '                dxB = a;\n'),
+                   ('                dyB = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> '
+                    '1;\n',
+                    '                a = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> '
+                    '1;\n'
+                    '                dyB = a;\n')],
+ 'dyB via m': [('                dyB = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> 1;\n',
+                '                m = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> 1;\n'
+                '                dyB = m;\n')],
+ 'dxA via m': [('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n',
+                '                m = (cell[col - 1].height - cell[col + 1].height) >> 1;\n                dxA = m;\n')],
+ 'dyA a cast f32': [('                dyA = a;\n', '                dyA = (f32)a;\n')],
+ 'y y1 s16 (today)': [('    s32 y;\n', '    s16 y;\n'), ('    s32 y1;\n', '    s16 y1;\n')],
+ 'y s16': [('    s32 y;\n', '    s16 y;\n')],
+ 'y1 s16': [('    s32 y1;\n', '    s16 y1;\n')],
+ 'x s16': [('    s32 x;\n', '    s16 x;\n')],
+ 'masks ptr local before loop': [('    s32 m;\n', '    s32 m;\n    u8* masks;\n'),
+                                 ('        for (row = 0; row < RIPPLE_GRID_H - 1; row++) {\n',
+                                  '        masks = WaveBGTitleMasks;\n'
+                                  '        for (row = 0; row < RIPPLE_GRID_H - 1; row++) {\n'),
+                                 ('WaveBGTitleMasks[(row << 7) + col]', 'masks[(row << 7) + col]'),
+                                 ('WaveBGTitleMasks[((row + 1) << 7) + col]', 'masks[((row + 1) << 7) + col]')],
+ 'hx hy both rows, assign then *=k': [('    s32 m;\n', '    s32 m;\n    s32 hx;\n    s32 hy;\n'),
+                                      ('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                                       '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                       'RIPPLE_GRID_W].height) >> 1;\n'
+                                       '                dyA = a;\n',
+                                       '                hx = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                                       '                hy = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                       'RIPPLE_GRID_W].height) >> 1;\n'
+                                       '                dxA = hx;\n'
+                                       '                dyA = hy;\n'),
+                                      ('                dxB = (below[col - 1].height - below[col + 1].height) >> 1;\n'
+                                       '                dyB = (below[col - RIPPLE_GRID_W].height - below[col + '
+                                       'RIPPLE_GRID_W].height) >> 1;\n',
+                                       '                hx = (below[col - 1].height - below[col + 1].height) >> 1;\n'
+                                       '                hy = (below[col - RIPPLE_GRID_W].height - below[col + '
+                                       'RIPPLE_GRID_W].height) >> 1;\n'
+                                       '                dxB = hx;\n'
+                                       '                dyB = hy;\n'),
+                                      ('                dxA *= k;\n                dyA *= k;\n',
+                                       '                dxA *= k;\n                dyA *= k;\n'),
+                                      ('                dxB *= k;\n                dyB *= k;\n',
+                                       '                dxB *= k;\n                dyB *= k;\n')],
+ 'hx hy both rows, * k': [('    s32 m;\n', '    s32 m;\n    s32 hx;\n    s32 hy;\n'),
+                          ('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                           '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) '
+                           '>> 1;\n'
+                           '                dyA = a;\n',
+                           '                hx = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                           '                hy = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) '
+                           '>> 1;\n'),
+                          ('                dxB = (below[col - 1].height - below[col + 1].height) >> 1;\n'
+                           '                dyB = (below[col - RIPPLE_GRID_W].height - below[col + '
+                           'RIPPLE_GRID_W].height) >> 1;\n',
+                           '                hx = (below[col - 1].height - below[col + 1].height) >> 1;\n'
+                           '                hy = (below[col - RIPPLE_GRID_W].height - below[col + '
+                           'RIPPLE_GRID_W].height) >> 1;\n'),
+                          ('                dxA *= k;\n                dyA *= k;\n',
+                           '                dxA = hx * k;\n                dyA = hy * k;\n'),
+                          ('                dxB *= k;\n                dyB *= k;\n',
+                           '                dxB = hx * k;\n                dyB = hy * k;\n')],
+ 'hx hy both rows after t, assign': [('    s32 t;\n', '    s32 t;\n    s32 hx;\n    s32 hy;\n'),
+                                     ('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                                      '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                      'RIPPLE_GRID_W].height) >> 1;\n'
+                                      '                dyA = a;\n',
+                                      '                hx = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                                      '                hy = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                      'RIPPLE_GRID_W].height) >> 1;\n'
+                                      '                dxA = hx;\n'
+                                      '                dyA = hy;\n'),
+                                     ('                dxB = (below[col - 1].height - below[col + 1].height) >> 1;\n'
+                                      '                dyB = (below[col - RIPPLE_GRID_W].height - below[col + '
+                                      'RIPPLE_GRID_W].height) >> 1;\n',
+                                      '                hx = (below[col - 1].height - below[col + 1].height) >> 1;\n'
+                                      '                hy = (below[col - RIPPLE_GRID_W].height - below[col + '
+                                      'RIPPLE_GRID_W].height) >> 1;\n'
+                                      '                dxB = hx;\n'
+                                      '                dyB = hy;\n'),
+                                     ('                dxA *= k;\n                dyA *= k;\n',
+                                      '                dxA *= k;\n                dyA *= k;\n'),
+                                     ('                dxB *= k;\n                dyB *= k;\n',
+                                      '                dxB *= k;\n                dyB *= k;\n')],
+ 'hx hy both rows after t, * k': [('    s32 t;\n', '    s32 t;\n    s32 hx;\n    s32 hy;\n'),
+                                  ('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                                   '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                   'RIPPLE_GRID_W].height) >> 1;\n'
+                                   '                dyA = a;\n',
+                                   '                hx = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                                   '                hy = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                   'RIPPLE_GRID_W].height) >> 1;\n'),
+                                  ('                dxB = (below[col - 1].height - below[col + 1].height) >> 1;\n'
+                                   '                dyB = (below[col - RIPPLE_GRID_W].height - below[col + '
+                                   'RIPPLE_GRID_W].height) >> 1;\n',
+                                   '                hx = (below[col - 1].height - below[col + 1].height) >> 1;\n'
+                                   '                hy = (below[col - RIPPLE_GRID_W].height - below[col + '
+                                   'RIPPLE_GRID_W].height) >> 1;\n'),
+                                  ('                dxA *= k;\n                dyA *= k;\n',
+                                   '                dxA = hx * k;\n                dyA = hy * k;\n'),
+                                  ('                dxB *= k;\n                dyB *= k;\n',
+                                   '                dxB = hx * k;\n                dyB = hy * k;\n')],
+ 'hy only both rows': [('    s32 m;\n', '    s32 m;\n    s32 hy;\n'),
+                       ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                        '1;\n'
+                        '                dyA = a;\n',
+                        '                hy = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                        '1;\n'
+                        '                dyA = hy;\n'),
+                       ('                dyB = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) '
+                        '>> 1;\n',
+                        '                hy = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) '
+                        '>> 1;\n'
+                        '                dyB = hy;\n')],
+ 'dyA via u, alpha A via u': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                               'RIPPLE_GRID_W].height) >> 1;\n'
+                               '                dyA = a;\n',
+                               '                u = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                               'RIPPLE_GRID_W].height) >> 1;\n'
+                               '                dyA = u;\n'),
+                              ('                a = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                               '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                               '                GXPosition3s16(x, 0, y);\n',
+                               '                u = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                               '                a = 255 - MAX_ZERO(255 - MAX_ZERO(u));\n'
+                               '                GXPosition3s16(x, 0, y);\n')],
+ 'dyA via u, alpha both via u': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                  'RIPPLE_GRID_W].height) >> 1;\n'
+                                  '                dyA = a;\n',
+                                  '                u = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                  'RIPPLE_GRID_W].height) >> 1;\n'
+                                  '                dyA = u;\n'),
+                                 ('                a = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                                  '                GXPosition3s16(x, 0, y);\n',
+                                  '                u = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(u));\n'
+                                  '                GXPosition3s16(x, 0, y);\n'),
+                                 ('                a = 255.0f * (dxB + dyB) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                                  '                GXPosition3s16(x, 0, y1);\n',
+                                  '                u = 255.0f * (dxB + dyB) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(u));\n'
+                                  '                GXPosition3s16(x, 0, y1);\n')],
+ 'dyA via a, alpha both via u': [('                a = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                                  '                GXPosition3s16(x, 0, y);\n',
+                                  '                u = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(u));\n'
+                                  '                GXPosition3s16(x, 0, y);\n'),
+                                 ('                a = 255.0f * (dxB + dyB) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                                  '                GXPosition3s16(x, 0, y1);\n',
+                                  '                u = 255.0f * (dxB + dyB) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(u));\n'
+                                  '                GXPosition3s16(x, 0, y1);\n')],
+ 'dyA via a, alpha A via u': [('                a = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                               '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                               '                GXPosition3s16(x, 0, y);\n',
+                               '                u = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                               '                a = 255 - MAX_ZERO(255 - MAX_ZERO(u));\n'
+                               '                GXPosition3s16(x, 0, y);\n')],
+ 'dyA via t, alpha A via t': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                               'RIPPLE_GRID_W].height) >> 1;\n'
+                               '                dyA = a;\n',
+                               '                t = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                               'RIPPLE_GRID_W].height) >> 1;\n'
+                               '                dyA = t;\n'),
+                              ('                a = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                               '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                               '                GXPosition3s16(x, 0, y);\n',
+                               '                t = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                               '                a = 255 - MAX_ZERO(255 - MAX_ZERO(t));\n'
+                               '                GXPosition3s16(x, 0, y);\n')],
+ 'dyA via t, alpha both via t': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                  'RIPPLE_GRID_W].height) >> 1;\n'
+                                  '                dyA = a;\n',
+                                  '                t = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                  'RIPPLE_GRID_W].height) >> 1;\n'
+                                  '                dyA = t;\n'),
+                                 ('                a = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                                  '                GXPosition3s16(x, 0, y);\n',
+                                  '                t = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(t));\n'
+                                  '                GXPosition3s16(x, 0, y);\n'),
+                                 ('                a = 255.0f * (dxB + dyB) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                                  '                GXPosition3s16(x, 0, y1);\n',
+                                  '                t = 255.0f * (dxB + dyB) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(t));\n'
+                                  '                GXPosition3s16(x, 0, y1);\n')],
+ 'dyA via a, alpha both via t': [('                a = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                                  '                GXPosition3s16(x, 0, y);\n',
+                                  '                t = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(t));\n'
+                                  '                GXPosition3s16(x, 0, y);\n'),
+                                 ('                a = 255.0f * (dxB + dyB) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                                  '                GXPosition3s16(x, 0, y1);\n',
+                                  '                t = 255.0f * (dxB + dyB) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(t));\n'
+                                  '                GXPosition3s16(x, 0, y1);\n')],
+ 'dyA via a, alpha A via t': [('                a = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                               '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                               '                GXPosition3s16(x, 0, y);\n',
+                               '                t = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                               '                a = 255 - MAX_ZERO(255 - MAX_ZERO(t));\n'
+                               '                GXPosition3s16(x, 0, y);\n')],
+ 'dyA via u, alpha via t both': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                  'RIPPLE_GRID_W].height) >> 1;\n'
+                                  '                dyA = a;\n',
+                                  '                u = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                  'RIPPLE_GRID_W].height) >> 1;\n'
+                                  '                dyA = u;\n'),
+                                 ('                a = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                                  '                GXPosition3s16(x, 0, y);\n',
+                                  '                t = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(t));\n'
+                                  '                GXPosition3s16(x, 0, y);\n'),
+                                 ('                a = 255.0f * (dxB + dyB) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                                  '                GXPosition3s16(x, 0, y1);\n',
+                                  '                t = 255.0f * (dxB + dyB) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(t));\n'
+                                  '                GXPosition3s16(x, 0, y1);\n')],
+ 'dyA via t, alpha via u both': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                  'RIPPLE_GRID_W].height) >> 1;\n'
+                                  '                dyA = a;\n',
+                                  '                t = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                  'RIPPLE_GRID_W].height) >> 1;\n'
+                                  '                dyA = t;\n'),
+                                 ('                a = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                                  '                GXPosition3s16(x, 0, y);\n',
+                                  '                u = 255.0f * (dxA + dyA) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(u));\n'
+                                  '                GXPosition3s16(x, 0, y);\n'),
+                                 ('                a = 255.0f * (dxB + dyB) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(a));\n'
+                                  '                GXPosition3s16(x, 0, y1);\n',
+                                  '                u = 255.0f * (dxB + dyB) / 1024 - 8.0f;\n'
+                                  '                a = 255 - MAX_ZERO(255 - MAX_ZERO(u));\n'
+                                  '                GXPosition3s16(x, 0, y1);\n')]}
 
 TRIED = {'masks global local': "2026-12-04: 231/41 against the source's 159/4; seeded from an earlier agent's scratch file",
  'masks row': "2026-12-04: 105/27 against the source's 159/4; seeded from an earlier agent's scratch file",
@@ -1199,4 +1511,43 @@ TRIED = {'masks global local': "2026-12-04: 231/41 against the source's 159/4; s
  'ABS in place': "2026-12-05: 17/0 against the source's 13/0",
  'y1 shift offset decl': "2026-12-05: 23/0 against the source's 13/0",
  'fx inline in texcoords': "2026-12-05: did not compile against the source's 13/0",
- 'hx hy ints with (void) reads (diagnosis)': "2026-12-05: 19/0 against the source's 13/0; fakematch"}
+ 'hx hy ints with (void) reads (diagnosis)': "2026-12-05: 19/0 against the source's 13/0; fakematch",
+ 'dyA via u': "2026-12-06: 155/4 against the source's 13/0",
+ 'dyA via t': "2026-12-06: 155/4 against the source's 13/0",
+ 'dyA via new dy after a': "2026-12-06: 282/135 against the source's 13/0",
+ 'dyA via new dy after m': "2026-12-06: 282/135 against the source's 13/0",
+ 'dyA via new dy after t': "2026-12-06: 282/135 against the source's 13/0",
+ 'dyA via new dy after y1': "2026-12-06: 282/135 against the source's 13/0",
+ 'dyA via new dy after offset': "2026-12-06: 282/135 against the source's 13/0",
+ 'dyA via block dy': "2026-12-06: did not compile against the source's 13/0",
+ 'm 15-offset-m': "2026-12-06: 246/51 against the source's 13/0",
+ 'm 15-m-offset': "2026-12-06: 14/2 against the source's 13/0",
+ 'm offset+m': "2026-12-06: 14/0 against the source's 13/0",
+ 'm += offset': "2026-12-06: 13/0 against the source's 13/0",
+ 'dyB via a': "2026-12-06: 125/2 against the source's 13/0",
+ 'dxA via a too': "2026-12-06: 24/0 against the source's 13/0",
+ 'dxB via a': "2026-12-06: 144/6 against the source's 13/0",
+ 'dyB dxB via a': "2026-12-06: 144/10 against the source's 13/0",
+ 'dyB via m': "2026-12-06: 125/2 against the source's 13/0",
+ 'dxA via m': "2026-12-06: 27/0 against the source's 13/0",
+ 'dyA a cast f32': "2026-12-06: 13/0 against the source's 13/0",
+ 'y y1 s16 (today)': "2026-12-06: 144/8 against the source's 13/0",
+ 'y s16': "2026-12-06: 95/4 against the source's 13/0",
+ 'y1 s16': "2026-12-06: 158/5 against the source's 13/0",
+ 'x s16': "2026-12-06: 109/52 against the source's 13/0",
+ 'masks ptr local before loop': "2026-12-06: 140/39 against the source's 13/0",
+ 'hx hy both rows, assign then *=k': "2026-12-06: 282/135 against the source's 13/0",
+ 'hx hy both rows, * k': "2026-12-06: 317/191 against the source's 13/0",
+ 'hx hy both rows after t, assign': "2026-12-06: 282/135 against the source's 13/0",
+ 'hx hy both rows after t, * k': "2026-12-06: 317/191 against the source's 13/0",
+ 'hy only both rows': "2026-12-06: 282/135 against the source's 13/0",
+ 'dyA via u, alpha A via u': "2026-12-06: 13/0 against the source's 13/0",
+ 'dyA via u, alpha both via u': "2026-12-06: 48/36 against the source's 13/0",
+ 'dyA via a, alpha both via u': "2026-12-06: 48/36 against the source's 13/0",
+ 'dyA via a, alpha A via u': "2026-12-06: 13/0 against the source's 13/0",
+ 'dyA via t, alpha A via t': "2026-12-06: 21/0 against the source's 13/0",
+ 'dyA via t, alpha both via t': "2026-12-06: 56/36 against the source's 13/0",
+ 'dyA via a, alpha both via t': "2026-12-06: 56/36 against the source's 13/0",
+ 'dyA via a, alpha A via t': "2026-12-06: 21/0 against the source's 13/0",
+ 'dyA via u, alpha via t both': "2026-12-06: 172/38 against the source's 13/0",
+ 'dyA via t, alpha via u both': "2026-12-06: 172/38 against the source's 13/0"}

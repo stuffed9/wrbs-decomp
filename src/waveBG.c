@@ -1876,8 +1876,11 @@ void WaveBG_DrawWaterMeshMaybe(void) {
 // in a named local: `a` is read again in the block, so the IR doesn't propagate it into the conversion (159
 // wrong lines, 4 with registers masked, with `dyA = (...) >> 1;`). Like `u` for ABS (17 without it) and the mask
 // nibble in `m`, which puts the nibble before `offset` in the `add` (14 without it), it is a guess at the
-// original's scratch ints. mwcc_explain: no declaration order gives the rest; it wants one interference fewer
-// for `a`'s value.
+// original's scratch ints. mwcc_explain: no declaration order gives the rest; `a`'s value has degree 33, so
+// it is coloured early (second simplify pass) and takes r9; one neighbour fewer alone doesn't fix it, and no
+// statement order (mwcc_sched) or reversed decision (mwcc_whatif) does. Also tried: dyA's int in a fresh local,
+// `u` or `t` (155-282: it propagates unless the variable is written again in the block; `u` for dyA and the
+// first alpha gives the same 13), ints for both rows (282+), s16 x/y/y1, a masks pointer, other mask sums.
 void WaveBGDrawVariantA(void) {
     Mtx scale;
     Mtx rot;
