@@ -120,28 +120,25 @@ void LoadSoundVolumeTables(void) {
 
 // TODO: registers: the original keeps the AuxChorus base in r29 and outputMode in the register of the 0 stores
 // (no `li` of its own).
-// Tried: outputMode = MONO in five places and at its declaration, other int types for it, a ternary, an
-// if/else around the call, and rewrite_search.
-// Rounding the arena bounds as the SDK demos do fixed the instruction order around OSCreateHeap.
-// Lead: the output mode block as an inline taking the mode (`SetDefaultOutputMode(SND_OUTPUTMODE_MONO)`) shares the
-// 0 with the zero stores like the original, but then arenaLo/arenaHi take r31 and the frame loses r29 (29 lines).
-// Also tried: the arena block as an inline, declaration orders, `mode == STEREO` as the argument.
-// mwcc_whatif: backend value numbering turns the second SOUND_ARAM_BASE into a copy of the first, and the
-// original keeps that copy where ours propagates it away; reversing that alone gives 8 lines (with the inline
-// lead, 1 line with registers masked). Not found in source: an aramBase local (also initialised at the top),
-// an aramSize local, outputMode = MONO after the zero stores (VN never reuses a named local with two defs).
-// The kept copy may be a stand-in, as in waveBG's mesh loops (docs/matching/tools.md): what it changes is that the
-// first ready instruction after SndInit is the `li 0`, where ours issues the SndAramAllocPtr store first because
-// it is on the critical path. The copy propagation never keeps a copy for being into a variable in C.
-// Also tried: the output mode block as an inline with a local (no change) or one returning the mode (worse).
-// Value numbering replaces an `li` only into a temp (refs/mwcc ValueNumbering.c), so the original's outputMode was a
-// temp: `SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : SND_OUTPUTMODE_MONO)`,
-// or outputMode assigned that ternary, gives every instruction of the body (23 -> 28, left 3 -> 9 from the frame),
-// but only two saved registers (frame 0x20 to the original's 0x28). mwcc_explain's graph search then says the
-// arenaLo copy has to interfere with the ARAM base (live across SndInit) for the third claim, which nothing in the
-// original's code shows; kept copies (mwcc_whatif) are stand-ins for that.
-// Also tried: the ternary with an aramBase or aramSize local, SndAramAllocPtr set before SndInit and read for its
-// argument.
+// outputMode was probably a temp: value numbering replaces an `li` only into a temp (an `@` object, in the coalesce
+// window), and 1080 Avalanche's version of this function (GTEE01 fn_80031988, which takes the arena bounds as
+// parameters) shares the 0 of the stack argument with outputMode in the same way.
+// `SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : SND_OUTPUTMODE_MONO)`
+// (or the block as an inline taking the mode) gives every instruction of the body, but only two saved registers.
+// What is left is the claim order, and the graph can't give it: the arena values (r30) must claim after a value
+// in r31 that lives beside them, and the original's code has none (ARAM base, the 0 and outputMode all start after
+// OSSetArenaLo); mwcc_explain's annealing search asks for exactly those two edges.
+// With the ternary, `arenaHi = (void*)OSRoundDown32B(arenaHi); SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo),
+// arenaHi);` (1080's shape) gives three saved registers and the frame (21 lines, left 6, against 23/3), but the
+// third claim comes from arenaLo's copy living beside arenaHi's rounding, which the original doesn't have, and
+// rounding hi first puts the arena block in another order.
+// mwcc_whatif: the original keeps the copy that value numbering makes of the second SOUND_ARAM_BASE (8 lines
+// alone), which no source spelling found does; it may be a stand-in for the missing edges.
+// Lead: a value that the peephole deletes after colouring (register-allocation.md) would leave no trace; a dead
+// `long long` high word beside the arena values (diagnostic) didn't do it.
+// Tried (see variants/wrSound/InitSound.py): outputMode = MONO in many places, other types, if/else, inlines for
+// the mode or the heap (also with parameters, or the whole body taking the arena bounds), aramBase/aramSize
+// locals, declaration orders, other arena spellings, compilers 1.1 to 2.0.
 void InitSound(void) {
     SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };
     void* arenaLo;

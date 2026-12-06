@@ -591,7 +591,299 @@ VARIANTS = {'ternary_call': [('    s32 outputMode;\n', ''),
                            ('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n'
                             '    SndAramAllocPtr = SOUND_ARAM_BASE;\n',
                             '    SndAramAllocPtr = SOUND_ARAM_BASE;\n'
-                            '    SndInit(64, 2, 62, 0, SndAramAllocPtr - ARGetBaseAddress());\n')]}
+                            '    SndInit(64, 2, 62, 0, SndAramAllocPtr - ARGetBaseAddress());\n')],
+ 'a1080': [('    arenaLo = OSGetArenaLo();\n'
+            '    arenaHi = OSGetArenaHi();\n'
+            '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+            '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+            '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+            '    OSSetArenaLo(arenaHi);\n',
+            '    arenaLo = OSGetArenaLo();\n'
+            '    arenaHi = OSGetArenaHi();\n'
+            '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+            '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), arenaHi);\n'
+            '    OSSetArenaLo(arenaHi);\n')],
+ 'a1080+ifelse_call': [('    s32 outputMode;\n', ''),
+                       ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                       ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                        '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                        '    }\n'
+                        '    SetSoundOutputMode(outputMode);\n',
+                        '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                        '        SetSoundOutputMode(SND_OUTPUTMODE_STEREO);\n'
+                        '    } else {\n'
+                        '        SetSoundOutputMode(SND_OUTPUTMODE_MONO);\n'
+                        '    }\n'),
+                       ('    arenaLo = OSGetArenaLo();\n'
+                        '    arenaHi = OSGetArenaHi();\n'
+                        '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                        '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                        '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                        '    OSSetArenaLo(arenaHi);\n',
+                        '    arenaLo = OSGetArenaLo();\n'
+                        '    arenaHi = OSGetArenaHi();\n'
+                        '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                        '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), arenaHi);\n'
+                        '    OSSetArenaLo(arenaHi);\n')],
+ 'a1080+inline ternary': [('void InitSound(void) {\n',
+                           'static void SetDefaultOutputMode(void) {\n'
+                           '    SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : '
+                           'SND_OUTPUTMODE_MONO);\n'
+                           '}\n'
+                           '\n'
+                           'void InitSound(void) {\n'),
+                          ('    s32 outputMode;\n', ''),
+                          ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                          ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                           '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                           '    }\n'
+                           '    SetSoundOutputMode(outputMode);\n',
+                           '    SetDefaultOutputMode();\n'),
+                          ('    arenaLo = OSGetArenaLo();\n'
+                           '    arenaHi = OSGetArenaHi();\n'
+                           '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                           '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                           '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                           '    OSSetArenaLo(arenaHi);\n',
+                           '    arenaLo = OSGetArenaLo();\n'
+                           '    arenaHi = OSGetArenaHi();\n'
+                           '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                           '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), arenaHi);\n'
+                           '    OSSetArenaLo(arenaHi);\n')],
+ 'a1080+inline with param': [('void InitSound(void) {\n',
+                              'static inline void InitSoundOutputMode(s32 mode) {\n'
+                              '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                              '        mode = SND_OUTPUTMODE_STEREO;\n'
+                              '    }\n'
+                              '    SetSoundOutputMode(mode);\n'
+                              '}\n'
+                              '\n'
+                              'void InitSound(void) {\n'),
+                             ('    s32 outputMode;\n', ''),
+                             ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                             ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                              '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                              '    }\n'
+                              '    SetSoundOutputMode(outputMode);\n',
+                              '    InitSoundOutputMode(SND_OUTPUTMODE_MONO);\n'),
+                             ('    arenaLo = OSGetArenaLo();\n'
+                              '    arenaHi = OSGetArenaHi();\n'
+                              '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                              '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                              '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                              '    OSSetArenaLo(arenaHi);\n',
+                              '    arenaLo = OSGetArenaLo();\n'
+                              '    arenaHi = OSGetArenaHi();\n'
+                              '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                              '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), arenaHi);\n'
+                              '    OSSetArenaLo(arenaHi);\n')],
+ 'a1080+inline_param': [('void InitSound(void) {\n',
+                         'static void SetDefaultOutputMode(s32 mode) {\n'
+                         '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                         '        mode = SND_OUTPUTMODE_STEREO;\n'
+                         '    }\n'
+                         '    SetSoundOutputMode(mode);\n'
+                         '}\n'
+                         '\n'
+                         'void InitSound(void) {\n'),
+                        ('    s32 outputMode;\n', ''),
+                        ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                        ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                         '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                         '    }\n'
+                         '    SetSoundOutputMode(outputMode);\n',
+                         '    SetDefaultOutputMode(SND_OUTPUTMODE_MONO);\n'),
+                        ('    arenaLo = OSGetArenaLo();\n'
+                         '    arenaHi = OSGetArenaHi();\n'
+                         '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                         '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                         '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                         '    OSSetArenaLo(arenaHi);\n',
+                         '    arenaLo = OSGetArenaLo();\n'
+                         '    arenaHi = OSGetArenaHi();\n'
+                         '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                         '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), arenaHi);\n'
+                         '    OSSetArenaLo(arenaHi);\n')],
+ 'a1080+ternary_call': [('    s32 outputMode;\n', ''),
+                        ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                        ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                         '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                         '    }\n'
+                         '    SetSoundOutputMode(outputMode);\n',
+                         '    SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : '
+                         'SND_OUTPUTMODE_MONO);\n'),
+                        ('    arenaLo = OSGetArenaLo();\n'
+                         '    arenaHi = OSGetArenaHi();\n'
+                         '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                         '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                         '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                         '    OSSetArenaLo(arenaHi);\n',
+                         '    arenaLo = OSGetArenaLo();\n'
+                         '    arenaHi = OSGetArenaHi();\n'
+                         '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                         '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), arenaHi);\n'
+                         '    OSSetArenaLo(arenaHi);\n')],
+ 'a1080+ternary_var': [('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                       ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                        '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                        '    }\n'
+                        '    SetSoundOutputMode(outputMode);\n',
+                        '    outputMode = OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : '
+                        'SND_OUTPUTMODE_MONO;\n'
+                        '    SetSoundOutputMode(outputMode);\n'),
+                       ('    arenaLo = OSGetArenaLo();\n'
+                        '    arenaHi = OSGetArenaHi();\n'
+                        '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                        '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                        '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                        '    OSSetArenaLo(arenaHi);\n',
+                        '    arenaLo = OSGetArenaLo();\n'
+                        '    arenaHi = OSGetArenaHi();\n'
+                        '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                        '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), arenaHi);\n'
+                        '    OSSetArenaLo(arenaHi);\n')],
+ 'b1': [('    arenaLo = OSGetArenaLo();\n'
+         '    arenaHi = OSGetArenaHi();\n'
+         '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+         '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+         '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+         '    OSSetArenaLo(arenaHi);\n',
+         '    arenaLo = OSGetArenaLo();\n'
+         '    arenaHi = (void*)OSRoundDown32B(OSGetArenaHi());\n'
+         '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+         '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+         '    OSSetArenaLo(arenaHi);\n')],
+ 'b2': [('    arenaLo = OSGetArenaLo();\n'
+         '    arenaHi = OSGetArenaHi();\n'
+         '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+         '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+         '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+         '    OSSetArenaLo(arenaHi);\n',
+         '    arenaLo = (void*)OSRoundUp32B(OSGetArenaLo());\n'
+         '    arenaHi = OSGetArenaHi();\n'
+         '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+         '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+         '    OSSetArenaLo(arenaHi);\n')],
+ 'b3_argassign': [('    arenaLo = OSGetArenaLo();\n'
+                   '    arenaHi = OSGetArenaHi();\n'
+                   '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                   '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                   '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                   '    OSSetArenaLo(arenaHi);\n',
+                   '    arenaLo = OSGetArenaLo();\n'
+                   '    arenaHi = OSGetArenaHi();\n'
+                   '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), arenaHi = '
+                   '(void*)OSRoundDown32B(arenaHi));\n'
+                   '    OSSetArenaLo(arenaHi);\n')],
+ 'b4': [('    arenaLo = OSGetArenaLo();\n'
+         '    arenaHi = OSGetArenaHi();\n'
+         '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+         '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+         '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+         '    OSSetArenaLo(arenaHi);\n',
+         '    arenaLo = OSGetArenaLo();\n'
+         '    arenaHi = OSGetArenaHi();\n'
+         '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+         '    SoundHeap = OSCreateHeap(arenaLo, arenaHi = (void*)OSRoundDown32B(arenaHi));\n'
+         '    OSSetArenaLo(arenaHi);\n')],
+ 'b5_hiFirstGet': [('    arenaLo = OSGetArenaLo();\n'
+                    '    arenaHi = OSGetArenaHi();\n'
+                    '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                    '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                    '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                    '    OSSetArenaLo(arenaHi);\n',
+                    '    arenaHi = OSGetArenaHi();\n'
+                    '    arenaLo = OSGetArenaLo();\n'
+                    '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                    '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), arenaHi);\n'
+                    '    OSSetArenaLo(arenaHi);\n')],
+ 'b6_lo_round_in_heap_hi_after': [('    arenaLo = OSGetArenaLo();\n'
+                                   '    arenaHi = OSGetArenaHi();\n'
+                                   '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                                   '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                                   '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                                   '    OSSetArenaLo(arenaHi);\n',
+                                   '    arenaLo = OSGetArenaLo();\n'
+                                   '    arenaHi = OSGetArenaHi();\n'
+                                   '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), '
+                                   '(void*)OSRoundDown32B(arenaHi));\n'
+                                   '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                                   '    OSSetArenaLo(arenaHi);\n')],
+ 'b7_heapLo': [('    void* arenaHi;\n', '    void* arenaHi;\n    void* heapLo;\n'),
+               ('    arenaLo = OSGetArenaLo();\n'
+                '    arenaHi = OSGetArenaHi();\n'
+                '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                '    OSSetArenaLo(arenaHi);\n',
+                '    arenaLo = OSGetArenaLo();\n'
+                '    arenaHi = OSGetArenaHi();\n'
+                '    heapLo = (void*)OSRoundUp32B(arenaLo);\n'
+                '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                '    SoundHeap = OSCreateHeap(heapLo, arenaHi);\n'
+                '    OSSetArenaLo(arenaHi);\n')],
+ 'b8_lo_round_var_unsplit': [('    arenaLo = OSGetArenaLo();\n'
+                              '    arenaHi = OSGetArenaHi();\n'
+                              '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                              '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                              '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                              '    OSSetArenaLo(arenaHi);\n',
+                              '    arenaLo = OSGetArenaLo();\n'
+                              '    arenaHi = OSGetArenaHi();\n'
+                              '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                              '    SoundHeap = OSCreateHeap(arenaLo, (void*)OSRoundDown32B(arenaHi));\n'
+                              '    OSSetArenaLo((void*)OSRoundDown32B(arenaHi));\n')],
+ 'heap_inline_params': [('void InitSound(void) {\n',
+                         'static void InitSoundHeap(void* arenaLo, void* arenaHi) {\n'
+                         '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                         '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                         '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                         '    OSSetArenaLo(arenaHi);\n'
+                         '}\n'
+                         '\n'
+                         'void InitSound(void) {\n'),
+                        ('    arenaLo = OSGetArenaLo();\n'
+                         '    arenaHi = OSGetArenaHi();\n'
+                         '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                         '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                         '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                         '    OSSetArenaLo(arenaHi);\n',
+                         '    arenaLo = OSGetArenaLo();\n'
+                         '    arenaHi = OSGetArenaHi();\n'
+                         '    InitSoundHeap(arenaLo, arenaHi);\n')],
+ 'heap_inline_params_direct': [('void InitSound(void) {\n',
+                                'static void InitSoundHeap(void* arenaLo, void* arenaHi) {\n'
+                                '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                                '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                                '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                                '    OSSetArenaLo(arenaHi);\n'
+                                '}\n'
+                                '\n'
+                                'void InitSound(void) {\n'),
+                               ('    arenaLo = OSGetArenaLo();\n'
+                                '    arenaHi = OSGetArenaHi();\n'
+                                '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                                '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                                '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                                '    OSSetArenaLo(arenaHi);\n',
+                                '    InitSoundHeap(OSGetArenaLo(), OSGetArenaHi());\n'),
+                               ('    void* arenaLo;\n    void* arenaHi;\n', '')],
+ 'hooks_after': [('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n    void* arenaLo;\n    void* arenaHi;\n',
+                  '    void* arenaLo;\n'
+                  '    void* arenaHi;\n'
+                  '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n')],
+ 'register_arena': [('    void* arenaLo;\n    void* arenaHi;\n',
+                     '    register void* arenaLo;\n    register void* arenaHi;\n')],
+ 'a_cse': [('    arenaLo = OSGetArenaLo();\n'
+            '    arenaHi = OSGetArenaHi();\n'
+            '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+            '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+            '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+            '    OSSetArenaLo(arenaHi);\n',
+            '    arenaLo = OSGetArenaLo();\n'
+            '    arenaHi = OSGetArenaHi();\n'
+            '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), (void*)OSRoundDown32B(arenaHi));\n'
+            '    OSSetArenaLo((void*)OSRoundDown32B(arenaHi));\n')]}
 
 TRIED = {'ternary_call': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
  'ternary_var': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
@@ -614,7 +906,7 @@ TRIED = {'ternary_call': "2026-12-04: 28/9 against the source's 23/3; seeded fro
  'inline_ret': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
  'inline_ret2': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
  'inline_param': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
- 'arena_hi_first': "2026-12-04: 23/3 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'arena_hi_first': "2026-12-06: 23/3 against the source's 23/3",
  'om after tempDisable': "2026-12-04: 23/3 against the source's 23/3; seeded from an earlier agent's scratch file",
  'om after variation': "2026-12-04: 23/3 against the source's 23/3; seeded from an earlier agent's scratch file",
  'om before callbacks': "2026-12-04: 31/10 against the source's 23/3; seeded from an earlier agent's scratch file",
@@ -648,4 +940,24 @@ TRIED = {'ternary_call': "2026-12-04: 28/9 against the source's 23/3; seeded fro
  'ternary + aramBase': "2026-12-05: 32/11 against the source's 23/3",
  'ternary + aramSize': "2026-12-05: 28/9 against the source's 23/3",
  'alloc first': "2026-12-05: 35/15 against the source's 23/3",
- 'ternary + alloc first': "2026-12-05: 40/22 against the source's 23/3"}
+ 'ternary + alloc first': "2026-12-05: 40/22 against the source's 23/3",
+ 'a1080': "2026-12-06: 24/7 against the source's 23/3",
+ 'a1080+ifelse_call': "2026-12-06: 26/10 against the source's 23/3",
+ 'a1080+inline ternary': "2026-12-06: 21/6 against the source's 23/3",
+ 'a1080+inline with param': "2026-12-06: 21/6 against the source's 23/3",
+ 'a1080+inline_param': "2026-12-06: 21/6 against the source's 23/3",
+ 'a1080+ternary_call': "2026-12-06: 21/6 against the source's 23/3",
+ 'a1080+ternary_var': "2026-12-06: 21/6 against the source's 23/3",
+ 'b1': "2026-12-06: 23/3 against the source's 23/3",
+ 'b2': "2026-12-06: 25/7 against the source's 23/3",
+ 'b3_argassign': "2026-12-06: 24/5 against the source's 23/3; fakematch",
+ 'b4': "2026-12-06: 25/4 against the source's 23/3; fakematch",
+ 'b5_hiFirstGet': "2026-12-06: 26/10 against the source's 23/3",
+ 'b6_lo_round_in_heap_hi_after': "2026-12-06: 24/5 against the source's 23/3",
+ 'b7_heapLo': "2026-12-06: 23/3 against the source's 23/3",
+ 'b8_lo_round_var_unsplit': "2026-12-06: 25/4 against the source's 23/3",
+ 'heap_inline_params': "2026-12-06: 23/3 against the source's 23/3",
+ 'heap_inline_params_direct': "2026-12-06: 26/7 against the source's 23/3",
+ 'hooks_after': "2026-12-06: 23/3 against the source's 23/3",
+ 'register_arena': "2026-12-06: 23/3 against the source's 23/3",
+ 'a_cse': "2026-12-06: 24/5 against the source's 23/3"}
