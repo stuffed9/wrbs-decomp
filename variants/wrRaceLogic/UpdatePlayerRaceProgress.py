@@ -412,7 +412,95 @@ VARIANTS = {'i count, j counter': [('                    numLaps = NumLaps;\n'
                    '                                if (PitCrewVoiceEnabledMaybe != 0 && ctx->smthBuoyMissed != 0) {\n'
                    '                                    QueueBuoyTurboVoice(player);\n'
                    '                                }\n'
-                   '                            }\n')]}
+                   '                            }\n')],
+ 'seglen_plain': [('        if ((segLen = sqrtf(dx * dx + dz * dz)) > 0.0f) {',
+                   '        segLen = sqrtf(dx * dx + dz * dz);\n        if (segLen > 0.0f) {')],
+ 'no_meter': [('                                    jetSki = &JetSkis[player];\n'
+               '                                    meter = jetSki->turboMeter;\n'
+               '                                    if (meter < TURBO_METER_MAX && GameKind.difficulty == 0 &&\n'
+               '                                        (RaceContexts[player].turboPassiveSpeedBoost & 3) != 2 &&\n'
+               '                                        jetSki->anim != ANIM_FALLEN && jetSki->anim != ANIM_HOLD_ON) '
+               '{\n'
+               '                                        QueueVoiceSfx(1, meter * 4 / 76, 8, 0, 2, 0);\n'
+               '                                    }\n',
+               '                                    jetSki = &JetSkis[player];\n'
+               '                                    if (jetSki->turboMeter < TURBO_METER_MAX && GameKind.difficulty == '
+               '0 &&\n'
+               '                                        (RaceContexts[player].turboPassiveSpeedBoost & 3) != 2 &&\n'
+               '                                        jetSki->anim != ANIM_FALLEN && jetSki->anim != ANIM_HOLD_ON) '
+               '{\n'
+               '                                        QueueVoiceSfx(1, jetSki->turboMeter * 4 / 76, 8, 0, 2, 0);\n'
+               '                                    }\n'),
+              ('                                    jetSki = &JetSkis[player];\n'
+               '                                    meter = jetSki->turboMeter;\n'
+               '                                    if (meter < TURBO_METER_MAX && GameKind.difficulty == 0 &&\n'
+               '                                        (RaceContexts[player].turboPassiveSpeedBoost & 3) != 2 &&\n'
+               '                                        jetSki->anim != ANIM_FALLEN && jetSki->anim != ANIM_HOLD_ON) '
+               '{\n'
+               '                                        QueueVoiceSfx(1, meter * 4 / 76, 8, 0, 2, 0);\n'
+               '                                    }\n',
+               '                                    jetSki = &JetSkis[player];\n'
+               '                                    if (jetSki->turboMeter < TURBO_METER_MAX && GameKind.difficulty == '
+               '0 &&\n'
+               '                                        (RaceContexts[player].turboPassiveSpeedBoost & 3) != 2 &&\n'
+               '                                        jetSki->anim != ANIM_FALLEN && jetSki->anim != ANIM_HOLD_ON) '
+               '{\n'
+               '                                        QueueVoiceSfx(1, jetSki->turboMeter * 4 / 76, 8, 0, 2, 0);\n'
+               '                                    }\n'),
+              ('    s32 meter;\n', '')],
+ 'sfb_local': [('    dx = PlayerX - buoys[StartFinishBuoyIndex].position.x;\n'
+                '    dz = PlayerZ - buoys[StartFinishBuoyIndex].position.z;\n'
+                '    d1 = dx * buoys[StartFinishBuoyIndex].forwardDirXZ.x + dz * '
+                'buoys[StartFinishBuoyIndex].forwardDirXZ.y;\n',
+                '    sfb = &buoys[StartFinishBuoyIndex];\n'
+                '    dx = PlayerX - sfb->position.x;\n'
+                '    dz = PlayerZ - sfb->position.z;\n'
+                '    d1 = dx * sfb->forwardDirXZ.x + dz * sfb->forwardDirXZ.y;\n'),
+               ('    Breakable* breakable;\n', '    Buoy* sfb;\n    Breakable* breakable;\n')],
+ 'type_block': [('    s16 type;\n', ''), ('        type = buoy->type;\n', '        s16 type = buoy->type;\n\n')],
+ 'type_s32': [('    s16 type;\n', '    s32 type;\n')],
+ 'buoy_before_idx': [('    buoyIdx = ctx->nextLapProgress;\n    buoy = &RacingLineLap1BuoyArray[buoyIdx];\n',
+                      '    buoy = &RacingLineLap1BuoyArray[ctx->nextLapProgress];\n'
+                      '    buoyIdx = ctx->nextLapProgress;\n')],
+ 'buoyIdx_s32': [('    s16 buoyIdx;\n', '    s32 buoyIdx;\n')],
+ 'area_j_call_42': [('    s16 sameArea;\n', ''), ('    s32 j;\n', '    s32 j;\n    s16 sameArea;\n')],
+ 'area_ins_call_42': [('    s16 sameArea;\n', ''), ('    s32 inside;\n', '    s32 inside;\n    s16 sameArea;\n')],
+ 'area_j_in1_42': [('    s16 sameArea;\n', ''),
+                   ('    s32 j;\n', '    s32 j;\n    s16 sameArea;\n'),
+                   ('    sameArea = AreasOverlap(&playerA, &playerB, &otherA, &otherB);\n',
+                    '    if (playerA != -1 && (playerA == otherA || playerA == otherB)) {\n'
+                    '        sameArea = 1;\n'
+                    '    } else if (playerB != -1 && (playerB == otherA || playerB == otherB)) {\n'
+                    '        sameArea = 1;\n'
+                    '    } else {\n'
+                    '        sameArea = 0;\n'
+                    '    }\n')],
+ 'area_stay_in3_42': [('    sameArea = AreasOverlap(&playerA, &playerB, &otherA, &otherB);\n',
+                       '    sameArea = (playerA != -1 && (playerA == otherA || playerA == otherB)) ||\n'
+                       '               (playerB != -1 && (playerB == otherA || playerB == otherB));\n')],
+ 'area_j_named_42': [('    s16 sameArea;\n', ''),
+                     ('    s32 j;\n', '    s32 j;\n    s16 sameArea;\n'),
+                     ('static inline s16 AreasOverlap(s16* a1, s16* b1, s16* a2, s16* b2) {\n'
+                      '    if (*a1 != -1 && (*a1 == *a2 || *a1 == *b2)) {\n'
+                      '        return 1;\n'
+                      '    }\n'
+                      '    if (*b1 != -1 && (*b1 == *a2 || *b1 == *b2)) {\n'
+                      '        return 1;\n'
+                      '    }\n'
+                      '    return 0;\n'
+                      '}',
+                      'static inline s16 AreasOverlap(s16* a1, s16* b1, s16* a2, s16* b2) {\n'
+                      '    s16 same;\n'
+                      '\n'
+                      '    if (*a1 != -1 && (*a1 == *a2 || *a1 == *b2)) {\n'
+                      '        same = 1;\n'
+                      '    } else if (*b1 != -1 && (*b1 == *a2 || *b1 == *b2)) {\n'
+                      '        same = 1;\n'
+                      '    } else {\n'
+                      '        same = 0;\n'
+                      '    }\n'
+                      '    return same;\n'
+                      '}')]}
 
 TRIED = {'i count, j counter': "2026-12-04: 541/147 against the source's 401/47; seeded from an earlier agent's scratch file",
  'j count': "2026-12-04: 504/158 against the source's 401/47; seeded from an earlier agent's scratch file",
@@ -432,7 +520,7 @@ TRIED = {'i count, j counter': "2026-12-04: 541/147 against the source's 401/47;
  'numlaps_assign_in_cond': "2026-12-06: 350/39 against the source's 350/39; 2026-12-06 wt3",
  'no_lap_prints': "2026-12-06: 355/46 against the source's 350/39; 2026-12-06 wt3",
  'old_loop': "2026-12-06: 389/39 against the source's 350/39; 2026-12-06 wt3",
- 'areas_in_place': "2026-12-06: 363/39 against the source's 87/39",
+ 'areas_in_place': "2026-12-06: 312/10 against the source's 22/0; wt5 session",
  'areas_by_value': "2026-12-06: 96/42 against the source's 87/39",
  'areas_named_result': "2026-12-06: 87/39 against the source's 87/39",
  'areas_single_or': "2026-12-06: 111/59 against the source's 87/39",
@@ -440,4 +528,16 @@ TRIED = {'i count, j counter': "2026-12-04: 541/147 against the source's 401/47;
  'no_type_local': "2026-12-06: 132/45 against the source's 87/39",
  'voice_jetski_written_out': "2026-12-06: 93/41 against the source's 87/39",
  'voice_ctx_boost': "2026-12-06: 404/43 against the source's 87/39",
- 'voice_helper': "2026-12-06: 87/39 against the source's 87/39"}
+ 'voice_helper': "2026-12-06: 87/39 against the source's 87/39",
+ 'seglen_plain': "2026-12-06: 25/2 against the source's 22/0; wt5 session",
+ 'no_meter': "2026-12-06: 32/0 against the source's 22/0; wt5 session",
+ 'sfb_local': "2026-12-06: 37/0 against the source's 22/0; wt5 session",
+ 'type_block': "2026-12-06: 58/0 against the source's 22/0; wt5 session",
+ 'type_s32': "2026-12-06: 22/3 against the source's 22/0; wt5 session",
+ 'buoy_before_idx': "2026-12-06: 22/0 against the source's 22/0; wt5 session",
+ 'buoyIdx_s32': "2026-12-06: 22/0 against the source's 22/0; wt5 session",
+ 'area_j_call_42': "2026-12-06: 22/0 against the source's 22/0; wt5 session",
+ 'area_ins_call_42': "2026-12-06: 22/0 against the source's 22/0; wt5 session",
+ 'area_j_in1_42': "2026-12-06: 312/10 against the source's 22/0; wt5 session",
+ 'area_stay_in3_42': "2026-12-06: 350/30 against the source's 22/0; wt5 session",
+ 'area_j_named_42': "2026-12-06: 41/19 against the source's 22/0; wt5 session"}

@@ -1180,23 +1180,46 @@ static inline s16 AreasOverlap(s16* a1, s16* b1, s16* a2, s16* b2) {
     return 0;
 }
 
-// TODO: registers and the frame are left (87 masked, 39 with registers masked).
-// Registers: r20 to r23 are rotated (sameArea, buoyIdx's load, type, passed) and two pairs of volatile ones in the
-// voice branches. mwcc_explain.py's annealing gives every GPR with the inline's result numbered just after `inside`
-// (a named local there: in place, at any declaration position, the saved registers go wrong again), `type` a temp
-// numbered after the mulli of ctx (no `type` local, reading buoy->type at each test, gives 132), and the load of
-// buoyIdx a CSE numbered after the `extsh` of player. The voice branches' jetSki in another declaration position,
-// JetSkis[player] written out or ctx->turboPassiveSpeedBoost made them worse or did nothing.
-// The original's `if (segLen > 0.0f)` reads segLen after the `fmr` (`segLen = dist = sqrtf(...)` does it, 100).
-// Frame: the original's is 0x50 bigger. Its sqrtf slots are at 0x3C, 0x38 and 0x1C, with 3 words under the third,
-// 6 words between the second and the third (inline temps of the code between them), and 11 words of locals with
-// slots between the first and otherB (0x6C); the word above playerA is alignment. A value inline for the three ABS
-// (`return x >= 0 ? x : -x;`, 85 masked) gives the 3 words under the third slot (IR lowering temps) and puts it at
-// 0x1C, but UpdatePlayerStuntModeProgress matches with the macro on the same crossing lines (AbsF there: 0 to 16).
-// An `IsWithinLine(buoy, x, z)` inline with dx, dz, side and a named result for the start line test, with that
-// AbsF, gives 5 of the 6 words and the 3 under the third slot (frame 0xA8), but `within` then takes a slot.
+// fabricated: the start line test. As an inline it explains the buoy pointer that the original computes again
+// for it, and its expansion's objects put the last sqrtf slot at the original's 0x1C.
+// TODO: PAD_STACK_INLINED(8) is 2 words of the expansion that x, z, dx and dz don't explain.
+static inline s16 IsWithinLine(Buoy* buoy, f32 x, f32 z) {
+    f32 dx;
+    f32 dz;
+    f32 side;
+    s16 within;
+    PAD_STACK_INLINED(8);
+
+    if (buoy->isLine != 1) {
+        within = 0;
+    } else {
+        dx = x - buoy->linePoint2.x;
+        dz = z - buoy->linePoint2.z;
+        side = dx * buoy->sideDirXZ.x + dz * buoy->sideDirXZ.y;
+        if (StartGridSideFlippedMaybe == 0) {
+            within = side <= 2.0f * buoy->halfWidth + LineCrossingMargin;
+        } else {
+            within = side >= -LineCrossingMargin;
+        }
+    }
+    return within;
+}
+
+// fabricated: a value inline, not the ABS macro, for the three IR lowering temps under the last sqrtf slot
+// (UpdatePlayerStuntModeProgress matches with the macro on the same lines).
+static inline f32 AbsF(f32 x) {
+    return x >= 0 ? x : -x;
+}
+
+// TODO: registers are left (22 masked wrong lines, 0 with registers and r1 offsets masked): r20 to r23 are rotated
+// (AreasOverlap's result, type, the load of buoyIdx, the camera pointer of the gate loop). mwcc_explain.py finds no
+// declaration order; its annealing wants the inline's result numbered as a named local between j and inside, and
+// `type` a temp. A named sameArea (in place, as an inline local, declared there or elsewhere), `type` in block scope
+// or s32, and buoyIdx assigned after buoy or s32 did nothing or worse.
+// PAD_STACK(42) is dead named locals under otherB. The segLen root is assigned in its test: assigned first, the test
+// reads the inline's result instead of segLen after the `fmr` (82 masked to 85), though the two roots above match
+// written plainly. `meter` gives the voice branches' volatile registers (47 masked without it, 37 with it).
 void UpdatePlayerRaceProgress(s16 player) {
-    Buoy* sfb;
     Breakable* breakable;
     JetSki* jetSki;
     s16 isHuman;
@@ -1214,7 +1237,7 @@ void UpdatePlayerRaceProgress(s16 player) {
     s32 played;
     s32 j;
     s32 inside;
-    s16 within;
+    s32 meter;
     s32 sfxPlayed;
     s32 fracMs;
     s32 time;
@@ -1236,6 +1259,7 @@ void UpdatePlayerRaceProgress(s16 player) {
     f32 proj;
     f32 segLen;
     f32 frac;
+    PAD_STACK(42);
 
     if (player == 0) {
         NewLapRecordThisFrame = 0;
@@ -1354,10 +1378,11 @@ void UpdatePlayerRaceProgress(s16 player) {
                                 }
                                 if (PitCrewVoiceEnabledMaybe != 0 && ctx->smthBuoyMissed != 0) {
                                     jetSki = &JetSkis[player];
-                                    if (jetSki->turboMeter < TURBO_METER_MAX && GameKind.difficulty == 0 &&
+                                    meter = jetSki->turboMeter;
+                                    if (meter < TURBO_METER_MAX && GameKind.difficulty == 0 &&
                                         (RaceContexts[player].turboPassiveSpeedBoost & 3) != 2 &&
                                         jetSki->anim != ANIM_FALLEN && jetSki->anim != ANIM_HOLD_ON) {
-                                        QueueVoiceSfx(1, jetSki->turboMeter * 4 / 76, 8, 0, 2, 0);
+                                        QueueVoiceSfx(1, meter * 4 / 76, 8, 0, 2, 0);
                                     }
                                 }
                             } else {
@@ -1366,10 +1391,11 @@ void UpdatePlayerRaceProgress(s16 player) {
                                 }
                                 if (PitCrewVoiceEnabledMaybe != 0 && ctx->smthBuoyMissed != 0) {
                                     jetSki = &JetSkis[player];
-                                    if (jetSki->turboMeter < TURBO_METER_MAX && GameKind.difficulty == 0 &&
+                                    meter = jetSki->turboMeter;
+                                    if (meter < TURBO_METER_MAX && GameKind.difficulty == 0 &&
                                         (RaceContexts[player].turboPassiveSpeedBoost & 3) != 2 &&
                                         jetSki->anim != ANIM_FALLEN && jetSki->anim != ANIM_HOLD_ON) {
-                                        QueueVoiceSfx(1, jetSki->turboMeter * 4 / 76, 8, 0, 2, 0);
+                                        QueueVoiceSfx(1, meter * 4 / 76, 8, 0, 2, 0);
                                     }
                                 }
                             }
@@ -1459,11 +1485,11 @@ void UpdatePlayerRaceProgress(s16 player) {
             dx = PlayerX - buoy->position.x;
             dz = PlayerZ - buoy->position.z;
             dot = dx * fx + dz * fz;
-            dot = ABS(dot);
+            dot = AbsF(dot);
             dx = JetSkis[player].prevFramePosition.x - buoy->position.x;
             dz = JetSkis[player].prevFramePosition.z - buoy->position.z;
             dist = dx * fx + dz * fz;
-            dist = ABS(dist);
+            dist = AbsF(dist);
             dot /= dot + dist;
             fracMs = 33.0f * dot;
             if (buoy->type == 3) {
@@ -1618,26 +1644,12 @@ void UpdatePlayerRaceProgress(s16 player) {
 
     // Crossing the start line backwards and forwards
     buoys = RacingLineLap1BuoyArray;
-    sfb = &buoys[StartFinishBuoyIndex];
-    dx = PlayerX - sfb->position.x;
-    dz = PlayerZ - sfb->position.z;
-    d1 = dx * sfb->forwardDirXZ.x + dz * sfb->forwardDirXZ.y;
+    dx = PlayerX - buoys[StartFinishBuoyIndex].position.x;
+    dz = PlayerZ - buoys[StartFinishBuoyIndex].position.z;
+    d1 = dx * buoys[StartFinishBuoyIndex].forwardDirXZ.x + dz * buoys[StartFinishBuoyIndex].forwardDirXZ.y;
     pastStart = d1 > 0.0f;
-    if (ABS(d1) < 150.0f) {
-        sfb = &buoys[StartFinishBuoyIndex];
-        if (sfb->isLine != 1) {
-            within = 0;
-        } else {
-            dx = PlayerX - sfb->linePoint2.x;
-            dz = PlayerZ - sfb->linePoint2.z;
-            side = dx * sfb->sideDirXZ.x + dz * sfb->sideDirXZ.y;
-            if (StartGridSideFlippedMaybe == 0) {
-                within = side <= 2.0f * sfb->halfWidth + LineCrossingMargin;
-            } else {
-                within = side >= -LineCrossingMargin;
-            }
-        }
-        if (within && PointsShareAABB(PlayerX, PlayerZ, sfb->position.x, buoys[StartFinishBuoyIndex].position.z)) {
+    if (AbsF(d1) < 150.0f) {
+        if (IsWithinLine(&buoys[StartFinishBuoyIndex], PlayerX, PlayerZ) && PointsShareAABB(PlayerX, PlayerZ, buoys[StartFinishBuoyIndex].position.x, buoys[StartFinishBuoyIndex].position.z)) {
             if (pastStart && ctx->wasPastStartLine == 0 && ctx->currentLapForBuoys < ctx->currentLap) {
                 ctx->currentLapForBuoys++;
             } else if (!pastStart && ctx->wasPastStartLine != 0 && ctx->currentLapForBuoys > -50) {
@@ -1659,8 +1671,7 @@ void UpdatePlayerRaceProgress(s16 player) {
         }
         dx = buoys[buoys[idx].nextCourseIdx].position.x - buoys[idx].position.x;
         dz = buoys[buoys[idx].nextCourseIdx].position.z - buoys[idx].position.z;
-        segLen = sqrtf(dx * dx + dz * dz);
-        if (segLen > 0.0f) {
+        if ((segLen = sqrtf(dx * dx + dz * dz)) > 0.0f) {
             dx /= segLen;
             dz /= segLen;
         }
