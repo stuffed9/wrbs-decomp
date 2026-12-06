@@ -1006,7 +1006,1556 @@ VARIANTS = {'inMode_first': [('        if ((state->champCourseRaced[course] == 0
                                                '        course = CourseMenuOrder[state->courseSelection];\n'
                                                '        inDifficulty = CourseInDifficulty[course];\n'
                                                '        if (state->courseSelection < 0) {\n'
-                                               '        }\n')]}
+                                               '        }\n')],
+ 'cscc_v1: after course (int)c+1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        DEBUG_PRINT("course %d\\n", (int)course + 1);\n')],
+ 'cscc_v1: after course 8-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        DEBUG_PRINT("course %d\\n", 8 - course);\n')],
+ 'cscc_v1: after course c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        DEBUG_PRINT("course %d\\n", course);\n')],
+ 'cscc_v1: after course c!=0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                 '        course = CourseMenuOrder[state->courseSelection];\n'
+                                 '        DEBUG_PRINT("course %d\\n", course != 0);\n')],
+ 'cscc_v1: after course c+1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        DEBUG_PRINT("course %d\\n", course + 1);\n')],
+ 'cscc_v1: after course c,d': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        DEBUG_PRINT("course %d\\n", course, inDifficulty);\n')],
+ 'cscc_v1: after course c/2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        DEBUG_PRINT("course %d\\n", course / 2);\n')],
+ 'cscc_v1: after course c>>1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                 '        course = CourseMenuOrder[state->courseSelection];\n'
+                                 '        DEBUG_PRINT("course %d\\n", course >> 1);\n')],
+ 'cscc_v1: after course d': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        DEBUG_PRINT("course %d\\n", inDifficulty);\n')],
+ 'cscc_v1: after course d!=0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                 '        course = CourseMenuOrder[state->courseSelection];\n'
+                                 '        DEBUG_PRINT("course %d\\n", inDifficulty != 0);\n')],
+ 'cscc_v1: after course d/2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        DEBUG_PRINT("course %d\\n", inDifficulty / 2);\n')],
+ 'cscc_v1: after course mode': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                 '        course = CourseMenuOrder[state->courseSelection];\n'
+                                 '        DEBUG_PRINT("course %d\\n", CourseInMode[course]);\n')],
+ 'cscc_v1: after course raced': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                  '        DEBUG_PRINT("course %d\\n", state->champCourseRaced[course]);\n')],
+ 'cscc_v1: after course sel': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        DEBUG_PRINT("course %d\\n", state->courseSelection);\n')],
+ 'cscc_v1: after course sel/2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                  '        DEBUG_PRINT("course %d\\n", state->courseSelection / 2);\n')],
+ 'cscc_v1: after course start': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                  '        DEBUG_PRINT("course %d\\n", start);\n')],
+ 'cscc_v1: after course tries': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                  '        DEBUG_PRINT("course %d\\n", tries);\n')],
+ 'cscc_v1: after course tries/2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        DEBUG_PRINT("course %d\\n", tries / 2);\n')],
+ 'cscc_v1: after inDiff (int)c+1': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                     '        inDifficulty = CourseInDifficulty[course];\n'
+                                     '        DEBUG_PRINT("course %d\\n", (int)course + 1);\n')],
+ 'cscc_v1: after inDiff 8-c': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                '        inDifficulty = CourseInDifficulty[course];\n'
+                                '        DEBUG_PRINT("course %d\\n", 8 - course);\n')],
+ 'cscc_v1: after inDiff c': [('        inDifficulty = CourseInDifficulty[course];\n',
+                              '        inDifficulty = CourseInDifficulty[course];\n'
+                              '        DEBUG_PRINT("course %d\\n", course);\n')],
+ 'cscc_v1: after inDiff c!=0': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                 '        inDifficulty = CourseInDifficulty[course];\n'
+                                 '        DEBUG_PRINT("course %d\\n", course != 0);\n')],
+ 'cscc_v1: after inDiff c+1': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                '        inDifficulty = CourseInDifficulty[course];\n'
+                                '        DEBUG_PRINT("course %d\\n", course + 1);\n')],
+ 'cscc_v1: after inDiff c,d': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                '        inDifficulty = CourseInDifficulty[course];\n'
+                                '        DEBUG_PRINT("course %d\\n", course, inDifficulty);\n')],
+ 'cscc_v1: after inDiff c/2': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                '        inDifficulty = CourseInDifficulty[course];\n'
+                                '        DEBUG_PRINT("course %d\\n", course / 2);\n')],
+ 'cscc_v1: after inDiff c>>1': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                 '        inDifficulty = CourseInDifficulty[course];\n'
+                                 '        DEBUG_PRINT("course %d\\n", course >> 1);\n')],
+ 'cscc_v1: after inDiff d': [('        inDifficulty = CourseInDifficulty[course];\n',
+                              '        inDifficulty = CourseInDifficulty[course];\n'
+                              '        DEBUG_PRINT("course %d\\n", inDifficulty);\n')],
+ 'cscc_v1: after inDiff d!=0': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                 '        inDifficulty = CourseInDifficulty[course];\n'
+                                 '        DEBUG_PRINT("course %d\\n", inDifficulty != 0);\n')],
+ 'cscc_v1: after inDiff d/2': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                '        inDifficulty = CourseInDifficulty[course];\n'
+                                '        DEBUG_PRINT("course %d\\n", inDifficulty / 2);\n')],
+ 'cscc_v1: after inDiff mode': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                 '        inDifficulty = CourseInDifficulty[course];\n'
+                                 '        DEBUG_PRINT("course %d\\n", CourseInMode[course]);\n')],
+ 'cscc_v1: after inDiff raced': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                  '        inDifficulty = CourseInDifficulty[course];\n'
+                                  '        DEBUG_PRINT("course %d\\n", state->champCourseRaced[course]);\n')],
+ 'cscc_v1: after inDiff sel': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                '        inDifficulty = CourseInDifficulty[course];\n'
+                                '        DEBUG_PRINT("course %d\\n", state->courseSelection);\n')],
+ 'cscc_v1: after inDiff sel/2': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                  '        inDifficulty = CourseInDifficulty[course];\n'
+                                  '        DEBUG_PRINT("course %d\\n", state->courseSelection / 2);\n')],
+ 'cscc_v1: after inDiff start': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                  '        inDifficulty = CourseInDifficulty[course];\n'
+                                  '        DEBUG_PRINT("course %d\\n", start);\n')],
+ 'cscc_v1: after inDiff tries': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                  '        inDifficulty = CourseInDifficulty[course];\n'
+                                  '        DEBUG_PRINT("course %d\\n", tries);\n')],
+ 'cscc_v1: after inDiff tries/2': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                    '        inDifficulty = CourseInDifficulty[course];\n'
+                                    '        DEBUG_PRINT("course %d\\n", tries / 2);\n')],
+ 'cscc_v1: before tries (int)c+1': [('        tries++;\n',
+                                     '        DEBUG_PRINT("course %d\\n", (int)course + 1);\n        tries++;\n')],
+ 'cscc_v1: before tries 8-c': [('        tries++;\n',
+                                '        DEBUG_PRINT("course %d\\n", 8 - course);\n        tries++;\n')],
+ 'cscc_v1: before tries c': [('        tries++;\n',
+                              '        DEBUG_PRINT("course %d\\n", course);\n        tries++;\n')],
+ 'cscc_v1: before tries c!=0': [('        tries++;\n',
+                                 '        DEBUG_PRINT("course %d\\n", course != 0);\n        tries++;\n')],
+ 'cscc_v1: before tries c+1': [('        tries++;\n',
+                                '        DEBUG_PRINT("course %d\\n", course + 1);\n        tries++;\n')],
+ 'cscc_v1: before tries c,d': [('        tries++;\n',
+                                '        DEBUG_PRINT("course %d\\n", course, inDifficulty);\n        tries++;\n')],
+ 'cscc_v1: before tries c/2': [('        tries++;\n',
+                                '        DEBUG_PRINT("course %d\\n", course / 2);\n        tries++;\n')],
+ 'cscc_v1: before tries c>>1': [('        tries++;\n',
+                                 '        DEBUG_PRINT("course %d\\n", course >> 1);\n        tries++;\n')],
+ 'cscc_v1: before tries d': [('        tries++;\n',
+                              '        DEBUG_PRINT("course %d\\n", inDifficulty);\n        tries++;\n')],
+ 'cscc_v1: before tries d!=0': [('        tries++;\n',
+                                 '        DEBUG_PRINT("course %d\\n", inDifficulty != 0);\n        tries++;\n')],
+ 'cscc_v1: before tries d/2': [('        tries++;\n',
+                                '        DEBUG_PRINT("course %d\\n", inDifficulty / 2);\n        tries++;\n')],
+ 'cscc_v1: before tries mode': [('        tries++;\n',
+                                 '        DEBUG_PRINT("course %d\\n", CourseInMode[course]);\n        tries++;\n')],
+ 'cscc_v1: before tries raced': [('        tries++;\n',
+                                  '        DEBUG_PRINT("course %d\\n", state->champCourseRaced[course]);\n'
+                                  '        tries++;\n')],
+ 'cscc_v1: before tries sel': [('        tries++;\n',
+                                '        DEBUG_PRINT("course %d\\n", state->courseSelection);\n        tries++;\n')],
+ 'cscc_v1: before tries sel/2': [('        tries++;\n',
+                                  '        DEBUG_PRINT("course %d\\n", state->courseSelection / 2);\n'
+                                  '        tries++;\n')],
+ 'cscc_v1: before tries start': [('        tries++;\n',
+                                  '        DEBUG_PRINT("course %d\\n", start);\n        tries++;\n')],
+ 'cscc_v1: before tries tries': [('        tries++;\n',
+                                  '        DEBUG_PRINT("course %d\\n", tries);\n        tries++;\n')],
+ 'cscc_v1: before tries tries/2': [('        tries++;\n',
+                                    '        DEBUG_PRINT("course %d\\n", tries / 2);\n        tries++;\n')],
+ 'cscc_v2: int x=c%2 if afterC': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                  ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        x = course % 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: int x=c%2 if afterD': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                  ('        inDifficulty = CourseInDifficulty[course];\n',
+                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                   '        x = course % 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: int x=c%2 print afterC': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                     ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        x = course % 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: int x=c%2 print afterD': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                     ('        inDifficulty = CourseInDifficulty[course];\n',
+                                      '        inDifficulty = CourseInDifficulty[course];\n'
+                                      '        x = course % 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: int x=c/2 if afterC': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                  ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        x = course / 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: int x=c/2 if afterD': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                  ('        inDifficulty = CourseInDifficulty[course];\n',
+                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                   '        x = course / 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: int x=c/2 print afterC': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                     ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        x = course / 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: int x=c/2 print afterD': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                     ('        inDifficulty = CourseInDifficulty[course];\n',
+                                      '        inDifficulty = CourseInDifficulty[course];\n'
+                                      '        x = course / 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: int x=c>>1 if afterC': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                   ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        x = course >> 1;\n'
+                                    '        if (x == 0) {\n'
+                                    '        }\n')],
+ 'cscc_v2: int x=c>>1 if afterD': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                   ('        inDifficulty = CourseInDifficulty[course];\n',
+                                    '        inDifficulty = CourseInDifficulty[course];\n'
+                                    '        x = course >> 1;\n'
+                                    '        if (x == 0) {\n'
+                                    '        }\n')],
+ 'cscc_v2: int x=c>>1 print afterC': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                      ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                       '        course = CourseMenuOrder[state->courseSelection];\n'
+                                       '        x = course >> 1;\n'
+                                       '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: int x=c>>1 print afterD': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                      ('        inDifficulty = CourseInDifficulty[course];\n',
+                                       '        inDifficulty = CourseInDifficulty[course];\n'
+                                       '        x = course >> 1;\n'
+                                       '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: int x=d/2 if afterC': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                  ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        x = inDifficulty / 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: int x=d/2 if afterD': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                  ('        inDifficulty = CourseInDifficulty[course];\n',
+                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                   '        x = inDifficulty / 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: int x=d/2 print afterC': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                     ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        x = inDifficulty / 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: int x=d/2 print afterD': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                     ('        inDifficulty = CourseInDifficulty[course];\n',
+                                      '        inDifficulty = CourseInDifficulty[course];\n'
+                                      '        x = inDifficulty / 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: int x=sel/2 if afterC': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                    ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        x = state->courseSelection / 2;\n'
+                                     '        if (x == 0) {\n'
+                                     '        }\n')],
+ 'cscc_v2: int x=sel/2 if afterD': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                    ('        inDifficulty = CourseInDifficulty[course];\n',
+                                     '        inDifficulty = CourseInDifficulty[course];\n'
+                                     '        x = state->courseSelection / 2;\n'
+                                     '        if (x == 0) {\n'
+                                     '        }\n')],
+ 'cscc_v2: int x=sel/2 print afterC': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                       ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                        '        course = CourseMenuOrder[state->courseSelection];\n'
+                                        '        x = state->courseSelection / 2;\n'
+                                        '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: int x=sel/2 print afterD': [('    s32 tries;\n', '    s32 tries;\n    int x;\n'),
+                                       ('        inDifficulty = CourseInDifficulty[course];\n',
+                                        '        inDifficulty = CourseInDifficulty[course];\n'
+                                        '        x = state->courseSelection / 2;\n'
+                                        '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s16 x=c%2 if afterC': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                  ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        x = course % 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: s16 x=c%2 if afterD': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                  ('        inDifficulty = CourseInDifficulty[course];\n',
+                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                   '        x = course % 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: s16 x=c%2 print afterC': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                     ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        x = course % 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s16 x=c%2 print afterD': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                     ('        inDifficulty = CourseInDifficulty[course];\n',
+                                      '        inDifficulty = CourseInDifficulty[course];\n'
+                                      '        x = course % 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s16 x=c/2 if afterC': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                  ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        x = course / 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: s16 x=c/2 if afterD': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                  ('        inDifficulty = CourseInDifficulty[course];\n',
+                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                   '        x = course / 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: s16 x=c/2 print afterC': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                     ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        x = course / 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s16 x=c/2 print afterD': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                     ('        inDifficulty = CourseInDifficulty[course];\n',
+                                      '        inDifficulty = CourseInDifficulty[course];\n'
+                                      '        x = course / 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s16 x=c>>1 if afterC': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                   ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        x = course >> 1;\n'
+                                    '        if (x == 0) {\n'
+                                    '        }\n')],
+ 'cscc_v2: s16 x=c>>1 if afterD': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                   ('        inDifficulty = CourseInDifficulty[course];\n',
+                                    '        inDifficulty = CourseInDifficulty[course];\n'
+                                    '        x = course >> 1;\n'
+                                    '        if (x == 0) {\n'
+                                    '        }\n')],
+ 'cscc_v2: s16 x=c>>1 print afterC': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                      ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                       '        course = CourseMenuOrder[state->courseSelection];\n'
+                                       '        x = course >> 1;\n'
+                                       '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s16 x=c>>1 print afterD': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                      ('        inDifficulty = CourseInDifficulty[course];\n',
+                                       '        inDifficulty = CourseInDifficulty[course];\n'
+                                       '        x = course >> 1;\n'
+                                       '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s16 x=d/2 if afterC': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                  ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        x = inDifficulty / 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: s16 x=d/2 if afterD': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                  ('        inDifficulty = CourseInDifficulty[course];\n',
+                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                   '        x = inDifficulty / 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: s16 x=d/2 print afterC': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                     ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        x = inDifficulty / 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s16 x=d/2 print afterD': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                     ('        inDifficulty = CourseInDifficulty[course];\n',
+                                      '        inDifficulty = CourseInDifficulty[course];\n'
+                                      '        x = inDifficulty / 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s16 x=sel/2 if afterC': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                    ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        x = state->courseSelection / 2;\n'
+                                     '        if (x == 0) {\n'
+                                     '        }\n')],
+ 'cscc_v2: s16 x=sel/2 if afterD': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                    ('        inDifficulty = CourseInDifficulty[course];\n',
+                                     '        inDifficulty = CourseInDifficulty[course];\n'
+                                     '        x = state->courseSelection / 2;\n'
+                                     '        if (x == 0) {\n'
+                                     '        }\n')],
+ 'cscc_v2: s16 x=sel/2 print afterC': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                       ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                        '        course = CourseMenuOrder[state->courseSelection];\n'
+                                        '        x = state->courseSelection / 2;\n'
+                                        '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s16 x=sel/2 print afterD': [('    s32 tries;\n', '    s32 tries;\n    s16 x;\n'),
+                                       ('        inDifficulty = CourseInDifficulty[course];\n',
+                                        '        inDifficulty = CourseInDifficulty[course];\n'
+                                        '        x = state->courseSelection / 2;\n'
+                                        '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s32 x=c%2 if afterC': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                  ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        x = course % 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: s32 x=c%2 if afterD': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                  ('        inDifficulty = CourseInDifficulty[course];\n',
+                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                   '        x = course % 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: s32 x=c%2 print afterC': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                     ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        x = course % 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s32 x=c%2 print afterD': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                     ('        inDifficulty = CourseInDifficulty[course];\n',
+                                      '        inDifficulty = CourseInDifficulty[course];\n'
+                                      '        x = course % 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s32 x=c/2 if afterC': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                  ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        x = course / 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: s32 x=c/2 if afterD': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                  ('        inDifficulty = CourseInDifficulty[course];\n',
+                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                   '        x = course / 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: s32 x=c/2 print afterC': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                     ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        x = course / 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s32 x=c/2 print afterD': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                     ('        inDifficulty = CourseInDifficulty[course];\n',
+                                      '        inDifficulty = CourseInDifficulty[course];\n'
+                                      '        x = course / 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s32 x=c>>1 if afterC': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                   ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        x = course >> 1;\n'
+                                    '        if (x == 0) {\n'
+                                    '        }\n')],
+ 'cscc_v2: s32 x=c>>1 if afterD': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                   ('        inDifficulty = CourseInDifficulty[course];\n',
+                                    '        inDifficulty = CourseInDifficulty[course];\n'
+                                    '        x = course >> 1;\n'
+                                    '        if (x == 0) {\n'
+                                    '        }\n')],
+ 'cscc_v2: s32 x=c>>1 print afterC': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                      ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                       '        course = CourseMenuOrder[state->courseSelection];\n'
+                                       '        x = course >> 1;\n'
+                                       '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s32 x=c>>1 print afterD': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                      ('        inDifficulty = CourseInDifficulty[course];\n',
+                                       '        inDifficulty = CourseInDifficulty[course];\n'
+                                       '        x = course >> 1;\n'
+                                       '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s32 x=d/2 if afterC': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                  ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        x = inDifficulty / 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: s32 x=d/2 if afterD': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                  ('        inDifficulty = CourseInDifficulty[course];\n',
+                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                   '        x = inDifficulty / 2;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'cscc_v2: s32 x=d/2 print afterC': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                     ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        x = inDifficulty / 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s32 x=d/2 print afterD': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                     ('        inDifficulty = CourseInDifficulty[course];\n',
+                                      '        inDifficulty = CourseInDifficulty[course];\n'
+                                      '        x = inDifficulty / 2;\n'
+                                      '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s32 x=sel/2 if afterC': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                    ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        x = state->courseSelection / 2;\n'
+                                     '        if (x == 0) {\n'
+                                     '        }\n')],
+ 'cscc_v2: s32 x=sel/2 if afterD': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                    ('        inDifficulty = CourseInDifficulty[course];\n',
+                                     '        inDifficulty = CourseInDifficulty[course];\n'
+                                     '        x = state->courseSelection / 2;\n'
+                                     '        if (x == 0) {\n'
+                                     '        }\n')],
+ 'cscc_v2: s32 x=sel/2 print afterC': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                       ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                        '        course = CourseMenuOrder[state->courseSelection];\n'
+                                        '        x = state->courseSelection / 2;\n'
+                                        '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v2: s32 x=sel/2 print afterD': [('    s32 tries;\n', '    s32 tries;\n    s32 x;\n'),
+                                       ('        inDifficulty = CourseInDifficulty[course];\n',
+                                        '        inDifficulty = CourseInDifficulty[course];\n'
+                                        '        x = state->courseSelection / 2;\n'
+                                        '        DEBUG_PRINT("%d\\n", x);\n')],
+ 'cscc_v3: c<0 | (s32)c/4': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (course < 0) {\n'
+                              '        }\n'
+                              '        DEBUG_PRINT("course %d", course / 4);\n')],
+ 'cscc_v3: c<0 | (s32)c/4 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                         '        DEBUG_PRINT("course %d", course / 4);\n'
+                                         '        if (course < 0) {\n'
+                                         '        }\n')],
+ 'cscc_v3: c<0 | 8-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                         '        if (course < 0) {\n'
+                         '        }\n'
+                         '        DEBUG_PRINT("course %d", 8 - course);\n')],
+ 'cscc_v3: c<0 | 8-c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        DEBUG_PRINT("course %d", 8 - course);\n'
+                                    '        if (course < 0) {\n'
+                                    '        }\n')],
+ 'cscc_v3: c<0 | 9-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                         '        if (course < 0) {\n'
+                         '        }\n'
+                         '        DEBUG_PRINT("course %d", 9 - course);\n')],
+ 'cscc_v3: c<0 | 9-c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        DEBUG_PRINT("course %d", 9 - course);\n'
+                                    '        if (course < 0) {\n'
+                                    '        }\n')],
+ 'cscc_v3: c<0 | c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                       '        course = CourseMenuOrder[state->courseSelection];\n'
+                       '        if (course < 0) {\n'
+                       '        }\n'
+                       '        DEBUG_PRINT("course %d", course);\n')],
+ 'cscc_v3: c<0 | c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                  '        DEBUG_PRINT("course %d", course);\n'
+                                  '        if (course < 0) {\n'
+                                  '        }\n')],
+ 'cscc_v3: c<0 | c%2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                         '        if (course < 0) {\n'
+                         '        }\n'
+                         '        DEBUG_PRINT("course %d", course % 2);\n')],
+ 'cscc_v3: c<0 | c%2 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        DEBUG_PRINT("course %d", course % 2);\n'
+                                    '        if (course < 0) {\n'
+                                    '        }\n')],
+ 'cscc_v3: c<0 | c-1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                         '        if (course < 0) {\n'
+                         '        }\n'
+                         '        DEBUG_PRINT("course %d", course - 1);\n')],
+ 'cscc_v3: c<0 | c-1 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        DEBUG_PRINT("course %d", course - 1);\n'
+                                    '        if (course < 0) {\n'
+                                    '        }\n')],
+ 'cscc_v3: c<0 | c/2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                         '        if (course < 0) {\n'
+                         '        }\n'
+                         '        DEBUG_PRINT("course %d", course / 2);\n')],
+ 'cscc_v3: c<0 | c/2 int': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                             '        course = CourseMenuOrder[state->courseSelection];\n'
+                             '        if (course < 0) {\n'
+                             '        }\n'
+                             '        DEBUG_PRINT("course %d", (int)course / 2);\n')],
+ 'cscc_v3: c<0 | c/2 int printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                        '        course = CourseMenuOrder[state->courseSelection];\n'
+                                        '        DEBUG_PRINT("course %d", (int)course / 2);\n'
+                                        '        if (course < 0) {\n'
+                                        '        }\n')],
+ 'cscc_v3: c<0 | c/2 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        DEBUG_PRINT("course %d", course / 2);\n'
+                                    '        if (course < 0) {\n'
+                                    '        }\n')],
+ 'cscc_v3: c<0 | c>>1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                          '        if (course < 0) {\n'
+                          '        }\n'
+                          '        DEBUG_PRINT("course %d", course >> 1);\n')],
+ 'cscc_v3: c<0 | c>>1 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        DEBUG_PRINT("course %d", course >> 1);\n'
+                                     '        if (course < 0) {\n'
+                                     '        }\n')],
+ 'cscc_v3: c<0||c>9 | (s32)c/4': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        if (course < 0 || course > 9) {\n'
+                                   '        }\n'
+                                   '        DEBUG_PRINT("course %d", course / 4);\n')],
+ 'cscc_v3: c<0||c>9 | (s32)c/4 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                                              '        DEBUG_PRINT("course %d", course / 4);\n'
+                                              '        if (course < 0 || course > 9) {\n'
+                                              '        }\n')],
+ 'cscc_v3: c<0||c>9 | c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                            '        course = CourseMenuOrder[state->courseSelection];\n'
+                            '        if (course < 0 || course > 9) {\n'
+                            '        }\n'
+                            '        DEBUG_PRINT("course %d", course);\n')],
+ 'cscc_v3: c<0||c>9 | c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                       '        course = CourseMenuOrder[state->courseSelection];\n'
+                                       '        DEBUG_PRINT("course %d", course);\n'
+                                       '        if (course < 0 || course > 9) {\n'
+                                       '        }\n')],
+ 'cscc_v3: c<0||c>9 | c%2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (course < 0 || course > 9) {\n'
+                              '        }\n'
+                              '        DEBUG_PRINT("course %d", course % 2);\n')],
+ 'cscc_v3: c<0||c>9 | c%2 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                         '        DEBUG_PRINT("course %d", course % 2);\n'
+                                         '        if (course < 0 || course > 9) {\n'
+                                         '        }\n')],
+ 'cscc_v3: c<0||c>9 | c-1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (course < 0 || course > 9) {\n'
+                              '        }\n'
+                              '        DEBUG_PRINT("course %d", course - 1);\n')],
+ 'cscc_v3: c<0||c>9 | c-1 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                         '        DEBUG_PRINT("course %d", course - 1);\n'
+                                         '        if (course < 0 || course > 9) {\n'
+                                         '        }\n')],
+ 'cscc_v3: c<0||c>9 | c/2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (course < 0 || course > 9) {\n'
+                              '        }\n'
+                              '        DEBUG_PRINT("course %d", course / 2);\n')],
+ 'cscc_v3: c<0||c>9 | c/2 int': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                  '        if (course < 0 || course > 9) {\n'
+                                  '        }\n'
+                                  '        DEBUG_PRINT("course %d", (int)course / 2);\n')],
+ 'cscc_v3: c<0||c>9 | c/2 int printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                             '        course = CourseMenuOrder[state->courseSelection];\n'
+                                             '        DEBUG_PRINT("course %d", (int)course / 2);\n'
+                                             '        if (course < 0 || course > 9) {\n'
+                                             '        }\n')],
+ 'cscc_v3: c<0||c>9 | c/2 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                         '        DEBUG_PRINT("course %d", course / 2);\n'
+                                         '        if (course < 0 || course > 9) {\n'
+                                         '        }\n')],
+ 'cscc_v3: c<0||c>=10 print inside | (s32)c/4': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                  '        if (course < 0 || course >= 10) {\n'
+                                                  '            DEBUG_PRINT("course %d", course / 4);\n'
+                                                  '        }\n')],
+ 'cscc_v3: c<0||c>=10 print inside | 8-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                             '        course = CourseMenuOrder[state->courseSelection];\n'
+                                             '        if (course < 0 || course >= 10) {\n'
+                                             '            DEBUG_PRINT("course %d", 8 - course);\n'
+                                             '        }\n')],
+ 'cscc_v3: c<0||c>=10 print inside | 9-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                             '        course = CourseMenuOrder[state->courseSelection];\n'
+                                             '        if (course < 0 || course >= 10) {\n'
+                                             '            DEBUG_PRINT("course %d", 9 - course);\n'
+                                             '        }\n')],
+ 'cscc_v3: c<0||c>=10 print inside | c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                           '        if (course < 0 || course >= 10) {\n'
+                                           '            DEBUG_PRINT("course %d", course);\n'
+                                           '        }\n')],
+ 'cscc_v3: c<0||c>=10 print inside | c%2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                             '        course = CourseMenuOrder[state->courseSelection];\n'
+                                             '        if (course < 0 || course >= 10) {\n'
+                                             '            DEBUG_PRINT("course %d", course % 2);\n'
+                                             '        }\n')],
+ 'cscc_v3: c<0||c>=10 print inside | c-1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                             '        course = CourseMenuOrder[state->courseSelection];\n'
+                                             '        if (course < 0 || course >= 10) {\n'
+                                             '            DEBUG_PRINT("course %d", course - 1);\n'
+                                             '        }\n')],
+ 'cscc_v3: c<0||c>=10 print inside | c/2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                             '        course = CourseMenuOrder[state->courseSelection];\n'
+                                             '        if (course < 0 || course >= 10) {\n'
+                                             '            DEBUG_PRINT("course %d", course / 2);\n'
+                                             '        }\n')],
+ 'cscc_v3: c<0||c>=10 print inside | c/2 int': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                 '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                 '        if (course < 0 || course >= 10) {\n'
+                                                 '            DEBUG_PRINT("course %d", (int)course / 2);\n'
+                                                 '        }\n')],
+ 'cscc_v3: c<0||c>=10 print inside | c>>1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                                              '        if (course < 0 || course >= 10) {\n'
+                                              '            DEBUG_PRINT("course %d", course >> 1);\n'
+                                              '        }\n')],
+ 'cscc_v3: c<0||c>=10 | (s32)c/4': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        if (course < 0 || course >= 10) {\n'
+                                     '        }\n'
+                                     '        DEBUG_PRINT("course %d", course / 4);\n')],
+ 'cscc_v3: c<0||c>=10 | (s32)c/4 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                '        DEBUG_PRINT("course %d", course / 4);\n'
+                                                '        if (course < 0 || course >= 10) {\n'
+                                                '        }\n')],
+ 'cscc_v3: c<0||c>=10 | c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (course < 0 || course >= 10) {\n'
+                              '        }\n'
+                              '        DEBUG_PRINT("course %d", course);\n')],
+ 'cscc_v3: c<0||c>=10 | c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                         '        DEBUG_PRINT("course %d", course);\n'
+                                         '        if (course < 0 || course >= 10) {\n'
+                                         '        }\n')],
+ 'cscc_v3: c<0||c>=10 | c%2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course < 0 || course >= 10) {\n'
+                                '        }\n'
+                                '        DEBUG_PRINT("course %d", course % 2);\n')],
+ 'cscc_v3: c<0||c>=10 | c%2 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                           '        DEBUG_PRINT("course %d", course % 2);\n'
+                                           '        if (course < 0 || course >= 10) {\n'
+                                           '        }\n')],
+ 'cscc_v3: c<0||c>=10 | c-1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course < 0 || course >= 10) {\n'
+                                '        }\n'
+                                '        DEBUG_PRINT("course %d", course - 1);\n')],
+ 'cscc_v3: c<0||c>=10 | c-1 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                           '        DEBUG_PRINT("course %d", course - 1);\n'
+                                           '        if (course < 0 || course >= 10) {\n'
+                                           '        }\n')],
+ 'cscc_v3: c<0||c>=10 | c/2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course < 0 || course >= 10) {\n'
+                                '        }\n'
+                                '        DEBUG_PRINT("course %d", course / 2);\n')],
+ 'cscc_v3: c<0||c>=10 | c/2 int': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        if (course < 0 || course >= 10) {\n'
+                                    '        }\n'
+                                    '        DEBUG_PRINT("course %d", (int)course / 2);\n')],
+ 'cscc_v3: c<0||c>=10 | c/2 int printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                                               '        DEBUG_PRINT("course %d", (int)course / 2);\n'
+                                               '        if (course < 0 || course >= 10) {\n'
+                                               '        }\n')],
+ 'cscc_v3: c<0||c>=10 | c/2 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                           '        DEBUG_PRINT("course %d", course / 2);\n'
+                                           '        if (course < 0 || course >= 10) {\n'
+                                           '        }\n')],
+ 'cscc_v3: c<0||c>=8 | (s32)c/4': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        if (course < 0 || course >= 8) {\n'
+                                    '        }\n'
+                                    '        DEBUG_PRINT("course %d", course / 4);\n')],
+ 'cscc_v3: c<0||c>=8 | (s32)c/4 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                                               '        DEBUG_PRINT("course %d", course / 4);\n'
+                                               '        if (course < 0 || course >= 8) {\n'
+                                               '        }\n')],
+ 'cscc_v3: c<0||c>=8 | c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                             '        course = CourseMenuOrder[state->courseSelection];\n'
+                             '        if (course < 0 || course >= 8) {\n'
+                             '        }\n'
+                             '        DEBUG_PRINT("course %d", course);\n')],
+ 'cscc_v3: c<0||c>=8 | c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                        '        course = CourseMenuOrder[state->courseSelection];\n'
+                                        '        DEBUG_PRINT("course %d", course);\n'
+                                        '        if (course < 0 || course >= 8) {\n'
+                                        '        }\n')],
+ 'cscc_v3: c<0||c>=8 | c%2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        if (course < 0 || course >= 8) {\n'
+                               '        }\n'
+                               '        DEBUG_PRINT("course %d", course % 2);\n')],
+ 'cscc_v3: c<0||c>=8 | c%2 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                                          '        DEBUG_PRINT("course %d", course % 2);\n'
+                                          '        if (course < 0 || course >= 8) {\n'
+                                          '        }\n')],
+ 'cscc_v3: c<0||c>=8 | c-1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        if (course < 0 || course >= 8) {\n'
+                               '        }\n'
+                               '        DEBUG_PRINT("course %d", course - 1);\n')],
+ 'cscc_v3: c<0||c>=8 | c-1 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                                          '        DEBUG_PRINT("course %d", course - 1);\n'
+                                          '        if (course < 0 || course >= 8) {\n'
+                                          '        }\n')],
+ 'cscc_v3: c<0||c>=8 | c/2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        if (course < 0 || course >= 8) {\n'
+                               '        }\n'
+                               '        DEBUG_PRINT("course %d", course / 2);\n')],
+ 'cscc_v3: c<0||c>=8 | c/2 int': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        if (course < 0 || course >= 8) {\n'
+                                   '        }\n'
+                                   '        DEBUG_PRINT("course %d", (int)course / 2);\n')],
+ 'cscc_v3: c<0||c>=8 | c/2 int printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                                              '        DEBUG_PRINT("course %d", (int)course / 2);\n'
+                                              '        if (course < 0 || course >= 8) {\n'
+                                              '        }\n')],
+ 'cscc_v3: c<0||c>=8 | c/2 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                                          '        DEBUG_PRINT("course %d", course / 2);\n'
+                                          '        if (course < 0 || course >= 8) {\n'
+                                          '        }\n')],
+ 'cscc_v3: c<1||c>8 | (s32)c/4': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        if (course < 1 || course > 8) {\n'
+                                   '        }\n'
+                                   '        DEBUG_PRINT("course %d", course / 4);\n')],
+ 'cscc_v3: c<1||c>8 | (s32)c/4 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                                              '        DEBUG_PRINT("course %d", course / 4);\n'
+                                              '        if (course < 1 || course > 8) {\n'
+                                              '        }\n')],
+ 'cscc_v3: c<1||c>8 | c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                            '        course = CourseMenuOrder[state->courseSelection];\n'
+                            '        if (course < 1 || course > 8) {\n'
+                            '        }\n'
+                            '        DEBUG_PRINT("course %d", course);\n')],
+ 'cscc_v3: c<1||c>8 | c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                       '        course = CourseMenuOrder[state->courseSelection];\n'
+                                       '        DEBUG_PRINT("course %d", course);\n'
+                                       '        if (course < 1 || course > 8) {\n'
+                                       '        }\n')],
+ 'cscc_v3: c<1||c>8 | c%2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (course < 1 || course > 8) {\n'
+                              '        }\n'
+                              '        DEBUG_PRINT("course %d", course % 2);\n')],
+ 'cscc_v3: c<1||c>8 | c%2 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                         '        DEBUG_PRINT("course %d", course % 2);\n'
+                                         '        if (course < 1 || course > 8) {\n'
+                                         '        }\n')],
+ 'cscc_v3: c<1||c>8 | c-1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (course < 1 || course > 8) {\n'
+                              '        }\n'
+                              '        DEBUG_PRINT("course %d", course - 1);\n')],
+ 'cscc_v3: c<1||c>8 | c-1 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                         '        DEBUG_PRINT("course %d", course - 1);\n'
+                                         '        if (course < 1 || course > 8) {\n'
+                                         '        }\n')],
+ 'cscc_v3: c<1||c>8 | c/2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (course < 1 || course > 8) {\n'
+                              '        }\n'
+                              '        DEBUG_PRINT("course %d", course / 2);\n')],
+ 'cscc_v3: c<1||c>8 | c/2 int': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                  '        if (course < 1 || course > 8) {\n'
+                                  '        }\n'
+                                  '        DEBUG_PRINT("course %d", (int)course / 2);\n')],
+ 'cscc_v3: c<1||c>8 | c/2 int printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                             '        course = CourseMenuOrder[state->courseSelection];\n'
+                                             '        DEBUG_PRINT("course %d", (int)course / 2);\n'
+                                             '        if (course < 1 || course > 8) {\n'
+                                             '        }\n')],
+ 'cscc_v3: c<1||c>8 | c/2 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                         '        DEBUG_PRINT("course %d", course / 2);\n'
+                                         '        if (course < 1 || course > 8) {\n'
+                                         '        }\n')],
+ 'cscc_v3: c>=0&&c<10 | (s32)c/4': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        if (course >= 0 && course < 10) {\n'
+                                     '        }\n'
+                                     '        DEBUG_PRINT("course %d", course / 4);\n')],
+ 'cscc_v3: c>=0&&c<10 | (s32)c/4 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                '        DEBUG_PRINT("course %d", course / 4);\n'
+                                                '        if (course >= 0 && course < 10) {\n'
+                                                '        }\n')],
+ 'cscc_v3: c>=0&&c<10 | c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (course >= 0 && course < 10) {\n'
+                              '        }\n'
+                              '        DEBUG_PRINT("course %d", course);\n')],
+ 'cscc_v3: c>=0&&c<10 | c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                         '        DEBUG_PRINT("course %d", course);\n'
+                                         '        if (course >= 0 && course < 10) {\n'
+                                         '        }\n')],
+ 'cscc_v3: c>=0&&c<10 | c%2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course >= 0 && course < 10) {\n'
+                                '        }\n'
+                                '        DEBUG_PRINT("course %d", course % 2);\n')],
+ 'cscc_v3: c>=0&&c<10 | c%2 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                           '        DEBUG_PRINT("course %d", course % 2);\n'
+                                           '        if (course >= 0 && course < 10) {\n'
+                                           '        }\n')],
+ 'cscc_v3: c>=0&&c<10 | c-1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course >= 0 && course < 10) {\n'
+                                '        }\n'
+                                '        DEBUG_PRINT("course %d", course - 1);\n')],
+ 'cscc_v3: c>=0&&c<10 | c-1 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                           '        DEBUG_PRINT("course %d", course - 1);\n'
+                                           '        if (course >= 0 && course < 10) {\n'
+                                           '        }\n')],
+ 'cscc_v3: c>=0&&c<10 | c/2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course >= 0 && course < 10) {\n'
+                                '        }\n'
+                                '        DEBUG_PRINT("course %d", course / 2);\n')],
+ 'cscc_v3: c>=0&&c<10 | c/2 int': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        if (course >= 0 && course < 10) {\n'
+                                    '        }\n'
+                                    '        DEBUG_PRINT("course %d", (int)course / 2);\n')],
+ 'cscc_v3: c>=0&&c<10 | c/2 int printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                                               '        DEBUG_PRINT("course %d", (int)course / 2);\n'
+                                               '        if (course >= 0 && course < 10) {\n'
+                                               '        }\n')],
+ 'cscc_v3: c>=0&&c<10 | c/2 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                           '        DEBUG_PRINT("course %d", course / 2);\n'
+                                           '        if (course >= 0 && course < 10) {\n'
+                                           '        }\n')],
+ 'cscc_v3: c>=10 | (s32)c/4': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course >= 10) {\n'
+                                '        }\n'
+                                '        DEBUG_PRINT("course %d", course / 4);\n')],
+ 'cscc_v3: c>=10 | (s32)c/4 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                           '        DEBUG_PRINT("course %d", course / 4);\n'
+                                           '        if (course >= 10) {\n'
+                                           '        }\n')],
+ 'cscc_v3: c>=10 | 8-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        if (course >= 10) {\n'
+                           '        }\n'
+                           '        DEBUG_PRINT("course %d", 8 - course);\n')],
+ 'cscc_v3: c>=10 | 8-c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        DEBUG_PRINT("course %d", 8 - course);\n'
+                                      '        if (course >= 10) {\n'
+                                      '        }\n')],
+ 'cscc_v3: c>=10 | 9-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        if (course >= 10) {\n'
+                           '        }\n'
+                           '        DEBUG_PRINT("course %d", 9 - course);\n')],
+ 'cscc_v3: c>=10 | 9-c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        DEBUG_PRINT("course %d", 9 - course);\n'
+                                      '        if (course >= 10) {\n'
+                                      '        }\n')],
+ 'cscc_v3: c>=10 | c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                         '        if (course >= 10) {\n'
+                         '        }\n'
+                         '        DEBUG_PRINT("course %d", course);\n')],
+ 'cscc_v3: c>=10 | c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        DEBUG_PRINT("course %d", course);\n'
+                                    '        if (course >= 10) {\n'
+                                    '        }\n')],
+ 'cscc_v3: c>=10 | c%2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        if (course >= 10) {\n'
+                           '        }\n'
+                           '        DEBUG_PRINT("course %d", course % 2);\n')],
+ 'cscc_v3: c>=10 | c%2 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        DEBUG_PRINT("course %d", course % 2);\n'
+                                      '        if (course >= 10) {\n'
+                                      '        }\n')],
+ 'cscc_v3: c>=10 | c-1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        if (course >= 10) {\n'
+                           '        }\n'
+                           '        DEBUG_PRINT("course %d", course - 1);\n')],
+ 'cscc_v3: c>=10 | c-1 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        DEBUG_PRINT("course %d", course - 1);\n'
+                                      '        if (course >= 10) {\n'
+                                      '        }\n')],
+ 'cscc_v3: c>=10 | c/2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        if (course >= 10) {\n'
+                           '        }\n'
+                           '        DEBUG_PRINT("course %d", course / 2);\n')],
+ 'cscc_v3: c>=10 | c/2 int': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        if (course >= 10) {\n'
+                               '        }\n'
+                               '        DEBUG_PRINT("course %d", (int)course / 2);\n')],
+ 'cscc_v3: c>=10 | c/2 int printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                                          '        DEBUG_PRINT("course %d", (int)course / 2);\n'
+                                          '        if (course >= 10) {\n'
+                                          '        }\n')],
+ 'cscc_v3: c>=10 | c/2 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        DEBUG_PRINT("course %d", course / 2);\n'
+                                      '        if (course >= 10) {\n'
+                                      '        }\n')],
+ 'cscc_v3: c>=10 | c>>1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                            '        course = CourseMenuOrder[state->courseSelection];\n'
+                            '        if (course >= 10) {\n'
+                            '        }\n'
+                            '        DEBUG_PRINT("course %d", course >> 1);\n')],
+ 'cscc_v3: c>=10 | c>>1 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                       '        course = CourseMenuOrder[state->courseSelection];\n'
+                                       '        DEBUG_PRINT("course %d", course >> 1);\n'
+                                       '        if (course >= 10) {\n'
+                                       '        }\n')],
+ 'cscc_v3: none | (s32)c/4': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        DEBUG_PRINT("course %d", course / 4);\n')],
+ 'cscc_v3: none | 8-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                          '        DEBUG_PRINT("course %d", 8 - course);\n')],
+ 'cscc_v3: none | 9-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                          '        DEBUG_PRINT("course %d", 9 - course);\n')],
+ 'cscc_v3: none | c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                        '        course = CourseMenuOrder[state->courseSelection];\n'
+                        '        DEBUG_PRINT("course %d", course);\n')],
+ 'cscc_v3: none | c%2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                          '        DEBUG_PRINT("course %d", course % 2);\n')],
+ 'cscc_v3: none | c-1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                          '        DEBUG_PRINT("course %d", course - 1);\n')],
+ 'cscc_v3: none | c/2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                          '        DEBUG_PRINT("course %d", course / 2);\n')],
+ 'cscc_v3: none | c/2 int': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        DEBUG_PRINT("course %d", (int)course / 2);\n')],
+ 'cscc_v3: none | c>>1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        DEBUG_PRINT("course %d", course >> 1);\n')],
+ 'cscc_v4: chk+print !course': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                 '        course = CourseMenuOrder[state->courseSelection];\n'
+                                 '        if (course < 0 || course >= 10) {\n'
+                                 '        }\n'
+                                 '        DEBUG_PRINT("course %d", !course);\n')],
+ 'cscc_v4: chk+print (course + 1) >> 1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                           '        if (course < 0 || course >= 10) {\n'
+                                           '        }\n'
+                                           '        DEBUG_PRINT("course %d", (course + 1) >> 1);\n')],
+ 'cscc_v4: chk+print (u32)course < 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                                          '        if (course < 0 || course >= 10) {\n'
+                                          '        }\n'
+                                          '        DEBUG_PRINT("course %d", (u32)course < 10);\n')],
+ 'cscc_v4: chk+print -course': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                 '        course = CourseMenuOrder[state->courseSelection];\n'
+                                 '        if (course < 0 || course >= 10) {\n'
+                                 '        }\n'
+                                 '        DEBUG_PRINT("course %d", -course);\n')],
+ 'cscc_v4: chk+print CourseInMode[course] != 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                   '        if (course < 0 || course >= 10) {\n'
+                                                   '        }\n'
+                                                   '        DEBUG_PRINT("course %d", CourseInMode[course] != 0);\n')],
+ 'cscc_v4: chk+print course != 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        if (course < 0 || course >= 10) {\n'
+                                     '        }\n'
+                                     '        DEBUG_PRINT("course %d", course != 0);\n')],
+ 'cscc_v4: chk+print course != start': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                         '        if (course < 0 || course >= 10) {\n'
+                                         '        }\n'
+                                         '        DEBUG_PRINT("course %d", course != start);\n')],
+ 'cscc_v4: chk+print course != state->courseSelection': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                          '        if (course < 0 || course >= 10) {\n'
+                                                          '        }\n'
+                                                          '        DEBUG_PRINT("course %d", course != '
+                                                          'state->courseSelection);\n')],
+ 'cscc_v4: chk+print course & 1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        if (course < 0 || course >= 10) {\n'
+                                    '        }\n'
+                                    '        DEBUG_PRINT("course %d", course & 1);\n')],
+ 'cscc_v4: chk+print course * 2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        if (course < 0 || course >= 10) {\n'
+                                    '        }\n'
+                                    '        DEBUG_PRINT("course %d", course * 2);\n')],
+ 'cscc_v4: chk+print course - start': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                        '        course = CourseMenuOrder[state->courseSelection];\n'
+                                        '        if (course < 0 || course >= 10) {\n'
+                                        '        }\n'
+                                        '        DEBUG_PRINT("course %d", course - start);\n')],
+ 'cscc_v4: chk+print course - state->courseSelection': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                         '        if (course < 0 || course >= 10) {\n'
+                                                         '        }\n'
+                                                         '        DEBUG_PRINT("course %d", course - '
+                                                         'state->courseSelection);\n')],
+ 'cscc_v4: chk+print course < 5': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        if (course < 0 || course >= 10) {\n'
+                                    '        }\n'
+                                    '        DEBUG_PRINT("course %d", course < 5);\n')],
+ 'cscc_v4: chk+print course == 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        if (course < 0 || course >= 10) {\n'
+                                     '        }\n'
+                                     '        DEBUG_PRINT("course %d", course == 0);\n')],
+ 'cscc_v4: chk+print course > 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        if (course < 0 || course >= 10) {\n'
+                                    '        }\n'
+                                    '        DEBUG_PRINT("course %d", course > 0);\n')],
+ 'cscc_v4: chk+print course >= 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        if (course < 0 || course >= 10) {\n'
+                                     '        }\n'
+                                     '        DEBUG_PRINT("course %d", course >= 0);\n')],
+ 'cscc_v4: chk+print course ? 1 : 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                        '        course = CourseMenuOrder[state->courseSelection];\n'
+                                        '        if (course < 0 || course >= 10) {\n'
+                                        '        }\n'
+                                        '        DEBUG_PRINT("course %d", course ? 1 : 0);\n')],
+ 'cscc_v4: chk+print course, course != 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                             '        course = CourseMenuOrder[state->courseSelection];\n'
+                                             '        if (course < 0 || course >= 10) {\n'
+                                             '        }\n'
+                                             '        DEBUG_PRINT("course %d", course, course != 0);\n')],
+ 'cscc_v4: chk+print inDifficulty': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        if (course < 0 || course >= 10) {\n'
+                                      '        }\n'
+                                      '        DEBUG_PRINT("course %d", inDifficulty);\n')],
+ 'cscc_v4: chk+print inDifficulty != 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                           '        if (course < 0 || course >= 10) {\n'
+                                           '        }\n'
+                                           '        DEBUG_PRINT("course %d", inDifficulty != 0);\n')],
+ 'cscc_v4: chk+print start - course': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                        '        course = CourseMenuOrder[state->courseSelection];\n'
+                                        '        if (course < 0 || course >= 10) {\n'
+                                        '        }\n'
+                                        '        DEBUG_PRINT("course %d", start - course);\n')],
+ 'cscc_v4: chk+print state->courseSelection != 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                     '        if (course < 0 || course >= 10) {\n'
+                                                     '        }\n'
+                                                     '        DEBUG_PRINT("course %d", state->courseSelection != '
+                                                     '0);\n')],
+ 'cscc_v4: chk+print state->courseSelection - course': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                         '        if (course < 0 || course >= 10) {\n'
+                                                         '        }\n'
+                                                         '        DEBUG_PRINT("course %d", state->courseSelection - '
+                                                         'course);\n')],
+ 'cscc_v4: chk+print tries != 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        if (course < 0 || course >= 10) {\n'
+                                    '        }\n'
+                                    '        DEBUG_PRINT("course %d", tries != 0);\n')],
+ 'cscc_v4: chk, print after inDiff !course': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                                               '        if (course < 0 || course >= 10) {\n'
+                                               '        }\n'),
+                                              ('        inDifficulty = CourseInDifficulty[course];\n',
+                                               '        inDifficulty = CourseInDifficulty[course];\n'
+                                               '        DEBUG_PRINT("course %d", !course);\n')],
+ 'cscc_v4: chk, print after inDiff (course + 1) >> 1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                         '        if (course < 0 || course >= 10) {\n'
+                                                         '        }\n'),
+                                                        ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                         '        inDifficulty = CourseInDifficulty[course];\n'
+                                                         '        DEBUG_PRINT("course %d", (course + 1) >> 1);\n')],
+ 'cscc_v4: chk, print after inDiff (u32)course < 10': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                        '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                        '        if (course < 0 || course >= 10) {\n'
+                                                        '        }\n'),
+                                                       ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                        '        inDifficulty = CourseInDifficulty[course];\n'
+                                                        '        DEBUG_PRINT("course %d", (u32)course < 10);\n')],
+ 'cscc_v4: chk, print after inDiff -course': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                                               '        if (course < 0 || course >= 10) {\n'
+                                               '        }\n'),
+                                              ('        inDifficulty = CourseInDifficulty[course];\n',
+                                               '        inDifficulty = CourseInDifficulty[course];\n'
+                                               '        DEBUG_PRINT("course %d", -course);\n')],
+ 'cscc_v4: chk, print after inDiff CourseInMode[course] != 0': [('        course = '
+                                                                 'CourseMenuOrder[state->courseSelection];\n',
+                                                                 '        course = '
+                                                                 'CourseMenuOrder[state->courseSelection];\n'
+                                                                 '        if (course < 0 || course >= 10) {\n'
+                                                                 '        }\n'),
+                                                                ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                                 '        inDifficulty = CourseInDifficulty[course];\n'
+                                                                 '        DEBUG_PRINT("course %d", '
+                                                                 'CourseInMode[course] != 0);\n')],
+ 'cscc_v4: chk, print after inDiff course != 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                   '        if (course < 0 || course >= 10) {\n'
+                                                   '        }\n'),
+                                                  ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                                   '        DEBUG_PRINT("course %d", course != 0);\n')],
+ 'cscc_v4: chk, print after inDiff course != start': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                       '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                       '        if (course < 0 || course >= 10) {\n'
+                                                       '        }\n'),
+                                                      ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                       '        inDifficulty = CourseInDifficulty[course];\n'
+                                                       '        DEBUG_PRINT("course %d", course != start);\n')],
+ 'cscc_v4: chk, print after inDiff course != state->courseSelection': [('        course = '
+                                                                        'CourseMenuOrder[state->courseSelection];\n',
+                                                                        '        course = '
+                                                                        'CourseMenuOrder[state->courseSelection];\n'
+                                                                        '        if (course < 0 || course >= 10) {\n'
+                                                                        '        }\n'),
+                                                                       ('        inDifficulty = '
+                                                                        'CourseInDifficulty[course];\n',
+                                                                        '        inDifficulty = '
+                                                                        'CourseInDifficulty[course];\n'
+                                                                        '        DEBUG_PRINT("course %d", course != '
+                                                                        'state->courseSelection);\n')],
+ 'cscc_v4: chk, print after inDiff course & 1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                  '        if (course < 0 || course >= 10) {\n'
+                                                  '        }\n'),
+                                                 ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                  '        inDifficulty = CourseInDifficulty[course];\n'
+                                                  '        DEBUG_PRINT("course %d", course & 1);\n')],
+ 'cscc_v4: chk, print after inDiff course * 2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                  '        if (course < 0 || course >= 10) {\n'
+                                                  '        }\n'),
+                                                 ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                  '        inDifficulty = CourseInDifficulty[course];\n'
+                                                  '        DEBUG_PRINT("course %d", course * 2);\n')],
+ 'cscc_v4: chk, print after inDiff course - start': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                      '        if (course < 0 || course >= 10) {\n'
+                                                      '        }\n'),
+                                                     ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                      '        inDifficulty = CourseInDifficulty[course];\n'
+                                                      '        DEBUG_PRINT("course %d", course - start);\n')],
+ 'cscc_v4: chk, print after inDiff course - state->courseSelection': [('        course = '
+                                                                       'CourseMenuOrder[state->courseSelection];\n',
+                                                                       '        course = '
+                                                                       'CourseMenuOrder[state->courseSelection];\n'
+                                                                       '        if (course < 0 || course >= 10) {\n'
+                                                                       '        }\n'),
+                                                                      ('        inDifficulty = '
+                                                                       'CourseInDifficulty[course];\n',
+                                                                       '        inDifficulty = '
+                                                                       'CourseInDifficulty[course];\n'
+                                                                       '        DEBUG_PRINT("course %d", course - '
+                                                                       'state->courseSelection);\n')],
+ 'cscc_v4: chk, print after inDiff course < 5': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                  '        if (course < 0 || course >= 10) {\n'
+                                                  '        }\n'),
+                                                 ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                  '        inDifficulty = CourseInDifficulty[course];\n'
+                                                  '        DEBUG_PRINT("course %d", course < 5);\n')],
+ 'cscc_v4: chk, print after inDiff course == 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                   '        if (course < 0 || course >= 10) {\n'
+                                                   '        }\n'),
+                                                  ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                                   '        DEBUG_PRINT("course %d", course == 0);\n')],
+ 'cscc_v4: chk, print after inDiff course > 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                  '        if (course < 0 || course >= 10) {\n'
+                                                  '        }\n'),
+                                                 ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                  '        inDifficulty = CourseInDifficulty[course];\n'
+                                                  '        DEBUG_PRINT("course %d", course > 0);\n')],
+ 'cscc_v4: chk, print after inDiff course >= 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                   '        if (course < 0 || course >= 10) {\n'
+                                                   '        }\n'),
+                                                  ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                                   '        DEBUG_PRINT("course %d", course >= 0);\n')],
+ 'cscc_v4: chk, print after inDiff course ? 1 : 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                      '        if (course < 0 || course >= 10) {\n'
+                                                      '        }\n'),
+                                                     ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                      '        inDifficulty = CourseInDifficulty[course];\n'
+                                                      '        DEBUG_PRINT("course %d", course ? 1 : 0);\n')],
+ 'cscc_v4: chk, print after inDiff course, course != 0': [('        course = '
+                                                           'CourseMenuOrder[state->courseSelection];\n',
+                                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                           '        if (course < 0 || course >= 10) {\n'
+                                                           '        }\n'),
+                                                          ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                           '        inDifficulty = CourseInDifficulty[course];\n'
+                                                           '        DEBUG_PRINT("course %d", course, course != 0);\n')],
+ 'cscc_v4: chk, print after inDiff inDifficulty': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                    '        if (course < 0 || course >= 10) {\n'
+                                                    '        }\n'),
+                                                   ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                    '        inDifficulty = CourseInDifficulty[course];\n'
+                                                    '        DEBUG_PRINT("course %d", inDifficulty);\n')],
+ 'cscc_v4: chk, print after inDiff inDifficulty != 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                         '        if (course < 0 || course >= 10) {\n'
+                                                         '        }\n'),
+                                                        ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                         '        inDifficulty = CourseInDifficulty[course];\n'
+                                                         '        DEBUG_PRINT("course %d", inDifficulty != 0);\n')],
+ 'cscc_v4: chk, print after inDiff start - course': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                      '        if (course < 0 || course >= 10) {\n'
+                                                      '        }\n'),
+                                                     ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                      '        inDifficulty = CourseInDifficulty[course];\n'
+                                                      '        DEBUG_PRINT("course %d", start - course);\n')],
+ 'cscc_v4: chk, print after inDiff state->courseSelection != 0': [('        course = '
+                                                                   'CourseMenuOrder[state->courseSelection];\n',
+                                                                   '        course = '
+                                                                   'CourseMenuOrder[state->courseSelection];\n'
+                                                                   '        if (course < 0 || course >= 10) {\n'
+                                                                   '        }\n'),
+                                                                  ('        inDifficulty = '
+                                                                   'CourseInDifficulty[course];\n',
+                                                                   '        inDifficulty = '
+                                                                   'CourseInDifficulty[course];\n'
+                                                                   '        DEBUG_PRINT("course %d", '
+                                                                   'state->courseSelection != 0);\n')],
+ 'cscc_v4: chk, print after inDiff state->courseSelection - course': [('        course = '
+                                                                       'CourseMenuOrder[state->courseSelection];\n',
+                                                                       '        course = '
+                                                                       'CourseMenuOrder[state->courseSelection];\n'
+                                                                       '        if (course < 0 || course >= 10) {\n'
+                                                                       '        }\n'),
+                                                                      ('        inDifficulty = '
+                                                                       'CourseInDifficulty[course];\n',
+                                                                       '        inDifficulty = '
+                                                                       'CourseInDifficulty[course];\n'
+                                                                       '        DEBUG_PRINT("course %d", '
+                                                                       'state->courseSelection - course);\n')],
+ 'cscc_v4: chk, print after inDiff tries != 0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                  '        if (course < 0 || course >= 10) {\n'
+                                                  '        }\n'),
+                                                 ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                  '        inDifficulty = CourseInDifficulty[course];\n'
+                                                  '        DEBUG_PRINT("course %d", tries != 0);\n')],
+ 'cscc_v3: c<0||c>9 | 8-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (course < 0 || course > 9) {\n'
+                              '        }\n'
+                              '        DEBUG_PRINT("course %d", 8 - course);\n')],
+ 'cscc_v3: c<0||c>9 | 8-c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                         '        DEBUG_PRINT("course %d", 8 - course);\n'
+                                         '        if (course < 0 || course > 9) {\n'
+                                         '        }\n')],
+ 'cscc_v3: c<0||c>9 | 9-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (course < 0 || course > 9) {\n'
+                              '        }\n'
+                              '        DEBUG_PRINT("course %d", 9 - course);\n')],
+ 'cscc_v3: c<0||c>9 | 9-c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                         '        DEBUG_PRINT("course %d", 9 - course);\n'
+                                         '        if (course < 0 || course > 9) {\n'
+                                         '        }\n')],
+ 'cscc_v3: c<0||c>9 | c>>1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        if (course < 0 || course > 9) {\n'
+                               '        }\n'
+                               '        DEBUG_PRINT("course %d", course >> 1);\n')],
+ 'cscc_v3: c<0||c>9 | c>>1 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                                          '        DEBUG_PRINT("course %d", course >> 1);\n'
+                                          '        if (course < 0 || course > 9) {\n'
+                                          '        }\n')],
+ 'cscc_v3: c<0||c>=10 | 8-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course < 0 || course >= 10) {\n'
+                                '        }\n'
+                                '        DEBUG_PRINT("course %d", 8 - course);\n')],
+ 'cscc_v3: c<0||c>=10 | 8-c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                           '        DEBUG_PRINT("course %d", 8 - course);\n'
+                                           '        if (course < 0 || course >= 10) {\n'
+                                           '        }\n')],
+ 'cscc_v3: c<0||c>=10 | 9-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course < 0 || course >= 10) {\n'
+                                '        }\n'
+                                '        DEBUG_PRINT("course %d", 9 - course);\n')],
+ 'cscc_v3: c<0||c>=10 | 9-c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                           '        DEBUG_PRINT("course %d", 9 - course);\n'
+                                           '        if (course < 0 || course >= 10) {\n'
+                                           '        }\n')],
+ 'cscc_v3: c<0||c>=10 | c>>1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                 '        course = CourseMenuOrder[state->courseSelection];\n'
+                                 '        if (course < 0 || course >= 10) {\n'
+                                 '        }\n'
+                                 '        DEBUG_PRINT("course %d", course >> 1);\n')],
+ 'cscc_v3: c<0||c>=10 | c>>1 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                            '        course = CourseMenuOrder[state->courseSelection];\n'
+                                            '        DEBUG_PRINT("course %d", course >> 1);\n'
+                                            '        if (course < 0 || course >= 10) {\n'
+                                            '        }\n')],
+ 'cscc_v3: c<0||c>=8 | 8-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        if (course < 0 || course >= 8) {\n'
+                               '        }\n'
+                               '        DEBUG_PRINT("course %d", 8 - course);\n')],
+ 'cscc_v3: c<0||c>=8 | 8-c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                                          '        DEBUG_PRINT("course %d", 8 - course);\n'
+                                          '        if (course < 0 || course >= 8) {\n'
+                                          '        }\n')],
+ 'cscc_v3: c<0||c>=8 | 9-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        if (course < 0 || course >= 8) {\n'
+                               '        }\n'
+                               '        DEBUG_PRINT("course %d", 9 - course);\n')],
+ 'cscc_v3: c<0||c>=8 | 9-c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                                          '        DEBUG_PRINT("course %d", 9 - course);\n'
+                                          '        if (course < 0 || course >= 8) {\n'
+                                          '        }\n')],
+ 'cscc_v3: c<0||c>=8 | c>>1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course < 0 || course >= 8) {\n'
+                                '        }\n'
+                                '        DEBUG_PRINT("course %d", course >> 1);\n')],
+ 'cscc_v3: c<0||c>=8 | c>>1 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                           '        DEBUG_PRINT("course %d", course >> 1);\n'
+                                           '        if (course < 0 || course >= 8) {\n'
+                                           '        }\n')],
+ 'cscc_v3: c<1||c>8 | 8-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (course < 1 || course > 8) {\n'
+                              '        }\n'
+                              '        DEBUG_PRINT("course %d", 8 - course);\n')],
+ 'cscc_v3: c<1||c>8 | 8-c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                         '        DEBUG_PRINT("course %d", 8 - course);\n'
+                                         '        if (course < 1 || course > 8) {\n'
+                                         '        }\n')],
+ 'cscc_v3: c<1||c>8 | 9-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (course < 1 || course > 8) {\n'
+                              '        }\n'
+                              '        DEBUG_PRINT("course %d", 9 - course);\n')],
+ 'cscc_v3: c<1||c>8 | 9-c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                         '        course = CourseMenuOrder[state->courseSelection];\n'
+                                         '        DEBUG_PRINT("course %d", 9 - course);\n'
+                                         '        if (course < 1 || course > 8) {\n'
+                                         '        }\n')],
+ 'cscc_v3: c<1||c>8 | c>>1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        if (course < 1 || course > 8) {\n'
+                               '        }\n'
+                               '        DEBUG_PRINT("course %d", course >> 1);\n')],
+ 'cscc_v3: c<1||c>8 | c>>1 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                                          '        DEBUG_PRINT("course %d", course >> 1);\n'
+                                          '        if (course < 1 || course > 8) {\n'
+                                          '        }\n')],
+ 'cscc_v3: c>=0&&c<10 | 8-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course >= 0 && course < 10) {\n'
+                                '        }\n'
+                                '        DEBUG_PRINT("course %d", 8 - course);\n')],
+ 'cscc_v3: c>=0&&c<10 | 8-c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                           '        DEBUG_PRINT("course %d", 8 - course);\n'
+                                           '        if (course >= 0 && course < 10) {\n'
+                                           '        }\n')],
+ 'cscc_v3: c>=0&&c<10 | 9-c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course >= 0 && course < 10) {\n'
+                                '        }\n'
+                                '        DEBUG_PRINT("course %d", 9 - course);\n')],
+ 'cscc_v3: c>=0&&c<10 | 9-c printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                                           '        DEBUG_PRINT("course %d", 9 - course);\n'
+                                           '        if (course >= 0 && course < 10) {\n'
+                                           '        }\n')],
+ 'cscc_v3: c>=0&&c<10 | c>>1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                 '        course = CourseMenuOrder[state->courseSelection];\n'
+                                 '        if (course >= 0 && course < 10) {\n'
+                                 '        }\n'
+                                 '        DEBUG_PRINT("course %d", course >> 1);\n')],
+ 'cscc_v3: c>=0&&c<10 | c>>1 printfirst': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                            '        course = CourseMenuOrder[state->courseSelection];\n'
+                                            '        DEBUG_PRINT("course %d", course >> 1);\n'
+                                            '        if (course >= 0 && course < 10) {\n'
+                                            '        }\n')],
+ 'cscc_v4: chk+print 1 - course': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        if (course < 0 || course >= 10) {\n'
+                                    '        }\n'
+                                    '        DEBUG_PRINT("course %d", 1 - course);\n')],
+ 'cscc_v4: chk+print 10 - course': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        if (course < 0 || course >= 10) {\n'
+                                     '        }\n'
+                                     '        DEBUG_PRINT("course %d", 10 - course);\n')],
+ 'cscc_v4: chk+print 7 - course': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        if (course < 0 || course >= 10) {\n'
+                                    '        }\n'
+                                    '        DEBUG_PRINT("course %d", 7 - course);\n')],
+ 'cscc_v4: chk+print course >> 2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        if (course < 0 || course >= 10) {\n'
+                                     '        }\n'
+                                     '        DEBUG_PRINT("course %d", course >> 2);\n')],
+ 'cscc_v4: chk, print after inDiff 1 - course': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                  '        if (course < 0 || course >= 10) {\n'
+                                                  '        }\n'),
+                                                 ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                  '        inDifficulty = CourseInDifficulty[course];\n'
+                                                  '        DEBUG_PRINT("course %d", 1 - course);\n')],
+ 'cscc_v4: chk, print after inDiff 10 - course': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                   '        if (course < 0 || course >= 10) {\n'
+                                                   '        }\n'),
+                                                  ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                                   '        DEBUG_PRINT("course %d", 10 - course);\n')],
+ 'cscc_v4: chk, print after inDiff 7 - course': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                  '        if (course < 0 || course >= 10) {\n'
+                                                  '        }\n'),
+                                                 ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                  '        inDifficulty = CourseInDifficulty[course];\n'
+                                                  '        DEBUG_PRINT("course %d", 7 - course);\n')],
+ 'cscc_v4: chk, print after inDiff course >> 1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                   '        if (course < 0 || course >= 10) {\n'
+                                                   '        }\n'),
+                                                  ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                                   '        DEBUG_PRINT("course %d", course >> 1);\n')],
+ 'cscc_v4: chk, print after inDiff course >> 2': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                   '        if (course < 0 || course >= 10) {\n'
+                                                   '        }\n'),
+                                                  ('        inDifficulty = CourseInDifficulty[course];\n',
+                                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                                   '        DEBUG_PRINT("course %d", course >> 2);\n')]}
 
 TRIED = {'inMode_first': "2026-12-04: 18/17 against the source's 2/0; seeded from an earlier agent's scratch file",
  'nested': "2026-12-04: 2/0 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -1190,4 +2739,358 @@ TRIED = {'inMode_first': "2026-12-04: 18/17 against the source's 2/0; seeded fro
  'after course: tries < 0': "2026-12-05: 2/0 against the source's 2/0",
  'after inDiff: tries < 0': "2026-12-05: 2/0 against the source's 2/0",
  'after course: state->courseSelection < 0': "2026-12-05: 2/0 against the source's 2/0",
- 'after inDiff: state->courseSelection < 0': "2026-12-05: 2/0 against the source's 2/0"}
+ 'after inDiff: state->courseSelection < 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'cscc_v1: after course (int)c+1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after course 8-c': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v1: after course c': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after course c!=0': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v1: after course c+1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after course c,d': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after course c/2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v1: after course c>>1': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v1: after course d': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after course d!=0': "2026-12-06: 49/8 against the source's 2/0",
+ 'cscc_v1: after course d/2': "2026-12-06: 49/8 against the source's 2/0",
+ 'cscc_v1: after course mode': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after course raced': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after course sel': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after course sel/2': "2026-12-06: 4/0 against the source's 2/0",
+ 'cscc_v1: after course start': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after course tries': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after course tries/2': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after inDiff (int)c+1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after inDiff 8-c': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v1: after inDiff c': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after inDiff c!=0': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v1: after inDiff c+1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after inDiff c,d': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after inDiff c/2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v1: after inDiff c>>1': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v1: after inDiff d': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after inDiff d!=0': "2026-12-06: 53/11 against the source's 2/0",
+ 'cscc_v1: after inDiff d/2': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v1: after inDiff mode': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after inDiff raced': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after inDiff sel': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after inDiff sel/2': "2026-12-06: 4/0 against the source's 2/0",
+ 'cscc_v1: after inDiff start': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after inDiff tries': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: after inDiff tries/2': "2026-12-06: 4/0 against the source's 2/0",
+ 'cscc_v1: before tries (int)c+1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: before tries 8-c': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: before tries c': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: before tries c!=0': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v1: before tries c+1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: before tries c,d': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: before tries c/2': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: before tries c>>1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: before tries d': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: before tries d!=0': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v1: before tries d/2': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v1: before tries mode': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: before tries raced': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: before tries sel': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: before tries sel/2': "2026-12-06: 8/0 against the source's 2/0",
+ 'cscc_v1: before tries start': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: before tries tries': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v1: before tries tries/2': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=c%2 if afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=c%2 if afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=c%2 print afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=c%2 print afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=c/2 if afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=c/2 if afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=c/2 print afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=c/2 print afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=c>>1 if afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=c>>1 if afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=c>>1 print afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=c>>1 print afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=d/2 if afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=d/2 if afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=d/2 print afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=d/2 print afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=sel/2 if afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=sel/2 if afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=sel/2 print afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: int x=sel/2 print afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=c%2 if afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=c%2 if afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=c%2 print afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=c%2 print afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=c/2 if afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=c/2 if afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=c/2 print afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=c/2 print afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=c>>1 if afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=c>>1 if afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=c>>1 print afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=c>>1 print afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=d/2 if afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=d/2 if afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=d/2 print afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=d/2 print afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=sel/2 if afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=sel/2 if afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=sel/2 print afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s16 x=sel/2 print afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=c%2 if afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=c%2 if afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=c%2 print afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=c%2 print afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=c/2 if afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=c/2 if afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=c/2 print afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=c/2 print afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=c>>1 if afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=c>>1 if afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=c>>1 print afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=c>>1 print afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=d/2 if afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=d/2 if afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=d/2 print afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=d/2 print afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=sel/2 if afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=sel/2 if afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=sel/2 print afterC': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v2: s32 x=sel/2 print afterD': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0 | (s32)c/4': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0 | (s32)c/4 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0 | 8-c': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v3: c<0 | 8-c printfirst': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v3: c<0 | 9-c': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v3: c<0 | 9-c printfirst': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v3: c<0 | c': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0 | c printfirst': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0 | c%2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0 | c%2 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0 | c-1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0 | c-1 printfirst': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0 | c/2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0 | c/2 int': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0 | c/2 int printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0 | c/2 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0 | c>>1': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v3: c<0 | c>>1 printfirst': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>9 | (s32)c/4': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>9 | (s32)c/4 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>9 | c': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>9 | c printfirst': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>9 | c%2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>9 | c%2 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>9 | c-1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>9 | c-1 printfirst': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>9 | c/2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>9 | c/2 int': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>9 | c/2 int printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>9 | c/2 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 print inside | (s32)c/4': "2026-12-06: 57/12 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 print inside | 8-c': "2026-12-06: 57/12 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 print inside | 9-c': "2026-12-06: 57/12 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 print inside | c': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 print inside | c%2': "2026-12-06: 57/12 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 print inside | c-1': "2026-12-06: 12/10 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 print inside | c/2': "2026-12-06: 57/12 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 print inside | c/2 int': "2026-12-06: 57/12 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 print inside | c>>1': "2026-12-06: 57/12 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 | (s32)c/4': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 | (s32)c/4 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 | c': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 | c printfirst': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 | c%2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 | c%2 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 | c-1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 | c-1 printfirst': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 | c/2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 | c/2 int': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 | c/2 int printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=10 | c/2 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=8 | (s32)c/4': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=8 | (s32)c/4 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=8 | c': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=8 | c printfirst': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=8 | c%2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=8 | c%2 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=8 | c-1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=8 | c-1 printfirst': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=8 | c/2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=8 | c/2 int': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=8 | c/2 int printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<0||c>=8 | c/2 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<1||c>8 | (s32)c/4': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<1||c>8 | (s32)c/4 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<1||c>8 | c': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<1||c>8 | c printfirst': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<1||c>8 | c%2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<1||c>8 | c%2 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<1||c>8 | c-1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<1||c>8 | c-1 printfirst': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c<1||c>8 | c/2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<1||c>8 | c/2 int': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<1||c>8 | c/2 int printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c<1||c>8 | c/2 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=0&&c<10 | (s32)c/4': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=0&&c<10 | (s32)c/4 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=0&&c<10 | c': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c>=0&&c<10 | c printfirst': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c>=0&&c<10 | c%2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=0&&c<10 | c%2 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=0&&c<10 | c-1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c>=0&&c<10 | c-1 printfirst': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c>=0&&c<10 | c/2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=0&&c<10 | c/2 int': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=0&&c<10 | c/2 int printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=0&&c<10 | c/2 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | (s32)c/4': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | (s32)c/4 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | 8-c': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | 8-c printfirst': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | 9-c': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | 9-c printfirst': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | c': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | c printfirst': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | c%2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | c%2 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | c-1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | c-1 printfirst': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | c/2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | c/2 int': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | c/2 int printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | c/2 printfirst': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | c>>1': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v3: c>=10 | c>>1 printfirst': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v3: none | (s32)c/4': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: none | 8-c': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v3: none | 9-c': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v3: none | c': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: none | c%2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: none | c-1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v3: none | c/2': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: none | c/2 int': "2026-12-06: 27/0 against the source's 2/0",
+ 'cscc_v3: none | c>>1': "2026-12-06: 6/0 against the source's 2/0",
+ 'cscc_v4: chk+print !course': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk+print (course + 1) >> 1': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v4: chk+print (u32)course < 10': "2026-12-06: 51/6 against the source's 2/0",
+ 'cscc_v4: chk+print -course': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk+print CourseInMode[course] != 0': "2026-12-06: 54/13 against the source's 2/0",
+ 'cscc_v4: chk+print course != 0': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v4: chk+print course != start': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v4: chk+print course != state->courseSelection': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v4: chk+print course & 1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk+print course * 2': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk+print course - start': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk+print course - state->courseSelection': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk+print course < 5': "2026-12-06: 53/11 against the source's 2/0",
+ 'cscc_v4: chk+print course == 0': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk+print course > 0': "2026-12-06: 53/11 against the source's 2/0",
+ 'cscc_v4: chk+print course >= 0': "2026-12-06: 55/13 against the source's 2/0",
+ 'cscc_v4: chk+print course ? 1 : 0': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk+print course, course != 0': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v4: chk+print inDifficulty': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk+print inDifficulty != 0': "2026-12-06: 49/8 against the source's 2/0",
+ 'cscc_v4: chk+print start - course': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk+print state->courseSelection != 0': "2026-12-06: 55/13 against the source's 2/0",
+ 'cscc_v4: chk+print state->courseSelection - course': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk+print tries != 0': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff !course': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff (course + 1) >> 1': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff (u32)course < 10': "2026-12-06: 56/15 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff -course': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff CourseInMode[course] != 0': "2026-12-06: 54/13 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff course != 0': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff course != start': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff course != state->courseSelection': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff course & 1': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff course * 2': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff course - start': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff course - state->courseSelection': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff course < 5': "2026-12-06: 53/11 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff course == 0': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff course > 0': "2026-12-06: 53/11 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff course >= 0': "2026-12-06: 55/13 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff course ? 1 : 0': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff course, course != 0': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff inDifficulty': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff inDifficulty != 0': "2026-12-06: 53/11 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff start - course': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff state->courseSelection != 0': "2026-12-06: 53/11 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff state->courseSelection - course': "2026-12-06: 2/0 against the source's 2/0",
+ 'cscc_v4: chk, print after inDiff tries != 0': "2026-12-06: 48/2 against the source's 2/0",
+ 'cscc_v3: c<0||c>9 | 8-c': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead carry "
+                            'op; fakematch',
+ 'cscc_v3: c<0||c>9 | 8-c printfirst': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a "
+                                       'dead carry op; fakematch',
+ 'cscc_v3: c<0||c>9 | 9-c': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead carry "
+                            'op; fakematch',
+ 'cscc_v3: c<0||c>9 | 9-c printfirst': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a "
+                                       'dead carry op; fakematch',
+ 'cscc_v3: c<0||c>9 | c>>1': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead carry "
+                             'op; fakematch',
+ 'cscc_v3: c<0||c>9 | c>>1 printfirst': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a "
+                                        'dead carry op; fakematch',
+ 'cscc_v3: c<0||c>=10 | 8-c': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead carry "
+                              'op; fakematch',
+ 'cscc_v3: c<0||c>=10 | 8-c printfirst': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a "
+                                         'dead carry op; fakematch',
+ 'cscc_v3: c<0||c>=10 | 9-c': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead carry "
+                              'op; fakematch',
+ 'cscc_v3: c<0||c>=10 | 9-c printfirst': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a "
+                                         'dead carry op; fakematch',
+ 'cscc_v3: c<0||c>=10 | c>>1': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead "
+                               'carry op; fakematch',
+ 'cscc_v3: c<0||c>=10 | c>>1 printfirst': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for "
+                                          'a dead carry op; fakematch',
+ 'cscc_v3: c<0||c>=8 | 8-c': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead carry "
+                             'op; fakematch',
+ 'cscc_v3: c<0||c>=8 | 8-c printfirst': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a "
+                                        'dead carry op; fakematch',
+ 'cscc_v3: c<0||c>=8 | 9-c': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead carry "
+                             'op; fakematch',
+ 'cscc_v3: c<0||c>=8 | 9-c printfirst': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a "
+                                        'dead carry op; fakematch',
+ 'cscc_v3: c<0||c>=8 | c>>1': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead carry "
+                              'op; fakematch',
+ 'cscc_v3: c<0||c>=8 | c>>1 printfirst': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a "
+                                         'dead carry op; fakematch',
+ 'cscc_v3: c<1||c>8 | 8-c': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead carry "
+                            'op; fakematch',
+ 'cscc_v3: c<1||c>8 | 8-c printfirst': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a "
+                                       'dead carry op; fakematch',
+ 'cscc_v3: c<1||c>8 | 9-c': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead carry "
+                            'op; fakematch',
+ 'cscc_v3: c<1||c>8 | 9-c printfirst': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a "
+                                       'dead carry op; fakematch',
+ 'cscc_v3: c<1||c>8 | c>>1': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead carry "
+                             'op; fakematch',
+ 'cscc_v3: c<1||c>8 | c>>1 printfirst': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a "
+                                        'dead carry op; fakematch',
+ 'cscc_v3: c>=0&&c<10 | 8-c': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead carry "
+                              'op; fakematch',
+ 'cscc_v3: c>=0&&c<10 | 8-c printfirst': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a "
+                                         'dead carry op; fakematch',
+ 'cscc_v3: c>=0&&c<10 | 9-c': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead carry "
+                              'op; fakematch',
+ 'cscc_v3: c>=0&&c<10 | 9-c printfirst': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a "
+                                         'dead carry op; fakematch',
+ 'cscc_v3: c>=0&&c<10 | c>>1': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead "
+                               'carry op; fakematch',
+ 'cscc_v3: c>=0&&c<10 | c>>1 printfirst': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for "
+                                          'a dead carry op; fakematch',
+ 'cscc_v4: chk+print 1 - course': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead "
+                                  'carry op; fakematch',
+ 'cscc_v4: chk+print 10 - course': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead "
+                                   'carry op; fakematch',
+ 'cscc_v4: chk+print 7 - course': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead "
+                                  'carry op; fakematch',
+ 'cscc_v4: chk+print course >> 2': "2026-12-06: 0/0 against the source's 2/0; matches; invented arithmetic for a dead "
+                                   'carry op; fakematch',
+ 'cscc_v4: chk, print after inDiff 1 - course': "2026-12-06: 0/0 against the source's 2/0; matches; invented "
+                                                'arithmetic for a dead carry op; fakematch',
+ 'cscc_v4: chk, print after inDiff 10 - course': "2026-12-06: 0/0 against the source's 2/0; matches; invented "
+                                                 'arithmetic for a dead carry op; fakematch',
+ 'cscc_v4: chk, print after inDiff 7 - course': "2026-12-06: 0/0 against the source's 2/0; matches; invented "
+                                                'arithmetic for a dead carry op; fakematch',
+ 'cscc_v4: chk, print after inDiff course >> 1': "2026-12-06: 0/0 against the source's 2/0; matches; invented "
+                                                 'arithmetic for a dead carry op; fakematch',
+ 'cscc_v4: chk, print after inDiff course >> 2': "2026-12-06: 0/0 against the source's 2/0; matches; invented "
+                                                 'arithmetic for a dead carry op; fakematch'}

@@ -2230,7 +2230,1159 @@ VARIANTS = {'none (0, 1, 2, 3)': [('    if (header == 0) {\n'
  'self-assign primitivesOffset': [('    if (header == 0) {\n    }\n',
                                    '    grid->primitivesOffset = grid->primitivesOffset;\n'
                                    '    if (header == 0) {\n'
-                                   '    }\n')]}
+                                   '    }\n')],
+ 'itcg_v2: s32 locals, header check + if !(prims % 4 == 0)': [('    u32 header = grid->headerOffset;\n'
+                                                               '    u32 prims = grid->primitivesOffset;\n'
+                                                               '    u32 lists = grid->indexListsOffset;\n'
+                                                               '    u32 cells = grid->cellsOffset;\n',
+                                                               '    s32 header = grid->headerOffset;\n'
+                                                               '    s32 prims = grid->primitivesOffset;\n'
+                                                               '    s32 lists = grid->indexListsOffset;\n'
+                                                               '    s32 cells = grid->cellsOffset;\n'),
+                                                              ('    if (header == 0) {\n    }\n',
+                                                               '    if (header == 0) {\n'
+                                                               '    }\n'
+                                                               '    if (!(prims % 4 == 0)) {\n'
+                                                               '    }\n')],
+ 'itcg_v2: s32 locals, header check + if cells % 2 == 0': [('    u32 header = grid->headerOffset;\n'
+                                                            '    u32 prims = grid->primitivesOffset;\n'
+                                                            '    u32 lists = grid->indexListsOffset;\n'
+                                                            '    u32 cells = grid->cellsOffset;\n',
+                                                            '    s32 header = grid->headerOffset;\n'
+                                                            '    s32 prims = grid->primitivesOffset;\n'
+                                                            '    s32 lists = grid->indexListsOffset;\n'
+                                                            '    s32 cells = grid->cellsOffset;\n'),
+                                                           ('    if (header == 0) {\n    }\n',
+                                                            '    if (header == 0) {\n'
+                                                            '    }\n'
+                                                            '    if (cells % 2 == 0) {\n'
+                                                            '    }\n')],
+ 'itcg_v2: s32 locals, header check + if header % 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                                             '    u32 prims = grid->primitivesOffset;\n'
+                                                             '    u32 lists = grid->indexListsOffset;\n'
+                                                             '    u32 cells = grid->cellsOffset;\n',
+                                                             '    s32 header = grid->headerOffset;\n'
+                                                             '    s32 prims = grid->primitivesOffset;\n'
+                                                             '    s32 lists = grid->indexListsOffset;\n'
+                                                             '    s32 cells = grid->cellsOffset;\n'),
+                                                            ('    if (header == 0) {\n    }\n',
+                                                             '    if (header == 0) {\n'
+                                                             '    }\n'
+                                                             '    if (header % 4 == 0) {\n'
+                                                             '    }\n')],
+ 'itcg_v2: s32 locals, header check + if header == 0': [('    u32 header = grid->headerOffset;\n'
+                                                         '    u32 prims = grid->primitivesOffset;\n'
+                                                         '    u32 lists = grid->indexListsOffset;\n'
+                                                         '    u32 cells = grid->cellsOffset;\n',
+                                                         '    s32 header = grid->headerOffset;\n'
+                                                         '    s32 prims = grid->primitivesOffset;\n'
+                                                         '    s32 lists = grid->indexListsOffset;\n'
+                                                         '    s32 cells = grid->cellsOffset;\n'),
+                                                        ('    if (header == 0) {\n    }\n',
+                                                         '    if (header == 0) {\n'
+                                                         '    }\n'
+                                                         '    if (header == 0) {\n'
+                                                         '    }\n')],
+ 'itcg_v2: s32 locals, header check + if header == 0 || prims % 4 != 0': [('    u32 header = grid->headerOffset;\n'
+                                                                           '    u32 prims = grid->primitivesOffset;\n'
+                                                                           '    u32 lists = grid->indexListsOffset;\n'
+                                                                           '    u32 cells = grid->cellsOffset;\n',
+                                                                           '    s32 header = grid->headerOffset;\n'
+                                                                           '    s32 prims = grid->primitivesOffset;\n'
+                                                                           '    s32 lists = grid->indexListsOffset;\n'
+                                                                           '    s32 cells = grid->cellsOffset;\n'),
+                                                                          ('    if (header == 0) {\n    }\n',
+                                                                           '    if (header == 0) {\n'
+                                                                           '    }\n'
+                                                                           '    if (header == 0 || prims % 4 != 0) {\n'
+                                                                           '    }\n')],
+ 'itcg_v2: s32 locals, header check + if prims % 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                                            '    u32 prims = grid->primitivesOffset;\n'
+                                                            '    u32 lists = grid->indexListsOffset;\n'
+                                                            '    u32 cells = grid->cellsOffset;\n',
+                                                            '    s32 header = grid->headerOffset;\n'
+                                                            '    s32 prims = grid->primitivesOffset;\n'
+                                                            '    s32 lists = grid->indexListsOffset;\n'
+                                                            '    s32 cells = grid->cellsOffset;\n'),
+                                                           ('    if (header == 0) {\n    }\n',
+                                                            '    if (header == 0) {\n'
+                                                            '    }\n'
+                                                            '    if (prims % 4 == 0) {\n'
+                                                            '    }\n')],
+ 'itcg_v2: s32 locals, if header % 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                              '    u32 prims = grid->primitivesOffset;\n'
+                                              '    u32 lists = grid->indexListsOffset;\n'
+                                              '    u32 cells = grid->cellsOffset;\n',
+                                              '    s32 header = grid->headerOffset;\n'
+                                              '    s32 prims = grid->primitivesOffset;\n'
+                                              '    s32 lists = grid->indexListsOffset;\n'
+                                              '    s32 cells = grid->cellsOffset;\n'),
+                                             ('    if (header == 0) {\n    }\n',
+                                              '    if (header % 4 == 0) {\n    }\n')],
+ 'itcg_v2: s32 locals, if header == 0': [('    u32 header = grid->headerOffset;\n'
+                                          '    u32 prims = grid->primitivesOffset;\n'
+                                          '    u32 lists = grid->indexListsOffset;\n'
+                                          '    u32 cells = grid->cellsOffset;\n',
+                                          '    s32 header = grid->headerOffset;\n'
+                                          '    s32 prims = grid->primitivesOffset;\n'
+                                          '    s32 lists = grid->indexListsOffset;\n'
+                                          '    s32 cells = grid->cellsOffset;\n'),
+                                         ('    if (header == 0) {\n    }\n', '    if (header == 0) {\n    }\n')],
+ 'itcg_v2: s32 locals, if header == 0 || prims % 4 != 0': [('    u32 header = grid->headerOffset;\n'
+                                                            '    u32 prims = grid->primitivesOffset;\n'
+                                                            '    u32 lists = grid->indexListsOffset;\n'
+                                                            '    u32 cells = grid->cellsOffset;\n',
+                                                            '    s32 header = grid->headerOffset;\n'
+                                                            '    s32 prims = grid->primitivesOffset;\n'
+                                                            '    s32 lists = grid->indexListsOffset;\n'
+                                                            '    s32 cells = grid->cellsOffset;\n'),
+                                                           ('    if (header == 0) {\n    }\n',
+                                                            '    if (header == 0 || prims % 4 != 0) {\n    }\n')],
+ 'itcg_v2: u32 locals, header check + if !(prims % 4 == 0)': [('    u32 header = grid->headerOffset;\n'
+                                                               '    u32 prims = grid->primitivesOffset;\n'
+                                                               '    u32 lists = grid->indexListsOffset;\n'
+                                                               '    u32 cells = grid->cellsOffset;\n',
+                                                               '    u32 header = grid->headerOffset;\n'
+                                                               '    u32 prims = grid->primitivesOffset;\n'
+                                                               '    u32 lists = grid->indexListsOffset;\n'
+                                                               '    u32 cells = grid->cellsOffset;\n'),
+                                                              ('    if (header == 0) {\n    }\n',
+                                                               '    if (header == 0) {\n'
+                                                               '    }\n'
+                                                               '    if (!(prims % 4 == 0)) {\n'
+                                                               '    }\n')],
+ 'itcg_v2: u32 locals, header check + if cells % 2 == 0': [('    u32 header = grid->headerOffset;\n'
+                                                            '    u32 prims = grid->primitivesOffset;\n'
+                                                            '    u32 lists = grid->indexListsOffset;\n'
+                                                            '    u32 cells = grid->cellsOffset;\n',
+                                                            '    u32 header = grid->headerOffset;\n'
+                                                            '    u32 prims = grid->primitivesOffset;\n'
+                                                            '    u32 lists = grid->indexListsOffset;\n'
+                                                            '    u32 cells = grid->cellsOffset;\n'),
+                                                           ('    if (header == 0) {\n    }\n',
+                                                            '    if (header == 0) {\n'
+                                                            '    }\n'
+                                                            '    if (cells % 2 == 0) {\n'
+                                                            '    }\n')],
+ 'itcg_v2: u32 locals, header check + if header % 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                                             '    u32 prims = grid->primitivesOffset;\n'
+                                                             '    u32 lists = grid->indexListsOffset;\n'
+                                                             '    u32 cells = grid->cellsOffset;\n',
+                                                             '    u32 header = grid->headerOffset;\n'
+                                                             '    u32 prims = grid->primitivesOffset;\n'
+                                                             '    u32 lists = grid->indexListsOffset;\n'
+                                                             '    u32 cells = grid->cellsOffset;\n'),
+                                                            ('    if (header == 0) {\n    }\n',
+                                                             '    if (header == 0) {\n'
+                                                             '    }\n'
+                                                             '    if (header % 4 == 0) {\n'
+                                                             '    }\n')],
+ 'itcg_v2: u32 locals, header check + if header == 0': [('    u32 header = grid->headerOffset;\n'
+                                                         '    u32 prims = grid->primitivesOffset;\n'
+                                                         '    u32 lists = grid->indexListsOffset;\n'
+                                                         '    u32 cells = grid->cellsOffset;\n',
+                                                         '    u32 header = grid->headerOffset;\n'
+                                                         '    u32 prims = grid->primitivesOffset;\n'
+                                                         '    u32 lists = grid->indexListsOffset;\n'
+                                                         '    u32 cells = grid->cellsOffset;\n'),
+                                                        ('    if (header == 0) {\n    }\n',
+                                                         '    if (header == 0) {\n'
+                                                         '    }\n'
+                                                         '    if (header == 0) {\n'
+                                                         '    }\n')],
+ 'itcg_v2: u32 locals, header check + if header == 0 || prims % 4 != 0': [('    u32 header = grid->headerOffset;\n'
+                                                                           '    u32 prims = grid->primitivesOffset;\n'
+                                                                           '    u32 lists = grid->indexListsOffset;\n'
+                                                                           '    u32 cells = grid->cellsOffset;\n',
+                                                                           '    u32 header = grid->headerOffset;\n'
+                                                                           '    u32 prims = grid->primitivesOffset;\n'
+                                                                           '    u32 lists = grid->indexListsOffset;\n'
+                                                                           '    u32 cells = grid->cellsOffset;\n'),
+                                                                          ('    if (header == 0) {\n    }\n',
+                                                                           '    if (header == 0) {\n'
+                                                                           '    }\n'
+                                                                           '    if (header == 0 || prims % 4 != 0) {\n'
+                                                                           '    }\n')],
+ 'itcg_v2: u32 locals, header check + if prims % 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                                            '    u32 prims = grid->primitivesOffset;\n'
+                                                            '    u32 lists = grid->indexListsOffset;\n'
+                                                            '    u32 cells = grid->cellsOffset;\n',
+                                                            '    u32 header = grid->headerOffset;\n'
+                                                            '    u32 prims = grid->primitivesOffset;\n'
+                                                            '    u32 lists = grid->indexListsOffset;\n'
+                                                            '    u32 cells = grid->cellsOffset;\n'),
+                                                           ('    if (header == 0) {\n    }\n',
+                                                            '    if (header == 0) {\n'
+                                                            '    }\n'
+                                                            '    if (prims % 4 == 0) {\n'
+                                                            '    }\n')],
+ 'itcg_v2: u32 locals, if !(prims % 4 == 0)': [('    u32 header = grid->headerOffset;\n'
+                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                '    u32 cells = grid->cellsOffset;\n',
+                                                '    u32 header = grid->headerOffset;\n'
+                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                '    u32 cells = grid->cellsOffset;\n'),
+                                               ('    if (header == 0) {\n    }\n',
+                                                '    if (!(prims % 4 == 0)) {\n    }\n')],
+ 'itcg_v2: u32 locals, if cells % 2 == 0': [('    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n',
+                                             '    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n'),
+                                            ('    if (header == 0) {\n    }\n', '    if (cells % 2 == 0) {\n    }\n')],
+ 'itcg_v2: u32 locals, if header % 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                              '    u32 prims = grid->primitivesOffset;\n'
+                                              '    u32 lists = grid->indexListsOffset;\n'
+                                              '    u32 cells = grid->cellsOffset;\n',
+                                              '    u32 header = grid->headerOffset;\n'
+                                              '    u32 prims = grid->primitivesOffset;\n'
+                                              '    u32 lists = grid->indexListsOffset;\n'
+                                              '    u32 cells = grid->cellsOffset;\n'),
+                                             ('    if (header == 0) {\n    }\n',
+                                              '    if (header % 4 == 0) {\n    }\n')],
+ 'itcg_v2: u32 locals, if header == 0 || prims % 4 != 0': [('    u32 header = grid->headerOffset;\n'
+                                                            '    u32 prims = grid->primitivesOffset;\n'
+                                                            '    u32 lists = grid->indexListsOffset;\n'
+                                                            '    u32 cells = grid->cellsOffset;\n',
+                                                            '    u32 header = grid->headerOffset;\n'
+                                                            '    u32 prims = grid->primitivesOffset;\n'
+                                                            '    u32 lists = grid->indexListsOffset;\n'
+                                                            '    u32 cells = grid->cellsOffset;\n'),
+                                                           ('    if (header == 0) {\n    }\n',
+                                                            '    if (header == 0 || prims % 4 != 0) {\n    }\n')],
+ 'itcg_v2: u32 locals, if prims % 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n',
+                                             '    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n'),
+                                            ('    if (header == 0) {\n    }\n', '    if (prims % 4 == 0) {\n    }\n')],
+ 'iwcg_v1: after S1 cells s32/2': [('#include <wr/coursecollision.h>\n',
+                                    '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                                    '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                                    '    DEBUG_PRINT("%d\\n", (s32)(cells - lists) / 2);\n')],
+ 'iwcg_v1: after S1 h!=0': [('#include <wr/coursecollision.h>\n',
+                             '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                            ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                             '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                             '    DEBUG_PRINT("%d\\n", header != 0);\n')],
+ 'iwcg_v1: after S1 h/4': [('#include <wr/coursecollision.h>\n',
+                            '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                           ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                            '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                            '    DEBUG_PRINT("%d\\n", (s32)header / 4);\n')],
+ 'iwcg_v1: after S1 idx glob ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                         '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                        ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                                         '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                                         '    DEBUG_PRINT("%d\\n", WallGridCells - WallGridIndexList);\n')],
+ 'iwcg_v1: after S1 idx ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                    '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                                    '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                                    '    DEBUG_PRINT("%d\\n", (u16*)((u8*)grid + cells) - (u16*)((u8*)grid + '
+                                    'lists));\n')],
+ 'iwcg_v1: after S1 numPrims': [('#include <wr/coursecollision.h>\n',
+                                 '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                                 '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                                 '    DEBUG_PRINT("%d\\n", grid->numPrimitives);\n')],
+ 'iwcg_v1: after S1 p!=0': [('#include <wr/coursecollision.h>\n',
+                             '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                            ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                             '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                             '    DEBUG_PRINT("%d\\n", prims != 0);\n')],
+ 'iwcg_v1: after S1 segs glob ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                          '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                         ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                                          '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                                          '    DEBUG_PRINT("%d\\n", (WallSegment*)WallGridIndexList - '
+                                          'WallSegments);\n')],
+ 'iwcg_v1: after S1 segs ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                     '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                    ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                                     '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                                     '    DEBUG_PRINT("%d\\n", (WallSegment*)((u8*)grid + lists) - '
+                                     '(WallSegment*)((u8*)grid + prims));\n')],
+ 'iwcg_v1: after S1 segs s32 div': [('#include <wr/coursecollision.h>\n',
+                                     '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                    ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                                     '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                                     '    DEBUG_PRINT("%d\\n", (s32)(lists - prims) / (s32)sizeof(WallSegment));\n')],
+ 'iwcg_v1: after S2 cells s32/2': [('#include <wr/coursecollision.h>\n',
+                                    '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    WallGridIndexList = (u16*)((u8*)grid + lists);\n',
+                                    '    WallGridIndexList = (u16*)((u8*)grid + lists);\n'
+                                    '    DEBUG_PRINT("%d\\n", (s32)(cells - lists) / 2);\n')],
+ 'iwcg_v1: after S2 h!=0': [('#include <wr/coursecollision.h>\n',
+                             '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                            ('    WallGridIndexList = (u16*)((u8*)grid + lists);\n',
+                             '    WallGridIndexList = (u16*)((u8*)grid + lists);\n'
+                             '    DEBUG_PRINT("%d\\n", header != 0);\n')],
+ 'iwcg_v1: after S2 h/4': [('#include <wr/coursecollision.h>\n',
+                            '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                           ('    WallGridIndexList = (u16*)((u8*)grid + lists);\n',
+                            '    WallGridIndexList = (u16*)((u8*)grid + lists);\n'
+                            '    DEBUG_PRINT("%d\\n", (s32)header / 4);\n')],
+ 'iwcg_v1: after S2 idx glob ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                         '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                        ('    WallGridIndexList = (u16*)((u8*)grid + lists);\n',
+                                         '    WallGridIndexList = (u16*)((u8*)grid + lists);\n'
+                                         '    DEBUG_PRINT("%d\\n", WallGridCells - WallGridIndexList);\n')],
+ 'iwcg_v1: after S2 idx ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                    '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    WallGridIndexList = (u16*)((u8*)grid + lists);\n',
+                                    '    WallGridIndexList = (u16*)((u8*)grid + lists);\n'
+                                    '    DEBUG_PRINT("%d\\n", (u16*)((u8*)grid + cells) - (u16*)((u8*)grid + '
+                                    'lists));\n')],
+ 'iwcg_v1: after S2 numPrims': [('#include <wr/coursecollision.h>\n',
+                                 '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                ('    WallGridIndexList = (u16*)((u8*)grid + lists);\n',
+                                 '    WallGridIndexList = (u16*)((u8*)grid + lists);\n'
+                                 '    DEBUG_PRINT("%d\\n", grid->numPrimitives);\n')],
+ 'iwcg_v1: after S2 p!=0': [('#include <wr/coursecollision.h>\n',
+                             '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                            ('    WallGridIndexList = (u16*)((u8*)grid + lists);\n',
+                             '    WallGridIndexList = (u16*)((u8*)grid + lists);\n'
+                             '    DEBUG_PRINT("%d\\n", prims != 0);\n')],
+ 'iwcg_v1: after S2 segs glob ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                          '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                         ('    WallGridIndexList = (u16*)((u8*)grid + lists);\n',
+                                          '    WallGridIndexList = (u16*)((u8*)grid + lists);\n'
+                                          '    DEBUG_PRINT("%d\\n", (WallSegment*)WallGridIndexList - '
+                                          'WallSegments);\n')],
+ 'iwcg_v1: after S2 segs ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                     '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                    ('    WallGridIndexList = (u16*)((u8*)grid + lists);\n',
+                                     '    WallGridIndexList = (u16*)((u8*)grid + lists);\n'
+                                     '    DEBUG_PRINT("%d\\n", (WallSegment*)((u8*)grid + lists) - '
+                                     '(WallSegment*)((u8*)grid + prims));\n')],
+ 'iwcg_v1: after S2 segs s32 div': [('#include <wr/coursecollision.h>\n',
+                                     '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                    ('    WallGridIndexList = (u16*)((u8*)grid + lists);\n',
+                                     '    WallGridIndexList = (u16*)((u8*)grid + lists);\n'
+                                     '    DEBUG_PRINT("%d\\n", (s32)(lists - prims) / (s32)sizeof(WallSegment));\n')],
+ 'iwcg_v1: end cells s32/2': [('#include <wr/coursecollision.h>\n',
+                               '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                              ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                               '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                               '    DEBUG_PRINT("%d\\n", (s32)(cells - lists) / 2);\n')],
+ 'iwcg_v1: end h!=0': [('#include <wr/coursecollision.h>\n',
+                        '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                       ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                        '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d\\n", header != 0);\n')],
+ 'iwcg_v1: end h/4': [('#include <wr/coursecollision.h>\n',
+                       '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                      ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                       '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d\\n", (s32)header / 4);\n')],
+ 'iwcg_v1: end idx glob ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                    '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                                    '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                                    '    DEBUG_PRINT("%d\\n", WallGridCells - WallGridIndexList);\n')],
+ 'iwcg_v1: end idx ptrdiff': [('#include <wr/coursecollision.h>\n',
+                               '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                              ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                               '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                               '    DEBUG_PRINT("%d\\n", (u16*)((u8*)grid + cells) - (u16*)((u8*)grid + lists));\n')],
+ 'iwcg_v1: end numPrims': [('#include <wr/coursecollision.h>\n',
+                            '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                           ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                            '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                            '    DEBUG_PRINT("%d\\n", grid->numPrimitives);\n')],
+ 'iwcg_v1: end p!=0': [('#include <wr/coursecollision.h>\n',
+                        '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                       ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                        '    WallGridCells = (u16*)((u8*)grid + cells);\n    DEBUG_PRINT("%d\\n", prims != 0);\n')],
+ 'iwcg_v1: end segs glob ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                     '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                    ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                                     '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                                     '    DEBUG_PRINT("%d\\n", (WallSegment*)WallGridIndexList - WallSegments);\n')],
+ 'iwcg_v1: end segs ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                               ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                                '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                                '    DEBUG_PRINT("%d\\n", (WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid '
+                                '+ prims));\n')],
+ 'iwcg_v1: end segs s32 div': [('#include <wr/coursecollision.h>\n',
+                                '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                               ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                                '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                                '    DEBUG_PRINT("%d\\n", (s32)(lists - prims) / (s32)sizeof(WallSegment));\n')],
+ 'iwcg_v1: nocheck end cells s32/2': [('#include <wr/coursecollision.h>\n',
+                                       '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                      ('    if (header == 0) {\n    }\n', ''),
+                                      ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                                       '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                                       '    DEBUG_PRINT("%d\\n", (s32)(cells - lists) / 2);\n')],
+ 'iwcg_v1: nocheck end h!=0': [('#include <wr/coursecollision.h>\n',
+                                '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                               ('    if (header == 0) {\n    }\n', ''),
+                               ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                                '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                                '    DEBUG_PRINT("%d\\n", header != 0);\n')],
+ 'iwcg_v1: nocheck end h/4': [('#include <wr/coursecollision.h>\n',
+                               '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                              ('    if (header == 0) {\n    }\n', ''),
+                              ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                               '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                               '    DEBUG_PRINT("%d\\n", (s32)header / 4);\n')],
+ 'iwcg_v1: nocheck end idx glob ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                            '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                           ('    if (header == 0) {\n    }\n', ''),
+                                           ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                                            '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                                            '    DEBUG_PRINT("%d\\n", WallGridCells - WallGridIndexList);\n')],
+ 'iwcg_v1: nocheck end idx ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                       '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                      ('    if (header == 0) {\n    }\n', ''),
+                                      ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                                       '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                                       '    DEBUG_PRINT("%d\\n", (u16*)((u8*)grid + cells) - (u16*)((u8*)grid + '
+                                       'lists));\n')],
+ 'iwcg_v1: nocheck end numPrims': [('#include <wr/coursecollision.h>\n',
+                                    '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    if (header == 0) {\n    }\n', ''),
+                                   ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                                    '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                                    '    DEBUG_PRINT("%d\\n", grid->numPrimitives);\n')],
+ 'iwcg_v1: nocheck end p!=0': [('#include <wr/coursecollision.h>\n',
+                                '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                               ('    if (header == 0) {\n    }\n', ''),
+                               ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                                '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                                '    DEBUG_PRINT("%d\\n", prims != 0);\n')],
+ 'iwcg_v1: nocheck end segs glob ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                             '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                            ('    if (header == 0) {\n    }\n', ''),
+                                            ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                                             '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                                             '    DEBUG_PRINT("%d\\n", (WallSegment*)WallGridIndexList - '
+                                             'WallSegments);\n')],
+ 'iwcg_v1: nocheck end segs ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                        '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                       ('    if (header == 0) {\n    }\n', ''),
+                                       ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                                        '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                                        '    DEBUG_PRINT("%d\\n", (WallSegment*)((u8*)grid + lists) - '
+                                        '(WallSegment*)((u8*)grid + prims));\n')],
+ 'iwcg_v1: nocheck end segs s32 div': [('#include <wr/coursecollision.h>\n',
+                                        '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                       ('    if (header == 0) {\n    }\n', ''),
+                                       ('    WallGridCells = (u16*)((u8*)grid + cells);\n',
+                                        '    WallGridCells = (u16*)((u8*)grid + cells);\n'
+                                        '    DEBUG_PRINT("%d\\n", (s32)(lists - prims) / '
+                                        '(s32)sizeof(WallSegment));\n')],
+ 'iwcg_v1: nocheck top cells s32/2': [('#include <wr/coursecollision.h>\n',
+                                       '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                      ('    if (header == 0) {\n    }\n',
+                                       '    DEBUG_PRINT("%d\\n", (s32)(cells - lists) / 2);\n')],
+ 'iwcg_v1: nocheck top h!=0': [('#include <wr/coursecollision.h>\n',
+                                '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                               ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d\\n", header != 0);\n')],
+ 'iwcg_v1: nocheck top h/4': [('#include <wr/coursecollision.h>\n',
+                               '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                              ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d\\n", (s32)header / 4);\n')],
+ 'iwcg_v1: nocheck top idx glob ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                            '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                           ('    if (header == 0) {\n    }\n',
+                                            '    DEBUG_PRINT("%d\\n", WallGridCells - WallGridIndexList);\n')],
+ 'iwcg_v1: nocheck top idx ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                       '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                      ('    if (header == 0) {\n    }\n',
+                                       '    DEBUG_PRINT("%d\\n", (u16*)((u8*)grid + cells) - (u16*)((u8*)grid + '
+                                       'lists));\n')],
+ 'iwcg_v1: nocheck top numPrims': [('#include <wr/coursecollision.h>\n',
+                                    '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    if (header == 0) {\n    }\n',
+                                    '    DEBUG_PRINT("%d\\n", grid->numPrimitives);\n')],
+ 'iwcg_v1: nocheck top p!=0': [('#include <wr/coursecollision.h>\n',
+                                '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                               ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d\\n", prims != 0);\n')],
+ 'iwcg_v1: nocheck top segs glob ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                             '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                            ('    if (header == 0) {\n    }\n',
+                                             '    DEBUG_PRINT("%d\\n", (WallSegment*)WallGridIndexList - '
+                                             'WallSegments);\n')],
+ 'iwcg_v1: nocheck top segs ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                        '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                       ('    if (header == 0) {\n    }\n',
+                                        '    DEBUG_PRINT("%d\\n", (WallSegment*)((u8*)grid + lists) - '
+                                        '(WallSegment*)((u8*)grid + prims));\n')],
+ 'iwcg_v1: nocheck top segs s32 div': [('#include <wr/coursecollision.h>\n',
+                                        '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                       ('    if (header == 0) {\n    }\n',
+                                        '    DEBUG_PRINT("%d\\n", (s32)(lists - prims) / '
+                                        '(s32)sizeof(WallSegment));\n')],
+ 'iwcg_v1: top cells s32/2': [('#include <wr/coursecollision.h>\n',
+                               '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 cells = grid->cellsOffset;\n\n',
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d\\n", (s32)(cells - lists) / 2);\n')],
+ 'iwcg_v1: top h!=0': [('#include <wr/coursecollision.h>\n',
+                        '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 cells = grid->cellsOffset;\n\n',
+                        '    u32 cells = grid->cellsOffset;\n\n    DEBUG_PRINT("%d\\n", header != 0);\n')],
+ 'iwcg_v1: top h/4': [('#include <wr/coursecollision.h>\n',
+                       '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 cells = grid->cellsOffset;\n\n',
+                       '    u32 cells = grid->cellsOffset;\n\n    DEBUG_PRINT("%d\\n", (s32)header / 4);\n')],
+ 'iwcg_v1: top idx glob ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                    '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    u32 cells = grid->cellsOffset;\n\n',
+                                    '    u32 cells = grid->cellsOffset;\n'
+                                    '\n'
+                                    '    DEBUG_PRINT("%d\\n", WallGridCells - WallGridIndexList);\n')],
+ 'iwcg_v1: top idx ptrdiff': [('#include <wr/coursecollision.h>\n',
+                               '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 cells = grid->cellsOffset;\n\n',
+                               '    u32 cells = grid->cellsOffset;\n'
+                               '\n'
+                               '    DEBUG_PRINT("%d\\n", (u16*)((u8*)grid + cells) - (u16*)((u8*)grid + lists));\n')],
+ 'iwcg_v1: top numPrims': [('#include <wr/coursecollision.h>\n',
+                            '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 cells = grid->cellsOffset;\n\n',
+                            '    u32 cells = grid->cellsOffset;\n\n    DEBUG_PRINT("%d\\n", grid->numPrimitives);\n')],
+ 'iwcg_v1: top p!=0': [('#include <wr/coursecollision.h>\n',
+                        '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 cells = grid->cellsOffset;\n\n',
+                        '    u32 cells = grid->cellsOffset;\n\n    DEBUG_PRINT("%d\\n", prims != 0);\n')],
+ 'iwcg_v1: top segs glob ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                     '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                    ('    u32 cells = grid->cellsOffset;\n\n',
+                                     '    u32 cells = grid->cellsOffset;\n'
+                                     '\n'
+                                     '    DEBUG_PRINT("%d\\n", (WallSegment*)WallGridIndexList - WallSegments);\n')],
+ 'iwcg_v1: top segs ptrdiff': [('#include <wr/coursecollision.h>\n',
+                                '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 cells = grid->cellsOffset;\n\n',
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d\\n", (WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid '
+                                '+ prims));\n')],
+ 'iwcg_v1: top segs s32 div': [('#include <wr/coursecollision.h>\n',
+                                '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 cells = grid->cellsOffset;\n\n',
+                                '    u32 cells = grid->cellsOffset;\n'
+                                '\n'
+                                '    DEBUG_PRINT("%d\\n", (s32)(lists - prims) / (s32)sizeof(WallSegment));\n')],
+ 'iwcg_v2: if (s32)(prims - header) / 4 != 11': [('    if (header == 0) {\n    }\n',
+                                                  '    if ((s32)(prims - header) / 4 != 11) {\n    }\n')],
+ 'iwcg_v2: if (s32)(prims - header) / 4 == 0': [('    if (header == 0) {\n    }\n',
+                                                 '    if ((s32)(prims - header) / 4 == 0) {\n    }\n')],
+ 'iwcg_v2: if (s32)(prims - header) >> 2 == 0': [('    if (header == 0) {\n    }\n',
+                                                  '    if ((s32)(prims - header) >> 2 == 0) {\n    }\n')],
+ 'iwcg_v2: if (s32)header / 2 == 1': [('    if (header == 0) {\n    }\n', '    if ((s32)header / 2 == 1) {\n    }\n')],
+ 'iwcg_v2: if (s32)header / 4 != 11': [('    if (header == 0) {\n    }\n',
+                                        '    if ((s32)header / 4 != 11) {\n    }\n')],
+ 'iwcg_v2: if (s32)header / 4 < 0': [('    if (header == 0) {\n    }\n', '    if ((s32)header / 4 < 0) {\n    }\n')],
+ 'iwcg_v2: if (s32)header / 4 > 16': [('    if (header == 0) {\n    }\n', '    if ((s32)header / 4 > 16) {\n    }\n')],
+ 'iwcg_v2: if (s32)header >> 2 == 11': [('    if (header == 0) {\n    }\n',
+                                         '    if ((s32)header >> 2 == 11) {\n    }\n')],
+ 'iwcg_v2: if (s32)header >> 2 > 16': [('    if (header == 0) {\n    }\n',
+                                        '    if ((s32)header >> 2 > 16) {\n    }\n')],
+ 'iwcg_v2: if local second hsz>>2': [('    u32 header = grid->headerOffset;\n',
+                                      '    u32 header = grid->headerOffset;\n'
+                                      '    s32 x = (s32)(grid->primitivesOffset - header) >> 2;\n'),
+                                     ('    if (header == 0) {\n    }\n', '    if (x == 0) {\n    }\n')],
+ 'iwcg_v2: if local second segs': [('    u32 header = grid->headerOffset;\n',
+                                    '    u32 header = grid->headerOffset;\n'
+                                    '    s32 x = (s32)(grid->indexListsOffset - grid->primitivesOffset) / 32;\n'),
+                                   ('    if (header == 0) {\n    }\n', '    if (x == 0) {\n    }\n')],
+ 'iwcg_v2: if local second sz': [('    u32 header = grid->headerOffset;\n',
+                                  '    u32 header = grid->headerOffset;\n'
+                                  '    s32 x = (s32)(grid->primitivesOffset - header) / 4;\n'),
+                                 ('    if (header == 0) {\n    }\n', '    if (x == 0) {\n    }\n')],
+ 'iwcg_v2: print local second h>>1': [('#include <wr/coursecollision.h>\n',
+                                       '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                      ('    u32 header = grid->headerOffset;\n',
+                                       '    u32 header = grid->headerOffset;\n    s32 x = (s32)header >> 1;\n'),
+                                      ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d\\n", x);\n')],
+ 'iwcg_v2: print local second hdr/2': [('#include <wr/coursecollision.h>\n',
+                                        '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                       ('    u32 header = grid->headerOffset;\n',
+                                        '    u32 header = grid->headerOffset;\n    s32 x = (s32)header / 2;\n'),
+                                       ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d\\n", x);\n')],
+ 'iwcg_v2: print local second hsz>>2': [('#include <wr/coursecollision.h>\n',
+                                         '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                        ('    u32 header = grid->headerOffset;\n',
+                                         '    u32 header = grid->headerOffset;\n'
+                                         '    s32 x = (s32)(grid->primitivesOffset - header) >> 2;\n'),
+                                        ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d\\n", x);\n')],
+ 'iwcg_v2: print local second hw': [('#include <wr/coursecollision.h>\n',
+                                     '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                    ('    u32 header = grid->headerOffset;\n',
+                                     '    u32 header = grid->headerOffset;\n    s32 x = (s32)header / 4;\n'),
+                                    ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d\\n", x);\n')],
+ 'iwcg_v2: print local second keep check h>>1': [('#include <wr/coursecollision.h>\n',
+                                                  '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                                 ('    u32 header = grid->headerOffset;\n',
+                                                  '    u32 header = grid->headerOffset;\n'
+                                                  '    s32 x = (s32)header >> 1;\n'),
+                                                 ('    if (header == 0) {\n    }\n',
+                                                  '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d\\n", x);\n')],
+ 'iwcg_v2: print local second keep check hdr/2': [('#include <wr/coursecollision.h>\n',
+                                                   '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                                  ('    u32 header = grid->headerOffset;\n',
+                                                   '    u32 header = grid->headerOffset;\n'
+                                                   '    s32 x = (s32)header / 2;\n'),
+                                                  ('    if (header == 0) {\n    }\n',
+                                                   '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d\\n", x);\n')],
+ 'iwcg_v2: print local second keep check hsz>>2': [('#include <wr/coursecollision.h>\n',
+                                                    '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                                   ('    u32 header = grid->headerOffset;\n',
+                                                    '    u32 header = grid->headerOffset;\n'
+                                                    '    s32 x = (s32)(grid->primitivesOffset - header) >> 2;\n'),
+                                                   ('    if (header == 0) {\n    }\n',
+                                                    '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d\\n", x);\n')],
+ 'iwcg_v2: print local second keep check hw': [('#include <wr/coursecollision.h>\n',
+                                                '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                               ('    u32 header = grid->headerOffset;\n',
+                                                '    u32 header = grid->headerOffset;\n    s32 x = (s32)header / 4;\n'),
+                                               ('    if (header == 0) {\n    }\n',
+                                                '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d\\n", x);\n')],
+ 'iwcg_v2: print local second keep check segs': [('#include <wr/coursecollision.h>\n',
+                                                  '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                                 ('    u32 header = grid->headerOffset;\n',
+                                                  '    u32 header = grid->headerOffset;\n'
+                                                  '    s32 x = (s32)(grid->indexListsOffset - grid->primitivesOffset) '
+                                                  '/ 32;\n'),
+                                                 ('    if (header == 0) {\n    }\n',
+                                                  '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d\\n", x);\n')],
+ 'iwcg_v2: print local second keep check sz': [('#include <wr/coursecollision.h>\n',
+                                                '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                               ('    u32 header = grid->headerOffset;\n',
+                                                '    u32 header = grid->headerOffset;\n'
+                                                '    s32 x = (s32)(grid->primitivesOffset - header) / 4;\n'),
+                                               ('    if (header == 0) {\n    }\n',
+                                                '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d\\n", x);\n')],
+ 'iwcg_v2: print local second segs': [('#include <wr/coursecollision.h>\n',
+                                       '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                      ('    u32 header = grid->headerOffset;\n',
+                                       '    u32 header = grid->headerOffset;\n'
+                                       '    s32 x = (s32)(grid->indexListsOffset - grid->primitivesOffset) / 32;\n'),
+                                      ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d\\n", x);\n')],
+ 'iwcg_v2: print local second sz': [('#include <wr/coursecollision.h>\n',
+                                     '#include <wr/coursecollision.h>\n#include <wr/debugprint.h>\n'),
+                                    ('    u32 header = grid->headerOffset;\n',
+                                     '    u32 header = grid->headerOffset;\n'
+                                     '    s32 x = (s32)(grid->primitivesOffset - header) / 4;\n'),
+                                    ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d\\n", x);\n')],
+ 'iwcg_v3: afterS1 c/4': [('    if (header == 0) {\n    }\n', ''),
+                          ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                           '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                           '    if ((s32)cells / 4 == 0) {\n'
+                           '    }\n')],
+ 'iwcg_v3: afterS1 hdr segs ptrdiff': [('    if (header == 0) {\n    }\n', ''),
+                                       ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                                        '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                                        '    if ((WallSegment*)((u8*)grid + prims) - (WallSegment*)((u8*)grid + '
+                                        'header) == 0) {\n'
+                                        '    }\n')],
+ 'iwcg_v3: afterS1 header==0||p/4': [('    if (header == 0) {\n    }\n', ''),
+                                     ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                                      '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                                      '    if (header == 0 || (s32)prims / 4 == 0) {\n'
+                                      '    }\n')],
+ 'iwcg_v3: afterS1 idxdiff==n': [('    if (header == 0) {\n    }\n', ''),
+                                 ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                                  '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                                  '    if ((u16*)((u8*)grid + cells) - (u16*)((u8*)grid + lists) != grid->numIndices) '
+                                  '{\n'
+                                  '    }\n')],
+ 'iwcg_v3: afterS1 l/4': [('    if (header == 0) {\n    }\n', ''),
+                          ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                           '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                           '    if ((s32)lists / 4 == 0) {\n'
+                           '    }\n')],
+ 'iwcg_v3: afterS1 p - h / 4': [('    if (header == 0) {\n    }\n', ''),
+                                ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                                 '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                                 '    if ((s32)(prims - header) / 4 == 0) {\n'
+                                 '    }\n')],
+ 'iwcg_v3: afterS1 p!=0 value': [('    if (header == 0) {\n    }\n', ''),
+                                 ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                                  '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                                  '    if ((s32)prims / 4) {\n'
+                                  '    }\n')],
+ 'iwcg_v3: afterS1 p%32': [('    if (header == 0) {\n    }\n', ''),
+                           ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                            '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                            '    if ((s32)prims % 32 != 0) {\n'
+                            '    }\n')],
+ 'iwcg_v3: afterS1 p%4': [('    if (header == 0) {\n    }\n', ''),
+                          ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                           '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                           '    if ((s32)prims % 4 != 0) {\n'
+                           '    }\n')],
+ 'iwcg_v3: afterS1 p/2': [('    if (header == 0) {\n    }\n', ''),
+                          ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                           '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                           '    if ((s32)prims / 2 == 0) {\n'
+                           '    }\n')],
+ 'iwcg_v3: afterS1 p/32': [('    if (header == 0) {\n    }\n', ''),
+                           ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                            '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                            '    if ((s32)prims / 32 == 0) {\n'
+                            '    }\n')],
+ 'iwcg_v3: afterS1 p/4': [('    if (header == 0) {\n    }\n', ''),
+                          ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                           '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                           '    if ((s32)prims / 4 == 0) {\n'
+                           '    }\n')],
+ 'iwcg_v3: afterS1 p<0': [('    if (header == 0) {\n    }\n', ''),
+                          ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                           '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                           '    if ((s32)prims < 0) {\n'
+                           '    }\n')],
+ 'iwcg_v3: afterS1 p>>2': [('    if (header == 0) {\n    }\n', ''),
+                           ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                            '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                            '    if ((s32)prims >> 2 == 0) {\n'
+                            '    }\n')],
+ 'iwcg_v3: afterS1 segdiff==0': [('    if (header == 0) {\n    }\n', ''),
+                                 ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                                  '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                                  '    if ((WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid + prims) == 0) '
+                                  '{\n'
+                                  '    }\n')],
+ 'iwcg_v3: afterS1 segdiff==n': [('    if (header == 0) {\n    }\n', ''),
+                                 ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                                  '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                                  '    if ((WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid + prims) != '
+                                  'grid->numPrimitives) {\n'
+                                  '    }\n')],
+ 'iwcg_v3: afterS1 segs/32==n': [('    if (header == 0) {\n    }\n', ''),
+                                 ('    WallSegments = (WallSegment*)((u8*)grid + prims);\n',
+                                  '    WallSegments = (WallSegment*)((u8*)grid + prims);\n'
+                                  '    if ((s32)(lists - prims) / 32 != grid->numPrimitives) {\n'
+                                  '    }\n')],
+ 'iwcg_v3: keepH+top c/4': [('    if (header == 0) {\n    }\n',
+                             '    if (header == 0) {\n    }\n    if ((s32)cells / 4 == 0) {\n    }\n')],
+ 'iwcg_v3: keepH+top hdr segs ptrdiff': [('    if (header == 0) {\n    }\n',
+                                          '    if (header == 0) {\n'
+                                          '    }\n'
+                                          '    if ((WallSegment*)((u8*)grid + prims) - (WallSegment*)((u8*)grid + '
+                                          'header) == 0) {\n'
+                                          '    }\n')],
+ 'iwcg_v3: keepH+top header==0||p/4': [('    if (header == 0) {\n    }\n',
+                                        '    if (header == 0) {\n'
+                                        '    }\n'
+                                        '    if (header == 0 || (s32)prims / 4 == 0) {\n'
+                                        '    }\n')],
+ 'iwcg_v3: keepH+top idxdiff==n': [('    if (header == 0) {\n    }\n',
+                                    '    if (header == 0) {\n'
+                                    '    }\n'
+                                    '    if ((u16*)((u8*)grid + cells) - (u16*)((u8*)grid + lists) != '
+                                    'grid->numIndices) {\n'
+                                    '    }\n')],
+ 'iwcg_v3: keepH+top l/4': [('    if (header == 0) {\n    }\n',
+                             '    if (header == 0) {\n    }\n    if ((s32)lists / 4 == 0) {\n    }\n')],
+ 'iwcg_v3: keepH+top p - h / 4': [('    if (header == 0) {\n    }\n',
+                                   '    if (header == 0) {\n'
+                                   '    }\n'
+                                   '    if ((s32)(prims - header) / 4 == 0) {\n'
+                                   '    }\n')],
+ 'iwcg_v3: keepH+top p!=0 value': [('    if (header == 0) {\n    }\n',
+                                    '    if (header == 0) {\n    }\n    if ((s32)prims / 4) {\n    }\n')],
+ 'iwcg_v3: keepH+top p%32': [('    if (header == 0) {\n    }\n',
+                              '    if (header == 0) {\n    }\n    if ((s32)prims % 32 != 0) {\n    }\n')],
+ 'iwcg_v3: keepH+top p%4': [('    if (header == 0) {\n    }\n',
+                             '    if (header == 0) {\n    }\n    if ((s32)prims % 4 != 0) {\n    }\n')],
+ 'iwcg_v3: keepH+top p/2': [('    if (header == 0) {\n    }\n',
+                             '    if (header == 0) {\n    }\n    if ((s32)prims / 2 == 0) {\n    }\n')],
+ 'iwcg_v3: keepH+top p/32': [('    if (header == 0) {\n    }\n',
+                              '    if (header == 0) {\n    }\n    if ((s32)prims / 32 == 0) {\n    }\n')],
+ 'iwcg_v3: keepH+top p/4': [('    if (header == 0) {\n    }\n',
+                             '    if (header == 0) {\n    }\n    if ((s32)prims / 4 == 0) {\n    }\n')],
+ 'iwcg_v3: keepH+top p<0': [('    if (header == 0) {\n    }\n',
+                             '    if (header == 0) {\n    }\n    if ((s32)prims < 0) {\n    }\n')],
+ 'iwcg_v3: keepH+top p>>2': [('    if (header == 0) {\n    }\n',
+                              '    if (header == 0) {\n    }\n    if ((s32)prims >> 2 == 0) {\n    }\n')],
+ 'iwcg_v3: keepH+top segdiff==0': [('    if (header == 0) {\n    }\n',
+                                    '    if (header == 0) {\n'
+                                    '    }\n'
+                                    '    if ((WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid + prims) == '
+                                    '0) {\n'
+                                    '    }\n')],
+ 'iwcg_v3: keepH+top segdiff==n': [('    if (header == 0) {\n    }\n',
+                                    '    if (header == 0) {\n'
+                                    '    }\n'
+                                    '    if ((WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid + prims) != '
+                                    'grid->numPrimitives) {\n'
+                                    '    }\n')],
+ 'iwcg_v3: keepH+top segs/32==n': [('    if (header == 0) {\n    }\n',
+                                    '    if (header == 0) {\n'
+                                    '    }\n'
+                                    '    if ((s32)(lists - prims) / 32 != grid->numPrimitives) {\n'
+                                    '    }\n')],
+ 'iwcg_v3: top hdr segs ptrdiff': [('    if (header == 0) {\n    }\n',
+                                    '    if ((WallSegment*)((u8*)grid + prims) - (WallSegment*)((u8*)grid + header) == '
+                                    '0) {\n'
+                                    '    }\n')],
+ 'iwcg_v3: top header==0||p/4': [('    if (header == 0) {\n    }\n',
+                                  '    if (header == 0 || (s32)prims / 4 == 0) {\n    }\n')],
+ 'iwcg_v3: top idxdiff==n': [('    if (header == 0) {\n    }\n',
+                              '    if ((u16*)((u8*)grid + cells) - (u16*)((u8*)grid + lists) != grid->numIndices) {\n'
+                              '    }\n')],
+ 'iwcg_v3: top l/4': [('    if (header == 0) {\n    }\n', '    if ((s32)lists / 4 == 0) {\n    }\n')],
+ 'iwcg_v3: top p!=0 value': [('    if (header == 0) {\n    }\n', '    if ((s32)prims / 4) {\n    }\n')],
+ 'iwcg_v3: top p%32': [('    if (header == 0) {\n    }\n', '    if ((s32)prims % 32 != 0) {\n    }\n')],
+ 'iwcg_v3: top p%4': [('    if (header == 0) {\n    }\n', '    if ((s32)prims % 4 != 0) {\n    }\n')],
+ 'iwcg_v3: top p<0': [('    if (header == 0) {\n    }\n', '    if ((s32)prims < 0) {\n    }\n')],
+ 'iwcg_v3: top p>>2': [('    if (header == 0) {\n    }\n', '    if ((s32)prims >> 2 == 0) {\n    }\n')],
+ 'iwcg_v3: top segdiff==0': [('    if (header == 0) {\n    }\n',
+                              '    if ((WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid + prims) == 0) {\n'
+                              '    }\n')],
+ 'iwcg_v3: top segdiff==n': [('    if (header == 0) {\n    }\n',
+                              '    if ((WallSegment*)((u8*)grid + lists) - (WallSegment*)((u8*)grid + prims) != '
+                              'grid->numPrimitives) {\n'
+                              '    }\n')],
+ 'iwcg_v3: top segs/32==n': [('    if (header == 0) {\n    }\n',
+                              '    if ((s32)(lists - prims) / 32 != grid->numPrimitives) {\n    }\n')],
+ 'iwcg_v4: first cells%2': [('    if (header == 0) {\n    }\n',
+                             '    if ((s32)cells % 2 != 0) {\n    }\n    if (header == 0) {\n    }\n')],
+ 'iwcg_v4: first cells/2': [('    if (header == 0) {\n    }\n',
+                             '    if ((s32)cells / 2 == 0) {\n    }\n    if (header == 0) {\n    }\n')],
+ 'iwcg_v4: first grid%32': [('    if (header == 0) {\n    }\n',
+                             '    if ((s32)grid % 32 != 0) {\n    }\n    if (header == 0) {\n    }\n')],
+ 'iwcg_v4: first grid%32==0': [('    if (header == 0) {\n    }\n',
+                                '    if ((s32)grid % 32 == 0) {\n    }\n    if (header == 0) {\n    }\n')],
+ 'iwcg_v4: first grid%4': [('    if (header == 0) {\n    }\n',
+                            '    if ((s32)grid % 4 != 0) {\n    }\n    if (header == 0) {\n    }\n')],
+ 'iwcg_v4: first grid/4': [('    if (header == 0) {\n    }\n',
+                            '    if ((s32)grid / 4 == 0) {\n    }\n    if (header == 0) {\n    }\n')],
+ 'iwcg_v4: first hdrptr%4': [('    if (header == 0) {\n    }\n',
+                              '    if ((s32)((u8*)grid + header) % 4 != 0) {\n    }\n    if (header == 0) {\n    }\n')],
+ 'iwcg_v4: first header%4 int': [('    if (header == 0) {\n    }\n',
+                                  '    if ((int)header % 4 != 0) {\n    }\n    if (header == 0) {\n    }\n')],
+ 'iwcg_v4: first int grid%32': [('    if (header == 0) {\n    }\n',
+                                 '    if ((int)grid % 32) {\n    }\n    if (header == 0) {\n    }\n')],
+ 'iwcg_v4: first lists%2': [('    if (header == 0) {\n    }\n',
+                             '    if ((s32)lists % 2 != 0) {\n    }\n    if (header == 0) {\n    }\n')],
+ 'iwcg_v4: first lists/2': [('    if (header == 0) {\n    }\n',
+                             '    if ((s32)lists / 2 == 0) {\n    }\n    if (header == 0) {\n    }\n')],
+ 'iwcg_v4: first prims %4 int': [('    if (header == 0) {\n    }\n',
+                                  '    if ((int)prims % 4) {\n    }\n    if (header == 0) {\n    }\n')],
+ 'iwcg_v4: first prims ptr %4': [('    if (header == 0) {\n    }\n',
+                                  '    if ((s32)((u8*)grid + prims) % 4 != 0) {\n'
+                                  '    }\n'
+                                  '    if (header == 0) {\n'
+                                  '    }\n')],
+ 'iwcg_v4: first prims%32': [('    if (header == 0) {\n    }\n',
+                              '    if ((s32)prims % 32 != 0) {\n    }\n    if (header == 0) {\n    }\n')],
+ 'iwcg_v4: first prims/32': [('    if (header == 0) {\n    }\n',
+                              '    if ((s32)prims / 32 == 0) {\n    }\n    if (header == 0) {\n    }\n')],
+ 'iwcg_v4: keepH cells%2': [('    if (header == 0) {\n    }\n',
+                             '    if (header == 0) {\n    }\n    if ((s32)cells % 2 != 0) {\n    }\n')],
+ 'iwcg_v4: keepH cells/2': [('    if (header == 0) {\n    }\n',
+                             '    if (header == 0) {\n    }\n    if ((s32)cells / 2 == 0) {\n    }\n')],
+ 'iwcg_v4: keepH grid%32': [('    if (header == 0) {\n    }\n',
+                             '    if (header == 0) {\n    }\n    if ((s32)grid % 32 != 0) {\n    }\n')],
+ 'iwcg_v4: keepH grid%32==0': [('    if (header == 0) {\n    }\n',
+                                '    if (header == 0) {\n    }\n    if ((s32)grid % 32 == 0) {\n    }\n')],
+ 'iwcg_v4: keepH grid%4': [('    if (header == 0) {\n    }\n',
+                            '    if (header == 0) {\n    }\n    if ((s32)grid % 4 != 0) {\n    }\n')],
+ 'iwcg_v4: keepH grid/4': [('    if (header == 0) {\n    }\n',
+                            '    if (header == 0) {\n    }\n    if ((s32)grid / 4 == 0) {\n    }\n')],
+ 'iwcg_v4: keepH hdrptr%4': [('    if (header == 0) {\n    }\n',
+                              '    if (header == 0) {\n    }\n    if ((s32)((u8*)grid + header) % 4 != 0) {\n    }\n')],
+ 'iwcg_v4: keepH header%4 int': [('    if (header == 0) {\n    }\n',
+                                  '    if (header == 0) {\n    }\n    if ((int)header % 4 != 0) {\n    }\n')],
+ 'iwcg_v4: keepH int grid%32': [('    if (header == 0) {\n    }\n',
+                                 '    if (header == 0) {\n    }\n    if ((int)grid % 32) {\n    }\n')],
+ 'iwcg_v4: keepH lists%2': [('    if (header == 0) {\n    }\n',
+                             '    if (header == 0) {\n    }\n    if ((s32)lists % 2 != 0) {\n    }\n')],
+ 'iwcg_v4: keepH lists/2': [('    if (header == 0) {\n    }\n',
+                             '    if (header == 0) {\n    }\n    if ((s32)lists / 2 == 0) {\n    }\n')],
+ 'iwcg_v4: keepH prims %4 int': [('    if (header == 0) {\n    }\n',
+                                  '    if (header == 0) {\n    }\n    if ((int)prims % 4) {\n    }\n')],
+ 'iwcg_v4: keepH prims ptr %4': [('    if (header == 0) {\n    }\n',
+                                  '    if (header == 0) {\n'
+                                  '    }\n'
+                                  '    if ((s32)((u8*)grid + prims) % 4 != 0) {\n'
+                                  '    }\n')],
+ 'iwcg_v4: top cells%2': [('    if (header == 0) {\n    }\n', '    if ((s32)cells % 2 != 0) {\n    }\n')],
+ 'iwcg_v4: top grid%32': [('    if (header == 0) {\n    }\n', '    if ((s32)grid % 32 != 0) {\n    }\n')],
+ 'iwcg_v4: top grid%4': [('    if (header == 0) {\n    }\n', '    if ((s32)grid % 4 != 0) {\n    }\n')],
+ 'iwcg_v4: top grid/4': [('    if (header == 0) {\n    }\n', '    if ((s32)grid / 4 == 0) {\n    }\n')],
+ 'iwcg_v4: top hdrptr%4': [('    if (header == 0) {\n    }\n',
+                            '    if ((s32)((u8*)grid + header) % 4 != 0) {\n    }\n')],
+ 'iwcg_v4: top header%4 int': [('    if (header == 0) {\n    }\n', '    if ((int)header % 4 != 0) {\n    }\n')],
+ 'iwcg_v4: top int grid%32': [('    if (header == 0) {\n    }\n', '    if ((int)grid % 32) {\n    }\n')],
+ 'iwcg_v4: top lists%2': [('    if (header == 0) {\n    }\n', '    if ((s32)lists % 2 != 0) {\n    }\n')],
+ 'iwcg_v4: top lists/2': [('    if (header == 0) {\n    }\n', '    if ((s32)lists / 2 == 0) {\n    }\n')],
+ 'iwcg_v4: top prims %4 int': [('    if (header == 0) {\n    }\n', '    if ((int)prims % 4) {\n    }\n')],
+ 'iwcg_v4: top prims ptr %4': [('    if (header == 0) {\n    }\n',
+                                '    if ((s32)((u8*)grid + prims) % 4 != 0) {\n    }\n')],
+ 'iwcg_v5: top grid&31==0': [('    if (header == 0) {\n    }\n', '    if (((u32)grid & 31) == 0) {\n    }\n')],
+ 'iwcg_v5: top header%4==0': [('    if (header == 0) {\n    }\n', '    if ((s32)header % 4 == 0) {\n    }\n')],
+ 'iwcg_v5: top lists%2==0': [('    if (header == 0) {\n    }\n', '    if ((s32)lists % 2 == 0) {\n    }\n')],
+ 'iwcg_v5: top prims%4==0 && cells%2==0': [('    if (header == 0) {\n    }\n',
+                                            '    if ((s32)prims % 4 == 0 && (s32)cells % 2 == 0) {\n    }\n')],
+ 'iwcg_v5: top u32 grid%32==0': [('    if (header == 0) {\n    }\n', '    if ((u32)grid % 32 == 0) {\n    }\n')],
+ 'iwcg_v6: int locals, if cells % 2 != 0': [('    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n',
+                                             '    int header = grid->headerOffset;\n'
+                                             '    int prims = grid->primitivesOffset;\n'
+                                             '    int lists = grid->indexListsOffset;\n'
+                                             '    int cells = grid->cellsOffset;\n'),
+                                            ('    if (header == 0) {\n    }\n', '    if (cells % 2 != 0) {\n    }\n')],
+ 'iwcg_v6: int locals, if grid == NULL': [('    u32 header = grid->headerOffset;\n'
+                                           '    u32 prims = grid->primitivesOffset;\n'
+                                           '    u32 lists = grid->indexListsOffset;\n'
+                                           '    u32 cells = grid->cellsOffset;\n',
+                                           '    int header = grid->headerOffset;\n'
+                                           '    int prims = grid->primitivesOffset;\n'
+                                           '    int lists = grid->indexListsOffset;\n'
+                                           '    int cells = grid->cellsOffset;\n'),
+                                          ('    if (header == 0) {\n    }\n', '    if (grid == NULL) {\n    }\n')],
+ 'iwcg_v6: int locals, if header % 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                              '    u32 prims = grid->primitivesOffset;\n'
+                                              '    u32 lists = grid->indexListsOffset;\n'
+                                              '    u32 cells = grid->cellsOffset;\n',
+                                              '    int header = grid->headerOffset;\n'
+                                              '    int prims = grid->primitivesOffset;\n'
+                                              '    int lists = grid->indexListsOffset;\n'
+                                              '    int cells = grid->cellsOffset;\n'),
+                                             ('    if (header == 0) {\n    }\n',
+                                              '    if (header % 4 == 0) {\n    }\n')],
+ 'iwcg_v6: int locals, if header % 4 == 0 && prims % 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                                '    u32 cells = grid->cellsOffset;\n',
+                                                                '    int header = grid->headerOffset;\n'
+                                                                '    int prims = grid->primitivesOffset;\n'
+                                                                '    int lists = grid->indexListsOffset;\n'
+                                                                '    int cells = grid->cellsOffset;\n'),
+                                                               ('    if (header == 0) {\n    }\n',
+                                                                '    if (header % 4 == 0 && prims % 4 == 0) {\n'
+                                                                '    }\n')],
+ 'iwcg_v6: int locals, if header == 0': [('    u32 header = grid->headerOffset;\n'
+                                          '    u32 prims = grid->primitivesOffset;\n'
+                                          '    u32 lists = grid->indexListsOffset;\n'
+                                          '    u32 cells = grid->cellsOffset;\n',
+                                          '    int header = grid->headerOffset;\n'
+                                          '    int prims = grid->primitivesOffset;\n'
+                                          '    int lists = grid->indexListsOffset;\n'
+                                          '    int cells = grid->cellsOffset;\n'),
+                                         ('    if (header == 0) {\n    }\n', '    if (header == 0) {\n    }\n')],
+ 'iwcg_v6: int locals, if lists % 2 == 0': [('    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n',
+                                             '    int header = grid->headerOffset;\n'
+                                             '    int prims = grid->primitivesOffset;\n'
+                                             '    int lists = grid->indexListsOffset;\n'
+                                             '    int cells = grid->cellsOffset;\n'),
+                                            ('    if (header == 0) {\n    }\n', '    if (lists % 2 == 0) {\n    }\n')],
+ 'iwcg_v6: int locals, if prims % 4': [('    u32 header = grid->headerOffset;\n'
+                                        '    u32 prims = grid->primitivesOffset;\n'
+                                        '    u32 lists = grid->indexListsOffset;\n'
+                                        '    u32 cells = grid->cellsOffset;\n',
+                                        '    int header = grid->headerOffset;\n'
+                                        '    int prims = grid->primitivesOffset;\n'
+                                        '    int lists = grid->indexListsOffset;\n'
+                                        '    int cells = grid->cellsOffset;\n'),
+                                       ('    if (header == 0) {\n    }\n', '    if (prims % 4) {\n    }\n')],
+ 'iwcg_v6: int locals, if prims % 4 != 0': [('    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n',
+                                             '    int header = grid->headerOffset;\n'
+                                             '    int prims = grid->primitivesOffset;\n'
+                                             '    int lists = grid->indexListsOffset;\n'
+                                             '    int cells = grid->cellsOffset;\n'),
+                                            ('    if (header == 0) {\n    }\n', '    if (prims % 4 != 0) {\n    }\n')],
+ 'iwcg_v6: s32 locals, if cells % 2 != 0': [('    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n',
+                                             '    s32 header = grid->headerOffset;\n'
+                                             '    s32 prims = grid->primitivesOffset;\n'
+                                             '    s32 lists = grid->indexListsOffset;\n'
+                                             '    s32 cells = grid->cellsOffset;\n'),
+                                            ('    if (header == 0) {\n    }\n', '    if (cells % 2 != 0) {\n    }\n')],
+ 'iwcg_v6: s32 locals, if grid == NULL': [('    u32 header = grid->headerOffset;\n'
+                                           '    u32 prims = grid->primitivesOffset;\n'
+                                           '    u32 lists = grid->indexListsOffset;\n'
+                                           '    u32 cells = grid->cellsOffset;\n',
+                                           '    s32 header = grid->headerOffset;\n'
+                                           '    s32 prims = grid->primitivesOffset;\n'
+                                           '    s32 lists = grid->indexListsOffset;\n'
+                                           '    s32 cells = grid->cellsOffset;\n'),
+                                          ('    if (header == 0) {\n    }\n', '    if (grid == NULL) {\n    }\n')],
+ 'iwcg_v6: s32 locals, if header % 4 == 0 && prims % 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                                '    u32 cells = grid->cellsOffset;\n',
+                                                                '    s32 header = grid->headerOffset;\n'
+                                                                '    s32 prims = grid->primitivesOffset;\n'
+                                                                '    s32 lists = grid->indexListsOffset;\n'
+                                                                '    s32 cells = grid->cellsOffset;\n'),
+                                                               ('    if (header == 0) {\n    }\n',
+                                                                '    if (header % 4 == 0 && prims % 4 == 0) {\n'
+                                                                '    }\n')],
+ 'iwcg_v6: s32 locals, if lists % 2 == 0': [('    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n',
+                                             '    s32 header = grid->headerOffset;\n'
+                                             '    s32 prims = grid->primitivesOffset;\n'
+                                             '    s32 lists = grid->indexListsOffset;\n'
+                                             '    s32 cells = grid->cellsOffset;\n'),
+                                            ('    if (header == 0) {\n    }\n', '    if (lists % 2 == 0) {\n    }\n')],
+ 'iwcg_v6: s32 locals, if prims % 4': [('    u32 header = grid->headerOffset;\n'
+                                        '    u32 prims = grid->primitivesOffset;\n'
+                                        '    u32 lists = grid->indexListsOffset;\n'
+                                        '    u32 cells = grid->cellsOffset;\n',
+                                        '    s32 header = grid->headerOffset;\n'
+                                        '    s32 prims = grid->primitivesOffset;\n'
+                                        '    s32 lists = grid->indexListsOffset;\n'
+                                        '    s32 cells = grid->cellsOffset;\n'),
+                                       ('    if (header == 0) {\n    }\n', '    if (prims % 4) {\n    }\n')],
+ 'iwcg_v6: s32 locals, if prims % 4 != 0': [('    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n',
+                                             '    s32 header = grid->headerOffset;\n'
+                                             '    s32 prims = grid->primitivesOffset;\n'
+                                             '    s32 lists = grid->indexListsOffset;\n'
+                                             '    s32 cells = grid->cellsOffset;\n'),
+                                            ('    if (header == 0) {\n    }\n', '    if (prims % 4 != 0) {\n    }\n')],
+ 'itcg_v2: s32 locals, if !(prims % 4 == 0)': [('    u32 header = grid->headerOffset;\n'
+                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                '    u32 cells = grid->cellsOffset;\n',
+                                                '    s32 header = grid->headerOffset;\n'
+                                                '    s32 prims = grid->primitivesOffset;\n'
+                                                '    s32 lists = grid->indexListsOffset;\n'
+                                                '    s32 cells = grid->cellsOffset;\n'),
+                                               ('    if (header == 0) {\n    }\n',
+                                                '    if (!(prims % 4 == 0)) {\n    }\n')],
+ 'itcg_v2: s32 locals, if cells % 2 == 0': [('    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n',
+                                             '    s32 header = grid->headerOffset;\n'
+                                             '    s32 prims = grid->primitivesOffset;\n'
+                                             '    s32 lists = grid->indexListsOffset;\n'
+                                             '    s32 cells = grid->cellsOffset;\n'),
+                                            ('    if (header == 0) {\n    }\n', '    if (cells % 2 == 0) {\n    }\n')],
+ 'itcg_v2: s32 locals, if prims % 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n',
+                                             '    s32 header = grid->headerOffset;\n'
+                                             '    s32 prims = grid->primitivesOffset;\n'
+                                             '    s32 lists = grid->indexListsOffset;\n'
+                                             '    s32 cells = grid->cellsOffset;\n'),
+                                            ('    if (header == 0) {\n    }\n', '    if (prims % 4 == 0) {\n    }\n')],
+ 'iwcg_v2: if (s32)prims / 4 == 0': [('    if (header == 0) {\n    }\n', '    if ((s32)prims / 4 == 0) {\n    }\n')],
+ 'iwcg_v2: if local second hdr/2': [('    u32 header = grid->headerOffset;\n',
+                                     '    u32 header = grid->headerOffset;\n    s32 x = (s32)header / 2;\n'),
+                                    ('    if (header == 0) {\n    }\n', '    if (x == 0) {\n    }\n')],
+ 'iwcg_v3: top c/4': [('    if (header == 0) {\n    }\n', '    if ((s32)cells / 4 == 0) {\n    }\n')],
+ 'iwcg_v3: top p/2': [('    if (header == 0) {\n    }\n', '    if ((s32)prims / 2 == 0) {\n    }\n')],
+ 'iwcg_v3: top p/32': [('    if (header == 0) {\n    }\n', '    if ((s32)prims / 32 == 0) {\n    }\n')],
+ 'iwcg_v4: top cells/2': [('    if (header == 0) {\n    }\n', '    if ((s32)cells / 2 == 0) {\n    }\n')],
+ 'iwcg_v4: top grid%32==0': [('    if (header == 0) {\n    }\n', '    if ((s32)grid % 32 == 0) {\n    }\n')],
+ 'iwcg_v5: top !(grid%32==0)': [('    if (header == 0) {\n    }\n', '    if (!((s32)grid % 32 == 0)) {\n    }\n')],
+ 'iwcg_v5: top cells%2==0': [('    if (header == 0) {\n    }\n', '    if ((s32)cells % 2 == 0) {\n    }\n')],
+ 'iwcg_v5: top grid%4==0': [('    if (header == 0) {\n    }\n', '    if ((s32)grid % 4 == 0) {\n    }\n')],
+ 'iwcg_v5: top grid%8==0': [('    if (header == 0) {\n    }\n', '    if ((s32)grid % 8 == 0) {\n    }\n')],
+ 'iwcg_v5: top int grid%32==0': [('    if (header == 0) {\n    }\n', '    if ((int)grid % 32 == 0) {\n    }\n')],
+ 'iwcg_v5: top long grid%32==0': [('    if (header == 0) {\n    }\n', '    if ((long)grid % 32 == 0) {\n    }\n')],
+ 'iwcg_v5: top prims%32==0': [('    if (header == 0) {\n    }\n', '    if ((s32)prims % 32 == 0) {\n    }\n')],
+ 'iwcg_v5: top prims%4==0': [('    if (header == 0) {\n    }\n', '    if ((s32)prims % 4 == 0) {\n    }\n')],
+ 'iwcg_v6: int locals, if (int)grid % 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                                 '    u32 prims = grid->primitivesOffset;\n'
+                                                 '    u32 lists = grid->indexListsOffset;\n'
+                                                 '    u32 cells = grid->cellsOffset;\n',
+                                                 '    int header = grid->headerOffset;\n'
+                                                 '    int prims = grid->primitivesOffset;\n'
+                                                 '    int lists = grid->indexListsOffset;\n'
+                                                 '    int cells = grid->cellsOffset;\n'),
+                                                ('    if (header == 0) {\n    }\n',
+                                                 '    if ((int)grid % 4 == 0) {\n    }\n')],
+ 'iwcg_v6: int locals, if (s32)grid % 32 == 0': [('    u32 header = grid->headerOffset;\n'
+                                                  '    u32 prims = grid->primitivesOffset;\n'
+                                                  '    u32 lists = grid->indexListsOffset;\n'
+                                                  '    u32 cells = grid->cellsOffset;\n',
+                                                  '    int header = grid->headerOffset;\n'
+                                                  '    int prims = grid->primitivesOffset;\n'
+                                                  '    int lists = grid->indexListsOffset;\n'
+                                                  '    int cells = grid->cellsOffset;\n'),
+                                                 ('    if (header == 0) {\n    }\n',
+                                                  '    if ((s32)grid % 32 == 0) {\n    }\n')],
+ 'iwcg_v6: int locals, if cells % 2 == 0': [('    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n',
+                                             '    int header = grid->headerOffset;\n'
+                                             '    int prims = grid->primitivesOffset;\n'
+                                             '    int lists = grid->indexListsOffset;\n'
+                                             '    int cells = grid->cellsOffset;\n'),
+                                            ('    if (header == 0) {\n    }\n', '    if (cells % 2 == 0) {\n    }\n')],
+ 'iwcg_v6: int locals, if prims % 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n',
+                                             '    int header = grid->headerOffset;\n'
+                                             '    int prims = grid->primitivesOffset;\n'
+                                             '    int lists = grid->indexListsOffset;\n'
+                                             '    int cells = grid->cellsOffset;\n'),
+                                            ('    if (header == 0) {\n    }\n', '    if (prims % 4 == 0) {\n    }\n')],
+ 'iwcg_v6: int locals, if prims / 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n',
+                                             '    int header = grid->headerOffset;\n'
+                                             '    int prims = grid->primitivesOffset;\n'
+                                             '    int lists = grid->indexListsOffset;\n'
+                                             '    int cells = grid->cellsOffset;\n'),
+                                            ('    if (header == 0) {\n    }\n', '    if (prims / 4 == 0) {\n    }\n')],
+ 'iwcg_v6: s32 locals, if (int)grid % 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                                 '    u32 prims = grid->primitivesOffset;\n'
+                                                 '    u32 lists = grid->indexListsOffset;\n'
+                                                 '    u32 cells = grid->cellsOffset;\n',
+                                                 '    s32 header = grid->headerOffset;\n'
+                                                 '    s32 prims = grid->primitivesOffset;\n'
+                                                 '    s32 lists = grid->indexListsOffset;\n'
+                                                 '    s32 cells = grid->cellsOffset;\n'),
+                                                ('    if (header == 0) {\n    }\n',
+                                                 '    if ((int)grid % 4 == 0) {\n    }\n')],
+ 'iwcg_v6: s32 locals, if (s32)grid % 32 == 0': [('    u32 header = grid->headerOffset;\n'
+                                                  '    u32 prims = grid->primitivesOffset;\n'
+                                                  '    u32 lists = grid->indexListsOffset;\n'
+                                                  '    u32 cells = grid->cellsOffset;\n',
+                                                  '    s32 header = grid->headerOffset;\n'
+                                                  '    s32 prims = grid->primitivesOffset;\n'
+                                                  '    s32 lists = grid->indexListsOffset;\n'
+                                                  '    s32 cells = grid->cellsOffset;\n'),
+                                                 ('    if (header == 0) {\n    }\n',
+                                                  '    if ((s32)grid % 32 == 0) {\n    }\n')],
+ 'iwcg_v6: s32 locals, if prims / 4 == 0': [('    u32 header = grid->headerOffset;\n'
+                                             '    u32 prims = grid->primitivesOffset;\n'
+                                             '    u32 lists = grid->indexListsOffset;\n'
+                                             '    u32 cells = grid->cellsOffset;\n',
+                                             '    s32 header = grid->headerOffset;\n'
+                                             '    s32 prims = grid->primitivesOffset;\n'
+                                             '    s32 lists = grid->indexListsOffset;\n'
+                                             '    s32 cells = grid->cellsOffset;\n'),
+                                            ('    if (header == 0) {\n    }\n', '    if (prims / 4 == 0) {\n    }\n')]}
 
 TRIED = {'none (0, 1, 2, 3)': "2026-12-04: 9/5 against the source's 2/0; seeded from an earlier agent's scratch file",
  'none (0, 1, 3, 2)': "2026-12-04: 10/5 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -2448,8 +3600,8 @@ TRIED = {'none (0, 1, 2, 3)': "2026-12-04: 9/5 against the source's 2/0; seeded 
  'header == 1': "2026-12-04: 2/0 against the source's 2/0; seeded from an earlier agent's scratch file",
  'header == -1': "2026-12-04: 2/0 against the source's 2/0; seeded from an earlier agent's scratch file",
  'header < 4': "2026-12-04: 2/0 against the source's 2/0; seeded from an earlier agent's scratch file",
- 'srawi local div4 second': "2026-12-05: 0/0 against the source's 2/0; fakematch",
- 'srawi local shr1 second': "2026-12-05: 0/0 against the source's 2/0; fakematch",
+ 'srawi local div4 second': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; fakematch",
+ 'srawi local shr1 second': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; fakematch",
  'srawi local mod4 second': "2026-12-05: 0/0 against the source's 2/0; fakematch",
  'srawi local div4 first': "2026-12-05: 0/0 against the source's 2/0; fakematch",
  'srawi local div4 after prims': "2026-12-05: 2/0 against the source's 2/0",
@@ -2462,4 +3614,251 @@ TRIED = {'none (0, 1, 2, 3)': "2026-12-04: 9/5 against the source's 2/0; seeded 
  's32 header, check header / 4 == 0': "2026-12-05: 2/0 against the source's 2/0",
  'numPrimitives / 2 local second': "2026-12-05: 7/4 against the source's 2/0",
  'check grid->primitivesOffset too': "2026-12-05: 2/0 against the source's 2/0",
- 'self-assign primitivesOffset': "2026-12-05: 2/0 against the source's 2/0"}
+ 'self-assign primitivesOffset': "2026-12-05: 2/0 against the source's 2/0",
+ 'itcg_v2: s32 locals, header check + if !(prims % 4 == 0)': "2026-12-06: 2/0 against the source's 2/0",
+ 'itcg_v2: s32 locals, header check + if cells % 2 == 0': "2026-12-06: 7/5 against the source's 2/0",
+ 'itcg_v2: s32 locals, header check + if header % 4 == 0': "2026-12-06: 2/0 against the source's 2/0",
+ 'itcg_v2: s32 locals, header check + if header == 0': "2026-12-06: 2/0 against the source's 2/0",
+ 'itcg_v2: s32 locals, header check + if header == 0 || prims % 4 != 0': "2026-12-06: 9/3 against the source's 2/0",
+ 'itcg_v2: s32 locals, header check + if prims % 4 == 0': "2026-12-06: 2/0 against the source's 2/0",
+ 'itcg_v2: s32 locals, if header % 4 == 0': "2026-12-06: 2/0 against the source's 2/0",
+ 'itcg_v2: s32 locals, if header == 0': "2026-12-06: 2/0 against the source's 2/0",
+ 'itcg_v2: s32 locals, if header == 0 || prims % 4 != 0': "2026-12-06: 9/3 against the source's 2/0",
+ 'itcg_v2: u32 locals, header check + if !(prims % 4 == 0)': "2026-12-06: 2/0 against the source's 2/0",
+ 'itcg_v2: u32 locals, header check + if cells % 2 == 0': "2026-12-06: 7/5 against the source's 2/0",
+ 'itcg_v2: u32 locals, header check + if header % 4 == 0': "2026-12-06: 2/0 against the source's 2/0",
+ 'itcg_v2: u32 locals, header check + if header == 0': "2026-12-06: 2/0 against the source's 2/0",
+ 'itcg_v2: u32 locals, header check + if header == 0 || prims % 4 != 0': "2026-12-06: 9/3 against the source's 2/0",
+ 'itcg_v2: u32 locals, header check + if prims % 4 == 0': "2026-12-06: 2/0 against the source's 2/0",
+ 'itcg_v2: u32 locals, if !(prims % 4 == 0)': "2026-12-06: 3/2 against the source's 2/0",
+ 'itcg_v2: u32 locals, if cells % 2 == 0': "2026-12-06: 8/6 against the source's 2/0",
+ 'itcg_v2: u32 locals, if header % 4 == 0': "2026-12-06: 2/0 against the source's 2/0",
+ 'itcg_v2: u32 locals, if header == 0 || prims % 4 != 0': "2026-12-06: 9/3 against the source's 2/0",
+ 'itcg_v2: u32 locals, if prims % 4 == 0': "2026-12-06: 3/2 against the source's 2/0",
+ 'iwcg_v1: after S1 cells s32/2': "2026-12-06: 7/0 against the source's 2/0",
+ 'iwcg_v1: after S1 h!=0': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v1: after S1 h/4': "2026-12-06: 8/0 against the source's 2/0",
+ 'iwcg_v1: after S1 idx glob ptrdiff': "2026-12-06: 9/2 against the source's 2/0",
+ 'iwcg_v1: after S1 idx ptrdiff': "2026-12-06: 10/7 against the source's 2/0",
+ 'iwcg_v1: after S1 numPrims': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v1: after S1 p!=0': "2026-12-06: 7/0 against the source's 2/0",
+ 'iwcg_v1: after S1 segs glob ptrdiff': "2026-12-06: 8/4 against the source's 2/0",
+ 'iwcg_v1: after S1 segs ptrdiff': "2026-12-06: 6/2 against the source's 2/0",
+ 'iwcg_v1: after S1 segs s32 div': "2026-12-06: 7/0 against the source's 2/0",
+ 'iwcg_v1: after S2 cells s32/2': "2026-12-06: 8/0 against the source's 2/0",
+ 'iwcg_v1: after S2 h!=0': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v1: after S2 h/4': "2026-12-06: 8/0 against the source's 2/0",
+ 'iwcg_v1: after S2 idx glob ptrdiff': "2026-12-06: 7/2 against the source's 2/0",
+ 'iwcg_v1: after S2 idx ptrdiff': "2026-12-06: 10/7 against the source's 2/0",
+ 'iwcg_v1: after S2 numPrims': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v1: after S2 p!=0': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v1: after S2 segs glob ptrdiff': "2026-12-06: 8/2 against the source's 2/0",
+ 'iwcg_v1: after S2 segs ptrdiff': "2026-12-06: 6/2 against the source's 2/0",
+ 'iwcg_v1: after S2 segs s32 div': "2026-12-06: 8/0 against the source's 2/0",
+ 'iwcg_v1: end cells s32/2': "2026-12-06: 5/2 against the source's 2/0",
+ 'iwcg_v1: end h!=0': "2026-12-06: 11/4 against the source's 2/0",
+ 'iwcg_v1: end h/4': "2026-12-06: 11/2 against the source's 2/0",
+ 'iwcg_v1: end idx glob ptrdiff': "2026-12-06: 10/6 against the source's 2/0",
+ 'iwcg_v1: end idx ptrdiff': "2026-12-06: 10/7 against the source's 2/0",
+ 'iwcg_v1: end numPrims': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v1: end p!=0': "2026-12-06: 8/2 against the source's 2/0",
+ 'iwcg_v1: end segs glob ptrdiff': "2026-12-06: 8/2 against the source's 2/0",
+ 'iwcg_v1: end segs ptrdiff': "2026-12-06: 9/4 against the source's 2/0",
+ 'iwcg_v1: end segs s32 div': "2026-12-06: 8/2 against the source's 2/0",
+ 'iwcg_v1: nocheck end cells s32/2': "2026-12-06: 9/5 against the source's 2/0",
+ 'iwcg_v1: nocheck end h!=0': "2026-12-06: 8/2 against the source's 2/0",
+ 'iwcg_v1: nocheck end h/4': "2026-12-06: 10/2 against the source's 2/0",
+ 'iwcg_v1: nocheck end idx glob ptrdiff': "2026-12-06: 10/8 against the source's 2/0",
+ 'iwcg_v1: nocheck end idx ptrdiff': "2026-12-06: 12/10 against the source's 2/0",
+ 'iwcg_v1: nocheck end numPrims': "2026-12-06: 9/5 against the source's 2/0",
+ 'iwcg_v1: nocheck end p!=0': "2026-12-06: 8/4 against the source's 2/0",
+ 'iwcg_v1: nocheck end segs glob ptrdiff': "2026-12-06: 11/2 against the source's 2/0",
+ 'iwcg_v1: nocheck end segs ptrdiff': "2026-12-06: 15/4 against the source's 2/0",
+ 'iwcg_v1: nocheck end segs s32 div': "2026-12-06: 10/5 against the source's 2/0",
+ 'iwcg_v1: nocheck top cells s32/2': "2026-12-06: 5/2 against the source's 2/0",
+ 'iwcg_v1: nocheck top h!=0': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v1: nocheck top h/4': "2026-12-06: 9/2 against the source's 2/0",
+ 'iwcg_v1: nocheck top idx glob ptrdiff': "2026-12-06: 11/4 against the source's 2/0",
+ 'iwcg_v1: nocheck top idx ptrdiff': "2026-12-06: 14/8 against the source's 2/0",
+ 'iwcg_v1: nocheck top numPrims': "2026-12-06: 9/5 against the source's 2/0",
+ 'iwcg_v1: nocheck top p!=0': "2026-12-06: 5/2 against the source's 2/0",
+ 'iwcg_v1: nocheck top segs glob ptrdiff': "2026-12-06: 11/4 against the source's 2/0",
+ 'iwcg_v1: nocheck top segs ptrdiff': "2026-12-06: 14/2 against the source's 2/0",
+ 'iwcg_v1: nocheck top segs s32 div': "2026-12-06: 7/2 against the source's 2/0",
+ 'iwcg_v1: top cells s32/2': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v1: top h!=0': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v1: top h/4': "2026-12-06: 8/0 against the source's 2/0",
+ 'iwcg_v1: top idx glob ptrdiff': "2026-12-06: 8/2 against the source's 2/0",
+ 'iwcg_v1: top idx ptrdiff': "2026-12-06: 11/8 against the source's 2/0",
+ 'iwcg_v1: top numPrims': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v1: top p!=0': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v1: top segs glob ptrdiff': "2026-12-06: 10/0 against the source's 2/0",
+ 'iwcg_v1: top segs ptrdiff': "2026-12-06: 14/4 against the source's 2/0",
+ 'iwcg_v1: top segs s32 div': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v2: if (s32)(prims - header) / 4 != 11': "2026-12-06: 10/2 against the source's 2/0",
+ 'iwcg_v2: if (s32)(prims - header) / 4 == 0': "2026-12-06: 6/2 against the source's 2/0",
+ 'iwcg_v2: if (s32)(prims - header) >> 2 == 0': "2026-12-06: 6/2 against the source's 2/0",
+ 'iwcg_v2: if (s32)header / 2 == 1': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v2: if (s32)header / 4 != 11': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v2: if (s32)header / 4 < 0': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v2: if (s32)header / 4 > 16': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v2: if (s32)header >> 2 == 11': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v2: if (s32)header >> 2 > 16': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v2: if local second hsz>>2': "2026-12-06: 6/2 against the source's 2/0",
+ 'iwcg_v2: if local second segs': "2026-12-06: 7/5 against the source's 2/0",
+ 'iwcg_v2: if local second sz': "2026-12-06: 6/2 against the source's 2/0",
+ 'iwcg_v2: print local second h>>1': "2026-12-06: 9/5 against the source's 2/0",
+ 'iwcg_v2: print local second hdr/2': "2026-12-06: 9/5 against the source's 2/0",
+ 'iwcg_v2: print local second hsz>>2': "2026-12-06: 9/5 against the source's 2/0",
+ 'iwcg_v2: print local second hw': "2026-12-06: 9/5 against the source's 2/0",
+ 'iwcg_v2: print local second keep check h>>1': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v2: print local second keep check hdr/2': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v2: print local second keep check hsz>>2': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v2: print local second keep check hw': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v2: print local second keep check segs': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v2: print local second keep check sz': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v2: print local second segs': "2026-12-06: 9/5 against the source's 2/0",
+ 'iwcg_v2: print local second sz': "2026-12-06: 9/5 against the source's 2/0",
+ 'iwcg_v3: afterS1 c/4': "2026-12-06: 7/5 against the source's 2/0",
+ 'iwcg_v3: afterS1 hdr segs ptrdiff': "2026-12-06: 6/5 against the source's 2/0",
+ 'iwcg_v3: afterS1 header==0||p/4': "2026-12-06: 7/4 against the source's 2/0",
+ 'iwcg_v3: afterS1 idxdiff==n': "2026-12-06: 9/4 against the source's 2/0",
+ 'iwcg_v3: afterS1 l/4': "2026-12-06: 7/4 against the source's 2/0",
+ 'iwcg_v3: afterS1 p - h / 4': "2026-12-06: 5/4 against the source's 2/0",
+ 'iwcg_v3: afterS1 p!=0 value': "2026-12-06: 10/4 against the source's 2/0",
+ 'iwcg_v3: afterS1 p%32': "2026-12-06: 9/4 against the source's 2/0",
+ 'iwcg_v3: afterS1 p%4': "2026-12-06: 9/4 against the source's 2/0",
+ 'iwcg_v3: afterS1 p/2': "2026-12-06: 7/4 against the source's 2/0",
+ 'iwcg_v3: afterS1 p/32': "2026-12-06: 7/4 against the source's 2/0",
+ 'iwcg_v3: afterS1 p/4': "2026-12-06: 7/4 against the source's 2/0",
+ 'iwcg_v3: afterS1 p<0': "2026-12-06: 9/2 against the source's 2/0",
+ 'iwcg_v3: afterS1 p>>2': "2026-12-06: 7/4 against the source's 2/0",
+ 'iwcg_v3: afterS1 segdiff==0': "2026-12-06: 8/8 against the source's 2/0",
+ 'iwcg_v3: afterS1 segdiff==n': "2026-12-06: 10/4 against the source's 2/0",
+ 'iwcg_v3: afterS1 segs/32==n': "2026-12-06: 10/4 against the source's 2/0",
+ 'iwcg_v3: keepH+top c/4': "2026-12-06: 7/5 against the source's 2/0",
+ 'iwcg_v3: keepH+top hdr segs ptrdiff': "2026-12-06: 6/2 against the source's 2/0",
+ 'iwcg_v3: keepH+top header==0||p/4': "2026-12-06: 6/3 against the source's 2/0",
+ 'iwcg_v3: keepH+top idxdiff==n': "2026-12-06: 10/8 against the source's 2/0",
+ 'iwcg_v3: keepH+top l/4': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v3: keepH+top p - h / 4': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v3: keepH+top p!=0 value': "2026-12-06: 4/0 against the source's 2/0",
+ 'iwcg_v3: keepH+top p%32': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v3: keepH+top p%4': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v3: keepH+top p/2': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v3: keepH+top p/32': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v3: keepH+top p/4': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v3: keepH+top p<0': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v3: keepH+top p>>2': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v3: keepH+top segdiff==0': "2026-12-06: 7/4 against the source's 2/0",
+ 'iwcg_v3: keepH+top segdiff==n': "2026-12-06: 10/4 against the source's 2/0",
+ 'iwcg_v3: keepH+top segs/32==n': "2026-12-06: 10/4 against the source's 2/0",
+ 'iwcg_v3: top hdr segs ptrdiff': "2026-12-06: 6/2 against the source's 2/0",
+ 'iwcg_v3: top header==0||p/4': "2026-12-06: 6/3 against the source's 2/0",
+ 'iwcg_v3: top idxdiff==n': "2026-12-06: 13/4 against the source's 2/0",
+ 'iwcg_v3: top l/4': "2026-12-06: 4/2 against the source's 2/0",
+ 'iwcg_v3: top p!=0 value': "2026-12-06: 10/5 against the source's 2/0",
+ 'iwcg_v3: top p%32': "2026-12-06: 4/0 against the source's 2/0",
+ 'iwcg_v3: top p%4': "2026-12-06: 4/0 against the source's 2/0",
+ 'iwcg_v3: top p<0': "2026-12-06: 8/2 against the source's 2/0",
+ 'iwcg_v3: top p>>2': "2026-12-06: 7/4 against the source's 2/0",
+ 'iwcg_v3: top segdiff==0': "2026-12-06: 12/3 against the source's 2/0",
+ 'iwcg_v3: top segdiff==n': "2026-12-06: 13/3 against the source's 2/0",
+ 'iwcg_v3: top segs/32==n': "2026-12-06: 9/2 against the source's 2/0",
+ 'iwcg_v4: first cells%2': "2026-12-06: 7/5 against the source's 2/0",
+ 'iwcg_v4: first cells/2': "2026-12-06: 7/5 against the source's 2/0",
+ 'iwcg_v4: first grid%32': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v4: first grid%32==0': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v4: first grid%4': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v4: first grid/4': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v4: first hdrptr%4': "2026-12-06: 9/4 against the source's 2/0",
+ 'iwcg_v4: first header%4 int': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v4: first int grid%32': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v4: first lists%2': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v4: first lists/2': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v4: first prims %4 int': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v4: first prims ptr %4': "2026-12-06: 10/5 against the source's 2/0",
+ 'iwcg_v4: first prims%32': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v4: first prims/32': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v4: keepH cells%2': "2026-12-06: 7/5 against the source's 2/0",
+ 'iwcg_v4: keepH cells/2': "2026-12-06: 7/5 against the source's 2/0",
+ 'iwcg_v4: keepH grid%32': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v4: keepH grid%32==0': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v4: keepH grid%4': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v4: keepH grid/4': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v4: keepH hdrptr%4': "2026-12-06: 9/4 against the source's 2/0",
+ 'iwcg_v4: keepH header%4 int': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v4: keepH int grid%32': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v4: keepH lists%2': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v4: keepH lists/2': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v4: keepH prims %4 int': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v4: keepH prims ptr %4': "2026-12-06: 10/5 against the source's 2/0",
+ 'iwcg_v4: top cells%2': "2026-12-06: 4/0 against the source's 2/0",
+ 'iwcg_v4: top grid%32': "2026-12-06: 4/0 against the source's 2/0",
+ 'iwcg_v4: top grid%4': "2026-12-06: 4/0 against the source's 2/0",
+ 'iwcg_v4: top grid/4': "2026-12-06: 7/4 against the source's 2/0",
+ 'iwcg_v4: top hdrptr%4': "2026-12-06: 9/4 against the source's 2/0",
+ 'iwcg_v4: top header%4 int': "2026-12-06: 6/0 against the source's 2/0",
+ 'iwcg_v4: top int grid%32': "2026-12-06: 5/2 against the source's 2/0",
+ 'iwcg_v4: top lists%2': "2026-12-06: 6/2 against the source's 2/0",
+ 'iwcg_v4: top lists/2': "2026-12-06: 4/2 against the source's 2/0",
+ 'iwcg_v4: top prims %4 int': "2026-12-06: 8/2 against the source's 2/0",
+ 'iwcg_v4: top prims ptr %4': "2026-12-06: 8/2 against the source's 2/0",
+ 'iwcg_v5: top grid&31==0': "2026-12-06: 7/2 against the source's 2/0",
+ 'iwcg_v5: top header%4==0': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v5: top lists%2==0': "2026-12-06: 4/2 against the source's 2/0",
+ 'iwcg_v5: top prims%4==0 && cells%2==0': "2026-12-06: 10/6 against the source's 2/0",
+ 'iwcg_v5: top u32 grid%32==0': "2026-12-06: 7/2 against the source's 2/0",
+ 'iwcg_v6: int locals, if cells % 2 != 0': "2026-12-06: 4/0 against the source's 2/0",
+ 'iwcg_v6: int locals, if grid == NULL': "2026-12-06: 7/2 against the source's 2/0",
+ 'iwcg_v6: int locals, if header % 4 == 0': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v6: int locals, if header % 4 == 0 && prims % 4 == 0': "2026-12-06: 8/5 against the source's 2/0",
+ 'iwcg_v6: int locals, if header == 0': "2026-12-06: 2/0 against the source's 2/0",
+ 'iwcg_v6: int locals, if lists % 2 == 0': "2026-12-06: 4/2 against the source's 2/0",
+ 'iwcg_v6: int locals, if prims % 4': "2026-12-06: 8/2 against the source's 2/0",
+ 'iwcg_v6: int locals, if prims % 4 != 0': "2026-12-06: 4/0 against the source's 2/0",
+ 'iwcg_v6: s32 locals, if cells % 2 != 0': "2026-12-06: 4/0 against the source's 2/0",
+ 'iwcg_v6: s32 locals, if grid == NULL': "2026-12-06: 7/2 against the source's 2/0",
+ 'iwcg_v6: s32 locals, if header % 4 == 0 && prims % 4 == 0': "2026-12-06: 8/5 against the source's 2/0",
+ 'iwcg_v6: s32 locals, if lists % 2 == 0': "2026-12-06: 4/2 against the source's 2/0",
+ 'iwcg_v6: s32 locals, if prims % 4': "2026-12-06: 8/2 against the source's 2/0",
+ 'iwcg_v6: s32 locals, if prims % 4 != 0': "2026-12-06: 4/0 against the source's 2/0",
+ 'itcg_v2: s32 locals, if !(prims % 4 == 0)': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the "
+                                              'TODO; fakematch',
+ 'itcg_v2: s32 locals, if cells % 2 == 0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; "
+                                           'fakematch',
+ 'itcg_v2: s32 locals, if prims % 4 == 0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; "
+                                           'fakematch',
+ 'iwcg_v2: if (s32)prims / 4 == 0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; "
+                                    'fakematch',
+ 'iwcg_v2: if local second hdr/2': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; "
+                                   'fakematch',
+ 'iwcg_v3: top c/4': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; fakematch",
+ 'iwcg_v3: top p/2': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; fakematch",
+ 'iwcg_v3: top p/32': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; fakematch",
+ 'iwcg_v4: top cells/2': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; fakematch",
+ 'iwcg_v4: top grid%32==0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; fakematch",
+ 'iwcg_v5: top !(grid%32==0)': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; fakematch",
+ 'iwcg_v5: top cells%2==0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; fakematch",
+ 'iwcg_v5: top grid%4==0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; fakematch",
+ 'iwcg_v5: top grid%8==0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; fakematch",
+ 'iwcg_v5: top int grid%32==0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; fakematch",
+ 'iwcg_v5: top long grid%32==0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; fakematch",
+ 'iwcg_v5: top prims%32==0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; fakematch",
+ 'iwcg_v5: top prims%4==0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; fakematch",
+ 'iwcg_v6: int locals, if (int)grid % 4 == 0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the "
+                                               'TODO; fakematch',
+ 'iwcg_v6: int locals, if (s32)grid % 32 == 0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the "
+                                                'TODO; fakematch',
+ 'iwcg_v6: int locals, if cells % 2 == 0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; "
+                                           'fakematch',
+ 'iwcg_v6: int locals, if prims % 4 == 0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; "
+                                           'fakematch',
+ 'iwcg_v6: int locals, if prims / 4 == 0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; "
+                                           'fakematch',
+ 'iwcg_v6: s32 locals, if (int)grid % 4 == 0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the "
+                                               'TODO; fakematch',
+ 'iwcg_v6: s32 locals, if (s32)grid % 32 == 0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the "
+                                                'TODO; fakematch',
+ 'iwcg_v6: s32 locals, if prims / 4 == 0': "2026-12-06: 0/0 against the source's 2/0; matches; left out, see the TODO; "
+                                           'fakematch'}

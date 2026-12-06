@@ -1062,6 +1062,10 @@ void AssignCpuCharacters(s32 numHumans) {
 // dead store and empty `if` that could leave one: `x = course / 2`, `>> 1`, `% 2` into s16/s32/int/long long
 // locals, `long long x = course;`, and 20 empty checks on course, inDifficulty, start and tries, at two places,
 // all give the same code.
+// A DEBUG_PRINT argument does survive the loop's IR: `DEBUG_PRINT("course %d", 8 - course);` (subfic) or
+// `course >> 1` (srawi) after the course load gives inDifficulty r12 but swaps course and inDifficulty (r11/r12),
+// and with an empty `if (course < 0 || course >= 10) {}` before it matches (0). Not kept: nothing calls for the
+// arithmetic; `course`, `course / 2`, `course != 0` and `course + 1` printed change nothing.
 s32 CourseSelectCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s8 inDifficulty;

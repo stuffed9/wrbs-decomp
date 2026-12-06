@@ -133,6 +133,10 @@ void InitStaticCollisionFromEnvFile(void) {
 // diagnostic `s32 x = (s32)header / 4;` (or `>> 1`, `% 4`) declared after header, checked by `if (x == 0) {}`,
 // matches (0), its dead `srawi` surviving until after colouring. Not kept: nothing calls for such a local, and no
 // other check form, field or declaration position does it (variants/wrCollision/InitWallCollisionGrid.py).
+// No local is needed: the empty check written `if ((s32)prims / 4 == 0) {}`, `if ((s32)grid % 32 == 0) {}`, or
+// with s32 locals `if (prims % 4 == 0) {}` or `if (!(prims % 4 == 0)) {}` (an alignment assert), matches (0).
+// Not kept: the game's other empty checks test the error case, and `prims % 4 != 0` gives 4 (two dead values);
+// InitTerrainCollisionGrid, the same code, gets worse with the same check (15 to 16).
 void InitWallCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
