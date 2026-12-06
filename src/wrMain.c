@@ -170,6 +170,11 @@ Mtx CurViewMtx;
 // of the four pointers only kills expressions of that struct; one that also held NextGameState would
 // kill it in the straight cases too. Also tried: the Init store after the if, local update/draw
 // pointers chosen in the if. 1080 Avalanche's game loop is a different shape and doesn't help.
+// Only a store whose address has a pointer cast gives the kill (*(void**)&GameStateDrawFunc, *(s32*)&...:
+// 5 lines, 3 masked, for the RACE case alone); *&x, (&x)[0], a pointer local, an inline helper taking
+// the slot's address, do/while(0) and dead code after a goto are folded first and change nothing.
+// The straight cases' store order is free (the scheduler moves the Current store first), but no struct
+// can hold NextGameState and a stored pointer: .sbss objects are at most 8 bytes and they are 0x20 apart.
 void main(void) {
     BootInit();
     WaveRaceHWInit();

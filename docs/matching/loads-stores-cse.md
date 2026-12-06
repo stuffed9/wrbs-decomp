@@ -34,6 +34,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Use this to find where the original read a field again.
   Seen here: a table indexed by a global, read after `MessageSpritePtr->descriptor = 8;` as call arguments, reloaded the global; read into `f32` locals before that store, it reused the register of the earlier load like the original (DrawChampionshipRaceHUD).
 - **The IR CSE drops a global's value only at a call or a store through a pointer** (`mark_dependent_exprs` in `IroCSE.c`), so a reload of a global where ours reuses it, with neither in between, has another cause.
+  A store to a global through a pointer cast (`*(void**)&global = ...`) counts as a store through a pointer and still compiles to a plain `sda21` store; `*&global`, `(&global)[0]` and a pointer local set to `&global` are folded before the CSE and don't count (measured on main).
   Not solved: main in wrMain.c; and without a reload, UpdateCameraShotsAndProjection and UpdateCameraMode13 (wrReplay.c), which `mwcc_whatif.py` matches only when some IR CSEs across an `if` are undone (their `TODO`s).
 - **An element tested in an `if` and used again first thing in its body, where ours loads it again after a struct copy to a stack temp, was tested bare: `if (table[i])`, not `if (table[i] != 0)`.**
   With the bare test the back end merges the body's load with the test's across the copy, and the loads after the first store through a pointer still reload, like the original's.
