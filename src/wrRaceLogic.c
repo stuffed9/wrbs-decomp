@@ -1167,19 +1167,6 @@ s16 FindRacingLineBuoyIndexAheadOfPlayer(s16 player, Buoy* fromBuoys, s16 fromNu
     return found;
 }
 
-// fabricated: the same test as PointsShareAABB on the areas that FindAABBsContainingXZ found. As an inline, its
-// result temp gives the original's saved registers (350 masked wrong lines to 92 with ctx declared late); written
-// in place, or with the areas passed by value (which loads all four before the test), it doesn't.
-static inline s16 AreasOverlap(s16* a1, s16* b1, s16* a2, s16* b2) {
-    if (*a1 != -1 && (*a1 == *a2 || *a1 == *b2)) {
-        return 1;
-    }
-    if (*b1 != -1 && (*b1 == *a2 || *b1 == *b2)) {
-        return 1;
-    }
-    return 0;
-}
-
 // fabricated: the start line test. As an inline it explains the buoy pointer that the original computes again
 // for it, and its expansion's objects put the last sqrtf slot at the original's 0x1C.
 // TODO: PAD_STACK_INLINED(8) is 2 words of the expansion that x, z, dx and dz don't explain.
@@ -1211,38 +1198,27 @@ static inline f32 AbsF(f32 x) {
     return x >= 0 ? x : -x;
 }
 
-// TODO: registers are left (22 masked wrong lines, 0 with registers and r1 offsets masked): r20 to r23 are rotated
-// (AreasOverlap's result, type, the load of buoyIdx, the camera pointer of the gate loop). mwcc_explain.py finds no
-// declaration order; its annealing wants the inline's result numbered as a named local between j and inside, and
-// `type` a temp. A named sameArea (in place, as an inline local, declared there or elsewhere), `type` in block scope
-// or s32, and buoyIdx assigned after buoy or s32 did nothing or worse.
-// PAD_STACK(42) is dead named locals under otherB. The segLen root is assigned in its test: assigned first, the test
-// reads the inline's result instead of segLen after the `fmr` (82 masked to 85), though the two roots above match
-// written plainly. `meter` gives the voice branches' volatile registers (47 masked without it, 37 with it).
-// mwcc_explain.py's replay: the inline's result must be numbered among the named locals, below passed and above
-// pastStart (a named sameArea declared there), with type declared before passed and one more neighbour for type.
-// The original then has a named sameArea, but written in place (if/else, with gotos, `||`, `?:`, or `= 0` then
-// `if (AreasOverlap(..)) = 1`) every other register moves (289 masked, 0 left with PAD_STACK(44), sameArea
-// declared after j, type before passed): there the replay needs only one more neighbour for inside, sameArea or
-// type (a value coalesced into it?). An inline returning s32/u16/u8 into an s16 sameArea, `inside = 0` first (42
-// masked), or the nearestRacingLineIdx store moved did not do it.
+// PAD_STACK(44) is dead named locals under otherB. The DEBUG_PRINT of `player + 1` on a passed buoy is the one more
+// value beside the two common subexpressions of `player` (its `extsh` and the RaceContexts offset) that the
+// original's registers need. The segLen root is assigned in its test: assigned first, the test reads another value
+// after the `fmr`. `meter` gives the voice branches' volatile registers.
 void UpdatePlayerRaceProgress(s16 player) {
     Breakable* breakable;
     JetSki* jetSki;
     s16 isHuman;
     s16 buoyIdx;
+    s16 type;
     s32 passed;
     s16 playerA;
     s16 playerB;
     s16 otherA;
     s16 otherB;
-    s16 type;
     s16 i;
-    s16 sameArea;
     s16 idx;
     s16 tmp;
     s32 played;
     s32 j;
+    s16 sameArea;
     s32 inside;
     s32 meter;
     s32 sfxPlayed;
@@ -1266,7 +1242,7 @@ void UpdatePlayerRaceProgress(s16 player) {
     f32 proj;
     f32 segLen;
     f32 frac;
-    PAD_STACK(42);
+    PAD_STACK(44);
 
     if (player == 0) {
         NewLapRecordThisFrame = 0;
@@ -1339,7 +1315,13 @@ void UpdatePlayerRaceProgress(s16 player) {
 
     FindAABBsContainingXZ(&playerA, &playerB, PlayerX, PlayerZ);
     FindAABBsContainingXZ(&otherA, &otherB, buoy->position.x, buoy->position.z);
-    sameArea = AreasOverlap(&playerA, &playerB, &otherA, &otherB);
+    if (playerA != -1 && (playerA == otherA || playerA == otherB)) {
+        sameArea = 1;
+    } else if (playerB != -1 && (playerB == otherA || playerB == otherB)) {
+        sameArea = 1;
+    } else {
+        sameArea = 0;
+    }
 
     ctx->buoyPassResult = 0;
     passed = 0;
@@ -1375,6 +1357,7 @@ void UpdatePlayerRaceProgress(s16 player) {
                 if ((type == 0 && ctx->buoyCrossSide == 0) || (type == 1 && ctx->buoyCrossSide == 1)) {
                     // Passed on the right side
                     if (buoy->isTrackBuoy != 0) {
+                        DEBUG_PRINT("P%d: buoy passed\n", player + 1);
                         sfxPlayed = AddTurboMeter(player, 15);
                         ctx->buoyPassResult = 1;
                         if (isHuman) {
