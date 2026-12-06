@@ -120,7 +120,20 @@ VARIANTS = {'test_nocast': [('if (CameraControllers[i].follow.followTarget[1] < 
               '(CamYFollowCurves[proximity][CourseId].high - CamYFollowCurves[proximity][CourseId].low);\n'
               '        }\n')],
  'pad_20': [('    PAD_STACK(0x24);\n', '    PAD_STACK(0x20);\n')],
- 'pad_28': [('    PAD_STACK(0x24);\n', '    PAD_STACK(0x28);\n')]}
+ 'pad_28': [('    PAD_STACK(0x24);\n', '    PAD_STACK(0x28);\n')],
+ 'turbo_ternary': [('        if (JetSkis[PlayerWindowToRender].turboFramesLeft != 0) {\n'
+                    '            boostIdx += 4;\n'
+                    '        }\n',
+                    '        boostIdx += JetSkis[PlayerWindowToRender].turboFramesLeft != 0 ? 4 : 0;\n')],
+ 'turbo_before_call': [('        UpdateRacerCatchingUpWarning(i);\n'
+                        '\n'
+                        '        if (JetSkis[PlayerWindowToRender].turboFramesLeft != 0) {\n'
+                        '            boostIdx += 4;\n'
+                        '        }\n',
+                        '        if (JetSkis[PlayerWindowToRender].turboFramesLeft != 0) {\n'
+                        '            boostIdx += 4;\n'
+                        '        }\n'
+                        '        UpdateRacerCatchingUpWarning(i);\n')]}
 
 TRIED = {'test_nocast': "2026-12-04: 77/50 against the source's 33/17; seeded from an earlier agent's scratch file",
  'curve_u16': "2026-12-04: 60/45 against the source's 33/17; seeded from an earlier agent's scratch file",
@@ -136,4 +149,6 @@ TRIED = {'test_nocast': "2026-12-04: 77/50 against the source's 33/17; seeded fr
  'curve_local_arms': "2026-12-05: 23/12 against the source's 12/12",
  't_local': "2026-12-05: 20/19 against the source's 12/12",
  'pad_20': "2026-12-05: 41/40 against the source's 12/12",
- 'pad_28': "2026-12-05: 20/19 against the source's 12/12"}
+ 'pad_28': "2026-12-05: 20/19 against the source's 12/12",
+ 'turbo_ternary': "2026-12-06: 153/78 against the source's 12/12",
+ 'turbo_before_call': "2026-12-06: 19/19 against the source's 12/12"}

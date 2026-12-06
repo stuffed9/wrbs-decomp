@@ -536,8 +536,11 @@ void UpdateCameraImpactWobble(s32 player) {
 }
 
 // TODO: 12 wrong lines, 12 with registers masked, all in the hoisted code before the loop: the original issues
-// the hoisted JetSkis address (line 590) and its stack store first, ours after the PadStatus address; the order
-// follows the backend's loop code motion, which no statement order changes (mwcc_sched.py: can't tell).
+// the hoisted JetSkis address (of the turbo test) and its stack store first, ours after the PadStatus address; the
+// order follows the backend's loop code motion, which no statement order changes (mwcc_sched.py: can't tell).
+// Code motion appends to the preheader in the order it visits the loop's blocks, and the block of the first
+// PadStatus read dominates the turbo test, so it is visited first: moving the turbo test, even above the call, left
+// the preheader as it is. The original's JetSkis address may be set up before the loop by the IR, not the backend.
 // The y-follow lookup matches with proximity read again into the s16 local and the full expression in each arm:
 // the test reads the field through the propagated expression and the arms through proximity, so the IR shares no
 // address between them and only the backend's value numbering shares the row.
