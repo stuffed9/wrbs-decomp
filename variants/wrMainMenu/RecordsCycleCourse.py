@@ -144,7 +144,67 @@ VARIANTS = {'start s32': [('    s16 start;\n    s16 course;\n    s32 tries;\n   
                 'CourseInDifficulty[CourseMenuOrder[state->courseSelection]]);\n')],
  'print mode+diff': [('        DEBUG_PRINT("skipped course, in difficulty: %d\\n", CourseInDifficulty[course]);\n',
                       '        DEBUG_PRINT("course %d: mode %d difficulty %d\\n", CourseInMode[course], '
-                      'CourseInDifficulty[course]);\n')]}
+                      'CourseInDifficulty[course]);\n')],
+ 'no_state': [('    CourseSelectDifficultyState* state;\n', ''),
+              ('    state = &CourseSelectStates[RecordsDifficulty];\n', ''),
+              ('    while (TRUE) {\n'
+               '        state->courseSelection += dir;\n'
+               '        if (state->courseSelection == start) {\n'
+               '            return 0;\n'
+               '        }\n'
+               '        if (state->courseSelection < 0) {\n'
+               '            state->courseSelection = 7;\n'
+               '        } else if (state->courseSelection > 7) {\n'
+               '            state->courseSelection = 0;\n'
+               '        }\n'
+               '        course = CourseMenuOrder[state->courseSelection];',
+               '    while (TRUE) {\n'
+               '        CourseSelectStates[RecordsDifficulty].courseSelection += dir;\n'
+               '        if (CourseSelectStates[RecordsDifficulty].courseSelection == start) {\n'
+               '            return 0;\n'
+               '        }\n'
+               '        if (CourseSelectStates[RecordsDifficulty].courseSelection < 0) {\n'
+               '            CourseSelectStates[RecordsDifficulty].courseSelection = 7;\n'
+               '        } else if (CourseSelectStates[RecordsDifficulty].courseSelection > 7) {\n'
+               '            CourseSelectStates[RecordsDifficulty].courseSelection = 0;\n'
+               '        }\n'
+               '        course = CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection];')],
+ 'state_after_tries': [('    state = &CourseSelectStates[RecordsDifficulty];\n', ''),
+                       ('    tries = 0;\n', '    tries = 0;\n    state = &CourseSelectStates[RecordsDifficulty];\n')],
+ 'state_in_loop': [('    state = &CourseSelectStates[RecordsDifficulty];\n', ''),
+                   ('    while (TRUE) {\n',
+                    '    while (TRUE) {\n        state = &CourseSelectStates[RecordsDifficulty];\n')],
+ 'no_state_tries_first': [('    CourseSelectDifficultyState* state;\n', ''),
+                          ('    state = &CourseSelectStates[RecordsDifficulty];\n', ''),
+                          ('    tries = 0;\n', ''),
+                          ('    start = CourseSelectStates[RecordsDifficulty].courseSelection;\n',
+                           '    tries = 0;\n    start = CourseSelectStates[RecordsDifficulty].courseSelection;\n'),
+                          ('    while (TRUE) {\n'
+                           '        state->courseSelection += dir;\n'
+                           '        if (state->courseSelection == start) {\n'
+                           '            return 0;\n'
+                           '        }\n'
+                           '        if (state->courseSelection < 0) {\n'
+                           '            state->courseSelection = 7;\n'
+                           '        } else if (state->courseSelection > 7) {\n'
+                           '            state->courseSelection = 0;\n'
+                           '        }\n'
+                           '        course = CourseMenuOrder[state->courseSelection];',
+                           '    while (TRUE) {\n'
+                           '        CourseSelectStates[RecordsDifficulty].courseSelection += dir;\n'
+                           '        if (CourseSelectStates[RecordsDifficulty].courseSelection == start) {\n'
+                           '            return 0;\n'
+                           '        }\n'
+                           '        if (CourseSelectStates[RecordsDifficulty].courseSelection < 0) {\n'
+                           '            CourseSelectStates[RecordsDifficulty].courseSelection = 7;\n'
+                           '        } else if (CourseSelectStates[RecordsDifficulty].courseSelection > 7) {\n'
+                           '            CourseSelectStates[RecordsDifficulty].courseSelection = 0;\n'
+                           '        }\n'
+                           '        course = CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection];')],
+ 'start_from_state_after': [('    start = CourseSelectStates[RecordsDifficulty].courseSelection;\n', ''),
+                            ('    state = &CourseSelectStates[RecordsDifficulty];\n',
+                             '    state = &CourseSelectStates[RecordsDifficulty];\n'
+                             '    start = state->courseSelection;\n')]}
 
 TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
  'course s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
@@ -221,4 +281,9 @@ TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from a
  'course int': "2026-12-06: 19/4 against the source's 12/4",
  'print at top of loop': "2026-12-06: 12/4 against the source's 12/4",
  'print sel': "2026-12-06: 12/4 against the source's 12/4",
- 'print mode+diff': "2026-12-06: 12/4 against the source's 12/4"}
+ 'print mode+diff': "2026-12-06: 12/4 against the source's 12/4",
+ 'no_state': "2026-12-06: 19/4 against the source's 12/4",
+ 'state_after_tries': "2026-12-06: 12/4 against the source's 12/4",
+ 'state_in_loop': "2026-12-06: 25/15 against the source's 12/4",
+ 'no_state_tries_first': "2026-12-06: 19/4 against the source's 12/4",
+ 'start_from_state_after': "2026-12-06: 21/8 against the source's 12/4"}

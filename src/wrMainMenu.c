@@ -7934,25 +7934,24 @@ void PickChampionshipWeatherForecast(void) {
 }
 
 // For each course and race, picks one of the course's weather variants whose weather is the forecast's.
-// TODO: the two DEBUG_PRINTs at the top of the race loop are a guess, like PickChampionshipWeatherForecast's. The original sign-extends race before the candidates memset, which only a use
-// of WeatherForecast[race] there gives (51 to 41 lines), and saves r16-r31 with r17 and r26 never used: two dead
-// values live across the memset, which a dead read keeps (the compiler computes liveness before it deletes dead
-// instructions). WeatherDebugNames[...] around the forecast keeps its hoisted base in a saved register (41, frame
-// right but one register short); a read of only WeatherForecast[race], CourseVariantPerRace or any table indexed
-// by a plain load is deleted with no trace. The second read is a guess: any hoisted address that only a dead read
-// uses gives the last saved register; GameKind.difficulty's gives 14 (2 masked: the add of the CourseVariantFiles
-// row after the candidates address), CourseVariantFiles[course][first].weatherType 16. In the original that dead
-// value is coloured after course (r17), so it was probably a local numbered between course and n, not an IR
-// address: a dead read of pick or variant is worse (25 to 56).
-// Before the dead reads, tried: the forecast pointer before the memset, indexing WeatherForecast[race] in the
-// loop, candidates[n++], s32 pick, s32 n, no variant local, the pick or the whole body as an inline, s32 copies of
-// race, a pointer to the CourseVariantPerRace slot, rewrite_search; and mwcc_whatif --greedy's kept copies of the
-// (s32)count CSE and the CourseVariantFiles base were stand-ins for the extra saved values.
+// TODO: 2 lines: the original issues the CourseVariantFiles row pointer of the i loop (a strength-reduction init,
+// which the IR puts after the loop's init statements) before p = candidates; a scheduler tie broken by the order
+// the code was generated in, which no order of p, forecast and i in or before the for changes.
+// The weather local and its DEBUG_PRINT after the i loop are a guess: the original saves r16-r31 with r17 and r26
+// never used, two dead values live across the memset, which a dead read keeps (the compiler computes liveness
+// before it deletes dead instructions). A local declared between course and n, read only by an array index in a
+// print, gives r17 (a plain dead read of a local is dropped by the front end); the print's hoisted
+// WeatherDebugNames base gives r26 only when the print is generated between the i loop and the pick (at the end of
+// the race loop it is numbered last and takes r31). race declared first puts first and count in r31/r30 (from
+// mwcc_explain's declaration order search). Before: two dead reads at the top of the loop (14 lines).
+// Tried with this source: the print at the top or the end of the loop, extra reads in it, the forecast read
+// inline or through weather, candidates[n], the for's init holding i, p and forecast, a while loop, rewrite_search.
 void PickWeatherVariantPerCourse(void) {
+    s16 race;
     s16 first;
     s16 count;
-    s16 race;
     s16 course;
+    u8 weather;
     s16 pick;
     u8 n;
     s16 variant;
@@ -7974,18 +7973,18 @@ void PickWeatherVariantPerCourse(void) {
     memset(CourseVariantPerRace, 0, sizeof(CourseVariantPerRace));
     for (course = 0; course < 10; course++) {
         for (race = 0; race < count; race++) {
-            DEBUG_PRINT("forecast %s, difficulty %s\n", WeatherDebugNames[WeatherForecast[race]],
-                        WeatherDebugNames[GameKind.difficulty]);
+            weather = WeatherForecast[race];
             n = 0;
             memset(candidates, 0, sizeof(candidates));
-            forecast = &WeatherForecast[race];
             p = candidates;
+            forecast = &WeatherForecast[race];
             for (i = first; i < first + count; i++) {
                 if (*forecast == CourseVariantFiles[course][i].weatherType) {
                     *p++ = i;
                     n++;
                 }
             }
+            DEBUG_PRINT("weather %s\n", WeatherDebugNames[weather]);
             if (n == 0 || n > count) {
                 variant = first;
             } else {
@@ -8593,6 +8592,10 @@ void RecordsSetupCourseListMaybe(void) {
 // compare; a named copy of the selection for the compare keeps it (not kept: invents a local). Code motion hoists
 // the compare's `extsh` of start out of the loop and constant propagation removes it (unique_definitions in
 // ConstantPropagation.c); the original's copy could be that extsh left by a second definition of start.
+// 2026-12-06: with no state local the address is hoisted too, but still issued before the CourseMenuOrder base
+// (19 masked); state after tries = 0 changes nothing; state set in the loop or start read through state is worse.
+// The original also issues tries = 0 (an li, which ranks after an addi) before the state addi, so its state addi
+// was not ready yet or not an addi before colouring; and the original reuses the row register for state.
 // The ledger has the types, loop shapes and orders tried.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
