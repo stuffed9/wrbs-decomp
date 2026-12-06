@@ -20,7 +20,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCollision | CheckCollisionWithBreakables | 19 | regs |  | 0xC2C | 7 | 2026-12-05 | stuck |  | registers only (kind 4 px/py/pz/dist rotation); kind 3 dz web must be a later web of a float first used after kind 2's pz |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 7 | 2026-12-05 | stuck | day-table-fades | preheader spill-round colouring; first pass had a node or edge the final code lost (no tie pick) |
 | waveBG | WaveBGUpdateLoadingScreen | 44 | regs |  | 0x72C | 7 | 2026-12-04 | stuck |  | registers only: clamp temps, dy and ring angle |
-| wrReplay | UpdateCameraMode13 | 183 | struct | 44 | 0x92C | 7 | 2026-12-05 | stuck |  | Bezier weight CSE needs u in the cur/pos trees; only the fabricated helper matches |
 | wrMainMenu | PickWeatherVariantPerCourse | 14 | struct | 2 | 0x1FC | 8 | 2026-12-05 | improved |  | 14 (2 regs-masked) with two dead debug reads; one more dead value, probably a local (r17) |
 | wrMainMenu | RecordsCycleCourse | 12 | struct | 4 | 0xC4 | 8 | 2026-12-06 | improved |  | setup schedule + course lookup order (12, 4 regs-masked) |
 | wrStream | AdpDecodeStereo | 5 | regs |  | 0x178 | 8 | 2026-12-06 | improved |  | registers only, 7 to 5: (u8) header print fixes left channel; right channel loads into header |
@@ -56,6 +55,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveBG | WaveBGDrawVariantA | 13 | regs |  | 0x1244 | 8 | 2026-12-06 | stuck |  | registers only, 13 lines (r9/r10 swap of a's dyA int vs mask byte); no order, decision or spelling found |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 8 | 2026-12-05 | stuck | day-table-fades | same preheader colouring as FadeIn; same first-pass pick gives 11/9 |
 | wrEffects | UpdateJetSkiSprayParticles | 61 | struct | 24 | 0x1D10 | 8 | 2026-12-05 | stuck |  | registers + preheader hoist order: original's speed / 10 waited for a later code motion pass |
+| wrReplay | UpdateCameraMode13 | 183 | struct | 44 | 0x92C | 8 | 2026-12-06 | stuck |  | Bezier weight CSE needs u in one evaluation's trees; not a kill (weights read only register locals); only the fabricated helper matches |
 | wrRiderPose | BuildRegularPose | 244 | struct | 52 | 0x319C | 8 | 2026-12-06 | stuck |  | colouring: hips colour bases/offsets before hint1, sy*follow first in sched tie; 52 masked |
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 93 | struct | 71 | 0x4EC | 8 | 2026-12-05 | stuck |  | setup: window-index lha loses a height tie; loop float regs |
 | wrRiderStuntPose | BuildHandstandPose | 301 | struct | 71 | 0xFCC | 8 | 2026-12-05 | stuck |  | elbow-block scheduling and jetSki/handstand/animData/nextFrame regs; lead: &track->frames[frame] before jetSki's copy |
