@@ -2048,37 +2048,54 @@ static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch) {
     }
 }
 
-// TODO: registers differ (65 lines); with registers masked only one instruction is left: the original copies
-// `start` into `col` (`addi r7, r9, 0`) and keeps using `start` for the strength-reduced pointers.
-// Tried: end/start computed after verts, `for (col = start, end = ...)`, no `start`, `start + 1` in the loop,
-// the end inline in the condition, declaration orders, `end = start + width - 1` with `col = start + 1`,
-// `v = i + col` or `i + col` as the index into the patch arrays, an `n` pointer stepped by 3, the permuter.
-// The copy is in our code too: start and col are named locals, which the coalescer never merges (mwcc_explain.py),
-// and it disappears only because colouring gives both r9. So it is a colouring difference, not an interference:
-// in the original the verts pointer (verts + start * 12, stepped by 12) is coloured late (r31), and the row span
-// pointer, the verts row base, the nbt pointer and col are coloured before row, so the graph differs.
-// The annealing search of mwcc_explain.py, over several seeds, keeps numbering col and i among the codegen temps,
-// as if they weren't named locals. Also tried: no `i` (worse), the table index as `ix + iz * 64` or with the
-// clamps as statements (same code), a span pointer, the row's statements in other orders (same code).
-// Also worse: `row * dim` written in both row pointers, dim or patch->gridDim in the bound and the index, the end
-// from the span's start, the span's start unshifted with `col = start + 1`.
-// Not a numbering of one value: mwcc_explain finds no declaration order (8 of 53 registers), no single value or
-// pair renumbered gives them, and mwcc_whatif finds no decision but a scheduler pick.
-// Lead: its best graph edit (45 wrong registers to 13) is the row span pointer not live beside the verts pointer.
+// fabricated: the row's loop as an inline, whose locals and parameters are `@` objects like the codegen temps
+// TODO: registers differ (63 lines; every instruction matches with registers masked).
+// Without the inline (65 lines, 1 with registers masked) the copy of `start` into `col` (`addi r7, r9, 0`) went
+// away, because both named locals got r9; mwcc_explain's annealing numbered col and i among the temps, the sign of an
+// inline's locals (regalloc-named-locals.md), and with the inline the copy stays and the original's instructions are all there.
+// What is left is the colouring order: the original colours the row span pointer, the verts row base, the nbt pointer
+// and col (r4 to r7) before row, and the verts pointer (verts + start * 12, stepped by 12) late (r31); ours colours
+// col first (r4), as the newest `@` object, then the three strength-reduced pointers.
+// In the original the nbt pointer is set before the verts pointer at the end of the row setup, so nbtCur's load
+// isn't live beside the verts pointer; ours sets the verts pointer first.
+// Tried with the inline: every order of its locals (col first is best), col as the parameter, other parameter
+// orders, the pointers or the span sums written in the call (same or worse), the whole row in a (patch, row) or
+// (patch, row, dim) inline (4 instructions differ), an `nrm = &n[col * 3]` pointer, dz before dx, the stores in
+// another order, every order of the caller's locals, rewrite_search, the ledger's spellings (none better).
+// Tried before the inline: end/start computed after verts, `for (col = start, end = ...)`, no `start`, `start + 1`
+// in the loop, the end inline in the condition, `end = start + width - 1` with `col = start + 1`, `v = i + col` or
+// `i + col` as the index, an `n` pointer stepped by 3, i reused as the column (64), the permuter, a span pointer,
+// `row * dim` in both row pointers, the span's start unshifted; see variants/wave/WavePatch_ComputeNormals.py.
+static inline void WavePatch_ComputeRowNormals(Vec* verts, Vec* n, s32 start, s32 end, s32 dim) {
+    s32 col;
+    f32 scale;
+    f32 dz;
+    f32 dx;
+    s32 ix;
+    s32 iz;
+
+    for (col = start; col < end; col++) {
+        dx = 0.5f * (verts[col - 1].y - verts[col + 1].y) / 64.0f;
+        dz = 0.5f * (verts[col - dim].y - verts[col + dim].y) / 64.0f;
+        ix = 31.0f * dx;
+        iz = 31.0f * dz;
+        ix = ABS(ix);
+        iz = ABS(iz);
+        scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - ix))];
+        n[col * 3].x = scale * dx;
+        n[col * 3].y = scale;
+        n[col * 3].z = scale * dz;
+    }
+}
+
 static void WavePatch_ComputeNormals(WavePatch* patch) {
     s32 row;
-    s32 col;
     s32 start;
     s32 end;
     s32 i;
     s32 dim = patch->gridDim;
     Vec* verts;
     Vec* n;
-    f32 dx;
-    f32 dz;
-    f32 scale;
-    s32 ix;
-    s32 iz;
 
     for (row = 1; row < patch->gridDim - 1; row++) {
         i = row * patch->gridDim;
@@ -2086,18 +2103,7 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
         end = start + WavePatchRowSpans[row].width - 2;
         verts = &patch->vertsCur[i];
         n = &patch->nbtCur[i * 3];
-        for (col = start; col < end; col++) {
-            dx = 0.5f * (verts[col - 1].y - verts[col + 1].y) / 64.0f;
-            dz = 0.5f * (verts[col - dim].y - verts[col + dim].y) / 64.0f;
-            ix = 31.0f * dx;
-            iz = 31.0f * dz;
-            ix = ABS(ix);
-            iz = ABS(iz);
-            scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - ix))];
-            n[col * 3].x = scale * dx;
-            n[col * 3].y = scale;
-            n[col * 3].z = scale * dz;
-        }
+        WavePatch_ComputeRowNormals(verts, n, start, end, dim);
     }
 }
 
