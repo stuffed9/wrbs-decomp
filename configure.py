@@ -479,7 +479,7 @@ config.libs = [
             Object(Matching, "wrMusic.c"),
             Object(Matching, "wrAnimal.c"),
             Object(Matching, "wrRiderSkeleton.c"),
-            Object(NonMatching, "wrAnim.c"),
+            Object(Matching, "wrAnim.c"),
             Object(Matching, "wrJetSkiCpu.c"),
             Object(Matching, "quickView.c"),
             Object(NonMatching, "binView.c"),
