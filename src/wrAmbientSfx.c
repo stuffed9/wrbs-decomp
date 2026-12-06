@@ -2,6 +2,7 @@
 #include <dolphin.h>
 #include "placeholder.h"
 #include <musyx.h>
+#include <wr/debugprint.h>
 #include <wr/gamekind.h>
 #include <wr/racersfxstate.h>
 #include <wr/wrRaceSfx.h>
@@ -167,28 +168,20 @@ void LoadCourseSrmFilesToAram(void) {
     }
 }
 
-// TODO: 13 wrong lines: r4/r5 swapped between `base` and the CourseSrmData load of the offset test, and
-// `i = 0` scheduled before the `addi` of the table entry. mwcc_whatif.py: the original loads CourseSrmData again
-// for ReadFromAram's argument instead of reusing the load of the NULL test, which fixes the schedule (7 lines
-// left, registers only); the creation order search wants the offset test's load created later.
-// Tried: rewrite_search, `u32 base`, declaration orders, s32 offset/end, no `base` local, `base` after the reverb
-// line, in the `if` or before the call, `offset` assigned before its test (16), casts on ReadFromAram's argument or result, a
-// union for the file's integers, a fixed-to-float inline. The reverb loop's unroller slots fill 8 bytes of frame.
-// Also tried: the alloc assigned in its `if`, `if (CourseSrmData)`, `CourseSrmData->reverb` as the argument, a
-// `SrmFile* srm` copy for the reverb line and the base, `base`/`offset`/`end` declared in their blocks, `end` as a
-// ternary or with `j < 4` first (all no change or worse). mwcc_whatif.py --greedy: also computing CourseSrmData again
-// for `end = CourseSrmData->zones[j]...` leaves 1 line (that reload), so the original reuses the offset test's load
-// there too, but numbered as if created before the `base` load (every `base` spelling tried became the same IR temp).
+// TODO: 7 wrong lines, registers only: r4/r5 swapped between `base` and the CourseSrmData load of the offset test.
+// The DEBUG_PRINT of each reverb value fixed the `i = 0` schedule (13 to 7); before it, only a fakematch did
+// (`(scale = 127.0f) * (...)` with an `f32 scale`).
+// The two are the CSE temps of the `base` load and of the offset test's load: the original numbers the test's temp
+// as if created before base's (temps are made at their first reuse, base's in the zone reverb line); mwcc_explain's
+// creation order search agrees, and no declaration order helps. mwcc_whatif: computing CourseSrmData again for
+// `end = CourseSrmData->zones[j]...` leaves 1 line (that reload), so the original reuses the test's load there too.
 // The IR CSE of the NULL test's load is only stopped by a call, a store or an assignment in between: none is in the asm.
 // A cast can't separate the two loads either: the CSE compares the types of the trees, but any two pointer types
-// compare equal (IRO_TypesEqual in IroUtil.c). `if (CourseSrmData)` and `if ((u32)CourseSrmData != 0)` still share it:
-// unlike the integer index of RaceResultsScreenInit, the shared node is the load itself, under any cast.
-// The swapped r4/r5 are the CSE temps of the `base` load and of the offset test's load: the original numbers the
-// test's temp as if created before base's (temps are made at their first reuse, base's in the reverb line). Without
-// `base`, `(u8*)CourseSrmData` at the call is its own load (21). The permuter's `(scale = 127.0f) * (...)` with an
-// `f32 scale` fixes the schedule (7 lines, registers only) but is a fakematch; a plain `scale` local (before or in
-// the loop), a float local for the quotient, `127 *`, `* 127.0f` after, the reverb loop counted with `j` or a new
-// `k`, an `AramSndFile*` for `end` and `end` assigned before its `if` don't help (ledger has them).
+// compare equal (IRO_TypesEqual in IroUtil.c). Without `base`, `(u8*)CourseSrmData` at the call is its own load (21).
+// Tried with the print: a second print at every statement boundary (print_probe) and prints of two or three zone
+// fields in the zone loop, `char*` or `s8*` base, base before either loop (48, 50), an `SrmZone*` local (44), and the
+// ledger's spellings (base placement and type, `end` and `offset` spellings, casts, scale locals) alone and in pairs.
+// `((SrmFile*)base)->zones[j]` for `end` gives 6 but is a fakematch.
 void LoadCourseSrmData(s32 course) {
     s32 idx;
     s32 i;
@@ -212,6 +205,7 @@ void LoadCourseSrmData(s32 course) {
                 CourseSrmData = ReadFromAram(CourseSrmData, CourseSrmFileTable[idx].aramAddr, CourseSrmFileTable[idx].size, 1);
                 for (i = 0; i < 5; i++) {
                     CourseSrmData->reverb[i] = *(s32*)&CourseSrmData->reverb[i] / 16777216.0f;
+                    DEBUG_PRINT("reverb %f\n", CourseSrmData->reverb[i]);
                 }
                 for (i = 0; i < 4; i++) {
                     base = (u8*)CourseSrmData;

@@ -185,7 +185,96 @@ VARIANTS = {'reverb arg': [('CourseSrmData = ReadFromAram(CourseSrmData, ',
  '127 int': [('CourseSrmData->zones[i].reverb = 127.0f * (', 'CourseSrmData->zones[i].reverb = 127 * (')],
  'scale nested (permuter)': [('    u32 end;\n', '    u32 end;\n    f32 scale;\n'),
                              ('CourseSrmData->zones[i].reverb = 127.0f * (',
-                              'CourseSrmData->zones[i].reverb = (scale = 127.0f) * (')]}
+                              'CourseSrmData->zones[i].reverb = (scale = 127.0f) * (')],
+ 'in_r1': [('                    CourseSrmData->reverb[i] = *(s32*)&CourseSrmData->reverb[i] / 16777216.0f;\n',
+            '                    CourseSrmData->reverb[i] = *(s32*)&CourseSrmData->reverb[i] / 16777216.0f;\n'
+            '                    DEBUG_PRINT("srm %f\\n", CourseSrmData->reverb[1]);\n')],
+ 'in_i_ri': [('                    CourseSrmData->reverb[i] = *(s32*)&CourseSrmData->reverb[i] / 16777216.0f;\n',
+              '                    CourseSrmData->reverb[i] = *(s32*)&CourseSrmData->reverb[i] / 16777216.0f;\n'
+              '                    DEBUG_PRINT("srm %f\\n", i, CourseSrmData->reverb[i]);\n')],
+ 'in_size': [('                    CourseSrmData->reverb[i] = *(s32*)&CourseSrmData->reverb[i] / 16777216.0f;\n',
+              '                    CourseSrmData->reverb[i] = *(s32*)&CourseSrmData->reverb[i] / 16777216.0f;\n'
+              '                    DEBUG_PRINT("srm %f\\n", CourseSrmFileTable[idx].size);\n')],
+ 'in_aram': [('                    CourseSrmData->reverb[i] = *(s32*)&CourseSrmData->reverb[i] / 16777216.0f;\n',
+              '                    CourseSrmData->reverb[i] = *(s32*)&CourseSrmData->reverb[i] / 16777216.0f;\n'
+              '                    DEBUG_PRINT("srm %f\\n", CourseSrmFileTable[idx].aramAddr);\n')],
+ 'in_both': [('                    CourseSrmData->reverb[i] = *(s32*)&CourseSrmData->reverb[i] / 16777216.0f;\n',
+              '                    CourseSrmData->reverb[i] = *(s32*)&CourseSrmData->reverb[i] / 16777216.0f;\n'
+              '                    DEBUG_PRINT("srm %f\\n", CourseSrmFileTable[idx].aramAddr, '
+              'CourseSrmFileTable[idx].size);\n')],
+ 'before_loop_both': [('                for (i = 0; i < 5; i++) {\n',
+                       '                DEBUG_PRINT("srm %f\\n", CourseSrmFileTable[idx].aramAddr, '
+                       'CourseSrmFileTable[idx].size);\n'
+                       '                for (i = 0; i < 5; i++) {\n')],
+ 'in_zone': [('                    CourseSrmData->zones[i].reverb = 127.0f * (*(s32*)&CourseSrmData->zones[i].reverb / '
+              '16777216.0f);\n',
+              '                    CourseSrmData->zones[i].reverb = 127.0f * (*(s32*)&CourseSrmData->zones[i].reverb / '
+              '16777216.0f);\n'
+              '                    DEBUG_PRINT("srm %f\\n", CourseSrmData->zones[i].reverb);\n')],
+ 'aZ_zr_zo': [('                    CourseSrmData->zones[i].reverb = 127.0f * (*(s32*)&CourseSrmData->zones[i].reverb '
+               '/ 16777216.0f);\n',
+               '                    CourseSrmData->zones[i].reverb = 127.0f * (*(s32*)&CourseSrmData->zones[i].reverb '
+               '/ 16777216.0f);\n'
+               '                    DEBUG_PRINT("zone %d\\n", CourseSrmData->zones[i].reverb, '
+               'CourseSrmData->zones[i].sfx.offset);\n')],
+ 'bZ_zn_zr_zo': [('                    base = (u8*)CourseSrmData;\n',
+                  '                    base = (u8*)CourseSrmData;\n'
+                  '                    DEBUG_PRINT("zone %d\\n", CourseSrmData->zones[i].name, '
+                  'CourseSrmData->zones[i].reverb, CourseSrmData->zones[i].sfx.offset);\n')],
+ 'aT_zo': [('                    if (CourseSrmData->zones[i].sfx.offset != 0) {\n',
+            '                    if (CourseSrmData->zones[i].sfx.offset != 0) {\n'
+            '                        DEBUG_PRINT("zone %d\\n", CourseSrmData->zones[i].sfx.offset);\n')],
+ 'aT_zn_zr_zo': [('                    if (CourseSrmData->zones[i].sfx.offset != 0) {\n',
+                  '                    if (CourseSrmData->zones[i].sfx.offset != 0) {\n'
+                  '                        DEBUG_PRINT("zone %d\\n", CourseSrmData->zones[i].name, '
+                  'CourseSrmData->zones[i].reverb, CourseSrmData->zones[i].sfx.offset);\n')],
+ 'aOFF_zo': [('                        offset = CourseSrmData->zones[i].sfx.offset;\n',
+              '                        offset = CourseSrmData->zones[i].sfx.offset;\n'
+              '                        DEBUG_PRINT("zone %d\\n", CourseSrmData->zones[i].sfx.offset);\n')],
+ 'aCALL_zn_zg': [('                            CreateDgnGroup(base + offset, end - offset, '
+                  'CourseSrmData->zones[i].name);\n',
+                  '                            CreateDgnGroup(base + offset, end - offset, '
+                  'CourseSrmData->zones[i].name);\n'
+                  '                        DEBUG_PRINT("zone %d\\n", CourseSrmData->zones[i].name, '
+                  'CourseSrmData->zones[i].sfx.group);\n')],
+ 'aLV_zr_zo': [('                    CourseSrmData->zones[i].level = 0.0f;\n',
+                '                    CourseSrmData->zones[i].level = 0.0f;\n'
+                '                    DEBUG_PRINT("zone %d\\n", CourseSrmData->zones[i].reverb, '
+                'CourseSrmData->zones[i].sfx.offset);\n')],
+ 'char_base': [('    u8* base;\n', '    char* base;\n'),
+               ('                    base = (u8*)CourseSrmData;\n',
+                '                    base = (char*)CourseSrmData;\n')],
+ 's8_base': [('    u8* base;\n', '    s8* base;\n'),
+             ('                    base = (u8*)CourseSrmData;\n', '                    base = (s8*)CourseSrmData;\n')],
+ 'base_before_loop': [('                    base = (u8*)CourseSrmData;\n', ''),
+                      ('                for (i = 0; i < 4; i++) {\n',
+                       '                base = (u8*)CourseSrmData;\n                for (i = 0; i < 4; i++) {\n')],
+ 'base_after_read': [('                    base = (u8*)CourseSrmData;\n', ''),
+                     ('                for (i = 0; i < 5; i++) {\n',
+                      '                base = (u8*)CourseSrmData;\n                for (i = 0; i < 5; i++) {\n')],
+ 'base_end_cast': [('                            end = CourseSrmData->zones[j].sfx.offset;\n',
+                    '                            end = ((SrmFile*)base)->zones[j].sfx.offset;\n')],
+ 'zone_ptr': [('    u8* base;\n', '    u8* base;\n    SrmZone* zone;\n'),
+              ('                    if (CourseSrmData->zones[i].sfx.offset != 0) {\n',
+               '                    zone = &CourseSrmData->zones[i];\n'
+               '                    if (zone->sfx.offset != 0) {\n'),
+              ('                        offset = CourseSrmData->zones[i].sfx.offset;\n',
+               '                        offset = zone->sfx.offset;\n'),
+              ('                        CourseSrmData->zones[i].sfx.group =\n'
+               '                            CreateDgnGroup(base + offset, end - offset, '
+               'CourseSrmData->zones[i].name);\n',
+               '                        zone->sfx.group = CreateDgnGroup(base + offset, end - offset, zone->name);\n')],
+ 'zone_ptr_first': [('    u8* base;\n', '    SrmZone* zone;\n    u8* base;\n'),
+                    ('                    if (CourseSrmData->zones[i].sfx.offset != 0) {\n',
+                     '                    zone = &CourseSrmData->zones[i];\n'
+                     '                    if (zone->sfx.offset != 0) {\n'),
+                    ('                        offset = CourseSrmData->zones[i].sfx.offset;\n',
+                     '                        offset = zone->sfx.offset;\n'),
+                    ('                        CourseSrmData->zones[i].sfx.group =\n'
+                     '                            CreateDgnGroup(base + offset, end - offset, '
+                     'CourseSrmData->zones[i].name);\n',
+                     '                        zone->sfx.group = CreateDgnGroup(base + offset, end - offset, '
+                     'zone->name);\n')]}
 
 TRIED = {'reverb arg': "2026-12-04: 13/2 against the source's 13/2; seeded from an earlier agent's scratch file",
  'if (CSD)': "2026-12-04: 13/2 against the source's 13/2; seeded from an earlier agent's scratch file",
@@ -225,4 +314,25 @@ TRIED = {'reverb arg': "2026-12-04: 13/2 against the source's 13/2; seeded from 
  'scale reused both loops': "2026-12-05: 15/7 against the source's 13/2",
  '127 after': "2026-12-05: 13/2 against the source's 13/2",
  '127 int': "2026-12-05: 13/2 against the source's 13/2",
- 'scale nested (permuter)': "2026-12-05: 7/0 against the source's 13/2; fakematch"}
+ 'scale nested (permuter)': "2026-12-05: 7/0 against the source's 13/2; fakematch",
+ 'in_r1': "2026-12-06: 13/2 against the source's 7/0",
+ 'in_i_ri': "2026-12-06: 13/2 against the source's 7/0",
+ 'in_size': "2026-12-06: 13/2 against the source's 7/0",
+ 'in_aram': "2026-12-06: 13/2 against the source's 7/0",
+ 'in_both': "2026-12-06: 7/0 against the source's 7/0",
+ 'before_loop_both': "2026-12-06: 13/2 against the source's 7/0",
+ 'in_zone': "2026-12-06: 11/0 against the source's 7/0",
+ 'aZ_zr_zo': "2026-12-06: 11/0 against the source's 7/0",
+ 'bZ_zn_zr_zo': "2026-12-06: 7/0 against the source's 7/0",
+ 'aT_zo': "2026-12-06: 11/0 against the source's 7/0",
+ 'aT_zn_zr_zo': "2026-12-06: 11/0 against the source's 7/0",
+ 'aOFF_zo': "2026-12-06: 7/0 against the source's 7/0",
+ 'aCALL_zn_zg': "2026-12-06: 13/2 against the source's 7/0",
+ 'aLV_zr_zo': "2026-12-06: 22/11 against the source's 7/0",
+ 'char_base': "2026-12-06: 7/0 against the source's 7/0",
+ 's8_base': "2026-12-06: 7/0 against the source's 7/0",
+ 'base_before_loop': "2026-12-06: 48/19 against the source's 7/0",
+ 'base_after_read': "2026-12-06: 50/18 against the source's 7/0",
+ 'base_end_cast': "2026-12-06: 6/0 against the source's 7/0; fakematch",
+ 'zone_ptr': "2026-12-06: 44/25 against the source's 7/0",
+ 'zone_ptr_first': "2026-12-06: 44/25 against the source's 7/0"}

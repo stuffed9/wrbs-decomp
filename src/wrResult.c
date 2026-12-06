@@ -5,6 +5,7 @@
 #include <string.h>
 #include <placeholder.h>
 #include <wr/coursefiles.h>
+#include <wr/debugprint.h>
 #include <wr/filecontents.h>
 #include <wr/gamekind.h>
 #include <wr/guitext.h>
@@ -782,27 +783,14 @@ void ResultStateDraw(void) {
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
 }
 
-// TODO: 26 wrong lines: the original keeps &ChampionshipCareerPoints in r28 and reloads [3]; ours caches &[3].
-// ResultStateInit's same four lines compile like ours in the original too.
-// mwcc_whatif: the original's IR doesn't CSE &[CourseDifficulty] and &[3] from the `+=` lines into the copies
-// (26 to 13, 4 with registers masked); r28 also means &ChampionshipCareerPoints lived across a call, which no
-// later code shows. totalTimeMs is r5 in the original (r3 here): something live beside it took r3 and r4.
-// Tried: an `s32* career` local (set before the `if` or at the use), reusing `bestLap` or `i` for careerPoints
-// and totalTimeMs, one variable for all three, `x = x + c` for the `+=` lines, the four lines in other orders,
-// u32 or volatile arrays, an inline helper for the lines and the setCardData; rewrite_search finds nothing.
-// `ChampionshipCareerPoints[3u]` in the copy line gives what undoing the CSE gives (16 wrong lines, 4 with
-// registers masked): the IR CSE needs the two constants of one type, so the original's two [3] were not the same
-// expression (the address reads no variable, so no store or call can stop the reuse, only another path); that
-// still leaves &ChampionshipCareerPoints in r28.
-// Ours reads [3] in the copy through `addi r9, r4, 0xc; lwz 0x0(r9)` because the call's `li r4, 0x3376` overwrites
-// the base before it, so the peephole can't fold the addi there; with [3u] mwcc_whatif finds the original doesn't
-// reuse &[CourseDifficulty] in the copy either (16 to 13, 4 with registers masked).
-// Any explicit cast on CourseDifficulty in one of the two lines ((int), (u32), (s16), even (short)) gives those 13 too,
-// but has no reason; a `difficulty = CourseDifficulty` local (s32, int, s16, u32 or u16, in the copy only or in every
-// use) changes nothing, since it is propagated into the uses before the CSE.
-// The r28 needs the base live across a call: a later read of the array (`PasswordScore = ChampionshipCareerPoints[1]`
-// after the second setCardData, a probe) gives it, but nothing in the original's code after it reads the array.
-// UpdateCameraInputAndTargets' propagated-local rule doesn't apply: all four lines are in one block.
+// TODO: 3 wrong lines, registers only: totalTimeMs is r5 in the original, r3 here.
+// The DEBUG_PRINT of the career points after the first setCardData fixed the rest (26 to 3); after the unlock line
+// instead it leaves the CourseId/WeatherIndex loads of that line in another order (6).
+// mwcc_explain: totalTimeMs's only neighbours are r0, r29 and r31, so in the original something else live beside it
+// took r3 and r4, and no declaration or creation order gives r5; mwcc_whatif and rewrite_search find nothing.
+// Tried with the print: a second print at every statement boundary (print_probe), other reads in the print, an
+// inner or u32 declaration (same code), reusing careerPoints, bestLap or i for totalTimeMs (same code or 14), a
+// ternary, and the ledger's spellings alone and in pairs.
 void RaceResultsScreenInit(void) {
     s32 i;
     s32 bestLap;
@@ -892,6 +880,7 @@ void RaceResultsScreenInit(void) {
         SavedChampionshipCareerPoints[CourseDifficulty] = ChampionshipCareerPoints[CourseDifficulty];
         SavedChampionshipCareerPoints[3] = ChampionshipCareerPoints[3];
         setCardData(SavedChampionshipCareerPoints, 0x3376, sizeof(SavedChampionshipCareerPoints));
+        DEBUG_PRINT("career points %d\n", ChampionshipCareerPoints[CourseDifficulty]);
         CourseVariantUnlocked[CourseId][WeatherIndex] = 1;
         setCardData(CourseVariantUnlocked, 0x122E, sizeof(CourseVariantUnlocked));
     }

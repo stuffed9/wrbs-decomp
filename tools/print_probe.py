@@ -59,7 +59,7 @@ SCALARS = {"s8", "u8", "s16", "u16", "s32", "u32", "s64", "u64", "f32", "f64", "
            "float", "double", "BOOL", "bool", "unsigned", "signed", "size_t", "vu8", "vu16", "vu32", "vs32"}
 KEYWORDS = tv.C_KEYWORDS | tv.CONTROL | {"sizeof", "return", "typedef"}
 DECL = re.compile(r"^\s*(?:(?:const|static|volatile|register|unsigned|signed|struct|union|enum)\s+)*"
-                  r"([A-Za-z_]\w*)\s*((?:\*\s*)*)([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*(?:=|,|;)")
+                  r"([A-Za-z_]\w*)\b\s*((?:\*\s*)*)([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*(?:=|,|;)")
 TOK = re.compile(r"\s*(?:(?P<num>(?:0[xX][0-9a-fA-F]+|\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?)[uUlLfF]*)"
                  r"|(?P<id>[A-Za-z_]\w*)"
                  r"|(?P<op>->|\+\+|--|<<=|>>=|<<|>>|<=|>=|==|!=|&&|\|\||[-+*/%&|^]=|[-+*/%&|^!~<>=?:;,.()\[\]{}]))")
@@ -196,6 +196,13 @@ class Function:
     def reads(self, globals_, volatiles):
         """{expression: [line indices of its uses]}"""
         found = {}
+        # `volatiles` is project-wide names: a local of this function is volatile only if declared so here
+        # (a `volatile s32 i;` elsewhere must not leave out every chain indexed by i)
+        own = set(self.locals) | set(self.params)
+        own_volatile = {name for i in range(self.first_line, self.last_line + 1)
+                        if "volatile" in self.code[i] and is_decl_line(self.code[i])
+                        for name, _, _ in decl_names(self.code[i])}
+        volatiles = (volatiles - own) | (own & own_volatile)
         for i in range(self.first_line, self.last_line):
             code = self.code[i]
             if is_decl_line(code) and "=" not in code:

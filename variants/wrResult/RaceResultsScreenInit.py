@@ -925,7 +925,108 @@ VARIANTS = {'expand3': [('        ChampionshipCareerPoints[3] += careerPoints;\n
                    '        } else {\n'
                    '            PasswordTotalTimeMs += RaceContexts[0].curTotalTimeMs;\n'
                    '        }\n'),
-                  ('    s32 totalTimeMs;\n', '')]}
+                  ('    s32 totalTimeMs;\n', '')],
+ 'pr_both': [('", ChampionshipCareerPoints[CourseDifficulty]);',
+              '", ChampionshipCareerPoints[CourseDifficulty], ChampionshipCareerPoints[3]);')],
+ 'pr_total': [('", ChampionshipCareerPoints[CourseDifficulty]);', '", ChampionshipCareerPoints[3]);')],
+ 'pr_total_first': [('", ChampionshipCareerPoints[CourseDifficulty]);',
+                     '", ChampionshipCareerPoints[3], ChampionshipCareerPoints[CourseDifficulty]);')],
+ 'pr_saved': [('", ChampionshipCareerPoints[CourseDifficulty]);',
+               '", SavedChampionshipCareerPoints[CourseDifficulty]);')],
+ 'pr_saved_both': [('", ChampionshipCareerPoints[CourseDifficulty]);',
+                    '", SavedChampionshipCareerPoints[CourseDifficulty], SavedChampionshipCareerPoints[3]);')],
+ 'pr_cp_pts': [('", ChampionshipCareerPoints[CourseDifficulty]);',
+                '", careerPoints, ChampionshipCareerPoints[CourseDifficulty]);')],
+ 'pr_pts_cp': [('", ChampionshipCareerPoints[CourseDifficulty]);',
+                '", ChampionshipCareerPoints[CourseDifficulty], careerPoints);')],
+ 'pr_cp_both': [('", ChampionshipCareerPoints[CourseDifficulty]);',
+                 '", careerPoints, ChampionshipCareerPoints[CourseDifficulty], ChampionshipCareerPoints[3]);')],
+ 'pr_unl': [('", ChampionshipCareerPoints[CourseDifficulty]);',
+             '", ChampionshipCareerPoints[CourseDifficulty], CourseVariantUnlocked[CourseId][WeatherIndex]);')],
+ 'pr_last': [('        DEBUG_PRINT("career points %d\\n", ChampionshipCareerPoints[CourseDifficulty]);\n', ''),
+             ('        setCardData(CourseVariantUnlocked, 0x122E, sizeof(CourseVariantUnlocked));\n',
+              '        setCardData(CourseVariantUnlocked, 0x122E, sizeof(CourseVariantUnlocked));\n'
+              '        DEBUG_PRINT("career points %d", ChampionshipCareerPoints[CourseDifficulty]);\n')],
+ 'pr_before_card': [('        DEBUG_PRINT("career points %d\\n", ChampionshipCareerPoints[CourseDifficulty]);\n', ''),
+                    ('        setCardData(SavedChampionshipCareerPoints, 0x3376, '
+                     'sizeof(SavedChampionshipCareerPoints));\n',
+                     '        DEBUG_PRINT("career points %d\\n", ChampionshipCareerPoints[CourseDifficulty]);\n'
+                     '        setCardData(SavedChampionshipCareerPoints, 0x3376, '
+                     'sizeof(SavedChampionshipCareerPoints));\n')],
+ 'pr_after_unl_and_before_card': [('        setCardData(SavedChampionshipCareerPoints, 0x3376, '
+                                   'sizeof(SavedChampionshipCareerPoints));\n',
+                                   '        DEBUG_PRINT("career points %d\\n", '
+                                   'ChampionshipCareerPoints[CourseDifficulty]);\n'
+                                   '        setCardData(SavedChampionshipCareerPoints, 0x3376, '
+                                   'sizeof(SavedChampionshipCareerPoints));\n')],
+ 'unl_before_card': [('        DEBUG_PRINT("career points %d\\n", ChampionshipCareerPoints[CourseDifficulty]);\n', ''),
+                     ('        setCardData(SavedChampionshipCareerPoints, 0x3376, '
+                      'sizeof(SavedChampionshipCareerPoints));\n'
+                      '        CourseVariantUnlocked[CourseId][WeatherIndex] = 1;\n',
+                      '        CourseVariantUnlocked[CourseId][WeatherIndex] = 1;\n'
+                      '        setCardData(SavedChampionshipCareerPoints, 0x3376, '
+                      'sizeof(SavedChampionshipCareerPoints));\n'
+                      '        DEBUG_PRINT("career points %d\\n", ChampionshipCareerPoints[CourseDifficulty]);\n')],
+ 'unl_tt': [('        CourseVariantUnlocked[CourseId][WeatherIndex] = 1;\n',
+             '        CourseVariantUnlocked[CourseId][WeatherIndex] = 1;\n'
+             '        DEBUG_PRINT("time %d\\n", RaceContexts[0].curTotalTimeMs);\n')],
+ 'pr_time_after': [('        PasswordTotalTimeMs += totalTimeMs;\n',
+                    '        PasswordTotalTimeMs += totalTimeMs;\n'
+                    '        DEBUG_PRINT("score %d time %d\\n", PasswordScore, PasswordTotalTimeMs);\n')],
+ 'pr_time_after2': [('        PasswordTotalTimeMs += totalTimeMs;\n',
+                     '        PasswordTotalTimeMs += totalTimeMs;\n'
+                     '        DEBUG_PRINT("time %d\\n", PasswordTotalTimeMs);\n')],
+ 'pr_score_after': [('        PasswordScore += points;\n',
+                     '        PasswordScore += points;\n        DEBUG_PRINT("score %d\\n", PasswordScore);\n')],
+ 'tt_i': [('            totalTimeMs = 300000;\n', '            i = 300000;\n'),
+          ('            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n',
+           '            i = RaceContexts[0].curTotalTimeMs;\n'),
+          ('        PasswordTotalTimeMs += totalTimeMs;\n', '        PasswordTotalTimeMs += i;\n')],
+ 'tt_points_tmp': [('            totalTimeMs = 300000;\n', '            careerPoints = 300000;\n'),
+                   ('            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n',
+                    '            careerPoints = RaceContexts[0].curTotalTimeMs;\n'),
+                   ('        PasswordTotalTimeMs += totalTimeMs;\n', '        PasswordTotalTimeMs += careerPoints;\n'),
+                   ('        careerPoints = points * (CourseDifficulty + 1);\n',
+                    '        bestLap = points * (CourseDifficulty + 1);\n'),
+                   ('            careerPoints += 5;\n', '            bestLap += 5;\n'),
+                   ('        ChampionshipCareerPoints[CourseDifficulty] += careerPoints;\n',
+                    '        ChampionshipCareerPoints[CourseDifficulty] += bestLap;\n'),
+                   ('        ChampionshipCareerPoints[3] += careerPoints;\n',
+                    '        ChampionshipCareerPoints[3] += bestLap;\n')],
+ 'all_bestLap': [('            totalTimeMs = 300000;\n', '            bestLap = 300000;\n'),
+                 ('            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n',
+                  '            bestLap = RaceContexts[0].curTotalTimeMs;\n'),
+                 ('        PasswordTotalTimeMs += totalTimeMs;\n', '        PasswordTotalTimeMs += bestLap;\n'),
+                 ('        careerPoints = points * (CourseDifficulty + 1);\n',
+                  '        bestLap = points * (CourseDifficulty + 1);\n'),
+                 ('            careerPoints += 5;\n', '            bestLap += 5;\n'),
+                 ('        ChampionshipCareerPoints[CourseDifficulty] += careerPoints;\n',
+                  '        ChampionshipCareerPoints[CourseDifficulty] += bestLap;\n'),
+                 ('        ChampionshipCareerPoints[3] += careerPoints;\n',
+                  '        ChampionshipCareerPoints[3] += bestLap;\n')],
+ 'all_i': [('            totalTimeMs = 300000;\n', '            i = 300000;\n'),
+           ('            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n',
+            '            i = RaceContexts[0].curTotalTimeMs;\n'),
+           ('        PasswordTotalTimeMs += totalTimeMs;\n', '        PasswordTotalTimeMs += i;\n'),
+           ('        careerPoints = points * (CourseDifficulty + 1);\n',
+            '        i = points * (CourseDifficulty + 1);\n'),
+           ('            careerPoints += 5;\n', '            i += 5;\n'),
+           ('        ChampionshipCareerPoints[CourseDifficulty] += careerPoints;\n',
+            '        ChampionshipCareerPoints[CourseDifficulty] += i;\n'),
+           ('        ChampionshipCareerPoints[3] += careerPoints;\n', '        ChampionshipCareerPoints[3] += i;\n')],
+ 'tt_u32': [('    s32 totalTimeMs;\n', '    u32 totalTimeMs;\n')],
+ 'tt_inner_decl': [('    s32 totalTimeMs;\n', ''),
+                   ('        PasswordScore += points;\n',
+                    '        s32 totalTimeMs;\n\n        PasswordScore += points;\n')],
+ 'tt_add_each': [('            totalTimeMs = 300000;\n'
+                  '        } else {\n'
+                  '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+                  '        }\n'
+                  '        PasswordTotalTimeMs += totalTimeMs;\n',
+                  '            PasswordTotalTimeMs += 300000;\n'
+                  '        } else {\n'
+                  '            PasswordTotalTimeMs += RaceContexts[0].curTotalTimeMs;\n'
+                  '        }\n')]}
 
 TRIED = {'expand3': "2026-12-04: 29/10 against the source's 26/10; seeded from an earlier agent's scratch file",
  'expandboth': "2026-12-04: 26/10 against the source's 26/10; seeded from an earlier agent's scratch file",
@@ -1011,4 +1112,28 @@ TRIED = {'expand3': "2026-12-04: 29/10 against the source's 26/10; seeded from a
  'u16_last_mulAdd': "2026-12-04: 33/13 against the source's 26/10; seeded from an earlier agent's scratch file",
  'tt_ternary': "2026-12-05: 26/10 against the source's 26/10",
  'tt_ternary_local': "2026-12-05: 35/24 against the source's 26/10",
- 'tt_if_direct': "2026-12-05: 52/36 against the source's 26/10"}
+ 'tt_if_direct': "2026-12-05: 52/36 against the source's 26/10",
+ 'pr_both': "2026-12-06: 3/0 against the source's 3/0",
+ 'pr_total': "2026-12-06: 26/10 against the source's 3/0",
+ 'pr_total_first': "2026-12-06: 3/0 against the source's 3/0",
+ 'pr_saved': "2026-12-06: 38/6 against the source's 3/0",
+ 'pr_saved_both': "2026-12-06: 38/6 against the source's 3/0",
+ 'pr_cp_pts': "2026-12-06: 3/0 against the source's 3/0",
+ 'pr_pts_cp': "2026-12-06: 3/0 against the source's 3/0",
+ 'pr_cp_both': "2026-12-06: 3/0 against the source's 3/0",
+ 'pr_unl': "2026-12-06: 8/4 against the source's 3/0",
+ 'pr_last': "2026-12-06: 24/4 against the source's 3/0",
+ 'pr_before_card': "2026-12-06: 26/10 against the source's 3/0",
+ 'pr_after_unl_and_before_card': "2026-12-06: 3/0 against the source's 3/0",
+ 'unl_before_card': "2026-12-06: 63/31 against the source's 3/0",
+ 'unl_tt': "2026-12-06: 3/0 against the source's 3/0",
+ 'pr_time_after': "2026-12-06: 3/0 against the source's 3/0",
+ 'pr_time_after2': "2026-12-06: 3/0 against the source's 3/0",
+ 'pr_score_after': "2026-12-06: 3/0 against the source's 3/0",
+ 'tt_i': "2026-12-06: 14/15 against the source's 3/0",
+ 'tt_points_tmp': "2026-12-06: 14/15 against the source's 3/0",
+ 'all_bestLap': "2026-12-06: 14/15 against the source's 3/0",
+ 'all_i': "2026-12-06: 14/15 against the source's 3/0",
+ 'tt_u32': "2026-12-06: 3/0 against the source's 3/0",
+ 'tt_inner_decl': "2026-12-06: 3/0 against the source's 3/0",
+ 'tt_add_each': "2026-12-06: 40/41 against the source's 3/0"}
