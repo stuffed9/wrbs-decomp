@@ -1644,6 +1644,10 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
 // The swap is optimizecomm (refs/mwcc CExpr.c), which puts the cheaper operand of a float `+` or `*` on the left
 // by Sethi-Ullman cost, so no term or factor order changes the tree; `(&p[i].pos)->x`, `(&jetSki->dir)->x` and
 // `(p + i)->pos.x` give the same code.
+// 2026-12-06: inlines taking the components by value (`Dot3(dir.x, dir.y, dir.z, dx, dy, dz)`, also diffs first,
+// `Vec*` and diff args, both `Vec*`) give 271 to 318; `(lx = dir.x, lx * ...)` is copy-propagated back (order
+// unchanged); print_probe finds no read that helps. The only IR step that moves a CSE's load ahead of its tree is
+// move_common_sub (IroCSE.c), and it needs two occurrences in one statement, which no plain dot product has.
 void ReseedHullIfMisoriented(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     HullPoint* p = jetSki->hullPoints;
