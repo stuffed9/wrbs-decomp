@@ -595,6 +595,9 @@ void InitCourseOutBuoyArray(void) {
 // 3 minutes of permuter, `type` at function scope, a for loop with `continue` (48, buoy first), an index loop (53).
 // A dead local read from either or both in the first block (in PAD_STACK(8)'s place, same frame) leaves 51: it
 // only delays the propagation to the second IR pass, and the original never propagates them.
+// A DEBUG_PRINT of def->type after PAD_STACK gives the original's def/buoy schedule (51, 0 with registers masked),
+// but with the nested-assignment fakematch it is still 9 lines, 5 masked: it doesn't combine, so not kept.
+// print_probe's best, CourseOutBuoysByDifficulty[course], gives 50; prints of the globals give 51.
 void AddCourseOutBuoys_ByDifficulty(void) {
     s16 difficulty = CourseDifficulty;
     s16 course = CourseId;

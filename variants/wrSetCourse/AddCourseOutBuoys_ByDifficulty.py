@@ -591,7 +591,148 @@ VARIANTS = {'locals for def, globals in loop': [('            if (difficulty < 1
                          '    s16 dead;\n'
                          '\n'
                          '    dead = difficulty;\n'
-                         '    dead = course;\n')]}
+                         '    dead = course;\n')],
+ 'split, print globals first': [('#include <wr/wrSetCourse.h>\n',
+                                 '#include <wr/wrSetCourse.h>\n#include <wr/debugprint.h>\n'),
+                                ('    s16 difficulty = CourseDifficulty;\n'
+                                 '    s16 course = CourseId;\n'
+                                 '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                                 '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                                 '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                                 '\n'
+                                 '    PAD_STACK(8);\n',
+                                 '    s16 difficulty;\n'
+                                 '    s16 course;\n'
+                                 '    CourseOutBuoyDef* def;\n'
+                                 '    CourseOutBuoy* buoy;\n'
+                                 '    s16 reversed;\n'
+                                 '\n'
+                                 '    PAD_STACK(8);\n'
+                                 '\n'
+                                 '    DEBUG_PRINT("course %d difficulty %d\\n", CourseId, CourseDifficulty);\n'
+                                 '    difficulty = CourseDifficulty;\n'
+                                 '    course = CourseId;\n'
+                                 '    def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                                 '    buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                                 '    reversed = UnusedReverseDirectionFlagMaybe;\n')],
+ 'print row after pad': [('#include <wr/wrSetCourse.h>\n', '#include <wr/wrSetCourse.h>\n#include <wr/debugprint.h>\n'),
+                         ('    s16 difficulty = CourseDifficulty;\n'
+                          '    s16 course = CourseId;\n'
+                          '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                          '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                          '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                          '\n'
+                          '    PAD_STACK(8);\n',
+                          '    s16 difficulty = CourseDifficulty;\n'
+                          '    s16 course = CourseId;\n'
+                          '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                          '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                          '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                          '\n'
+                          '    PAD_STACK(8);\n'
+                          '    DEBUG_PRINT("%p\\n", CourseOutBuoysByDifficulty[course][difficulty]);\n')],
+ 'print row course after pad': [('#include <wr/wrSetCourse.h>\n',
+                                 '#include <wr/wrSetCourse.h>\n#include <wr/debugprint.h>\n'),
+                                ('    s16 difficulty = CourseDifficulty;\n'
+                                 '    s16 course = CourseId;\n'
+                                 '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                                 '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                                 '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                                 '\n'
+                                 '    PAD_STACK(8);\n',
+                                 '    s16 difficulty = CourseDifficulty;\n'
+                                 '    s16 course = CourseId;\n'
+                                 '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                                 '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                                 '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                                 '\n'
+                                 '    PAD_STACK(8);\n'
+                                 '    DEBUG_PRINT("%p\\n", CourseOutBuoysByDifficulty[course]);\n')],
+ 'print def->type after pad': [('#include <wr/wrSetCourse.h>\n',
+                                '#include <wr/wrSetCourse.h>\n#include <wr/debugprint.h>\n'),
+                               ('    s16 difficulty = CourseDifficulty;\n'
+                                '    s16 course = CourseId;\n'
+                                '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                                '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                                '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                                '\n'
+                                '    PAD_STACK(8);\n',
+                                '    s16 difficulty = CourseDifficulty;\n'
+                                '    s16 course = CourseId;\n'
+                                '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                                '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                                '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                                '\n'
+                                '    PAD_STACK(8);\n'
+                                '    DEBUG_PRINT("%d\\n", def->type);\n')],
+ 'print num after pad': [('#include <wr/wrSetCourse.h>\n', '#include <wr/wrSetCourse.h>\n#include <wr/debugprint.h>\n'),
+                         ('    s16 difficulty = CourseDifficulty;\n'
+                          '    s16 course = CourseId;\n'
+                          '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                          '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                          '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                          '\n'
+                          '    PAD_STACK(8);\n',
+                          '    s16 difficulty = CourseDifficulty;\n'
+                          '    s16 course = CourseId;\n'
+                          '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                          '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                          '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                          '\n'
+                          '    PAD_STACK(8);\n'
+                          '    DEBUG_PRINT("%d\\n", NumCourseOutBuoys);\n')],
+ 'print globals after pad': [('#include <wr/wrSetCourse.h>\n',
+                              '#include <wr/wrSetCourse.h>\n#include <wr/debugprint.h>\n'),
+                             ('    s16 difficulty = CourseDifficulty;\n'
+                              '    s16 course = CourseId;\n'
+                              '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                              '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                              '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                              '\n'
+                              '    PAD_STACK(8);\n',
+                              '    s16 difficulty = CourseDifficulty;\n'
+                              '    s16 course = CourseId;\n'
+                              '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                              '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                              '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                              '\n'
+                              '    PAD_STACK(8);\n'
+                              '    DEBUG_PRINT("course %d difficulty %d\\n", CourseId, CourseDifficulty);\n')],
+ 'print globals+row': [('#include <wr/wrSetCourse.h>\n', '#include <wr/wrSetCourse.h>\n#include <wr/debugprint.h>\n'),
+                       ('    s16 difficulty = CourseDifficulty;\n'
+                        '    s16 course = CourseId;\n'
+                        '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                        '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                        '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                        '\n'
+                        '    PAD_STACK(8);\n',
+                        '    s16 difficulty = CourseDifficulty;\n'
+                        '    s16 course = CourseId;\n'
+                        '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                        '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                        '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                        '\n'
+                        '    PAD_STACK(8);\n'
+                        '    DEBUG_PRINT("course %d difficulty %d\\n", CourseId, CourseDifficulty);\n'
+                        '    DEBUG_PRINT("%p\\n", CourseOutBuoysByDifficulty[course]);\n')],
+ 'print row course both': [('#include <wr/wrSetCourse.h>\n',
+                            '#include <wr/wrSetCourse.h>\n#include <wr/debugprint.h>\n'),
+                           ('    s16 difficulty = CourseDifficulty;\n'
+                            '    s16 course = CourseId;\n'
+                            '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                            '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                            '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                            '\n'
+                            '    PAD_STACK(8);\n',
+                            '    s16 difficulty = CourseDifficulty;\n'
+                            '    s16 course = CourseId;\n'
+                            '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                            '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                            '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                            '\n'
+                            '    PAD_STACK(8);\n'
+                            '    DEBUG_PRINT("%p %p\\n", CourseOutBuoysByDifficulty[course], '
+                            'CourseOutBuoysByDifficulty[course][difficulty]);\n')]}
 
 TRIED = {'locals for def, globals in loop': "2026-12-04: 56/16 against the source's 51/5; seeded from an earlier agent's "
                                     'scratch file',
@@ -643,4 +784,12 @@ TRIED = {'locals for def, globals in loop': "2026-12-04: 56/16 against the sourc
  'dead difficulty s32 pad0': "2026-12-05: 51/5 against the source's 51/5; fakematch",
  'dead course s16 pad0': "2026-12-05: 51/5 against the source's 51/5; fakematch",
  'dead course s32 pad0': "2026-12-05: 51/5 against the source's 51/5; fakematch",
- 'dead each s16 pad0': "2026-12-05: 51/5 against the source's 51/5; fakematch"}
+ 'dead each s16 pad0': "2026-12-05: 51/5 against the source's 51/5; fakematch",
+ 'split, print globals first': "2026-12-06: 51/5 against the source's 51/5; DEBUG_PRINT probes (2026-12-06)",
+ 'print row after pad': "2026-12-06: 53/13 against the source's 51/5; DEBUG_PRINT probes (2026-12-06)",
+ 'print row course after pad': "2026-12-06: 50/5 against the source's 51/5; DEBUG_PRINT probes (2026-12-06)",
+ 'print def->type after pad': "2026-12-06: 51/0 against the source's 51/5; DEBUG_PRINT probes (2026-12-06)",
+ 'print num after pad': "2026-12-06: 51/5 against the source's 51/5; DEBUG_PRINT probes (2026-12-06)",
+ 'print globals after pad': "2026-12-06: 51/5 against the source's 51/5; DEBUG_PRINT probes (2026-12-06)",
+ 'print globals+row': "2026-12-06: 50/5 against the source's 51/5; DEBUG_PRINT probes (2026-12-06)",
+ 'print row course both': "2026-12-06: 53/13 against the source's 51/5; DEBUG_PRINT probes (2026-12-06)"}

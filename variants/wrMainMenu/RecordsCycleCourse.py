@@ -128,7 +128,23 @@ VARIANTS = {'start s32': [('    s16 start;\n    s16 course;\n    s32 tries;\n   
  'start = after tries': [('    start = state->courseSelection;\n    tries = 0;\n',
                           '    tries = 0;\n    start = state->courseSelection;\n')],
  'start from array': [('    start = state->courseSelection;\n',
-                       '    start = CourseSelectStates[RecordsDifficulty].courseSelection;\n')]}
+                       '    start = CourseSelectStates[RecordsDifficulty].courseSelection;\n')],
+ 'no flag locals (2)': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                         '        inMode = CourseInMode[course];\n'
+                         '        inDifficulty = CourseInDifficulty[course];\n',
+                         '        course = CourseMenuOrder[state->courseSelection];\n'),
+                        ('        if (inMode == 1 && inDifficulty == 1) {\n',
+                         '        if (CourseInMode[course] == 1 && CourseInDifficulty[course] == 1) {\n')],
+ 'course int': [('    s16 course;\n', '    int course;\n')],
+ 'print at top of loop': [('        state->courseSelection += dir;\n',
+                           '        DEBUG_PRINT("try %d\\n", state->courseSelection);\n'
+                           '        state->courseSelection += dir;\n')],
+ 'print sel': [('        DEBUG_PRINT("skipped course, in difficulty: %d\\n", CourseInDifficulty[course]);\n',
+                '        DEBUG_PRINT("course %d not unlocked\\n", '
+                'CourseInDifficulty[CourseMenuOrder[state->courseSelection]]);\n')],
+ 'print mode+diff': [('        DEBUG_PRINT("skipped course, in difficulty: %d\\n", CourseInDifficulty[course]);\n',
+                      '        DEBUG_PRINT("course %d: mode %d difficulty %d\\n", CourseInMode[course], '
+                      'CourseInDifficulty[course]);\n')]}
 
 TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
  'course s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
@@ -137,7 +153,7 @@ TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from a
  'diff first': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
  'explicit add': "2026-12-04: 26/3 against the source's 25/8; seeded from an earlier agent's scratch file",
  'start == sel': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
- 'inline course': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
+ 'inline course': "2026-12-06: 25/10 against the source's 12/4",
  'start=RecordsDifficulty sel': "2026-12-04: 21/4 against the source's 25/8; seeded from an earlier agent's scratch "
                                 'file',
  's8_s8': "2026-12-04: 26/10 against the source's 25/8; seeded from an earlier agent's scratch file",
@@ -200,4 +216,9 @@ TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from a
  'no flag locals': "2026-12-04: 28/11 against the source's 25/8; seeded from an earlier agent's scratch file",
  'start int cast cmp': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
  'start = after tries': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
- 'start from array': "2026-12-04: 27/5 against the source's 25/8; seeded from an earlier agent's scratch file"}
+ 'start from array': "2026-12-04: 27/5 against the source's 25/8; seeded from an earlier agent's scratch file",
+ 'no flag locals (2)': "2026-12-06: 15/7 against the source's 12/4",
+ 'course int': "2026-12-06: 19/4 against the source's 12/4",
+ 'print at top of loop': "2026-12-06: 12/4 against the source's 12/4",
+ 'print sel': "2026-12-06: 12/4 against the source's 12/4",
+ 'print mode+diff': "2026-12-06: 12/4 against the source's 12/4"}

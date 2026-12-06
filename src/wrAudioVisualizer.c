@@ -197,6 +197,9 @@ static void FFTComplexMul(FFTComplex* a, FFTComplex* b) {
 // since a member read is not substituted). Tried with no gain: FFTComplexMul through a `re` local, both locals or
 // a struct temp, angle reused as its temp, temp reused as w or step, FFTButterfly taking w by value or pointer.
 // GC/1.0 and 1.1 compile it the same.
+// DEBUG_PRINT: `(int)toSinIdx` after the m loop gives 66 -> 28 masked (4 -> 6 regs-masked), but only because the
+// conversion is real code (an fctiwz and a stfd that the original doesn't have); prints of w, step, angle, le,
+// toSinIdx or data in the le loop give 66 or worse (reads of w.im or step change the struct splitting: 86, 105).
 void FFTStereo(FFTStereoSample* data, s32* table, s32 n) {
     FFTComplex temp;
     f32 toSinIdx = 4096.0f / (2.0f * Pi);

@@ -185,7 +185,157 @@ VARIANTS = {'temp_in_if': [('    FFTComplex temp;\n', ''),
                 '    FFTComplex t;\n'
                 '    t.re = w->re * b->re - w->im * b->im;\n'
                 '    t.im = w->re * b->im + w->im * b->re;'),
-               ('&data[j + le][c], w.re, w.im);', '&data[j + le][c], &w);')]}
+               ('&data[j + le][c], w.re, w.im);', '&data[j + le][c], &w);')],
+ 'after m loop: w': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                     ('            FFTComplexMul(&w, &step);\n        }\n',
+                      '            FFTComplexMul(&w, &step);\n'
+                      '        }\n'
+                      '        DEBUG_PRINT("w %f %f\\n", w.re, w.im);\n')],
+ 'after mul: w': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                  ('            FFTComplexMul(&w, &step);\n',
+                   '            FFTComplexMul(&w, &step);\n            DEBUG_PRINT("w %f %f\\n", w.re, w.im);\n')],
+ 'after w init: w': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                     ('        w.re = 1.0f;\n        w.im = 0.0f;\n',
+                      '        w.re = 1.0f;\n        w.im = 0.0f;\n        DEBUG_PRINT("w %f %f\\n", w.re, w.im);\n')],
+ 'before mul: w': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                   ('            FFTComplexMul(&w, &step);\n',
+                    '            DEBUG_PRINT("w %f %f\\n", w.re, w.im);\n            FFTComplexMul(&w, &step);\n')],
+ 'after m loop: w.re': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                        ('            FFTComplexMul(&w, &step);\n        }\n',
+                         '            FFTComplexMul(&w, &step);\n        }\n        DEBUG_PRINT("w %f\\n", w.re);\n')],
+ 'after mul: w.re': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                     ('            FFTComplexMul(&w, &step);\n',
+                      '            FFTComplexMul(&w, &step);\n            DEBUG_PRINT("w %f\\n", w.re);\n')],
+ 'after w init: w.re': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                        ('        w.re = 1.0f;\n        w.im = 0.0f;\n',
+                         '        w.re = 1.0f;\n        w.im = 0.0f;\n        DEBUG_PRINT("w %f\\n", w.re);\n')],
+ 'before mul: w.re': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                      ('            FFTComplexMul(&w, &step);\n',
+                       '            DEBUG_PRINT("w %f\\n", w.re);\n            FFTComplexMul(&w, &step);\n')],
+ 'after m loop: w.im': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                        ('            FFTComplexMul(&w, &step);\n        }\n',
+                         '            FFTComplexMul(&w, &step);\n        }\n        DEBUG_PRINT("w %f\\n", w.im);\n')],
+ 'after mul: w.im': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                     ('            FFTComplexMul(&w, &step);\n',
+                      '            FFTComplexMul(&w, &step);\n            DEBUG_PRINT("w %f\\n", w.im);\n')],
+ 'after w init: w.im': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                        ('        w.re = 1.0f;\n        w.im = 0.0f;\n',
+                         '        w.re = 1.0f;\n        w.im = 0.0f;\n        DEBUG_PRINT("w %f\\n", w.im);\n')],
+ 'before mul: w.im': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                      ('            FFTComplexMul(&w, &step);\n',
+                       '            DEBUG_PRINT("w %f\\n", w.im);\n            FFTComplexMul(&w, &step);\n')],
+ 'after m loop: step': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                        ('            FFTComplexMul(&w, &step);\n        }\n',
+                         '            FFTComplexMul(&w, &step);\n'
+                         '        }\n'
+                         '        DEBUG_PRINT("step %f %f\\n", step.re, step.im);\n')],
+ 'after mul: step': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                     ('            FFTComplexMul(&w, &step);\n',
+                      '            FFTComplexMul(&w, &step);\n'
+                      '            DEBUG_PRINT("step %f %f\\n", step.re, step.im);\n')],
+ 'after w init: step': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                        ('        w.re = 1.0f;\n        w.im = 0.0f;\n',
+                         '        w.re = 1.0f;\n'
+                         '        w.im = 0.0f;\n'
+                         '        DEBUG_PRINT("step %f %f\\n", step.re, step.im);\n')],
+ 'before mul: step': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                      ('            FFTComplexMul(&w, &step);\n',
+                       '            DEBUG_PRINT("step %f %f\\n", step.re, step.im);\n'
+                       '            FFTComplexMul(&w, &step);\n')],
+ 'after m loop: angle': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                         ('            FFTComplexMul(&w, &step);\n        }\n',
+                          '            FFTComplexMul(&w, &step);\n'
+                          '        }\n'
+                          '        DEBUG_PRINT("angle %f\\n", angle);\n')],
+ 'after mul: angle': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                      ('            FFTComplexMul(&w, &step);\n',
+                       '            FFTComplexMul(&w, &step);\n            DEBUG_PRINT("angle %f\\n", angle);\n')],
+ 'after w init: angle': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                         ('        w.re = 1.0f;\n        w.im = 0.0f;\n',
+                          '        w.re = 1.0f;\n        w.im = 0.0f;\n        DEBUG_PRINT("angle %f\\n", angle);\n')],
+ 'before mul: angle': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                       ('            FFTComplexMul(&w, &step);\n',
+                        '            DEBUG_PRINT("angle %f\\n", angle);\n            FFTComplexMul(&w, &step);\n')],
+ 'after m loop: le': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                      ('            FFTComplexMul(&w, &step);\n        }\n',
+                       '            FFTComplexMul(&w, &step);\n        }\n        DEBUG_PRINT("le %d\\n", le);\n')],
+ 'after mul: le': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                   ('            FFTComplexMul(&w, &step);\n',
+                    '            FFTComplexMul(&w, &step);\n            DEBUG_PRINT("le %d\\n", le);\n')],
+ 'after w init: le': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                      ('        w.re = 1.0f;\n        w.im = 0.0f;\n',
+                       '        w.re = 1.0f;\n        w.im = 0.0f;\n        DEBUG_PRINT("le %d\\n", le);\n')],
+ 'before mul: le': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                    ('            FFTComplexMul(&w, &step);\n',
+                     '            DEBUG_PRINT("le %d\\n", le);\n            FFTComplexMul(&w, &step);\n')],
+ 'after m loop: toSinIdx': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                            ('            FFTComplexMul(&w, &step);\n        }\n',
+                             '            FFTComplexMul(&w, &step);\n'
+                             '        }\n'
+                             '        DEBUG_PRINT("%f\\n", toSinIdx);\n')],
+ 'after mul: toSinIdx': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                         ('            FFTComplexMul(&w, &step);\n',
+                          '            FFTComplexMul(&w, &step);\n            DEBUG_PRINT("%f\\n", toSinIdx);\n')],
+ 'after w init: toSinIdx': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                            ('        w.re = 1.0f;\n        w.im = 0.0f;\n',
+                             '        w.re = 1.0f;\n        w.im = 0.0f;\n        DEBUG_PRINT("%f\\n", toSinIdx);\n')],
+ 'before mul: toSinIdx': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                          ('            FFTComplexMul(&w, &step);\n',
+                           '            DEBUG_PRINT("%f\\n", toSinIdx);\n            FFTComplexMul(&w, &step);\n')],
+ 'after m loop: angle toSinIdx': [('#include <wr/wrSound.h>\n',
+                                   '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                                  ('            FFTComplexMul(&w, &step);\n        }\n',
+                                   '            FFTComplexMul(&w, &step);\n'
+                                   '        }\n'
+                                   '        DEBUG_PRINT("%f\\n", angle * toSinIdx);\n')],
+ 'after mul: angle toSinIdx': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                               ('            FFTComplexMul(&w, &step);\n',
+                                '            FFTComplexMul(&w, &step);\n'
+                                '            DEBUG_PRINT("%f\\n", angle * toSinIdx);\n')],
+ 'after w init: angle toSinIdx': [('#include <wr/wrSound.h>\n',
+                                   '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                                  ('        w.re = 1.0f;\n        w.im = 0.0f;\n',
+                                   '        w.re = 1.0f;\n'
+                                   '        w.im = 0.0f;\n'
+                                   '        DEBUG_PRINT("%f\\n", angle * toSinIdx);\n')],
+ 'before mul: angle toSinIdx': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                                ('            FFTComplexMul(&w, &step);\n',
+                                 '            DEBUG_PRINT("%f\\n", angle * toSinIdx);\n'
+                                 '            FFTComplexMul(&w, &step);\n')],
+ 'after m loop: sinidx': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                          ('            FFTComplexMul(&w, &step);\n        }\n',
+                           '            FFTComplexMul(&w, &step);\n'
+                           '        }\n'
+                           '        DEBUG_PRINT("%d\\n", (s32)(angle * toSinIdx));\n')],
+ 'after mul: sinidx': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                       ('            FFTComplexMul(&w, &step);\n',
+                        '            FFTComplexMul(&w, &step);\n'
+                        '            DEBUG_PRINT("%d\\n", (s32)(angle * toSinIdx));\n')],
+ 'after w init: sinidx': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                          ('        w.re = 1.0f;\n        w.im = 0.0f;\n',
+                           '        w.re = 1.0f;\n'
+                           '        w.im = 0.0f;\n'
+                           '        DEBUG_PRINT("%d\\n", (s32)(angle * toSinIdx));\n')],
+ 'before mul: sinidx': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                        ('            FFTComplexMul(&w, &step);\n',
+                         '            DEBUG_PRINT("%d\\n", (s32)(angle * toSinIdx));\n'
+                         '            FFTComplexMul(&w, &step);\n')],
+ 'after m loop: data0': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                         ('            FFTComplexMul(&w, &step);\n        }\n',
+                          '            FFTComplexMul(&w, &step);\n'
+                          '        }\n'
+                          '        DEBUG_PRINT("%f\\n", data[0][0].re);\n')],
+ 'after mul: data0': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                      ('            FFTComplexMul(&w, &step);\n',
+                       '            FFTComplexMul(&w, &step);\n            DEBUG_PRINT("%f\\n", data[0][0].re);\n')],
+ 'after w init: data0': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                         ('        w.re = 1.0f;\n        w.im = 0.0f;\n',
+                          '        w.re = 1.0f;\n'
+                          '        w.im = 0.0f;\n'
+                          '        DEBUG_PRINT("%f\\n", data[0][0].re);\n')],
+ 'before mul: data0': [('#include <wr/wrSound.h>\n', '#include <wr/wrSound.h>\n#include <wr/debugprint.h>\n'),
+                       ('            FFTComplexMul(&w, &step);\n',
+                        '            DEBUG_PRINT("%f\\n", data[0][0].re);\n            FFTComplexMul(&w, &step);\n')]}
 
 TRIED = {'temp_in_if': "2026-12-04: 66/4 against the source's 66/4; seeded from an earlier agent's scratch file",
  'temp_last': "2026-12-04: 66/4 against the source's 66/4; seeded from an earlier agent's scratch file",
@@ -214,4 +364,84 @@ TRIED = {'temp_in_if': "2026-12-04: 66/4 against the source's 66/4; seeded from 
  'angle_reuse': "2026-12-05: 79/21 against the source's 66/4",
  'angle_reuse_re': "2026-12-05: 79/23 against the source's 66/4",
  'bf_by_value': "2026-12-05: 114/53 against the source's 66/4",
- 'bf_by_ptr': "2026-12-05: 78/20 against the source's 66/4"}
+ 'bf_by_ptr': "2026-12-05: 78/20 against the source's 66/4",
+ 'after m loop: w': "2026-12-06: 86/35 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                    'boundaries (2026-12-06): none helps',
+ 'after mul: w': "2026-12-06: 86/35 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop boundaries "
+                 '(2026-12-06): none helps',
+ 'after w init: w': "2026-12-06: 86/35 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                    'boundaries (2026-12-06): none helps',
+ 'before mul: w': "2026-12-06: 86/35 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop boundaries "
+                  '(2026-12-06): none helps',
+ 'after m loop: w.re': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                       'boundaries (2026-12-06): none helps',
+ 'after mul: w.re': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop boundaries "
+                    '(2026-12-06): none helps',
+ 'after w init: w.re': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                       'boundaries (2026-12-06): none helps',
+ 'before mul: w.re': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                     'boundaries (2026-12-06): none helps',
+ 'after m loop: w.im': "2026-12-06: 86/35 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                       'boundaries (2026-12-06): none helps',
+ 'after mul: w.im': "2026-12-06: 86/35 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                    'boundaries (2026-12-06): none helps',
+ 'after w init: w.im': "2026-12-06: 86/35 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                       'boundaries (2026-12-06): none helps',
+ 'before mul: w.im': "2026-12-06: 86/35 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                     'boundaries (2026-12-06): none helps',
+ 'after m loop: step': "2026-12-06: 105/25 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                       'boundaries (2026-12-06): none helps',
+ 'after mul: step': "2026-12-06: 105/25 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                    'boundaries (2026-12-06): none helps',
+ 'after w init: step': "2026-12-06: 105/25 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                       'boundaries (2026-12-06): none helps',
+ 'before mul: step': "2026-12-06: 105/25 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                     'boundaries (2026-12-06): none helps',
+ 'after m loop: angle': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                        'boundaries (2026-12-06): none helps',
+ 'after mul: angle': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                     'boundaries (2026-12-06): none helps',
+ 'after w init: angle': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                        'boundaries (2026-12-06): none helps',
+ 'before mul: angle': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                      'boundaries (2026-12-06): none helps',
+ 'after m loop: le': "2026-12-06: 78/20 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                     'boundaries (2026-12-06): none helps',
+ 'after mul: le': "2026-12-06: 78/20 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop boundaries "
+                  '(2026-12-06): none helps',
+ 'after w init: le': "2026-12-06: 78/20 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                     'boundaries (2026-12-06): none helps',
+ 'before mul: le': "2026-12-06: 78/20 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop boundaries "
+                   '(2026-12-06): none helps',
+ 'after m loop: toSinIdx': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                           'boundaries (2026-12-06): none helps',
+ 'after mul: toSinIdx': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                        'boundaries (2026-12-06): none helps',
+ 'after w init: toSinIdx': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                           'boundaries (2026-12-06): none helps',
+ 'before mul: toSinIdx': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                         'boundaries (2026-12-06): none helps',
+ 'after m loop: angle toSinIdx': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at "
+                                 'loop boundaries (2026-12-06): none helps',
+ 'after mul: angle toSinIdx': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                              'boundaries (2026-12-06): none helps',
+ 'after w init: angle toSinIdx': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at "
+                                 'loop boundaries (2026-12-06): none helps',
+ 'before mul: angle toSinIdx': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                               'boundaries (2026-12-06): none helps',
+ 'after m loop: sinidx': "2026-12-06: 68/6 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                         'boundaries (2026-12-06): none helps',
+ 'after mul: sinidx': "2026-12-06: 71/9 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                      'boundaries (2026-12-06): none helps',
+ 'after w init: sinidx': "2026-12-06: 79/26 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                         'boundaries (2026-12-06): none helps',
+ 'before mul: sinidx': "2026-12-06: 71/9 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                       'boundaries (2026-12-06): none helps',
+ 'after m loop: data0': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                        'boundaries (2026-12-06): none helps',
+ 'after mul: data0': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                     'boundaries (2026-12-06): none helps',
+ 'after w init: data0': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                        'boundaries (2026-12-06): none helps',
+ 'before mul: data0': "2026-12-06: 66/4 against the source's 66/4; DEBUG_PRINT of FFT locals and data at loop "
+                      'boundaries (2026-12-06): none helps'}

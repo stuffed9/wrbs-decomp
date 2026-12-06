@@ -91,6 +91,7 @@ A named local ranks below every temp, so adding or removing one moves a value's 
   Keep it if a later, more plausible spelling doesn't replace it.
   The macro expands to nothing, so `DEBUG_PRINT("fmt", a, b);` leaves the comma expression `("fmt", a, b);`, and the format string is not emitted.
   What survives in it is what survives as a bare statement (measured 2026-12-06): a read of a global, a field or an array element, or a cast of a local (`(int)texX`, `(void)x`), works like the bare read did.
+  But `(int)` of a float local can stay as real code: `DEBUG_PRINT("%d\n", (int)toSinIdx);` after FFTStereo's inner loop left an `fctiwz` and a `stfd` that the original doesn't have (66 to 28 masked wrong lines, 4 to 6 with registers masked), so check a float cast's diff for added instructions before trusting its score.
   A plain local as the argument does nothing (`("%f", dx)` in PinLeftFoot), and neither does a volatile read, which changed FadeOutMusic's `Music.state;` (0 to 4).
   But a parameter as the argument can: `DEBUG_PRINT("player %d retired, speed %f\n", player, JetSkis[player].curSpeed);` gave 264 masked wrong lines in UpdatePlayerStuntModeProgress, where the print without `player` matched; leave out arguments that the read doesn't need.
   `tools/print_probe.py` tries a print of every read of a function at every statement boundary.

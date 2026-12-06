@@ -8575,30 +8575,21 @@ void RecordsSetupCourseListMaybe(void) {
     }
 }
 
-// TODO: registers only, and the order of the setup before the loop. int locals for the two flags give the original's
-// loads and extsb order (s8 locals delay the second extsb, s32 is worse), but the original puts the second extsb in r5
-// and every long-lived value one register up. Tried: declaration orders, only one flag as a local, no state local
-// (CourseSelectStates[RecordsDifficulty].courseSelection everywhere: 25 -> 21, 8 -> 4 masked, but cmpw operands swap
-// and the sibling CourseSelectCycleCourse has the local), other types for start/course/tries, `start == sel`.
-// mwcc_whatif: the original keeps the copy of `start` made for the == compare, then its scheduler issues the `lis` of
-// CourseMenuOrder before the `addi` of CourseInMode, and the `add` of CourseInMode + course before the `lbzx`.
-// A named s32 copy of the selection for the compare (`sel = state->courseSelection; if (sel == start)`), or of
-// start, keeps that copy: 25 -> 18 (8 with registers masked, unchanged), but makes start a common subexpression and
-// leaves the setup order and course in r4 (original r0, which puts the add before the lbzx); not kept, as it
-// invents a local. Also tried: for, do-while and while-condition loops, flag types with sel, one flag local.
-// The copy comes from the `extsh` of start for the compare, which becomes an `mr` (start is from an `lha`); copy
-// propagation removes it unless its use is a copy, its source is written before the use, or the use is in a block
-// it doesn't reach on every path, so the kept copy is likely a stand-in for an extra value live through the loop
-// (every long-lived value is one register up in the original). Also tried: start s32, `(s16)` casts in the
-// compare, start set after tries, a for loop with tries++, start read through the array (27) or before the state
-// pointer (21, 4 masked, like the no-state-local form).
-// With that copy kept, `mwcc_whatif --greedy` gets 9 lines (0 masked): the copy gets start's register, so the
-// peephole deletes its mr after colouring, and the original can have had such a copy with no trace in the asm.
-// Also no change: every pair of s8/s16/int/u8/u16/char/u32 for inMode and inDifficulty.
-// Lead: code motion hoists the compare's `extsh` of start out of the loop, and constant propagation then removes
-// it because start's lha is its only definition (unique_definitions in ConstantPropagation.c); the original's copy
-// could be that extsh left in place by a second definition of start, turned into an mr by the peephole after the
-// last copy propagation. Not the dead carry-writing instruction of InitWallCollisionGrid: this copy is live.
+// TODO: 13 lines, 4 with registers masked: the scheduling of the setup before the loop and of the course lookup.
+// The DEBUG_PRINT of CourseInDifficulty[course] and start read before the state pointer give 25 -> 12 masked (8 -> 4
+// with registers masked; the print alone 21 and 8, start alone 21 and 4); CourseSelectCycleCourse has an OSReport.
+// Left: ours issues the courseSelection address (state + 0x13C) before the CourseMenuOrder base, which the
+// original issues right after start's lha (a scheduler tie broken by the order the loop's hoisted code is
+// generated in: mwcc_sched can't tell from statement orders), and the lbzx of CourseInMode[course] before the add of
+// &CourseInDifficulty[course] (its critical path: lbzx's latest start is 6, the add's 8); the original has course in
+// r0, ours r7. print_probe on top of the print finds no second read; no declaration order helps; course s8/u8 gives
+// 9 masked but adds an extsb (wrong code).
+// Earlier notes: int locals for the two flags give the original's loads and extsb order (s8 locals delay the second
+// extsb, s32 is worse). mwcc_whatif (before the print): the original keeps the copy of `start` made for the ==
+// compare; a named copy of the selection for the compare keeps it (not kept: invents a local). Code motion hoists
+// the compare's `extsh` of start out of the loop and constant propagation removes it (unique_definitions in
+// ConstantPropagation.c); the original's copy could be that extsh left by a second definition of start.
+// The ledger has the types, loop shapes and orders tried.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;
@@ -8607,8 +8598,8 @@ s32 RecordsCycleCourse(s16 dir) {
     int inMode;
     int inDifficulty;
 
+    start = CourseSelectStates[RecordsDifficulty].courseSelection;
     state = &CourseSelectStates[RecordsDifficulty];
-    start = state->courseSelection;
     tries = 0;
     while (TRUE) {
         state->courseSelection += dir;
@@ -8626,6 +8617,7 @@ s32 RecordsCycleCourse(s16 dir) {
         if (inMode == 1 && inDifficulty == 1) {
             return 1;
         }
+        DEBUG_PRINT("skipped course, in difficulty: %d\n", CourseInDifficulty[course]);
         if (tries > 8) {
             return 0;
         }
