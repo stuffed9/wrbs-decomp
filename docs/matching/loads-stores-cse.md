@@ -148,6 +148,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Not solved: a field read twice across an `if` (tested, then stored in the arm) that the original's IR doesn't share, though its backend still loads it once.**
   `mwcc_whatif.py` matches the registers better when that `cse` is reversed, and a spelling that stops the IR sharing it also stops the backend: the second read through another pointer to the same element (`RaceContexts[0].f` beside `ctx->f`) is a load off the pool base, and a store through a pointer in between kills both.
   Seen here: UpdateRaceLogic's `ctx->bestLapTimeMs` (its `TODO`).
+- **A field of an array element read in a loop's test and again in the code after a `continue`, that the original's IR doesn't share but its backend loads once, can be read as `array[i].field` with no pointer local.**
+  Seen here: in UpdatePlayerRaceProgress's racing line loop the IR shared `buoy->position.z` between `d2 = PlayerZ - buoy->position.z;` and the segment's `dz` (`mwcc_whatif.py`: a `cse`); `buoys[idx].` for every read and no `buoy = &buoys[idx];`, with `dx` before `dz` for the order of the `lfsx` and `lfs`, gave the original's loop (180 masked lines to 141, registers only in the loop).
+  `buoys[idx].` in only one of the two reads also worked; why the IR doesn't share the two reads when both are written that way is not understood.
 
 ## Chained and compound assignments
 

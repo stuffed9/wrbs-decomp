@@ -1167,20 +1167,21 @@ s16 FindRacingLineBuoyIndexAheadOfPlayer(s16 player, Buoy* fromBuoys, s16 fromNu
     return found;
 }
 
-// TODO: the original frame is 0x50 bigger: its first two sqrtf slots are at 0x3C and 0x38 and the third at
-// 0x1C, so inline temps come between them (more inlines in the lap and finish code?), and 11
-// words of named locals with slots sit between the sqrtf slots and playerA (0x6C). Read by the frame rules
-// of docs/matching/stack-layout.md: the 11 words are locals declared after otherB that end up unused (each
-// local that copy propagation empties keeps a slot; ours has only dist), the original's word above playerA
-// is one declared before it, and the 6 words are temps of inlines expanded between the second and third
-// sqrtf. An `IsWithinLine(buoy, dirX, dirZ)` inline for the two `side` tests made 4 of them (48 structure
-// lines to 53). A former fabricated LineCrossFracMs inline for the crossing fraction filled 2 words of it (the
-// code in place, with the offsets in locals for the original's `fmuls` operand order, is 422 to 401 masked).
-// Registers differ (ctx is r29 in the original, r31 here; no declaration order fixes them). The original loads
-// the `lis` of the from buoys later in the lap 3 block; the numLaps clamp copies NumLaps with `mr` (the
-// original merges the copy). No effect: a separate `fromBuoys` local in the lap blocks; the arrays passed
-// directly is worse (429). Lead: the numLaps clamp as a later web of an s16 used earlier (`type` or `flags`,
-// with `i` counting) merges the copy, as in UpdatePlayerStuntModeProgress, but only 422 to 419 masked here.
+// TODO: registers and the frame are left (350 masked, 39 with registers masked).
+// Registers: the saved ones are permuted (ctx is r29 in the original). mwcc_explain.py's annealing gives every GPR
+// with three renumberings and no other change: ctx declared between pastStart and buoy, the `extsh` of player
+// created as an IR CSE late (just before the one of the voice branch's &JetSkis[player]), and `type` a temp
+// numbered just above it; no source for the last two was found (`type` in `i` gives 156 masked by chance, with the
+// other saved registers still wrong). Prints that lowered the count changed the code: JetSkis[player].isCpuControlled
+// after `RacingLineSwitchPending[player] = 0;` keeps the JetSkis offset in a saved register across the call (the
+// original's is in r0), and &JetSkis[player] before `if (type == 0)` hoists its `mulli` out of the voice branches.
+// The original's `if (segLen > 0.0f)` reads segLen after the `fmr` (`segLen = dist = sqrtf(...)` does it).
+// Frame: the original's is 0x50 bigger. Its sqrtf slots are at 0x3C, 0x38 and 0x1C, with 3 words under the third,
+// 6 words between the second and the third (inline temps of the code between them), and 11 words of locals with
+// slots between the first and otherB (0x6C); the word above playerA is alignment. A value inline for the three ABS
+// (`return x >= 0 ? x : -x;`) gives the 3 words under the third slot (IR lowering temps) and puts it at 0x1C,
+// but UpdatePlayerStuntModeProgress matches with the macro on the same crossing lines. An `IsWithinLine(buoy,
+// dirX, dirZ)` inline for the two `side` tests made 4 of the 6 words (48 structure lines to 53).
 void UpdatePlayerRaceProgress(s16 player) {
     RaceContext* ctx = &RaceContexts[player];
     Buoy* sfb;
@@ -1194,11 +1195,10 @@ void UpdatePlayerRaceProgress(s16 player) {
     s16 playerB;
     s16 otherA;
     s16 otherB;
-    s16 numLaps;
     s16 i;
     s16 sameArea;
     s16 idx;
-    s16 flags;
+    s16 tmp;
     s32 played;
     s32 j;
     s32 inside;
@@ -1234,6 +1234,7 @@ void UpdatePlayerRaceProgress(s16 player) {
 
     if (CourseId == 7) {
         if (RacingLineSwitchPending[player] != 0 && CurrentLapIdxMaybe >= 2) {
+            DEBUG_PRINT("P%d: lap 3 racing line\n", player + 1);
             ctx->startFinishBuoy = RacingLineLap3BuoyArray;
             ctx->lapProgressBoolsLength = RacingLineLap3NumBuoys;
             buoys = RacingLineLap2BuoyArray;
@@ -1243,6 +1244,7 @@ void UpdatePlayerRaceProgress(s16 player) {
             }
             RacingLineSwitchPending[player] = 0;
         } else if (RacingLineSwitchPending[player] != 0 && CurrentLapIdxMaybe >= 1) {
+            DEBUG_PRINT("P%d: lap 2 racing line\n", player + 1);
             ctx->startFinishBuoy = RacingLineLap2BuoyArray;
             ctx->lapProgressBoolsLength = RacingLineLap2NumBuoys;
             buoys = RacingLineLap1BuoyArray;
@@ -1516,9 +1518,9 @@ void UpdatePlayerRaceProgress(s16 player) {
                                 QueueVoiceSfx(10, 1, 6, 0, 0, 0);
                                 PlaySfx(6, 0x7F, 0x40);
                             } else {
-                                flags = ctx->currentLap == NumLaps - 1 ? 0x81 : 1;
+                                tmp = ctx->currentLap == NumLaps - 1 ? 0x81 : 1;
                                 PlaySfx(1, 0x7F, 0x40);
-                                if (flags == 0x81) {
+                                if (tmp == 0x81) {
                                     QueueVoiceSfx(9, ctx->rank == 1 ? 0 : 1, 5, 0, 0, 0);
                                 } else if (ctx->rank >= 2) {
                                     QueueVoiceSfx(8, ctx->rank, 5, 0, 0, 0);
@@ -1526,12 +1528,12 @@ void UpdatePlayerRaceProgress(s16 player) {
                             }
                         }
                     } else if (ctx->currentLap < NumLaps) {
-                        flags = ctx->currentLap == NumLaps - 1 ? 0x80 : 0;
+                        tmp = ctx->currentLap == NumLaps - 1 ? 0x80 : 0;
                         if (GameKind_80690fe6 == 1 && ctx->splitState == 2) {
-                            flags += 2;
+                            tmp += 2;
                         }
                         if (GameKind_80690fe6 != 1) {
-                            if (flags == 0x80) {
+                            if (tmp == 0x80) {
                                 QueueVoiceSfx(9, ctx->rank == 1 ? 0 : 1, 5, 0, 0, 0);
                             } else if (ctx->rank >= 2) {
                                 QueueVoiceSfx(8, ctx->rank, 5, 0, 0, 0);
@@ -1573,12 +1575,12 @@ void UpdatePlayerRaceProgress(s16 player) {
                     }
                     ctx->rankScoreMaybe = NextFinisherScoreMaybe;
                     NextFinisherScoreMaybe -= 10000.0f;
-                    numLaps = NumLaps;
-                    if (numLaps > 9) {
-                        numLaps = 9;
+                    tmp = NumLaps;
+                    if (tmp > 9) {
+                        tmp = 9;
                     }
                     ctx->curTotalTimeMs = 0;
-                    for (i = 0; i < numLaps; i++) {
+                    for (i = 0; i < tmp; i++) {
                         ctx->curTotalTimeMs += ctx->lapTimes[i];
                     }
                     if (!isHuman) {
@@ -1642,15 +1644,14 @@ void UpdatePlayerRaceProgress(s16 player) {
     segLen = 0.0f;
     proj = 0.0f;
     idx = ctx->nearestRacingLineIdx;
-    for (i = 0; i < ctx->lapProgressBoolsLength; i++, idx = buoy->prevCourseIdx) {
-        buoy = &buoys[idx];
-        d1 = PlayerX - buoy->position.x;
-        d2 = PlayerZ - buoy->position.z;
-        if (d1 * buoy->forwardDirXZ.x + d2 * buoy->forwardDirXZ.y <= segLen) {
+    for (i = 0; i < ctx->lapProgressBoolsLength; i++, idx = buoys[idx].prevCourseIdx) {
+        d1 = PlayerX - buoys[idx].position.x;
+        d2 = PlayerZ - buoys[idx].position.z;
+        if (d1 * buoys[idx].forwardDirXZ.x + d2 * buoys[idx].forwardDirXZ.y <= segLen) {
             continue;
         }
-        dz = buoys[buoy->nextCourseIdx].position.z - buoy->position.z;
-        dx = buoys[buoy->nextCourseIdx].position.x - buoy->position.x;
+        dx = buoys[buoys[idx].nextCourseIdx].position.x - buoys[idx].position.x;
+        dz = buoys[buoys[idx].nextCourseIdx].position.z - buoys[idx].position.z;
         segLen = sqrtf(dx * dx + dz * dz);
         if (segLen > 0.0f) {
             dx /= segLen;
