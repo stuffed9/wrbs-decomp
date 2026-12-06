@@ -160,7 +160,259 @@ VARIANTS = {'i count, j counter': [('                    numLaps = NumLaps;\n'
                '            continue;\n'
                '        }\n'
                '        dz = buoys[buoy->nextCourseIdx].position.z - buoy->position.z;\n'
-               '        dx = buoys[buoy->nextCourseIdx].position.x - buoy->position.x;\n')]}
+               '        dx = buoys[buoy->nextCourseIdx].position.x - buoy->position.x;\n')],
+ 'areas_in_place': [('    sameArea = AreasOverlap(&playerA, &playerB, &otherA, &otherB);\n',
+                     '    if (playerA != -1 && (playerA == otherA || playerA == otherB)) {\n'
+                     '        sameArea = 1;\n'
+                     '    } else if (playerB != -1 && (playerB == otherA || playerB == otherB)) {\n'
+                     '        sameArea = 1;\n'
+                     '    } else {\n'
+                     '        sameArea = 0;\n'
+                     '    }\n')],
+ 'areas_by_value': [('static inline s16 AreasOverlap(s16* a1, s16* b1, s16* a2, s16* b2) {\n'
+                     '    if (*a1 != -1 && (*a1 == *a2 || *a1 == *b2)) {\n'
+                     '        return 1;\n'
+                     '    }\n'
+                     '    if (*b1 != -1 && (*b1 == *a2 || *b1 == *b2)) {\n'
+                     '        return 1;\n'
+                     '    }\n',
+                     'static inline s16 AreasOverlap(s16 a1, s16 b1, s16 a2, s16 b2) {\n'
+                     '    if (a1 != -1 && (a1 == a2 || a1 == b2)) {\n'
+                     '        return 1;\n'
+                     '    }\n'
+                     '    if (b1 != -1 && (b1 == a2 || b1 == b2)) {\n'
+                     '        return 1;\n'
+                     '    }\n'),
+                    ('    sameArea = AreasOverlap(&playerA, &playerB, &otherA, &otherB);\n',
+                     '    sameArea = AreasOverlap(playerA, playerB, otherA, otherB);\n')],
+ 'areas_named_result': [('static inline s16 AreasOverlap(s16* a1, s16* b1, s16* a2, s16* b2) {\n'
+                         '    if (*a1 != -1 && (*a1 == *a2 || *a1 == *b2)) {\n'
+                         '        return 1;\n'
+                         '    }\n'
+                         '    if (*b1 != -1 && (*b1 == *a2 || *b1 == *b2)) {\n'
+                         '        return 1;\n'
+                         '    }\n'
+                         '    return 0;\n'
+                         '}\n',
+                         'static inline s16 AreasOverlap(s16* a1, s16* b1, s16* a2, s16* b2) {\n'
+                         '    s16 same;\n'
+                         '\n'
+                         '    if (*a1 != -1 && (*a1 == *a2 || *a1 == *b2)) {\n'
+                         '        same = 1;\n'
+                         '    } else if (*b1 != -1 && (*b1 == *a2 || *b1 == *b2)) {\n'
+                         '        same = 1;\n'
+                         '    } else {\n'
+                         '        same = 0;\n'
+                         '    }\n'
+                         '    return same;\n'
+                         '}\n')],
+ 'areas_single_or': [('static inline s16 AreasOverlap(s16* a1, s16* b1, s16* a2, s16* b2) {\n'
+                      '    if (*a1 != -1 && (*a1 == *a2 || *a1 == *b2)) {\n'
+                      '        return 1;\n'
+                      '    }\n'
+                      '    if (*b1 != -1 && (*b1 == *a2 || *b1 == *b2)) {\n'
+                      '        return 1;\n'
+                      '    }\n'
+                      '    return 0;\n'
+                      '}\n',
+                      'static inline s16 AreasOverlap(s16* a1, s16* b1, s16* a2, s16* b2) {\n'
+                      '    return (*a1 != -1 && (*a1 == *a2 || *a1 == *b2)) || (*b1 != -1 && (*b1 == *a2 || *b1 == '
+                      '*b2));\n'
+                      '}\n')],
+ 'within_helper_abs': [('// TODO: registers and the frame are left (87 masked',
+                        '// fabricated\n'
+                        'static inline s32 IsWithinLine(Buoy* buoy, f32 x, f32 z) {\n'
+                        '    f32 dx;\n'
+                        '    f32 dz;\n'
+                        '    f32 side;\n'
+                        '    s32 within;\n'
+                        '\n'
+                        '    if (buoy->isLine != 1) {\n'
+                        '        within = 0;\n'
+                        '    } else {\n'
+                        '        dx = x - buoy->linePoint2.x;\n'
+                        '        dz = z - buoy->linePoint2.z;\n'
+                        '        side = dx * buoy->sideDirXZ.x + dz * buoy->sideDirXZ.y;\n'
+                        '        if (StartGridSideFlippedMaybe == 0) {\n'
+                        '            within = side <= 2.0f * buoy->halfWidth + LineCrossingMargin;\n'
+                        '        } else {\n'
+                        '            within = side >= -LineCrossingMargin;\n'
+                        '        }\n'
+                        '    }\n'
+                        '    return within;\n'
+                        '}\n'
+                        '\n'
+                        'static inline f32 AbsF(f32 x) {\n'
+                        '    return x >= 0 ? x : -x;\n'
+                        '}\n'
+                        '\n'
+                        '// TODO: registers and the frame are left (87 masked'),
+                       ('        sfb = &buoys[StartFinishBuoyIndex];\n'
+                        '        if (sfb->isLine != 1) {\n'
+                        '            within = 0;\n'
+                        '        } else {\n'
+                        '            dx = PlayerX - sfb->linePoint2.x;\n'
+                        '            dz = PlayerZ - sfb->linePoint2.z;\n'
+                        '            side = dx * sfb->sideDirXZ.x + dz * sfb->sideDirXZ.y;\n'
+                        '            if (StartGridSideFlippedMaybe == 0) {\n'
+                        '                within = side <= 2.0f * sfb->halfWidth + LineCrossingMargin;\n'
+                        '            } else {\n'
+                        '                within = side >= -LineCrossingMargin;\n'
+                        '            }\n'
+                        '        }\n'
+                        '        if (within && PointsShareAABB',
+                        '        sfb = &buoys[StartFinishBuoyIndex];\n'
+                        '        within = IsWithinLine(sfb, PlayerX, PlayerZ);\n'
+                        '        if (within && PointsShareAABB'),
+                       ('            dot = ABS(dot);\n', '            dot = AbsF(dot);\n'),
+                       ('            dist = ABS(dist);\n', '            dist = AbsF(dist);\n'),
+                       ('    if (ABS(d1) < 150.0f) {\n', '    if (AbsF(d1) < 150.0f) {\n')],
+ 'no_type_local': [('    s16 otherB;\n    s16 type;\n', '    s16 otherB;\n'),
+                   ('        type = buoy->type;\n', ''),
+                   ('if ((type == 0 && ctx->buoyCrossSide == 0) || (type == 1 && ctx->buoyCrossSide == 1))',
+                    'if ((buoy->type == 0 && ctx->buoyCrossSide == 0) || (buoy->type == 1 && ctx->buoyCrossSide == '
+                    '1))'),
+                   ('                            if (type == 0) {\n',
+                    '                            if (buoy->type == 0) {\n'),
+                   ('} else if ((u16)type <= 1 && buoy->isTrackBuoy != 0) {',
+                    '} else if ((u16)buoy->type <= 1 && buoy->isTrackBuoy != 0) {'),
+                   ('                        if (type == 0) {\n', '                        if (buoy->type == 0) {\n')],
+ 'voice_jetski_written_out': [('                                    jetSki = &JetSkis[player];\n'
+                               '                                    if (jetSki->turboMeter < TURBO_METER_MAX && '
+                               'GameKind.difficulty == 0 &&\n'
+                               '                                        (RaceContexts[player].turboPassiveSpeedBoost & '
+                               '3) != 2 &&\n'
+                               '                                        jetSki->anim != ANIM_FALLEN && jetSki->anim != '
+                               'ANIM_HOLD_ON) {\n'
+                               '                                        QueueVoiceSfx(1, jetSki->turboMeter * 4 / 76, '
+                               '8, 0, 2, 0);\n'
+                               '                                    }\n',
+                               '                                    if (JetSkis[player].turboMeter < TURBO_METER_MAX '
+                               '&& GameKind.difficulty == 0 &&\n'
+                               '                                        (RaceContexts[player].turboPassiveSpeedBoost & '
+                               '3) != 2 &&\n'
+                               '                                        JetSkis[player].anim != ANIM_FALLEN && '
+                               'JetSkis[player].anim != ANIM_HOLD_ON) {\n'
+                               '                                        QueueVoiceSfx(1, JetSkis[player].turboMeter * '
+                               '4 / 76, 8, 0, 2, 0);\n'
+                               '                                    }\n'),
+                              ('                                    jetSki = &JetSkis[player];\n'
+                               '                                    if (jetSki->turboMeter < TURBO_METER_MAX && '
+                               'GameKind.difficulty == 0 &&\n'
+                               '                                        (RaceContexts[player].turboPassiveSpeedBoost & '
+                               '3) != 2 &&\n'
+                               '                                        jetSki->anim != ANIM_FALLEN && jetSki->anim != '
+                               'ANIM_HOLD_ON) {\n'
+                               '                                        QueueVoiceSfx(1, jetSki->turboMeter * 4 / 76, '
+                               '8, 0, 2, 0);\n'
+                               '                                    }\n',
+                               '                                    if (JetSkis[player].turboMeter < TURBO_METER_MAX '
+                               '&& GameKind.difficulty == 0 &&\n'
+                               '                                        (RaceContexts[player].turboPassiveSpeedBoost & '
+                               '3) != 2 &&\n'
+                               '                                        JetSkis[player].anim != ANIM_FALLEN && '
+                               'JetSkis[player].anim != ANIM_HOLD_ON) {\n'
+                               '                                        QueueVoiceSfx(1, JetSkis[player].turboMeter * '
+                               '4 / 76, 8, 0, 2, 0);\n'
+                               '                                    }\n'),
+                              ('    JetSki* jetSki;\n', '')],
+ 'voice_ctx_boost': [('                                    jetSki = &JetSkis[player];\n'
+                      '                                    if (jetSki->turboMeter < TURBO_METER_MAX && '
+                      'GameKind.difficulty == 0 &&\n'
+                      '                                        (RaceContexts[player].turboPassiveSpeedBoost & 3) != 2 '
+                      '&&\n'
+                      '                                        jetSki->anim != ANIM_FALLEN && jetSki->anim != '
+                      'ANIM_HOLD_ON) {\n'
+                      '                                        QueueVoiceSfx(1, jetSki->turboMeter * 4 / 76, 8, 0, 2, '
+                      '0);\n'
+                      '                                    }\n',
+                      '                                    jetSki = &JetSkis[player];\n'
+                      '                                    if (jetSki->turboMeter < TURBO_METER_MAX && '
+                      'GameKind.difficulty == 0 &&\n'
+                      '                                        (ctx->turboPassiveSpeedBoost & 3) != 2 &&\n'
+                      '                                        jetSki->anim != ANIM_FALLEN && jetSki->anim != '
+                      'ANIM_HOLD_ON) {\n'
+                      '                                        QueueVoiceSfx(1, jetSki->turboMeter * 4 / 76, 8, 0, 2, '
+                      '0);\n'
+                      '                                    }\n'),
+                     ('                                    jetSki = &JetSkis[player];\n'
+                      '                                    if (jetSki->turboMeter < TURBO_METER_MAX && '
+                      'GameKind.difficulty == 0 &&\n'
+                      '                                        (RaceContexts[player].turboPassiveSpeedBoost & 3) != 2 '
+                      '&&\n'
+                      '                                        jetSki->anim != ANIM_FALLEN && jetSki->anim != '
+                      'ANIM_HOLD_ON) {\n'
+                      '                                        QueueVoiceSfx(1, jetSki->turboMeter * 4 / 76, 8, 0, 2, '
+                      '0);\n'
+                      '                                    }\n',
+                      '                                    jetSki = &JetSkis[player];\n'
+                      '                                    if (jetSki->turboMeter < TURBO_METER_MAX && '
+                      'GameKind.difficulty == 0 &&\n'
+                      '                                        (ctx->turboPassiveSpeedBoost & 3) != 2 &&\n'
+                      '                                        jetSki->anim != ANIM_FALLEN && jetSki->anim != '
+                      'ANIM_HOLD_ON) {\n'
+                      '                                        QueueVoiceSfx(1, jetSki->turboMeter * 4 / 76, 8, 0, 2, '
+                      '0);\n'
+                      '                                    }\n')],
+ 'voice_helper': [('// fabricated: the same test as PointsShareAABB',
+                   '// fabricated\n'
+                   'static inline void QueueBuoyTurboVoice(s16 player) {\n'
+                   '    JetSki* jetSki = &JetSkis[player];\n'
+                   '\n'
+                   '    if (jetSki->turboMeter < TURBO_METER_MAX && GameKind.difficulty == 0 &&\n'
+                   '        (RaceContexts[player].turboPassiveSpeedBoost & 3) != 2 && jetSki->anim != ANIM_FALLEN &&\n'
+                   '        jetSki->anim != ANIM_HOLD_ON) {\n'
+                   '        QueueVoiceSfx(1, jetSki->turboMeter * 4 / 76, 8, 0, 2, 0);\n'
+                   '    }\n'
+                   '}\n'
+                   '\n'
+                   '// fabricated: the same test as PointsShareAABB'),
+                  ('                            if (type == 0) {\n'
+                   '                                if (sfxPlayed == 0) {\n'
+                   '                                    PlaySfx(0x10, 0x7F, 0x40);\n'
+                   '                                }\n'
+                   '                                if (PitCrewVoiceEnabledMaybe != 0 && ctx->smthBuoyMissed != 0) {\n'
+                   '                                    jetSki = &JetSkis[player];\n'
+                   '                                    if (jetSki->turboMeter < TURBO_METER_MAX && '
+                   'GameKind.difficulty == 0 &&\n'
+                   '                                        (RaceContexts[player].turboPassiveSpeedBoost & 3) != 2 &&\n'
+                   '                                        jetSki->anim != ANIM_FALLEN && jetSki->anim != '
+                   'ANIM_HOLD_ON) {\n'
+                   '                                        QueueVoiceSfx(1, jetSki->turboMeter * 4 / 76, 8, 0, 2, '
+                   '0);\n'
+                   '                                    }\n'
+                   '                                }\n'
+                   '                            } else {\n'
+                   '                                if (sfxPlayed == 0) {\n'
+                   '                                    PlaySfx(0x10, 0x7F, 0x40);\n'
+                   '                                }\n'
+                   '                                if (PitCrewVoiceEnabledMaybe != 0 && ctx->smthBuoyMissed != 0) {\n'
+                   '                                    jetSki = &JetSkis[player];\n'
+                   '                                    if (jetSki->turboMeter < TURBO_METER_MAX && '
+                   'GameKind.difficulty == 0 &&\n'
+                   '                                        (RaceContexts[player].turboPassiveSpeedBoost & 3) != 2 &&\n'
+                   '                                        jetSki->anim != ANIM_FALLEN && jetSki->anim != '
+                   'ANIM_HOLD_ON) {\n'
+                   '                                        QueueVoiceSfx(1, jetSki->turboMeter * 4 / 76, 8, 0, 2, '
+                   '0);\n'
+                   '                                    }\n'
+                   '                                }\n'
+                   '                            }\n',
+                   '                            if (type == 0) {\n'
+                   '                                if (sfxPlayed == 0) {\n'
+                   '                                    PlaySfx(0x10, 0x7F, 0x40);\n'
+                   '                                }\n'
+                   '                                if (PitCrewVoiceEnabledMaybe != 0 && ctx->smthBuoyMissed != 0) {\n'
+                   '                                    QueueBuoyTurboVoice(player);\n'
+                   '                                }\n'
+                   '                            } else {\n'
+                   '                                if (sfxPlayed == 0) {\n'
+                   '                                    PlaySfx(0x10, 0x7F, 0x40);\n'
+                   '                                }\n'
+                   '                                if (PitCrewVoiceEnabledMaybe != 0 && ctx->smthBuoyMissed != 0) {\n'
+                   '                                    QueueBuoyTurboVoice(player);\n'
+                   '                                }\n'
+                   '                            }\n')]}
 
 TRIED = {'i count, j counter': "2026-12-04: 541/147 against the source's 401/47; seeded from an earlier agent's scratch file",
  'j count': "2026-12-04: 504/158 against the source's 401/47; seeded from an earlier agent's scratch file",
@@ -179,4 +431,13 @@ TRIED = {'i count, j counter': "2026-12-04: 541/147 against the source's 401/47;
  'seglen_chain': "2026-12-06: 363/37 against the source's 350/39; 2026-12-06 wt3",
  'numlaps_assign_in_cond': "2026-12-06: 350/39 against the source's 350/39; 2026-12-06 wt3",
  'no_lap_prints': "2026-12-06: 355/46 against the source's 350/39; 2026-12-06 wt3",
- 'old_loop': "2026-12-06: 389/39 against the source's 350/39; 2026-12-06 wt3"}
+ 'old_loop': "2026-12-06: 389/39 against the source's 350/39; 2026-12-06 wt3",
+ 'areas_in_place': "2026-12-06: 363/39 against the source's 87/39",
+ 'areas_by_value': "2026-12-06: 96/42 against the source's 87/39",
+ 'areas_named_result': "2026-12-06: 87/39 against the source's 87/39",
+ 'areas_single_or': "2026-12-06: 111/59 against the source's 87/39",
+ 'within_helper_abs': "2026-12-06: 88/40 against the source's 87/39",
+ 'no_type_local': "2026-12-06: 132/45 against the source's 87/39",
+ 'voice_jetski_written_out': "2026-12-06: 93/41 against the source's 87/39",
+ 'voice_ctx_boost': "2026-12-06: 404/43 against the source's 87/39",
+ 'voice_helper': "2026-12-06: 87/39 against the source's 87/39"}

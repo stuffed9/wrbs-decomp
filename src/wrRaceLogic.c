@@ -1167,34 +1167,46 @@ s16 FindRacingLineBuoyIndexAheadOfPlayer(s16 player, Buoy* fromBuoys, s16 fromNu
     return found;
 }
 
-// TODO: registers and the frame are left (350 masked, 39 with registers masked).
-// Registers: the saved ones are permuted (ctx is r29 in the original). mwcc_explain.py's annealing gives every GPR
-// with three renumberings and no other change: ctx declared between pastStart and buoy, the `extsh` of player
-// created as an IR CSE late (just before the one of the voice branch's &JetSkis[player]), and `type` a temp
-// numbered just above it; no source for the last two was found (`type` in `i` gives 156 masked by chance, with the
-// other saved registers still wrong). Prints that lowered the count changed the code: JetSkis[player].isCpuControlled
-// after `RacingLineSwitchPending[player] = 0;` keeps the JetSkis offset in a saved register across the call (the
-// original's is in r0), and &JetSkis[player] before `if (type == 0)` hoists its `mulli` out of the voice branches.
-// The original's `if (segLen > 0.0f)` reads segLen after the `fmr` (`segLen = dist = sqrtf(...)` does it).
+// fabricated: the same test as PointsShareAABB on the areas that FindAABBsContainingXZ found. As an inline, its
+// result temp gives the original's saved registers (350 masked wrong lines to 92 with ctx declared late); written
+// in place, or with the areas passed by value (which loads all four before the test), it doesn't.
+static inline s16 AreasOverlap(s16* a1, s16* b1, s16* a2, s16* b2) {
+    if (*a1 != -1 && (*a1 == *a2 || *a1 == *b2)) {
+        return 1;
+    }
+    if (*b1 != -1 && (*b1 == *a2 || *b1 == *b2)) {
+        return 1;
+    }
+    return 0;
+}
+
+// TODO: registers and the frame are left (87 masked, 39 with registers masked).
+// Registers: r20 to r23 are rotated (sameArea, buoyIdx's load, type, passed) and two pairs of volatile ones in the
+// voice branches. mwcc_explain.py's annealing gives every GPR with the inline's result numbered just after `inside`
+// (a named local there: in place, at any declaration position, the saved registers go wrong again), `type` a temp
+// numbered after the mulli of ctx (no `type` local, reading buoy->type at each test, gives 132), and the load of
+// buoyIdx a CSE numbered after the `extsh` of player. The voice branches' jetSki in another declaration position,
+// JetSkis[player] written out or ctx->turboPassiveSpeedBoost made them worse or did nothing.
+// The original's `if (segLen > 0.0f)` reads segLen after the `fmr` (`segLen = dist = sqrtf(...)` does it, 100).
 // Frame: the original's is 0x50 bigger. Its sqrtf slots are at 0x3C, 0x38 and 0x1C, with 3 words under the third,
 // 6 words between the second and the third (inline temps of the code between them), and 11 words of locals with
 // slots between the first and otherB (0x6C); the word above playerA is alignment. A value inline for the three ABS
-// (`return x >= 0 ? x : -x;`) gives the 3 words under the third slot (IR lowering temps) and puts it at 0x1C,
-// but UpdatePlayerStuntModeProgress matches with the macro on the same crossing lines. An `IsWithinLine(buoy,
-// dirX, dirZ)` inline for the two `side` tests made 4 of the 6 words (48 structure lines to 53).
+// (`return x >= 0 ? x : -x;`, 85 masked) gives the 3 words under the third slot (IR lowering temps) and puts it at
+// 0x1C, but UpdatePlayerStuntModeProgress matches with the macro on the same crossing lines (AbsF there: 0 to 16).
+// An `IsWithinLine(buoy, x, z)` inline with dx, dz, side and a named result for the start line test, with that
+// AbsF, gives 5 of the 6 words and the 3 under the third slot (frame 0xA8), but `within` then takes a slot.
 void UpdatePlayerRaceProgress(s16 player) {
-    RaceContext* ctx = &RaceContexts[player];
     Buoy* sfb;
     Breakable* breakable;
     JetSki* jetSki;
     s16 isHuman;
     s16 buoyIdx;
-    s16 type;
     s32 passed;
     s16 playerA;
     s16 playerB;
     s16 otherA;
     s16 otherB;
+    s16 type;
     s16 i;
     s16 sameArea;
     s16 idx;
@@ -1208,6 +1220,7 @@ void UpdatePlayerRaceProgress(s16 player) {
     s32 time;
     s32 best;
     s32 pastStart;
+    RaceContext* ctx = &RaceContexts[player];
     Buoy* buoy;
     Buoy* buoys;
     f32 fx;
@@ -1295,13 +1308,7 @@ void UpdatePlayerRaceProgress(s16 player) {
 
     FindAABBsContainingXZ(&playerA, &playerB, PlayerX, PlayerZ);
     FindAABBsContainingXZ(&otherA, &otherB, buoy->position.x, buoy->position.z);
-    if (playerA != -1 && (playerA == otherA || playerA == otherB)) {
-        sameArea = 1;
-    } else if (playerB != -1 && (playerB == otherA || playerB == otherB)) {
-        sameArea = 1;
-    } else {
-        sameArea = 0;
-    }
+    sameArea = AreasOverlap(&playerA, &playerB, &otherA, &otherB);
 
     ctx->buoyPassResult = 0;
     passed = 0;

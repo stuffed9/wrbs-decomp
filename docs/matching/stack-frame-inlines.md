@@ -129,3 +129,6 @@ Seen here (wrMainMenu, measured, not kept):
 - **The helper can fix the colouring too, since its temps rank after the named locals.**
   Seen here: PasswordEntryUpdate was 8 bytes short with its pool base, a saved value and a constant rotated in `r29`-`r31`, and `static inline s32 DecodePassword(char* code, u8* data) { s32 size = strToData(code, data, 8); return DecryptData(data, size); }` fixed both (30 masked wrong lines to 4).
   A parity helper or `PAD_STACK(8)` fixed only the frame, and the same helper without the `size` local neither.
+  It can fix the colouring with no frame difference at all: in UpdatePlayerRaceProgress, an `if`/`else if` that sets a flag from four `s16` locals filled by `FindAABBsContainingXZ` had the saved registers `r24`-`r31` permuted, and the same test as a `return 1;`/`return 0;` inline, `sameArea = AreasOverlap(&playerA, &playerB, &otherA, &otherB);`, with `ctx` declared late, put all of them right (350 masked wrong lines to 92, same code).
+  The arguments are pointers so that each value is still loaded at its compare: passed by value, the four loads go before the test (96, 3 structure lines more).
+  The inline's result temp is what changes the colouring: no declaration position of the flag written in place does the same.
