@@ -34,7 +34,7 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 
 // The standing stunt: the pelvis leans with the side slip and keeps less of its height along the jetski's up
 // direction with the vertical sway, then the legs and arms are solved again.
-// TODO: nonmatching, 83 wrong lines (33 with registers masked), registers only: with the original's registers,
+// TODO: nonmatching, 84 wrong lines (28 with registers masked), registers only: with the original's registers,
 // the scheduler gives the pelvis block the original's order (`mwcc_sched.py`). The original keeps oldX, the
 // position and the up direction in f27-f31 and gives lean and k volatile registers (f10, f6), where ours gives
 // them f31 and f26 and oldX f1; locals for the position, lean and k inline, k as a later web of t, offX/offY/offZ
@@ -48,9 +48,13 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // animData->tracks[track] 86. `print_probe.py` finds no second print that helps (casts of dx/dy/lean in the
 // pelvis block lower the count to 79 but raise the lines with registers masked to 40).
 // The pelvis built in steps (position + k * up, then + lean * left, then + dx) gives 79 with the same 33 masked,
-// and lean computed after k 84 with 28 masked (80 and 28 together); a lead, not kept.
-// `mwcc_whatif.py`: the original issues skeleton * 72 for the leg solve (mulli) before the 0.9 * sway - 0.9 of k,
-// and the load of oldY before jetSki->position.x (scheduler ties on dependent counts).
+// lean is computed after k (83 to 84, 33 to 28 masked): the original loads the side slip after the adds of k's dot
+// product. On it, the steps give 80 with 28 masked but need `pelvis.x = lean * left.x + pelvis.x`, kept out.
+// Also tried on it: about 10000 sampled orders of the pelvis block (best 77 with 34 masked, the pelvis's y after
+// its z), the dot product into k first then k scaled (79 and 41 masked), oldX, oldY or oldZ read again from the
+// slot for dx and moveX instead of a local, with the moves before the stores (108 to 160).
+// `mwcc_whatif.py`: in the scheduling before colouring, the original issues the loads of oldZ and leftDir before
+// the products of k, where ours picks those on the longer path; lean and k still get f31 and f26.
 // Tried before the print: `s32 track[1]`, an inline helper for the loop body, reusing playerId or skeleton for
 // track, trackIds[i] at each use, an AnimTrack* local, an s32 eventFrame, `s16 nextFrame` (two extra extsh).
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
@@ -92,9 +96,9 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     dx = oldX - jetSki->position.x;
     dy = oldY - jetSki->position.y;
     dz = oldZ - jetSki->position.z;
-    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];
     k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *
         (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);
+    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];
     pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));
     pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));
     pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));

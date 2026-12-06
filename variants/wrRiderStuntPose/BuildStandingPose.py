@@ -314,7 +314,127 @@ VARIANTS = {'track_inner': [('    s32 track;\n    s32 skeleton', '    s32 skelet
                               '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
                               '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
                               '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n'
-                              '    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n')]}
+                              '    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n')],
+ 'k_from_dot_mul': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                     '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                     '    k = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                     '    k *= 0.9f * jetSki->riderVertSwayRatio - 0.9f;\n')],
+ 'k_from_dot': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                 '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                 '    k = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                 '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * k;\n')],
+ 'moveX_before_stores': [('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                          '    moveX = pelvis.x - oldX;\n'
+                          '    moveY = pelvis.y - oldY;\n'
+                          '    moveZ = pelvis.z - oldZ;\n'
+                          '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n',
+                          '    moveX = pelvis.x - oldX;\n'
+                          '    moveY = pelvis.y - oldY;\n'
+                          '    moveZ = pelvis.z - oldZ;\n'
+                          '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                          '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n')],
+ 'cse_oldY+early': [('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                     '    moveX = pelvis.x - oldX;\n'
+                     '    moveY = pelvis.y - oldY;\n'
+                     '    moveZ = pelvis.z - oldZ;\n'
+                     '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n',
+                     '    moveX = pelvis.x - oldX;\n'
+                     '    moveY = pelvis.y - oldY;\n'
+                     '    moveZ = pelvis.z - oldZ;\n'
+                     '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                     '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'),
+                    ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+                    ('    dy = oldY - jetSki->position.y;',
+                     '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+                    ('    moveY = pelvis.y - oldY;', '    moveY = pelvis.y - slot->bones[BONE_PELVIS].pos.y;')],
+ 'cse_oldZ+early': [('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                     '    moveX = pelvis.x - oldX;\n'
+                     '    moveY = pelvis.y - oldY;\n'
+                     '    moveZ = pelvis.z - oldZ;\n'
+                     '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n',
+                     '    moveX = pelvis.x - oldX;\n'
+                     '    moveY = pelvis.y - oldY;\n'
+                     '    moveZ = pelvis.z - oldZ;\n'
+                     '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                     '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'),
+                    ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+                    ('    dz = oldZ - jetSki->position.z;',
+                     '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+                    ('    moveZ = pelvis.z - oldZ;', '    moveZ = pelvis.z - slot->bones[BONE_PELVIS].pos.z;')],
+ 'cse_oldYZ+early': [('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                      '    moveX = pelvis.x - oldX;\n'
+                      '    moveY = pelvis.y - oldY;\n'
+                      '    moveZ = pelvis.z - oldZ;\n'
+                      '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n',
+                      '    moveX = pelvis.x - oldX;\n'
+                      '    moveY = pelvis.y - oldY;\n'
+                      '    moveZ = pelvis.z - oldZ;\n'
+                      '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                      '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'),
+                     ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+                     ('    dy = oldY - jetSki->position.y;',
+                      '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+                     ('    moveY = pelvis.y - oldY;', '    moveY = pelvis.y - slot->bones[BONE_PELVIS].pos.y;'),
+                     ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+                     ('    dz = oldZ - jetSki->position.z;',
+                      '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+                     ('    moveZ = pelvis.z - oldZ;', '    moveZ = pelvis.z - slot->bones[BONE_PELVIS].pos.z;')],
+ 'cse_oldX+early': [('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                     '    moveX = pelvis.x - oldX;\n'
+                     '    moveY = pelvis.y - oldY;\n'
+                     '    moveZ = pelvis.z - oldZ;\n'
+                     '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n',
+                     '    moveX = pelvis.x - oldX;\n'
+                     '    moveY = pelvis.y - oldY;\n'
+                     '    moveZ = pelvis.z - oldZ;\n'
+                     '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                     '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'),
+                    ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                    ('    dx = oldX - jetSki->position.x;',
+                     '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                    ('    moveX = pelvis.x - oldX;', '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;')],
+ 'cse_oldXY+early': [('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                      '    moveX = pelvis.x - oldX;\n'
+                      '    moveY = pelvis.y - oldY;\n'
+                      '    moveZ = pelvis.z - oldZ;\n'
+                      '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n',
+                      '    moveX = pelvis.x - oldX;\n'
+                      '    moveY = pelvis.y - oldY;\n'
+                      '    moveZ = pelvis.z - oldZ;\n'
+                      '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                      '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'),
+                     ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                     ('    dx = oldX - jetSki->position.x;',
+                      '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                     ('    moveX = pelvis.x - oldX;', '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;'),
+                     ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+                     ('    dy = oldY - jetSki->position.y;',
+                      '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+                     ('    moveY = pelvis.y - oldY;', '    moveY = pelvis.y - slot->bones[BONE_PELVIS].pos.y;')],
+ 'cse_oldXZ+early': [('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                      '    moveX = pelvis.x - oldX;\n'
+                      '    moveY = pelvis.y - oldY;\n'
+                      '    moveZ = pelvis.z - oldZ;\n'
+                      '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n',
+                      '    moveX = pelvis.x - oldX;\n'
+                      '    moveY = pelvis.y - oldY;\n'
+                      '    moveZ = pelvis.z - oldZ;\n'
+                      '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                      '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'),
+                     ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                     ('    dx = oldX - jetSki->position.x;',
+                      '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                     ('    moveX = pelvis.x - oldX;', '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;'),
+                     ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+                     ('    dz = oldZ - jetSki->position.z;',
+                      '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+                     ('    moveZ = pelvis.z - oldZ;', '    moveZ = pelvis.z - slot->bones[BONE_PELVIS].pos.z;')],
+ 'lean_before_k': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n'
+                    '    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+                    '    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n'
+                    '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n')]}
 
 TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded from an earlier agent's scratch file",
  'i_first': "2026-12-04: 157/33 against the source's 152/33; seeded from an earlier agent's scratch file",
@@ -358,4 +478,14 @@ TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded 
  'vecold_after_pelvis+lk': "2026-12-06: 108/46 against the source's 83/33",
  'vecold_after_pelvis_end': "2026-12-06: 127/71 against the source's 83/33",
  'vecold_before_pelvis': "2026-12-06: 107/51 against the source's 83/33",
- 'vecold_before_pelvis+lk': "2026-12-06: 108/46 against the source's 83/33"}
+ 'vecold_before_pelvis+lk': "2026-12-06: 108/46 against the source's 83/33",
+ 'k_from_dot_mul': "2026-12-06: 83/40 against the source's 84/28",
+ 'k_from_dot': "2026-12-06: 83/40 against the source's 84/28",
+ 'moveX_before_stores': "2026-12-06: 84/28 against the source's 84/28",
+ 'cse_oldY+early': "2026-12-06: 113/52 against the source's 84/28",
+ 'cse_oldZ+early': "2026-12-06: 109/48 against the source's 84/28",
+ 'cse_oldYZ+early': "2026-12-06: 130/70 against the source's 84/28",
+ 'cse_oldX+early': "2026-12-06: 110/58 against the source's 84/28",
+ 'cse_oldXY+early': "2026-12-06: 131/70 against the source's 84/28",
+ 'cse_oldXZ+early': "2026-12-06: 130/76 against the source's 84/28",
+ 'lean_before_k': "2026-12-06: 83/33 against the source's 84/28"}
