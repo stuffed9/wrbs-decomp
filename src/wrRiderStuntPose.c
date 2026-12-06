@@ -272,6 +272,9 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // jetSki, or jetSki and skeleton, declared with their initializers at each later place (274/76 at best).
 // `mwcc_whatif.py --greedy` stops at 60 masked after one kept copy and seven scheduler picks, so the elbow
 // block's dependence graph differs; joining ey to the y statement, so the cut falls before z, is worse (97).
+// The parameters' registers are right now; the GPRs left are jetSki, handstand, animData and nextFrame, and no
+// single graph edit (drop, degree, unlink, neighbours, link) on the last round gives them: only jetSki numbered
+// between animData and track, the declaration order above.
 s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
