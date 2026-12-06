@@ -63,6 +63,8 @@ void SetFogTypeOnly(GXFogType type) {
 // second loop; with that coalesce reversed by mwcc_whatif, 22, 7 with registers masked: the second loop's j and
 // pointer swapped, the first loop's volatile registers, and fileInfo 4 bytes lower). No spelling found that keeps
 // the result temp apart: assigning the call to size, a u32 or int inline, GC/1.0 and 1.1 all give the same 95.
+// mwcc_explain's creation-order search agrees: the second loop's i numbered between scene and size alone gives
+// every register.
 s32 loadBinScene(char* filename, Scene* scene, s32 size) {
     DVDFileInfo fileInfo;
     s32 length;
@@ -333,7 +335,11 @@ void SetStaticMaterialTextures(Material* mat) {
 // Left: the original loads the u8-to-float magic first of the hoisted float constants (ours loads the
 // degrees-to-radians factor first), and swaps r3/r4 on the `mulli` of k1 and the CurScenePtr load after the call;
 // mwcc_whatif.py brings the constants closer by keeping the copies of the magic constant into each u8
-// conversion, which ours removes.
+// conversion, which ours removes: keeping any single one of those copies gives 4 wrong lines (0 masked).
+// The order before scheduling is the order code motion hoists them: ours visits the then-block of the
+// `rotDeg != 0.0f` test before the `i == 0` block, which the backward walk of compute_loop_block_sets
+// (refs/mwcc LoopDetection.c) does whenever the factor is first loaded in that then-block.
+// rewrite_search (664 rewrites) found nothing.
 void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     UVTransform lerped;
     GXColor color;
@@ -525,6 +531,10 @@ void SetMaterialRenderState(s32 idx) {
 // Not a form the peephole folds later either (as InitReplayCameraShotsMaybe_800253d4's rounding was): `(key >> 20
 // & 1) != 0` (extrwi), `(key & (1 << 20)) != 0` (same code), `key = (u8)key`, shift spellings of the bit or of
 // `key &= 0xFF` (13 to 18 lines).
+// Also `0 != (...)` (same), `((key >> 20) & 1) != 0` (2, 1 masked), `(u32)(key & 0x100000) >> 20` (10),
+// `== 0x100000` (18), `env = FALSE; if (...) env = TRUE;` (92). The scheduler (select_ready_coloring_node in
+// refs/mwcc Scheduler.c) compares the latest start cycle first, then how many conflicting nodes are already
+// scheduled, and the height only after that, so a spelling that changes either of the first two also helps.
 void SetMaterialTevStages(s32 idx, s32 time) {
     Material* mat;
     s32 key;

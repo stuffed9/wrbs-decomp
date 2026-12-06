@@ -179,7 +179,11 @@ VARIANTS = {'inline_helper': [('void SetMaterialTevStages(s32 idx, s32 time) {\n
  'key u8 cast': [('    key &= 0xFF;\n', '    key = (u8)key;\n')],
  'key shifts': [('    key &= 0xFF;\n', '    key = key << 24 >> 24;\n')],
  'env shifts': [('    env = (key & 0x100000) != 0;\n', '    env = ((key >> 20 << 20) & 0x100000) != 0;\n')],
- 'env bit 1<<20': [('    env = (key & 0x100000) != 0;\n', '    env = (key & (1 << 20)) != 0;\n')]}
+ 'env bit 1<<20': [('    env = (key & 0x100000) != 0;\n', '    env = (key & (1 << 20)) != 0;\n')],
+ 'zero first': [('    env = (key & 0x100000) != 0;\n', '    env = 0 != (key & 0x100000);\n')],
+ 'env if': [('    env = (key & 0x100000) != 0;\n',
+             '    env = FALSE;\n    if (key & 0x100000) {\n        env = TRUE;\n    }\n')],
+ 'env shift u32': [('    env = (key & 0x100000) != 0;\n', '    env = (u32)(key & 0x100000) >> 20;\n')]}
 
 TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
  'inline_helper_u32': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -236,7 +240,7 @@ TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded fro
  'test helper': "2026-12-04: 7/5 against the source's 2/0",
  'test helper int': "2026-12-04: 7/5 against the source's 2/0",
  'shift and': "2026-12-05: 9/5 against the source's 2/0",
- 'shift and ne': "2026-12-05: 2/1 against the source's 2/0",
+ 'shift and ne': "2026-12-06: 2/1 against the source's 2/0",
  'andand': "2026-12-05: 91/0 against the source's 2/0",
  'div': "2026-12-05: 16/11 against the source's 2/0",
  'shift20 ne': "2026-12-05: 2/1 against the source's 2/0",
@@ -245,4 +249,7 @@ TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded fro
  'key u8 cast': "2026-12-05: 18/2 against the source's 2/0",
  'key shifts': "2026-12-05: 14/8 against the source's 2/0",
  'env shifts': "2026-12-05: 13/7 against the source's 2/0",
- 'env bit 1<<20': "2026-12-05: 2/0 against the source's 2/0"}
+ 'env bit 1<<20': "2026-12-05: 2/0 against the source's 2/0",
+ 'zero first': "2026-12-06: 2/0 against the source's 2/0",
+ 'env if': "2026-12-06: 92/10 against the source's 2/0",
+ 'env shift u32': "2026-12-06: 10/4 against the source's 2/0"}
