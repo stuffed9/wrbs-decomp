@@ -926,8 +926,10 @@ s32 SegmentsIntersect(f32 x0, f32 z0, f32 x1, f32 z1, f32 x2, f32 z2, f32 x3, f3
     return 1;
 }
 
-// TODO: registers differ (80 lines, 1 with registers masked), and the original tests minOceanAmplitude with extsh.
-// (`!x`, (s16) casts and an s16 local didn't give it); the 4 bytes of PAD_STACK at the bottom of the frame are
+// TODO: registers differ (80 lines, 1 with registers masked). The 1 masked line, the original's `extsh.` test of
+// minOceanAmplitude, is colouring too: its lha result stays in r7 for the later `cmpw` against amplitude, so the
+// extsh into r0 can't be removed and takes the compare; ours puts both in r0 (`!x`, (s16) casts and an s16 local
+// don't change it). The 4 bytes of PAD_STACK at the bottom of the frame are
 // unexplained. Left: in the first loop, zone's induction value and the gridPadding temp swap (r4/r5); 0.5f and
 // 7.0f are hoisted in the other order; fz shares ampZ's f2 in the original (fz merged into ampZ was far worse).
 // The first loop's region pointer, set before the loop and stepped at the end of the body, gives the original's
@@ -945,6 +947,11 @@ s32 SegmentsIntersect(f32 x0, f32 z0, f32 x1, f32 z1, f32 x2, f32 z2, f32 x3, f3
 // field (one field other than tintR was 82, through tint 91). Lead: a second read of the course's row of the
 // table, `OceanCrestTintConfigTable[CourseId]` (as a pointer, or its [0].tintR), gives 74, 1 masked, but no
 // developer would print that.
+// mwcc_whatif on today's source: the best reversal (59, 1 masked) keeps a copy of the OceanSim + 0x10000 base for
+// the cellSizeLog2 line that ours propagates away (the original keeps it only if the base is written, or the use
+// is in another block, in between); then the cellSize address CSE (68) and the table row recomputed for the print
+// (74). Also tried, no better: `2 * gridPadding`, `>= 16`, the mullw operands, the amplitude test reversed or `<= 1`,
+// the water level and splash-source statements in other orders (variants/wave/WaveGenInit.py).
 void WaveGenInit(s32 course, s32 weather) {
     WaveGenConfig* cfg;
     WaveRegionConfig* region;
@@ -1600,6 +1607,9 @@ static inline void* WaveAlloc(u32 size) {
 // the same code, in the loop of the current pointers 239.
 // The frame layout (sqrtf's y at 0x28 under rings, six 4-byte slots under it) needs the six inline result
 // temps of WaveAlloc and InvSqrtf; the 8 bytes above rings are unexplained.
+// mwcc_whatif: the only reversal that helps leaves the message's lis in the loop (43 lines, 4 masked, with i, j and
+// the pointers almost right), so the message's register comes from its loop-invariant hoist: in the original the
+// hoisted address is coloured last, as if it had another number or degree; no spelling found for that.
 void WavePatchInit(s32 player, s32 numPatches) {
     u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     s8 rings[48][48];
@@ -2072,6 +2082,8 @@ static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch) {
 // in the loop, the end inline in the condition, `end = start + width - 1` with `col = start + 1`, `v = i + col` or
 // `i + col` as the index, an `n` pointer stepped by 3, i reused as the column (64), the permuter, a span pointer,
 // `row * dim` in both row pointers, the span's start unshifted; see variants/wave/WavePatch_ComputeNormals.py.
+// Also tried with the inline: every order of the caller's row setup (none better), and the table index with ix's
+// term first or the clamps as statements (the compiler orders the add's operands the same either way).
 static inline void WavePatch_ComputeRowNormals(Vec* verts, Vec* n, s32 start, s32 end, s32 dim) {
     s32 col;
     f32 scale;
@@ -2118,7 +2130,10 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 // TODO: 150 wrong lines, 21 with registers and symbols masked, all scheduling: the setup before the row loop
 // (the original issues z's conversion of half before startX's, though the temps show that it generated startX's
 // first: a tie that it breaks the other way), and z += 64 against row++ (a tie:
-// mwcc_sched says the original generated z += 64 first, but `z += 64, row++` is worse, 159).
+// mwcc_sched says the original generated z += 64 first, but `z += 64, row++` is worse, 159; z += 64 at the end
+// of the body, or a while loop, 151/23; z set in the for's init 164).
+// mwcc_whatif: only those two ties and the setup's picks bring it closer; keeping h for `t = h / -dir.y` changes only
+// registers, and `dy = h` is 201. z before startX gives the same setup block (the slots don't swap) and 152 elsewhere.
 // The first vertex's print fixed its loads (158/36 to 150/21; x, z or the whole vertex, after its x or its z
 // store, did the same). On top of it, print_probe.py found nothing better than 149; z before startX was 152/25,
 // startX and z each before its own min/max line 182/19, the min/max lines first 197.

@@ -260,7 +260,35 @@ VARIANTS = {'col_after_vz': [('        v->z = patch->projCenterZ + vz * scale;\n
                     '    startX = patch->gridCenterX - half;\n'
                     '    patch->minX = patch->maxX = patch->projCenterX;\n'
                     '    patch->minZ = patch->maxZ = patch->projCenterZ;\n'
-                    '    for (row = 0, z = patch->gridCenterZ - half; row < patch->gridDim; row++, z += 64) {\n')]}
+                    '    for (row = 0, z = patch->gridCenterZ - half; row < patch->gridDim; row++, z += 64) {\n')],
+ 'z_step_in_body': [('    for (row = 0; row < patch->gridDim; row++, z += 64) {',
+                     '    for (row = 0; row < patch->gridDim; row++) {'),
+                    ('        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n    }\n}',
+                     '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n        z += 64;\n    }\n}')],
+ 'z_init_in_for_step_body': [('    z = patch->gridCenterZ - half;\n', ''),
+                             ('    for (row = 0; row < patch->gridDim; row++, z += 64) {',
+                              '    for (z = patch->gridCenterZ - half, row = 0; row < patch->gridDim; row++) {'),
+                             ('        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n    }\n}',
+                              '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n        z += 64;\n    }\n}')],
+ 'z_init_first_in_for': [('    z = patch->gridCenterZ - half;\n', ''),
+                         ('    for (row = 0; row < patch->gridDim; row++, z += 64) {',
+                          '    for (z = patch->gridCenterZ - half, row = 0; row < patch->gridDim; row++, z += 64) {')],
+ 'while_row': [('    for (row = 0; row < patch->gridDim; row++, z += 64) {',
+                '    row = 0;\n    while (row < patch->gridDim) {'),
+               ('        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n    }\n}',
+                '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n        z += 64;\n        row++;\n    }\n}')],
+ 'half_paren': [('    startX = patch->gridCenterX - half;\n    z = patch->gridCenterZ - half;',
+                 '    startX = patch->gridCenterX - (f32)half;\n    z = patch->gridCenterZ - (f32)half;')],
+ 'startX_s32cast': [('    startX = patch->gridCenterX - half;\n    z = patch->gridCenterZ - half;',
+                     '    startX = (s32)(patch->gridCenterX - half);\n    z = (s32)(patch->gridCenterZ - half);')],
+ 'dy_h': [('            dy = CurWavePatchCamera->camPos.y - CurrentWaterLevel;\n'
+           '            dz = CurWavePatchCamera->camPos.z - centerZ;',
+           '            dy = h;\n            dz = CurWavePatchCamera->camPos.z - centerZ;')],
+ 'dist_h': [('d = sqrtf(dx * dx + dy * dy + dz * dz);', 'd = sqrtf(dx * dx + h * h + dz * dz);'),
+            ('            dy = CurWavePatchCamera->camPos.y - CurrentWaterLevel;\n'
+             '            dz = CurWavePatchCamera->camPos.z - centerZ;',
+             '            dz = CurWavePatchCamera->camPos.z - centerZ;')],
+ 't_neg': [('            t = h / -dir.y;', '            t = -h / dir.y;')]}
 
 TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded from an earlier agent's scratch file",
  'colx_after_vz': "2026-12-04: 180/51 against the source's 180/46; seeded from an earlier agent's scratch file",
@@ -308,4 +336,13 @@ TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded
  'minmax first': "2026-12-06: 197/49 against the source's 150/21",
  'minmax before half': "2026-12-06: 197/37 against the source's 150/21",
  'x interleaved': "2026-12-06: 182/19 against the source's 150/21",
- 'z in for init': "2026-12-06: 164/30 against the source's 150/21"}
+ 'z in for init': "2026-12-06: 164/30 against the source's 150/21",
+ 'z_step_in_body': "2026-12-06: 151/23 against the source's 150/21",
+ 'z_init_in_for_step_body': "2026-12-06: 165/32 against the source's 150/21",
+ 'z_init_first_in_for': "2026-12-06: 164/30 against the source's 150/21",
+ 'while_row': "2026-12-06: 151/23 against the source's 150/21",
+ 'half_paren': "2026-12-06: 150/21 against the source's 150/21",
+ 'startX_s32cast': "2026-12-06: 150/21 against the source's 150/21",
+ 'dy_h': "2026-12-06: 201/34 against the source's 150/21",
+ 'dist_h': "2026-12-06: 201/34 against the source's 150/21",
+ 't_neg': "2026-12-06: 168/32 against the source's 150/21"}

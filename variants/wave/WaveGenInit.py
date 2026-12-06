@@ -171,7 +171,29 @@ VARIANTS = {'nopad': [('    f32 ampX;\n    PAD_STACK(4);\n', '    f32 ampX;\n')]
                            'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
                            '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
                            '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
-                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n')]}
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n')],
+ 'pad2_first': [('(region->gridWidth + zone->gridPadding * 2) *\n'
+                 '                              (region->gridHeight + zone->gridPadding * 2)',
+                 '(region->gridWidth + 2 * zone->gridPadding) *\n'
+                 '                              (region->gridHeight + 2 * zone->gridPadding)')],
+ 'pad_ge16': [('if (zone->gridPadding > 15) {', 'if (zone->gridPadding >= 16) {')],
+ 'cells_hw': [('numCells += region->gridWidth * region->gridHeight;',
+               'numCells += region->gridHeight * region->gridWidth;')],
+ 'amp_le': [('OceanSim.amplitude < tint->minOceanAmplitude ||', 'tint->minOceanAmplitude > OceanSim.amplitude ||')],
+ 'mask_from_log': [('OceanSim.cellMask = OceanSim.cellSize - 1;', 'OceanSim.cellMask = OceanSim.cellSize - 1;\n')],
+ 'rng_before_memset': [('    memset(OceanSim.splashSources, 0, sizeof(OceanSim.splashSources));\n'
+                        '    OceanSim.rngState = 0;',
+                        '    OceanSim.rngState = 0;\n'
+                        '    memset(OceanSim.splashSources, 0, sizeof(OceanSim.splashSources));')],
+ 'water_before_amp': [('    OceanSim.amplitude = cfg->oceanWaveAmplitude;\n'
+                       '    CurrentWaterLevel = cfg->waterLevelLap0;',
+                       '    CurrentWaterLevel = cfg->waterLevelLap0;\n'
+                       '    OceanSim.amplitude = cfg->oceanWaveAmplitude;')],
+ 'cur_after_lap': [('    CurrentWaterLevel = cfg->waterLevelLap0;\n    WaterLevelPerLap[0] = cfg->waterLevelLap0;',
+                    '    WaterLevelPerLap[0] = cfg->waterLevelLap0;\n    CurrentWaterLevel = cfg->waterLevelLap0;')],
+ 'cur_from_lap': [('    CurrentWaterLevel = cfg->waterLevelLap0;\n    WaterLevelPerLap[0] = cfg->waterLevelLap0;',
+                   '    WaterLevelPerLap[0] = cfg->waterLevelLap0;\n    CurrentWaterLevel = WaterLevelPerLap[0];')],
+ 'amp_lt2_last': [('OceanSim.amplitude < 2 ||\n        (tint', 'OceanSim.amplitude <= 1 ||\n        (tint')]}
 
 TRIED = {'nopad': "2026-12-04: 173/96 against the source's 96/4; seeded from an earlier agent's scratch file",
  'zone_walk': "2026-12-04: 112/17 against the source's 91/1",
@@ -200,4 +222,14 @@ TRIED = {'nopad': "2026-12-04: 173/96 against the source's 96/4; seeded from an 
  'row0 + rgba': "2026-12-06: 74/1 against the source's 80/1; fakematch",
  'entry addr + rgba': "2026-12-06: 80/1 against the source's 80/1",
  'row plus weather + rgba': "2026-12-06: 80/1 against the source's 80/1",
- 'sizeof-ish row index': "2026-12-06: 74/1 against the source's 80/1; fakematch"}
+ 'sizeof-ish row index': "2026-12-06: 74/1 against the source's 80/1; fakematch",
+ 'pad2_first': "2026-12-06: 80/1 against the source's 80/1",
+ 'pad_ge16': "2026-12-06: 81/3 against the source's 80/1",
+ 'cells_hw': "2026-12-06: 82/3 against the source's 80/1",
+ 'amp_le': "2026-12-06: 81/2 against the source's 80/1",
+ 'mask_from_log': "2026-12-06: 80/1 against the source's 80/1",
+ 'rng_before_memset': "2026-12-06: 114/11 against the source's 80/1",
+ 'water_before_amp': "2026-12-06: 93/14 against the source's 80/1",
+ 'cur_after_lap': "2026-12-06: 82/3 against the source's 80/1",
+ 'cur_from_lap': "2026-12-06: 86/7 against the source's 80/1",
+ 'amp_lt2_last': "2026-12-06: 81/3 against the source's 80/1"}

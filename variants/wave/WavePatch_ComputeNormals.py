@@ -1714,7 +1714,21 @@ VARIANTS = {'shift': [('lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX
                          '        ix = 31.0f * dx;\n')],
  'dx minus swapped': [('verts[col - 1].y - verts[col + 1].y', '-(verts[col + 1].y - verts[col - 1].y)')],
  'n store order': [('        n[col * 3].x = scale * dx;\n        n[col * 3].y = scale;\n',
-                    '        n[col * 3].y = scale;\n        n[col * 3].x = scale * dx;\n')]}
+                    '        n[col * 3].y = scale;\n        n[col * 3].x = scale * dx;\n')],
+ 'ix_first': [('scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - ix))];',
+               'scale = lbl_803935EC[(63 - MAX_ZERO(63 - ix)) + ((63 - MAX_ZERO(63 - iz)) * 64)];')],
+ 'clamp_first': [('scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - ix))];',
+                  'ix = 63 - MAX_ZERO(63 - ix);\n'
+                  '        iz = 63 - MAX_ZERO(63 - iz);\n'
+                  '        scale = lbl_803935EC[iz * 64 + ix];')],
+ 'clamp_first_xz': [('scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - ix))];',
+                     'iz = 63 - MAX_ZERO(63 - iz);\n'
+                     '        ix = 63 - MAX_ZERO(63 - ix);\n'
+                     '        scale = lbl_803935EC[iz * 64 + ix];')],
+ 'clamp_first_ixfirst': [('scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - ix))];',
+                          'ix = 63 - MAX_ZERO(63 - ix);\n'
+                          '        iz = 63 - MAX_ZERO(63 - iz);\n'
+                          '        scale = lbl_803935EC[ix + iz * 64];')]}
 
 TRIED = {'shift': "2026-12-04: 65/9 against the source's 65/1; seeded from an earlier agent's scratch file",
  'n before verts': "2026-12-04: 65/1 against the source's 65/1; seeded from an earlier agent's scratch file",
@@ -1761,4 +1775,8 @@ TRIED = {'shift': "2026-12-04: 65/9 against the source's 65/1; seeded from an ea
  'dz first': "2026-12-06: 71/5 against the source's 63/0",
  'dz first, iz first': "2026-12-06: 80/9 against the source's 63/0",
  'dx minus swapped': "2026-12-06: 78/18 against the source's 63/0",
- 'n store order': "2026-12-06: 67/2 against the source's 63/0"}
+ 'n store order': "2026-12-06: 67/2 against the source's 63/0",
+ 'ix_first': "2026-12-06: 63/0 against the source's 63/0",
+ 'clamp_first': "2026-12-06: 63/4 against the source's 63/0",
+ 'clamp_first_xz': "2026-12-06: 63/10 against the source's 63/0",
+ 'clamp_first_ixfirst': "2026-12-06: 63/4 against the source's 63/0"}
