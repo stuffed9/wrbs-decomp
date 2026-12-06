@@ -434,7 +434,40 @@ VARIANTS = {'track_inner': [('    s32 track;\n    s32 skeleton', '    s32 skelet
                     '    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
                     '    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n'
                     '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
-                    '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n')]}
+                    '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n')],
+ 'oldX_cse_only': [('    f32 oldX;\n', ''),
+                   ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                   ('    dx = oldX - jetSki->position.x;',
+                    '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                   ('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n    moveX = pelvis.x - oldX;\n',
+                    '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+                    '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n')],
+ 'bones_plus_165': [('AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &slot->bones[track]);',
+                     'AnimFrameLocalToWorldYawOnly(jetSki, animFrame, slot->bones + track);')],
+ 'bones_plus_166': [('LerpBoneFrame(&slot->bones[track], &trackFull', 'LerpBoneFrame(slot->bones + track, &trackFull')],
+ 'move_after_stores': [('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                        '    moveX = pelvis.x - oldX;\n'
+                        '    moveY = pelvis.y - oldY;\n'
+                        '    moveZ = pelvis.z - oldZ;\n'
+                        '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                        '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+                        '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                        '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                        '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'
+                        '    moveX = pelvis.x - oldX;\n'
+                        '    moveY = pelvis.y - oldY;\n'
+                        '    moveZ = pelvis.z - oldZ;\n')],
+ 'oldX_decl_late': [('    f32 oldX;\n', ''), ('    f32 t;\n', '    f32 t;\n    f32 oldX;\n')],
+ 'weight_late_inline_first': [('    weight = 0.75f * (1.0f - t);\n', ''),
+                              ('        LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full, &yawOnly, weight);\n',
+                               '        LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full, &yawOnly, 0.75f * (1.0f - '
+                               't));\n'),
+                              ('    numTracks = 5;\n', '    numTracks = 5;\n    weight = 0.75f * (1.0f - t);\n')],
+ 'weight_late_inline_first_b': [('    weight = 0.75f * (1.0f - t);\n', ''),
+                                ('        LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full, &yawOnly, weight);\n',
+                                 '        LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full, &yawOnly, 0.75f * (1.0f - '
+                                 't));\n'),
+                                ('    numTracks = 5;\n', '    weight = 0.75f * (1.0f - t);\n    numTracks = 5;\n')]}
 
 TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded from an earlier agent's scratch file",
  'i_first': "2026-12-04: 157/33 against the source's 152/33; seeded from an earlier agent's scratch file",
@@ -488,4 +521,11 @@ TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded 
  'cse_oldX+early': "2026-12-06: 110/58 against the source's 84/28",
  'cse_oldXY+early': "2026-12-06: 131/70 against the source's 84/28",
  'cse_oldXZ+early': "2026-12-06: 130/76 against the source's 84/28",
- 'lean_before_k': "2026-12-06: 83/33 against the source's 84/28"}
+ 'lean_before_k': "2026-12-06: 83/33 against the source's 84/28",
+ 'oldX_cse_only': "2026-12-06: 90/38 against the source's 84/28",
+ 'bones_plus_165': "2026-12-06: 84/28 against the source's 84/28",
+ 'bones_plus_166': "2026-12-06: 84/28 against the source's 84/28",
+ 'move_after_stores': "2026-12-06: 84/28 against the source's 84/28",
+ 'oldX_decl_late': "2026-12-06: 92/28 against the source's 84/28",
+ 'weight_late_inline_first': "2026-12-06: 106/40 against the source's 84/28",
+ 'weight_late_inline_first_b': "2026-12-06: 106/40 against the source's 84/28"}

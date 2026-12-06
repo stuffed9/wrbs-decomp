@@ -441,7 +441,45 @@ VARIANTS = {'dist0': [('    if (anim >= 26) {\n', '    dist = 0.0f;\n    if (ani
                       '        if (animData->tracks[id] != NULL) {\n'
                       '            AnimFrameLocalToWorldYawOnly(jetSki, &animData->tracks[id]->frames[frame], '
                       '&slot->bones[id]);\n'
-                      '        }')]}
+                      '        }')],
+ 'lean+offs after k': [('    lean = jetSki->sideSlipMaybe * HandstandSlipLean[jetSki->character];\n'
+                        '    offX = lean * jetSki->leftDir.x;\n'
+                        '    offY = lean * jetSki->leftDir.y;\n'
+                        '    offZ = lean * jetSki->leftDir.z;\n',
+                        ''),
+                       ('    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + '
+                        'dz * jetSki->upDir.z);\n'
+                        '    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n',
+                        '    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + '
+                        'dz * jetSki->upDir.z);\n'
+                        '    lean = jetSki->sideSlipMaybe * HandstandSlipLean[jetSki->character];\n'
+                        '    offX = lean * jetSki->leftDir.x;\n'
+                        '    offY = lean * jetSki->leftDir.y;\n'
+                        '    offZ = lean * jetSki->leftDir.z;\n'
+                        '    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n')],
+ 'lean after k': [('    lean = jetSki->sideSlipMaybe * HandstandSlipLean[jetSki->character];\n', ''),
+                  ('    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                   'jetSki->upDir.z);\n'
+                   '    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n',
+                   '    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                   'jetSki->upDir.z);\n'
+                   '    lean = jetSki->sideSlipMaybe * HandstandSlipLean[jetSki->character];\n'
+                   '    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n')],
+ 'lean before dx': [('    lean = jetSki->sideSlipMaybe * HandstandSlipLean[jetSki->character];\n', ''),
+                    ('    dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - jetSki->position.x;\n',
+                     '    lean = jetSki->sideSlipMaybe * HandstandSlipLean[jetSki->character];\n'
+                     '    dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - jetSki->position.x;\n')],
+ 'lean+offs before dx': [('    lean = jetSki->sideSlipMaybe * HandstandSlipLean[jetSki->character];\n'
+                          '    offX = lean * jetSki->leftDir.x;\n'
+                          '    offY = lean * jetSki->leftDir.y;\n'
+                          '    offZ = lean * jetSki->leftDir.z;\n',
+                          ''),
+                         ('    dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - jetSki->position.x;\n',
+                          '    lean = jetSki->sideSlipMaybe * HandstandSlipLean[jetSki->character];\n'
+                          '    offX = lean * jetSki->leftDir.x;\n'
+                          '    offY = lean * jetSki->leftDir.y;\n'
+                          '    offZ = lean * jetSki->leftDir.z;\n'
+                          '    dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - jetSki->position.x;\n')]}
 
 TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seeded from an earlier agent's scratch file",
  'jetSki last': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's scratch file",
@@ -523,4 +561,8 @@ TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seed
                              'file',
  'no_track_both': "2026-12-05: 323/93 against the source's 301/71",
  'no_track_first': "2026-12-05: 301/71 against the source's 301/71",
- 'no_track_second': "2026-12-05: 301/71 against the source's 301/71"}
+ 'no_track_second': "2026-12-05: 301/71 against the source's 301/71",
+ 'lean+offs after k': "2026-12-06: 350/79 against the source's 296/67",
+ 'lean after k': "2026-12-06: 294/111 against the source's 296/67",
+ 'lean before dx': "2026-12-06: 295/75 against the source's 296/67",
+ 'lean+offs before dx': "2026-12-06: 346/70 against the source's 296/67"}

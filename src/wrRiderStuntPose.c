@@ -55,6 +55,11 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // slot for dx and moveX instead of a local, with the moves before the stores (108 to 160).
 // `mwcc_whatif.py`: in the scheduling before colouring, the original issues the loads of oldZ and leftDir before
 // the products of k, where ours picks those on the longer path; lean and k still get f31 and f26.
+// The GPRs left (r20/r21 in the track loop) and the weight/moveY swap (f29/f30) come right when the compiler
+// computes track * 36 again for LerpBoneFrame instead of reusing the one of the call before it (`mwcc_whatif.py`:
+// 78), but `slot->bones + track` in either call, weight computed later (also with the first Lerp's weight written
+// out, as in LeanRiderPoseBySlipMaybe: 106), oldX left as the slot's reread (90) or declared last (92), or the moves
+// after all three pelvis stores change nothing.
 // Tried before the print: `s32 track[1]`, an inline helper for the loop body, reusing playerId or skeleton for
 // track, trackIds[i] at each use, an AnimTrack* local, an s32 eventFrame, `s16 nextFrame` (two extra extsh).
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
@@ -237,7 +242,7 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // The handstand: between its first and last event frames, the jetski's tracks are sampled, the elbows lean with
 // the side slip and the vertical sway, and the arms, the spine and the legs are solved again.
 // Then it blends in and out of the plain handstand pose.
-// TODO: nonmatching, about 300 wrong lines (71 with registers masked): the scheduling of the left elbow block
+// TODO: nonmatching, 296 wrong lines (67 with registers masked): the scheduling of the left elbow block
 // (lines from dx to the store of y) and the registers of jetSki (r22 in the original), handstand, animData and
 // nextFrame. The elbow positions are stored in the statements that compute them: the original's first elbow block
 // ends after the store of y (its fsubs for ex comes after that store), and the compiler cuts a block only at a
@@ -256,9 +261,12 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // needed for the original's reloads of the shoulder's y and z and its FPR count (the hint through an inline
 // helper with Vec pointers, as KneeOffset in wrAnim.c, is much worse). shoulder/elbow/hand declared between the
 // arrays give the original's 4-byte gap there.
-// In the two track loops, the original computes the frame's address into the register of track before it copies
-// jetSki to r3 (ours copies first, a copy ranking before an add in the scheduler); animData->tracks[id] at each
-// use instead of the track local doesn't change it (in both loops: 323).
+// In the two track loops, the frame's address in an animFrame local, as in BuildStandingPose, gives the original's
+// order (its add before the copy of jetSki to r3; 301 to 297, 71 to 67 masked), and hint1y declared before hint1z 296.
+// On it: lean moved after k or before dx is worse with registers masked (67 to 111 and 75; moved with
+// offX/offY/offZ, 353 wrong lines), and
+// `mwcc_sched.py` finds no statement order of the elbow block that gives the original's; jetSki declared after
+// animData still gives every GPR but 76 masked.
 s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
@@ -273,6 +281,7 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     PoseSlot* handstand = &HandstandPoseSlot;
     AnimData* animData;
     AnimTrack* track;
+    AnimFrame* animFrame;
     s32 nextFrame;
     s32 i;
     s32 id;
@@ -293,8 +302,8 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     f32 offZ;
     f32 hint0z;
     f32 hint1x;
-    f32 hint1z;
     f32 hint1y;
+    f32 hint1z;
     f32 scale;
     f32 moveX;
     f32 moveY;
@@ -314,14 +323,16 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
         id = fullTracks[i];
         track = animData->tracks[id];
         if (track != NULL) {
-            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[frame], &slot->bones[id]);
+            animFrame = &track->frames[frame];
+            JetSkiLocalToWorldForAnimation(jetSki, animFrame, &slot->bones[id]);
         }
     }
     for (i = 0; i < 9; i++) {
         id = yawOnlyTracks[i];
         track = animData->tracks[id];
         if (track != NULL) {
-            AnimFrameLocalToWorldYawOnly(jetSki, &track->frames[frame], &slot->bones[id]);
+            animFrame = &track->frames[frame];
+            AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &slot->bones[id]);
         }
     }
     nextFrame = frame + 1;
