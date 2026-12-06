@@ -7937,18 +7937,12 @@ void PickChampionshipWeatherForecast(void) {
 }
 
 // For each course and race, picks one of the course's weather variants whose weather is the forecast's.
-// TODO: 2 lines: the original issues the CourseVariantFiles row pointer of the i loop (a strength-reduction init,
-// which the IR puts after the loop's init statements) before p = candidates; a scheduler tie broken by the order
-// the code was generated in, which no order of p, forecast and i in or before the for changes.
-// The weather local and its DEBUG_PRINT after the i loop are a guess: the original saves r16-r31 with r17 and r26
-// never used, two dead values live across the memset, which a dead read keeps (the compiler computes liveness
-// before it deletes dead instructions). A local declared between course and n, read only by an array index in a
-// print, gives r17 (a plain dead read of a local is dropped by the front end); the print's hoisted
-// WeatherDebugNames base gives r26 only when the print is generated between the i loop and the pick (at the end of
-// the race loop it is numbered last and takes r31). race declared first puts first and count in r31/r30 (from
-// mwcc_explain's declaration order search). Before: two dead reads at the top of the loop (14 lines).
-// Tried with this source: the print at the top or the end of the loop, extra reads in it, the forecast read
-// inline or through weather, candidates[n], the for's init holding i, p and forecast, a while loop, rewrite_search.
+// TODO: the weather local and its DEBUG_PRINT after the i loop are a guess: the original saves r16-r31 with r17
+// and r26 never used, two dead values live across the memset, which a dead read keeps (the compiler computes
+// liveness before it deletes dead instructions). A local declared between course and n, read only by an array
+// index in a print, gives r17; the print's hoisted WeatherDebugNames base gives r26 only when the print is
+// generated between the i loop and the pick. Comparing weather in the loop instead of WeatherForecast[race], or
+// no print, doesn't match.
 void PickWeatherVariantPerCourse(void) {
     s16 race;
     s16 first;
@@ -7959,8 +7953,6 @@ void PickWeatherVariantPerCourse(void) {
     u8 n;
     s16 variant;
     u8 candidates[8];
-    u8* p;
-    u8* forecast;
     s16 i;
 
     if (GameKind.difficulty == 0) {
@@ -7979,11 +7971,9 @@ void PickWeatherVariantPerCourse(void) {
             weather = WeatherForecast[race];
             n = 0;
             memset(candidates, 0, sizeof(candidates));
-            p = candidates;
-            forecast = &WeatherForecast[race];
             for (i = first; i < first + count; i++) {
-                if (*forecast == CourseVariantFiles[course][i].weatherType) {
-                    *p++ = i;
+                if (WeatherForecast[race] == CourseVariantFiles[course][i].weatherType) {
+                    candidates[n] = i;
                     n++;
                 }
             }
