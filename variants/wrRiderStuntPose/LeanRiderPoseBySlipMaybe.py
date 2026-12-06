@@ -84,7 +84,59 @@ VARIANTS = {'w_early_used': [('    weight = 0.75f * (1.0f - t);\n', ''),
  'before weight': [('s32 frame, s32 eventFrame, f32 lean) {\n', 's32 frame, s32 eventFrame, f32 leanArg) {\n'),
                    ('    f32 weight;\n', '    f32 lean = leanArg;\n    f32 weight;\n')],
  'before hintZ': [('s32 frame, s32 eventFrame, f32 lean) {\n', 's32 frame, s32 eventFrame, f32 leanArg) {\n'),
-                  ('    f32 hintZ;\n', '    f32 lean = leanArg;\n    f32 hintZ;\n')]}
+                  ('    f32 hintZ;\n', '    f32 lean = leanArg;\n    f32 hintZ;\n')],
+ 'dp_track': [('        track = trackIds[i];\n        if (t <= 1.0f && anim->tracks[track] != NULL) {\n',
+               '        track = trackIds[i];\n'
+               '        DEBUG_PRINT("track %d\\n", (int)track);\n'
+               '        if (t <= 1.0f && anim->tracks[track] != NULL) {\n')],
+ 'dp_weight_loop': [('        track = trackIds[i];\n        if (t <= 1.0f && anim->tracks[track] != NULL) {\n',
+                     '        track = trackIds[i];\n'
+                     '        DEBUG_PRINT("weight %f\\n", (int)weight);\n'
+                     '        if (t <= 1.0f && anim->tracks[track] != NULL) {\n')],
+ 'dp_numTracks': [('    weight = 0.75f * (1.0f - t);\n    for (i = 0; i < numTracks; i++) {\n',
+                   '    weight = 0.75f * (1.0f - t);\n'
+                   '    for (i = 0; i < numTracks; i++) {\n'
+                   '        DEBUG_PRINT("tracks %d\\n", (int)numTracks);\n')],
+ 'armsBA': [('    lenSqA = RiderSkeletonDims.dims[skeleton].upperArmLength * '
+             'RiderSkeletonDims.dims[skeleton].upperArmLength;\n'
+             '    lenSqB = RiderSkeletonDims.dims[skeleton].forearmLength * '
+             'RiderSkeletonDims.dims[skeleton].forearmLength;\n',
+             '    lenSqB = RiderSkeletonDims.dims[skeleton].forearmLength * '
+             'RiderSkeletonDims.dims[skeleton].forearmLength;\n'
+             '    lenSqA = RiderSkeletonDims.dims[skeleton].upperArmLength * '
+             'RiderSkeletonDims.dims[skeleton].upperArmLength;\n')],
+ 'arms_lensq_first': [('    lenSqA = RiderSkeletonDims.dims[skeleton].upperArmLength * '
+                       'RiderSkeletonDims.dims[skeleton].upperArmLength;\n'
+                       '    lenSqB = RiderSkeletonDims.dims[skeleton].forearmLength * '
+                       'RiderSkeletonDims.dims[skeleton].forearmLength;\n',
+                       ''),
+                      ('    hintX = slot->bones[BONE_LEFT_FOREARM].pos.x',
+                       '    lenSqA = RiderSkeletonDims.dims[skeleton].upperArmLength * '
+                       'RiderSkeletonDims.dims[skeleton].upperArmLength;\n'
+                       '    lenSqB = RiderSkeletonDims.dims[skeleton].forearmLength * '
+                       'RiderSkeletonDims.dims[skeleton].forearmLength;\n'
+                       '    hintX = slot->bones[BONE_LEFT_FOREARM].pos.x')],
+ 'arms_lensqBA_first': [('    lenSqA = RiderSkeletonDims.dims[skeleton].upperArmLength * '
+                         'RiderSkeletonDims.dims[skeleton].upperArmLength;\n'
+                         '    lenSqB = RiderSkeletonDims.dims[skeleton].forearmLength * '
+                         'RiderSkeletonDims.dims[skeleton].forearmLength;\n',
+                         ''),
+                        ('    hintX = slot->bones[BONE_LEFT_FOREARM].pos.x',
+                         '    lenSqB = RiderSkeletonDims.dims[skeleton].forearmLength * '
+                         'RiderSkeletonDims.dims[skeleton].forearmLength;\n'
+                         '    lenSqA = RiderSkeletonDims.dims[skeleton].upperArmLength * '
+                         'RiderSkeletonDims.dims[skeleton].upperArmLength;\n'
+                         '    hintX = slot->bones[BONE_LEFT_FOREARM].pos.x')],
+ 'w_decl_before_t': [('    f32 weight;\n', ''), ('    f32 t;\n', '    f32 weight;\n    f32 t;\n')],
+ 'w_decl_after_t': [('    f32 weight;\n', ''), ('    f32 t;\n', '    f32 t;\n    f32 weight;\n')],
+ 'print_xyz': [('    DEBUG_PRINT("move z %d\\n", (int)moveZ);\n',
+                '    DEBUG_PRINT("move %d %d %d\\n", (int)moveX, (int)moveY, (int)moveZ);\n')],
+ 'print_z_void': [('    DEBUG_PRINT("move z %d\\n", (int)moveZ);\n',
+                   '    DEBUG_PRINT("move z %f\\n", (void)moveZ);\n')],
+ 'print_z_f64': [('    DEBUG_PRINT("move z %d\\n", (int)moveZ);\n', '    DEBUG_PRINT("move z %f\\n", (f64)moveZ);\n')],
+ 'print_z_float': [('    DEBUG_PRINT("move z %d\\n", (int)moveZ);\n',
+                    '    DEBUG_PRINT("move z %f\\n", (float)moveZ);\n')],
+ 'print_z_none': [('    DEBUG_PRINT("move z %d\\n", (int)moveZ);\n', '')]}
 
 TRIED = {'w_early_used': "2026-12-04: 93/15 against the source's 68/2; seeded from an earlier agent's scratch file",
  'w_early': "2026-12-04: 94/16 against the source's 68/2; seeded from an earlier agent's scratch file",
@@ -114,4 +166,17 @@ TRIED = {'w_early_used': "2026-12-04: 93/15 against the source's 68/2; seeded fr
  'before lenSqA': "2026-12-04: 71/2 against the source's 68/2; seeded from an earlier agent's scratch file",
  'before lenSqB': "2026-12-04: 69/2 against the source's 68/2; seeded from an earlier agent's scratch file",
  'before weight': "2026-12-04: 68/2 against the source's 68/2; seeded from an earlier agent's scratch file",
- 'before hintZ': "2026-12-04: 68/2 against the source's 68/2; seeded from an earlier agent's scratch file"}
+ 'before hintZ': "2026-12-04: 68/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'dp_track': "2026-12-06: 183/15 against the source's 39/2",
+ 'dp_weight_loop': "2026-12-06: 41/4 against the source's 39/2",
+ 'dp_numTracks': "2026-12-06: 39/2 against the source's 39/2",
+ 'armsBA': "2026-12-06: 39/4 against the source's 39/2",
+ 'arms_lensq_first': "2026-12-06: 39/2 against the source's 39/2",
+ 'arms_lensqBA_first': "2026-12-06: 39/4 against the source's 39/2",
+ 'w_decl_before_t': "2026-12-06: 39/2 against the source's 39/2",
+ 'w_decl_after_t': "2026-12-06: 39/2 against the source's 39/2",
+ 'print_xyz': "2026-12-06: 65/26 against the source's 39/2",
+ 'print_z_void': "2026-12-06: 79/2 against the source's 39/2",
+ 'print_z_f64': "2026-12-06: 79/2 against the source's 39/2",
+ 'print_z_float': "2026-12-06: 79/2 against the source's 39/2",
+ 'print_z_none': "2026-12-06: 79/2 against the source's 39/2"}

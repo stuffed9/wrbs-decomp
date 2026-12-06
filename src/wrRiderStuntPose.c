@@ -34,33 +34,29 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 
 // The standing stunt: the pelvis leans with the side slip and keeps less of its height along the jetski's up
 // direction with the vertical sway, then the legs and arms are solved again.
-// TODO: nonmatching, about 150 wrong lines (33 with registers masked), registers only: with the original's
-// registers, the scheduler gives the pelvis block the original's order (`mwcc_sched.py`). The original keeps oldX,
-// the position and the up direction in f27-f31 and gives lean and k volatile registers (f10, f6), where ours
-// gives them f31 and f26; locals for the position, lean and k inline, k as a later web of t, offX/offY/offZ
-// locals as in LeanRiderPoseBySlipMaybe, or a Vec for oldX/oldY/oldZ, dx/dy/dz or moveX/moveY/moveZ didn't fix it.
-// GPRs: track takes a saved GPR above slot and frame (r26) where the original gives it r20, which shifts slot
-// and frame down by one. Track has 30 neighbours (29 colours), so it leaves in the second simplify pass.
-// Replaying the colouring, track gets r20 when it is numbered after the later webs of animFrame and before the
-// CSE temps, and doesn't interfere with the CSE of animData->tracks[track] (`--replay "move <track> after
-// <second animFrame web>; unlink <track> <tracks[track]>"`), with i declared between jetSki and skeleton.
-// Diagnostic spellings that get close and aren't plausible: `s32 track[1]` (scalarized, so numbered after the CSE
-// temps: 152 to 94, and 83 with i declared after jetSki; track and track * 36 then swap r20 and r21, and the
-// arms' two RiderSkeletonDims pointers are off); a fabricated inline helper for the loop body with track as a
-// parameter (98, and 87 with i moved), which made LeanRiderPoseBySlipMaybe's copy of the same loop worse (68 to
-// 187). Reusing playerId or skeleton for track, trackIds[i] at each use (reloaded after each call, also with a
-// const array), an AnimTrack* local for animData->tracks[track] (propagated away), track as a later web from the
-// abdomen blocks (propagated away, or 176 with the structure changed) and an s32 eventFrame didn't help.
-// `mwcc_whatif.py`'s only IR reversal that helps, the event-frame row's address computed again at the end,
-// makes the structure worse (33 to 55 lines with registers masked); the original reuses it there as ours does.
-// `s16 nextFrame` scores better (141) only by adding two extsh that the original doesn't have.
+// TODO: nonmatching, 83 wrong lines (33 with registers masked), registers only: with the original's registers,
+// the scheduler gives the pelvis block the original's order (`mwcc_sched.py`). The original keeps oldX, the
+// position and the up direction in f27-f31 and gives lean and k volatile registers (f10, f6), where ours gives
+// them f31 and f26 and oldX f1; locals for the position, lean and k inline, k as a later web of t, offX/offY/offZ
+// locals as in LeanRiderPoseBySlipMaybe, or a Vec for oldX/oldY/oldZ (also with the print), dx/dy/dz or
+// moveX/moveY/moveZ didn't fix it, nor did a print of a cast of oldX, oldY, lean or k after the leg solves.
+// `mwcc_explain.py`: no declaration order and no single renumbering gives the FPRs (112 of 142), so the float
+// graph itself differs. GPRs: only the CSE temps of track, track * 36 and the second abdomen block's two slot
+// addresses are off (r20/r21/r25).
+// The print of track (the dead read keeps track a named local numbered after the later animFrame webs, 152 to 94)
+// and i declared after track (94 to 83) gave the rest of the GPRs. A read of trackIds[i] there does nothing, one of
+// animData->tracks[track] 86. `print_probe.py` finds no second print that helps (casts of dx/dy/lean in the
+// pelvis block lower the count to 79 but raise the lines with registers masked to 40).
+// The pelvis built in steps (position + k * up, then + lean * left, then + dx) gives 79 with the same 33 masked,
+// and lean computed after k 84 with 28 masked (80 and 28 together); a lead, not kept.
 // `mwcc_whatif.py`: the original issues skeleton * 72 for the leg solve (mulli) before the 0.9 * sway - 0.9 of k,
 // and the load of oldY before jetSki->position.x (scheduler ties on dependent counts).
-// The pelvis built in steps (position + k * up, then + lean * left, then + dx) gives 148 with the same 33 masked,
-// and lean computed after k 153 with 28 masked; neither helps with the ledger's other entries.
+// Tried before the print: `s32 track[1]`, an inline helper for the loop body, reusing playerId or skeleton for
+// track, trackIds[i] at each use, an AnimTrack* local, an s32 eventFrame, `s16 nextFrame` (two extra extsh).
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
+    s32 i;
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     Vec pelvis; // the pelvis's new position
     s32 numTracks;
@@ -74,7 +70,6 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     BoneFrame yawOnly2;
     AnimFrame* animFrame;
     s32 nextFrame;
-    s32 i;
     u16 eventFrame;
     f32 oldX;
     f32 oldZ;
@@ -158,6 +153,7 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     numTracks = 5;
     for (i = 0; i < numTracks; i++) {
         track = trackIds[i];
+        DEBUG_PRINT("track %d\n", (int)track);
         if (t <= 1.0f && animData->tracks[track] != NULL) {
             animFrame = &animData->tracks[track]->frames[frame];
             JetSkiLocalToWorldForAnimation(jetSki, animFrame, &trackFull);
@@ -633,27 +629,23 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
 // Moves the pelvis sideways by lean, keeping its distance to the jetski, moves the hips with it and lifts one
 // foot, then solves the legs; near eventFrame, the abdomen and the upper body keep part of the jetski's yaw
 // only, and the arms are solved again.
-// TODO: nonmatching, 68 wrong lines, float and GPR registers only: the original keeps lean in f31 (ours f28) and
-// moveZ in f28 (ours f31), and the arms' later webs of lenSqA and of the bone pointers (r21-r23) differ.
-// The arms' own shoulder/elbow/hand pointers give the original's copies (mr r22, r24; mr r21, r23), and the
-// arrays declared after the scalars give its frame layout; moveY declared before moveX and moveZ gives moveX and
-// moveY their registers (76 to 68).
-// Replaying the colouring: lean coloured first (as a parameter that stays above 31 neighbours into a third
-// simplify pass) gives it f31 but not the others, so more than lean differs in the float graph.
-// Reusing offX/hint/dx for the moves, new or reused locals for the pelvis delta of the second half, and t
-// declared earlier didn't help (the pelvis delta as new locals declared last: 81 to 77).
-// Nor did weight computed earlier (after t, used by the first LerpBoneFrame or not), or moveZ/lenSqA declared
-// last; replaying the colouring with lean numbered just below moveZ fixes lean and moveZ but moves lenSqA and
-// lenSqB (9 to 8 wrong float registers).
-// The annealing search's solutions all number lenSqB, moveZ, the arms' lenSqA and the second moveZ below lean,
-// which no local can be: with the parameter renamed and `f32 lean = leanArg;` declared just before moveZ, lean
-// and moveZ take their registers and the entry fmr its place (68 to 47, 45 with lenSqB declared before lenSqA),
-// so the original's lean is coloured like a local numbered between moveX and moveZ; but a plain copy of a
-// parameter is a fakematch, and a cast from another type would add an instruction (frsp for a double).
-// Replaying lean kept to a third simplify pass with moveZ numbered below lenSqB leaves 6 of 9 float registers.
-// Same cause as loadBinScene and LoadSndFileAsync, whose parameters also need a body variable (only a copy
-// gives one, kept as a marked fakematch in LoadSndFileAsync; docs/matching/regalloc-parameters.md). GC/1.0 and 1.1 compile it the same.
-// rewrite_search.py finds nothing (2000 rewrites).
+// TODO: nonmatching, 39 wrong lines (2 with registers masked), registers only: in the right leg, the later webs
+// of root and end take r31 and r23 where the original has r23 and r21; in the arms, the later webs of lenSqA and
+// lenSqB swap f28 and f29; weight and the CSE of 1.0f - t swap f25 and f26.
+// The print of moveZ fixed lean and moveZ (68 to 57): the dead read of the second moveZ keeps it live to the end
+// of its block, which gives lean the original's colour without the copy of the parameter that the annealing
+// search had asked for. Then lenSqB declared before lenSqA (51) and moveZ, moveY, moveX (39).
+// Only a cast to int works there: (f64), (float) or (void) of moveZ, or all three moves, give 65 to 79.
+// The same print of track as in BuildStandingPose makes this function much worse (212); `print_probe.py` finds
+// no second print that helps.
+// `mwcc_explain.py`: no declaration order fixes the rest; the annealing search wants the right leg's end numbered
+// after the parameters. Every order of the right leg's three pointer assignments and hints, the arms' lenSqA and
+// lenSqB assigned the other way round or before the hints, and weight declared or computed elsewhere don't help.
+// `mwcc_whatif.py` names only a scheduler pick in the first arm's call (the elbow's address before the copy of
+// slot to r3), which gives 32 wrong lines but 6 with registers masked.
+// Earlier (see the ledger): reusing offX/hint/dx for the moves, new locals for the pelvis delta of the second
+// half, t declared earlier, weight computed earlier; the parameter renamed with `f32 lean = leanArg;` (a
+// fakematch; no longer needed for lean). GC/1.0 and 1.1 compile it the same.
 void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, f32 lean) {
     f32 dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;
     f32 dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;
@@ -678,12 +670,12 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     f32 oldY;
     f32 oldZ;
     f32 scale;
+    f32 moveZ;
     f32 moveY;
     f32 moveX;
-    f32 moveZ;
     f32 t;
-    f32 lenSqA;
     f32 lenSqB;
+    f32 lenSqA;
     f32 weight;
     f32 hintX;
     f32 hintY;
@@ -797,6 +789,7 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;
     moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;
     moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;
+    DEBUG_PRINT("move z %d\n", (int)moveZ);
     slot->bones[BONE_ABDOMEN].pos.x += moveX;
     slot->bones[BONE_ABDOMEN].pos.y += moveY;
     slot->bones[BONE_ABDOMEN].pos.z += moveZ;
