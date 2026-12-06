@@ -419,6 +419,12 @@ static inline f32 LenSq(f32 x, f32 y, f32 z) {
 // doesn't), and the unused length of mid2 goes to t (an unusedLen local would be one slot too many).
 // The shoulder loop keeps the inline sqrtf's copy only with one named sum (written twice it matches), and the
 // root of the forward and left lengths needs a reused local.
+// Hips: the original colours the bases and offsets before the right leg's hint (baseX f19, sx f17, baseY f20,
+// sy f18, hint1 f21 f25 f26), ours after. The hint in dx, dy, dz (or ox, oy, oz) gives hint1 f20 f21 f25 but 55
+// masked lines; in named floats 55 too, at any declaration place; the left hint's fields are folded into the call.
+// After the call: mwcc_whatif.py says the original's first scheduling also issues sy * follow before 0.1f * sx (a
+// tie, so by source order); `sy *= follow;` after follow does that, 238 lines but 55 masked (224 with dz+sb).
+// Of the 108 orders of dx, dy, dz, rel and restLen, x, y, z with restLen last is best. GC/1.0 and 1.1 give the same.
 void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     const f32 (*pelvisSpring)[8] = PelvisSpringParams; // the original sets its address up first
     f32 blend;

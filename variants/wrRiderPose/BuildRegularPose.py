@@ -149,7 +149,494 @@ VARIANTS = {'dz before savedExtraBlend': [('    f32 dx;\n    f32 dy;\n    f32 dz
             '        stiffness = 5.0f * (25.0f + (250.0f - lbl_8016F7B0[jetSki->character]));\n'
             '    } else {\n'
             '        stiffness = 125.0f;\n'
-            '    }\n')]}
+            '    }\n')],
+ 'sy*=follow after follow': [('    sy = ApplyRiderBobMaybe(playerId, sy);\n'
+                              '    follow = pelvisSpring[1][jetSki->character];\n',
+                              '    sy = ApplyRiderBobMaybe(playerId, sy);\n'
+                              '    follow = pelvisSpring[1][jetSki->character];\n'
+                              '    sy *= follow;\n'),
+                             ('(sy * follow + (', '(sy + (')],
+ 'sy*=follow after prev': [('    follow = pelvisSpring[1][jetSki->character];\n'
+                            '    prevX = pelvis->pos.x;\n'
+                            '    prevY = pelvis->pos.y;\n'
+                            '    prevZ = pelvis->pos.z;\n',
+                            '    follow = pelvisSpring[1][jetSki->character];\n'
+                            '    prevX = pelvis->pos.x;\n'
+                            '    prevY = pelvis->pos.y;\n'
+                            '    prevZ = pelvis->pos.z;\n'
+                            '    sy *= follow;\n'),
+                           ('(sy * follow + (', '(sy + (')],
+ 'follow after prev': [('    follow = pelvisSpring[1][jetSki->character];\n'
+                        '    prevX = pelvis->pos.x;\n'
+                        '    prevY = pelvis->pos.y;\n'
+                        '    prevZ = pelvis->pos.z;\n',
+                        '    prevX = pelvis->pos.x;\n'
+                        '    prevY = pelvis->pos.y;\n'
+                        '    prevZ = pelvis->pos.z;\n'
+                        '    follow = pelvisSpring[1][jetSki->character];\n')],
+ '1-follow in keep': [('* (1.0f - follow)))', '* keep))'),
+                      ('    follow = pelvisSpring[1][jetSki->character];\n',
+                       '    follow = pelvisSpring[1][jetSki->character];\n    keep = 1.0f - follow;\n')],
+ 'hips xyz': [('    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * DIMS.pelvisToHipLine;\n'
+               '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * DIMS.pelvisToHipLine;\n'
+               '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * DIMS.pelvisToHipLine;\n'
+               '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - '
+               'slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+               '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - '
+               'slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n'
+               '    sx = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.z - '
+               'slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.y);\n',
+               '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * DIMS.pelvisToHipLine;\n'
+               '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * DIMS.pelvisToHipLine;\n'
+               '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * DIMS.pelvisToHipLine;\n'
+               '    sx = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.z - '
+               'slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.y);\n'
+               '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - '
+               'slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+               '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - '
+               'slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n')],
+ 'hips interleaved xyz': [('    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                           'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                           'slot->bones[BONE_PELVIS].dir.z);\n'
+                           '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                           'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                           'slot->bones[BONE_PELVIS].dir.x);\n'
+                           '    sx = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * '
+                           'slot->bones[BONE_PELVIS].dir.z - slot->bones[BONE_PELVIS].up.z * '
+                           'slot->bones[BONE_PELVIS].dir.y);\n',
+                           '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    sx = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * '
+                           'slot->bones[BONE_PELVIS].dir.z - slot->bones[BONE_PELVIS].up.z * '
+                           'slot->bones[BONE_PELVIS].dir.y);\n'
+                           '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                           'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                           'slot->bones[BONE_PELVIS].dir.z);\n'
+                           '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                           'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                           'slot->bones[BONE_PELVIS].dir.x);\n')],
+ 'hint1=Vec hint0=d': [('    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.x);\n',
+                        '    dx = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.x);\n'),
+                       ('    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.y);\n',
+                        '    dy = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.y);\n'),
+                       ('    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.z);\n',
+                        '    dz = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.z);\n'),
+                       ('                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * '
+                        'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, hint0.x, hint0.y, hint0.z);\n',
+                        '                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * '
+                        'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, dx, dy, dz);\n')],
+ 'hint1=Vec hint0=o': [('    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.x);\n',
+                        '    ox = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.x);\n'),
+                       ('    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.y);\n',
+                        '    oy = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.y);\n'),
+                       ('    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.z);\n',
+                        '    oz = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.z);\n'),
+                       ('                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * '
+                        'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, hint0.x, hint0.y, hint0.z);\n',
+                        '                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * '
+                        'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, ox, oy, oz);\n')],
+ 'hint1=Vec hint0=r': [('    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.x);\n',
+                        '    rx = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.x);\n'),
+                       ('    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.y);\n',
+                        '    ry = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.y);\n'),
+                       ('    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.z);\n',
+                        '    rz = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.z);\n'),
+                       ('                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * '
+                        'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, hint0.x, hint0.y, hint0.z);\n',
+                        '                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * '
+                        'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, rx, ry, rz);\n')],
+ 'hint1=d hint0=Vec': [('    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.x);\n',
+                        '    dx = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                        'slot->bones[BONE_RIGHT_FOOT].pos.x);\n'),
+                       ('    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.y);\n',
+                        '    dy = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                        'slot->bones[BONE_RIGHT_FOOT].pos.y);\n'),
+                       ('    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.z);\n',
+                        '    dz = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                        'slot->bones[BONE_RIGHT_FOOT].pos.z);\n'),
+                       ('                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                        'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, hint1.x, hint1.y, hint1.z);\n',
+                        '                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                        'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, dx, dy, dz);\n')],
+ 'hint1=d hint0=o': [('    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.x);\n',
+                      '    dx = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.x);\n'),
+                     ('    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.y);\n',
+                      '    dy = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.y);\n'),
+                     ('    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.z);\n',
+                      '    dz = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.z);\n'),
+                     ('    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.x);\n',
+                      '    ox = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.x);\n'),
+                     ('    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.y);\n',
+                      '    oy = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.y);\n'),
+                     ('    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.z);\n',
+                      '    oz = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.z);\n'),
+                     ('                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, '
+                      'DIMS.shinLength * DIMS.shinLength, hint0.x, hint0.y, hint0.z);\n',
+                      '                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, '
+                      'DIMS.shinLength * DIMS.shinLength, ox, oy, oz);\n'),
+                     ('                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                      'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, hint1.x, hint1.y, hint1.z);\n',
+                      '                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                      'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, dx, dy, dz);\n')],
+ 'hint1=d hint0=r': [('    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.x);\n',
+                      '    dx = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.x);\n'),
+                     ('    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.y);\n',
+                      '    dy = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.y);\n'),
+                     ('    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.z);\n',
+                      '    dz = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.z);\n'),
+                     ('    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.x);\n',
+                      '    rx = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.x);\n'),
+                     ('    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.y);\n',
+                      '    ry = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.y);\n'),
+                     ('    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.z);\n',
+                      '    rz = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.z);\n'),
+                     ('                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, '
+                      'DIMS.shinLength * DIMS.shinLength, hint0.x, hint0.y, hint0.z);\n',
+                      '                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, '
+                      'DIMS.shinLength * DIMS.shinLength, rx, ry, rz);\n'),
+                     ('                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                      'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, hint1.x, hint1.y, hint1.z);\n',
+                      '                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                      'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, dx, dy, dz);\n')],
+ 'hint1=o hint0=Vec': [('    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.x);\n',
+                        '    ox = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                        'slot->bones[BONE_RIGHT_FOOT].pos.x);\n'),
+                       ('    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.y);\n',
+                        '    oy = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                        'slot->bones[BONE_RIGHT_FOOT].pos.y);\n'),
+                       ('    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.z);\n',
+                        '    oz = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                        'slot->bones[BONE_RIGHT_FOOT].pos.z);\n'),
+                       ('                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                        'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, hint1.x, hint1.y, hint1.z);\n',
+                        '                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                        'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, ox, oy, oz);\n')],
+ 'hint1=o hint0=d': [('    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.x);\n',
+                      '    ox = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.x);\n'),
+                     ('    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.y);\n',
+                      '    oy = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.y);\n'),
+                     ('    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.z);\n',
+                      '    oz = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.z);\n'),
+                     ('    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.x);\n',
+                      '    dx = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.x);\n'),
+                     ('    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.y);\n',
+                      '    dy = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.y);\n'),
+                     ('    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.z);\n',
+                      '    dz = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.z);\n'),
+                     ('                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, '
+                      'DIMS.shinLength * DIMS.shinLength, hint0.x, hint0.y, hint0.z);\n',
+                      '                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, '
+                      'DIMS.shinLength * DIMS.shinLength, dx, dy, dz);\n'),
+                     ('                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                      'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, hint1.x, hint1.y, hint1.z);\n',
+                      '                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                      'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, ox, oy, oz);\n')],
+ 'hint1=o hint0=r': [('    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.x);\n',
+                      '    ox = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.x);\n'),
+                     ('    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.y);\n',
+                      '    oy = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.y);\n'),
+                     ('    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.z);\n',
+                      '    oz = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.z);\n'),
+                     ('    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.x);\n',
+                      '    rx = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.x);\n'),
+                     ('    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.y);\n',
+                      '    ry = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.y);\n'),
+                     ('    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.z);\n',
+                      '    rz = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.z);\n'),
+                     ('                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, '
+                      'DIMS.shinLength * DIMS.shinLength, hint0.x, hint0.y, hint0.z);\n',
+                      '                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, '
+                      'DIMS.shinLength * DIMS.shinLength, rx, ry, rz);\n'),
+                     ('                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                      'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, hint1.x, hint1.y, hint1.z);\n',
+                      '                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                      'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, ox, oy, oz);\n')],
+ 'hint1=r hint0=Vec': [('    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.x);\n',
+                        '    rx = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                        'slot->bones[BONE_RIGHT_FOOT].pos.x);\n'),
+                       ('    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.y);\n',
+                        '    ry = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                        'slot->bones[BONE_RIGHT_FOOT].pos.y);\n'),
+                       ('    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.z);\n',
+                        '    rz = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                        'slot->bones[BONE_RIGHT_FOOT].pos.z);\n'),
+                       ('                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                        'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, hint1.x, hint1.y, hint1.z);\n',
+                        '                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                        'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, rx, ry, rz);\n')],
+ 'hint1=r hint0=d': [('    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.x);\n',
+                      '    rx = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.x);\n'),
+                     ('    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.y);\n',
+                      '    ry = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.y);\n'),
+                     ('    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.z);\n',
+                      '    rz = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.z);\n'),
+                     ('    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.x);\n',
+                      '    dx = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.x);\n'),
+                     ('    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.y);\n',
+                      '    dy = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.y);\n'),
+                     ('    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.z);\n',
+                      '    dz = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.z);\n'),
+                     ('                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, '
+                      'DIMS.shinLength * DIMS.shinLength, hint0.x, hint0.y, hint0.z);\n',
+                      '                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, '
+                      'DIMS.shinLength * DIMS.shinLength, dx, dy, dz);\n'),
+                     ('                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                      'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, hint1.x, hint1.y, hint1.z);\n',
+                      '                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                      'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, rx, ry, rz);\n')],
+ 'hint1=r hint0=o': [('    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.x);\n',
+                      '    rx = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.x);\n'),
+                     ('    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.y);\n',
+                      '    ry = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.y);\n'),
+                     ('    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.z);\n',
+                      '    rz = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.z);\n'),
+                     ('    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.x);\n',
+                      '    ox = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.x);\n'),
+                     ('    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.y);\n',
+                      '    oy = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.y);\n'),
+                     ('    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.z);\n',
+                      '    oz = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.z);\n'),
+                     ('                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, '
+                      'DIMS.shinLength * DIMS.shinLength, hint0.x, hint0.y, hint0.z);\n',
+                      '                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, '
+                      'DIMS.shinLength * DIMS.shinLength, ox, oy, oz);\n'),
+                     ('                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                      'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, hint1.x, hint1.y, hint1.z);\n',
+                      '                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * '
+                      'DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, rx, ry, rz);\n')],
+ 'all inline': [('    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * DIMS.pelvisToHipLine;\n'
+                 '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * DIMS.pelvisToHipLine;\n'
+                 '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * DIMS.pelvisToHipLine;\n'
+                 '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - '
+                 'slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+                 '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - '
+                 'slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n'
+                 '    sx = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.z - '
+                 'slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.y);\n'
+                 '    slot->bones[BONE_LEFT_THIGH].pos.x = baseX + sx;\n'
+                 '    slot->bones[BONE_LEFT_THIGH].pos.y = baseY + sy;\n'
+                 '    slot->bones[BONE_LEFT_THIGH].pos.z = baseZ + sz;\n'
+                 '    slot->bones[BONE_RIGHT_THIGH].pos.x = baseX - sx;\n'
+                 '    slot->bones[BONE_RIGHT_THIGH].pos.y = baseY - sy;\n'
+                 '    slot->bones[BONE_RIGHT_THIGH].pos.z = baseZ - sz;\n',
+                 '    slot->bones[BONE_LEFT_THIGH].pos.x = slot->bones[BONE_PELVIS].pos.x + '
+                 'slot->bones[BONE_PELVIS].dir.x * DIMS.pelvisToHipLine + DIMS.hipHalfWidth * '
+                 '(slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.z - slot->bones[BONE_PELVIS].up.z * '
+                 'slot->bones[BONE_PELVIS].dir.y);\n'
+                 '    slot->bones[BONE_LEFT_THIGH].pos.y = slot->bones[BONE_PELVIS].pos.y + '
+                 'slot->bones[BONE_PELVIS].dir.y * DIMS.pelvisToHipLine + DIMS.hipHalfWidth * '
+                 '(slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                 'slot->bones[BONE_PELVIS].dir.z);\n'
+                 '    slot->bones[BONE_LEFT_THIGH].pos.z = slot->bones[BONE_PELVIS].pos.z + '
+                 'slot->bones[BONE_PELVIS].dir.z * DIMS.pelvisToHipLine + DIMS.hipHalfWidth * '
+                 '(slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                 'slot->bones[BONE_PELVIS].dir.x);\n'
+                 '    slot->bones[BONE_RIGHT_THIGH].pos.x = slot->bones[BONE_PELVIS].pos.x + '
+                 'slot->bones[BONE_PELVIS].dir.x * DIMS.pelvisToHipLine - DIMS.hipHalfWidth * '
+                 '(slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.z - slot->bones[BONE_PELVIS].up.z * '
+                 'slot->bones[BONE_PELVIS].dir.y);\n'
+                 '    slot->bones[BONE_RIGHT_THIGH].pos.y = slot->bones[BONE_PELVIS].pos.y + '
+                 'slot->bones[BONE_PELVIS].dir.y * DIMS.pelvisToHipLine - DIMS.hipHalfWidth * '
+                 '(slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                 'slot->bones[BONE_PELVIS].dir.z);\n'
+                 '    slot->bones[BONE_RIGHT_THIGH].pos.z = slot->bones[BONE_PELVIS].pos.z + '
+                 'slot->bones[BONE_PELVIS].dir.z * DIMS.pelvisToHipLine - DIMS.hipHalfWidth * '
+                 '(slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                 'slot->bones[BONE_PELVIS].dir.x);\n')],
+ 's inline': [('    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * DIMS.pelvisToHipLine;\n'
+               '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * DIMS.pelvisToHipLine;\n'
+               '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * DIMS.pelvisToHipLine;\n'
+               '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - '
+               'slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+               '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - '
+               'slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n'
+               '    sx = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.z - '
+               'slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.y);\n'
+               '    slot->bones[BONE_LEFT_THIGH].pos.x = baseX + sx;\n'
+               '    slot->bones[BONE_LEFT_THIGH].pos.y = baseY + sy;\n'
+               '    slot->bones[BONE_LEFT_THIGH].pos.z = baseZ + sz;\n'
+               '    slot->bones[BONE_RIGHT_THIGH].pos.x = baseX - sx;\n'
+               '    slot->bones[BONE_RIGHT_THIGH].pos.y = baseY - sy;\n'
+               '    slot->bones[BONE_RIGHT_THIGH].pos.z = baseZ - sz;\n',
+               '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * DIMS.pelvisToHipLine;\n'
+               '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * DIMS.pelvisToHipLine;\n'
+               '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * DIMS.pelvisToHipLine;\n'
+               '    slot->bones[BONE_LEFT_THIGH].pos.x = baseX + DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * '
+               'slot->bones[BONE_PELVIS].dir.z - slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.y);\n'
+               '    slot->bones[BONE_LEFT_THIGH].pos.y = baseY + DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+               'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+               '    slot->bones[BONE_LEFT_THIGH].pos.z = baseZ + DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+               'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n'
+               '    slot->bones[BONE_RIGHT_THIGH].pos.x = baseX - DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * '
+               'slot->bones[BONE_PELVIS].dir.z - slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.y);\n'
+               '    slot->bones[BONE_RIGHT_THIGH].pos.y = baseY - DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+               'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+               '    slot->bones[BONE_RIGHT_THIGH].pos.z = baseZ - DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+               'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n')],
+ 'base inline': [('    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                  'DIMS.pelvisToHipLine;\n'
+                  '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                  'DIMS.pelvisToHipLine;\n'
+                  '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                  'DIMS.pelvisToHipLine;\n'
+                  '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - '
+                  'slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+                  '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - '
+                  'slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n'
+                  '    sx = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.z - '
+                  'slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.y);\n'
+                  '    slot->bones[BONE_LEFT_THIGH].pos.x = baseX + sx;\n'
+                  '    slot->bones[BONE_LEFT_THIGH].pos.y = baseY + sy;\n'
+                  '    slot->bones[BONE_LEFT_THIGH].pos.z = baseZ + sz;\n'
+                  '    slot->bones[BONE_RIGHT_THIGH].pos.x = baseX - sx;\n'
+                  '    slot->bones[BONE_RIGHT_THIGH].pos.y = baseY - sy;\n'
+                  '    slot->bones[BONE_RIGHT_THIGH].pos.z = baseZ - sz;\n',
+                  '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - '
+                  'slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+                  '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - '
+                  'slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n'
+                  '    sx = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.z - '
+                  'slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.y);\n'
+                  '    slot->bones[BONE_LEFT_THIGH].pos.x = slot->bones[BONE_PELVIS].pos.x + '
+                  'slot->bones[BONE_PELVIS].dir.x * DIMS.pelvisToHipLine + sx;\n'
+                  '    slot->bones[BONE_LEFT_THIGH].pos.y = slot->bones[BONE_PELVIS].pos.y + '
+                  'slot->bones[BONE_PELVIS].dir.y * DIMS.pelvisToHipLine + sy;\n'
+                  '    slot->bones[BONE_LEFT_THIGH].pos.z = slot->bones[BONE_PELVIS].pos.z + '
+                  'slot->bones[BONE_PELVIS].dir.z * DIMS.pelvisToHipLine + sz;\n'
+                  '    slot->bones[BONE_RIGHT_THIGH].pos.x = slot->bones[BONE_PELVIS].pos.x + '
+                  'slot->bones[BONE_PELVIS].dir.x * DIMS.pelvisToHipLine - sx;\n'
+                  '    slot->bones[BONE_RIGHT_THIGH].pos.y = slot->bones[BONE_PELVIS].pos.y + '
+                  'slot->bones[BONE_PELVIS].dir.y * DIMS.pelvisToHipLine - sy;\n'
+                  '    slot->bones[BONE_RIGHT_THIGH].pos.z = slot->bones[BONE_PELVIS].pos.z + '
+                  'slot->bones[BONE_PELVIS].dir.z * DIMS.pelvisToHipLine - sz;\n')],
+ 'prev via slot': [('    prevX = pelvis->pos.x;\n    prevY = pelvis->pos.y;\n    prevZ = pelvis->pos.z;\n',
+                    '    prevX = slot->bones[BONE_PELVIS].pos.x;\n'
+                    '    prevY = slot->bones[BONE_PELVIS].pos.y;\n'
+                    '    prevZ = slot->bones[BONE_PELVIS].pos.z;\n')],
+ 'follow before call': [('    follow = pelvisSpring[1][jetSki->character];\n', ''),
+                        ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                         '    follow = pelvisSpring[1][jetSki->character];\n'
+                         '    sy = ApplyRiderBobMaybe(playerId, sy);\n')],
+ 'pelvis pos via pelvis ptr in dx': [('0.9f * (slot->bones[BONE_PELVIS].pos.x', '0.9f * (pelvis->pos.x'),
+                                     ('0.9f * (slot->bones[BONE_PELVIS].pos.z', '0.9f * (pelvis->pos.z'),
+                                     ('(slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y) * '
+                                      '(1.0f',
+                                      '(pelvis->pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f')],
+ 'joint via pelvisJoint in dx': [('0.9f * (slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x)',
+                                  '0.9f * (slot->bones[BONE_PELVIS].pos.x - pelvisJoint->x)'),
+                                 ('0.9f * (slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z)',
+                                  '0.9f * (slot->bones[BONE_PELVIS].pos.z - pelvisJoint->z)'),
+                                 ('(slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y)',
+                                  '(slot->bones[BONE_PELVIS].pos.y - pelvisJoint->y)')]}
 
 TRIED = {'dz before savedExtraBlend': "2026-12-04: 233/52 against the source's 244/52; seeded from an earlier agent's scratch "
                               'file',
@@ -212,4 +699,29 @@ TRIED = {'dz before savedExtraBlend': "2026-12-04: 233/52 against the source's 2
  'xz->s': "2026-12-04: 410/65 against the source's 244/52; seeded from an earlier agent's scratch file",
  'sb': "2026-12-04: 241/52 against the source's 244/52; seeded from an earlier agent's scratch file",
  'dz+sb': "2026-12-04: 230/52 against the source's 244/52; seeded from an earlier agent's scratch file",
- 'st if': "2026-12-04: 478/291 against the source's 244/52; seeded from an earlier agent's scratch file"}
+ 'st if': "2026-12-04: 478/291 against the source's 244/52; seeded from an earlier agent's scratch file",
+ 'sy*=follow after follow': "2026-12-06: 238/55 against the source's 244/52",
+ 'sy*=follow after prev': "2026-12-06: 238/55 against the source's 244/52",
+ 'follow after prev': "2026-12-06: 244/52 against the source's 244/52",
+ '1-follow in keep': "2026-12-06: 244/52 against the source's 244/52",
+ 'hips xyz': "2026-12-06: 248/80 against the source's 244/52",
+ 'hips interleaved xyz': "2026-12-06: 263/86 against the source's 244/52",
+ 'hint1=Vec hint0=d': "2026-12-06: 244/52 against the source's 244/52",
+ 'hint1=Vec hint0=o': "2026-12-06: 244/52 against the source's 244/52",
+ 'hint1=Vec hint0=r': "2026-12-06: 244/52 against the source's 244/52",
+ 'hint1=d hint0=Vec': "2026-12-06: 243/55 against the source's 244/52",
+ 'hint1=d hint0=o': "2026-12-06: 243/55 against the source's 244/52",
+ 'hint1=d hint0=r': "2026-12-06: 243/55 against the source's 244/52",
+ 'hint1=o hint0=Vec': "2026-12-06: 243/55 against the source's 244/52",
+ 'hint1=o hint0=d': "2026-12-06: 243/55 against the source's 244/52",
+ 'hint1=o hint0=r': "2026-12-06: 243/55 against the source's 244/52",
+ 'hint1=r hint0=Vec': "2026-12-06: 247/55 against the source's 244/52",
+ 'hint1=r hint0=d': "2026-12-06: 247/55 against the source's 244/52",
+ 'hint1=r hint0=o': "2026-12-06: 247/55 against the source's 244/52",
+ 'all inline': "2026-12-06: 347/198 against the source's 244/52",
+ 's inline': "2026-12-06: 328/152 against the source's 244/52",
+ 'base inline': "2026-12-06: 320/162 against the source's 244/52",
+ 'prev via slot': "2026-12-06: 361/58 against the source's 244/52",
+ 'follow before call': "2026-12-06: 405/116 against the source's 244/52",
+ 'pelvis pos via pelvis ptr in dx': "2026-12-06: 359/69 against the source's 244/52",
+ 'joint via pelvisJoint in dx': "2026-12-06: 393/58 against the source's 244/52"}
