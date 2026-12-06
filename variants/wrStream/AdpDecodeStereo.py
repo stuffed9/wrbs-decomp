@@ -634,7 +634,358 @@ VARIANTS = {'u8 frame, (s8) casts': [('    s8* frame;\n', '    u8* frame;\n'),
  'print at frame level': [('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', ''),
                           ('        frame = (s8*)(src + off);\n',
                            '        frame = (s8*)(src + off);\n'
-                           '        DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n')]}
+                           '        DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n')],
+ 'right direct': [('            header = frame[1];\n'
+                   '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                   '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, volume);\n')],
+ 'left direct': [('            header = frame[0];\n'
+                  '            outL[count] = AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume);\n',
+                  '            outL[count] = AdpDecodeNibble(&hist[0], frame[0], frame[i + 4] & 0xF, volume);\n')],
+ 's8 param direct noprint': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                              'static s16 AdpDecodeNibble(AdpHistory* hist, s8 header, s16 nibble, u8 volume) {'),
+                             ('            header = frame[1];\n'
+                              '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, '
+                              'volume);\n',
+                              '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, '
+                              'volume);\n'),
+                             ('            header = frame[0];\n'
+                              '            outL[count] = AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, '
+                              'volume);\n',
+                              '            outL[count] = AdpDecodeNibble(&hist[0], frame[0], frame[i + 4] & 0xF, '
+                              'volume);\n'),
+                             ('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', ''),
+                             ('    int header;\n', '')],
+ 's8 param direct print': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                            'static s16 AdpDecodeNibble(AdpHistory* hist, s8 header, s16 nibble, u8 volume) {'),
+                           ('            header = frame[1];\n'
+                            '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                            '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, '
+                            'volume);\n'),
+                           ('            header = frame[0];\n'
+                            '            outL[count] = AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, '
+                            'volume);\n',
+                            '            outL[count] = AdpDecodeNibble(&hist[0], frame[0], frame[i + 4] & 0xF, '
+                            'volume);\n'),
+                           ('    int header;\n', '')],
+ 's8 param local noprint': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                             'static s16 AdpDecodeNibble(AdpHistory* hist, s8 header, s16 nibble, u8 volume) {'),
+                            ('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', '')],
+ 's8 param local print': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                           'static s16 AdpDecodeNibble(AdpHistory* hist, s8 header, s16 nibble, u8 volume) {')],
+ 's8 param s8 local noprint': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                                'static s16 AdpDecodeNibble(AdpHistory* hist, s8 header, s16 nibble, u8 volume) {'),
+                               ('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', ''),
+                               ('    int header;\n', '    s8 header;\n')],
+ 'char param direct noprint': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                                'static s16 AdpDecodeNibble(AdpHistory* hist, char header, s16 nibble, u8 volume) {'),
+                               ('            header = frame[1];\n'
+                                '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, '
+                                'volume);\n',
+                                '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, '
+                                'volume);\n'),
+                               ('            header = frame[0];\n'
+                                '            outL[count] = AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, '
+                                'volume);\n',
+                                '            outL[count] = AdpDecodeNibble(&hist[0], frame[0], frame[i + 4] & 0xF, '
+                                'volume);\n'),
+                               ('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', ''),
+                               ('    int header;\n', '')],
+ 'char param direct print': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                              'static s16 AdpDecodeNibble(AdpHistory* hist, char header, s16 nibble, u8 volume) {'),
+                             ('            header = frame[1];\n'
+                              '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, '
+                              'volume);\n',
+                              '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, '
+                              'volume);\n'),
+                             ('            header = frame[0];\n'
+                              '            outL[count] = AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, '
+                              'volume);\n',
+                              '            outL[count] = AdpDecodeNibble(&hist[0], frame[0], frame[i + 4] & 0xF, '
+                              'volume);\n'),
+                             ('    int header;\n', '')],
+ 'char param local noprint': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                               'static s16 AdpDecodeNibble(AdpHistory* hist, char header, s16 nibble, u8 volume) {'),
+                              ('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', '')],
+ 'char param local print': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                             'static s16 AdpDecodeNibble(AdpHistory* hist, char header, s16 nibble, u8 volume) {')],
+ 'char param s8 local noprint': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                                  'static s16 AdpDecodeNibble(AdpHistory* hist, char header, s16 nibble, u8 volume) {'),
+                                 ('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', ''),
+                                 ('    int header;\n', '    s8 header;\n')],
+ 'u8 param direct noprint': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                              'static s16 AdpDecodeNibble(AdpHistory* hist, u8 header, s16 nibble, u8 volume) {'),
+                             ('            header = frame[1];\n'
+                              '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, '
+                              'volume);\n',
+                              '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, '
+                              'volume);\n'),
+                             ('            header = frame[0];\n'
+                              '            outL[count] = AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, '
+                              'volume);\n',
+                              '            outL[count] = AdpDecodeNibble(&hist[0], frame[0], frame[i + 4] & 0xF, '
+                              'volume);\n'),
+                             ('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', ''),
+                             ('    int header;\n', '')],
+ 'u8 param direct print': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                            'static s16 AdpDecodeNibble(AdpHistory* hist, u8 header, s16 nibble, u8 volume) {'),
+                           ('            header = frame[1];\n'
+                            '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                            '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, '
+                            'volume);\n'),
+                           ('            header = frame[0];\n'
+                            '            outL[count] = AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, '
+                            'volume);\n',
+                            '            outL[count] = AdpDecodeNibble(&hist[0], frame[0], frame[i + 4] & 0xF, '
+                            'volume);\n'),
+                           ('    int header;\n', '')],
+ 'u8 param local noprint': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                             'static s16 AdpDecodeNibble(AdpHistory* hist, u8 header, s16 nibble, u8 volume) {'),
+                            ('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', '')],
+ 'u8 param local print': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                           'static s16 AdpDecodeNibble(AdpHistory* hist, u8 header, s16 nibble, u8 volume) {')],
+ 'u8 param s8 local noprint': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                                'static s16 AdpDecodeNibble(AdpHistory* hist, u8 header, s16 nibble, u8 volume) {'),
+                               ('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', ''),
+                               ('    int header;\n', '    s8 header;\n')],
+ 's16 param direct noprint': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                               'static s16 AdpDecodeNibble(AdpHistory* hist, s16 header, s16 nibble, u8 volume) {'),
+                              ('            header = frame[1];\n'
+                               '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, '
+                               'volume);\n',
+                               '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, '
+                               'volume);\n'),
+                              ('            header = frame[0];\n'
+                               '            outL[count] = AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, '
+                               'volume);\n',
+                               '            outL[count] = AdpDecodeNibble(&hist[0], frame[0], frame[i + 4] & 0xF, '
+                               'volume);\n'),
+                              ('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', ''),
+                              ('    int header;\n', '')],
+ 's16 param direct print': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                             'static s16 AdpDecodeNibble(AdpHistory* hist, s16 header, s16 nibble, u8 volume) {'),
+                            ('            header = frame[1];\n'
+                             '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, '
+                             'volume);\n',
+                             '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, '
+                             'volume);\n'),
+                            ('            header = frame[0];\n'
+                             '            outL[count] = AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, '
+                             'volume);\n',
+                             '            outL[count] = AdpDecodeNibble(&hist[0], frame[0], frame[i + 4] & 0xF, '
+                             'volume);\n'),
+                            ('    int header;\n', '')],
+ 's16 param local noprint': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                              'static s16 AdpDecodeNibble(AdpHistory* hist, s16 header, s16 nibble, u8 volume) {'),
+                             ('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', '')],
+ 's16 param local print': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                            'static s16 AdpDecodeNibble(AdpHistory* hist, s16 header, s16 nibble, u8 volume) {')],
+ 's16 param s8 local noprint': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                                 'static s16 AdpDecodeNibble(AdpHistory* hist, s16 header, s16 nibble, u8 volume) {'),
+                                ('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', ''),
+                                ('    int header;\n', '    s8 header;\n')],
+ 'print both after left call': [('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', ''),
+                                ('            header = frame[1];\n',
+                                 '            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n'
+                                 '            header = frame[1];\n')],
+ 'print each before its header': [('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n',
+                                   ''),
+                                  ('            header = frame[0];\n',
+                                   '            DEBUG_PRINT("header %02x\\n", (u8)frame[0]);\n'
+                                   '            header = frame[0];\n'),
+                                  ('            header = frame[1];\n',
+                                   '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'
+                                   '            header = frame[1];\n')],
+ 'print each after its header': [('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', ''),
+                                 ('            header = frame[0];\n',
+                                  '            header = frame[0];\n'
+                                  '            DEBUG_PRINT("header %02x\\n", (u8)frame[0]);\n'),
+                                 ('            header = frame[1];\n',
+                                  '            header = frame[1];\n'
+                                  '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n')],
+ 'data s8 both': [('    int header;\n', '    int header;\n    s8 data;\n'),
+                  ('            header = frame[0];\n',
+                   '            data = frame[i + 4];\n            header = frame[0];\n'),
+                  ('AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume);\n',
+                   'AdpDecodeNibble(&hist[0], header, data & 0xF, volume);\n'),
+                  ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                   'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data s8 right before hdr': [('    int header;\n', '    int header;\n    s8 data;\n'),
+                              ('            header = frame[1];\n',
+                               '            data = frame[i + 4];\n            header = frame[1];\n'),
+                              ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                               'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data s8 right after hdr': [('    int header;\n', '    int header;\n    s8 data;\n'),
+                             ('            header = frame[1];\n',
+                              '            header = frame[1];\n            data = frame[i + 4];\n'),
+                             ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                              'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data s8 both +printR': [('            header = frame[1];\n',
+                           '            header = frame[1];\n'
+                           '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'),
+                          ('    int header;\n', '    int header;\n    s8 data;\n'),
+                          ('            header = frame[0];\n',
+                           '            data = frame[i + 4];\n            header = frame[0];\n'),
+                          ('AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume);\n',
+                           'AdpDecodeNibble(&hist[0], header, data & 0xF, volume);\n'),
+                          ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                           'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data s8 right before hdr +printR': [('            header = frame[1];\n',
+                                       '            header = frame[1];\n'
+                                       '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'),
+                                      ('    int header;\n', '    int header;\n    s8 data;\n'),
+                                      ('            header = frame[1];\n',
+                                       '            data = frame[i + 4];\n            header = frame[1];\n'),
+                                      ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                                       'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data s8 right after hdr +printR': [('            header = frame[1];\n',
+                                      '            header = frame[1];\n'
+                                      '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'),
+                                     ('    int header;\n', '    int header;\n    s8 data;\n'),
+                                     ('            header = frame[1];\n'
+                                      '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n',
+                                      '            header = frame[1];\n'
+                                      '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'
+                                      '            data = frame[i + 4];\n'),
+                                     ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                                      'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data int both': [('    int header;\n', '    int header;\n    int data;\n'),
+                   ('            header = frame[0];\n',
+                    '            data = frame[i + 4];\n            header = frame[0];\n'),
+                   ('AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume);\n',
+                    'AdpDecodeNibble(&hist[0], header, data & 0xF, volume);\n'),
+                   ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                    'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data int right before hdr': [('    int header;\n', '    int header;\n    int data;\n'),
+                               ('            header = frame[1];\n',
+                                '            data = frame[i + 4];\n            header = frame[1];\n'),
+                               ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                                'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data int right after hdr': [('    int header;\n', '    int header;\n    int data;\n'),
+                              ('            header = frame[1];\n',
+                               '            header = frame[1];\n            data = frame[i + 4];\n'),
+                              ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                               'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data int both +printR': [('            header = frame[1];\n',
+                            '            header = frame[1];\n'
+                            '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'),
+                           ('    int header;\n', '    int header;\n    int data;\n'),
+                           ('            header = frame[0];\n',
+                            '            data = frame[i + 4];\n            header = frame[0];\n'),
+                           ('AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume);\n',
+                            'AdpDecodeNibble(&hist[0], header, data & 0xF, volume);\n'),
+                           ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                            'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data int right before hdr +printR': [('            header = frame[1];\n',
+                                        '            header = frame[1];\n'
+                                        '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'),
+                                       ('    int header;\n', '    int header;\n    int data;\n'),
+                                       ('            header = frame[1];\n',
+                                        '            data = frame[i + 4];\n            header = frame[1];\n'),
+                                       ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                                        'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data int right after hdr +printR': [('            header = frame[1];\n',
+                                       '            header = frame[1];\n'
+                                       '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'),
+                                      ('    int header;\n', '    int header;\n    int data;\n'),
+                                      ('            header = frame[1];\n'
+                                       '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n',
+                                       '            header = frame[1];\n'
+                                       '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'
+                                       '            data = frame[i + 4];\n'),
+                                      ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                                       'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data u8 both': [('    int header;\n', '    int header;\n    u8 data;\n'),
+                  ('            header = frame[0];\n',
+                   '            data = frame[i + 4];\n            header = frame[0];\n'),
+                  ('AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume);\n',
+                   'AdpDecodeNibble(&hist[0], header, data & 0xF, volume);\n'),
+                  ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                   'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data u8 right before hdr': [('    int header;\n', '    int header;\n    u8 data;\n'),
+                              ('            header = frame[1];\n',
+                               '            data = frame[i + 4];\n            header = frame[1];\n'),
+                              ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                               'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data u8 right after hdr': [('    int header;\n', '    int header;\n    u8 data;\n'),
+                             ('            header = frame[1];\n',
+                              '            header = frame[1];\n            data = frame[i + 4];\n'),
+                             ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                              'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data u8 both +printR': [('            header = frame[1];\n',
+                           '            header = frame[1];\n'
+                           '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'),
+                          ('    int header;\n', '    int header;\n    u8 data;\n'),
+                          ('            header = frame[0];\n',
+                           '            data = frame[i + 4];\n            header = frame[0];\n'),
+                          ('AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume);\n',
+                           'AdpDecodeNibble(&hist[0], header, data & 0xF, volume);\n'),
+                          ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                           'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data u8 right before hdr +printR': [('            header = frame[1];\n',
+                                       '            header = frame[1];\n'
+                                       '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'),
+                                      ('    int header;\n', '    int header;\n    u8 data;\n'),
+                                      ('            header = frame[1];\n',
+                                       '            data = frame[i + 4];\n            header = frame[1];\n'),
+                                      ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                                       'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data u8 right after hdr +printR': [('            header = frame[1];\n',
+                                      '            header = frame[1];\n'
+                                      '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'),
+                                     ('    int header;\n', '    int header;\n    u8 data;\n'),
+                                     ('            header = frame[1];\n'
+                                      '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n',
+                                      '            header = frame[1];\n'
+                                      '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'
+                                      '            data = frame[i + 4];\n'),
+                                     ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                                      'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data s16 both': [('    int header;\n', '    int header;\n    s16 data;\n'),
+                   ('            header = frame[0];\n',
+                    '            data = frame[i + 4];\n            header = frame[0];\n'),
+                   ('AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume);\n',
+                    'AdpDecodeNibble(&hist[0], header, data & 0xF, volume);\n'),
+                   ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                    'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data s16 right before hdr': [('    int header;\n', '    int header;\n    s16 data;\n'),
+                               ('            header = frame[1];\n',
+                                '            data = frame[i + 4];\n            header = frame[1];\n'),
+                               ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                                'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data s16 right after hdr': [('    int header;\n', '    int header;\n    s16 data;\n'),
+                              ('            header = frame[1];\n',
+                               '            header = frame[1];\n            data = frame[i + 4];\n'),
+                              ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                               'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data s16 both +printR': [('            header = frame[1];\n',
+                            '            header = frame[1];\n'
+                            '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'),
+                           ('    int header;\n', '    int header;\n    s16 data;\n'),
+                           ('            header = frame[0];\n',
+                            '            data = frame[i + 4];\n            header = frame[0];\n'),
+                           ('AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume);\n',
+                            'AdpDecodeNibble(&hist[0], header, data & 0xF, volume);\n'),
+                           ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                            'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data s16 right before hdr +printR': [('            header = frame[1];\n',
+                                        '            header = frame[1];\n'
+                                        '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'),
+                                       ('    int header;\n', '    int header;\n    s16 data;\n'),
+                                       ('            header = frame[1];\n',
+                                        '            data = frame[i + 4];\n            header = frame[1];\n'),
+                                       ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                                        'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'data s16 right after hdr +printR': [('            header = frame[1];\n',
+                                       '            header = frame[1];\n'
+                                       '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'),
+                                      ('    int header;\n', '    int header;\n    s16 data;\n'),
+                                      ('            header = frame[1];\n'
+                                       '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n',
+                                       '            header = frame[1];\n'
+                                       '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'
+                                       '            data = frame[i + 4];\n'),
+                                      ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                                       'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')]}
 
 TRIED = {'u8 frame, (s8) casts': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
  '(s8) casts': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
@@ -763,4 +1114,53 @@ TRIED = {'u8 frame, (s8) casts': "2026-12-04: 7/0 against the source's 7/0; seed
  's8 b left, print (u8)b': "2026-12-06: 5/0 against the source's 5/0",
  's8 c right, print (u8)c': "2026-12-06: 52/0 against the source's 5/0",
  'print scale of frame0': "2026-12-06: 95/2 against the source's 5/0",
- 'print at frame level': "2026-12-06: 7/0 against the source's 5/0"}
+ 'print at frame level': "2026-12-06: 7/0 against the source's 5/0",
+ 'right direct': "2026-12-06: 21/0 against the source's 5/0",
+ 'left direct': "2026-12-06: 35/0 against the source's 5/0",
+ 's8 param direct noprint': "2026-12-06: 29/5 against the source's 5/0",
+ 's8 param direct print': "2026-12-06: 29/5 against the source's 5/0",
+ 's8 param local noprint': "2026-12-06: 53/6 against the source's 5/0",
+ 's8 param local print': "2026-12-06: 53/6 against the source's 5/0",
+ 's8 param s8 local noprint': "2026-12-06: 24/0 against the source's 5/0",
+ 'char param direct noprint': "2026-12-06: 29/5 against the source's 5/0",
+ 'char param direct print': "2026-12-06: 29/5 against the source's 5/0",
+ 'char param local noprint': "2026-12-06: 53/6 against the source's 5/0",
+ 'char param local print': "2026-12-06: 53/6 against the source's 5/0",
+ 'char param s8 local noprint': "2026-12-06: 24/0 against the source's 5/0",
+ 'u8 param direct noprint': "2026-12-06: 30/8 against the source's 5/0",
+ 'u8 param direct print': "2026-12-06: 30/8 against the source's 5/0",
+ 'u8 param local noprint': "2026-12-06: 52/7 against the source's 5/0",
+ 'u8 param local print': "2026-12-06: 52/7 against the source's 5/0",
+ 'u8 param s8 local noprint': "2026-12-06: 9/3 against the source's 5/0",
+ 's16 param direct noprint': "2026-12-06: 52/5 against the source's 5/0",
+ 's16 param direct print': "2026-12-06: 52/5 against the source's 5/0",
+ 's16 param local noprint': "2026-12-06: 50/0 against the source's 5/0",
+ 's16 param local print': "2026-12-06: 50/0 against the source's 5/0",
+ 's16 param s8 local noprint': "2026-12-06: 47/0 against the source's 5/0",
+ 'print both after left call': "2026-12-06: 52/0 against the source's 5/0",
+ 'print each before its header': "2026-12-06: 52/0 against the source's 5/0",
+ 'print each after its header': "2026-12-06: 52/0 against the source's 5/0",
+ 'data s8 both': "2026-12-06: 62/22 against the source's 5/0",
+ 'data s8 right before hdr': "2026-12-06: 10/5 against the source's 5/0",
+ 'data s8 right after hdr': "2026-12-06: 10/5 against the source's 5/0",
+ 'data s8 both +printR': "2026-12-06: 62/22 against the source's 5/0",
+ 'data s8 right before hdr +printR': "2026-12-06: 57/5 against the source's 5/0",
+ 'data s8 right after hdr +printR': "2026-12-06: 57/5 against the source's 5/0",
+ 'data int both': "2026-12-06: 55/17 against the source's 5/0",
+ 'data int right before hdr': "2026-12-06: 10/5 against the source's 5/0",
+ 'data int right after hdr': "2026-12-06: 10/5 against the source's 5/0",
+ 'data int both +printR': "2026-12-06: 55/17 against the source's 5/0",
+ 'data int right before hdr +printR': "2026-12-06: 57/5 against the source's 5/0",
+ 'data int right after hdr +printR': "2026-12-06: 57/5 against the source's 5/0",
+ 'data u8 both': "2026-12-06: 61/23 against the source's 5/0",
+ 'data u8 right before hdr': "2026-12-06: 28/8 against the source's 5/0",
+ 'data u8 right after hdr': "2026-12-06: 28/8 against the source's 5/0",
+ 'data u8 both +printR': "2026-12-06: 61/23 against the source's 5/0",
+ 'data u8 right before hdr +printR': "2026-12-06: 10/10 against the source's 5/0",
+ 'data u8 right after hdr +printR': "2026-12-06: 10/10 against the source's 5/0",
+ 'data s16 both': "2026-12-06: 58/24 against the source's 5/0",
+ 'data s16 right before hdr': "2026-12-06: 10/5 against the source's 5/0",
+ 'data s16 right after hdr': "2026-12-06: 10/5 against the source's 5/0",
+ 'data s16 both +printR': "2026-12-06: 58/24 against the source's 5/0",
+ 'data s16 right before hdr +printR': "2026-12-06: 57/5 against the source's 5/0",
+ 'data s16 right after hdr +printR': "2026-12-06: 57/5 against the source's 5/0"}

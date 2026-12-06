@@ -458,6 +458,15 @@ static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) 
 // Also propagated (no type keeps b: only an s32 read in int arithmetic is retyped): s32/int/s16/u32 b, and s8/u8/
 // char b read as (s8)b, (char)b or (int)b. `header = b = frame[0]` keeps b and gives the lbz r0 shape, but every
 // register moves (52 masked, 45 at the best declaration order).
+// Why the 52: with the right load a value of its own, header's later web starts at the extsb, which the
+// scheduler puts after the data byte's extsb, so it loses that byte's two values as neighbours (degree 28 < 29
+// colours) and goes in the first simplify scan; that leaves hist, src and size at degree 28, coloured with the
+// rest instead of first (r18-r20 for r29-r31). mwcc_explain --edits on the print-right source: one more
+// neighbour for header's later web, with the right load numbered after the data byte's extsb (created later in
+// code generation), gives every register. So the original's right load is a temp created after the data byte's,
+// or its header lives beside one more value. Not found: the header passed directly (21), an s8/char/u8/s16 helper
+// header param (24 at best), a data byte local of s8/int/u8/s16 before or after the right header (10 at best),
+// prints at other places, print_probe (nothing lower).
 // Decodes size bytes (32-byte frames of 28 stereo sample pairs) and returns the number of samples
 int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u8 volume) {
     int off;
