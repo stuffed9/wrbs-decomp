@@ -10,6 +10,7 @@
 #include <wr/wrMath.h>
 #include <wr/wrJetSkiCpu.h>
 #include <wr/wrSetCourse.h>
+#include <wr/debugprint.h>
 
 // The CPU racers: which racing line node each one heads for, where it aims, and the stick, buttons and
 // speed factor that follow from that.
@@ -1139,8 +1140,7 @@ void CpuComputeAimPoint(s32 nearTarget) {
         break;
     case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
     case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20:
-        // TODO: only a dead read gives the original's compare tree, so this is probably stripped debug code
-        CpuRaceStruct->targetNodeKind;
+        DEBUG_PRINT("target node kind %d\n", CpuRaceStruct->targetNodeKind);
         break;
     }
     ComputeSegment2DDirAndLength(&CpuAimSegment);

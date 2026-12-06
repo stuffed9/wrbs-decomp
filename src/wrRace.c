@@ -50,6 +50,7 @@
 #include <wr/wrjetski.h>
 #include <wr/wrjetskidraw.h>
 #include <wr/wrjetskishadow.h>
+#include <wr/debugprint.h>
 
 // The race game state: sets up the race from what the menus selected, updates and draws every frame,
 // decides when the race is over, and frees everything at the end.
@@ -522,9 +523,8 @@ void InitRaceSessionAndPlayers(void) {
             JetSkis[1].isCpuControlled = JetSkis[2].isCpuControlled = 0;
             JetSkis[2].skipCpuUpdate = 0;
         }
-        // TODO: only a dead read gives the unrolled empty loop, so this is probably stripped debug code
         for (i = NumCharactersInRace - 1; i >= 0; i--) {
-            JetSkis[i].character;
+            DEBUG_PRINT("character %d\n", JetSkis[i].character);
         }
     }
 }

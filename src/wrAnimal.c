@@ -29,6 +29,7 @@
 #include <wr/wrSetCourse.h>
 #include <wr/wrSoundQueue.h>
 #include <wr/wrSpatialSound.h>
+#include <wr/debugprint.h>
 
 #define MAX_ANIMAL_TYPES 80
 #define MAX_ANIMALS 75
@@ -764,25 +765,9 @@ void RegisterAnimalOBBs(AnimalStruct* animal) {
     }
 }
 
-// TODO: registers only: the original loads the type into r0 and AnimalDefinitions into r3 (RegisterAnimalOBBs,
-// written the same way, matches with the type in r3). Ours keeps animal->type in an IR CSE temp, which is always
-// coloured after the AnimalDefinitions load, so the original's type load must be a code generation temp made after
-// that load, yet its type * 56 is still reused after the stores. Tried: no type local (reloads the type), s32/int/
-// u32/enum/s8 type, type assigned in the index, before the outer if, at its declaration, the else branch first,
-// a def pointer, decl orders, mwcc_whatif (also --greedy: no decision helps), rewrite_search (only u16, which
-// changes the lha). Matches but invented: type read through one more copy (`t = animal->type; type = t;`, or a
-// one-use inline `GetAnimalType(animal)` returning animal->type). That copy works because the expression
-// propagation of the first pass leaves t alone (read twice in its block), so the CSE shares `t * 56` with the
-// test, and the second pass moves the load into that temp: the load becomes a code generation temp after the
-// AnimalDefinitions load. animal->type in some of the three indices, with s16/s32/int type, doesn't.
-// So in the original no type local is left after the IR: its load is propagated into the `type * 56` CSE in the
-// second pass, which needs the first pass's expression propagation (one read in the assigning block) to skip it.
-// Also tried, all 4 lines: an early return for the outer test, type in the inner block, `(s16)animal->type`,
-// the test reading animal->type with type assigned before it or first in the then-branch (s16 or s32); i
-// reused for the type is worse.
-// Confirmed: a dead read `dead = type;` after the assignment (a fakematch) matches too, by the same skip.
-// What a stripped zero-argument PRINT macro leaves (`("%d", type);`, pikmin's DebugLog.h), `type;` or `(void)type;`
-// doesn't (4): an expression statement is deleted too early, only an assignment delays the propagation.
+// The DEBUG_PRINT of the definition after `type = animal->type;` is what lets the type load be propagated into the
+// `type * 56` CSE only in the IR's second pass, as in the original: any read of AnimalDefinitions[type] there
+// matches, and plain spellings (a def pointer, other types for type, no type local) leave 4 wrong lines.
 void RegisterAnimalPrisms(AnimalStruct* animal) {
     AnimalPrism* dst;
     AnimalPrism* src;
@@ -791,6 +776,7 @@ void RegisterAnimalPrisms(AnimalStruct* animal) {
 
     if (animal->collisionType == 5) {
         type = animal->type;
+        DEBUG_PRINT("animal %s\n", AnimalDefinitions[type].name);
         if (AnimalDefinitions[type].collisionType == 5) {
             animal->prismOutIdx = NumAnimalPrisms;
             animal->numPrisms = AnimalDefinitions[type].numPrisms;
@@ -1138,7 +1124,7 @@ void CountCourseAnimalBuoys(void) {
         AnimalTypeCounts[1]++;
     }
     for (i = 0; i < numTypes; i++) {
-        defs[i]; // TODO: a dead read, maybe what is left of stripped debug output
+        DEBUG_PRINT("%s\n", defs[i].name);
     }
 }
 

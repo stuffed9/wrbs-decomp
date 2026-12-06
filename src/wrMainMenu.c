@@ -28,6 +28,7 @@
 #include <wr/wrSoundQueue.h>
 #include <wr/wrStream.h>
 #include <wr/wrTransition.h>
+#include <wr/debugprint.h>
 #include <musyx.h>
 
 #include "wrMainMenuData.h"
@@ -842,7 +843,7 @@ void ExitCurrentMenu(void) {
     }
 }
 
-// The dead reads before each return are a fakematch: they make the [course][weather] row an IR common
+// The DEBUG_PRINTs before each return make the [course][weather] row an IR common
 // subexpression, so it is a register value and the path loads with lwzx, as in the original (otherwise add and
 // lwz 0x0). No plain spelling found does it: row locals of every type are copy-propagated away, and other table
 // shapes, casts, helpers and index types change nothing (see the ledger and docs/matching/addressing.md).
@@ -873,15 +874,15 @@ char* GetCourseMovieFilePath(void) {
         } else if (course == 3) {
             difficulty = 2;
         }
-        MovieFilePathList[course][weather][difficulty]; // fakematch
+        DEBUG_PRINT("movie %s\n", MovieFilePathList[course][weather][difficulty]);
         return MovieFilePathList[course][weather][difficulty];
     }
     if (GameKind.kind == 2 || (GameKind.multiplayerStunt == 1 && GameKind.kind == 3)) {
         weather = CourseVariantFiles[course][StuntCourseVariants[course][GameKind.difficulty]].weatherType;
-        MovieFilePathList[course][weather][GameKind.difficulty]; // fakematch
+        DEBUG_PRINT("movie %s\n", MovieFilePathList[course][weather][GameKind.difficulty]);
         return MovieFilePathList[course][weather][GameKind.difficulty];
     }
-    MovieFilePathList[course][WeatherForecast[WeatherOrRaceIndex]][GameKind.difficulty]; // fakematch
+    DEBUG_PRINT("movie %s\n", MovieFilePathList[course][WeatherForecast[WeatherOrRaceIndex]][GameKind.difficulty]);
     return MovieFilePathList[course][WeatherForecast[WeatherOrRaceIndex]][GameKind.difficulty];
 }
 
@@ -7922,16 +7923,14 @@ void PickChampionshipWeatherForecast(void) {
         idx = rand() % 10;
     }
     WeatherForecast = forecasts[idx];
-    // TODO: a dead read, probably left by stripped debug output. The original keeps diff and the unit's .data base
-    // in saved registers across rand() with no use after it, which only a dead use after the pick gives (the
-    // compiler computes liveness before it deletes dead instructions). Any read of an object in this .data indexed
-    // by diff matches, so which one is a guess.
-    WeatherDebugNames[diff];
+    // The original keeps diff and the unit's .data base in saved registers across rand() with no use after it,
+    // which only a dead use after the pick gives (the compiler computes liveness before it deletes dead
+    // instructions). Any read of an object in this .data indexed by diff matches, so which one is a guess.
+    DEBUG_PRINT("weather %s\n", WeatherDebugNames[diff]);
 }
 
 // For each course and race, picks one of the course's weather variants whose weather is the forecast's.
-// TODO: the two dead reads at the top of the race loop are probably stripped debug output, like
-// PickChampionshipWeatherForecast's. The original sign-extends race before the candidates memset, which only a use
+// TODO: the two DEBUG_PRINTs at the top of the race loop are a guess, like PickChampionshipWeatherForecast's. The original sign-extends race before the candidates memset, which only a use
 // of WeatherForecast[race] there gives (51 to 41 lines), and saves r16-r31 with r17 and r26 never used: two dead
 // values live across the memset, which a dead read keeps (the compiler computes liveness before it deletes dead
 // instructions). WeatherDebugNames[...] around the forecast keeps its hoisted base in a saved register (41, frame
@@ -7971,8 +7970,8 @@ void PickWeatherVariantPerCourse(void) {
     memset(CourseVariantPerRace, 0, sizeof(CourseVariantPerRace));
     for (course = 0; course < 10; course++) {
         for (race = 0; race < count; race++) {
-            WeatherDebugNames[WeatherForecast[race]];
-            WeatherDebugNames[GameKind.difficulty];
+            DEBUG_PRINT("forecast %s, difficulty %s\n", WeatherDebugNames[WeatherForecast[race]],
+                        WeatherDebugNames[GameKind.difficulty]);
             n = 0;
             memset(candidates, 0, sizeof(candidates));
             forecast = &WeatherForecast[race];
@@ -7997,10 +7996,8 @@ void PickWeatherVariantPerCourse(void) {
         }
     }
     for (course = 0; course < 10; course++) {
-        // TODO: only a dead read gives the unrolled empty loop and its trailing branches, so this is probably
-        // stripped debug code
         for (race = 0; race < count; race++) {
-            CourseVariantPerRace[course][race];
+            DEBUG_PRINT("%d ", CourseVariantPerRace[course][race]);
         }
     }
 }

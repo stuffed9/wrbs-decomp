@@ -6,6 +6,7 @@
 #include <wr/rideranim.h>
 #include <wr/vecmacros.h>
 #include <wr/wrAnim.h>
+#include <wr/debugprint.h>
 
 // The rider's stunt poses: the animation sampled into the pose slot, then bent by the jetski's side slip
 // around an event frame of the animation.
@@ -475,9 +476,9 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
             BlendPoseSlotsMaybe(slot, slot, handstand, (frame - start) / range);
         }
     }
-    // TODO: a dead read, probably left by stripped debug output: a dead use of playerId here keeps it live across
-    // the calls above, like the original, and any read of a table indexed by playerId matches as well.
-    HandstandSlipLean[playerId];
+    // A dead use of playerId here keeps it live across the calls above, like the original; any read of a table
+    // indexed by playerId matches as well.
+    DEBUG_PRINT("slip lean %f\n", HandstandSlipLean[playerId]);
     return nextFrame;
 }
 

@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-61 functions: 0 open, 8 improved, 53 stuck, 0 data-blocked.
+60 functions: 0 open, 8 improved, 52 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -26,7 +26,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | UpdateWaveZones | 33 | struct | 2 | 0xA8C | 7 | 2026-12-04 | stuck |  | registers: preheader andc sched pick, column and row loops |
 | binView | SetMaterialTevStages | 2 | regs |  | 0xE2C | 7 | 2026-12-05 | stuck |  | registers only: env bit r4 vs r0; needs one node more on the env chain, no peephole-folded spelling gives it |
 | wrSound | InitSound | 23 | struct | 3 | 0x1DC | 7 | 2026-12-05 | stuck |  | registers only; outputMode is a temp in the original; r29-r31 claim order, not the VN copy |
-| wrAnimal | RegisterAnimalPrisms | 4 | regs |  | 0x164 | 7 | 2026-12-05 | stuck | local-propagated-in-pass-2 | registers only: type propagation skipped in IR pass 1; only a dead read/copy (fakematch) does it |
 | wrMemCard | DrawMemCardMessageBox | 24 | struct | 4 | 0x1FC | 7 | 2026-12-05 | stuck |  | registers plus one kept copy; .g load waits on .r store (sched deps per object, not field) |
 | wrAudioVisualizer | FFTStereo | 66 | struct | 4 | 0x284 | 7 | 2026-12-05 | stuck |  | registers + first swap temp slot: w.re/w.im numbered like struct-split/later-web @ objects |
 | wrjetski | ReseedHullIfMisoriented | 4 | struct | 4 | 0x454 | 7 | 2026-12-05 | stuck |  | scheduling tie only, 4 lines: optimizecomm fixes the tree |

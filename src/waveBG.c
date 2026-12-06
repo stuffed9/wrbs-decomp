@@ -4,6 +4,7 @@
 #include <placeholder.h>
 #include <wr/gamestate.h>
 #include <string.h>
+#include <wr/debugprint.h>
 #include <wr/waveBG.h>
 #include <wr/wrMain.h>
 #include <wr/wrMemCard.h>
@@ -878,8 +879,8 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
 
 // TODO: 44 wrong lines, 0 with registers masked.
 // The original keeps the ring's x in a saved register (r24, its conversion slot 0x38 above the height's 0x28),
-// where ours folds x into the index without the ring loop's `(void)x;`, a dead read like the stripped debug code
-// of CpuComputeAimPoint and wrRace (104 wrong lines, 22 masked, without it). `(void)(centerX + x);` works too;
+// where ours folds x into the index without the ring loop's DEBUG_PRINT of `centerX + x` (104 wrong lines, 22
+// masked, without it); `(void)x` or `(s32)x` as the argument work too, and plain `x`, `y` or `index` don't;
 // `x;`, `if (x) {}`, an `if (0)` OSReport, an empty inline stub taking x, `dx = x;` or a dead local don't, and
 // neither does reading y or index too. Spelling the velocity store's index in another shape than `index` also
 // keeps x, but no one writes the same cell two ways on adjacent lines. Tried without effect (all 104 or worse): a
@@ -1004,7 +1005,7 @@ void WaveBGUpdateLoadingScreen(void) {
         index = centerX + ((centerY + y) << 7) + x;
         WaveBGRippleGrid[index].height = 2048.0f * SinTable[WaveBGBrushRingPhase & 0xFFF];
         WaveBGRippleGrid[index].velocity = 0;
-        (void)x; // TODO: a dead read, probably stripped debug code (see above)
+        DEBUG_PRINT("ring column %d\n", centerX + x);
     }
 
     // A dip inside it.
@@ -2732,7 +2733,7 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
         for (gx = left; gx < right; gx++) {
             texX = texWidth * (gx - leftRaw) / width;
             mask = *(u8*)(texData + texX + texRow);
-            (void)texX; // fakematch: keeps texX from being propagated into the load; without it, 27 (registers only)
+            DEBUG_PRINT("texX %d\n", (int)texX);
             if (mask != 0) {
                 WaveBGRippleGrid[(gy << 7) + gx].height = strength * mask >> 8;
                 WaveBGRippleGrid[(gy << 7) + gx].velocity = 0;
