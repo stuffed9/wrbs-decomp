@@ -1253,9 +1253,15 @@ void WaveGenInit(s32 course, s32 weather) {
 // (cell/cur/col's induction value in the column loop, cur and diff in the row loop). mwcc_sched can't tell, as the
 // preheader holds code hoisted out of the zone loop; `lap = maxLap - 1; lap = MAX_ZERO(lap);`, `maxLap--`, an `if`
 // clamp and other declaration orders of lap and maxLap don't move it.
+// Why: the lis of JetSkis is one step higher (lis, addi, then the mr into the j loop's strength-reduced base), and the
+// andc would win the tie. lap computed in the zone loop, maxLap clamped in place, or the clamp written inline in both
+// shifts change much more (144 to 238 lines); `x & ~(x >> 31)` and `lap &= ~(lap >> 31)` change nothing.
 // mwcc_explain: no declaration order gives the loops' registers, the graph differs; rewrite_search finds nothing.
 // Tried in the column and row loops: every pair of cell/cur/prev and of row/col/i/j, the pattern loop's pointer as
 // cur or prev, cur set in the loop, cur from cells, both stepped, the steps in the for header (all the same or worse).
+// Also the same or worse: here/next as in UpdateJetSkiWake, declared at the top, in the if or in the for (block scope
+// changes nothing); diff and sum as function locals; the coupling written without locals, with height locals, sum
+// first, `sum + diff`, or `v = v + diff - sum`. mwcc_explain's annealing wants cell and cur numbered later than now.
 // The damping loop's pointer is cur, the variable of the loops before it (cell there: 45 lines instead of 33).
 // `lap + 8` is written in both shifts: a lapBit local scheduled its `addi` elsewhere (163 lines instead of 83).
 // The 4 bytes of PAD_STACK are below vel (83 to 70, r1 offsets only).
