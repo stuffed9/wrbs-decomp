@@ -1610,6 +1610,13 @@ static inline void* WaveAlloc(u32 size) {
 // mwcc_whatif: the only reversal that helps leaves the message's lis in the loop (43 lines, 4 masked, with i, j and
 // the pointers almost right), so the message's register comes from its loop-invariant hoist: in the original the
 // hoisted address is coloured last, as if it had another number or degree; no spelling found for that.
+// The hoist is the backend's (CodeMotion.c), which keeps the virtual register that codegen gave the address at the
+// call, so the original numbered it later: mwcc_explain --replay with it after the memset temps of the j loop puts
+// it in the first simplify pass and gives r22 (11 wrong registers to 8); with j numbered above i (as if declared
+// first) and the WavePatchArray base CSE above the dim * dim CSE too, 3 are left (half * half, half - 1, the
+// span loop's conversion constant). The string is at .data+0x108, so it is not a pooled address.
+// Tried: the test as `!(a != NULL && ...)` (same code), as a ternary or `||` expression statement (185, 221),
+// dim * dim written in the loops instead of numVerts (70 to 81-102), each with j declared before i.
 void WavePatchInit(s32 player, s32 numPatches) {
     u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     s8 rings[48][48];

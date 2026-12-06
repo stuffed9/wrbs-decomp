@@ -223,6 +223,7 @@ Reading it:
   Not ported: `trace.realize`, which writes source variants for an edit.
   Our annealing search runs its restarts in parallel, each with its own seed, so its solutions differ from mwcc-tools' for the same seed; and it keeps the parameters in place, which mwcc-tools can only do by leaving them out of the search.
   Not solved yet: in LoadSoundVolumeTables it named the loop's hoisted load of `SfxVolFileData` as kept in a local, and the local changed other code (22 wrong lines to 31); in DrawStuntModeCourseSelectWeatherFadeIn it named the inner index of the weather lookup as computed first, which its `TODO` had already tried as a `variant` local.
+  Not solved either: in WavePatchInit it numbers the OSPanic message's address, which the backend's code motion hoists out of the loop with the register that codegen gave it at the call, after the memsets that follow the call; no spelling gives that (see its `TODO`).
 - `;@N` after an instruction in a listing is the source line of the statement that generated it, and the summary shows it after "first set by"; values made by later passes (hoisted, CSE) have none.
 - `--diff` is for structural differences: it says which statement to rewrite, without `marker__` calls.
   Our instructions carry their line from the compiler; an instruction that a later pass made (spill code, a peephole rewrite) gets the line of the instruction next to it in that pass's listing, marked `~`.

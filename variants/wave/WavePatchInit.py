@@ -705,7 +705,153 @@ VARIANTS = {'halfSq before dim': [('    s32 dim;\n'
                          '(int)numVerts);\n')],
  'print numPatches numVerts': [('    DEBUG_PRINT("WavePatchInit: %d verts per patch\\n", (int)numVerts);\n',
                                 '    DEBUG_PRINT("WavePatchInit: %d patches, %d verts\\n", NumWavePatches, '
-                                '(int)numVerts);\n')]}
+                                '(int)numVerts);\n')],
+ 'panic not and': [('            if (WavePatchArray[i].vertsBuf[j] == NULL || WavePatchArray[i].nbtBuf[j] == NULL ||\n'
+                    '                WavePatchArray[i].texBuf[j][0] == NULL || WavePatchArray[i].texBuf[j][1] == NULL '
+                    '||\n'
+                    '                WavePatchArray[i].colorsBuf[j] == NULL) {\n'
+                    '                OSPanic(__FILE__, 2852, "WavePatchInit: error, cannot allocate memory!!\\n");\n'
+                    '            }\n',
+                    '            if (!(WavePatchArray[i].vertsBuf[j] != NULL && WavePatchArray[i].nbtBuf[j] != NULL '
+                    '&&\n'
+                    '                WavePatchArray[i].texBuf[j][0] != NULL && WavePatchArray[i].texBuf[j][1] != NULL '
+                    '&&\n'
+                    '                WavePatchArray[i].colorsBuf[j] != NULL)) {\n'
+                    '                OSPanic(__FILE__, 2852, "WavePatchInit: error, cannot allocate memory!!\\n");\n'
+                    '            }\n')],
+ 'panic ternary': [('            if (WavePatchArray[i].vertsBuf[j] == NULL || WavePatchArray[i].nbtBuf[j] == NULL ||\n'
+                    '                WavePatchArray[i].texBuf[j][0] == NULL || WavePatchArray[i].texBuf[j][1] == NULL '
+                    '||\n'
+                    '                WavePatchArray[i].colorsBuf[j] == NULL) {\n'
+                    '                OSPanic(__FILE__, 2852, "WavePatchInit: error, cannot allocate memory!!\\n");\n'
+                    '            }\n',
+                    '            (WavePatchArray[i].vertsBuf[j] != NULL && WavePatchArray[i].nbtBuf[j] != NULL &&\n'
+                    '                WavePatchArray[i].texBuf[j][0] != NULL && WavePatchArray[i].texBuf[j][1] != NULL '
+                    '&&\n'
+                    '                WavePatchArray[i].colorsBuf[j] != NULL) ? (void)0 : OSPanic(__FILE__, 2852, '
+                    '"WavePatchInit: error, cannot allocate memory!!\\n");\n')],
+ 'panic oror': [('            if (WavePatchArray[i].vertsBuf[j] == NULL || WavePatchArray[i].nbtBuf[j] == NULL ||\n'
+                 '                WavePatchArray[i].texBuf[j][0] == NULL || WavePatchArray[i].texBuf[j][1] == NULL ||\n'
+                 '                WavePatchArray[i].colorsBuf[j] == NULL) {\n'
+                 '                OSPanic(__FILE__, 2852, "WavePatchInit: error, cannot allocate memory!!\\n");\n'
+                 '            }\n',
+                 '            (WavePatchArray[i].vertsBuf[j] != NULL && WavePatchArray[i].nbtBuf[j] != NULL &&\n'
+                 '                WavePatchArray[i].texBuf[j][0] != NULL && WavePatchArray[i].texBuf[j][1] != NULL &&\n'
+                 '                WavePatchArray[i].colorsBuf[j] != NULL) || (OSPanic(__FILE__, 2852, "WavePatchInit: '
+                 'error, cannot allocate memory!!\\n"), 0);\n')],
+ 'j before i': [('    s32 i;\n    s32 j;\n    s32 half;\n', '    s32 j;\n    s32 i;\n    s32 half;\n')],
+ 'j before i + ternary': [('    s32 i;\n    s32 j;\n    s32 half;\n', '    s32 j;\n    s32 i;\n    s32 half;\n'),
+                          ('            if (WavePatchArray[i].vertsBuf[j] == NULL || WavePatchArray[i].nbtBuf[j] == '
+                           'NULL ||\n'
+                           '                WavePatchArray[i].texBuf[j][0] == NULL || WavePatchArray[i].texBuf[j][1] '
+                           '== NULL ||\n'
+                           '                WavePatchArray[i].colorsBuf[j] == NULL) {\n'
+                           '                OSPanic(__FILE__, 2852, "WavePatchInit: error, cannot allocate '
+                           'memory!!\\n");\n'
+                           '            }\n',
+                           '            (WavePatchArray[i].vertsBuf[j] != NULL && WavePatchArray[i].nbtBuf[j] != NULL '
+                           '&&\n'
+                           '                WavePatchArray[i].texBuf[j][0] != NULL && WavePatchArray[i].texBuf[j][1] '
+                           '!= NULL &&\n'
+                           '                WavePatchArray[i].colorsBuf[j] != NULL) ? (void)0 : OSPanic(__FILE__, '
+                           '2852, "WavePatchInit: error, cannot allocate memory!!\\n");\n')],
+ 'j before i + oror': [('    s32 i;\n    s32 j;\n    s32 half;\n', '    s32 j;\n    s32 i;\n    s32 half;\n'),
+                       ('            if (WavePatchArray[i].vertsBuf[j] == NULL || WavePatchArray[i].nbtBuf[j] == NULL '
+                        '||\n'
+                        '                WavePatchArray[i].texBuf[j][0] == NULL || WavePatchArray[i].texBuf[j][1] == '
+                        'NULL ||\n'
+                        '                WavePatchArray[i].colorsBuf[j] == NULL) {\n'
+                        '                OSPanic(__FILE__, 2852, "WavePatchInit: error, cannot allocate '
+                        'memory!!\\n");\n'
+                        '            }\n',
+                        '            (WavePatchArray[i].vertsBuf[j] != NULL && WavePatchArray[i].nbtBuf[j] != NULL &&\n'
+                        '                WavePatchArray[i].texBuf[j][0] != NULL && WavePatchArray[i].texBuf[j][1] != '
+                        'NULL &&\n'
+                        '                WavePatchArray[i].colorsBuf[j] != NULL) || (OSPanic(__FILE__, 2852, '
+                        '"WavePatchInit: error, cannot allocate memory!!\\n"), 0);\n')],
+ 'j before i + not and': [('    s32 i;\n    s32 j;\n    s32 half;\n', '    s32 j;\n    s32 i;\n    s32 half;\n'),
+                          ('            if (WavePatchArray[i].vertsBuf[j] == NULL || WavePatchArray[i].nbtBuf[j] == '
+                           'NULL ||\n'
+                           '                WavePatchArray[i].texBuf[j][0] == NULL || WavePatchArray[i].texBuf[j][1] '
+                           '== NULL ||\n'
+                           '                WavePatchArray[i].colorsBuf[j] == NULL) {\n'
+                           '                OSPanic(__FILE__, 2852, "WavePatchInit: error, cannot allocate '
+                           'memory!!\\n");\n'
+                           '            }\n',
+                           '            if (!(WavePatchArray[i].vertsBuf[j] != NULL && WavePatchArray[i].nbtBuf[j] != '
+                           'NULL &&\n'
+                           '                WavePatchArray[i].texBuf[j][0] != NULL && WavePatchArray[i].texBuf[j][1] '
+                           '!= NULL &&\n'
+                           '                WavePatchArray[i].colorsBuf[j] != NULL)) {\n'
+                           '                OSPanic(__FILE__, 2852, "WavePatchInit: error, cannot allocate '
+                           'memory!!\\n");\n'
+                           '            }\n')],
+ 'dim*dim inline, no numVerts': [('    s32 numVerts;\n', ''),
+                                 ('    numVerts = dim * dim;\n'
+                                  '    DEBUG_PRINT("WavePatchInit: %d verts per patch\\n", (int)numVerts);\n',
+                                  ''),
+                                 ('        WavePatchArray[i].gridDim = dim;\n'
+                                  '        WavePatchArray[i].numVerts = numVerts;\n'
+                                  '        for (j = 0;',
+                                  '        WavePatchArray[i].gridDim = dim;\n'
+                                  '        WavePatchArray[i].numVerts = dim * dim;\n'
+                                  '        for (j = 0;'),
+                                 ('        WavePatchArray[i].numVerts = numVerts;\n        WavePatchArray[i].vertsCur',
+                                  '        WavePatchArray[i].numVerts = dim * dim;\n'
+                                  '        WavePatchArray[i].vertsCur')],
+ 'dim*dim inline, print dim*dim': [('    s32 numVerts;\n', ''),
+                                   ('    numVerts = dim * dim;\n'
+                                    '    DEBUG_PRINT("WavePatchInit: %d verts per patch\\n", (int)numVerts);\n',
+                                    '    DEBUG_PRINT("WavePatchInit: %d verts per patch\\n", dim * dim);\n'),
+                                   ('        WavePatchArray[i].gridDim = dim;\n'
+                                    '        WavePatchArray[i].numVerts = numVerts;\n'
+                                    '        for (j = 0;',
+                                    '        WavePatchArray[i].gridDim = dim;\n'
+                                    '        WavePatchArray[i].numVerts = dim * dim;\n'
+                                    '        for (j = 0;'),
+                                   ('        WavePatchArray[i].numVerts = numVerts;\n'
+                                    '        WavePatchArray[i].vertsCur',
+                                    '        WavePatchArray[i].numVerts = dim * dim;\n'
+                                    '        WavePatchArray[i].vertsCur')],
+ 'dim*dim in loop 2 only': [('        WavePatchArray[i].numVerts = numVerts;\n        WavePatchArray[i].vertsCur',
+                             '        WavePatchArray[i].numVerts = dim * dim;\n        WavePatchArray[i].vertsCur')],
+ 'dim*dim in loop 1 only': [('        WavePatchArray[i].gridDim = dim;\n'
+                             '        WavePatchArray[i].numVerts = numVerts;\n'
+                             '        for (j = 0;',
+                             '        WavePatchArray[i].gridDim = dim;\n'
+                             '        WavePatchArray[i].numVerts = dim * dim;\n'
+                             '        for (j = 0;')],
+ 'dim*dim inline + j before i': [('    s32 numVerts;\n', ''),
+                                 ('    numVerts = dim * dim;\n'
+                                  '    DEBUG_PRINT("WavePatchInit: %d verts per patch\\n", (int)numVerts);\n',
+                                  ''),
+                                 ('        WavePatchArray[i].gridDim = dim;\n'
+                                  '        WavePatchArray[i].numVerts = numVerts;\n'
+                                  '        for (j = 0;',
+                                  '        WavePatchArray[i].gridDim = dim;\n'
+                                  '        WavePatchArray[i].numVerts = dim * dim;\n'
+                                  '        for (j = 0;'),
+                                 ('        WavePatchArray[i].numVerts = numVerts;\n        WavePatchArray[i].vertsCur',
+                                  '        WavePatchArray[i].numVerts = dim * dim;\n'
+                                  '        WavePatchArray[i].vertsCur'),
+                                 ('    s32 i;\n    s32 j;\n    s32 half;\n',
+                                  '    s32 j;\n    s32 i;\n    s32 half;\n')],
+ 'dim*dim inline print + j before i': [('    s32 numVerts;\n', ''),
+                                       ('    numVerts = dim * dim;\n'
+                                        '    DEBUG_PRINT("WavePatchInit: %d verts per patch\\n", (int)numVerts);\n',
+                                        '    DEBUG_PRINT("WavePatchInit: %d verts per patch\\n", dim * dim);\n'),
+                                       ('        WavePatchArray[i].gridDim = dim;\n'
+                                        '        WavePatchArray[i].numVerts = numVerts;\n'
+                                        '        for (j = 0;',
+                                        '        WavePatchArray[i].gridDim = dim;\n'
+                                        '        WavePatchArray[i].numVerts = dim * dim;\n'
+                                        '        for (j = 0;'),
+                                       ('        WavePatchArray[i].numVerts = numVerts;\n'
+                                        '        WavePatchArray[i].vertsCur',
+                                        '        WavePatchArray[i].numVerts = dim * dim;\n'
+                                        '        WavePatchArray[i].vertsCur'),
+                                       ('    s32 i;\n    s32 j;\n    s32 half;\n',
+                                        '    s32 j;\n    s32 i;\n    s32 half;\n')]}
 
 TRIED = {'halfSq before dim': "2026-12-04: 80/0 against the source's 77/0; seeded from an earlier agent's scratch file",
  'halfSq before size': "2026-12-04: 80/0 against the source's 77/0; seeded from an earlier agent's scratch file",
@@ -736,4 +882,17 @@ TRIED = {'halfSq before dim': "2026-12-04: 80/0 against the source's 77/0; seede
  'no print': "2026-12-06: 80/0 against the source's 70/0",
  'print dim': "2026-12-06: 80/0 against the source's 70/0",
  'print dim numVerts': "2026-12-06: 70/0 against the source's 70/0",
- 'print numPatches numVerts': "2026-12-06: 70/0 against the source's 70/0"}
+ 'print numPatches numVerts': "2026-12-06: 70/0 against the source's 70/0",
+ 'panic not and': "2026-12-06: 70/0 against the source's 70/0",
+ 'panic ternary': "2026-12-06: 185/113 against the source's 70/0",
+ 'panic oror': "2026-12-06: 221/155 against the source's 70/0",
+ 'j before i': "2026-12-06: 73/0 against the source's 70/0",
+ 'j before i + ternary': "2026-12-06: 188/113 against the source's 70/0",
+ 'j before i + oror': "2026-12-06: 224/155 against the source's 70/0",
+ 'j before i + not and': "2026-12-06: 73/0 against the source's 70/0",
+ 'dim*dim inline, no numVerts': "2026-12-06: 81/0 against the source's 70/0",
+ 'dim*dim inline, print dim*dim': "2026-12-06: 99/0 against the source's 70/0",
+ 'dim*dim in loop 2 only': "2026-12-06: 70/0 against the source's 70/0",
+ 'dim*dim in loop 1 only': "2026-12-06: 70/0 against the source's 70/0",
+ 'dim*dim inline + j before i': "2026-12-06: 84/0 against the source's 70/0",
+ 'dim*dim inline print + j before i': "2026-12-06: 102/0 against the source's 70/0"}
