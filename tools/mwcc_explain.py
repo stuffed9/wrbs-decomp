@@ -277,7 +277,7 @@ def mask_frame(line):
 
 
 def disasm(obj, fn):
-    s = os.path.join(OUT, "explain.s")
+    s = obj + ".s"   # per unit: runs on other units in parallel (explain_sweep.py) must not share it
     r = subprocess.run([os.path.abspath(os.path.join("build", "tools", "dtk.exe")), "elf", "disasm", obj, s],
                        capture_output=True, text=True)
     if r.returncode:

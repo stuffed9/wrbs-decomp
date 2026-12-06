@@ -265,14 +265,15 @@ def main():
         by_unit[unit].append(fn)
     old = {}
     jpath = os.path.join(OUT, "summary.json")
-    if args.resume and os.path.exists(jpath):
+    if os.path.exists(jpath):
         old = {(r["unit"], r["function"]): r for r in json.load(open(jpath, encoding="utf-8"))}
-    results = []
+    # the summary keeps the earlier results of functions not run now, as long as they are still queued
+    results = [r for k, r in old.items() if k in queue and k not in set(todo)]
 
     def do_unit(unit):
         out = []
         for fn in by_unit[unit]:
-            if (unit, fn) in old:
+            if args.resume and (unit, fn) in old and old[(unit, fn)]["verdict"] != "error":
                 out.append(old[(unit, fn)])
                 continue
             r = analyse(unit, fn, args)
