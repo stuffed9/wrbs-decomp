@@ -23,8 +23,17 @@ of an uninitialised value.
 When reads x boundaries is more than --max-variants, each read is only tried within --window boundaries of a line
 that uses it (the mode is printed).
 
+With --arith it tries arithmetic instead of plain reads: `x / 2`, `x / 10`, `x / 1000` and `x % 10` of each integer
+local and parameter (cast to s32 when unsigned), and `(s32)<read> / 2` and `/ 10` of each memory read. A signed
+division by a constant leaves a carry instruction that is deleted only after colouring, so it holds a register
+(the dead carry section of docs/matching/register-allocation.md; RaceResultsScreenInit). A hit says the original
+had a dead value there, not which one: the printed value is a stand-in until something plausible fits.
+Results go to build/print_probe_arith/ instead.
+
 Options:
   -j N              parallel compiles (default: half the logical CPUs)
+  --arith           arithmetic of locals and reads instead of plain reads (see above)
+  --status S,...    with --queue, only the functions with these statuses (e.g. stuck)
   --max-variants N  above this, use the window (default 6000)
   --window W        boundaries on each side of a use, in window mode (default 4)
   --top N           improvements to print (default 15)
@@ -53,10 +62,15 @@ import try_variants as tv  # noqa: E402
 
 ROOT = tv.ROOT
 OUT = os.path.join(ROOT, "build", "print_probe")
+OUT_ARITH = os.path.join(ROOT, "build", "print_probe_arith")
 INCLUDE = "#include <wr/debugprint.h>\n"
 
 SCALARS = {"s8", "u8", "s16", "u16", "s32", "u32", "s64", "u64", "f32", "f64", "int", "short", "char", "long",
            "float", "double", "BOOL", "bool", "unsigned", "signed", "size_t", "vu8", "vu16", "vu32", "vs32"}
+SIGNED_SCALARS = {"s8", "s16", "s32", "s64", "int", "short", "char", "long", "BOOL", "bool", "signed", "vs32"}
+INT_SCALARS = SIGNED_SCALARS | {"u8", "u16", "u32", "u64", "unsigned", "size_t", "vu8", "vu16", "vu32"}
+ARITH_LOCAL = ("/ 2", "/ 10", "/ 1000", "% 10")     # --arith, on integer locals and parameters
+ARITH_READ = ("/ 2", "/ 10")                        # --arith, on memory reads (cast: their type isn't known)
 KEYWORDS = tv.C_KEYWORDS | tv.CONTROL | {"sizeof", "return", "typedef"}
 DECL = re.compile(r"^\s*(?:(?:const|static|volatile|register|unsigned|signed|struct|union|enum)\s+)*"
                   r"([A-Za-z_]\w*)\b\s*((?:\*\s*)*)([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*(?:=|,|;)")
@@ -273,6 +287,32 @@ class Function:
                     found.setdefault("(int)" + name, set()).update(uses)
         return {k: sorted(v) for k, v in found.items()}
 
+    def arith_reads(self, globals_, volatiles):
+        """{expression: [line indices]}: signed divisions and remainders by constants of the integer locals and
+        parameters and of the memory reads, for --arith. A signed division by a constant leaves a carry
+        instruction (srawi, addze) that the compiler deletes only after colouring, so it holds a register
+        (docs/matching/register-allocation.md, the dead carry section)."""
+        found = {}
+        own_volatile = {name for i in range(self.first_line, self.last_line + 1)
+                        if "volatile" in self.code[i] and is_decl_line(self.code[i])
+                        for name, _, _ in decl_names(self.code[i])}
+        for name, (typ, ptr) in list(self.locals.items()) + list(self.params.items()):
+            if ptr or typ not in INT_SCALARS or name in own_volatile:
+                continue
+            uses = {i for i in range(self.first_line, self.last_line)
+                    if re.search(r"\b%s\b" % re.escape(name), self.code[i]) and not is_decl_line(self.code[i])}
+            if not uses:
+                continue
+            x = name if typ in SIGNED_SCALARS else "(s32)" + name
+            for op in ARITH_LOCAL:
+                found.setdefault("%s %s" % (x, op), set()).update(uses)
+        for expr, uses in self.reads(globals_, volatiles).items():
+            if expr.startswith("(int)"):
+                continue
+            for op in ARITH_READ:
+                found.setdefault("(s32)%s %s" % (expr, op), set()).update(uses)
+        return {k: sorted(v) for k, v in found.items()}
+
     def ids_ready(self, expr, line):
         """Every local that expr names has appeared before line."""
         for name in re.findall(r"[A-Za-z_]\w*", expr):
@@ -332,7 +372,7 @@ def fmt_for(expr):
     return expr.replace("\\", "").replace('"', "'") + " %d\\n"
 
 
-def probe(unit, fn, jobs, max_variants, window, top, quiet=False, src_file=None):
+def probe(unit, fn, jobs, max_variants, window, top, quiet=False, src_file=None, arith=False):
     t0 = time.time()
     args = types.SimpleNamespace(unit=unit, function=fn, mw_version=None, full=False, no_cache=False, jobs=jobs)
     os.chdir(ROOT)
@@ -350,7 +390,7 @@ def probe(unit, fn, jobs, max_variants, window, top, quiet=False, src_file=None)
     func = Function(src, fn)
     globals_, volatiles = project_names()
     bounds = func.boundaries()
-    reads = func.reads(globals_, volatiles)
+    reads = func.arith_reads(globals_, volatiles) if arith else func.reads(globals_, volatiles)
     pairs = []
     for expr, uses in reads.items():
         for x, ind in bounds:
@@ -412,8 +452,9 @@ def probe(unit, fn, jobs, max_variants, window, top, quiet=False, src_file=None)
                     "context": orig.split("\n")[variants[n][1] - 1].strip() if variants[n][1] > 0 else "",
                     "masked": s["masked"], "left": s["left"]} for s, n, _ in better[:200]],
     }
-    os.makedirs(OUT, exist_ok=True)
-    with open(os.path.join(OUT, "%s.%s.json" % (unit.replace("/", "_"), fn)), "w", encoding="utf-8") as f:
+    out_dir = OUT_ARITH if arith else OUT
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "%s.%s.json" % (unit.replace("/", "_"), fn)), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1)
     if not quiet or better:
         print("  before: masked %d, left %d; %d did not compile; %d lower the count; %.0f s" % (
@@ -423,19 +464,20 @@ def probe(unit, fn, jobs, max_variants, window, top, quiet=False, src_file=None)
     return out
 
 
-def queue_functions():
+def queue_functions(statuses=None):
     rows = []
     with open(os.path.join(ROOT, "decompilation_queue.md"), encoding="utf-8") as f:
         for line in f:
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
             if len(cells) > 3 and line.startswith("|") and cells[0] not in ("unit", "---") \
                     and not cells[0].startswith("-"):
-                rows.append((cells[0], cells[1]))
+                if not statuses or (len(cells) > 8 and cells[8] in statuses):
+                    rows.append((cells[0], cells[1]))
     return rows
 
 
-def write_summary(results):
-    lines = ["# Print-probe sweep", "",
+def write_summary(results, arith=False):
+    lines = ["# Print-probe sweep" + (" (--arith)" if arith else ""), "",
              "| unit | function | before | best | left before | left after | variants | best variant |",
              "|---|---|---|---|---|---|---|---|"]
     for r in results:
@@ -446,7 +488,7 @@ def write_summary(results):
         lines.append("| %s | %s | %d | %s | %d | %s | %d | %s |" % (
             r["unit"], r["function"], r["before"]["masked"], b["masked"] if b else "-", r["before"]["left"],
             b["left"] if b else "-", r["variants"], ("`%s`" % b["name"]) if b else ""))
-    with open(os.path.join(OUT, "summary.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT_ARITH if arith else OUT, "summary.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
 
@@ -462,34 +504,36 @@ def main():
     ap.add_argument("--window", type=int, default=4)
     ap.add_argument("--top", type=int, default=15)
     ap.add_argument("--src", help="probe this file instead of src/<unit>.c, compiled as it would be")
+    ap.add_argument("--arith", action="store_true")
+    ap.add_argument("--status", help="with --queue, only these statuses (comma-separated)")
     args = ap.parse_args()
     if args.queue == bool(args.function):
         ap.error("pass <unit> <function> or --queue")
     if not args.queue:
         probe(args.unit, args.function, args.jobs, args.max_variants, args.window, args.top,
-              src_file=os.path.abspath(args.src) if args.src else None)
+              src_file=os.path.abspath(args.src) if args.src else None, arith=args.arith)
         return
     results = []
-    todo = queue_functions()
+    todo = queue_functions(args.status.split(",") if args.status else None)
     if args.only_unit:
         todo = [t for t in todo if t[0] in args.only_unit]
     for n, (unit, fn) in enumerate(todo):
-        jpath = os.path.join(OUT, "%s.%s.json" % (unit.replace("/", "_"), fn))
+        jpath = os.path.join(OUT_ARITH if args.arith else OUT, "%s.%s.json" % (unit.replace("/", "_"), fn))
         print("[%d/%d] " % (n + 1, len(todo)), end="", flush=True)
         if args.resume and os.path.exists(jpath):
             print("%s %s: done before" % (unit, fn))
             results.append(json.load(open(jpath, encoding="utf-8")))
             continue
         try:
-            results.append(probe(unit, fn, args.jobs, args.max_variants, args.window, args.top))
+            results.append(probe(unit, fn, args.jobs, args.max_variants, args.window, args.top, arith=args.arith))
         except (Exception, SystemExit) as e:
             msg = "%s: %s" % (type(e).__name__, e)
             print("%s %s: FAILED %s" % (unit, fn, msg), flush=True)
             traceback.print_exc()
             results.append({"unit": unit, "function": fn, "error": msg})
-        write_summary(results)
-    write_summary(results)
-    print("summary: %s" % os.path.relpath(os.path.join(OUT, "summary.md")))
+        write_summary(results, args.arith)
+    write_summary(results, args.arith)
+    print("summary: %s" % os.path.relpath(os.path.join(OUT_ARITH if args.arith else OUT, "summary.md")))
 
 
 if __name__ == "__main__":

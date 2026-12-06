@@ -96,6 +96,8 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
   The dead instruction's source can be the hidden value too: the first scheduling run puts a `srawi` with no consumer last in its block, so the load that feeds it lives across everything scheduled before it, even a spill reload inserted later.
   Seen here: InitCourseNST's spilled `k` was reloaded into `r0` for the loop's compare where the original has `r3`; `DEBUG_PRINT("%d", scene->numObjects / 2);` at the end of the loop body put the `lhz` of `numObjects` in `r0` across the reload (4 wrong lines to 0 masked); a power of two or `>> 1` works there, a divisor that is not a power of two doesn't (25: its constant loads stay), and InitWallCollisionGrid is the reverse (`prims / 1000` with `s32` locals gives 0, `prims / 32` 10).
   Not kept in either: no meaning was found for the printed value.
+  The user ruled all four of these (InitCourseNST, InitWallCollisionGrid, InitTerrainCollisionGrid, CourseSelectCycleCourse) fakematches for now (2026-12-06): the mechanism is real, but none of the dead values reads like something a developer wrote, so they stay as leads for finding a plausible variation, not as matches.
+  `print_probe.py --arith` searches for these dead values in any function: a hit says that the original had one there, not which one.
 - **A named local that feeds a call argument moves its computation before the argument moves**: if the original computes an argument in `r3` before setting up `r3`, the value was a local.
 - **A constant used twice from one register (`li rN, K` next to a use of `rV` that also holds `K`) is one variable.**
 - **The store order of a chained assignment names the inner target**, and the chain changes the colouring of the whole function.
