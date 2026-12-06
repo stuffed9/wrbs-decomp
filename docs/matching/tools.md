@@ -21,7 +21,7 @@ Contents (read the first six sections in full; the last three are reference for 
 
 | Tool | What it does | Command |
 |---|---|---|
-| `decomp_queue.py` | Keeps `decompilation_queue.md`, the queue of nonmatching functions; the `decomp-queue` skill is the workflow | `refresh`, `pick N`, `record <status> <fn>...`, `show` |
+| `decomp_queue.py` | Keeps `decompilation_queue.md`, the queue of nonmatching functions; `pick` returns only open (with a lead) and improved ones, stuck ones stay parked until `reopen`; the `decomp-queue` skill is the workflow | `refresh`, `pick N`, `record <status> <fn>... [--lead TEXT]`, `reopen <fn>... --lead TEXT`, `show` |
 | `near_misses.py` | Scores every function of the NonMatching units in about 12 s, with the kind of difference (`regs`, `frame`, `regs+fr`, `struct N`), the missing functions, and the units with 3 or fewer left | `near_misses.py [--max N] [--kind struct] [<unit>...]` |
 | `link_cost.py` | Ranks the TUs by what is left before they link, and which data sections have no split | `ninja progress` first, then `link_cost.py [--top N]` |
 | `tu_brief.py` | Writes `build/brief/<unit>.md` (functions, status, callees, data) and `build/brief/<unit>.m2c.c` (m2c drafts) | `tu_brief.py <unit> [--all]` |

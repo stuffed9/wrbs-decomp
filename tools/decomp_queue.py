@@ -4,25 +4,34 @@
 usage:
   decomp_queue.py refresh
   decomp_queue.py pick [N]
-  decomp_queue.py record STATUS FUNCTION [FUNCTION...] [--note TEXT] [--group NAME] [--no-attempt | --attempts N]
+  decomp_queue.py record STATUS FUNCTION [FUNCTION...] [--note TEXT] [--lead TEXT] [--group NAME]
+                         [--no-attempt | --attempts N]
+  decomp_queue.py reopen FUNCTION [FUNCTION...] --lead TEXT
   decomp_queue.py show [--unit UNIT] [--status STATUS]
+
+Stuck functions are parked: pick never returns them. One goes back to open only with a lead, a one-line reason
+to try it again that its last attempt didn't have (a new rule, tool or sweep hit, another function's fix, a
+change of its count). Retrying a stuck function with nothing new is the round robin that stopped paying off.
 
 refresh  scans every game unit marked NonMatching in configure.py (with near_misses.py's scan), updates the
          wrong-line counts, adds the nonmatching functions that aren't queued yet, and drops the ones that match.
          A new function with a TODO comment right above its definition starts at 1 attempt (earlier work).
-         A stuck or data-blocked function whose count changed goes back to open: something changed it.
-pick     prints the next N picks (default 5): fewest attempts first, then open before improved before stuck,
-         then the fewest lines left to fix (for struct, the lines still wrong with registers and r1 offsets
-         masked), then size. data-blocked functions are never picked. A group counts as one pick and comes
-         out whole.
+         A stuck or data-blocked function whose count changed goes back to open, with the change as its lead.
+pick     prints the next N picks (default 5) of the open and improved functions: open before improved, then
+         the fewest lines left to fix (for struct, the lines still wrong with registers and r1 offsets masked),
+         then fewest attempts, then size. stuck and data-blocked functions are never picked. A group comes out
+         whole and counts as one pick; it is picked when any of its members is open or improved. When fewer
+         than N are pickable, it says so: run fewer agents, don't fill the session with parked functions.
 record   rebuilds the functions' units and records an attempt: attempts + 1, today's date, the new counts and
          STATUS (open, improved, stuck, data-blocked, or keep for the current one). A function that matches now
-         is removed, whatever STATUS.
-         --note replaces the one-line note (the details belong in the TODO above the function, not here);
-         --group puts the functions in one group (a family with one shared cause), --group "" takes them out;
-         --no-attempt changes status, note or group without counting an attempt; --attempts N sets the count
-         and leaves the date (to seed work done before the queue existed).
-show     prints the queue in pick order.
+         is removed, whatever STATUS. An attempt uses up the lead (the column is cleared).
+         open needs --lead: say what is new. --note replaces the one-line note (the details belong in the TODO
+         above the function, not here); --lead sets the lead; --group puts the functions in one group (a family
+         with one shared cause), --group "" takes them out; --no-attempt changes status, note, lead or group
+         without counting an attempt; --attempts N sets the count and leaves the date (to seed work done before
+         the queue existed).
+reopen   sets the functions open with the lead, without a rebuild and without counting an attempt.
+show     prints the queue in pick order, the parked functions last.
 
 FUNCTION is a function name, or UNIT:FUNCTION when the name is in several units.
 Run from wrbs-decomp, with ../venv/Scripts/python.exe.
@@ -39,16 +48,19 @@ from near_misses import ROOT, nonmatching_game_units, scan  # noqa: E402
 QUEUE = os.path.join(ROOT, "decompilation_queue.md")
 STATUSES = ("open", "improved", "stuck", "data-blocked")
 STATUS_RANK = {"open": 0, "improved": 1, "stuck": 2, "data-blocked": 3}
-COLUMNS = ("unit", "function", "wrong", "kind", "left", "size", "attempts", "last", "status", "group", "note")
+COLUMNS = ("unit", "function", "wrong", "kind", "left", "size", "attempts", "last", "status", "group", "lead",
+           "note")
 
 HEADER = """# Decompilation queue
 
-The nonmatching game functions, with how often each was attempted, so that a session doesn't start on the same hard functions as the last one.
-It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queue` skill): don't edit the table by hand, use `record`.
+The nonmatching game functions, with how often each was attempted, so that a session works on the functions with something new to try.
+It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queue` skill): don't edit the table by hand, use `record` and `reopen`.
 `wrong` is the count of wrong asm lines with symbol names masked, `kind` and `left` are those of `tools/near_misses.py` (`left`: for `struct`, the lines still wrong with registers and `r1` offsets masked).
-`status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
+`status`: `open` (not tried, or reopened with a lead), `improved` (the last attempt lowered the count), `stuck` (no new idea left: parked, never picked), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
+`lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 """
+PICKABLE = ("open", "improved")
 
 
 def today():
@@ -63,6 +75,8 @@ def load():
         if not line.startswith("| ") or line.startswith("| unit ") or line.startswith("|---"):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
+        if len(cells) == len(COLUMNS) - 1:  # written before the lead column
+            cells.insert(COLUMNS.index("lead"), "")
         if len(cells) != len(COLUMNS):
             continue
         e = dict(zip(COLUMNS, cells))
@@ -80,7 +94,7 @@ def effort(e):
 
 
 def pick_key(e):
-    return (e["attempts"], STATUS_RANK[e["status"]], effort(e), e["size"], e["unit"], e["function"])
+    return (STATUS_RANK[e["status"]], effort(e), e["attempts"], e["size"], e["unit"], e["function"])
 
 
 def save(entries):
@@ -91,7 +105,7 @@ def save(entries):
     for e in rows:
         cells = [e["unit"], e["function"], str(e["wrong"]), e["kind"], str(e["left"]) if e["left"] else "",
                  "0x%X" % e["size"], str(e["attempts"]), e["last"], e["status"], e["group"],
-                 e["note"].replace("|", "/")]
+                 e["lead"].replace("|", "/"), e["note"].replace("|", "/")]
         out.append("| " + " | ".join(cells) + " |")
     open(QUEUE, "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
 
@@ -132,11 +146,12 @@ def cmd_refresh(entries):
         if e is None:
             todo = has_todo_above(unit, fn)
             e = {"unit": unit, "function": fn, "attempts": 1 if todo else 0, "last": "", "status": "open",
-                 "group": "", "note": "TODO in the source" if todo else ""}
+                 "group": "", "lead": "new in the queue", "note": "TODO in the source" if todo else ""}
             entries[key] = e
             added.append(fn)
         elif e["status"] in ("stuck", "data-blocked") and (n, kind) != (e["wrong"], e["kind"]):
             reopened.append("%s (%s, %d to %d)" % (fn, e["status"], e["wrong"], n))
+            e["lead"] = "count changed from %d to %d outside an attempt (%s)" % (e["wrong"], n, today())
             e["status"] = "open"
         update_counts(e, n, kind, left, size)
     gone = sorted(k for k in entries if k not in seen)
@@ -156,7 +171,7 @@ def picks(entries, n):
     for e in sorted(entries.values(), key=pick_key):
         if len(out) >= n:
             break
-        if e["status"] == "data-blocked":
+        if e["status"] not in PICKABLE:
             continue
         if e["group"]:
             if e["group"] in groups:
@@ -173,18 +188,25 @@ def fmt(e):
     tried = "%d attempt%s%s" % (e["attempts"], "" if e["attempts"] == 1 else "s",
                                 ", last " + e["last"] if e["last"] else "")
     note = "  - " + e["note"] if e["note"] else ""
-    return "%-20s %-44s %4d %-7s%s  0x%X  %s  %s%s" % (e["unit"], e["function"], e["wrong"], e["kind"], left,
-                                                      e["size"], tried, e["status"], note)
+    lead = "  - lead: " + e["lead"] if e["lead"] else ""
+    return "%-20s %-44s %4d %-7s%s  0x%X  %s  %s%s%s" % (e["unit"], e["function"], e["wrong"], e["kind"], left,
+                                                        e["size"], tried, e["status"], lead, note)
 
 
 def cmd_pick(entries, n):
-    for i, group in enumerate(picks(entries, n), 1):
+    out = picks(entries, n)
+    for i, group in enumerate(out, 1):
         if len(group) > 1:
             print("%d. group %s:" % (i, group[0]["group"]))
             for e in group:
                 print("     " + fmt(e))
         else:
             print("%d. %s" % (i, fmt(group[0])))
+    if len(out) < n:
+        parked = sum(1 for e in entries.values() if e["status"] == "stuck")
+        print("%s: only %d pick%s of the %d asked for. %d stuck functions are parked; reopen one only with a lead "
+              "(decomp_queue.py reopen FUNCTION --lead TEXT). Don't fill the session with them."
+              % ("nothing to pick" if not out else "short", len(out), "" if len(out) == 1 else "s", n, parked))
 
 
 def resolve(entries, name):
@@ -204,6 +226,9 @@ def resolve(entries, name):
 def cmd_record(entries, args):
     if args.status not in STATUSES + ("keep",):
         sys.exit("STATUS must be one of: " + ", ".join(STATUSES + ("keep",)))
+    if args.status == "open" and not args.lead:
+        sys.exit("record open needs --lead TEXT: what is new to try. For a match, any STATUS removes the function "
+                 "(use keep); with no new idea, record stuck.")
     targets = [resolve(entries, name) for name in args.functions]
     fresh = {(u, f): (n, k, l, s) for u, f, n, k, l, s in scan(sorted({e["unit"] for e in targets}))}
     for e in targets:
@@ -220,13 +245,25 @@ def cmd_record(entries, args):
         elif not args.no_attempt:
             e["attempts"] += 1
             e["last"] = today()
+            e["lead"] = ""
         if args.status != "keep":
             e["status"] = args.status
         if args.note is not None:
             e["note"] = args.note
+        if args.lead is not None:
+            e["lead"] = args.lead
         if args.group is not None:
             e["group"] = args.group
         print("%s: %d to %d wrong lines, %s, %d attempts" % (e["function"], before, n, e["status"], e["attempts"]))
+    save(entries)
+
+
+def cmd_reopen(entries, args):
+    for name in args.functions:
+        e = resolve(entries, name)
+        was = e["status"]
+        e["status"], e["lead"] = "open", args.lead
+        print("%s: %s to open, lead: %s" % (e["function"], was, args.lead))
     save(entries)
 
 
@@ -248,9 +285,13 @@ def main():
     r.add_argument("status")
     r.add_argument("functions", nargs="+")
     r.add_argument("--note")
+    r.add_argument("--lead")
     r.add_argument("--group")
     r.add_argument("--no-attempt", action="store_true")
     r.add_argument("--attempts", type=int)
+    o = sub.add_parser("reopen")
+    o.add_argument("functions", nargs="+")
+    o.add_argument("--lead", required=True)
     s = sub.add_parser("show")
     s.add_argument("--unit")
     s.add_argument("--status")
@@ -265,6 +306,8 @@ def main():
         cmd_pick(entries, args.n)
     elif args.cmd == "record":
         cmd_record(entries, args)
+    elif args.cmd == "reopen":
+        cmd_reopen(entries, args)
     else:
         cmd_show(entries, args)
 
