@@ -168,20 +168,11 @@ void LoadCourseSrmFilesToAram(void) {
     }
 }
 
-// TODO: 7 wrong lines, registers only: r4/r5 swapped between `base` and the CourseSrmData load of the offset test.
-// The DEBUG_PRINT of each reverb value fixed the `i = 0` schedule (13 to 7); before it, only a fakematch did
-// (`(scale = 127.0f) * (...)` with an `f32 scale`).
-// The two are the CSE temps of the `base` load and of the offset test's load: the original numbers the test's temp
-// as if created before base's (temps are made at their first reuse, base's in the zone reverb line); mwcc_explain's
-// creation order search agrees, and no declaration order helps. mwcc_whatif: computing CourseSrmData again for
-// `end = CourseSrmData->zones[j]...` leaves 1 line (that reload), so the original reuses the test's load there too.
-// The IR CSE of the NULL test's load is only stopped by a call, a store or an assignment in between: none is in the asm.
-// A cast can't separate the two loads either: the CSE compares the types of the trees, but any two pointer types
-// compare equal (IRO_TypesEqual in IroUtil.c). Without `base`, `(u8*)CourseSrmData` at the call is its own load (21).
-// Tried with the print: a second print at every statement boundary (print_probe) and prints of two or three zone
-// fields in the zone loop, `char*` or `s8*` base, base before either loop (48, 50), an `SrmZone*` local (44), and the
-// ledger's spellings (base placement and type, `end` and `offset` spellings, casts, scale locals) alone and in pairs.
-// `((SrmFile*)base)->zones[j]` for `end` gives 6 but is a fakematch.
+// fabricated: `end - offset` written out swaps the registers of two CourseSrmData loads
+static inline u32 SizeBetween(u32 end, u32 start) {
+    return end - start;
+}
+
 void LoadCourseSrmData(s32 course) {
     s32 idx;
     s32 i;
@@ -223,7 +214,7 @@ void LoadCourseSrmData(s32 course) {
                         }
                         offset = CourseSrmData->zones[i].sfx.offset;
                         CourseSrmData->zones[i].sfx.group =
-                            CreateDgnGroup(base + offset, end - offset, CourseSrmData->zones[i].name);
+                            CreateDgnGroup(base + offset, SizeBetween(end, offset), CourseSrmData->zones[i].name);
                     }
                     CourseSrmData->zones[i].level = 0.0f;
                 }
