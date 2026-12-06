@@ -160,7 +160,41 @@ VARIANTS = {'swap all': [('    highlight0.r = ((10 - pulse) * highlight0.r + pul
                  '    highlight0.r = ((10 - pulse) * base.r + pulse * highlight1.r) / 10;\n'
                  '    highlight0.g = ((10 - pulse) * base.g + pulse * highlight1.g) / 10;\n'
                  '    highlight0.b = ((10 - pulse) * base.b + pulse * highlight1.b) / 10;\n'),
-                ('    highlight0.a = (highlight0.a * alpha) >> 8;\n', '    highlight0.a = (base.a * alpha) >> 8;\n')]}
+                ('    highlight0.a = (highlight0.a * alpha) >> 8;\n', '    highlight0.a = (base.a * alpha) >> 8;\n')],
+ 'channel loop': [('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+                   '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+                   '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+                   '    for (i = 0; i < 3; i++) {\n'
+                   '        (&highlight0.r)[i] = ((10 - pulse) * (&highlight0.r)[i] + pulse * (&highlight1.r)[i]) / '
+                   '10;\n'
+                   '    }\n')],
+ 'h pointer': [('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+                '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+                '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+                '    h = &highlight0;\n'
+                '    h->r = ((10 - pulse) * h->r + pulse * highlight1.r) / 10;\n'
+                '    h->g = ((10 - pulse) * h->g + pulse * highlight1.g) / 10;\n'
+                '    h->b = ((10 - pulse) * h->b + pulse * highlight1.b) / 10;\n'),
+               ('    s32 pulse;\n    s32 i;\n', '    s32 pulse;\n    s32 i;\n    GXColor* h;\n')],
+ 'line pointer walk': [('    for (i = 0; i < 8; i++) {\n        if (lines[i] >= 0) {\n',
+                        '    for (i = 0; i < 8; i++, lines++) {\n        if (*lines >= 0) {\n'),
+                       ('            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n',
+                        '            DrawTintedTextureAt(*lines, 100, i * 20 + 160, color0, *c);\n')],
+ 'lerp result struct': [('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+                         '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+                         '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+                         '    lerp = highlight0;\n'
+                         '    lerp.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+                         '    lerp.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+                         '    lerp.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n'
+                         '    highlight0 = lerp;\n'),
+                        ('    s32 pulse;\n    s32 i;\n', '    s32 pulse;\n    s32 i;\n    GXColor lerp;\n')],
+ 'lines u32 cmp': [('        if (lines[i] >= 0) {\n', '        if (lines[i] > -1) {\n')],
+ 'DrawTinted c then color0 tmp': [('            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n',
+                                   '            color = *c;\n'
+                                   '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, color);\n'),
+                                  ('            GXColor* c;\n',
+                                   '            GXColor* c;\n            GXColor color;\n')]}
 
 TRIED = {'swap all': "2026-12-04: 36/8 against the source's 24/4; seeded from an earlier agent's scratch file",
  'rev all': "2026-12-04: 30/4 against the source's 24/4; seeded from an earlier agent's scratch file",
@@ -213,4 +247,10 @@ TRIED = {'swap all': "2026-12-04: 36/8 against the source's 24/4; seeded from an
  'helper s32': "2026-12-05: 63/43 against the source's 24/4",
  'helper u8': "2026-12-05: 63/44 against the source's 24/4",
  'rgb locals': "2026-12-05: 94/66 against the source's 24/4",
- 'base color': "2026-12-05: 78/48 against the source's 24/4"}
+ 'base color': "2026-12-05: 78/48 against the source's 24/4",
+ 'channel loop': "2026-12-06: 96/68 against the source's 24/4",
+ 'h pointer': "2026-12-06: 65/36 against the source's 24/4",
+ 'line pointer walk': "2026-12-06: 23/6 against the source's 24/4",
+ 'lerp result struct': "2026-12-06: 102/63 against the source's 24/4",
+ 'lines u32 cmp': "2026-12-06: 26/6 against the source's 24/4",
+ 'DrawTinted c then color0 tmp': "2026-12-06: 65/36 against the source's 24/4"}

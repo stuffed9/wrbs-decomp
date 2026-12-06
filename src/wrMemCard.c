@@ -1483,6 +1483,10 @@ void DrawTexturedPanelWithOverlayMaybe_800d5574(s32 x, s32 y, s32 width, s32 hei
 // The scheduler orders accesses to a local struct per object, not per field, so the .g load could go first only if
 // generated before the .r store or from another object: per-channel locals, a lerp helper (s32 or u8 operands) and
 // a separate base colour are much worse (63 to 94 lines).
+// Before colouring, the .g and .b loads go through the CSE'd &highlight0 + 1 / + 2 (read and written) as pointer
+// ops, which wait on every earlier store to a struct local, so the .r store blocks them by either rule. Also tried:
+// walking lines++ (23 wrong but 6 left), a channel loop, a GXColor* to highlight0, a lerp result struct, a colour
+// temp for *c (65 to 102), print_probe (nothing), and GC/1.0, 1.1, 1.2.5n (same scores).
 void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {
     GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };
