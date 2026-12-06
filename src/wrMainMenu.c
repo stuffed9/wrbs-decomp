@@ -1069,6 +1069,10 @@ void AssignCpuCharacters(s32 numHumans) {
 // The prints of the other two functions of this kind don't fit here: `course / 10`, `% 10`, `/ 5`, `/ 3` and those
 // of courseSelection or tries give 27 to 50 (the magic division stays), at the course load, after inDifficulty or
 // before `tries++`, with or without the range check; `course - 1` and `tries >> 1` change nothing.
+// Matches (0, 2026-12-07): `DEBUG_PRINT("%d", (int)inDifficulty);` in the clamp blocks or just before the course
+// lookup (print_probe.py --early), which reads the previous candidate's value (an unset one on the first try)
+// and keeps inDifficulty live across the back edge, as the replay above asked; at the end of the body it does
+// nothing. Not kept yet: a print of the previous try needs a reason. No change: nested empty checks on course.
 s32 CourseSelectCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s8 inDifficulty;

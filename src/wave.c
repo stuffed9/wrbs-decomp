@@ -2091,6 +2091,8 @@ static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch) {
 // `row * dim` in both row pointers, the span's start unshifted; see variants/wave/WavePatch_ComputeNormals.py.
 // Also tried with the inline: every order of the caller's row setup (none better), and the table index with ix's
 // term first or the clamps as statements (the compiler orders the add's operands the same either way).
+// Also worse (2026-12-07): walking pointers in the inline's loop (`v++`, `nrm += 3`, declared first or last), 68 to
+// 199.
 static inline void WavePatch_ComputeRowNormals(Vec* verts, Vec* n, s32 start, s32 end, s32 dim) {
     s32 col;
     f32 scale;

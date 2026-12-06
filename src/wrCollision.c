@@ -141,6 +141,8 @@ void InitStaticCollisionFromEnvFile(void) {
 // cells by a constant that is not a power of two (5, 10, 12, 24, 100, 1000): `DEBUG_PRINT("%d", prims / 1000);`.
 // Not with u32 locals, `/ 3` (no srawi), a power of two, header, lists or a difference such as the wall count
 // `(lists - prims) / 32` (2 to 10), or a print after the stores. Not kept: no meaning found for such a value.
+// Also worse (2026-12-07): the header check nested around an empty `if` that reads a global, which keeps a dead
+// compare (`if (header == 0) { if (CourseId == 0) {} }`, 10 outer conditions, 2 inner): 6 to 12.
 void InitWallCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;

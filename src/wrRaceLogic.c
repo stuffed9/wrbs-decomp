@@ -711,6 +711,8 @@ void UpdatePassiveTurboRecharge(void) {
 // Tried 2026-12-05 (ledger): RaceResultsFinalized after ctx or last, the lap flags or weather/character swapped,
 // the flags first, the condition or store as RaceContexts[0] or lapRecords[CourseId], `rec` for the lap record,
 // the stunt case 0 pointer as `records`/`rec = &...[j]` (240, code changes).
+// Also no better (2026-12-07): locals for call arguments (the rank, the split gap, the voice), to add neighbours
+// to the pool base: 232 to 244.
 void UpdateRaceLogic(void) {
     OSTime startTime; // unused, needed for the stack frame size
     s16 i;

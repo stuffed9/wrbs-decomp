@@ -7,11 +7,12 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-52 functions: 10 open, 0 improved, 42 stuck, 0 data-blocked.
+52 functions: 11 open, 0 improved, 41 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | wave | UpdateWaveZones | 33 | struct | 2 | 0xA8C | 8 | 2026-12-06 | open |  | print_probe --arith: lap / 2 at any statement of either zone loop gives 33 to 28, 2 to 0 left: the original keeps lap live through the loops (a later use of lap?) | registers only: andc/lis sched tie in preheader (lis chain one longer), colouring order in column/row loops |
+| wrMainMenu | CourseSelectCycleCourse | 2 | regs |  | 0x13C | 9 | 2026-12-06 | open | dead-carry-instruction | matches (0) with DEBUG_PRINT of (int)inDifficulty before the course lookup (a read of the previous try's value, print_probe --early); decide if a plausible source reads it there | registers only (r12): needs range check + print (8 - course), no plausible source |
 | wrMemCard | DrawMemCardMessageBox | 24 | struct | 4 | 0x1FC | 8 | 2026-12-06 | open |  | print_probe --arith: any dead carry (signed / or % by a constant) after the lerps, lines 1509-1524, gives 0 (79 variants, 24 to 0): the extra graph node the TODO asks for; find a plausible source that leaves one (register-allocation.md, dead carry) | registers plus one kept copy; .g/.b loads are pointer ops that wait on the .r store; no spelling found |
 | wrMain | main | 8 | struct | 4 | 0x600 | 8 | 2026-12-06 | open |  | PAL copy reloads NextGameState in more cases than RACE/REPLAY (#273, #282, #311): the reload may come from code written in each case (version_diff.py --show) | NextGameState reload in RACE/REPLAY needs an IR kill; only a pointer-cast store (fakematch) gives it; 8 (4 masked) + 2 .data name |
 | wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 | 0x150 | 8 | 2026-12-06 | open |  | print_probe --arith: a dead carry of NumCourseOutBuoys, def->x or buoy->type at any statement of the switch gives 51 to 17 (63 variants, left stays 5): a value the original kept live or computed there | registers only: difficulty/course propagated; def->type print fixes sched only |
@@ -30,7 +31,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | binView | SetMaterialTevStages | 2 | regs |  | 0xE2C | 8 | 2026-12-06 | stuck |  |  | registers only: env bit r4 vs r0; scheduler pick (start cycle, conflicts, height), no spelling found |
 | wrAnimData | BuildFallenPose | 150 | struct | 2 | 0x2500 | 8 | 2026-12-05 | stuck |  |  | registers only: skeleton must be a codegen temp after the lookup's mulli; first lfs order (150, 2 masked) |
 | wrCollision | InitWallCollisionGrid | 2 | regs |  | 0x34 | 9 | 2026-12-06 | stuck | dead-carry-instruction |  | registers only (2): s32 locals + print of prims / 1000 in place of the check matches, not kept |
-| wrMainMenu | CourseSelectCycleCourse | 2 | regs |  | 0x13C | 9 | 2026-12-06 | stuck | dead-carry-instruction |  | registers only (r12): needs range check + print (8 - course), no plausible source |
 | binView | loadBinScene | 18 | struct | 2 | 0x2A0 | 9 | 2026-12-06 | stuck |  |  | registers only: size and string base swapped r29/r30 |
 | binView | SetAnimatedMaterialTextures | 7 | struct | 2 | 0x5A0 | 9 | 2026-12-06 | stuck |  |  | 7 (2 masked): hoisted float const order from loop block walk, mulli r3/r4 |
 | wrRiderStuntPose | LeanRiderPoseBySlipMaybe | 68 | struct | 2 | 0xBA4 | 10 | 2026-12-06 | stuck |  |  | registers only: lean needs a named local's number; the inline lead doesn't fit |

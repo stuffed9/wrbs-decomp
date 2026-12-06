@@ -476,6 +476,8 @@ static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) 
 // numbering: the header passed directly (21; with a print of frame[1] >> 4 before it 10), the inline's parameters
 // in the order (hist, nibble, header, volume) (5 or 21), a print inside AdpDecodeNibble (10).
 // Decodes size bytes (32-byte frames of 28 stereo sample pairs) and returns the number of samples
+// Also no change (2026-12-07): nested empty checks on header after either header load
+// (`if ((header >> 4) > 12) { if (StreamState != NULL) {} }`), which the IR drops here.
 int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u8 volume) {
     int off;
     int count;

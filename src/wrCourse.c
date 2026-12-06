@@ -76,6 +76,8 @@ s32 MaxDrawnSubMeshes;
 // `k >> 1`, the s16 pass totals, `sizeof` (unsigned) in the expression, `(n + 1) / 2`, a non-power-of-two divisor
 // (25, its constant loads stay), or the print at another place in the loop. Not kept: nothing found calls for such
 // a value (variants/wrCourse/InitCourseNST.py).
+// Also no change (2026-12-07): nested empty checks at the end of the k loop, like
+// `if (scene->numObjects / 2 == 0) { if (CourseId == 0) {} }`.
 void InitCourseNST(u8 course) {
     CourseEnvHeader* header;
     u32* offsets;

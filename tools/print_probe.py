@@ -19,7 +19,9 @@ The boundaries: before each line that starts a statement, after the declarations
 closing brace of a block. Left out: inside an empty block (`if (c) {}` changes the code when a print goes in,
 OnMusicStreamStatusFetched), before an `else`, and before the first `case` of a switch.
 A read that names a local is only tried after the local's first appearance in the function, so it is never a read
-of an uninitialised value.
+of an uninitialised value. With --early it is tried everywhere: in a loop, a read above the local's assignment sees
+the previous iteration's value and keeps the local live across the back edge (CourseSelectCycleCourse matched with
+one); results go to build/print_probe_early/ (or _arith_early).
 When reads x boundaries is more than --max-variants, each read is only tried within --window boundaries of a line
 that uses it (the mode is printed).
 
@@ -41,6 +43,7 @@ Options:
   --resume          with --queue, skip the functions that already have a result file
   --only-unit U     with --queue, only this unit (repeatable)
   --src FILE        probe FILE instead of src/<unit>.c, compiled as src/<unit>.c would be
+  --early           also reads of a local before its first appearance (see above)
 
 It prints the variants that lower the masked count (try_variants.py's `masked`), best first, with `left` (registers
 and r1 offsets masked too). The best 3 are compiled again with the whole unit when the other bodies were left out.
@@ -63,6 +66,7 @@ import try_variants as tv  # noqa: E402
 ROOT = tv.ROOT
 OUT = os.path.join(ROOT, "build", "print_probe")
 OUT_ARITH = os.path.join(ROOT, "build", "print_probe_arith")
+EARLY = False  # --early: also reads of a local before its first appearance
 INCLUDE = "#include <wr/debugprint.h>\n"
 
 SCALARS = {"s8", "u8", "s16", "u16", "s32", "u32", "s64", "u64", "f32", "f64", "int", "short", "char", "long",
@@ -315,6 +319,8 @@ class Function:
 
     def ids_ready(self, expr, line):
         """Every local that expr names has appeared before line."""
+        if EARLY:
+            return True
         for name in re.findall(r"[A-Za-z_]\w*", expr):
             if name in self.locals or name in self.params:
                 if self.first_use.get(name, 1 << 30) >= line:
@@ -505,8 +511,14 @@ def main():
     ap.add_argument("--top", type=int, default=15)
     ap.add_argument("--src", help="probe this file instead of src/<unit>.c, compiled as it would be")
     ap.add_argument("--arith", action="store_true")
+    ap.add_argument("--early", action="store_true")
     ap.add_argument("--status", help="with --queue, only these statuses (comma-separated)")
     args = ap.parse_args()
+    if args.early:
+        global EARLY, OUT, OUT_ARITH
+        EARLY = True
+        OUT += "_early"
+        OUT_ARITH += "_early"
     if args.queue == bool(args.function):
         ap.error("pass <unit> <function> or --queue")
     if not args.queue:
