@@ -77,6 +77,8 @@ It compiles each variant with the unit's flags from `build.ninja` in a temp dir 
 
 It prints the best variants with two counts and the rank of the current source among them:
 `masked` is `func_diff.py`'s count with symbol names masked, and `left` is `near_misses.py`'s `left`, with registers and `r1` offsets masked too (`addi rX, r1, N` is not masked, so a frame that is off still counts there).
+Both hide stores to two globals in swapped order, since the symbol names are masked: `--sort raw` ranks by the count with nothing masked (`func_diff.py`'s first count) and prints it as a third column.
+Seen here: InitTerrainCollisionGrid's variants with `left` 0 had its four `stw`s in another order, which only the raw count showed.
 Results are cached by the hash of the compiled text, the flags and the headers, so a rerun or an overlapping search compiles only what is new.
 
 How it is fast: it leaves out the bodies of the functions that the target doesn't call (after checking that the target's code stays the same, and compiling the best three again with the whole unit at the end), compiles up to 16 variants in one compiler call (the compiler's start is most of a small unit's time), and diffs each distinct output once.

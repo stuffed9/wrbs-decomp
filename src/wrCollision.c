@@ -159,26 +159,20 @@ void InitWallCollisionGrid(CollisionGridDesc* grid) {
 // the header load now comes first like the original's, but ours builds the lbl_802C9968 address at cycle 0,
 // the only integer instruction ready there, while the original's `lis` comes after the last use of grid and
 // takes its r3. mwcc_whatif finds no single decision. `if (grid == NULL || header == 0) {}` moves the `lis`
-// late (13) but leaves its `cmplwi`; checks on grid alone or on CourseId, and the lookup line at each place
-// among the stores, are no better.
-// With the `||` check, the lookup sits in its own block before scheduling, which is why its `lis` moves late:
-// a block boundary there that a later pass removes would explain the original. The check forms of
-// InitWallCollisionGrid's TODO, at each place among the stores and the lookup, don't do it.
-// But the only blocks that merge between the two scheduling runs (Peephole_MergeAdjacentBlocks) are the entry
-// block and the epilogue block, which C code can't reach, so the original's first run more likely ordered the
-// lookup late in one block. Also no better: the lookup in a static inline helper (with or without `return`), a
-// local static, const or non-static table, `*(table + CourseId)`, a CourseId local, an `if (header == 0) return;`
-// (13 masked, leaves the branch), and the 25 subsets of locals written as `grid->...` in place (13 at best,
-// with no `prims` local, other registers wrong).
-// `#pragma scheduling once` (no first run) gives 19 with the sums all in r0, so the original's first run did
-// schedule the loads and stores. Its `lha` sits before the first `stw`, so the second run saw one block; a lookup
-// block apart only in the first run needs a boundary that Peephole_MergeAdjacentBlocks keeps before scheduling
-// and removes after the epilogue, which only the epilogue block (flag 2) or an entry block (flag 1) gives.
-// InitWallCollisionGrid's dead `s32 x = (s32)header / 4;` (and `>> 1`, `% 4`, `/ 2`, `/ 8`) does nothing here
-// (15-16); a dead `x = CourseId / 4` checked with header (`header == 0 || x == 0`) gives 12, with the `lis`
-// late but an extra `cmplwi`.
-// InitWallCollisionGrid's print in place of the check, with s32 locals, gives 8 with `cells / 1000` and 11 with
-// `prims / 1000`; the triangle count `(lists - prims) / 68` (TerrainTriangle is 0x44 bytes) gives 13-15.
+// late (13) but leaves its `cmplwi`. Also no better: checks on grid or CourseId, the lookup at each place among
+// the stores, in a static inline helper, through a local static/const table, `*(table + CourseId)`, a CourseId
+// or table pointer local (at the top too), an `if (header == 0) return;` (13 masked), the 25 subsets of locals
+// written as `grid->...` in place (13), `#pragma scheduling once` (19, so the original's first run did schedule).
+// Two dead carry-writing values match (0), the way InitWallCollisionGrid matches with one: s32 locals,
+// `DEBUG_PRINT("%d", prims / 1000);` in place of the header check (or `prims / 68`, `prims % 1000`,
+// `(s32)grid / 1000`, `if (prims / 3 == 0) {}`), which lengthens the loads' chains so the first run puts the
+// `lis` late and every instruction in the original's order (raw 11, 6 masked alone), and an empty
+// `if (lists % 4 != 0) {}` (or `cells`, `== 0`, `% 2`, `/ 2`, `>> 1`) between the TerrainGridCells store and the
+// lookup, which frees r3 for the `lis`. Not kept: no meaning found for the printed value, and an alignment check
+// placed after the stores is odd. Alone, or as a DEBUG_PRINT at that place, the second value does nothing;
+// `(s32)grid / 4` in the top print instead gives 4 (the `lis` and `slwi` registers swapped); alignment checks
+// (`% 4`, `% 32` of grid or the offsets) at the top in place of the print give 9 at best.
+// Ledger: variants/wrCollision/InitTerrainCollisionGrid.py.
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;

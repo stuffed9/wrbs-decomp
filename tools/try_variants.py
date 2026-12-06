@@ -33,7 +33,7 @@ Options:
                      counts whole
   --region-lines A-B[,C-D]  the same over the original's instructions that our code for these source lines (of the
                      source as it is) lines up with; needs the mwcc_explain compiler
-  --sort KEY         rank by masked, left, rmasked or rleft (default: rleft with a region, else masked)
+  --sort KEY         rank by masked, left, raw, rmasked or rleft (default: rleft with a region, else masked)
   --sample N         --permute-block: N random legal orders (uniformly), for when there are too many to try all
   --seed S           seed for --sample (default 1)
   --max-orders N     --permute-block: without --sample, stop when there are more orders than this (default 20000)
@@ -48,6 +48,8 @@ Scores (lower is better):
   masked   wrong lines with symbol names masked, as func_diff.py counts them ("with symbol names masked")
   left     the same with registers and r1 offsets masked too, as near_misses.py's `left` (labels ignored in a
            function with a jump table): what is left once the registers and the frame are right
+  raw      wrong lines with nothing masked, as func_diff.py's first count: symbol names count, so two stores to
+           different globals in swapped order count (masked hides them)
   rmasked, rleft   the same two over the region only
 The current source is scored too and its rank printed. When the other bodies were left out, the best 3 are compiled
 again with the whole unit at the end, and a warning is printed if a score differs.
@@ -899,7 +901,8 @@ class Scorer:
     def score(self, ours):
         mu = mask(ours)
         lu = self.left_lines(mu)
-        s = {"masked": wrong_lines(self.mo, mu), "left": wrong_lines(self.lo, lu)}
+        s = {"masked": wrong_lines(self.mo, mu), "left": wrong_lines(self.lo, lu),
+             "raw": wrong_lines(self.orig, ours)}
         if self.region:
             a, b, ra, rb, _, _ = self.region
             s["rmasked"] = region_count(self.mo, mu, a, b)
@@ -1156,7 +1159,7 @@ def main():
     ap.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 2))
     ap.add_argument("--region")
     ap.add_argument("--region-lines")
-    ap.add_argument("--sort", choices=["masked", "left", "rmasked", "rleft"])
+    ap.add_argument("--sort", choices=["masked", "left", "raw", "rmasked", "rleft"])
     ap.add_argument("--sample", type=int)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--max-orders", type=int, default=20000)
@@ -1218,7 +1221,7 @@ def main():
         runner.scorer.set_region(lo, hi)
     region = runner.scorer.region is not None
     sort = args.sort or ("rleft" if region else "masked")
-    if sort.startswith("r") and not region:
+    if sort in ("rmasked", "rleft") and not region:
         ap.error("--sort %s needs a region" % sort)
 
     t0 = time.time()
@@ -1255,7 +1258,7 @@ def main():
                                 % (r[1], s, r[0]))
     t3 = time.time()
 
-    cols = ["masked", "left"] + (["rmasked", "rleft"] if region else [])
+    cols = ["masked", "left"] + (["raw"] if sort == "raw" else []) + (["rmasked", "rleft"] if region else [])
 
     def fmt(s):
         return "".join("%8s" % s[c] for c in cols)

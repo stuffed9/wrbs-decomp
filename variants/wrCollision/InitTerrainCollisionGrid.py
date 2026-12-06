@@ -800,7 +800,196 @@ VARIANTS = {'before look: CourseId >= 10': [('    lbl_806908B8 = lbl_802C9968[Co
                          '    }\n'
                          '    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);\n'),
                         ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
-                         '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", prims / 1000);\n')]}
+                         '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", prims / 1000);\n')],
+ 'two dead: print prims / 1000 + if (lists % 4 != 0) after cells store': [('#include <string.h>\n',
+                                                                           '#include <string.h>\n'
+                                                                           '#include <wr/debugprint.h>\n'),
+                                                                          ('    u32 header = grid->headerOffset;\n'
+                                                                           '    u32 prims = grid->primitivesOffset;\n'
+                                                                           '    u32 lists = grid->indexListsOffset;\n'
+                                                                           '    u32 cells = grid->cellsOffset;\n'
+                                                                           '\n'
+                                                                           '    if (header == 0) {\n'
+                                                                           '    }\n',
+                                                                           '    s32 header = grid->headerOffset;\n'
+                                                                           '    s32 prims = grid->primitivesOffset;\n'
+                                                                           '    s32 lists = grid->indexListsOffset;\n'
+                                                                           '    s32 cells = grid->cellsOffset;\n'
+                                                                           '\n'
+                                                                           '    DEBUG_PRINT("%d", prims / 1000);\n'),
+                                                                          ('    TerrainGridCells = (u16*)((u8*)grid + '
+                                                                           'cells);\n',
+                                                                           '    TerrainGridCells = (u16*)((u8*)grid + '
+                                                                           'cells);\n'
+                                                                           '    if (lists % 4 != 0) {\n'
+                                                                           '    }\n')],
+ 'two dead: print prims / 68 + if (cells % 4 != 0) after cells store': [('#include <string.h>\n',
+                                                                         '#include <string.h>\n'
+                                                                         '#include <wr/debugprint.h>\n'),
+                                                                        ('    u32 header = grid->headerOffset;\n'
+                                                                         '    u32 prims = grid->primitivesOffset;\n'
+                                                                         '    u32 lists = grid->indexListsOffset;\n'
+                                                                         '    u32 cells = grid->cellsOffset;\n'
+                                                                         '\n'
+                                                                         '    if (header == 0) {\n'
+                                                                         '    }\n',
+                                                                         '    s32 header = grid->headerOffset;\n'
+                                                                         '    s32 prims = grid->primitivesOffset;\n'
+                                                                         '    s32 lists = grid->indexListsOffset;\n'
+                                                                         '    s32 cells = grid->cellsOffset;\n'
+                                                                         '\n'
+                                                                         '    DEBUG_PRINT("%d", prims / 68);\n'),
+                                                                        ('    TerrainGridCells = (u16*)((u8*)grid + '
+                                                                         'cells);\n',
+                                                                         '    TerrainGridCells = (u16*)((u8*)grid + '
+                                                                         'cells);\n'
+                                                                         '    if (cells % 4 != 0) {\n'
+                                                                         '    }\n')],
+ 'two dead: if (prims / 3 == 0) + if (lists >> 1 != 0) after cells store': [('    u32 header = grid->headerOffset;\n'
+                                                                             '    u32 prims = grid->primitivesOffset;\n'
+                                                                             '    u32 lists = grid->indexListsOffset;\n'
+                                                                             '    u32 cells = grid->cellsOffset;\n'
+                                                                             '\n'
+                                                                             '    if (header == 0) {\n'
+                                                                             '    }\n',
+                                                                             '    s32 header = grid->headerOffset;\n'
+                                                                             '    s32 prims = grid->primitivesOffset;\n'
+                                                                             '    s32 lists = grid->indexListsOffset;\n'
+                                                                             '    s32 cells = grid->cellsOffset;\n'
+                                                                             '\n'
+                                                                             '    if (prims / 3 == 0) {\n'
+                                                                             '    }\n'),
+                                                                            ('    TerrainGridCells = (u16*)((u8*)grid '
+                                                                             '+ cells);\n',
+                                                                             '    TerrainGridCells = (u16*)((u8*)grid '
+                                                                             '+ cells);\n'
+                                                                             '    if (lists >> 1 != 0) {\n'
+                                                                             '    }\n')],
+ 'print prims / 1000, (s32)grid / 4': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                       ('    u32 header = grid->headerOffset;\n'
+                                        '    u32 prims = grid->primitivesOffset;\n'
+                                        '    u32 lists = grid->indexListsOffset;\n'
+                                        '    u32 cells = grid->cellsOffset;\n'
+                                        '\n'
+                                        '    if (header == 0) {\n'
+                                        '    }\n',
+                                        '    s32 header = grid->headerOffset;\n'
+                                        '    s32 prims = grid->primitivesOffset;\n'
+                                        '    s32 lists = grid->indexListsOffset;\n'
+                                        '    s32 cells = grid->cellsOffset;\n'
+                                        '\n'
+                                        '    DEBUG_PRINT("%d %d", prims / 1000, (s32)grid / 4);\n')],
+ 'print prims / 1000 + print lists % 4 after cells store': [('#include <string.h>\n',
+                                                             '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                                            ('    u32 header = grid->headerOffset;\n'
+                                                             '    u32 prims = grid->primitivesOffset;\n'
+                                                             '    u32 lists = grid->indexListsOffset;\n'
+                                                             '    u32 cells = grid->cellsOffset;\n'
+                                                             '\n'
+                                                             '    if (header == 0) {\n'
+                                                             '    }\n',
+                                                             '    s32 header = grid->headerOffset;\n'
+                                                             '    s32 prims = grid->primitivesOffset;\n'
+                                                             '    s32 lists = grid->indexListsOffset;\n'
+                                                             '    s32 cells = grid->cellsOffset;\n'
+                                                             '\n'
+                                                             '    DEBUG_PRINT("%d", prims / 1000);\n'),
+                                                            ('    TerrainGridCells = (u16*)((u8*)grid + cells);\n',
+                                                             '    TerrainGridCells = (u16*)((u8*)grid + cells);\n'
+                                                             '    DEBUG_PRINT("%d", lists % 4);\n')],
+ 'print prims / 1000, (s32)grid / 1000': [('#include <string.h>\n',
+                                           '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                          ('    u32 header = grid->headerOffset;\n'
+                                           '    u32 prims = grid->primitivesOffset;\n'
+                                           '    u32 lists = grid->indexListsOffset;\n'
+                                           '    u32 cells = grid->cellsOffset;\n'
+                                           '\n'
+                                           '    if (header == 0) {\n'
+                                           '    }\n',
+                                           '    s32 header = grid->headerOffset;\n'
+                                           '    s32 prims = grid->primitivesOffset;\n'
+                                           '    s32 lists = grid->indexListsOffset;\n'
+                                           '    s32 cells = grid->cellsOffset;\n'
+                                           '\n'
+                                           '    DEBUG_PRINT("%d %d", prims / 1000, (s32)grid / 1000);\n')],
+ 'print prims / 1000 + s32 course local': [('#include <string.h>\n',
+                                            '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                           ('    u32 header = grid->headerOffset;\n'
+                                            '    u32 prims = grid->primitivesOffset;\n'
+                                            '    u32 lists = grid->indexListsOffset;\n'
+                                            '    u32 cells = grid->cellsOffset;\n'
+                                            '\n'
+                                            '    if (header == 0) {\n'
+                                            '    }\n',
+                                            '    s32 header = grid->headerOffset;\n'
+                                            '    s32 prims = grid->primitivesOffset;\n'
+                                            '    s32 lists = grid->indexListsOffset;\n'
+                                            '    s32 cells = grid->cellsOffset;\n'
+                                            '\n'
+                                            '    DEBUG_PRINT("%d", prims / 1000);\n'),
+                                           ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                            '    {\n'
+                                            '        s32 course = CourseId;\n'
+                                            '        lbl_806908B8 = lbl_802C9968[course];\n'
+                                            '    }\n')],
+ 'print header / 3, prims >> 1': [('#include <string.h>\n', '#include <string.h>\n#include <wr/debugprint.h>\n'),
+                                  ('    u32 header = grid->headerOffset;\n'
+                                   '    u32 prims = grid->primitivesOffset;\n'
+                                   '    u32 lists = grid->indexListsOffset;\n'
+                                   '    u32 cells = grid->cellsOffset;\n'
+                                   '\n'
+                                   '    if (header == 0) {\n'
+                                   '    }\n',
+                                   '    s32 header = grid->headerOffset;\n'
+                                   '    s32 prims = grid->primitivesOffset;\n'
+                                   '    s32 lists = grid->indexListsOffset;\n'
+                                   '    s32 cells = grid->cellsOffset;\n'
+                                   '\n'
+                                   '    DEBUG_PRINT("%d %d", header / 3, prims >> 1);\n')],
+ 'alignment checks: grid % 32 at top, lists % 4 after cells store': [('    u32 header = grid->headerOffset;\n'
+                                                                      '    u32 prims = grid->primitivesOffset;\n'
+                                                                      '    u32 lists = grid->indexListsOffset;\n'
+                                                                      '    u32 cells = grid->cellsOffset;\n'
+                                                                      '\n'
+                                                                      '    if (header == 0) {\n'
+                                                                      '    }\n',
+                                                                      '    s32 header = grid->headerOffset;\n'
+                                                                      '    s32 prims = grid->primitivesOffset;\n'
+                                                                      '    s32 lists = grid->indexListsOffset;\n'
+                                                                      '    s32 cells = grid->cellsOffset;\n'
+                                                                      '\n'
+                                                                      '    if ((s32)grid % 32 != 0) {\n'
+                                                                      '    }\n'),
+                                                                     ('    TerrainGridCells = (u16*)((u8*)grid + '
+                                                                      'cells);\n',
+                                                                      '    TerrainGridCells = (u16*)((u8*)grid + '
+                                                                      'cells);\n'
+                                                                      '    if (lists % 4 != 0) {\n'
+                                                                      '    }\n')],
+ 'alignment checks: prims % 4 at top, lists % 4 after cells store': [('    u32 header = grid->headerOffset;\n'
+                                                                      '    u32 prims = grid->primitivesOffset;\n'
+                                                                      '    u32 lists = grid->indexListsOffset;\n'
+                                                                      '    u32 cells = grid->cellsOffset;\n'
+                                                                      '\n'
+                                                                      '    if (header == 0) {\n'
+                                                                      '    }\n',
+                                                                      '    s32 header = grid->headerOffset;\n'
+                                                                      '    s32 prims = grid->primitivesOffset;\n'
+                                                                      '    s32 lists = grid->indexListsOffset;\n'
+                                                                      '    s32 cells = grid->cellsOffset;\n'
+                                                                      '\n'
+                                                                      '    if (prims % 4 != 0) {\n'
+                                                                      '    }\n'),
+                                                                     ('    TerrainGridCells = (u16*)((u8*)grid + '
+                                                                      'cells);\n',
+                                                                      '    TerrainGridCells = (u16*)((u8*)grid + '
+                                                                      'cells);\n'
+                                                                      '    if (lists % 4 != 0) {\n'
+                                                                      '    }\n')],
+ 's16 course local at top': [('    u32 header = grid->headerOffset;\n',
+                              '    s16 course = CourseId;\n    u32 header = grid->headerOffset;\n'),
+                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    lbl_806908B8 = lbl_802C9968[course];\n')]}
 
 TRIED = {'before look: CourseId >= 10': "2026-12-04: 21/12 against the source's 15/13; seeded from an earlier agent's scratch "
                                 'file',
@@ -879,4 +1068,18 @@ TRIED = {'before look: CourseId >= 10': "2026-12-04: 21/12 against the source's 
  'u end (lists - prims) / 68': "2026-12-06: 15/4 against the source's 15/13",
  'u end (lists - prims) / sizeof(TerrainTriangle)': "2026-12-06: 15/4 against the source's 15/13",
  'u end cells / 1000': "2026-12-06: 15/4 against the source's 15/13",
- 'u end prims / 1000': "2026-12-06: 12/6 against the source's 15/13"}
+ 'u end prims / 1000': "2026-12-06: 12/6 against the source's 15/13",
+ 'two dead: print prims / 1000 + if (lists % 4 != 0) after cells store': "2026-12-06: 0/0 against the source's 15/13; "
+                                                                         'fakematch',
+ 'two dead: print prims / 68 + if (cells % 4 != 0) after cells store': "2026-12-06: 0/0 against the source's 15/13; "
+                                                                       'fakematch',
+ 'two dead: if (prims / 3 == 0) + if (lists >> 1 != 0) after cells store': "2026-12-06: 7/4 against the source's "
+                                                                           '15/13; fakematch',
+ 'print prims / 1000, (s32)grid / 4': "2026-12-06: 4/0 against the source's 15/13; fakematch",
+ 'print prims / 1000 + print lists % 4 after cells store': "2026-12-06: 12/6 against the source's 15/13; fakematch",
+ 'print prims / 1000, (s32)grid / 1000': "2026-12-06: 8/0 against the source's 15/13; fakematch",
+ 'print prims / 1000 + s32 course local': "2026-12-06: 11/6 against the source's 15/13; fakematch",
+ 'print header / 3, prims >> 1': "2026-12-06: 6/4 against the source's 15/13; fakematch",
+ 'alignment checks: grid % 32 at top, lists % 4 after cells store': "2026-12-06: 10/6 against the source's 15/13",
+ 'alignment checks: prims % 4 at top, lists % 4 after cells store': "2026-12-06: 20/9 against the source's 15/13",
+ 's16 course local at top': "2026-12-06: 15/13 against the source's 15/13"}
