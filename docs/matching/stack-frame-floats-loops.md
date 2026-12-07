@@ -7,7 +7,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 ## Conversions
 
-- **Each int-to-float conversion site reserves 8 bytes** (SMS).
+- **Each int-to-float or float-to-int conversion takes an 8-byte temp, and the temps are freed only at a label or a `goto`** (`CodeGen_AllocateTemporaryObject`): so every conversion in one block adds 8 bytes, and a later block reuses the earlier blocks' temps before it makes new ones (see "How MWCC lays out the frame" in [stack-layout.md](stack-layout.md)).
 - **An `s16` field compared to a float and also read into a float local is converted twice**, and each conversion reserves its own 8-byte slot: `y = p->posY; if (p->posY > 40.0f + water) y += 40.0f;` (UpdateGhostAnimal).
 - **Where the conversion is written decides the order of the slots.**
   Seen here: `yaw = (4096 / 360.0f) * (...)` as `f32` locals, then `SinTable[(s32)yaw & 0xFFF]`, made the frame 8 bytes short and scheduled the conversions in another order.
@@ -43,6 +43,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Not solved: the original seems to have one hoisted slot fewer there, see DrawJetSkiShadow's `TODO`.
 - **A frame 8 bytes too big can be a fully unrolled loop's own counter**: only a counter that is used elsewhere (and so lives in a register) leaves no slot.
   An inline's unrolled loop costs its counter too (see [stack-frame-inlines.md](stack-frame-inlines.md)).
-  Not solved: VerifyAndRepairCardSaveFile's icon loop on its own `i` gives 0x180 against 0x178, and the same loop on another local of the function gives 0x178 (46 to 41 wrong lines), but no such reuse reads like real code.
+  Seen here: VerifyAndRepairCardSaveFile's icon loop on its own `i` gave 0x180 against 0x178; one `s32 i` for the save slot index and the icon loop gave 0x178 (46 to 41 wrong lines), and with a block-scope `s32* header` it matched (its `TODO` marks the reused variable).
 - **A constant-count loop of float-to-int stores, fully unrolled, gives the same instructions as the statements written out, but other conversion slots.**
-  Seen here: `for (j = 0; j < 7; j++)` over seven `SfxGroup*` fields, five `fctiwz` stores each, made a frame of 0x1B0; the 35 statements written out made 0x1A0 (original 0x1B8, not solved), with identical instructions apart from `r1` offsets (UpdateRaceSfx).
+  Seen here: `for (j = 0; j < 7; j++)` over seven `SfxGroup*` fields, five `fctiwz` stores each, made a frame of 0x1B0; the 35 statements written out made 0x1A0 (original 0x1B8), with identical instructions apart from `r1` offsets (UpdateRaceSfx, which matches now; the rest of its frame is `u8` pads, see "Padding and unexplained gaps" in [stack-layout.md](stack-layout.md)).

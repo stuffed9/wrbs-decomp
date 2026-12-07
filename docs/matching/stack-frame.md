@@ -20,12 +20,13 @@ The frame is the last thing to fix, and a frame match alone is not evidence (see
 
 ## Frame arithmetic
 
-`frame = round8(8 + round8(locals) + 4 × saved GPRs + 8 × saved FPRs)` (SMS).
+`frame = round8(8 + round8(outgoing arguments) + round8(locals) + 4 × saved GPRs) + 8 × saved FPRs` (`StackFrameEABI_FinalizeLayout` in refs/mwcc; the outgoing argument area is 0 unless a call passes arguments on the stack).
 Because of the rounding, one 4-byte slot can change the frame by 8 or by 0.
 Seen here: removing an unused 4-byte local from five functions changed nothing.
 An 8-byte local is aligned to 8, so it can fill a gap that one more 4-byte local can't.
 A 4-byte gap between the highest local and the saved registers is rounding, not an object.
 Compare local offsets from the **top** of the frame, not from `r1`.
+Which object goes where is in "How MWCC lays out the frame" in [stack-layout.md](stack-layout.md).
 
 ## What to do with a frame difference
 
@@ -69,12 +70,7 @@ Every local left with no register after optimization gets a slot (`allocate_regi
 Used scalars of 4 bytes or less get a register and no slot; unused locals, structs and scalars alike, get one.
 "Used" means used after optimization, so a local whose uses copy or constant propagation removed keeps a slot too.
 
-- **Where a slot that no instruction touches sits tells what kind of object it was.**
-  `allocate_registers_and_local_slots` lays out the `locals` list from the newest object up, after the parameters, which always have a slot (`CodeGen_AllocateArgumentSlots`), used or not.
-  So from the bottom: the parameters; the IR's objects (loop unrolling temps, then the IR lowering temps of value inlines; a ternary copied into a local leaves the local's slot instead, with the named locals); the temps and locals of inline expansions, later expansions lower and nested ones under all the outer ones; block-scope locals; the function's locals, the first declared highest.
-  Spill slots, strength reduction temps and the conversion slots go above all of them.
-  A dead word between two named locals is a named local, one between inline slots is an inline's object, one under every inline slot is an IR temp or a nested inline's.
-  Seen here: UpdateJetSkiNozzleJet's 14 dead words under its last declared local, where an inline's temps would also fit, were in part (9 words) three `Vec` copies of a triangle declared last (see "Structs and arrays").
+- **Where a slot that no instruction touches sits tells what kind of object it was**: see "How MWCC lays out the frame" in [stack-layout.md](stack-layout.md).
 
 - **Unused locals.**
   Seen here: QvInitDynamicNODVDLOAD has a `DVDFileInfo` and a 4-byte local, left over from copy-paste.
@@ -151,9 +147,10 @@ Used scalars of 4 bytes or less get a register and no slot; unused locals, struc
 
 ## Not solved
 
-Each function's `TODO` lists what was tried.
+Functions that match only with a pad, or not at all; each one's `TODO` lists what was tried.
+The pads that fit recurring gaps are in "Padding and unexplained gaps" in [stack-layout.md](stack-layout.md).
 
-- **A frame 8 bytes short whose registers match, where every 4 bytes added back rotate the saved GPRs.**
-  Seen here: PasswordEntryUpdate without its `DecodePassword` inline; `PAD_STACK(4)`, an unused local, a used local or a second inline all rotated r29-r31 (the inline that fixed it is in [stack-frame-inlines.md](stack-frame-inlines.md)).
-- NameEntryUpdate's last 0x14 bytes: `static inline` helpers for its two character conversions inlined with no change to the frame.
-- VerifyAndRepairCardSaveFile and UpdateRaceSfx, loop cases in [stack-frame-floats-loops.md](stack-frame-floats-loops.md).
+- NameEntryUpdate's last 0x14 bytes (`PAD_STACK(0x14)`): `static inline` helpers for its two character conversions inlined with no change to the frame.
+- DrawJetSkiShadow: frame-only, one hoisted slot fewer in the original ([stack-frame-floats-loops.md](stack-frame-floats-loops.md)).
+
+Solved since they were listed here (2026-12-07 audit): PasswordEntryUpdate (the `DecodePassword` inline, in [stack-frame-inlines.md](stack-frame-inlines.md)), VerifyAndRepairCardSaveFile and UpdateRaceSfx ([stack-frame-floats-loops.md](stack-frame-floats-loops.md)).
