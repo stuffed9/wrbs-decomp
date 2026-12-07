@@ -83,7 +83,7 @@ void InitCpuRacerStates(void) {
         CpuJetSki = &JetSkis[i];
         CpuRaceStruct = &CpuRacerStates[i];
         character = NextGameState == 10 ? 0 : JetSkis[i].character;
-        CpuRacerStates[i].playerIdMaybe = i;
+        CpuRacerStates[i].racerIdx = i;
         CpuRaceStruct->character = CpuJetSki->character;
         CpuRaceStruct->recoveryPhase = 0;
         CpuRaceStruct->strandedFrameCount = 0;
@@ -92,7 +92,7 @@ void InitCpuRacerStates(void) {
         CpuRaceStruct->field37_0x5e = 0;
         CpuRaceStruct->field38_0x5f = 0;
         CpuRaceStruct->bumpSlowdownTimer = 0;
-        CpuRaceStruct->wantDiveMaybe = 0;
+        CpuRaceStruct->plannedDiveState = 0;
         CpuRaceStruct->field17_0x44 = CpuSteerGainByCharacter[character];
     }
     if (FirstChampionshipRace != 0 || NextGameState == 2) {
@@ -155,18 +155,18 @@ void UpdateCpuRacingLineNodes(void) {
                             * (CpuJetSki->position.x - CpuBuoyArray[CpuRaceStruct->progressNodeIdx].position.x)
                         + CpuBuoyArray[CpuRaceStruct->progressNodeIdx].forwardDirXZ.y
                             * (CpuJetSki->position.z - CpuBuoyArray[CpuRaceStruct->progressNodeIdx].position.z) > 0.0f) {
-                    RaceContexts[CpuRaceStruct->playerIdMaybe].cpuLaneNodeIdx
+                    RaceContexts[CpuRaceStruct->racerIdx].cpuLaneNodeIdx
                         = CpuBuoyArray[CpuRaceStruct->progressNodeIdx].laneNextIdx[CpuRaceStruct->character];
                 }
                 prevIdx = CpuBuoyArray[CpuRaceStruct->progressNodeIdx].lanePrevIdx[CpuRaceStruct->character];
-                if (NextGameState != 10 || prevIdx != RaceContexts[CpuRaceStruct->playerIdMaybe].lapProgressBoolsLength - 1) {
+                if (NextGameState != 10 || prevIdx != RaceContexts[CpuRaceStruct->racerIdx].lapProgressBoolsLength - 1) {
                     node = &CpuBuoyArray[prevIdx];
                     if (node->forwardDirXZ.x * (CpuJetSki->position.x - node->position.x)
                             + node->forwardDirXZ.y * (CpuJetSki->position.z - node->position.z) < 0.0f) {
                         prevPrevIdx = node->lanePrevIdx[CpuRaceStruct->character];
                         kind = CpuBuoyArray[prevPrevIdx].type;
                         if (kind != 8 && kind != 9) {
-                            RaceContexts[CpuRaceStruct->playerIdMaybe].cpuLaneNodeIdx = prevPrevIdx;
+                            RaceContexts[CpuRaceStruct->racerIdx].cpuLaneNodeIdx = prevPrevIdx;
                         }
                     }
                 }
@@ -249,7 +249,7 @@ void CpuFullDrive(void) {
         CpuUpdateRecoveryButtons();
         CpuUpdatePostFinishThrottle();
         if (NextGameState == 10) {
-            id = CpuRaceStruct->playerIdMaybe;
+            id = CpuRaceStruct->racerIdx;
             if (CpuRaceStruct->progressNodeIdx == RaceContexts[id].lapProgressBoolsLength - 1) {
                 JetSkis[id].skipCpuUpdate = 1;
                 if (id - 1 >= 0) {
@@ -262,9 +262,9 @@ void CpuFullDrive(void) {
         CpuStartDelay -= 1.0f;
     }
 
-    if (CpuRaceStruct->wantDiveMaybe != 0 && CpuJetSki->numSubmergedHullPoints == 0 && CpuJetSki->curSpeed > KMH_TO_UNITS(70.0f)
-            && CpuJetSki->onRampMaybe != 0 && CpuJetSki->diveState == 0 && CpuJetSki->trickState == 0) {
-        switch (CpuRaceStruct->wantDiveMaybe) {
+    if (CpuRaceStruct->plannedDiveState != 0 && CpuJetSki->numSubmergedHullPoints == 0 && CpuJetSki->curSpeed > KMH_TO_UNITS(70.0f)
+            && CpuJetSki->onRamp != 0 && CpuJetSki->diveState == 0 && CpuJetSki->trickState == 0) {
+        switch (CpuRaceStruct->plannedDiveState) {
         case 3:
             break;
         case 2:
@@ -277,7 +277,7 @@ void CpuFullDrive(void) {
             CpuJetSki->someCommandMaybe_0xedc = 5;
             break;
         }
-        CpuRaceStruct->wantDiveMaybe = 0;
+        CpuRaceStruct->plannedDiveState = 0;
     }
 
     switch (CpuJetSki->someCommandMaybe_0xedc) {
@@ -386,7 +386,7 @@ void CpuUpdateTargetNode(void) {
             }
         } else {
             CpuRaceStruct->targetNodeIdx = CpuRaceStruct->targetPrevNodeIdx;
-            CpuRaceStruct->progressNodeIdx = RaceContexts[CpuRaceStruct->playerIdMaybe].cpuLaneNodeIdx = CpuRaceStruct->targetNodeIdx;
+            CpuRaceStruct->progressNodeIdx = RaceContexts[CpuRaceStruct->racerIdx].cpuLaneNodeIdx = CpuRaceStruct->targetNodeIdx;
             CpuRefreshTargetNodeInfo();
             CpuRaceStruct->stuckFrameCount++;
             return;
@@ -539,16 +539,16 @@ void CpuRefreshTargetNodeInfo(void) {
         CpuRaceStruct->smthSeenType0x11Maybe = 1;
     }
     kind = CpuRaceStruct->targetNodeKind;
-    if ((kind == 18 || (u32)(kind - 19) <= 1) && CpuRaceStruct->wantDiveMaybe == 0) {
+    if ((kind == 18 || (u32)(kind - 19) <= 1) && CpuRaceStruct->plannedDiveState == 0) {
         switch (kind) {
         case 18:
-            CpuRaceStruct->wantDiveMaybe = 2;
+            CpuRaceStruct->plannedDiveState = 2;
             break;
         case 19:
-            CpuRaceStruct->wantDiveMaybe = 1;
+            CpuRaceStruct->plannedDiveState = 1;
             break;
         case 20:
-            CpuRaceStruct->wantDiveMaybe = 4;
+            CpuRaceStruct->plannedDiveState = 4;
             break;
         }
     }
@@ -594,8 +594,8 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
     touching = CpuJetSki->collNormal.x != 0.0f || CpuJetSki->collNormal.y != 0.0f || CpuJetSki->collNormal.z != 0.0f;
     CpuRaceStruct->unk50 = touching != 0 ? 1 : 0;
 
-    if (CpuJetSki->inputEnabledMaybe != 0 && RaceContexts[CpuRaceStruct->playerIdMaybe].raceFinished == 0) {
-        context = &RaceContexts[CpuRaceStruct->playerIdMaybe];
+    if (CpuJetSki->inputEnabledMaybe != 0 && RaceContexts[CpuRaceStruct->racerIdx].raceFinished == 0) {
+        context = &RaceContexts[CpuRaceStruct->racerIdx];
         if (UNITS_TO_KMH(CpuJetSki->curSpeed) < 30.0f && context->currentLap > 0 && CpuJetSki->throtte != 0) {
             count = CpuRaceStruct->stuckFrameCount;
             if (count < 60) {
@@ -606,7 +606,7 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
         } else if (CpuRaceStruct->stuckFrameCount < 60) {
             CpuRaceStruct->stuckFrameCount = 0;
         }
-    } else if (UNITS_TO_KMH(CpuJetSki->curSpeed) < 20.0f && RaceContexts[CpuRaceStruct->playerIdMaybe].raceFinished == 1
+    } else if (UNITS_TO_KMH(CpuJetSki->curSpeed) < 20.0f && RaceContexts[CpuRaceStruct->racerIdx].raceFinished == 1
                && CpuJetSki->throtte != 0) {
         count = CpuRaceStruct->stuckFrameCount;
         if (count < 60) {
@@ -630,7 +630,7 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
         inBoxWithP1 = 0;
     }
 
-    if (CpuRaceStruct->playerIdMaybe != 0) {
+    if (CpuRaceStruct->racerIdx != 0) {
         p1Heading.x = JetSkis[0].headingMtx2d[0][0];
         p1Heading.y = 0.0f;
         p1Heading.z = JetSkis[0].headingMtx2d[0][1];
@@ -644,14 +644,14 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
         CpuJetSki->smthCanCollide = 3000.0f * 3000.0f > distSq || inBoxWithP1 != 0;
 
         CpuRaceStruct->prevFarBehindP1 = CpuRaceStruct->farBehindP1;
-        CpuRaceStruct->closeBehindP1 = 35000.0f > distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->playerIdMaybe].rank && angle < 70.0f;
+        CpuRaceStruct->closeBehindP1 = 35000.0f > distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->racerIdx].rank && angle < 70.0f;
 
-        CpuRaceStruct->farBehindP1 = 35000.0f < distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->playerIdMaybe].rank && angle < 70.0f;
+        CpuRaceStruct->farBehindP1 = 35000.0f < distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->racerIdx].rank && angle < 70.0f;
 
         CpuRaceStruct->prevFarBehindP1_b = CpuRaceStruct->farBehindP1_b;
-        CpuRaceStruct->closeBehindP1_b = 35000.0f > distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->playerIdMaybe].rank && angle < 70.0f;
+        CpuRaceStruct->closeBehindP1_b = 35000.0f > distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->racerIdx].rank && angle < 70.0f;
 
-        CpuRaceStruct->farBehindP1_b = 35000.0f < distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->playerIdMaybe].rank && angle < 70.0f;
+        CpuRaceStruct->farBehindP1_b = 35000.0f < distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->racerIdx].rank && angle < 70.0f;
 
         CpuRaceStruct->field36_0x5d = 600.0f * 600.0f > distSq;
         CpuRaceStruct->field37_0x5e = 1000.0f * 1000.0f > distSq;
@@ -702,7 +702,7 @@ void CpuUpdateRecoveryButtons(void) {
         CpuJetSki->input.held ^= PAD_BUTTON_B;
     }
     if (CpuJetSki->anim == ANIM_FALLEN || CpuJetSki->anim == ANIM_GET_UP_FAST) {
-        if (RaceContexts[CpuRaceStruct->playerIdMaybe].retireStatus == 0) {
+        if (RaceContexts[CpuRaceStruct->racerIdx].retireStatus == 0) {
             if (lbl_80691358 == 0) {
                 CpuJetSki->input.held |= PAD_BUTTON_A;
             } else {
@@ -732,7 +732,7 @@ void CpuUpdatePostFinishThrottle(void) {
     s32 full;
     RaceContext* ctx;
 
-    ctx = &RaceContexts[CpuRaceStruct->playerIdMaybe];
+    ctx = &RaceContexts[CpuRaceStruct->racerIdx];
     if (ctx->raceFinished == 0) {
         CpuRaceStruct->bumpSlowdownTimer = CpuRaceStruct->bumpSlowdownTimer != 0 ? CpuRaceStruct->bumpSlowdownTimer - 1 : 0;
         return;
@@ -742,7 +742,7 @@ void CpuUpdatePostFinishThrottle(void) {
     full = (CpuRaceStruct->nearRampOBB != 0 && RaceContexts[CpuJetSki->character].raceFinished != 0)
            || ABS(CpuJetSki->input.stickX) > 56.0;
     CpuJetSki->throttleForceScale = full != 0 ? 1.0f : CpuJetSki->throttleForceScale;
-    CpuJetSki->throttleForceScale = CpuJetSki->onRampMaybe != 0 ? 1.05f : CpuJetSki->throttleForceScale;
+    CpuJetSki->throttleForceScale = CpuJetSki->onRamp != 0 ? 1.05f : CpuJetSki->throttleForceScale;
     CpuJetSki->throttleForceScale = CpuJetSki->isWet == 0 ? 1.2f : CpuJetSki->throttleForceScale;
     full = CpuRacerIsStuck();
     CpuJetSki->throttleForceScale = full != 0 ? 1.0f : CpuJetSki->throttleForceScale;
@@ -1162,11 +1162,11 @@ f32 GetCpuRubberBandSpeedFactor(JetSki* jetSki, s32 racer) {
 
     factor = 0.0f;
     row = CourseDifficulty + (CurChampionshipPlaceByRacer[0] >> 1) * 3;
-    if ((RaceContexts[CpuRacerStates[racer].playerIdMaybe].currentLap == 0 && StartFinishBuoyIndex == RaceContexts[CpuRacerStates[racer].playerIdMaybe].cpuLaneNodeIdx)
-        || (RaceContexts[CpuRacerStates[racer].playerIdMaybe].currentLap == 1
-            && StartFinishBuoyIndex == RaceContexts[CpuRacerStates[racer].playerIdMaybe].startFinishBuoy[RaceContexts[CpuRacerStates[racer].playerIdMaybe].cpuLaneNodeIdx].lanePrevIdx[jetSki->committedCharacter])) {
+    if ((RaceContexts[CpuRacerStates[racer].racerIdx].currentLap == 0 && StartFinishBuoyIndex == RaceContexts[CpuRacerStates[racer].racerIdx].cpuLaneNodeIdx)
+        || (RaceContexts[CpuRacerStates[racer].racerIdx].currentLap == 1
+            && StartFinishBuoyIndex == RaceContexts[CpuRacerStates[racer].racerIdx].startFinishBuoy[RaceContexts[CpuRacerStates[racer].racerIdx].cpuLaneNodeIdx].lanePrevIdx[jetSki->committedCharacter])) {
         factor = CpuStartLineSpeedFactor[row][CpuRaceStruct->cpuProfileIdx + 1];
-    } else if (RaceContexts[CpuRacerStates[racer].playerIdMaybe].raceFinished == 0) {
+    } else if (RaceContexts[CpuRacerStates[racer].racerIdx].raceFinished == 0) {
         if (RaceContexts[racer].rank > RaceContexts[0].rank) {
             if (CpuRacerStates[racer].field37_0x5e == 0) {
                 factor = jetSki->baseSpeedFactor * CpuSpeedFactorFarBehind[row][(s8)CpuRacerStates[racer].cpuProfileIdx + 1];
@@ -1188,7 +1188,7 @@ f32 GetCpuRubberBandSpeedFactor(JetSki* jetSki, s32 racer) {
 
     full = CpuRacerWantsFullThrottle(jetSki, racer);
     factor = full != 0 ? jetSki->baseSpeedFactor : factor;
-    if (jetSki->onRampMaybe != 0) {
+    if (jetSki->onRamp != 0) {
         factor = 1.05f * jetSki->baseSpeedFactor;
     }
     if (jetSki->isWet == 0) {

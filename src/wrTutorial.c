@@ -1402,7 +1402,7 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
                     found = 1;
                 }
             }
-            if (found == 1 && JetSkis[0].onRampMaybe == 0 && JetSkis[0].numSubmergedHullPoints == 0 &&
+            if (found == 1 && JetSkis[0].onRamp == 0 && JetSkis[0].numSubmergedHullPoints == 0 &&
                 JetSkis[0].anim == ANIM_REGULAR && PadStatus[0].stickY < -64 && TutorialLessonSucceeded != 1) {
                 if (TutorialLessonSucceeded == 0) {
                     TutorialLessonSucceeded = 1;
@@ -1413,7 +1413,7 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
                     TutorialAirHistory[i] = 0;
                 }
             }
-            if (found == 1 && JetSkis[0].onRampMaybe == 0 && JetSkis[0].numSubmergedHullPoints == 0 &&
+            if (found == 1 && JetSkis[0].onRamp == 0 && JetSkis[0].numSubmergedHullPoints == 0 &&
                 JetSkis[0].anim == ANIM_REGULAR && PadStatus[0].stickY > 64 && TutorialLessonSucceeded != 2) {
                 if (TutorialLessonSucceeded == 0) {
                     TutorialLessonSucceeded = 2;
@@ -1580,7 +1580,7 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
     TutorialTrickHistory[TutorialTrickHistoryPos] = JetSkis[0].trickState;
     TutorialTrickHistoryPos = ++TutorialTrickHistoryPos & 31;
     inAir = 0;
-    if (JetSkis[0].onRampMaybe != 0 && JetSkis[0].numSubmergedHullPoints == 0) {
+    if (JetSkis[0].onRamp != 0 && JetSkis[0].numSubmergedHullPoints == 0) {
         inAir = 1;
     }
     TutorialAirHistory[TutorialAirHistoryPos++] = inAir;

@@ -1240,7 +1240,7 @@ void TranslateHullPoints(f32 x, f32 y, f32 z, JetSki* jetSki) {
 
 #define IS_STICK_Y_CENTERED() (jetSki->input.stickY <= 12 && jetSki->input.stickY >= -12)
 
-#define IS_HIGH_ABOVE_WAVE() (jetSki->position.y > 142.0f + (CurrentWaterLevel + GetWaveHeightAt(jetSki->position.x, jetSki->position.z)) || jetSki->onRampMaybe)
+#define IS_HIGH_ABOVE_WAVE() (jetSki->position.y > 142.0f + (CurrentWaterLevel + GetWaveHeightAt(jetSki->position.x, jetSki->position.z)) || jetSki->onRamp)
 
 #define IS_STICK_FULL_LEFT() (jetSki->input.stickX <= -ThrottleStickLimit[c] || (jetSki->input.stickX <= -CrouchStickLimit[c] && jetSki->turboFramesLeft != 0))
 
@@ -1477,7 +1477,7 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
                                 } else {
                                     jetSki->someCommandMaybe_0xedc = 0;
                                     jetSki->diveState = 2;
-                                    jetSki->trickTorque = jetSki->onRampMaybe ? -RampRollTrickTorque[c] : -RollTrickTorque[c];
+                                    jetSki->trickTorque = jetSki->onRamp ? -RampRollTrickTorque[c] : -RollTrickTorque[c];
                                     START_AIR_TRICK();
                                     jetSki->field211_0x10ac = 3;
                                     jetSki->field212_0x10b0 = 0;
@@ -1493,13 +1493,13 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
                                 } else {
                                     jetSki->someCommandMaybe_0xedc = 0;
                                     jetSki->diveState = 1;
-                                    jetSki->trickTorque = jetSki->onRampMaybe ? RampRollTrickTorque[c] : RollTrickTorque[c];
+                                    jetSki->trickTorque = jetSki->onRamp ? RampRollTrickTorque[c] : RollTrickTorque[c];
                                     START_AIR_TRICK();
                                     jetSki->field211_0x10ac = 3;
                                     jetSki->field212_0x10b0 = 0;
                                 }
                             }
-                        } else if (jetSki->input.stickY <= -70 && (jetSki->position.y > 75.0f + CurrentWaterLevel || jetSki->onRampMaybe)) {
+                        } else if (jetSki->input.stickY <= -70 && (jetSki->position.y > 75.0f + CurrentWaterLevel || jetSki->onRamp)) {
                             if ((u32)(GameStateFrameCounter - jetSki->lastFrameUp) < (u32)TrickStickWindowFrames || jetSki->someCommandMaybe_0xedc == 5) {
                                 jetSki->someCommandMaybe_0xedc = 0;
                                 jetSki->diveState = 4;
@@ -1513,7 +1513,7 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
                                 jetSki->diveState = 3;
                                 jetSki->diveFrameCounter = 0;
                                 START_AIR_TRICK();
-                            } else if (jetSki->position.y > 75.0f + CurrentWaterLevel || jetSki->onRampMaybe) {
+                            } else if (jetSki->position.y > 75.0f + CurrentWaterLevel || jetSki->onRamp) {
                                 jetSki->diveState = 5;
                                 jetSki->diveFrameCounter = 0;
                                 START_AIR_TRICK();
@@ -1531,7 +1531,7 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
                                 jetSki->diveState = 2;
                                 jetSki->input.stickX = 0;
                                 jetSki->input.stickY = 0;
-                                jetSki->trickTorque = jetSki->onRampMaybe ? -RampRollTrickTorque[c] : -RollTrickTorque[c];
+                                jetSki->trickTorque = jetSki->onRamp ? -RampRollTrickTorque[c] : -RollTrickTorque[c];
                                 START_AIR_TRICK();
                             }
                             break;
@@ -1544,7 +1544,7 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
                                 jetSki->input.stickX = 0;
                                 jetSki->input.stickY = 0;
                                 jetSki->diveState = 1;
-                                jetSki->trickTorque = jetSki->onRampMaybe ? RampRollTrickTorque[c] : RollTrickTorque[c];
+                                jetSki->trickTorque = jetSki->onRamp ? RampRollTrickTorque[c] : RollTrickTorque[c];
                                 START_AIR_TRICK();
                             }
                             break;
@@ -1608,7 +1608,7 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
         ReseedHullIfMisoriented(racer);
     }
     if (RacePhaseMaybe != 0) {
-        jetSki->onRampMaybe = 0;
+        jetSki->onRamp = 0;
         jetSki->impactMagWithBuoys = 0.0f;
         jetSki->impactMagWithBreakables = 0.0f;
         jetSki->impactMagWithCourseOutBuoys = 0.0f;
@@ -1740,7 +1740,7 @@ void UpdateJetSkiAfterMove(s32 racer) {
     jetSki->justLeftWater = changed & jetSki->wasWet;
     if (!jetSki->isWet) {
         jetSki->framesBeached = ((jetSki->impactMagWithCourseGround != 0.0f || jetSki->impactMagWithWallsMaybe != 0.0f) ||
-                                 (jetSki->impactMagWithRamps != 0.0f && !jetSki->onRampMaybe))
+                                 (jetSki->impactMagWithRamps != 0.0f && !jetSki->onRamp))
                                     ? jetSki->framesBeached + 1
                                     : 0;
     } else {
@@ -2232,7 +2232,7 @@ void ResetJetSki(s32 racer, Mtx m) {
         jetSki->hullPoints[i].pos.z = m[2][0] * x + m[2][1] * y + m[2][2] * z + m[2][3];
     }
     jetSki->trickTorque = jetSki->diveFrameCounter = jetSki->upsideDownFlipCount = jetSki->numFramesInAir = jetSki->inputEnabledMaybe =
-        jetSki->curSpeed = jetSki->onRampMaybe = jetSki->maxAchievedSpeed = jetSki->velocity.x = jetSki->velocity.y = jetSki->velocity.z =
+        jetSki->curSpeed = jetSki->onRamp = jetSki->maxAchievedSpeed = jetSki->velocity.x = jetSki->velocity.y = jetSki->velocity.z =
             jetSki->acceleration.x = jetSki->acceleration.y = jetSki->acceleration.z = jetSki->input.stickX = jetSki->input.stickY =
                 jetSki->input.held = jetSki->input.pressed = jetSki->riderHeadUnderwaterPrev = jetSki->riderHeadUnderwater =
                     jetSki->smoothedStickX = jetSki->field211_0x10ac = jetSki->field212_0x10b0 = jetSki->effectiveTurnRate =

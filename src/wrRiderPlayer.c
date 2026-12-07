@@ -192,7 +192,7 @@ void SetRiderStatePlayer(JetSki* jetSki, s32 state) {
      (((jetSki)->numSubmergedHullPoints <= 0 && (jetSki)->impactMagWithCourseGround == 0.0f) &&                        \
       ((jetSki)->position.y >                                                                                          \
            CurrentWaterLevel + GetWaveHeightAt((jetSki)->position.x, (jetSki)->position.z) + AirTrickMinHeight ||           \
-       (jetSki)->onRampMaybe) &&                                                                                       \
+       (jetSki)->onRamp) &&                                                                                       \
       ((jetSki)->curSpeed > AirTrickMinSpeed && (jetSki)->velocity.y > AirTrickMinRiseSpeed) &&                                    \
       (jetSki)->numFramesInAir >= AirTrickMinFramesInAir))
 

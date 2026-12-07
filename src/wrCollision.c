@@ -577,7 +577,7 @@ void CollideHullWithWorldOBBs(JetSki* jetSki, WorldOBB* obbs, s16 n) {
             }
             impact = -nx * p->vel.x - ny * p->vel.y - nz * p->vel.z;
             if (obbs->isRamp != 0) {
-                jetSki->onRampMaybe = 1;
+                jetSki->onRamp = 1;
                 mag = 0.4f * impact;
             } else {
                 mag = impact;
@@ -697,7 +697,7 @@ void CollideHullWithAnimalOBBs(f32 impactScale, JetSki* jetSki, WorldOBB* obbs, 
             }
             impact = -nx * p->vel.x - ny * p->vel.y - nz * p->vel.z;
             if (obbs->isRamp != 0) {
-                jetSki->onRampMaybe = 1;
+                jetSki->onRamp = 1;
                 mag = 0.4f * impact;
             } else {
                 mag = impactScale * impact;

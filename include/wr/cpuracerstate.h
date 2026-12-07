@@ -27,12 +27,12 @@ typedef struct CpuRacerState {
     f32 field17_0x44; // 0x44
     f32 field18_0x48; // 0x48
     s8 smthSeenType0x11Maybe; // 0x4C
-    s8 wantDiveMaybe; // 0x4D
+    s8 plannedDiveState; // 0x4D: the diveState to start at the next ramp, set at trick nodes (kinds 18-20)
     s8 cpuProfileIdx; // 0x4E
     s8 field22_0x4f; // 0x4F
     s8 unk50; // 0x50
     s8 nearRampOBB; // 0x51
-    s8 playerIdMaybe; // 0x52
+    s8 racerIdx; // 0x52: index into JetSkis and RaceContexts
     s8 character; // 0x53
     char nearTargetNode; // 0x54
     char recoveryPhase; // 0x55

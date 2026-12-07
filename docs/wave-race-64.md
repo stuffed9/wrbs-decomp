@@ -38,7 +38,10 @@ A pairing found this way is a lead; read both functions to confirm it.
     WR64 moves it by a fixed 60.0; WRBS moves it by twice the player's hull width, in two lines that WR64 doesn't have.
     The `dz` computed from x (the TODO in wrJetSkiCpu) is in those new lines, so WR64 can't say whether it was intended.
   - The helpers line up too: WR64's `Math_Normalize_VectorComponents` is our `Normalize2D`, `func_80088B00` is `ComputeSegment2DDirAndLength`, and `D_801C4000` is `CpuAimSegment`.
-  Other wrJetSkiCpu functions probably have counterparts in the same file.
+  - More pairs, from the call graph and the code: `CpuUpdateRacer` is `func_80080400` (setup, then drive or count down), `CpuStartCountdownThrottle` is `func_80080630` (the same start delays for each difficulty and profile), `CpuFullDrive` is `func_8008044C` (the same calls, with the target node update run twice), `CpuUpdateTargetNode` is `func_800861AC` (nearly line for line, with the same 80, 300 and 50 offsets), `CpuRefreshTargetNodeInfo` is `func_800859F4`, and `CpuComputeSteeringInput` is `func_80085510`.
+  - WRBS split `func_80081048` in two: the speed scale during the race, by place, went to `GetCpuRubberBandSpeedFactor`, which keeps the 56.0, 1.05 and 1.2 overrides, and the table went to `CpuUpdatePostFinishThrottle`.
+  - WR64's CPU struct field `unk5C` (-1 to 2) is our `cpuProfileIdx`, and `unk0` is our `racerIdx`.
+  - WR64's scripted tricks (`func_800875B8`, `func_80087AE8`: demo laps on Dolphin Park and Sunny Beach) are not the ancestor of the WRBS CPU tricks; `CheckCpuLookaheadOutsideCorridorMaybe` has no counterpart.
 - Stunt scoring may share code: `UpdatePlayerStuntModeProgress` (wrRaceLogic) and `func_800783AC` (`code_2FB10`) both use 7.15 and 14.3.
   This is an unconfirmed lead from constants only.
 

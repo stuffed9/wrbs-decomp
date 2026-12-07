@@ -331,7 +331,7 @@ typedef struct JetSki {
     f32 hullBuoyancyHeightOffsetMaybe; // 0xEAC
     f32 crouchDipFactor; // 0xEB0
     s16 inputEnabledMaybe; // 0xEB4
-    s16 onRampMaybe; // 0xEB6
+    s16 onRamp; // 0xEB6: a hull point touched a ramp OBB this frame
     f32 steerCos; // 0xEB8
     f32 steerSin; // 0xEBC
     f32 lateralVelocityRetentionBase; // 0xEC0
