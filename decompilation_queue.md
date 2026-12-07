@@ -7,10 +7,11 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-48 functions: 0 open, 0 improved, 48 stuck, 0 data-blocked.
+48 functions: 0 open, 1 improved, 47 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 45 | struct | 11 | 0x9DC | 12 | 2026-12-07 | improved |  |  | int window copy for the X axis (77/24 -> 66/11); first block and integer registers left |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 8 | 2026-12-05 | stuck |  |  | registers only; (int)stage CSE temp must be created before the (u8)s one |
 | wave | WaveGenInit | 80 | struct | 1 | 0x139C | 10 | 2026-12-06 | stuck |  |  | registers only (80, 1): extsh test is a register effect; whatif: original keeps OceanSim+0x10000 base copy (59) |
 | wrTutorial | ShowTutorialControlHints | 11 | struct | 2 | 0xFC | 8 | 2026-12-06 | stuck |  |  | registers plus lbzu: print keeps alpha but same code; sprite/x-load numbering left |
@@ -50,7 +51,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 9 | 2026-12-07 | stuck | day-table-fades |  | same as FadeIn; shared-code inlines ruled out |
 | wave | BuildWavePatchGrid | 150 | struct | 21 | 0xA20 | 10 | 2026-12-06 | stuck |  |  | scheduling only (150, 21): setup startX/z tie and z += 64 vs row++ |
 | wrEffects | UpdateJetSkiSprayParticles | 61 | struct | 24 | 0x1D10 | 8 | 2026-12-05 | stuck |  |  | registers + preheader hoist order: original's speed / 10 waited for a later code motion pass |
-| waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 77 | struct | 24 | 0x9DC | 11 | 2026-12-07 | stuck |  |  | int index in scaleX's width read gives 45/11, left out as a bare cast; find a real spelling |
 | wrRiderStuntPose | BuildStandingPose | 84 | struct | 28 | 0x86C | 11 | 2026-12-07 | stuck |  |  | registers only (84, 28): pelvis block wrong on the JP copy too; k named but coloured like a temp |
 | waveBG | WaveBGUpdateLoadingScreen | 44 | regs |  | 0x72C | 8 | 2026-12-07 | stuck |  |  | registers only: clamp temps, dy, ring angle (r25 vs r30); dy print_probe lead was a read before assignment |
 | wrReplay | UpdateCameraMode13 | 183 | struct | 44 | 0x92C | 9 | 2026-12-07 | stuck |  |  | Bezier weight CSE; whole-function opt_common_subs off gives 622; JP/PAL copies same; only fabricated helper matches |
