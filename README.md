@@ -3,7 +3,7 @@ Wave Race: Blue Storm
 =============
 
 <!-- progress -->
-[Code matched]: https://img.shields.io/badge/Code_matched-91.3%25-blue
+[Code matched]: https://img.shields.io/badge/Code_matched-91.4%25-blue
 [Code linked]: https://img.shields.io/badge/Code_linked-53.4%25-green
 <!-- /progress -->
 

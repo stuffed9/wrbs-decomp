@@ -7,14 +7,11 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-49 functions: 4 open, 0 improved, 45 stuck, 0 data-blocked.
+48 functions: 1 open, 0 improved, 47 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| waveBG | WaveBGUpdateLoadingScreen | 44 | regs |  | 0x72C | 7 | 2026-12-04 | open |  | print_probe --arith: any use of dy in the stickY else-if and else branches (lines 984, 986) gives 44 to 28: dy live there in the original | registers only: clamp temps, dy and ring angle |
-| wrReplay | UpdateCameraMode13 | 183 | struct | 44 | 0x92C | 8 | 2026-12-06 | open |  | diagnose with #pragma opt_common_subs off around it: if it gives every instruction, it is the missing-CSE-or-kill question of wrMain main (loads-stores-cse.md); version_diff.py --show for a PAL difference | Bezier weight CSE needs u in one evaluation's trees; not a kill (weights read only register locals); only the fabricated helper matches |
-| waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 79 | struct | 57 | 0x9DC | 9 | 2026-12-06 | open |  | PAL copy changes the viewport loads in the stuck setup (field 6 loaded once, no reloads of field 8): write the PAL function as variants/waveDraw/<fn>.GWRP01.c and score it with version_diff.py --against (new); the shared wrong lines show whether the cause is in shared code | setup after sinf: viewport width load stays on our critical path (79, 57) |
-| waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 93 | struct | 71 | 0x4EC | 8 | 2026-12-05 | open |  | JP and PAL copies both differ in the setup #50-122, on our wrong lines: write a version's function and score it with version_diff.py --against or try_variants.py --version (new); permuter: halfW = halfH = nearZ * tan, then halfW *= aspect | setup: window-index lha loses a height tie; loop float regs |
+| waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 77 | struct | 24 | 0x9DC | 10 | 2026-12-07 | open |  | mwcc_whatif on the new source: original recomputes scaleX's CurWindowViewports[PlayerWindowToRender] index where ours reuses scaleY's; try another index spelling for scaleX's width read (without WINDOW_ASPECT's (int) cast, or through the macro) | nearH = nearW then nearW *= aspect (79/57 -> 77/24); setup registers, loop tie py add vs w fneg |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 8 | 2026-12-05 | stuck |  |  | registers only; (int)stage CSE temp must be created before the (u8)s one |
 | wave | WaveGenInit | 80 | struct | 1 | 0x139C | 10 | 2026-12-06 | stuck |  |  | registers only (80, 1): extsh test is a register effect; whatif: original keeps OceanSim+0x10000 base copy (59) |
 | wrTutorial | ShowTutorialControlHints | 11 | struct | 2 | 0xFC | 8 | 2026-12-06 | stuck |  |  | registers plus lbzu: print keeps alpha but same code; sprite/x-load numbering left |
@@ -55,6 +52,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | BuildWavePatchGrid | 150 | struct | 21 | 0xA20 | 10 | 2026-12-06 | stuck |  |  | scheduling only (150, 21): setup startX/z tie and z += 64 vs row++ |
 | wrEffects | UpdateJetSkiSprayParticles | 61 | struct | 24 | 0x1D10 | 8 | 2026-12-05 | stuck |  |  | registers + preheader hoist order: original's speed / 10 waited for a later code motion pass |
 | wrRiderStuntPose | BuildStandingPose | 84 | struct | 28 | 0x86C | 11 | 2026-12-07 | stuck |  |  | registers only (84, 28): pelvis block wrong on the JP copy too; k named but coloured like a temp |
+| waveBG | WaveBGUpdateLoadingScreen | 44 | regs |  | 0x72C | 8 | 2026-12-07 | stuck |  |  | registers only: clamp temps, dy, ring angle (r25 vs r30); dy print_probe lead was a read before assignment |
+| wrReplay | UpdateCameraMode13 | 183 | struct | 44 | 0x92C | 9 | 2026-12-07 | stuck |  |  | Bezier weight CSE; whole-function opt_common_subs off gives 622; JP/PAL copies same; only fabricated helper matches |
 | wrRiderPose | BuildRegularPose | 244 | struct | 52 | 0x319C | 8 | 2026-12-06 | stuck |  |  | colouring: hips colour bases/offsets before hint1, sy*follow first in sched tie; 52 masked |
 | wave | WavePatch_ComputeNormals | 63 | regs |  | 0x18C | 9 | 2026-12-06 | stuck |  |  | registers only (63, 0): colouring order of SR pointers and col |
 | wrRiderStuntPose | BuildHandstandPose | 296 | struct | 67 | 0xFCC | 11 | 2026-12-06 | stuck |  |  | 296 (67 masked): elbow block scheduling; params right, GPRs need jetSki renumbered (no single graph edit); see TODO |
