@@ -989,7 +989,3070 @@ VARIANTS = {'before look: CourseId >= 10': [('    lbl_806908B8 = lbl_802C9968[Co
  's16 course local at top': [('    u32 header = grid->headerOffset;\n',
                               '    s16 course = CourseId;\n    u32 header = grid->headerOffset;\n'),
                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
-                              '    lbl_806908B8 = lbl_802C9968[course];\n')]}
+                              '    lbl_806908B8 = lbl_802C9968[course];\n')],
+ 'after_gh0': [('    u32 header = grid->headerOffset;\n'
+                '    u32 prims = grid->primitivesOffset;\n'
+                '    u32 lists = grid->indexListsOffset;\n'
+                '    u32 cells = grid->cellsOffset;\n'
+                '\n'
+                '    if (header == 0) {\n'
+                '    }\n',
+                '    u32 prims = grid->primitivesOffset;\n'
+                '    u32 lists = grid->indexListsOffset;\n'
+                '    u32 header = grid->headerOffset;\n'
+                '    u32 cells = grid->cellsOffset;\n'
+                '\n'
+                '    if (grid->headerOffset == 0) {\n'
+                '    }\n')],
+ 'after_gnull': [('    u32 header = grid->headerOffset;\n'
+                  '    u32 prims = grid->primitivesOffset;\n'
+                  '    u32 lists = grid->indexListsOffset;\n'
+                  '    u32 cells = grid->cellsOffset;\n'
+                  '\n'
+                  '    if (header == 0) {\n'
+                  '    }\n',
+                  '    u32 prims = grid->primitivesOffset;\n'
+                  '    u32 lists = grid->indexListsOffset;\n'
+                  '    u32 header = grid->headerOffset;\n'
+                  '    u32 cells = grid->cellsOffset;\n'
+                  '\n'
+                  '    if (grid == NULL) {\n'
+                  '    }\n')],
+ 'after_gnum0': [('    u32 header = grid->headerOffset;\n'
+                  '    u32 prims = grid->primitivesOffset;\n'
+                  '    u32 lists = grid->indexListsOffset;\n'
+                  '    u32 cells = grid->cellsOffset;\n'
+                  '\n'
+                  '    if (header == 0) {\n'
+                  '    }\n',
+                  '    u32 prims = grid->primitivesOffset;\n'
+                  '    u32 lists = grid->indexListsOffset;\n'
+                  '    u32 header = grid->headerOffset;\n'
+                  '    u32 cells = grid->cellsOffset;\n'
+                  '\n'
+                  '    if (grid->headerCount == 0) {\n'
+                  '    }\n')],
+ 'after_none': [('    u32 header = grid->headerOffset;\n'
+                 '    u32 prims = grid->primitivesOffset;\n'
+                 '    u32 lists = grid->indexListsOffset;\n'
+                 '    u32 cells = grid->cellsOffset;\n'
+                 '\n'
+                 '    if (header == 0) {\n'
+                 '    }\n',
+                 '    u32 prims = grid->primitivesOffset;\n'
+                 '    u32 lists = grid->indexListsOffset;\n'
+                 '    u32 header = grid->headerOffset;\n'
+                 '    u32 cells = grid->cellsOffset;\n'
+                 '\n')],
+ 'after2_gh0': [('    u32 header = grid->headerOffset;\n'
+                 '    u32 prims = grid->primitivesOffset;\n'
+                 '    u32 lists = grid->indexListsOffset;\n'
+                 '    u32 cells = grid->cellsOffset;\n'
+                 '\n'
+                 '    if (header == 0) {\n'
+                 '    }\n',
+                 '    u32 prims = grid->primitivesOffset;\n'
+                 '    u32 lists = grid->indexListsOffset;\n'
+                 '    u32 cells = grid->cellsOffset;\n'
+                 '    u32 header = grid->headerOffset;\n'
+                 '\n'
+                 '    if (grid->headerOffset == 0) {\n'
+                 '    }\n')],
+ 'after2_gnull': [('    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n'
+                   '\n'
+                   '    if (header == 0) {\n'
+                   '    }\n',
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n'
+                   '    u32 header = grid->headerOffset;\n'
+                   '\n'
+                   '    if (grid == NULL) {\n'
+                   '    }\n')],
+ 'after2_gnum0': [('    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n'
+                   '\n'
+                   '    if (header == 0) {\n'
+                   '    }\n',
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n'
+                   '    u32 header = grid->headerOffset;\n'
+                   '\n'
+                   '    if (grid->headerCount == 0) {\n'
+                   '    }\n')],
+ 'after2_none': [('    u32 header = grid->headerOffset;\n'
+                  '    u32 prims = grid->primitivesOffset;\n'
+                  '    u32 lists = grid->indexListsOffset;\n'
+                  '    u32 cells = grid->cellsOffset;\n'
+                  '\n'
+                  '    if (header == 0) {\n'
+                  '    }\n',
+                  '    u32 prims = grid->primitivesOffset;\n'
+                  '    u32 lists = grid->indexListsOffset;\n'
+                  '    u32 cells = grid->cellsOffset;\n'
+                  '    u32 header = grid->headerOffset;\n'
+                  '\n')],
+ 'orig_gh0': [('    u32 header = grid->headerOffset;\n'
+               '    u32 prims = grid->primitivesOffset;\n'
+               '    u32 lists = grid->indexListsOffset;\n'
+               '    u32 cells = grid->cellsOffset;\n'
+               '\n'
+               '    if (header == 0) {\n'
+               '    }\n',
+               '    u32 header = grid->headerOffset;\n'
+               '    u32 prims = grid->primitivesOffset;\n'
+               '    u32 lists = grid->indexListsOffset;\n'
+               '    u32 cells = grid->cellsOffset;\n'
+               '\n'
+               '    if (grid->headerOffset == 0) {\n'
+               '    }\n')],
+ 'orig_gnull': [('    u32 header = grid->headerOffset;\n'
+                 '    u32 prims = grid->primitivesOffset;\n'
+                 '    u32 lists = grid->indexListsOffset;\n'
+                 '    u32 cells = grid->cellsOffset;\n'
+                 '\n'
+                 '    if (header == 0) {\n'
+                 '    }\n',
+                 '    u32 header = grid->headerOffset;\n'
+                 '    u32 prims = grid->primitivesOffset;\n'
+                 '    u32 lists = grid->indexListsOffset;\n'
+                 '    u32 cells = grid->cellsOffset;\n'
+                 '\n'
+                 '    if (grid == NULL) {\n'
+                 '    }\n')],
+ 'orig_gnum0': [('    u32 header = grid->headerOffset;\n'
+                 '    u32 prims = grid->primitivesOffset;\n'
+                 '    u32 lists = grid->indexListsOffset;\n'
+                 '    u32 cells = grid->cellsOffset;\n'
+                 '\n'
+                 '    if (header == 0) {\n'
+                 '    }\n',
+                 '    u32 header = grid->headerOffset;\n'
+                 '    u32 prims = grid->primitivesOffset;\n'
+                 '    u32 lists = grid->indexListsOffset;\n'
+                 '    u32 cells = grid->cellsOffset;\n'
+                 '\n'
+                 '    if (grid->headerCount == 0) {\n'
+                 '    }\n')],
+ 'checkfirst_gh0': [('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'
+                     '\n'
+                     '    if (header == 0) {\n'
+                     '    }\n',
+                     '    u32 header;\n'
+                     '    u32 prims;\n'
+                     '    u32 lists;\n'
+                     '    u32 cells;\n'
+                     '\n'
+                     '    if (grid->headerOffset == 0) {\n'
+                     '    }\n'
+                     '    header = grid->headerOffset;\n'
+                     '    prims = grid->primitivesOffset;\n'
+                     '    lists = grid->indexListsOffset;\n'
+                     '    cells = grid->cellsOffset;\n')],
+ 'checkfirst_plh_gh0': [('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'
+                         '\n'
+                         '    if (header == 0) {\n'
+                         '    }\n',
+                         '    u32 header;\n'
+                         '    u32 prims;\n'
+                         '    u32 lists;\n'
+                         '    u32 cells;\n'
+                         '\n'
+                         '    if (grid->headerOffset == 0) {\n'
+                         '    }\n'
+                         '    prims = grid->primitivesOffset;\n'
+                         '    lists = grid->indexListsOffset;\n'
+                         '    header = grid->headerOffset;\n'
+                         '    cells = grid->cellsOffset;\n')],
+ 'top+print prims / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                         ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                          '    DEBUG_PRINT("%d", prims / 2);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args prims / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'),
+                        ('    if (header == 0) {\n    }\n',
+                         '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), prims / 2);\n')],
+ 'top+ifempty prims / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                           ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                            '    if (prims / 2) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend prims / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", prims / 2);\n')],
+ 'top+print prims % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                         ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                          '    DEBUG_PRINT("%d", prims % 4);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args prims % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'),
+                        ('    if (header == 0) {\n    }\n',
+                         '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), prims % 4);\n')],
+ 'top+ifempty prims % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                           ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                            '    if (prims % 4) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend prims % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", prims % 4);\n')],
+ 'top+print prims / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n',
+                           '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                          ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                           '    DEBUG_PRINT("%d", prims / 68);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args prims / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), prims / 68);\n')],
+ 'top+ifempty prims / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    if (prims / 68) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend prims / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", prims / 68);\n')],
+ 'top+print prims / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    DEBUG_PRINT("%d", prims / 1000);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args prims / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), prims / 1000);\n')],
+ 'top+ifempty prims / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    if (prims / 1000) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend prims / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", prims / 1000);\n')],
+ 'top+print prims >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n',
+                           '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                          ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                           '    DEBUG_PRINT("%d", prims >> 1);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args prims >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), prims >> 1);\n')],
+ 'top+ifempty prims >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    if (prims >> 1) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend prims >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", prims >> 1);\n')],
+ 'top+print prims % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    DEBUG_PRINT("%d", prims % 4 != 0);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args prims % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), prims % 4 != 0);\n')],
+ 'top+ifempty prims % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'),
+                                ('    if (header == 0) {\n    }\n',
+                                 '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                 '    if (prims % 4 != 0) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend prims % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'),
+                                 ('    if (header == 0) {\n    }\n',
+                                  '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                 ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                  '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                  '    DEBUG_PRINT("%d", prims % 4 != 0);\n')],
+ 'top+print prims % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    DEBUG_PRINT("%d", prims % 4 == 0);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args prims % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), prims % 4 == 0);\n')],
+ 'top+ifempty prims % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'),
+                                ('    if (header == 0) {\n    }\n',
+                                 '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                 '    if (prims % 4 == 0) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend prims % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'),
+                                 ('    if (header == 0) {\n    }\n',
+                                  '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                 ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                  '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                  '    DEBUG_PRINT("%d", prims % 4 == 0);\n')],
+ 'top+print cells / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                         ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                          '    DEBUG_PRINT("%d", cells / 2);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args cells / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'),
+                        ('    if (header == 0) {\n    }\n',
+                         '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), cells / 2);\n')],
+ 'top+ifempty cells / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                           ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                            '    if (cells / 2) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend cells / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", cells / 2);\n')],
+ 'top+print cells % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                         ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                          '    DEBUG_PRINT("%d", cells % 4);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args cells % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'),
+                        ('    if (header == 0) {\n    }\n',
+                         '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), cells % 4);\n')],
+ 'top+ifempty cells % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                           ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                            '    if (cells % 4) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend cells % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", cells % 4);\n')],
+ 'top+print cells / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n',
+                           '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                          ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                           '    DEBUG_PRINT("%d", cells / 68);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args cells / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), cells / 68);\n')],
+ 'top+ifempty cells / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    if (cells / 68) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend cells / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", cells / 68);\n')],
+ 'top+print cells / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    DEBUG_PRINT("%d", cells / 1000);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args cells / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), cells / 1000);\n')],
+ 'top+ifempty cells / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    if (cells / 1000) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend cells / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", cells / 1000);\n')],
+ 'top+print cells >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n',
+                           '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                          ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                           '    DEBUG_PRINT("%d", cells >> 1);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args cells >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), cells >> 1);\n')],
+ 'top+ifempty cells >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    if (cells >> 1) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend cells >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", cells >> 1);\n')],
+ 'top+print cells % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    DEBUG_PRINT("%d", cells % 4 != 0);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args cells % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), cells % 4 != 0);\n')],
+ 'top+ifempty cells % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'),
+                                ('    if (header == 0) {\n    }\n',
+                                 '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                 '    if (cells % 4 != 0) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend cells % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'),
+                                 ('    if (header == 0) {\n    }\n',
+                                  '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                 ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                  '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                  '    DEBUG_PRINT("%d", cells % 4 != 0);\n')],
+ 'top+print cells % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    DEBUG_PRINT("%d", cells % 4 == 0);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args cells % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), cells % 4 == 0);\n')],
+ 'top+ifempty cells % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'),
+                                ('    if (header == 0) {\n    }\n',
+                                 '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                 '    if (cells % 4 == 0) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend cells % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'),
+                                 ('    if (header == 0) {\n    }\n',
+                                  '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                 ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                  '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                  '    DEBUG_PRINT("%d", cells % 4 == 0);\n')],
+ 'top+print lists / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                         ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                          '    DEBUG_PRINT("%d", lists / 2);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args lists / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'),
+                        ('    if (header == 0) {\n    }\n',
+                         '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), lists / 2);\n')],
+ 'top+ifempty lists / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                           ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                            '    if (lists / 2) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend lists / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", lists / 2);\n')],
+ 'top+print lists % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                         ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                          '    DEBUG_PRINT("%d", lists % 4);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args lists % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'),
+                        ('    if (header == 0) {\n    }\n',
+                         '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), lists % 4);\n')],
+ 'top+ifempty lists % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                           ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                            '    if (lists % 4) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend lists % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", lists % 4);\n')],
+ 'top+print lists / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n',
+                           '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                          ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                           '    DEBUG_PRINT("%d", lists / 68);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args lists / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), lists / 68);\n')],
+ 'top+ifempty lists / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    if (lists / 68) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend lists / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", lists / 68);\n')],
+ 'top+print lists / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    DEBUG_PRINT("%d", lists / 1000);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args lists / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), lists / 1000);\n')],
+ 'top+ifempty lists / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    if (lists / 1000) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend lists / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", lists / 1000);\n')],
+ 'top+print lists >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n',
+                           '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                          ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                           '    DEBUG_PRINT("%d", lists >> 1);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args lists >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), lists >> 1);\n')],
+ 'top+ifempty lists >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    if (lists >> 1) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend lists >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", lists >> 1);\n')],
+ 'top+print lists % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    DEBUG_PRINT("%d", lists % 4 != 0);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args lists % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), lists % 4 != 0);\n')],
+ 'top+ifempty lists % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'),
+                                ('    if (header == 0) {\n    }\n',
+                                 '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                 '    if (lists % 4 != 0) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend lists % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'),
+                                 ('    if (header == 0) {\n    }\n',
+                                  '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                 ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                  '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                  '    DEBUG_PRINT("%d", lists % 4 != 0);\n')],
+ 'top+print lists % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    DEBUG_PRINT("%d", lists % 4 == 0);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args lists % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), lists % 4 == 0);\n')],
+ 'top+ifempty lists % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'),
+                                ('    if (header == 0) {\n    }\n',
+                                 '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                 '    if (lists % 4 == 0) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend lists % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'),
+                                 ('    if (header == 0) {\n    }\n',
+                                  '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                 ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                  '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                  '    DEBUG_PRINT("%d", lists % 4 == 0);\n')],
+ 'top+print header / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n',
+                           '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                          ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                           '    DEBUG_PRINT("%d", header / 2);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args header / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), header / 2);\n')],
+ 'top+ifempty header / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    if (header / 2) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend header / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", header / 2);\n')],
+ 'top+print header % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n',
+                           '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                          ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                           '    DEBUG_PRINT("%d", header % 4);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args header % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), header % 4);\n')],
+ 'top+ifempty header % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    if (header % 4) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend header % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", header % 4);\n')],
+ 'top+print header / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                           ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                            '    DEBUG_PRINT("%d", header / 68);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args header / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n',
+                           '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), header / 68);\n')],
+ 'top+ifempty header / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    if (header / 68) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend header / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", header / 68);\n')],
+ 'top+print header / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    DEBUG_PRINT("%d", header / 1000);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args header / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), header / 1000);\n')],
+ 'top+ifempty header / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    if (header / 1000) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend header / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'),
+                                ('    if (header == 0) {\n    }\n',
+                                 '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                 '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                 '    DEBUG_PRINT("%d", header / 1000);\n')],
+ 'top+print header >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                           ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                            '    DEBUG_PRINT("%d", header >> 1);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args header >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n',
+                           '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), header >> 1);\n')],
+ 'top+ifempty header >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    if (header >> 1) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend header >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", header >> 1);\n')],
+ 'top+print header % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    DEBUG_PRINT("%d", header % 4 != 0);\n'
+                                '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args header % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), header % 4 != 0);\n')],
+ 'top+ifempty header % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'),
+                                 ('    if (header == 0) {\n    }\n',
+                                  '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                 ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                  '    if (header % 4 != 0) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend header % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                  ('    u32 header = grid->headerOffset;\n'
+                                   '    u32 prims = grid->primitivesOffset;\n'
+                                   '    u32 lists = grid->indexListsOffset;\n'
+                                   '    u32 cells = grid->cellsOffset;\n',
+                                   '    s32 header = grid->headerOffset;\n'
+                                   '    s32 prims = grid->primitivesOffset;\n'
+                                   '    s32 lists = grid->indexListsOffset;\n'
+                                   '    s32 cells = grid->cellsOffset;\n'),
+                                  ('    if (header == 0) {\n    }\n',
+                                   '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                  ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                   '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                   '    DEBUG_PRINT("%d", header % 4 != 0);\n')],
+ 'top+print header % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    DEBUG_PRINT("%d", header % 4 == 0);\n'
+                                '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args header % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), header % 4 == 0);\n')],
+ 'top+ifempty header % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'),
+                                 ('    if (header == 0) {\n    }\n',
+                                  '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                 ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                  '    if (header % 4 == 0) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend header % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                  ('    u32 header = grid->headerOffset;\n'
+                                   '    u32 prims = grid->primitivesOffset;\n'
+                                   '    u32 lists = grid->indexListsOffset;\n'
+                                   '    u32 cells = grid->cellsOffset;\n',
+                                   '    s32 header = grid->headerOffset;\n'
+                                   '    s32 prims = grid->primitivesOffset;\n'
+                                   '    s32 lists = grid->indexListsOffset;\n'
+                                   '    s32 cells = grid->cellsOffset;\n'),
+                                  ('    if (header == 0) {\n    }\n',
+                                   '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                  ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                   '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                   '    DEBUG_PRINT("%d", header % 4 == 0);\n')],
+ 'top+print CourseId / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    DEBUG_PRINT("%d", CourseId / 2);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args CourseId / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), CourseId / 2);\n')],
+ 'top+ifempty CourseId / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    if (CourseId / 2) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend CourseId / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", CourseId / 2);\n')],
+ 'top+print CourseId % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                            ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                             '    DEBUG_PRINT("%d", CourseId % 4);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args CourseId % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), CourseId % 4);\n')],
+ 'top+ifempty CourseId % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    if (CourseId % 4) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend CourseId % 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    lbl_806908B8 = lbl_802C9968[CourseId];\n    DEBUG_PRINT("%d", CourseId % 4);\n')],
+ 'top+print CourseId / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    DEBUG_PRINT("%d", CourseId / 68);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args CourseId / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), CourseId / 68);\n')],
+ 'top+ifempty CourseId / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    if (CourseId / 68) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend CourseId / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'),
+                                ('    if (header == 0) {\n    }\n',
+                                 '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                 '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                 '    DEBUG_PRINT("%d", CourseId / 68);\n')],
+ 'top+print CourseId / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    DEBUG_PRINT("%d", CourseId / 1000);\n'
+                                '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args CourseId / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), CourseId / 1000);\n')],
+ 'top+ifempty CourseId / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'),
+                                 ('    if (header == 0) {\n    }\n',
+                                  '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                 ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                  '    if (CourseId / 1000) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend CourseId / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                  ('    u32 header = grid->headerOffset;\n'
+                                   '    u32 prims = grid->primitivesOffset;\n'
+                                   '    u32 lists = grid->indexListsOffset;\n'
+                                   '    u32 cells = grid->cellsOffset;\n',
+                                   '    s32 header = grid->headerOffset;\n'
+                                   '    s32 prims = grid->primitivesOffset;\n'
+                                   '    s32 lists = grid->indexListsOffset;\n'
+                                   '    s32 cells = grid->cellsOffset;\n'),
+                                  ('    if (header == 0) {\n    }\n',
+                                   '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                  ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                   '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                   '    DEBUG_PRINT("%d", CourseId / 1000);\n')],
+ 'top+print CourseId >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    DEBUG_PRINT("%d", CourseId >> 1);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args CourseId >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), CourseId >> 1);\n')],
+ 'top+ifempty CourseId >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    if (CourseId >> 1) {\n    }\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend CourseId >> 1': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'),
+                                ('    if (header == 0) {\n    }\n',
+                                 '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                 '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                 '    DEBUG_PRINT("%d", CourseId >> 1);\n')],
+ 'top+print CourseId % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'),
+                                 ('    if (header == 0) {\n    }\n',
+                                  '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                 ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                  '    DEBUG_PRINT("%d", CourseId % 4 != 0);\n'
+                                  '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args CourseId % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'),
+                                ('    if (header == 0) {\n    }\n',
+                                 '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), CourseId % 4 != '
+                                 '0);\n')],
+ 'top+ifempty CourseId % 4 != 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    u32 header = grid->headerOffset;\n'
+                                    '    u32 prims = grid->primitivesOffset;\n'
+                                    '    u32 lists = grid->indexListsOffset;\n'
+                                    '    u32 cells = grid->cellsOffset;\n',
+                                    '    s32 header = grid->headerOffset;\n'
+                                    '    s32 prims = grid->primitivesOffset;\n'
+                                    '    s32 lists = grid->indexListsOffset;\n'
+                                    '    s32 cells = grid->cellsOffset;\n'),
+                                   ('    if (header == 0) {\n    }\n',
+                                    '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                   ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                    '    if (CourseId % 4 != 0) {\n'
+                                    '    }\n'
+                                    '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend CourseId % 4 != 0': [('#include <wr/macros.h>\n',
+                                     '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                    ('    u32 header = grid->headerOffset;\n'
+                                     '    u32 prims = grid->primitivesOffset;\n'
+                                     '    u32 lists = grid->indexListsOffset;\n'
+                                     '    u32 cells = grid->cellsOffset;\n',
+                                     '    s32 header = grid->headerOffset;\n'
+                                     '    s32 prims = grid->primitivesOffset;\n'
+                                     '    s32 lists = grid->indexListsOffset;\n'
+                                     '    s32 cells = grid->cellsOffset;\n'),
+                                    ('    if (header == 0) {\n    }\n',
+                                     '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                    ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                     '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                     '    DEBUG_PRINT("%d", CourseId % 4 != 0);\n')],
+ 'top+print CourseId % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    u32 header = grid->headerOffset;\n'
+                                  '    u32 prims = grid->primitivesOffset;\n'
+                                  '    u32 lists = grid->indexListsOffset;\n'
+                                  '    u32 cells = grid->cellsOffset;\n',
+                                  '    s32 header = grid->headerOffset;\n'
+                                  '    s32 prims = grid->primitivesOffset;\n'
+                                  '    s32 lists = grid->indexListsOffset;\n'
+                                  '    s32 cells = grid->cellsOffset;\n'),
+                                 ('    if (header == 0) {\n    }\n',
+                                  '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                 ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                  '    DEBUG_PRINT("%d", CourseId % 4 == 0);\n'
+                                  '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args CourseId % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'),
+                                ('    if (header == 0) {\n    }\n',
+                                 '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), CourseId % 4 == '
+                                 '0);\n')],
+ 'top+ifempty CourseId % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    u32 header = grid->headerOffset;\n'
+                                    '    u32 prims = grid->primitivesOffset;\n'
+                                    '    u32 lists = grid->indexListsOffset;\n'
+                                    '    u32 cells = grid->cellsOffset;\n',
+                                    '    s32 header = grid->headerOffset;\n'
+                                    '    s32 prims = grid->primitivesOffset;\n'
+                                    '    s32 lists = grid->indexListsOffset;\n'
+                                    '    s32 cells = grid->cellsOffset;\n'),
+                                   ('    if (header == 0) {\n    }\n',
+                                    '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                   ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                    '    if (CourseId % 4 == 0) {\n'
+                                    '    }\n'
+                                    '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend CourseId % 4 == 0': [('#include <wr/macros.h>\n',
+                                     '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                    ('    u32 header = grid->headerOffset;\n'
+                                     '    u32 prims = grid->primitivesOffset;\n'
+                                     '    u32 lists = grid->indexListsOffset;\n'
+                                     '    u32 cells = grid->cellsOffset;\n',
+                                     '    s32 header = grid->headerOffset;\n'
+                                     '    s32 prims = grid->primitivesOffset;\n'
+                                     '    s32 lists = grid->indexListsOffset;\n'
+                                     '    s32 cells = grid->cellsOffset;\n'),
+                                    ('    if (header == 0) {\n    }\n',
+                                     '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                    ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                     '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                     '    DEBUG_PRINT("%d", CourseId % 4 == 0);\n')],
+ 'top+print (lists - prims) / (s32)sizeof(TerrainTriangle)': [('#include <wr/macros.h>\n',
+                                                               '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                              ('    u32 header = grid->headerOffset;\n'
+                                                               '    u32 prims = grid->primitivesOffset;\n'
+                                                               '    u32 lists = grid->indexListsOffset;\n'
+                                                               '    u32 cells = grid->cellsOffset;\n',
+                                                               '    s32 header = grid->headerOffset;\n'
+                                                               '    s32 prims = grid->primitivesOffset;\n'
+                                                               '    s32 lists = grid->indexListsOffset;\n'
+                                                               '    s32 cells = grid->cellsOffset;\n'),
+                                                              ('    if (header == 0) {\n    }\n',
+                                                               '    DEBUG_PRINT("%d triangles", prims / '
+                                                               '(s32)sizeof(TerrainTriangle));\n'),
+                                                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                               '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                               '(s32)sizeof(TerrainTriangle));\n'
+                                                               '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args (lists - prims) / (s32)sizeof(TerrainTriangle)': [('#include <wr/macros.h>\n',
+                                                              '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                             ('    u32 header = grid->headerOffset;\n'
+                                                              '    u32 prims = grid->primitivesOffset;\n'
+                                                              '    u32 lists = grid->indexListsOffset;\n'
+                                                              '    u32 cells = grid->cellsOffset;\n',
+                                                              '    s32 header = grid->headerOffset;\n'
+                                                              '    s32 prims = grid->primitivesOffset;\n'
+                                                              '    s32 lists = grid->indexListsOffset;\n'
+                                                              '    s32 cells = grid->cellsOffset;\n'),
+                                                             ('    if (header == 0) {\n    }\n',
+                                                              '    DEBUG_PRINT("%d %d", prims / '
+                                                              '(s32)sizeof(TerrainTriangle), (lists - prims) / '
+                                                              '(s32)sizeof(TerrainTriangle));\n')],
+ 'top+ifempty (lists - prims) / (s32)sizeof(TerrainTriangle)': [('#include <wr/macros.h>\n',
+                                                                 '#include <wr/macros.h>\n'
+                                                                 '#include <wr/debugprint.h>\n'),
+                                                                ('    u32 header = grid->headerOffset;\n'
+                                                                 '    u32 prims = grid->primitivesOffset;\n'
+                                                                 '    u32 lists = grid->indexListsOffset;\n'
+                                                                 '    u32 cells = grid->cellsOffset;\n',
+                                                                 '    s32 header = grid->headerOffset;\n'
+                                                                 '    s32 prims = grid->primitivesOffset;\n'
+                                                                 '    s32 lists = grid->indexListsOffset;\n'
+                                                                 '    s32 cells = grid->cellsOffset;\n'),
+                                                                ('    if (header == 0) {\n    }\n',
+                                                                 '    DEBUG_PRINT("%d triangles", prims / '
+                                                                 '(s32)sizeof(TerrainTriangle));\n'),
+                                                                ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                                 '    if ((lists - prims) / '
+                                                                 '(s32)sizeof(TerrainTriangle)) {\n'
+                                                                 '    }\n'
+                                                                 '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend (lists - prims) / (s32)sizeof(TerrainTriangle)': [('#include <wr/macros.h>\n',
+                                                                  '#include <wr/macros.h>\n'
+                                                                  '#include <wr/debugprint.h>\n'),
+                                                                 ('    u32 header = grid->headerOffset;\n'
+                                                                  '    u32 prims = grid->primitivesOffset;\n'
+                                                                  '    u32 lists = grid->indexListsOffset;\n'
+                                                                  '    u32 cells = grid->cellsOffset;\n',
+                                                                  '    s32 header = grid->headerOffset;\n'
+                                                                  '    s32 prims = grid->primitivesOffset;\n'
+                                                                  '    s32 lists = grid->indexListsOffset;\n'
+                                                                  '    s32 cells = grid->cellsOffset;\n'),
+                                                                 ('    if (header == 0) {\n    }\n',
+                                                                  '    DEBUG_PRINT("%d triangles", prims / '
+                                                                  '(s32)sizeof(TerrainTriangle));\n'),
+                                                                 ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                                  '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                                                  '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                                  '(s32)sizeof(TerrainTriangle));\n')],
+ 'top+print (cells - lists) / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    u32 header = grid->headerOffset;\n'
+                                    '    u32 prims = grid->primitivesOffset;\n'
+                                    '    u32 lists = grid->indexListsOffset;\n'
+                                    '    u32 cells = grid->cellsOffset;\n',
+                                    '    s32 header = grid->headerOffset;\n'
+                                    '    s32 prims = grid->primitivesOffset;\n'
+                                    '    s32 lists = grid->indexListsOffset;\n'
+                                    '    s32 cells = grid->cellsOffset;\n'),
+                                   ('    if (header == 0) {\n    }\n',
+                                    '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                   ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                    '    DEBUG_PRINT("%d", (cells - lists) / 2);\n'
+                                    '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args (cells - lists) / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                  ('    u32 header = grid->headerOffset;\n'
+                                   '    u32 prims = grid->primitivesOffset;\n'
+                                   '    u32 lists = grid->indexListsOffset;\n'
+                                   '    u32 cells = grid->cellsOffset;\n',
+                                   '    s32 header = grid->headerOffset;\n'
+                                   '    s32 prims = grid->primitivesOffset;\n'
+                                   '    s32 lists = grid->indexListsOffset;\n'
+                                   '    s32 cells = grid->cellsOffset;\n'),
+                                  ('    if (header == 0) {\n    }\n',
+                                   '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), (cells - lists) / '
+                                   '2);\n')],
+ 'top+ifempty (cells - lists) / 2': [('#include <wr/macros.h>\n',
+                                      '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                     ('    u32 header = grid->headerOffset;\n'
+                                      '    u32 prims = grid->primitivesOffset;\n'
+                                      '    u32 lists = grid->indexListsOffset;\n'
+                                      '    u32 cells = grid->cellsOffset;\n',
+                                      '    s32 header = grid->headerOffset;\n'
+                                      '    s32 prims = grid->primitivesOffset;\n'
+                                      '    s32 lists = grid->indexListsOffset;\n'
+                                      '    s32 cells = grid->cellsOffset;\n'),
+                                     ('    if (header == 0) {\n    }\n',
+                                      '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                     ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                      '    if ((cells - lists) / 2) {\n'
+                                      '    }\n'
+                                      '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend (cells - lists) / 2': [('#include <wr/macros.h>\n',
+                                       '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                      ('    u32 header = grid->headerOffset;\n'
+                                       '    u32 prims = grid->primitivesOffset;\n'
+                                       '    u32 lists = grid->indexListsOffset;\n'
+                                       '    u32 cells = grid->cellsOffset;\n',
+                                       '    s32 header = grid->headerOffset;\n'
+                                       '    s32 prims = grid->primitivesOffset;\n'
+                                       '    s32 lists = grid->indexListsOffset;\n'
+                                       '    s32 cells = grid->cellsOffset;\n'),
+                                      ('    if (header == 0) {\n    }\n',
+                                       '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                      ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                       '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                       '    DEBUG_PRINT("%d", (cells - lists) / 2);\n')],
+ 'top+print (cells - lists) / (s32)sizeof(u16)': [('#include <wr/macros.h>\n',
+                                                   '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                  ('    u32 header = grid->headerOffset;\n'
+                                                   '    u32 prims = grid->primitivesOffset;\n'
+                                                   '    u32 lists = grid->indexListsOffset;\n'
+                                                   '    u32 cells = grid->cellsOffset;\n',
+                                                   '    s32 header = grid->headerOffset;\n'
+                                                   '    s32 prims = grid->primitivesOffset;\n'
+                                                   '    s32 lists = grid->indexListsOffset;\n'
+                                                   '    s32 cells = grid->cellsOffset;\n'),
+                                                  ('    if (header == 0) {\n    }\n',
+                                                   '    DEBUG_PRINT("%d triangles", prims / '
+                                                   '(s32)sizeof(TerrainTriangle));\n'),
+                                                  ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                   '    DEBUG_PRINT("%d", (cells - lists) / (s32)sizeof(u16));\n'
+                                                   '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args (cells - lists) / (s32)sizeof(u16)': [('#include <wr/macros.h>\n',
+                                                  '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                 ('    u32 header = grid->headerOffset;\n'
+                                                  '    u32 prims = grid->primitivesOffset;\n'
+                                                  '    u32 lists = grid->indexListsOffset;\n'
+                                                  '    u32 cells = grid->cellsOffset;\n',
+                                                  '    s32 header = grid->headerOffset;\n'
+                                                  '    s32 prims = grid->primitivesOffset;\n'
+                                                  '    s32 lists = grid->indexListsOffset;\n'
+                                                  '    s32 cells = grid->cellsOffset;\n'),
+                                                 ('    if (header == 0) {\n    }\n',
+                                                  '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), '
+                                                  '(cells - lists) / (s32)sizeof(u16));\n')],
+ 'top+ifempty (cells - lists) / (s32)sizeof(u16)': [('#include <wr/macros.h>\n',
+                                                     '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                    ('    u32 header = grid->headerOffset;\n'
+                                                     '    u32 prims = grid->primitivesOffset;\n'
+                                                     '    u32 lists = grid->indexListsOffset;\n'
+                                                     '    u32 cells = grid->cellsOffset;\n',
+                                                     '    s32 header = grid->headerOffset;\n'
+                                                     '    s32 prims = grid->primitivesOffset;\n'
+                                                     '    s32 lists = grid->indexListsOffset;\n'
+                                                     '    s32 cells = grid->cellsOffset;\n'),
+                                                    ('    if (header == 0) {\n    }\n',
+                                                     '    DEBUG_PRINT("%d triangles", prims / '
+                                                     '(s32)sizeof(TerrainTriangle));\n'),
+                                                    ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                     '    if ((cells - lists) / (s32)sizeof(u16)) {\n'
+                                                     '    }\n'
+                                                     '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend (cells - lists) / (s32)sizeof(u16)': [('#include <wr/macros.h>\n',
+                                                      '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                     ('    u32 header = grid->headerOffset;\n'
+                                                      '    u32 prims = grid->primitivesOffset;\n'
+                                                      '    u32 lists = grid->indexListsOffset;\n'
+                                                      '    u32 cells = grid->cellsOffset;\n',
+                                                      '    s32 header = grid->headerOffset;\n'
+                                                      '    s32 prims = grid->primitivesOffset;\n'
+                                                      '    s32 lists = grid->indexListsOffset;\n'
+                                                      '    s32 cells = grid->cellsOffset;\n'),
+                                                     ('    if (header == 0) {\n    }\n',
+                                                      '    DEBUG_PRINT("%d triangles", prims / '
+                                                      '(s32)sizeof(TerrainTriangle));\n'),
+                                                     ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                      '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                                      '    DEBUG_PRINT("%d", (cells - lists) / (s32)sizeof(u16));\n')],
+ 'top+print TerrainGrid->cellsX / 2': [('#include <wr/macros.h>\n',
+                                        '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                       ('    u32 header = grid->headerOffset;\n'
+                                        '    u32 prims = grid->primitivesOffset;\n'
+                                        '    u32 lists = grid->indexListsOffset;\n'
+                                        '    u32 cells = grid->cellsOffset;\n',
+                                        '    s32 header = grid->headerOffset;\n'
+                                        '    s32 prims = grid->primitivesOffset;\n'
+                                        '    s32 lists = grid->indexListsOffset;\n'
+                                        '    s32 cells = grid->cellsOffset;\n'),
+                                       ('    if (header == 0) {\n    }\n',
+                                        '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                       ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                        '    DEBUG_PRINT("%d", TerrainGrid->cellsX / 2);\n'
+                                        '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args TerrainGrid->cellsX / 2': [('#include <wr/macros.h>\n',
+                                       '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                      ('    u32 header = grid->headerOffset;\n'
+                                       '    u32 prims = grid->primitivesOffset;\n'
+                                       '    u32 lists = grid->indexListsOffset;\n'
+                                       '    u32 cells = grid->cellsOffset;\n',
+                                       '    s32 header = grid->headerOffset;\n'
+                                       '    s32 prims = grid->primitivesOffset;\n'
+                                       '    s32 lists = grid->indexListsOffset;\n'
+                                       '    s32 cells = grid->cellsOffset;\n'),
+                                      ('    if (header == 0) {\n    }\n',
+                                       '    DEBUG_PRINT("%d %d", prims / (s32)sizeof(TerrainTriangle), '
+                                       'TerrainGrid->cellsX / 2);\n')],
+ 'top+ifempty TerrainGrid->cellsX / 2': [('#include <wr/macros.h>\n',
+                                          '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                         ('    u32 header = grid->headerOffset;\n'
+                                          '    u32 prims = grid->primitivesOffset;\n'
+                                          '    u32 lists = grid->indexListsOffset;\n'
+                                          '    u32 cells = grid->cellsOffset;\n',
+                                          '    s32 header = grid->headerOffset;\n'
+                                          '    s32 prims = grid->primitivesOffset;\n'
+                                          '    s32 lists = grid->indexListsOffset;\n'
+                                          '    s32 cells = grid->cellsOffset;\n'),
+                                         ('    if (header == 0) {\n    }\n',
+                                          '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                         ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                          '    if (TerrainGrid->cellsX / 2) {\n'
+                                          '    }\n'
+                                          '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend TerrainGrid->cellsX / 2': [('#include <wr/macros.h>\n',
+                                           '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                          ('    u32 header = grid->headerOffset;\n'
+                                           '    u32 prims = grid->primitivesOffset;\n'
+                                           '    u32 lists = grid->indexListsOffset;\n'
+                                           '    u32 cells = grid->cellsOffset;\n',
+                                           '    s32 header = grid->headerOffset;\n'
+                                           '    s32 prims = grid->primitivesOffset;\n'
+                                           '    s32 lists = grid->indexListsOffset;\n'
+                                           '    s32 cells = grid->cellsOffset;\n'),
+                                          ('    if (header == 0) {\n    }\n',
+                                           '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                          ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                           '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                           '    DEBUG_PRINT("%d", TerrainGrid->cellsX / 2);\n')],
+ 'top+print TerrainGrid->cellsX * TerrainGrid->cellsZ / 2': [('#include <wr/macros.h>\n',
+                                                              '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                             ('    u32 header = grid->headerOffset;\n'
+                                                              '    u32 prims = grid->primitivesOffset;\n'
+                                                              '    u32 lists = grid->indexListsOffset;\n'
+                                                              '    u32 cells = grid->cellsOffset;\n',
+                                                              '    s32 header = grid->headerOffset;\n'
+                                                              '    s32 prims = grid->primitivesOffset;\n'
+                                                              '    s32 lists = grid->indexListsOffset;\n'
+                                                              '    s32 cells = grid->cellsOffset;\n'),
+                                                             ('    if (header == 0) {\n    }\n',
+                                                              '    DEBUG_PRINT("%d triangles", prims / '
+                                                              '(s32)sizeof(TerrainTriangle));\n'),
+                                                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                              '    DEBUG_PRINT("%d", TerrainGrid->cellsX * '
+                                                              'TerrainGrid->cellsZ / 2);\n'
+                                                              '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top2args TerrainGrid->cellsX * TerrainGrid->cellsZ / 2': [('#include <wr/macros.h>\n',
+                                                             '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                            ('    u32 header = grid->headerOffset;\n'
+                                                             '    u32 prims = grid->primitivesOffset;\n'
+                                                             '    u32 lists = grid->indexListsOffset;\n'
+                                                             '    u32 cells = grid->cellsOffset;\n',
+                                                             '    s32 header = grid->headerOffset;\n'
+                                                             '    s32 prims = grid->primitivesOffset;\n'
+                                                             '    s32 lists = grid->indexListsOffset;\n'
+                                                             '    s32 cells = grid->cellsOffset;\n'),
+                                                            ('    if (header == 0) {\n    }\n',
+                                                             '    DEBUG_PRINT("%d %d", prims / '
+                                                             '(s32)sizeof(TerrainTriangle), TerrainGrid->cellsX * '
+                                                             'TerrainGrid->cellsZ / 2);\n')],
+ 'top+ifempty TerrainGrid->cellsX * TerrainGrid->cellsZ / 2': [('#include <wr/macros.h>\n',
+                                                                '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                               ('    u32 header = grid->headerOffset;\n'
+                                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                                '    u32 cells = grid->cellsOffset;\n',
+                                                                '    s32 header = grid->headerOffset;\n'
+                                                                '    s32 prims = grid->primitivesOffset;\n'
+                                                                '    s32 lists = grid->indexListsOffset;\n'
+                                                                '    s32 cells = grid->cellsOffset;\n'),
+                                                               ('    if (header == 0) {\n    }\n',
+                                                                '    DEBUG_PRINT("%d triangles", prims / '
+                                                                '(s32)sizeof(TerrainTriangle));\n'),
+                                                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                                '    if (TerrainGrid->cellsX * TerrainGrid->cellsZ / '
+                                                                '2) {\n'
+                                                                '    }\n'
+                                                                '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+printend TerrainGrid->cellsX * TerrainGrid->cellsZ / 2': [('#include <wr/macros.h>\n',
+                                                                 '#include <wr/macros.h>\n'
+                                                                 '#include <wr/debugprint.h>\n'),
+                                                                ('    u32 header = grid->headerOffset;\n'
+                                                                 '    u32 prims = grid->primitivesOffset;\n'
+                                                                 '    u32 lists = grid->indexListsOffset;\n'
+                                                                 '    u32 cells = grid->cellsOffset;\n',
+                                                                 '    s32 header = grid->headerOffset;\n'
+                                                                 '    s32 prims = grid->primitivesOffset;\n'
+                                                                 '    s32 lists = grid->indexListsOffset;\n'
+                                                                 '    s32 cells = grid->cellsOffset;\n'),
+                                                                ('    if (header == 0) {\n    }\n',
+                                                                 '    DEBUG_PRINT("%d triangles", prims / '
+                                                                 '(s32)sizeof(TerrainTriangle));\n'),
+                                                                ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                                 '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
+                                                                 '    DEBUG_PRINT("%d", TerrainGrid->cellsX * '
+                                                                 'TerrainGrid->cellsZ / 2);\n')],
+ 'top+print(u32) lists / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", (s32)prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    DEBUG_PRINT("%d", (s32)lists / 2);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print lists / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n',
+                       '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'
+                       '    DEBUG_PRINT("%d", lists / 2);\n')],
+ 'nohdr top+print lists / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    DEBUG_PRINT("%d", lists / 2);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) cells / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", (s32)prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    DEBUG_PRINT("%d", (s32)cells / 2);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print cells / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n',
+                       '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'
+                       '    DEBUG_PRINT("%d", cells / 2);\n')],
+ 'nohdr top+print cells / 2': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    DEBUG_PRINT("%d", cells / 2);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print lists / (s32)sizeof(u16)': [('#include <wr/macros.h>\n',
+                                         '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                        ('    u32 header = grid->headerOffset;\n'
+                                         '    u32 prims = grid->primitivesOffset;\n'
+                                         '    u32 lists = grid->indexListsOffset;\n'
+                                         '    u32 cells = grid->cellsOffset;\n',
+                                         '    s32 header = grid->headerOffset;\n'
+                                         '    s32 prims = grid->primitivesOffset;\n'
+                                         '    s32 lists = grid->indexListsOffset;\n'
+                                         '    s32 cells = grid->cellsOffset;\n'),
+                                        ('    if (header == 0) {\n    }\n',
+                                         '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                        ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                         '    DEBUG_PRINT("%d", lists / (s32)sizeof(u16));\n'
+                                         '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) lists / (s32)sizeof(u16)': [('#include <wr/macros.h>\n',
+                                              '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                             ('    if (header == 0) {\n    }\n',
+                                              '    DEBUG_PRINT("%d triangles", (s32)prims / '
+                                              '(s32)sizeof(TerrainTriangle));\n'),
+                                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                              '    DEBUG_PRINT("%d", (s32)lists / (s32)sizeof(u16));\n'
+                                              '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print lists / (s32)sizeof(u16)': [('#include <wr/macros.h>\n',
+                                      '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                     ('    u32 header = grid->headerOffset;\n'
+                                      '    u32 prims = grid->primitivesOffset;\n'
+                                      '    u32 lists = grid->indexListsOffset;\n'
+                                      '    u32 cells = grid->cellsOffset;\n',
+                                      '    s32 header = grid->headerOffset;\n'
+                                      '    s32 prims = grid->primitivesOffset;\n'
+                                      '    s32 lists = grid->indexListsOffset;\n'
+                                      '    s32 cells = grid->cellsOffset;\n'),
+                                     ('    if (header == 0) {\n    }\n',
+                                      '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'
+                                      '    DEBUG_PRINT("%d", lists / (s32)sizeof(u16));\n')],
+ 'nohdr top+print lists / (s32)sizeof(u16)': [('#include <wr/macros.h>\n',
+                                               '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                              ('    u32 header = grid->headerOffset;\n'
+                                               '    u32 prims = grid->primitivesOffset;\n'
+                                               '    u32 lists = grid->indexListsOffset;\n'
+                                               '    u32 cells = grid->cellsOffset;\n',
+                                               '    s32 header = grid->headerOffset;\n'
+                                               '    s32 prims = grid->primitivesOffset;\n'
+                                               '    s32 lists = grid->indexListsOffset;\n'
+                                               '    s32 cells = grid->cellsOffset;\n'),
+                                              ('    if (header == 0) {\n    }\n',
+                                               '    if (header == 0) {\n'
+                                               '    }\n'
+                                               '    DEBUG_PRINT("%d triangles", prims / '
+                                               '(s32)sizeof(TerrainTriangle));\n'),
+                                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                               '    DEBUG_PRINT("%d", lists / (s32)sizeof(u16));\n'
+                                               '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print cells / (s32)sizeof(u16)': [('#include <wr/macros.h>\n',
+                                         '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                        ('    u32 header = grid->headerOffset;\n'
+                                         '    u32 prims = grid->primitivesOffset;\n'
+                                         '    u32 lists = grid->indexListsOffset;\n'
+                                         '    u32 cells = grid->cellsOffset;\n',
+                                         '    s32 header = grid->headerOffset;\n'
+                                         '    s32 prims = grid->primitivesOffset;\n'
+                                         '    s32 lists = grid->indexListsOffset;\n'
+                                         '    s32 cells = grid->cellsOffset;\n'),
+                                        ('    if (header == 0) {\n    }\n',
+                                         '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                        ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                         '    DEBUG_PRINT("%d", cells / (s32)sizeof(u16));\n'
+                                         '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) cells / (s32)sizeof(u16)': [('#include <wr/macros.h>\n',
+                                              '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                             ('    if (header == 0) {\n    }\n',
+                                              '    DEBUG_PRINT("%d triangles", (s32)prims / '
+                                              '(s32)sizeof(TerrainTriangle));\n'),
+                                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                              '    DEBUG_PRINT("%d", (s32)cells / (s32)sizeof(u16));\n'
+                                              '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print cells / (s32)sizeof(u16)': [('#include <wr/macros.h>\n',
+                                      '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                     ('    u32 header = grid->headerOffset;\n'
+                                      '    u32 prims = grid->primitivesOffset;\n'
+                                      '    u32 lists = grid->indexListsOffset;\n'
+                                      '    u32 cells = grid->cellsOffset;\n',
+                                      '    s32 header = grid->headerOffset;\n'
+                                      '    s32 prims = grid->primitivesOffset;\n'
+                                      '    s32 lists = grid->indexListsOffset;\n'
+                                      '    s32 cells = grid->cellsOffset;\n'),
+                                     ('    if (header == 0) {\n    }\n',
+                                      '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'
+                                      '    DEBUG_PRINT("%d", cells / (s32)sizeof(u16));\n')],
+ 'nohdr top+print cells / (s32)sizeof(u16)': [('#include <wr/macros.h>\n',
+                                               '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                              ('    u32 header = grid->headerOffset;\n'
+                                               '    u32 prims = grid->primitivesOffset;\n'
+                                               '    u32 lists = grid->indexListsOffset;\n'
+                                               '    u32 cells = grid->cellsOffset;\n',
+                                               '    s32 header = grid->headerOffset;\n'
+                                               '    s32 prims = grid->primitivesOffset;\n'
+                                               '    s32 lists = grid->indexListsOffset;\n'
+                                               '    s32 cells = grid->cellsOffset;\n'),
+                                              ('    if (header == 0) {\n    }\n',
+                                               '    if (header == 0) {\n'
+                                               '    }\n'
+                                               '    DEBUG_PRINT("%d triangles", prims / '
+                                               '(s32)sizeof(TerrainTriangle));\n'),
+                                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                               '    DEBUG_PRINT("%d", cells / (s32)sizeof(u16));\n'
+                                               '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print lists / 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                         ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                          '    DEBUG_PRINT("%d", lists / 4);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) lists / 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", (s32)prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    DEBUG_PRINT("%d", (s32)lists / 4);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print lists / 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n',
+                       '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'
+                       '    DEBUG_PRINT("%d", lists / 4);\n')],
+ 'nohdr top+print lists / 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    DEBUG_PRINT("%d", lists / 4);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print cells / 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                         ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                          '    DEBUG_PRINT("%d", cells / 4);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) cells / 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", (s32)prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    DEBUG_PRINT("%d", (s32)cells / 4);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print cells / 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n',
+                       '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'
+                       '    DEBUG_PRINT("%d", cells / 4);\n')],
+ 'nohdr top+print cells / 4': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    if (header == 0) {\n'
+                                '    }\n'
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    DEBUG_PRINT("%d", cells / 4);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) lists % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    if (header == 0) {\n    }\n',
+                                    '    DEBUG_PRINT("%d triangles", (s32)prims / (s32)sizeof(TerrainTriangle));\n'),
+                                   ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                    '    DEBUG_PRINT("%d", (s32)lists % 4 == 0);\n'
+                                    '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print lists % 4 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'
+                            '    DEBUG_PRINT("%d", lists % 4 == 0);\n')],
+ 'nohdr top+print lists % 4 == 0': [('#include <wr/macros.h>\n',
+                                     '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                    ('    u32 header = grid->headerOffset;\n'
+                                     '    u32 prims = grid->primitivesOffset;\n'
+                                     '    u32 lists = grid->indexListsOffset;\n'
+                                     '    u32 cells = grid->cellsOffset;\n',
+                                     '    s32 header = grid->headerOffset;\n'
+                                     '    s32 prims = grid->primitivesOffset;\n'
+                                     '    s32 lists = grid->indexListsOffset;\n'
+                                     '    s32 cells = grid->cellsOffset;\n'),
+                                    ('    if (header == 0) {\n    }\n',
+                                     '    if (header == 0) {\n'
+                                     '    }\n'
+                                     '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                    ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                     '    DEBUG_PRINT("%d", lists % 4 == 0);\n'
+                                     '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print lists % 2 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    DEBUG_PRINT("%d", lists % 2 == 0);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) lists % 2 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    if (header == 0) {\n    }\n',
+                                    '    DEBUG_PRINT("%d triangles", (s32)prims / (s32)sizeof(TerrainTriangle));\n'),
+                                   ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                    '    DEBUG_PRINT("%d", (s32)lists % 2 == 0);\n'
+                                    '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print lists % 2 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'
+                            '    DEBUG_PRINT("%d", lists % 2 == 0);\n')],
+ 'nohdr top+print lists % 2 == 0': [('#include <wr/macros.h>\n',
+                                     '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                    ('    u32 header = grid->headerOffset;\n'
+                                     '    u32 prims = grid->primitivesOffset;\n'
+                                     '    u32 lists = grid->indexListsOffset;\n'
+                                     '    u32 cells = grid->cellsOffset;\n',
+                                     '    s32 header = grid->headerOffset;\n'
+                                     '    s32 prims = grid->primitivesOffset;\n'
+                                     '    s32 lists = grid->indexListsOffset;\n'
+                                     '    s32 cells = grid->cellsOffset;\n'),
+                                    ('    if (header == 0) {\n    }\n',
+                                     '    if (header == 0) {\n'
+                                     '    }\n'
+                                     '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                    ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                     '    DEBUG_PRINT("%d", lists % 2 == 0);\n'
+                                     '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print lists % 32 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    u32 header = grid->headerOffset;\n'
+                                '    u32 prims = grid->primitivesOffset;\n'
+                                '    u32 lists = grid->indexListsOffset;\n'
+                                '    u32 cells = grid->cellsOffset;\n',
+                                '    s32 header = grid->headerOffset;\n'
+                                '    s32 prims = grid->primitivesOffset;\n'
+                                '    s32 lists = grid->indexListsOffset;\n'
+                                '    s32 cells = grid->cellsOffset;\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    DEBUG_PRINT("%d", lists % 32 == 0);\n'
+                                '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) lists % 32 == 0': [('#include <wr/macros.h>\n',
+                                     '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                    ('    if (header == 0) {\n    }\n',
+                                     '    DEBUG_PRINT("%d triangles", (s32)prims / (s32)sizeof(TerrainTriangle));\n'),
+                                    ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                     '    DEBUG_PRINT("%d", (s32)lists % 32 == 0);\n'
+                                     '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print lists % 32 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                            ('    u32 header = grid->headerOffset;\n'
+                             '    u32 prims = grid->primitivesOffset;\n'
+                             '    u32 lists = grid->indexListsOffset;\n'
+                             '    u32 cells = grid->cellsOffset;\n',
+                             '    s32 header = grid->headerOffset;\n'
+                             '    s32 prims = grid->primitivesOffset;\n'
+                             '    s32 lists = grid->indexListsOffset;\n'
+                             '    s32 cells = grid->cellsOffset;\n'),
+                            ('    if (header == 0) {\n    }\n',
+                             '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'
+                             '    DEBUG_PRINT("%d", lists % 32 == 0);\n')],
+ 'nohdr top+print lists % 32 == 0': [('#include <wr/macros.h>\n',
+                                      '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                     ('    u32 header = grid->headerOffset;\n'
+                                      '    u32 prims = grid->primitivesOffset;\n'
+                                      '    u32 lists = grid->indexListsOffset;\n'
+                                      '    u32 cells = grid->cellsOffset;\n',
+                                      '    s32 header = grid->headerOffset;\n'
+                                      '    s32 prims = grid->primitivesOffset;\n'
+                                      '    s32 lists = grid->indexListsOffset;\n'
+                                      '    s32 cells = grid->cellsOffset;\n'),
+                                     ('    if (header == 0) {\n    }\n',
+                                      '    if (header == 0) {\n'
+                                      '    }\n'
+                                      '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                     ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                      '    DEBUG_PRINT("%d", lists % 32 == 0);\n'
+                                      '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print cells % 2 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                              ('    u32 header = grid->headerOffset;\n'
+                               '    u32 prims = grid->primitivesOffset;\n'
+                               '    u32 lists = grid->indexListsOffset;\n'
+                               '    u32 cells = grid->cellsOffset;\n',
+                               '    s32 header = grid->headerOffset;\n'
+                               '    s32 prims = grid->primitivesOffset;\n'
+                               '    s32 lists = grid->indexListsOffset;\n'
+                               '    s32 cells = grid->cellsOffset;\n'),
+                              ('    if (header == 0) {\n    }\n',
+                               '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                               '    DEBUG_PRINT("%d", cells % 2 == 0);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) cells % 2 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    if (header == 0) {\n    }\n',
+                                    '    DEBUG_PRINT("%d triangles", (s32)prims / (s32)sizeof(TerrainTriangle));\n'),
+                                   ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                    '    DEBUG_PRINT("%d", (s32)cells % 2 == 0);\n'
+                                    '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print cells % 2 == 0': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n',
+                            '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'
+                            '    DEBUG_PRINT("%d", cells % 2 == 0);\n')],
+ 'nohdr top+print cells % 2 == 0': [('#include <wr/macros.h>\n',
+                                     '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                    ('    u32 header = grid->headerOffset;\n'
+                                     '    u32 prims = grid->primitivesOffset;\n'
+                                     '    u32 lists = grid->indexListsOffset;\n'
+                                     '    u32 cells = grid->cellsOffset;\n',
+                                     '    s32 header = grid->headerOffset;\n'
+                                     '    s32 prims = grid->primitivesOffset;\n'
+                                     '    s32 lists = grid->indexListsOffset;\n'
+                                     '    s32 cells = grid->cellsOffset;\n'),
+                                    ('    if (header == 0) {\n    }\n',
+                                     '    if (header == 0) {\n'
+                                     '    }\n'
+                                     '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                    ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                     '    DEBUG_PRINT("%d", cells % 2 == 0);\n'
+                                     '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) lists / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    DEBUG_PRINT("%d triangles", (s32)prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    DEBUG_PRINT("%d", (s32)lists / 68);\n'
+                                '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print lists / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'),
+                       ('    if (header == 0) {\n    }\n',
+                        '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'
+                        '    DEBUG_PRINT("%d", lists / 68);\n')],
+ 'nohdr top+print lists / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'),
+                                ('    if (header == 0) {\n    }\n',
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                 '    DEBUG_PRINT("%d", lists / 68);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) cells / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                               ('    if (header == 0) {\n    }\n',
+                                '    DEBUG_PRINT("%d triangles", (s32)prims / (s32)sizeof(TerrainTriangle));\n'),
+                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                '    DEBUG_PRINT("%d", (s32)cells / 68);\n'
+                                '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print cells / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'),
+                       ('    if (header == 0) {\n    }\n',
+                        '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'
+                        '    DEBUG_PRINT("%d", cells / 68);\n')],
+ 'nohdr top+print cells / 68': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                ('    u32 header = grid->headerOffset;\n'
+                                 '    u32 prims = grid->primitivesOffset;\n'
+                                 '    u32 lists = grid->indexListsOffset;\n'
+                                 '    u32 cells = grid->cellsOffset;\n',
+                                 '    s32 header = grid->headerOffset;\n'
+                                 '    s32 prims = grid->primitivesOffset;\n'
+                                 '    s32 lists = grid->indexListsOffset;\n'
+                                 '    s32 cells = grid->cellsOffset;\n'),
+                                ('    if (header == 0) {\n    }\n',
+                                 '    if (header == 0) {\n'
+                                 '    }\n'
+                                 '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                 '    DEBUG_PRINT("%d", cells / 68);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print lists / (s32)sizeof(TerrainTriangle)': [('#include <wr/macros.h>\n',
+                                                     '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                    ('    u32 header = grid->headerOffset;\n'
+                                                     '    u32 prims = grid->primitivesOffset;\n'
+                                                     '    u32 lists = grid->indexListsOffset;\n'
+                                                     '    u32 cells = grid->cellsOffset;\n',
+                                                     '    s32 header = grid->headerOffset;\n'
+                                                     '    s32 prims = grid->primitivesOffset;\n'
+                                                     '    s32 lists = grid->indexListsOffset;\n'
+                                                     '    s32 cells = grid->cellsOffset;\n'),
+                                                    ('    if (header == 0) {\n    }\n',
+                                                     '    DEBUG_PRINT("%d triangles", prims / '
+                                                     '(s32)sizeof(TerrainTriangle));\n'),
+                                                    ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                     '    DEBUG_PRINT("%d", lists / (s32)sizeof(TerrainTriangle));\n'
+                                                     '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) lists / (s32)sizeof(TerrainTriangle)': [('#include <wr/macros.h>\n',
+                                                          '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                         ('    if (header == 0) {\n    }\n',
+                                                          '    DEBUG_PRINT("%d triangles", (s32)prims / '
+                                                          '(s32)sizeof(TerrainTriangle));\n'),
+                                                         ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                          '    DEBUG_PRINT("%d", (s32)lists / '
+                                                          '(s32)sizeof(TerrainTriangle));\n'
+                                                          '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print lists / (s32)sizeof(TerrainTriangle)': [('#include <wr/macros.h>\n',
+                                                  '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                 ('    u32 header = grid->headerOffset;\n'
+                                                  '    u32 prims = grid->primitivesOffset;\n'
+                                                  '    u32 lists = grid->indexListsOffset;\n'
+                                                  '    u32 cells = grid->cellsOffset;\n',
+                                                  '    s32 header = grid->headerOffset;\n'
+                                                  '    s32 prims = grid->primitivesOffset;\n'
+                                                  '    s32 lists = grid->indexListsOffset;\n'
+                                                  '    s32 cells = grid->cellsOffset;\n'),
+                                                 ('    if (header == 0) {\n    }\n',
+                                                  '    DEBUG_PRINT("%d triangles", prims / '
+                                                  '(s32)sizeof(TerrainTriangle));\n'
+                                                  '    DEBUG_PRINT("%d", lists / (s32)sizeof(TerrainTriangle));\n')],
+ 'nohdr top+print lists / (s32)sizeof(TerrainTriangle)': [('#include <wr/macros.h>\n',
+                                                           '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                          ('    u32 header = grid->headerOffset;\n'
+                                                           '    u32 prims = grid->primitivesOffset;\n'
+                                                           '    u32 lists = grid->indexListsOffset;\n'
+                                                           '    u32 cells = grid->cellsOffset;\n',
+                                                           '    s32 header = grid->headerOffset;\n'
+                                                           '    s32 prims = grid->primitivesOffset;\n'
+                                                           '    s32 lists = grid->indexListsOffset;\n'
+                                                           '    s32 cells = grid->cellsOffset;\n'),
+                                                          ('    if (header == 0) {\n    }\n',
+                                                           '    if (header == 0) {\n'
+                                                           '    }\n'
+                                                           '    DEBUG_PRINT("%d triangles", prims / '
+                                                           '(s32)sizeof(TerrainTriangle));\n'),
+                                                          ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                           '    DEBUG_PRINT("%d", lists / '
+                                                           '(s32)sizeof(TerrainTriangle));\n'
+                                                           '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) (lists - prims) / (s32)sizeof(TerrainTriangle)': [('#include <wr/macros.h>\n',
+                                                                    '#include <wr/macros.h>\n'
+                                                                    '#include <wr/debugprint.h>\n'),
+                                                                   ('    if (header == 0) {\n    }\n',
+                                                                    '    DEBUG_PRINT("%d triangles", (s32)prims / '
+                                                                    '(s32)sizeof(TerrainTriangle));\n'),
+                                                                   ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                                    '    DEBUG_PRINT("%d", ((s32)(lists - prims)) / '
+                                                                    '(s32)sizeof(TerrainTriangle));\n'
+                                                                    '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print (lists - prims) / (s32)sizeof(TerrainTriangle)': [('#include <wr/macros.h>\n',
+                                                            '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                           ('    u32 header = grid->headerOffset;\n'
+                                                            '    u32 prims = grid->primitivesOffset;\n'
+                                                            '    u32 lists = grid->indexListsOffset;\n'
+                                                            '    u32 cells = grid->cellsOffset;\n',
+                                                            '    s32 header = grid->headerOffset;\n'
+                                                            '    s32 prims = grid->primitivesOffset;\n'
+                                                            '    s32 lists = grid->indexListsOffset;\n'
+                                                            '    s32 cells = grid->cellsOffset;\n'),
+                                                           ('    if (header == 0) {\n    }\n',
+                                                            '    DEBUG_PRINT("%d triangles", prims / '
+                                                            '(s32)sizeof(TerrainTriangle));\n'
+                                                            '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                            '(s32)sizeof(TerrainTriangle));\n')],
+ 'nohdr top+print (lists - prims) / (s32)sizeof(TerrainTriangle)': [('#include <wr/macros.h>\n',
+                                                                     '#include <wr/macros.h>\n'
+                                                                     '#include <wr/debugprint.h>\n'),
+                                                                    ('    u32 header = grid->headerOffset;\n'
+                                                                     '    u32 prims = grid->primitivesOffset;\n'
+                                                                     '    u32 lists = grid->indexListsOffset;\n'
+                                                                     '    u32 cells = grid->cellsOffset;\n',
+                                                                     '    s32 header = grid->headerOffset;\n'
+                                                                     '    s32 prims = grid->primitivesOffset;\n'
+                                                                     '    s32 lists = grid->indexListsOffset;\n'
+                                                                     '    s32 cells = grid->cellsOffset;\n'),
+                                                                    ('    if (header == 0) {\n    }\n',
+                                                                     '    if (header == 0) {\n'
+                                                                     '    }\n'
+                                                                     '    DEBUG_PRINT("%d triangles", prims / '
+                                                                     '(s32)sizeof(TerrainTriangle));\n'),
+                                                                    ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                                     '    DEBUG_PRINT("%d", (lists - prims) / '
+                                                                     '(s32)sizeof(TerrainTriangle));\n'
+                                                                     '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print lists - prims': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                             ('    u32 header = grid->headerOffset;\n'
+                              '    u32 prims = grid->primitivesOffset;\n'
+                              '    u32 lists = grid->indexListsOffset;\n'
+                              '    u32 cells = grid->cellsOffset;\n',
+                              '    s32 header = grid->headerOffset;\n'
+                              '    s32 prims = grid->primitivesOffset;\n'
+                              '    s32 lists = grid->indexListsOffset;\n'
+                              '    s32 cells = grid->cellsOffset;\n'),
+                             ('    if (header == 0) {\n    }\n',
+                              '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                             ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    DEBUG_PRINT("%d", lists - prims);\n    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) lists - prims': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                  ('    if (header == 0) {\n    }\n',
+                                   '    DEBUG_PRINT("%d triangles", (s32)prims / (s32)sizeof(TerrainTriangle));\n'),
+                                  ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                   '    DEBUG_PRINT("%d", (s32)(lists - prims));\n'
+                                   '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print lists - prims': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n',
+                           '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'
+                           '    DEBUG_PRINT("%d", lists - prims);\n')],
+ 'nohdr top+print lists - prims': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    u32 header = grid->headerOffset;\n'
+                                    '    u32 prims = grid->primitivesOffset;\n'
+                                    '    u32 lists = grid->indexListsOffset;\n'
+                                    '    u32 cells = grid->cellsOffset;\n',
+                                    '    s32 header = grid->headerOffset;\n'
+                                    '    s32 prims = grid->primitivesOffset;\n'
+                                    '    s32 lists = grid->indexListsOffset;\n'
+                                    '    s32 cells = grid->cellsOffset;\n'),
+                                   ('    if (header == 0) {\n    }\n',
+                                    '    if (header == 0) {\n'
+                                    '    }\n'
+                                    '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                   ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                    '    DEBUG_PRINT("%d", lists - prims);\n'
+                                    '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print TerrainGrid->cellsX * TerrainGrid->cellsZ': [('#include <wr/macros.h>\n',
+                                                          '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                         ('    u32 header = grid->headerOffset;\n'
+                                                          '    u32 prims = grid->primitivesOffset;\n'
+                                                          '    u32 lists = grid->indexListsOffset;\n'
+                                                          '    u32 cells = grid->cellsOffset;\n',
+                                                          '    s32 header = grid->headerOffset;\n'
+                                                          '    s32 prims = grid->primitivesOffset;\n'
+                                                          '    s32 lists = grid->indexListsOffset;\n'
+                                                          '    s32 cells = grid->cellsOffset;\n'),
+                                                         ('    if (header == 0) {\n    }\n',
+                                                          '    DEBUG_PRINT("%d triangles", prims / '
+                                                          '(s32)sizeof(TerrainTriangle));\n'),
+                                                         ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                          '    DEBUG_PRINT("%d", TerrainGrid->cellsX * '
+                                                          'TerrainGrid->cellsZ);\n'
+                                                          '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) TerrainGrid->cellsX * TerrainGrid->cellsZ': [('#include <wr/macros.h>\n',
+                                                               '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                              ('    if (header == 0) {\n    }\n',
+                                                               '    DEBUG_PRINT("%d triangles", (s32)prims / '
+                                                               '(s32)sizeof(TerrainTriangle));\n'),
+                                                              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                               '    DEBUG_PRINT("%d", TerrainGrid->(s32)cellsX * '
+                                                               'TerrainGrid->(s32)cellsZ);\n'
+                                                               '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print TerrainGrid->cellsX * TerrainGrid->cellsZ': [('#include <wr/macros.h>\n',
+                                                       '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                      ('    u32 header = grid->headerOffset;\n'
+                                                       '    u32 prims = grid->primitivesOffset;\n'
+                                                       '    u32 lists = grid->indexListsOffset;\n'
+                                                       '    u32 cells = grid->cellsOffset;\n',
+                                                       '    s32 header = grid->headerOffset;\n'
+                                                       '    s32 prims = grid->primitivesOffset;\n'
+                                                       '    s32 lists = grid->indexListsOffset;\n'
+                                                       '    s32 cells = grid->cellsOffset;\n'),
+                                                      ('    if (header == 0) {\n    }\n',
+                                                       '    DEBUG_PRINT("%d triangles", prims / '
+                                                       '(s32)sizeof(TerrainTriangle));\n'
+                                                       '    DEBUG_PRINT("%d", TerrainGrid->cellsX * '
+                                                       'TerrainGrid->cellsZ);\n')],
+ 'nohdr top+print TerrainGrid->cellsX * TerrainGrid->cellsZ': [('#include <wr/macros.h>\n',
+                                                                '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                               ('    u32 header = grid->headerOffset;\n'
+                                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                                '    u32 cells = grid->cellsOffset;\n',
+                                                                '    s32 header = grid->headerOffset;\n'
+                                                                '    s32 prims = grid->primitivesOffset;\n'
+                                                                '    s32 lists = grid->indexListsOffset;\n'
+                                                                '    s32 cells = grid->cellsOffset;\n'),
+                                                               ('    if (header == 0) {\n    }\n',
+                                                                '    if (header == 0) {\n'
+                                                                '    }\n'
+                                                                '    DEBUG_PRINT("%d triangles", prims / '
+                                                                '(s32)sizeof(TerrainTriangle));\n'),
+                                                               ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                                                '    DEBUG_PRINT("%d", TerrainGrid->cellsX * '
+                                                                'TerrainGrid->cellsZ);\n'
+                                                                '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) lists / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    if (header == 0) {\n    }\n',
+                                  '    DEBUG_PRINT("%d triangles", (s32)prims / (s32)sizeof(TerrainTriangle));\n'),
+                                 ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                  '    DEBUG_PRINT("%d", (s32)lists / 1000);\n'
+                                  '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print lists / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'
+                          '    DEBUG_PRINT("%d", lists / 1000);\n')],
+ 'nohdr top+print lists / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                  ('    u32 header = grid->headerOffset;\n'
+                                   '    u32 prims = grid->primitivesOffset;\n'
+                                   '    u32 lists = grid->indexListsOffset;\n'
+                                   '    u32 cells = grid->cellsOffset;\n',
+                                   '    s32 header = grid->headerOffset;\n'
+                                   '    s32 prims = grid->primitivesOffset;\n'
+                                   '    s32 lists = grid->indexListsOffset;\n'
+                                   '    s32 cells = grid->cellsOffset;\n'),
+                                  ('    if (header == 0) {\n    }\n',
+                                   '    if (header == 0) {\n'
+                                   '    }\n'
+                                   '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                  ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                   '    DEBUG_PRINT("%d", lists / 1000);\n'
+                                   '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'top+print(u32) cells / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    if (header == 0) {\n    }\n',
+                                  '    DEBUG_PRINT("%d triangles", (s32)prims / (s32)sizeof(TerrainTriangle));\n'),
+                                 ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                  '    DEBUG_PRINT("%d", (s32)cells / 1000);\n'
+                                  '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ '2print cells / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                         ('    u32 header = grid->headerOffset;\n'
+                          '    u32 prims = grid->primitivesOffset;\n'
+                          '    u32 lists = grid->indexListsOffset;\n'
+                          '    u32 cells = grid->cellsOffset;\n',
+                          '    s32 header = grid->headerOffset;\n'
+                          '    s32 prims = grid->primitivesOffset;\n'
+                          '    s32 lists = grid->indexListsOffset;\n'
+                          '    s32 cells = grid->cellsOffset;\n'),
+                         ('    if (header == 0) {\n    }\n',
+                          '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'
+                          '    DEBUG_PRINT("%d", cells / 1000);\n')],
+ 'nohdr top+print cells / 1000': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                  ('    u32 header = grid->headerOffset;\n'
+                                   '    u32 prims = grid->primitivesOffset;\n'
+                                   '    u32 lists = grid->indexListsOffset;\n'
+                                   '    u32 cells = grid->cellsOffset;\n',
+                                   '    s32 header = grid->headerOffset;\n'
+                                   '    s32 prims = grid->primitivesOffset;\n'
+                                   '    s32 lists = grid->indexListsOffset;\n'
+                                   '    s32 cells = grid->cellsOffset;\n'),
+                                  ('    if (header == 0) {\n    }\n',
+                                   '    if (header == 0) {\n'
+                                   '    }\n'
+                                   '    DEBUG_PRINT("%d triangles", prims / (s32)sizeof(TerrainTriangle));\n'),
+                                  ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                   '    DEBUG_PRINT("%d", cells / 1000);\n'
+                                   '    lbl_806908B8 = lbl_802C9968[CourseId];\n')]}
 
 TRIED = {'before look: CourseId >= 10': "2026-12-04: 21/12 against the source's 15/13; seeded from an earlier agent's scratch "
                                 'file',
@@ -1082,4 +4145,246 @@ TRIED = {'before look: CourseId >= 10': "2026-12-04: 21/12 against the source's 
  'print header / 3, prims >> 1': "2026-12-06: 6/4 against the source's 15/13; fakematch",
  'alignment checks: grid % 32 at top, lists % 4 after cells store': "2026-12-06: 10/6 against the source's 15/13",
  'alignment checks: prims % 4 at top, lists % 4 after cells store': "2026-12-06: 20/9 against the source's 15/13",
- 's16 course local at top': "2026-12-06: 15/13 against the source's 15/13"}
+ 's16 course local at top': "2026-12-06: 15/13 against the source's 15/13",
+ 'after_gh0': "2026-12-07: 15/13 against the source's 15/13",
+ 'after_gnull': "2026-12-07: 16/10 against the source's 15/13",
+ 'after_gnum0': "2026-12-07: 14/16 against the source's 15/13",
+ 'after_none': "2026-12-07: 16/16 against the source's 15/13",
+ 'after2_gh0': "2026-12-07: 15/13 against the source's 15/13",
+ 'after2_gnull': "2026-12-07: 16/10 against the source's 15/13",
+ 'after2_gnum0': "2026-12-07: 14/16 against the source's 15/13",
+ 'after2_none': "2026-12-07: 16/16 against the source's 15/13",
+ 'orig_gh0': "2026-12-07: 15/13 against the source's 15/13",
+ 'orig_gnull': "2026-12-07: 16/10 against the source's 15/13",
+ 'orig_gnum0': "2026-12-07: 14/16 against the source's 15/13",
+ 'checkfirst_gh0': "2026-12-07: 15/13 against the source's 15/13",
+ 'checkfirst_plh_gh0': "2026-12-07: 15/13 against the source's 15/13",
+ 'top+print prims / 2': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top2args prims / 2': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+ifempty prims / 2': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+printend prims / 2': "2026-12-07: 16/6 against the source's 15/13; fakematch",
+ 'top+print prims % 4': "2026-12-07: 14/6 against the source's 15/13; fakematch",
+ 'top2args prims % 4': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+ifempty prims % 4': "2026-12-07: 14/6 against the source's 15/13; fakematch",
+ 'top+printend prims % 4': "2026-12-07: 14/8 against the source's 15/13; fakematch",
+ 'top+print prims / 68': "2026-12-07: 4/0 against the source's 15/13; fakematch",
+ 'top2args prims / 68': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+ifempty prims / 68': "2026-12-07: 4/0 against the source's 15/13; fakematch",
+ 'top+printend prims / 68': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+print prims / 1000': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top2args prims / 1000': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+ifempty prims / 1000': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+printend prims / 1000': "2026-12-07: 17/8 against the source's 15/13; fakematch",
+ 'top+print prims >> 1': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top2args prims >> 1': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+ifempty prims >> 1': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+printend prims >> 1': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+print prims % 4 != 0': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top2args prims % 4 != 0': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+ifempty prims % 4 != 0': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top+printend prims % 4 != 0': "2026-12-07: 19/8 against the source's 15/13; fakematch",
+ 'top+print prims % 4 == 0': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top2args prims % 4 == 0': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+ifempty prims % 4 == 0': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top+printend prims % 4 == 0': "2026-12-07: 12/8 against the source's 15/13; fakematch",
+ 'top+print cells / 2': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top2args cells / 2': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top+ifempty cells / 2': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top+printend cells / 2': "2026-12-07: 15/6 against the source's 15/13; fakematch",
+ 'top+print cells % 4': "2026-12-07: 12/6 against the source's 15/13; fakematch",
+ 'top2args cells % 4': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top+ifempty cells % 4': "2026-12-07: 12/6 against the source's 15/13; fakematch",
+ 'top+printend cells % 4': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+print cells / 68': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top2args cells / 68': "2026-12-07: 9/4 against the source's 15/13; fakematch",
+ 'top+ifempty cells / 68': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+printend cells / 68': "2026-12-07: 13/8 against the source's 15/13; fakematch",
+ 'top+print cells / 1000': "2026-12-07: 14/10 against the source's 15/13; fakematch",
+ 'top2args cells / 1000': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+ifempty cells / 1000': "2026-12-07: 14/10 against the source's 15/13; fakematch",
+ 'top+printend cells / 1000': "2026-12-07: 17/6 against the source's 15/13; fakematch",
+ 'top+print cells >> 1': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top2args cells >> 1': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+ifempty cells >> 1': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+printend cells >> 1': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+print cells % 4 != 0': "2026-12-07: 0/0 against the source's 15/13; fakematch",
+ 'top2args cells % 4 != 0': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+ifempty cells % 4 != 0': "2026-12-07: 0/0 against the source's 15/13; fakematch",
+ 'top+printend cells % 4 != 0': "2026-12-07: 16/6 against the source's 15/13; fakematch",
+ 'top+print cells % 4 == 0': "2026-12-07: 0/0 against the source's 15/13; fakematch",
+ 'top2args cells % 4 == 0': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+ifempty cells % 4 == 0': "2026-12-07: 0/0 against the source's 15/13; fakematch",
+ 'top+printend cells % 4 == 0': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top+print lists / 2': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top2args lists / 2': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top+ifempty lists / 2': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top+printend lists / 2': "2026-12-07: 15/6 against the source's 15/13; fakematch",
+ 'top+print lists % 4': "2026-12-07: 12/6 against the source's 15/13; fakematch",
+ 'top2args lists % 4': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top+ifempty lists % 4': "2026-12-07: 12/6 against the source's 15/13; fakematch",
+ 'top+printend lists % 4': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+print lists / 68': "2026-12-07: 9/4 against the source's 15/13; fakematch",
+ 'top2args lists / 68': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+ifempty lists / 68': "2026-12-07: 9/4 against the source's 15/13; fakematch",
+ 'top+printend lists / 68': "2026-12-07: 12/9 against the source's 15/13; fakematch",
+ 'top+print lists / 1000': "2026-12-07: 14/6 against the source's 15/13; fakematch",
+ 'top2args lists / 1000': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+ifempty lists / 1000': "2026-12-07: 14/6 against the source's 15/13; fakematch",
+ 'top+printend lists / 1000': "2026-12-07: 17/8 against the source's 15/13; fakematch",
+ 'top+print lists >> 1': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top2args lists >> 1': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+ifempty lists >> 1': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+printend lists >> 1': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+print lists % 4 != 0': "2026-12-07: 0/0 against the source's 15/13; fakematch",
+ 'top2args lists % 4 != 0': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+ifempty lists % 4 != 0': "2026-12-07: 0/0 against the source's 15/13; fakematch",
+ 'top+printend lists % 4 != 0': "2026-12-07: 16/6 against the source's 15/13; fakematch",
+ 'top+print lists % 4 == 0': "2026-12-07: 0/0 against the source's 15/13; fakematch",
+ 'top2args lists % 4 == 0': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+ifempty lists % 4 == 0': "2026-12-07: 0/0 against the source's 15/13; fakematch",
+ 'top+printend lists % 4 == 0': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top+print header / 2': "2026-12-07: 12/6 against the source's 15/13; fakematch",
+ 'top2args header / 2': "2026-12-07: 12/6 against the source's 15/13; fakematch",
+ 'top+ifempty header / 2': "2026-12-07: 12/6 against the source's 15/13; fakematch",
+ 'top+printend header / 2': "2026-12-07: 16/9 against the source's 15/13; fakematch",
+ 'top+print header % 4': "2026-12-07: 15/6 against the source's 15/13; fakematch",
+ 'top2args header % 4': "2026-12-07: 12/6 against the source's 15/13; fakematch",
+ 'top+ifempty header % 4': "2026-12-07: 15/6 against the source's 15/13; fakematch",
+ 'top+printend header % 4': "2026-12-07: 13/6 against the source's 15/13; fakematch",
+ 'top+print header / 68': "2026-12-07: 10/4 against the source's 15/13; fakematch",
+ 'top2args header / 68': "2026-12-07: 12/6 against the source's 15/13; fakematch",
+ 'top+ifempty header / 68': "2026-12-07: 10/4 against the source's 15/13; fakematch",
+ 'top+printend header / 68': "2026-12-07: 12/9 against the source's 15/13; fakematch",
+ 'top+print header / 1000': "2026-12-07: 14/6 against the source's 15/13; fakematch",
+ 'top2args header / 1000': "2026-12-07: 12/6 against the source's 15/13; fakematch",
+ 'top+ifempty header / 1000': "2026-12-07: 14/6 against the source's 15/13; fakematch",
+ 'top+printend header / 1000': "2026-12-07: 17/8 against the source's 15/13; fakematch",
+ 'top+print header >> 1': "2026-12-07: 10/4 against the source's 15/13; fakematch",
+ 'top2args header >> 1': "2026-12-07: 10/4 against the source's 15/13; fakematch",
+ 'top+ifempty header >> 1': "2026-12-07: 10/4 against the source's 15/13; fakematch",
+ 'top+printend header >> 1': "2026-12-07: 10/4 against the source's 15/13; fakematch",
+ 'top+print header % 4 != 0': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top2args header % 4 != 0': "2026-12-07: 12/6 against the source's 15/13; fakematch",
+ 'top+ifempty header % 4 != 0': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+printend header % 4 != 0': "2026-12-07: 17/6 against the source's 15/13; fakematch",
+ 'top+print header % 4 == 0': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top2args header % 4 == 0': "2026-12-07: 12/6 against the source's 15/13; fakematch",
+ 'top+ifempty header % 4 == 0': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+printend header % 4 == 0': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+print CourseId / 2': "2026-12-07: 13/8 against the source's 15/13; fakematch",
+ 'top2args CourseId / 2': "2026-12-07: 13/8 against the source's 15/13; fakematch",
+ 'top+ifempty CourseId / 2': "2026-12-07: 13/8 against the source's 15/13; fakematch",
+ 'top+printend CourseId / 2': "2026-12-07: 21/8 against the source's 15/13; fakematch",
+ 'top+print CourseId % 4': "2026-12-07: 13/8 against the source's 15/13; fakematch",
+ 'top2args CourseId % 4': "2026-12-07: 13/8 against the source's 15/13; fakematch",
+ 'top+ifempty CourseId % 4': "2026-12-07: 13/8 against the source's 15/13; fakematch",
+ 'top+printend CourseId % 4': "2026-12-07: 14/2 against the source's 15/13; fakematch",
+ 'top+print CourseId / 68': "2026-12-07: 13/6 against the source's 15/13; fakematch",
+ 'top2args CourseId / 68': "2026-12-07: 14/8 against the source's 15/13; fakematch",
+ 'top+ifempty CourseId / 68': "2026-12-07: 13/6 against the source's 15/13; fakematch",
+ 'top+printend CourseId / 68': "2026-12-07: 13/6 against the source's 15/13; fakematch",
+ 'top+print CourseId / 1000': "2026-12-07: 13/8 against the source's 15/13; fakematch",
+ 'top2args CourseId / 1000': "2026-12-07: 14/8 against the source's 15/13; fakematch",
+ 'top+ifempty CourseId / 1000': "2026-12-07: 13/8 against the source's 15/13; fakematch",
+ 'top+printend CourseId / 1000': "2026-12-07: 13/8 against the source's 15/13; fakematch",
+ 'top+print CourseId >> 1': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top2args CourseId >> 1': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+ifempty CourseId >> 1': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+printend CourseId >> 1': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+print CourseId % 4 != 0': "2026-12-07: 12/2 against the source's 15/13; fakematch",
+ 'top2args CourseId % 4 != 0': "2026-12-07: 14/8 against the source's 15/13; fakematch",
+ 'top+ifempty CourseId % 4 != 0': "2026-12-07: 12/2 against the source's 15/13; fakematch",
+ 'top+printend CourseId % 4 != 0': "2026-12-07: 18/2 against the source's 15/13; fakematch",
+ 'top+print CourseId % 4 == 0': "2026-12-07: 11/2 against the source's 15/13; fakematch",
+ 'top2args CourseId % 4 == 0': "2026-12-07: 14/8 against the source's 15/13; fakematch",
+ 'top+ifempty CourseId % 4 == 0': "2026-12-07: 11/2 against the source's 15/13; fakematch",
+ 'top+printend CourseId % 4 == 0': "2026-12-07: 11/2 against the source's 15/13; fakematch",
+ 'top+print (lists - prims) / (s32)sizeof(TerrainTriangle)': "2026-12-07: 14/6 against the source's 15/13; fakematch",
+ 'top2args (lists - prims) / (s32)sizeof(TerrainTriangle)': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+ifempty (lists - prims) / (s32)sizeof(TerrainTriangle)': "2026-12-07: 14/6 against the source's 15/13; fakematch",
+ 'top+printend (lists - prims) / (s32)sizeof(TerrainTriangle)': "2026-12-07: 11/6 against the source's 15/13; "
+                                                                'fakematch',
+ 'top+print (cells - lists) / 2': "2026-12-07: 9/4 against the source's 15/13; fakematch",
+ 'top2args (cells - lists) / 2': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+ifempty (cells - lists) / 2': "2026-12-07: 9/4 against the source's 15/13; fakematch",
+ 'top+printend (cells - lists) / 2': "2026-12-07: 16/9 against the source's 15/13; fakematch",
+ 'top+print (cells - lists) / (s32)sizeof(u16)': "2026-12-07: 9/4 against the source's 15/13; fakematch",
+ 'top2args (cells - lists) / (s32)sizeof(u16)': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+ifempty (cells - lists) / (s32)sizeof(u16)': "2026-12-07: 9/4 against the source's 15/13; fakematch",
+ 'top+printend (cells - lists) / (s32)sizeof(u16)': "2026-12-07: 16/9 against the source's 15/13; fakematch",
+ 'top+print TerrainGrid->cellsX / 2': "2026-12-07: 13/6 against the source's 15/13; fakematch",
+ 'top2args TerrainGrid->cellsX / 2': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+ifempty TerrainGrid->cellsX / 2': "2026-12-07: 13/6 against the source's 15/13; fakematch",
+ 'top+printend TerrainGrid->cellsX / 2': "2026-12-07: 17/10 against the source's 15/13; fakematch",
+ 'top+print TerrainGrid->cellsX * TerrainGrid->cellsZ / 2': "2026-12-07: 15/4 against the source's 15/13; fakematch",
+ 'top2args TerrainGrid->cellsX * TerrainGrid->cellsZ / 2': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+ifempty TerrainGrid->cellsX * TerrainGrid->cellsZ / 2': "2026-12-07: 15/4 against the source's 15/13; fakematch",
+ 'top+printend TerrainGrid->cellsX * TerrainGrid->cellsZ / 2': "2026-12-07: 16/10 against the source's 15/13; "
+                                                               'fakematch',
+ 'top+print(u32) lists / 2': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ '2print lists / 2': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'nohdr top+print lists / 2': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+print(u32) cells / 2': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ '2print cells / 2': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'nohdr top+print cells / 2': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+print lists / (s32)sizeof(u16)': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top+print(u32) lists / (s32)sizeof(u16)': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ '2print lists / (s32)sizeof(u16)': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'nohdr top+print lists / (s32)sizeof(u16)': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+print cells / (s32)sizeof(u16)': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top+print(u32) cells / (s32)sizeof(u16)': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ '2print cells / (s32)sizeof(u16)': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'nohdr top+print cells / (s32)sizeof(u16)': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+print lists / 4': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top+print(u32) lists / 4': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ '2print lists / 4': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'nohdr top+print lists / 4': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+print cells / 4': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'top+print(u32) cells / 4': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ '2print cells / 4': "2026-12-07: 9/6 against the source's 15/13; fakematch",
+ 'nohdr top+print cells / 4': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'top+print(u32) lists % 4 == 0': "2026-12-07: 0/0 against the source's 15/13; fakematch",
+ '2print lists % 4 == 0': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'nohdr top+print lists % 4 == 0': "2026-12-07: 7/6 against the source's 15/13; fakematch",
+ 'top+print lists % 2 == 0': "2026-12-07: 0/0 against the source's 15/13; fakematch",
+ 'top+print(u32) lists % 2 == 0': "2026-12-07: 0/0 against the source's 15/13; fakematch",
+ '2print lists % 2 == 0': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'nohdr top+print lists % 2 == 0': "2026-12-07: 7/6 against the source's 15/13; fakematch",
+ 'top+print lists % 32 == 0': "2026-12-07: 0/0 against the source's 15/13; fakematch",
+ 'top+print(u32) lists % 32 == 0': "2026-12-07: 0/0 against the source's 15/13; fakematch",
+ '2print lists % 32 == 0': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'nohdr top+print lists % 32 == 0': "2026-12-07: 7/6 against the source's 15/13; fakematch",
+ 'top+print cells % 2 == 0': "2026-12-07: 0/0 against the source's 15/13; fakematch",
+ 'top+print(u32) cells % 2 == 0': "2026-12-07: 0/0 against the source's 15/13; fakematch",
+ '2print cells % 2 == 0': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'nohdr top+print cells % 2 == 0': "2026-12-07: 7/6 against the source's 15/13; fakematch",
+ 'top+print(u32) lists / 68': "2026-12-07: 9/4 against the source's 15/13; fakematch",
+ '2print lists / 68': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'nohdr top+print lists / 68': "2026-12-07: 9/4 against the source's 15/13; fakematch",
+ 'top+print(u32) cells / 68': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ '2print cells / 68': "2026-12-07: 9/4 against the source's 15/13; fakematch",
+ 'nohdr top+print cells / 68': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+print lists / (s32)sizeof(TerrainTriangle)': "2026-12-07: 9/4 against the source's 15/13; fakematch",
+ 'top+print(u32) lists / (s32)sizeof(TerrainTriangle)': "2026-12-07: 9/4 against the source's 15/13; fakematch",
+ '2print lists / (s32)sizeof(TerrainTriangle)': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'nohdr top+print lists / (s32)sizeof(TerrainTriangle)': "2026-12-07: 9/4 against the source's 15/13; fakematch",
+ 'top+print(u32) (lists - prims) / (s32)sizeof(TerrainTriangle)': "2026-12-07: 14/6 against the source's 15/13; "
+                                                                  'fakematch',
+ '2print (lists - prims) / (s32)sizeof(TerrainTriangle)': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'nohdr top+print (lists - prims) / (s32)sizeof(TerrainTriangle)': "2026-12-07: 14/6 against the source's 15/13; "
+                                                                   'fakematch',
+ 'top+print lists - prims': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+print(u32) lists - prims': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ '2print lists - prims': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'nohdr top+print lists - prims': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'top+print TerrainGrid->cellsX * TerrainGrid->cellsZ': "2026-12-07: 15/4 against the source's 15/13; fakematch",
+ 'top+print(u32) TerrainGrid->cellsX * TerrainGrid->cellsZ': "2026-12-07: did not compile against the source's 15/13; "
+                                                             'fakematch',
+ '2print TerrainGrid->cellsX * TerrainGrid->cellsZ': "2026-12-07: 11/6 against the source's 15/13; fakematch",
+ 'nohdr top+print TerrainGrid->cellsX * TerrainGrid->cellsZ': "2026-12-07: 15/4 against the source's 15/13; fakematch",
+ 'top+print(u32) lists / 1000': "2026-12-07: 14/6 against the source's 15/13; fakematch",
+ '2print lists / 1000': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'nohdr top+print lists / 1000': "2026-12-07: 14/6 against the source's 15/13; fakematch",
+ 'top+print(u32) cells / 1000': "2026-12-07: 14/10 against the source's 15/13; fakematch",
+ '2print cells / 1000': "2026-12-07: 10/6 against the source's 15/13; fakematch",
+ 'nohdr top+print cells / 1000': "2026-12-07: 14/10 against the source's 15/13; fakematch"}

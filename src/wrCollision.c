@@ -143,6 +143,11 @@ void InitStaticCollisionFromEnvFile(void) {
 // `(lists - prims) / 32` (2 to 10), or a print after the stores. Not kept: no meaning found for such a value.
 // Also worse (2026-12-07): the header check nested around an empty `if` that reads a global, which keeps a dead
 // compare (`if (header == 0) { if (CourseId == 0) {} }`, 10 outer conditions, 2 inner): 6 to 12.
+// Best candidate (2026-12-07), shared with InitTerrainCollisionGrid: a triangle count computed from the offset,
+// `DEBUG_PRINT("%d triangles\n", (s32)prims / (s32)sizeof(TerrainTriangle));` in place of the header check (0):
+// an offset where the buffer size belongs (`lists - prims`), and the terrain struct in the wall function (a
+// copy-paste); a plain `sizeof` makes it unsigned (no srawi), and `/ sizeof(WallSegment)` (32) gives 10.
+// Not kept: the user has not ruled on such slips.
 void InitWallCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
@@ -175,6 +180,11 @@ void InitWallCollisionGrid(CollisionGridDesc* grid) {
 // `(s32)grid / 4` in the top print instead gives 4 (the `lis` and `slwi` registers swapped); alignment checks
 // (`% 4`, `% 32` of grid or the offsets) at the top in place of the print give 9 at best.
 // Ledger: variants/wrCollision/InitTerrainCollisionGrid.py.
+// Best candidate (2026-12-07): the triangle count of InitWallCollisionGrid's candidate,
+// `DEBUG_PRINT("%d triangles\n", (s32)prims / (s32)sizeof(TerrainTriangle));` in place of the header check, plus
+// `DEBUG_PRINT("%d\n", (s32)lists % 32 == 0);` (or `% 4`, `% 2`, cells) between the TerrainGridCells store and
+// the lookup: 0. An index count there (`lists / 2`, `(cells - lists) / 2`) gives 9 to 12. Not kept: the
+// second value has no clear meaning.
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;

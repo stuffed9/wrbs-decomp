@@ -2774,7 +2774,173 @@ VARIANTS = {'inMode_first': [('        if ((state->champCourseRaced[course] == 0
                                     '        DEBUG_PRINT("%d", state->courseSelection >> 1);\n        tries++;\n')],
  'C tries % 10': [('        tries++;\n', '        DEBUG_PRINT("%d", tries % 10);\n        tries++;\n')],
  'C tries / 10': [('        tries++;\n', '        DEBUG_PRINT("%d", tries / 10);\n        tries++;\n')],
- 'C tries >> 1': [('        tries++;\n', '        DEBUG_PRINT("%d", tries >> 1);\n        tries++;\n')]}
+ 'C tries >> 1': [('        tries++;\n', '        DEBUG_PRINT("%d", tries >> 1);\n        tries++;\n')],
+ 'top_trace3': [('    while (TRUE) {\n        state->courseSelection += dir;\n',
+                 '    while (TRUE) {\n'
+                 '        DEBUG_PRINT("try %d: course %d difficulty %d", tries, (int)course, (int)inDifficulty);\n'
+                 '        state->courseSelection += dir;\n')],
+ 'top_trace2': [('    while (TRUE) {\n        state->courseSelection += dir;\n',
+                 '    while (TRUE) {\n'
+                 '        DEBUG_PRINT("course %d difficulty %d", (int)course, (int)inDifficulty);\n'
+                 '        state->courseSelection += dir;\n')],
+ 'top_trace_diff': [('    while (TRUE) {\n        state->courseSelection += dir;\n',
+                     '    while (TRUE) {\n'
+                     '        DEBUG_PRINT("difficulty %d", (int)inDifficulty);\n'
+                     '        state->courseSelection += dir;\n')],
+ 'look_trace_sel_diff': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                          '        DEBUG_PRINT("selection %d, last difficulty %d", state->courseSelection, '
+                          '(int)inDifficulty);\n'
+                          '        course = CourseMenuOrder[state->courseSelection];\n')],
+ 'look_trace_course_diff': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                             '        DEBUG_PRINT("last course %d difficulty %d", (int)course, (int)inDifficulty);\n'
+                             '        course = CourseMenuOrder[state->courseSelection];\n')],
+ 'look_trace3': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                  '        DEBUG_PRINT("%d %d %d", state->courseSelection, (int)course, (int)inDifficulty);\n'
+                  '        course = CourseMenuOrder[state->courseSelection];\n')],
+ 'top_after_add_trace': [('    while (TRUE) {\n        state->courseSelection += dir;\n',
+                          '    while (TRUE) {\n'
+                          '        state->courseSelection += dir;\n'
+                          '        DEBUG_PRINT("try %d: course %d difficulty %d", tries, (int)course, '
+                          '(int)inDifficulty);\n')],
+ 'init_and_top': [('    tries = 0;\n', '    tries = 0;\n    course = 0;\n    inDifficulty = 0;\n'),
+                  ('    while (TRUE) {\n        state->courseSelection += dir;\n',
+                   '    while (TRUE) {\n'
+                   '        DEBUG_PRINT("try %d: course %d difficulty %d", tries, (int)course, (int)inDifficulty);\n'
+                   '        state->courseSelection += dir;\n')],
+ 'end_trace': [('        tries++;\n',
+                '        DEBUG_PRINT("course %d difficulty %d", (int)course, (int)inDifficulty);\n        tries++;\n')],
+ 'giveup_before_cd': [('            OSReport("There is no more course to play, why am I here?");\n',
+                       '            DEBUG_PRINT("last course %d difficulty %d", course, inDifficulty);\n'
+                       '            OSReport("There is no more course to play, why am I here?");\n')],
+ 'giveup_after_cd': [('            OSReport("There is no more course to play, why am I here?");\n',
+                      '            OSReport("There is no more course to play, why am I here?");\n'
+                      '            DEBUG_PRINT("last course %d difficulty %d", course, inDifficulty);\n')],
+ 'afterchk_cd': [('        if (GameKind.kind != 0) {\n            if (state->courseSelection < 0) {\n',
+                  '        DEBUG_PRINT("last course %d difficulty %d", course, inDifficulty);\n'
+                  '        if (GameKind.kind != 0) {\n'
+                  '            if (state->courseSelection < 0) {\n')],
+ 'giveup_before_d': [('            OSReport("There is no more course to play, why am I here?");\n',
+                      '            DEBUG_PRINT("last difficulty %d", inDifficulty);\n'
+                      '            OSReport("There is no more course to play, why am I here?");\n')],
+ 'giveup_after_d': [('            OSReport("There is no more course to play, why am I here?");\n',
+                     '            OSReport("There is no more course to play, why am I here?");\n'
+                     '            DEBUG_PRINT("last difficulty %d", inDifficulty);\n')],
+ 'afterchk_d': [('        if (GameKind.kind != 0) {\n            if (state->courseSelection < 0) {\n',
+                 '        DEBUG_PRINT("last difficulty %d", inDifficulty);\n'
+                 '        if (GameKind.kind != 0) {\n'
+                 '            if (state->courseSelection < 0) {\n')],
+ 'giveup_before_tcd': [('            OSReport("There is no more course to play, why am I here?");\n',
+                        '            DEBUG_PRINT("tries %d course %d difficulty %d", tries, course, inDifficulty);\n'
+                        '            OSReport("There is no more course to play, why am I here?");\n')],
+ 'giveup_after_tcd': [('            OSReport("There is no more course to play, why am I here?");\n',
+                       '            OSReport("There is no more course to play, why am I here?");\n'
+                       '            DEBUG_PRINT("tries %d course %d difficulty %d", tries, course, inDifficulty);\n')],
+ 'afterchk_tcd': [('        if (GameKind.kind != 0) {\n            if (state->courseSelection < 0) {\n',
+                   '        DEBUG_PRINT("tries %d course %d difficulty %d", tries, course, inDifficulty);\n'
+                   '        if (GameKind.kind != 0) {\n'
+                   '            if (state->courseSelection < 0) {\n')],
+ 'giveup_before_cd(int)': [('            OSReport("There is no more course to play, why am I here?");\n',
+                            '            DEBUG_PRINT("last course %d difficulty %d", (int)course, (int)inDifficulty);\n'
+                            '            OSReport("There is no more course to play, why am I here?");\n')],
+ 'giveup_after_cd(int)': [('            OSReport("There is no more course to play, why am I here?");\n',
+                           '            OSReport("There is no more course to play, why am I here?");\n'
+                           '            DEBUG_PRINT("last course %d difficulty %d", (int)course, '
+                           '(int)inDifficulty);\n')],
+ 'afterchk_cd(int)': [('        if (GameKind.kind != 0) {\n            if (state->courseSelection < 0) {\n',
+                       '        DEBUG_PRINT("last course %d difficulty %d", (int)course, (int)inDifficulty);\n'
+                       '        if (GameKind.kind != 0) {\n'
+                       '            if (state->courseSelection < 0) {\n')],
+ 'giveup_before_d(int)': [('            OSReport("There is no more course to play, why am I here?");\n',
+                           '            DEBUG_PRINT("last difficulty %d", (int)inDifficulty);\n'
+                           '            OSReport("There is no more course to play, why am I here?");\n')],
+ 'giveup_after_d(int)': [('            OSReport("There is no more course to play, why am I here?");\n',
+                          '            OSReport("There is no more course to play, why am I here?");\n'
+                          '            DEBUG_PRINT("last difficulty %d", (int)inDifficulty);\n')],
+ 'afterchk_d(int)': [('        if (GameKind.kind != 0) {\n            if (state->courseSelection < 0) {\n',
+                      '        DEBUG_PRINT("last difficulty %d", (int)inDifficulty);\n'
+                      '        if (GameKind.kind != 0) {\n'
+                      '            if (state->courseSelection < 0) {\n')],
+ 'giveup_before_tcd(int)': [('            OSReport("There is no more course to play, why am I here?");\n',
+                             '            DEBUG_PRINT("tries %d course %d difficulty %d", tries, (int)course, '
+                             '(int)inDifficulty);\n'
+                             '            OSReport("There is no more course to play, why am I here?");\n')],
+ 'giveup_after_tcd(int)': [('            OSReport("There is no more course to play, why am I here?");\n',
+                            '            OSReport("There is no more course to play, why am I here?");\n'
+                            '            DEBUG_PRINT("tries %d course %d difficulty %d", tries, (int)course, '
+                            '(int)inDifficulty);\n')],
+ 'afterchk_tcd(int)': [('        if (GameKind.kind != 0) {\n            if (state->courseSelection < 0) {\n',
+                        '        DEBUG_PRINT("tries %d course %d difficulty %d", tries, (int)course, '
+                        '(int)inDifficulty);\n'
+                        '        if (GameKind.kind != 0) {\n'
+                        '            if (state->courseSelection < 0) {\n')],
+ 'beforelook c,(int)d': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                          '        DEBUG_PRINT("%d", course, (int)inDifficulty);\n'
+                          '        course = CourseMenuOrder[state->courseSelection];\n')],
+ 'betweenlook c,(int)d': [('        inDifficulty = CourseInDifficulty[course];\n',
+                           '        DEBUG_PRINT("%d", course, (int)inDifficulty);\n'
+                           '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'beforelook (int)c,d': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                          '        DEBUG_PRINT("%d", (int)course, inDifficulty);\n'
+                          '        course = CourseMenuOrder[state->courseSelection];\n')],
+ 'betweenlook (int)c,d': [('        inDifficulty = CourseInDifficulty[course];\n',
+                           '        DEBUG_PRINT("%d", (int)course, inDifficulty);\n'
+                           '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'beforelook (int)d': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                        '        DEBUG_PRINT("%d", (int)inDifficulty);\n'
+                        '        course = CourseMenuOrder[state->courseSelection];\n')],
+ 'betweenlook (int)d': [('        inDifficulty = CourseInDifficulty[course];\n',
+                         '        DEBUG_PRINT("%d", (int)inDifficulty);\n'
+                         '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'beforelook sel,c,d': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                         '        DEBUG_PRINT("%d", state->courseSelection, course, inDifficulty);\n'
+                         '        course = CourseMenuOrder[state->courseSelection];\n')],
+ 'betweenlook sel,c,d': [('        inDifficulty = CourseInDifficulty[course];\n',
+                          '        DEBUG_PRINT("%d", state->courseSelection, course, inDifficulty);\n'
+                          '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'beforelook sel,(int)c,(int)d': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                   '        DEBUG_PRINT("%d", state->courseSelection, (int)course, '
+                                   '(int)inDifficulty);\n'
+                                   '        course = CourseMenuOrder[state->courseSelection];\n')],
+ 'betweenlook sel,(int)c,(int)d': [('        inDifficulty = CourseInDifficulty[course];\n',
+                                    '        DEBUG_PRINT("%d", state->courseSelection, (int)course, '
+                                    '(int)inDifficulty);\n'
+                                    '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'beforelook (s32)d': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                        '        DEBUG_PRINT("%d", (s32)inDifficulty);\n'
+                        '        course = CourseMenuOrder[state->courseSelection];\n')],
+ 'betweenlook (s32)d': [('        inDifficulty = CourseInDifficulty[course];\n',
+                         '        DEBUG_PRINT("%d", (s32)inDifficulty);\n'
+                         '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'beforelook d==1': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                      '        DEBUG_PRINT("%d", inDifficulty == 1);\n'
+                      '        course = CourseMenuOrder[state->courseSelection];\n')],
+ 'betweenlook d==1': [('        inDifficulty = CourseInDifficulty[course];\n',
+                       '        DEBUG_PRINT("%d", inDifficulty == 1);\n'
+                       '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'beforelook d+0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                     '        DEBUG_PRINT("%d", inDifficulty + 0);\n'
+                     '        course = CourseMenuOrder[state->courseSelection];\n')],
+ 'betweenlook d+0': [('        inDifficulty = CourseInDifficulty[course];\n',
+                      '        DEBUG_PRINT("%d", inDifficulty + 0);\n'
+                      '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'beforelook (int)c': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                        '        DEBUG_PRINT("%d", (int)course);\n'
+                        '        course = CourseMenuOrder[state->courseSelection];\n')],
+ 'betweenlook (int)c': [('        inDifficulty = CourseInDifficulty[course];\n',
+                         '        DEBUG_PRINT("%d", (int)course);\n'
+                         '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'beforelook (s16)d': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                        '        DEBUG_PRINT("%d", (s16)inDifficulty);\n'
+                        '        course = CourseMenuOrder[state->courseSelection];\n')],
+ 'betweenlook (s16)d': [('        inDifficulty = CourseInDifficulty[course];\n',
+                         '        DEBUG_PRINT("%d", (s16)inDifficulty);\n'
+                         '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'beforelook d!=0': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                      '        DEBUG_PRINT("%d", inDifficulty != 0);\n'
+                      '        course = CourseMenuOrder[state->courseSelection];\n')],
+ 'betweenlook d!=0': [('        inDifficulty = CourseInDifficulty[course];\n',
+                       '        DEBUG_PRINT("%d", inDifficulty != 0);\n'
+                       '        inDifficulty = CourseInDifficulty[course];\n')]}
 
 TRIED = {'inMode_first': "2026-12-04: 18/17 against the source's 2/0; seeded from an earlier agent's scratch file",
  'nested': "2026-12-04: 2/0 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -3388,4 +3554,53 @@ TRIED = {'inMode_first': "2026-12-04: 18/17 against the source's 2/0; seeded fro
  'C state->courseSelection >> 1': "2026-12-06: 8/0 against the source's 2/0",
  'C tries % 10': "2026-12-06: 50/7 against the source's 2/0",
  'C tries / 10': "2026-12-06: 50/7 against the source's 2/0",
- 'C tries >> 1': "2026-12-06: 2/0 against the source's 2/0"}
+ 'C tries >> 1': "2026-12-06: 2/0 against the source's 2/0",
+ 'top_trace3': "2026-12-07: 2/0 against the source's 2/0",
+ 'top_trace2': "2026-12-07: 2/0 against the source's 2/0",
+ 'top_trace_diff': "2026-12-07: 2/0 against the source's 2/0",
+ 'look_trace_sel_diff': "2026-12-07: 0/0 against the source's 2/0",
+ 'look_trace_course_diff': "2026-12-07: 0/0 against the source's 2/0",
+ 'look_trace3': "2026-12-07: 0/0 against the source's 2/0",
+ 'top_after_add_trace': "2026-12-07: 2/0 against the source's 2/0",
+ 'init_and_top': "2026-12-07: 4/2 against the source's 2/0",
+ 'end_trace': "2026-12-07: 2/0 against the source's 2/0",
+ 'giveup_before_cd': "2026-12-07: 2/0 against the source's 2/0",
+ 'giveup_after_cd': "2026-12-07: 2/0 against the source's 2/0",
+ 'afterchk_cd': "2026-12-07: 2/0 against the source's 2/0",
+ 'giveup_before_d': "2026-12-07: 2/0 against the source's 2/0",
+ 'giveup_after_d': "2026-12-07: 2/0 against the source's 2/0",
+ 'afterchk_d': "2026-12-07: 2/0 against the source's 2/0",
+ 'giveup_before_tcd': "2026-12-07: 2/0 against the source's 2/0",
+ 'giveup_after_tcd': "2026-12-07: 2/0 against the source's 2/0",
+ 'afterchk_tcd': "2026-12-07: 2/0 against the source's 2/0",
+ 'giveup_before_cd(int)': "2026-12-07: 2/0 against the source's 2/0",
+ 'giveup_after_cd(int)': "2026-12-07: 55/13 against the source's 2/0",
+ 'afterchk_cd(int)': "2026-12-07: 2/0 against the source's 2/0",
+ 'giveup_before_d(int)': "2026-12-07: 2/0 against the source's 2/0",
+ 'giveup_after_d(int)': "2026-12-07: 8/6 against the source's 2/0",
+ 'afterchk_d(int)': "2026-12-07: 2/0 against the source's 2/0",
+ 'giveup_before_tcd(int)': "2026-12-07: 2/0 against the source's 2/0",
+ 'giveup_after_tcd(int)': "2026-12-07: 55/13 against the source's 2/0",
+ 'afterchk_tcd(int)': "2026-12-07: 2/0 against the source's 2/0",
+ 'beforelook c,(int)d': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'betweenlook c,(int)d': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'beforelook (int)c,d': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'betweenlook (int)c,d': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'beforelook (int)d': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'betweenlook (int)d': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'beforelook sel,c,d': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'betweenlook sel,c,d': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'beforelook sel,(int)c,(int)d': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'betweenlook sel,(int)c,(int)d': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'beforelook (s32)d': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'betweenlook (s32)d': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'beforelook d==1': "2026-12-07: 49/8 against the source's 2/0; fakematch",
+ 'betweenlook d==1': "2026-12-07: 49/8 against the source's 2/0; fakematch",
+ 'beforelook d+0': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'betweenlook d+0': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'beforelook (int)c': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'betweenlook (int)c': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'beforelook (s16)d': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'betweenlook (s16)d': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'beforelook d!=0': "2026-12-07: 49/8 against the source's 2/0; fakematch",
+ 'betweenlook d!=0': "2026-12-07: 49/8 against the source's 2/0; fakematch"}

@@ -9,6 +9,7 @@
 #include <wr/binView.h>
 #include <wr/editMesh.h>
 #include <wr/wrCourse.h>
+#include <wr/debugprint.h>
 
 // The course: loads its scenes from the .env file, sorts their objects into a grid of cells and their submeshes
 // into draw passes, draws the visible ones, and draws the scenes' sprites.
@@ -54,30 +55,8 @@ s32 MaxDrawnSubMeshes;
 // The draw pass of a material, as the bits of its flags. A kind other than 0 or 1 keeps the old value of `pass`.
 #define GET_MATERIAL_PASS(pass, idx)                                                      if ((idx) < 0) {                                                                          pass = 0;                                                                         } else {                                                                                  Material* mat = scene->materialArray[idx];                                            s32 kind = MATERIAL_KIND(mat->header);                                                                                                                                      if (kind == 0) {                                                                          pass = mat->flags & 0x3000000;                                                    } else if (kind == 1) {                                                                   pass = ((AnimatedMaterial*)mat)->flags & 0x3000000;                               }                                                                                 }
 
-// TODO: 4 lines left (10 unmasked). At the end of the k loop the original reloads the spilled k into r3 and
-// compares before the pointer update; ours reloads into r0 and the scheduler moves it. Moving `s32 k` among the
-// counters, `++k`, `k <= 1`, `k != 2`, `u32 k`, an if/else for QvLoadMode didn't help, nor did `int k`, a
-// do/while, `scene = ...` before `QvLoadMode = 0` or rewrite_search. mwcc_whatif finds no decision to reverse: the
-// compare's reload is a spill-code register with no neighbours in the second colouring round, so it gets r0; for
-// r3 the original had a value live beside it that took r0, which nothing in this code is.
-// The stack objects line up with the 0x48 bytes of padding, which nothing explains. The gap is where named locals
-// declared between k and the last `tmp` would go; GET_MATERIAL_PASS as an inline returning the pass keeps the code
-// but puts its three result temps below the `tmp`s, where the original has none.
-// Spill code gives each instruction its own reload temp (SpillCode_InsertGPRSpillCode): the k++ reload is in r3
-// only because an addi's source can't be r0. So the compare's reload was used by an instruction that excludes r0,
-// or something in r0 lived beside it, used only by an instruction the peephole deletes after colouring.
-// mwcc_sched: registers only. print_probe: none of 3091 dead reads helps.
-// Also no help: cellX/cellZ declared at the top, `if (k != 0)`, `2 > k`, `cellZ * 32` (ledger).
-// It is a dead carry-writing instruction after all (register-allocation.md): a print at the end of the k loop's
-// body (after the i loop) of a scene count shifted right, like `DEBUG_PRINT("%d", scene->numObjects / 2);`,
-// matches (0 masked). The first scheduling run puts the dead srawi last in the block, after the compare, so the
-// lhz of numObjects lives in r0 across the k reload, and the peephole then deletes both. Also 0: numMaterials or
-// numTextureRefs, `/ 1024`, `>> 1`, `* 16 / 1024`, `(0x800 + scene->numObjects * 34) / 1024`, `k / 2`; not:
-// `k >> 1`, the s16 pass totals, `sizeof` (unsigned) in the expression, `(n + 1) / 2`, a non-power-of-two divisor
-// (25, its constant loads stay), or the print at another place in the loop. Not kept: nothing found calls for such
-// a value (variants/wrCourse/InitCourseNST.py).
-// Also no change (2026-12-07): nested empty checks at the end of the k loop, like
-// `if (scene->numObjects / 2 == 0) { if (CourseId == 0) {} }`.
+// The print of each course scene's size at the end of the k loop is a guess: its dead srawi (a signed / 1024) is
+// needed, it holds r0 across the reload of k for the loop test (register-allocation.md, dead carry).
 void InitCourseNST(u8 course) {
     CourseEnvHeader* header;
     u32* offsets;
@@ -398,6 +377,7 @@ void InitCourseNST(u8 course) {
                 }
             }
         }
+        DEBUG_PRINT("course scene %d: %d KB\n", k, CourseSceneQvStruct[k].sceneSizeBytes / 1024);
     }
     lbl_80691334 = 0;
     SpriteInit();

@@ -8792,7 +8792,1650 @@ VARIANTS = {'none (0, 1, 2, 3)': [('    if (header == 0) {\n'
                       '    u32 cells = grid->cellsOffset;\n'
                       '\n'
                       '    DEBUG_PRINT("%d", (prims) / 5);\n'
-                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')]}
+                      '    WallGrid = (WallGridHeader*)((u8*)grid + header);\n')],
+ 'p/2 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", prims / 2);\n')],
+ 'p/2 s32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                  ('    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n',
+                   '    s32 header = grid->headerOffset;\n'
+                   '    s32 prims = grid->primitivesOffset;\n'
+                   '    s32 lists = grid->indexListsOffset;\n'
+                   '    s32 cells = grid->cellsOffset;\n'),
+                  ('    if (header == 0) {\n    }\n',
+                   '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", prims / 2);\n')],
+ 'p/2 s32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n',
+                     '    s32 header = grid->headerOffset;\n'
+                     '    s32 prims = grid->primitivesOffset;\n'
+                     '    s32 lists = grid->indexListsOffset;\n'
+                     '    s32 cells = grid->cellsOffset;\n'),
+                    ('    if (header == 0) {\n    }\n',
+                     '    DEBUG_PRINT("%d", prims / 2);\n    if (header == 0) {\n    }\n')],
+ 'p/2 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)prims / 2);\n')],
+ 'p/2 u32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                  ('    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n',
+                   '    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n'),
+                  ('    if (header == 0) {\n    }\n',
+                   '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", (s32)prims / 2);\n')],
+ 'p/2 u32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n',
+                     '    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'),
+                    ('    if (header == 0) {\n    }\n',
+                     '    DEBUG_PRINT("%d", (s32)prims / 2);\n    if (header == 0) {\n    }\n')],
+ 'p/32 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", prims / 32);\n')],
+ 'p/32 s32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                   ('    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n',
+                    '    s32 header = grid->headerOffset;\n'
+                    '    s32 prims = grid->primitivesOffset;\n'
+                    '    s32 lists = grid->indexListsOffset;\n'
+                    '    s32 cells = grid->cellsOffset;\n'),
+                   ('    if (header == 0) {\n    }\n',
+                    '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", prims / 32);\n')],
+ 'p/32 s32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n',
+                      '    DEBUG_PRINT("%d", prims / 32);\n    if (header == 0) {\n    }\n')],
+ 'p/32 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)prims / 32);\n')],
+ 'p/32 u32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                   ('    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n',
+                    '    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n'),
+                   ('    if (header == 0) {\n    }\n',
+                    '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", (s32)prims / 32);\n')],
+ 'p/32 u32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n',
+                      '    DEBUG_PRINT("%d", (s32)prims / 32);\n    if (header == 0) {\n    }\n')],
+ 'p/sz s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n',
+                       '    DEBUG_PRINT("%d", prims / (s32)sizeof(WallSegment));\n')],
+ 'p/sz s32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                   ('    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n',
+                    '    s32 header = grid->headerOffset;\n'
+                    '    s32 prims = grid->primitivesOffset;\n'
+                    '    s32 lists = grid->indexListsOffset;\n'
+                    '    s32 cells = grid->cellsOffset;\n'),
+                   ('    if (header == 0) {\n    }\n',
+                    '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", prims / (s32)sizeof(WallSegment));\n')],
+ 'p/sz s32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n',
+                      '    DEBUG_PRINT("%d", prims / (s32)sizeof(WallSegment));\n    if (header == 0) {\n    }\n')],
+ 'p/sz u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n',
+                       '    DEBUG_PRINT("%d", (s32)prims / (s32)sizeof(WallSegment));\n')],
+ 'p/sz u32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                   ('    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n',
+                    '    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n'),
+                   ('    if (header == 0) {\n    }\n',
+                    '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", (s32)prims / (s32)sizeof(WallSegment));\n')],
+ 'p/sz u32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n',
+                      '    DEBUG_PRINT("%d", (s32)prims / (s32)sizeof(WallSegment));\n'
+                      '    if (header == 0) {\n'
+                      '    }\n')],
+ 'p/1000 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'),
+                        ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", prims / 1000);\n')],
+ 'p/1000 s32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n',
+                      '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", prims / 1000);\n')],
+ 'p/1000 s32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'),
+                       ('    if (header == 0) {\n    }\n',
+                        '    DEBUG_PRINT("%d", prims / 1000);\n    if (header == 0) {\n    }\n')],
+ 'p/1000 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'),
+                        ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)prims / 1000);\n')],
+ 'p/1000 u32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n',
+                      '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", (s32)prims / 1000);\n')],
+ 'p/1000 u32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'),
+                       ('    if (header == 0) {\n    }\n',
+                        '    DEBUG_PRINT("%d", (s32)prims / 1000);\n    if (header == 0) {\n    }\n')],
+ 'p/1024 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'),
+                        ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", prims / 1024);\n')],
+ 'p/1024 s32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n',
+                      '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", prims / 1024);\n')],
+ 'p/1024 s32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'),
+                       ('    if (header == 0) {\n    }\n',
+                        '    DEBUG_PRINT("%d", prims / 1024);\n    if (header == 0) {\n    }\n')],
+ 'p/1024 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'),
+                        ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)prims / 1024);\n')],
+ 'p/1024 u32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n',
+                      '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", (s32)prims / 1024);\n')],
+ 'p/1024 u32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'),
+                       ('    if (header == 0) {\n    }\n',
+                        '    DEBUG_PRINT("%d", (s32)prims / 1024);\n    if (header == 0) {\n    }\n')],
+ 'c/2 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", cells / 2);\n')],
+ 'c/2 s32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                  ('    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n',
+                   '    s32 header = grid->headerOffset;\n'
+                   '    s32 prims = grid->primitivesOffset;\n'
+                   '    s32 lists = grid->indexListsOffset;\n'
+                   '    s32 cells = grid->cellsOffset;\n'),
+                  ('    if (header == 0) {\n    }\n',
+                   '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", cells / 2);\n')],
+ 'c/2 s32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n',
+                     '    s32 header = grid->headerOffset;\n'
+                     '    s32 prims = grid->primitivesOffset;\n'
+                     '    s32 lists = grid->indexListsOffset;\n'
+                     '    s32 cells = grid->cellsOffset;\n'),
+                    ('    if (header == 0) {\n    }\n',
+                     '    DEBUG_PRINT("%d", cells / 2);\n    if (header == 0) {\n    }\n')],
+ 'c/2 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)cells / 2);\n')],
+ 'c/2 u32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                  ('    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n',
+                   '    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n'),
+                  ('    if (header == 0) {\n    }\n',
+                   '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", (s32)cells / 2);\n')],
+ 'c/2 u32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n',
+                     '    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'),
+                    ('    if (header == 0) {\n    }\n',
+                     '    DEBUG_PRINT("%d", (s32)cells / 2);\n    if (header == 0) {\n    }\n')],
+ 'c/1000 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n',
+                         '    s32 header = grid->headerOffset;\n'
+                         '    s32 prims = grid->primitivesOffset;\n'
+                         '    s32 lists = grid->indexListsOffset;\n'
+                         '    s32 cells = grid->cellsOffset;\n'),
+                        ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", cells / 1000);\n')],
+ 'c/1000 s32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n',
+                      '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", cells / 1000);\n')],
+ 'c/1000 s32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'),
+                       ('    if (header == 0) {\n    }\n',
+                        '    DEBUG_PRINT("%d", cells / 1000);\n    if (header == 0) {\n    }\n')],
+ 'c/1000 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                        ('    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n',
+                         '    u32 header = grid->headerOffset;\n'
+                         '    u32 prims = grid->primitivesOffset;\n'
+                         '    u32 lists = grid->indexListsOffset;\n'
+                         '    u32 cells = grid->cellsOffset;\n'),
+                        ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)cells / 1000);\n')],
+ 'c/1000 u32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n',
+                      '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", (s32)cells / 1000);\n')],
+ 'c/1000 u32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'),
+                       ('    if (header == 0) {\n    }\n',
+                        '    DEBUG_PRINT("%d", (s32)cells / 1000);\n    if (header == 0) {\n    }\n')],
+ 'l/2 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", lists / 2);\n')],
+ 'l/2 s32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                  ('    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n',
+                   '    s32 header = grid->headerOffset;\n'
+                   '    s32 prims = grid->primitivesOffset;\n'
+                   '    s32 lists = grid->indexListsOffset;\n'
+                   '    s32 cells = grid->cellsOffset;\n'),
+                  ('    if (header == 0) {\n    }\n',
+                   '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", lists / 2);\n')],
+ 'l/2 s32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n',
+                     '    s32 header = grid->headerOffset;\n'
+                     '    s32 prims = grid->primitivesOffset;\n'
+                     '    s32 lists = grid->indexListsOffset;\n'
+                     '    s32 cells = grid->cellsOffset;\n'),
+                    ('    if (header == 0) {\n    }\n',
+                     '    DEBUG_PRINT("%d", lists / 2);\n    if (header == 0) {\n    }\n')],
+ 'l/2 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)lists / 2);\n')],
+ 'l/2 u32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                  ('    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n',
+                   '    u32 header = grid->headerOffset;\n'
+                   '    u32 prims = grid->primitivesOffset;\n'
+                   '    u32 lists = grid->indexListsOffset;\n'
+                   '    u32 cells = grid->cellsOffset;\n'),
+                  ('    if (header == 0) {\n    }\n',
+                   '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", (s32)lists / 2);\n')],
+ 'l/2 u32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n',
+                     '    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'),
+                    ('    if (header == 0) {\n    }\n',
+                     '    DEBUG_PRINT("%d", (s32)lists / 2);\n    if (header == 0) {\n    }\n')],
+ 'lp/sz s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'),
+                       ('    if (header == 0) {\n    }\n',
+                        '    DEBUG_PRINT("%d", (lists - prims) / (s32)sizeof(WallSegment));\n')],
+ 'lp/sz s32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n',
+                     '    s32 header = grid->headerOffset;\n'
+                     '    s32 prims = grid->primitivesOffset;\n'
+                     '    s32 lists = grid->indexListsOffset;\n'
+                     '    s32 cells = grid->cellsOffset;\n'),
+                    ('    if (header == 0) {\n    }\n',
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    DEBUG_PRINT("%d", (lists - prims) / (s32)sizeof(WallSegment));\n')],
+ 'lp/sz s32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n',
+                       '    DEBUG_PRINT("%d", (lists - prims) / (s32)sizeof(WallSegment));\n'
+                       '    if (header == 0) {\n'
+                       '    }\n')],
+ 'lp/sz u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'),
+                       ('    if (header == 0) {\n    }\n',
+                        '    DEBUG_PRINT("%d", (s32)(lists - prims) / (s32)sizeof(WallSegment));\n')],
+ 'lp/sz u32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n',
+                     '    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'),
+                    ('    if (header == 0) {\n    }\n',
+                     '    if (header == 0) {\n'
+                     '    }\n'
+                     '    DEBUG_PRINT("%d", (s32)(lists - prims) / (s32)sizeof(WallSegment));\n')],
+ 'lp/sz u32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n',
+                       '    DEBUG_PRINT("%d", (s32)(lists - prims) / (s32)sizeof(WallSegment));\n'
+                       '    if (header == 0) {\n'
+                       '    }\n')],
+ 'lp/32 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'),
+                       ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (lists - prims) / 32);\n')],
+ 'lp/32 s32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n',
+                     '    s32 header = grid->headerOffset;\n'
+                     '    s32 prims = grid->primitivesOffset;\n'
+                     '    s32 lists = grid->indexListsOffset;\n'
+                     '    s32 cells = grid->cellsOffset;\n'),
+                    ('    if (header == 0) {\n    }\n',
+                     '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", (lists - prims) / 32);\n')],
+ 'lp/32 s32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n',
+                       '    DEBUG_PRINT("%d", (lists - prims) / 32);\n    if (header == 0) {\n    }\n')],
+ 'lp/32 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'),
+                       ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)(lists - prims) / 32);\n')],
+ 'lp/32 u32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n',
+                     '    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'),
+                    ('    if (header == 0) {\n    }\n',
+                     '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", (s32)(lists - prims) / 32);\n')],
+ 'lp/32 u32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n',
+                       '    DEBUG_PRINT("%d", (s32)(lists - prims) / 32);\n    if (header == 0) {\n    }\n')],
+ 'np/32 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    s32 header = grid->headerOffset;\n'
+                        '    s32 prims = grid->primitivesOffset;\n'
+                        '    s32 lists = grid->indexListsOffset;\n'
+                        '    s32 cells = grid->cellsOffset;\n'),
+                       ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)grid->numPrimitives / 32);\n')],
+ 'np/32 s32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n',
+                     '    s32 header = grid->headerOffset;\n'
+                     '    s32 prims = grid->primitivesOffset;\n'
+                     '    s32 lists = grid->indexListsOffset;\n'
+                     '    s32 cells = grid->cellsOffset;\n'),
+                    ('    if (header == 0) {\n    }\n',
+                     '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", (s32)grid->numPrimitives / 32);\n')],
+ 'np/32 s32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n',
+                       '    DEBUG_PRINT("%d", (s32)grid->numPrimitives / 32);\n    if (header == 0) {\n    }\n')],
+ 'np/32 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                       ('    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n',
+                        '    u32 header = grid->headerOffset;\n'
+                        '    u32 prims = grid->primitivesOffset;\n'
+                        '    u32 lists = grid->indexListsOffset;\n'
+                        '    u32 cells = grid->cellsOffset;\n'),
+                       ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)grid->numPrimitives / 32);\n')],
+ 'np/32 u32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                    ('    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n',
+                     '    u32 header = grid->headerOffset;\n'
+                     '    u32 prims = grid->primitivesOffset;\n'
+                     '    u32 lists = grid->indexListsOffset;\n'
+                     '    u32 cells = grid->cellsOffset;\n'),
+                    ('    if (header == 0) {\n    }\n',
+                     '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", (s32)grid->numPrimitives / 32);\n')],
+ 'np/32 u32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n',
+                       '    DEBUG_PRINT("%d", (s32)grid->numPrimitives / 32);\n    if (header == 0) {\n    }\n')],
+ 'pmod s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    s32 header = grid->headerOffset;\n'
+                       '    s32 prims = grid->primitivesOffset;\n'
+                       '    s32 lists = grid->indexListsOffset;\n'
+                       '    s32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", prims % 32);\n')],
+ 'pmod s32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                   ('    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n',
+                    '    s32 header = grid->headerOffset;\n'
+                    '    s32 prims = grid->primitivesOffset;\n'
+                    '    s32 lists = grid->indexListsOffset;\n'
+                    '    s32 cells = grid->cellsOffset;\n'),
+                   ('    if (header == 0) {\n    }\n',
+                    '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", prims % 32);\n')],
+ 'pmod s32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    s32 header = grid->headerOffset;\n'
+                      '    s32 prims = grid->primitivesOffset;\n'
+                      '    s32 lists = grid->indexListsOffset;\n'
+                      '    s32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n',
+                      '    DEBUG_PRINT("%d", prims % 32);\n    if (header == 0) {\n    }\n')],
+ 'pmod u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                      ('    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n',
+                       '    u32 header = grid->headerOffset;\n'
+                       '    u32 prims = grid->primitivesOffset;\n'
+                       '    u32 lists = grid->indexListsOffset;\n'
+                       '    u32 cells = grid->cellsOffset;\n'),
+                      ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)prims % 32);\n')],
+ 'pmod u32 keep': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                   ('    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n',
+                    '    u32 header = grid->headerOffset;\n'
+                    '    u32 prims = grid->primitivesOffset;\n'
+                    '    u32 lists = grid->indexListsOffset;\n'
+                    '    u32 cells = grid->cellsOffset;\n'),
+                   ('    if (header == 0) {\n    }\n',
+                    '    if (header == 0) {\n    }\n    DEBUG_PRINT("%d", (s32)prims % 32);\n')],
+ 'pmod u32 before': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                     ('    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n',
+                      '    u32 header = grid->headerOffset;\n'
+                      '    u32 prims = grid->primitivesOffset;\n'
+                      '    u32 lists = grid->indexListsOffset;\n'
+                      '    u32 cells = grid->cellsOffset;\n'),
+                     ('    if (header == 0) {\n    }\n',
+                      '    DEBUG_PRINT("%d", (s32)prims % 32);\n    if (header == 0) {\n    }\n')],
+ 'prims/68 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", prims / 68);\n')],
+ 'prims/68 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)prims / 68);\n')],
+ 'prims/60 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", prims / 60);\n')],
+ 'prims/60 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)prims / 60);\n')],
+ 'prims/64 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", prims / 64);\n')],
+ 'prims/64 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)prims / 64);\n')],
+ 'prims/12 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", prims / 12);\n')],
+ 'prims/12 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)prims / 12);\n')],
+ 'prims/24 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", prims / 24);\n')],
+ 'prims/24 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)prims / 24);\n')],
+ 'prims/36 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", prims / 36);\n')],
+ 'prims/36 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)prims / 36);\n')],
+ 'prims/20 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", prims / 20);\n')],
+ 'prims/20 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)prims / 20);\n')],
+ 'prims/(s32)sizeof(TerrainTriangle) s32 replace': [('#include <wr/macros.h>\n',
+                                                     '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                    ('    u32 header = grid->headerOffset;\n'
+                                                     '    u32 prims = grid->primitivesOffset;\n'
+                                                     '    u32 lists = grid->indexListsOffset;\n'
+                                                     '    u32 cells = grid->cellsOffset;\n',
+                                                     '    s32 header = grid->headerOffset;\n'
+                                                     '    s32 prims = grid->primitivesOffset;\n'
+                                                     '    s32 lists = grid->indexListsOffset;\n'
+                                                     '    s32 cells = grid->cellsOffset;\n'),
+                                                    ('    if (header == 0) {\n    }\n',
+                                                     '    DEBUG_PRINT("%d", prims / (s32)sizeof(TerrainTriangle));\n')],
+ 'prims/(s32)sizeof(TerrainTriangle) u32 replace': [('#include <wr/macros.h>\n',
+                                                     '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                    ('    u32 header = grid->headerOffset;\n'
+                                                     '    u32 prims = grid->primitivesOffset;\n'
+                                                     '    u32 lists = grid->indexListsOffset;\n'
+                                                     '    u32 cells = grid->cellsOffset;\n',
+                                                     '    u32 header = grid->headerOffset;\n'
+                                                     '    u32 prims = grid->primitivesOffset;\n'
+                                                     '    u32 lists = grid->indexListsOffset;\n'
+                                                     '    u32 cells = grid->cellsOffset;\n'),
+                                                    ('    if (header == 0) {\n    }\n',
+                                                     '    DEBUG_PRINT("%d", (s32)prims / '
+                                                     '(s32)sizeof(TerrainTriangle));\n')],
+ 'prims/sizeof(TerrainTriangle) s32 replace': [('#include <wr/macros.h>\n',
+                                                '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                               ('    u32 header = grid->headerOffset;\n'
+                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                '    u32 cells = grid->cellsOffset;\n',
+                                                '    s32 header = grid->headerOffset;\n'
+                                                '    s32 prims = grid->primitivesOffset;\n'
+                                                '    s32 lists = grid->indexListsOffset;\n'
+                                                '    s32 cells = grid->cellsOffset;\n'),
+                                               ('    if (header == 0) {\n    }\n',
+                                                '    DEBUG_PRINT("%d", prims / sizeof(TerrainTriangle));\n')],
+ 'prims/sizeof(TerrainTriangle) u32 replace': [('#include <wr/macros.h>\n',
+                                                '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                               ('    u32 header = grid->headerOffset;\n'
+                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                '    u32 cells = grid->cellsOffset;\n',
+                                                '    u32 header = grid->headerOffset;\n'
+                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                '    u32 cells = grid->cellsOffset;\n'),
+                                               ('    if (header == 0) {\n    }\n',
+                                                '    DEBUG_PRINT("%d", (s32)prims / sizeof(TerrainTriangle));\n')],
+ 'prims/(s32)sizeof(TerrainGridHeader) s32 replace': [('#include <wr/macros.h>\n',
+                                                       '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                      ('    u32 header = grid->headerOffset;\n'
+                                                       '    u32 prims = grid->primitivesOffset;\n'
+                                                       '    u32 lists = grid->indexListsOffset;\n'
+                                                       '    u32 cells = grid->cellsOffset;\n',
+                                                       '    s32 header = grid->headerOffset;\n'
+                                                       '    s32 prims = grid->primitivesOffset;\n'
+                                                       '    s32 lists = grid->indexListsOffset;\n'
+                                                       '    s32 cells = grid->cellsOffset;\n'),
+                                                      ('    if (header == 0) {\n    }\n',
+                                                       '    DEBUG_PRINT("%d", prims / '
+                                                       '(s32)sizeof(TerrainGridHeader));\n')],
+ 'prims/(s32)sizeof(TerrainGridHeader) u32 replace': [('#include <wr/macros.h>\n',
+                                                       '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                      ('    u32 header = grid->headerOffset;\n'
+                                                       '    u32 prims = grid->primitivesOffset;\n'
+                                                       '    u32 lists = grid->indexListsOffset;\n'
+                                                       '    u32 cells = grid->cellsOffset;\n',
+                                                       '    u32 header = grid->headerOffset;\n'
+                                                       '    u32 prims = grid->primitivesOffset;\n'
+                                                       '    u32 lists = grid->indexListsOffset;\n'
+                                                       '    u32 cells = grid->cellsOffset;\n'),
+                                                      ('    if (header == 0) {\n    }\n',
+                                                       '    DEBUG_PRINT("%d", (s32)prims / '
+                                                       '(s32)sizeof(TerrainGridHeader));\n')],
+ 'cells/68 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", cells / 68);\n')],
+ 'cells/68 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)cells / 68);\n')],
+ 'cells/60 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", cells / 60);\n')],
+ 'cells/60 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)cells / 60);\n')],
+ 'cells/64 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", cells / 64);\n')],
+ 'cells/64 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)cells / 64);\n')],
+ 'cells/12 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", cells / 12);\n')],
+ 'cells/12 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)cells / 12);\n')],
+ 'cells/24 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", cells / 24);\n')],
+ 'cells/24 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)cells / 24);\n')],
+ 'cells/36 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", cells / 36);\n')],
+ 'cells/36 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)cells / 36);\n')],
+ 'cells/20 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", cells / 20);\n')],
+ 'cells/20 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)cells / 20);\n')],
+ 'cells/(s32)sizeof(TerrainTriangle) s32 replace': [('#include <wr/macros.h>\n',
+                                                     '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                    ('    u32 header = grid->headerOffset;\n'
+                                                     '    u32 prims = grid->primitivesOffset;\n'
+                                                     '    u32 lists = grid->indexListsOffset;\n'
+                                                     '    u32 cells = grid->cellsOffset;\n',
+                                                     '    s32 header = grid->headerOffset;\n'
+                                                     '    s32 prims = grid->primitivesOffset;\n'
+                                                     '    s32 lists = grid->indexListsOffset;\n'
+                                                     '    s32 cells = grid->cellsOffset;\n'),
+                                                    ('    if (header == 0) {\n    }\n',
+                                                     '    DEBUG_PRINT("%d", cells / (s32)sizeof(TerrainTriangle));\n')],
+ 'cells/(s32)sizeof(TerrainTriangle) u32 replace': [('#include <wr/macros.h>\n',
+                                                     '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                    ('    u32 header = grid->headerOffset;\n'
+                                                     '    u32 prims = grid->primitivesOffset;\n'
+                                                     '    u32 lists = grid->indexListsOffset;\n'
+                                                     '    u32 cells = grid->cellsOffset;\n',
+                                                     '    u32 header = grid->headerOffset;\n'
+                                                     '    u32 prims = grid->primitivesOffset;\n'
+                                                     '    u32 lists = grid->indexListsOffset;\n'
+                                                     '    u32 cells = grid->cellsOffset;\n'),
+                                                    ('    if (header == 0) {\n    }\n',
+                                                     '    DEBUG_PRINT("%d", (s32)cells / '
+                                                     '(s32)sizeof(TerrainTriangle));\n')],
+ 'cells/sizeof(TerrainTriangle) s32 replace': [('#include <wr/macros.h>\n',
+                                                '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                               ('    u32 header = grid->headerOffset;\n'
+                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                '    u32 cells = grid->cellsOffset;\n',
+                                                '    s32 header = grid->headerOffset;\n'
+                                                '    s32 prims = grid->primitivesOffset;\n'
+                                                '    s32 lists = grid->indexListsOffset;\n'
+                                                '    s32 cells = grid->cellsOffset;\n'),
+                                               ('    if (header == 0) {\n    }\n',
+                                                '    DEBUG_PRINT("%d", cells / sizeof(TerrainTriangle));\n')],
+ 'cells/sizeof(TerrainTriangle) u32 replace': [('#include <wr/macros.h>\n',
+                                                '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                               ('    u32 header = grid->headerOffset;\n'
+                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                '    u32 cells = grid->cellsOffset;\n',
+                                                '    u32 header = grid->headerOffset;\n'
+                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                '    u32 cells = grid->cellsOffset;\n'),
+                                               ('    if (header == 0) {\n    }\n',
+                                                '    DEBUG_PRINT("%d", (s32)cells / sizeof(TerrainTriangle));\n')],
+ 'cells/(s32)sizeof(TerrainGridHeader) s32 replace': [('#include <wr/macros.h>\n',
+                                                       '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                      ('    u32 header = grid->headerOffset;\n'
+                                                       '    u32 prims = grid->primitivesOffset;\n'
+                                                       '    u32 lists = grid->indexListsOffset;\n'
+                                                       '    u32 cells = grid->cellsOffset;\n',
+                                                       '    s32 header = grid->headerOffset;\n'
+                                                       '    s32 prims = grid->primitivesOffset;\n'
+                                                       '    s32 lists = grid->indexListsOffset;\n'
+                                                       '    s32 cells = grid->cellsOffset;\n'),
+                                                      ('    if (header == 0) {\n    }\n',
+                                                       '    DEBUG_PRINT("%d", cells / '
+                                                       '(s32)sizeof(TerrainGridHeader));\n')],
+ 'cells/(s32)sizeof(TerrainGridHeader) u32 replace': [('#include <wr/macros.h>\n',
+                                                       '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                      ('    u32 header = grid->headerOffset;\n'
+                                                       '    u32 prims = grid->primitivesOffset;\n'
+                                                       '    u32 lists = grid->indexListsOffset;\n'
+                                                       '    u32 cells = grid->cellsOffset;\n',
+                                                       '    u32 header = grid->headerOffset;\n'
+                                                       '    u32 prims = grid->primitivesOffset;\n'
+                                                       '    u32 lists = grid->indexListsOffset;\n'
+                                                       '    u32 cells = grid->cellsOffset;\n'),
+                                                      ('    if (header == 0) {\n    }\n',
+                                                       '    DEBUG_PRINT("%d", (s32)cells / '
+                                                       '(s32)sizeof(TerrainGridHeader));\n')],
+ 'lists/68 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", lists / 68);\n')],
+ 'lists/68 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)lists / 68);\n')],
+ 'lists/60 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", lists / 60);\n')],
+ 'lists/60 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)lists / 60);\n')],
+ 'lists/64 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", lists / 64);\n')],
+ 'lists/64 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)lists / 64);\n')],
+ 'lists/12 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", lists / 12);\n')],
+ 'lists/12 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)lists / 12);\n')],
+ 'lists/24 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", lists / 24);\n')],
+ 'lists/24 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)lists / 24);\n')],
+ 'lists/36 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", lists / 36);\n')],
+ 'lists/36 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)lists / 36);\n')],
+ 'lists/20 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    s32 header = grid->headerOffset;\n'
+                           '    s32 prims = grid->primitivesOffset;\n'
+                           '    s32 lists = grid->indexListsOffset;\n'
+                           '    s32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", lists / 20);\n')],
+ 'lists/20 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                          ('    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n',
+                           '    u32 header = grid->headerOffset;\n'
+                           '    u32 prims = grid->primitivesOffset;\n'
+                           '    u32 lists = grid->indexListsOffset;\n'
+                           '    u32 cells = grid->cellsOffset;\n'),
+                          ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)lists / 20);\n')],
+ 'lists/(s32)sizeof(TerrainTriangle) s32 replace': [('#include <wr/macros.h>\n',
+                                                     '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                    ('    u32 header = grid->headerOffset;\n'
+                                                     '    u32 prims = grid->primitivesOffset;\n'
+                                                     '    u32 lists = grid->indexListsOffset;\n'
+                                                     '    u32 cells = grid->cellsOffset;\n',
+                                                     '    s32 header = grid->headerOffset;\n'
+                                                     '    s32 prims = grid->primitivesOffset;\n'
+                                                     '    s32 lists = grid->indexListsOffset;\n'
+                                                     '    s32 cells = grid->cellsOffset;\n'),
+                                                    ('    if (header == 0) {\n    }\n',
+                                                     '    DEBUG_PRINT("%d", lists / (s32)sizeof(TerrainTriangle));\n')],
+ 'lists/(s32)sizeof(TerrainTriangle) u32 replace': [('#include <wr/macros.h>\n',
+                                                     '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                    ('    u32 header = grid->headerOffset;\n'
+                                                     '    u32 prims = grid->primitivesOffset;\n'
+                                                     '    u32 lists = grid->indexListsOffset;\n'
+                                                     '    u32 cells = grid->cellsOffset;\n',
+                                                     '    u32 header = grid->headerOffset;\n'
+                                                     '    u32 prims = grid->primitivesOffset;\n'
+                                                     '    u32 lists = grid->indexListsOffset;\n'
+                                                     '    u32 cells = grid->cellsOffset;\n'),
+                                                    ('    if (header == 0) {\n    }\n',
+                                                     '    DEBUG_PRINT("%d", (s32)lists / '
+                                                     '(s32)sizeof(TerrainTriangle));\n')],
+ 'lists/sizeof(TerrainTriangle) s32 replace': [('#include <wr/macros.h>\n',
+                                                '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                               ('    u32 header = grid->headerOffset;\n'
+                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                '    u32 cells = grid->cellsOffset;\n',
+                                                '    s32 header = grid->headerOffset;\n'
+                                                '    s32 prims = grid->primitivesOffset;\n'
+                                                '    s32 lists = grid->indexListsOffset;\n'
+                                                '    s32 cells = grid->cellsOffset;\n'),
+                                               ('    if (header == 0) {\n    }\n',
+                                                '    DEBUG_PRINT("%d", lists / sizeof(TerrainTriangle));\n')],
+ 'lists/sizeof(TerrainTriangle) u32 replace': [('#include <wr/macros.h>\n',
+                                                '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                               ('    u32 header = grid->headerOffset;\n'
+                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                '    u32 cells = grid->cellsOffset;\n',
+                                                '    u32 header = grid->headerOffset;\n'
+                                                '    u32 prims = grid->primitivesOffset;\n'
+                                                '    u32 lists = grid->indexListsOffset;\n'
+                                                '    u32 cells = grid->cellsOffset;\n'),
+                                               ('    if (header == 0) {\n    }\n',
+                                                '    DEBUG_PRINT("%d", (s32)lists / sizeof(TerrainTriangle));\n')],
+ 'lists/(s32)sizeof(TerrainGridHeader) s32 replace': [('#include <wr/macros.h>\n',
+                                                       '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                      ('    u32 header = grid->headerOffset;\n'
+                                                       '    u32 prims = grid->primitivesOffset;\n'
+                                                       '    u32 lists = grid->indexListsOffset;\n'
+                                                       '    u32 cells = grid->cellsOffset;\n',
+                                                       '    s32 header = grid->headerOffset;\n'
+                                                       '    s32 prims = grid->primitivesOffset;\n'
+                                                       '    s32 lists = grid->indexListsOffset;\n'
+                                                       '    s32 cells = grid->cellsOffset;\n'),
+                                                      ('    if (header == 0) {\n    }\n',
+                                                       '    DEBUG_PRINT("%d", lists / '
+                                                       '(s32)sizeof(TerrainGridHeader));\n')],
+ 'lists/(s32)sizeof(TerrainGridHeader) u32 replace': [('#include <wr/macros.h>\n',
+                                                       '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                      ('    u32 header = grid->headerOffset;\n'
+                                                       '    u32 prims = grid->primitivesOffset;\n'
+                                                       '    u32 lists = grid->indexListsOffset;\n'
+                                                       '    u32 cells = grid->cellsOffset;\n',
+                                                       '    u32 header = grid->headerOffset;\n'
+                                                       '    u32 prims = grid->primitivesOffset;\n'
+                                                       '    u32 lists = grid->indexListsOffset;\n'
+                                                       '    u32 cells = grid->cellsOffset;\n'),
+                                                      ('    if (header == 0) {\n    }\n',
+                                                       '    DEBUG_PRINT("%d", (s32)lists / '
+                                                       '(s32)sizeof(TerrainGridHeader));\n')],
+ 'header/68 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", header / 68);\n')],
+ 'header/68 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)header / 68);\n')],
+ 'header/60 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", header / 60);\n')],
+ 'header/60 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)header / 60);\n')],
+ 'header/64 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", header / 64);\n')],
+ 'header/64 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)header / 64);\n')],
+ 'header/12 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", header / 12);\n')],
+ 'header/12 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)header / 12);\n')],
+ 'header/24 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", header / 24);\n')],
+ 'header/24 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)header / 24);\n')],
+ 'header/36 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", header / 36);\n')],
+ 'header/36 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)header / 36);\n')],
+ 'header/20 s32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    s32 header = grid->headerOffset;\n'
+                            '    s32 prims = grid->primitivesOffset;\n'
+                            '    s32 lists = grid->indexListsOffset;\n'
+                            '    s32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", header / 20);\n')],
+ 'header/20 u32 replace': [('#include <wr/macros.h>\n', '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                           ('    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n',
+                            '    u32 header = grid->headerOffset;\n'
+                            '    u32 prims = grid->primitivesOffset;\n'
+                            '    u32 lists = grid->indexListsOffset;\n'
+                            '    u32 cells = grid->cellsOffset;\n'),
+                           ('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("%d", (s32)header / 20);\n')],
+ 'header/(s32)sizeof(TerrainTriangle) s32 replace': [('#include <wr/macros.h>\n',
+                                                      '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                     ('    u32 header = grid->headerOffset;\n'
+                                                      '    u32 prims = grid->primitivesOffset;\n'
+                                                      '    u32 lists = grid->indexListsOffset;\n'
+                                                      '    u32 cells = grid->cellsOffset;\n',
+                                                      '    s32 header = grid->headerOffset;\n'
+                                                      '    s32 prims = grid->primitivesOffset;\n'
+                                                      '    s32 lists = grid->indexListsOffset;\n'
+                                                      '    s32 cells = grid->cellsOffset;\n'),
+                                                     ('    if (header == 0) {\n    }\n',
+                                                      '    DEBUG_PRINT("%d", header / '
+                                                      '(s32)sizeof(TerrainTriangle));\n')],
+ 'header/(s32)sizeof(TerrainTriangle) u32 replace': [('#include <wr/macros.h>\n',
+                                                      '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                     ('    u32 header = grid->headerOffset;\n'
+                                                      '    u32 prims = grid->primitivesOffset;\n'
+                                                      '    u32 lists = grid->indexListsOffset;\n'
+                                                      '    u32 cells = grid->cellsOffset;\n',
+                                                      '    u32 header = grid->headerOffset;\n'
+                                                      '    u32 prims = grid->primitivesOffset;\n'
+                                                      '    u32 lists = grid->indexListsOffset;\n'
+                                                      '    u32 cells = grid->cellsOffset;\n'),
+                                                     ('    if (header == 0) {\n    }\n',
+                                                      '    DEBUG_PRINT("%d", (s32)header / '
+                                                      '(s32)sizeof(TerrainTriangle));\n')],
+ 'header/sizeof(TerrainTriangle) s32 replace': [('#include <wr/macros.h>\n',
+                                                 '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                ('    u32 header = grid->headerOffset;\n'
+                                                 '    u32 prims = grid->primitivesOffset;\n'
+                                                 '    u32 lists = grid->indexListsOffset;\n'
+                                                 '    u32 cells = grid->cellsOffset;\n',
+                                                 '    s32 header = grid->headerOffset;\n'
+                                                 '    s32 prims = grid->primitivesOffset;\n'
+                                                 '    s32 lists = grid->indexListsOffset;\n'
+                                                 '    s32 cells = grid->cellsOffset;\n'),
+                                                ('    if (header == 0) {\n    }\n',
+                                                 '    DEBUG_PRINT("%d", header / sizeof(TerrainTriangle));\n')],
+ 'header/sizeof(TerrainTriangle) u32 replace': [('#include <wr/macros.h>\n',
+                                                 '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                ('    u32 header = grid->headerOffset;\n'
+                                                 '    u32 prims = grid->primitivesOffset;\n'
+                                                 '    u32 lists = grid->indexListsOffset;\n'
+                                                 '    u32 cells = grid->cellsOffset;\n',
+                                                 '    u32 header = grid->headerOffset;\n'
+                                                 '    u32 prims = grid->primitivesOffset;\n'
+                                                 '    u32 lists = grid->indexListsOffset;\n'
+                                                 '    u32 cells = grid->cellsOffset;\n'),
+                                                ('    if (header == 0) {\n    }\n',
+                                                 '    DEBUG_PRINT("%d", (s32)header / sizeof(TerrainTriangle));\n')],
+ 'header/(s32)sizeof(TerrainGridHeader) s32 replace': [('#include <wr/macros.h>\n',
+                                                        '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                       ('    u32 header = grid->headerOffset;\n'
+                                                        '    u32 prims = grid->primitivesOffset;\n'
+                                                        '    u32 lists = grid->indexListsOffset;\n'
+                                                        '    u32 cells = grid->cellsOffset;\n',
+                                                        '    s32 header = grid->headerOffset;\n'
+                                                        '    s32 prims = grid->primitivesOffset;\n'
+                                                        '    s32 lists = grid->indexListsOffset;\n'
+                                                        '    s32 cells = grid->cellsOffset;\n'),
+                                                       ('    if (header == 0) {\n    }\n',
+                                                        '    DEBUG_PRINT("%d", header / '
+                                                        '(s32)sizeof(TerrainGridHeader));\n')],
+ 'header/(s32)sizeof(TerrainGridHeader) u32 replace': [('#include <wr/macros.h>\n',
+                                                        '#include <wr/macros.h>\n#include <wr/debugprint.h>\n'),
+                                                       ('    u32 header = grid->headerOffset;\n'
+                                                        '    u32 prims = grid->primitivesOffset;\n'
+                                                        '    u32 lists = grid->indexListsOffset;\n'
+                                                        '    u32 cells = grid->cellsOffset;\n',
+                                                        '    u32 header = grid->headerOffset;\n'
+                                                        '    u32 prims = grid->primitivesOffset;\n'
+                                                        '    u32 lists = grid->indexListsOffset;\n'
+                                                        '    u32 cells = grid->cellsOffset;\n'),
+                                                       ('    if (header == 0) {\n    }\n',
+                                                        '    DEBUG_PRINT("%d", (s32)header / '
+                                                        '(s32)sizeof(TerrainGridHeader));\n')]}
 
 TRIED = {'none (0, 1, 2, 3)': "2026-12-04: 9/5 against the source's 2/0; seeded from an earlier agent's scratch file",
  'none (0, 1, 3, 2)': "2026-12-04: 10/5 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -9654,4 +11297,156 @@ TRIED = {'none (0, 1, 2, 3)': "2026-12-04: 9/5 against the source's 2/0; seeded 
  'u_prims/12_check': "2026-12-06: 2/0 against the source's 2/0",
  'u_prims/24_check': "2026-12-06: 2/0 against the source's 2/0",
  'u_prims/3_check': "2026-12-06: 2/0 against the source's 2/0",
- 'u_prims/5_check': "2026-12-06: 2/0 against the source's 2/0"}
+ 'u_prims/5_check': "2026-12-06: 2/0 against the source's 2/0",
+ 'p/2 s32 replace': "2026-12-07: 10/5 against the source's 2/0; fakematch",
+ 'p/2 s32 keep': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'p/2 s32 before': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'p/2 u32 replace': "2026-12-07: 10/5 against the source's 2/0; fakematch",
+ 'p/2 u32 keep': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'p/2 u32 before': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'p/32 s32 replace': "2026-12-07: 10/5 against the source's 2/0; fakematch",
+ 'p/32 s32 keep': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'p/32 s32 before': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'p/32 u32 replace': "2026-12-07: 10/5 against the source's 2/0; fakematch",
+ 'p/32 u32 keep': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'p/32 u32 before': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'p/sz s32 replace': "2026-12-07: 10/5 against the source's 2/0; fakematch",
+ 'p/sz s32 keep': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'p/sz s32 before': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'p/sz u32 replace': "2026-12-07: 10/5 against the source's 2/0; fakematch",
+ 'p/sz u32 keep': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'p/sz u32 before': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'p/1000 s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'p/1000 s32 keep': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'p/1000 s32 before': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'p/1000 u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'p/1000 u32 keep': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'p/1000 u32 before': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'p/1024 s32 replace': "2026-12-07: 10/5 against the source's 2/0; fakematch",
+ 'p/1024 s32 keep': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'p/1024 s32 before': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'p/1024 u32 replace': "2026-12-07: 10/5 against the source's 2/0; fakematch",
+ 'p/1024 u32 keep': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'p/1024 u32 before': "2026-12-07: 4/0 against the source's 2/0; fakematch",
+ 'c/2 s32 replace': "2026-12-07: 10/4 against the source's 2/0; fakematch",
+ 'c/2 s32 keep': "2026-12-07: 6/4 against the source's 2/0; fakematch",
+ 'c/2 s32 before': "2026-12-07: 6/4 against the source's 2/0; fakematch",
+ 'c/2 u32 replace': "2026-12-07: 10/4 against the source's 2/0; fakematch",
+ 'c/2 u32 keep': "2026-12-07: 6/4 against the source's 2/0; fakematch",
+ 'c/2 u32 before': "2026-12-07: 6/4 against the source's 2/0; fakematch",
+ 'c/1000 s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'c/1000 s32 keep': "2026-12-07: 7/5 against the source's 2/0; fakematch",
+ 'c/1000 s32 before': "2026-12-07: 7/5 against the source's 2/0; fakematch",
+ 'c/1000 u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'c/1000 u32 keep': "2026-12-07: 7/5 against the source's 2/0; fakematch",
+ 'c/1000 u32 before': "2026-12-07: 7/5 against the source's 2/0; fakematch",
+ 'l/2 s32 replace': "2026-12-07: 10/6 against the source's 2/0; fakematch",
+ 'l/2 s32 keep': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'l/2 s32 before': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'l/2 u32 replace': "2026-12-07: 10/6 against the source's 2/0; fakematch",
+ 'l/2 u32 keep': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'l/2 u32 before': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'lp/sz s32 replace': "2026-12-07: 7/2 against the source's 2/0; fakematch",
+ 'lp/sz s32 keep': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'lp/sz s32 before': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'lp/sz u32 replace': "2026-12-07: 7/2 against the source's 2/0; fakematch",
+ 'lp/sz u32 keep': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'lp/sz u32 before': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'lp/32 s32 replace': "2026-12-07: 7/2 against the source's 2/0; fakematch",
+ 'lp/32 s32 keep': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'lp/32 s32 before': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'lp/32 u32 replace': "2026-12-07: 7/2 against the source's 2/0; fakematch",
+ 'lp/32 u32 keep': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'lp/32 u32 before': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'np/32 s32 replace': "2026-12-07: 11/4 against the source's 2/0; fakematch",
+ 'np/32 s32 keep': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'np/32 s32 before': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'np/32 u32 replace': "2026-12-07: 11/4 against the source's 2/0; fakematch",
+ 'np/32 u32 keep': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'np/32 u32 before': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'pmod s32 replace': "2026-12-07: 8/2 against the source's 2/0; fakematch",
+ 'pmod s32 keep': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'pmod s32 before': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'pmod u32 replace': "2026-12-07: 8/2 against the source's 2/0; fakematch",
+ 'pmod u32 keep': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'pmod u32 before': "2026-12-07: 6/0 against the source's 2/0; fakematch",
+ 'prims/68 s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'prims/68 u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'prims/60 s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'prims/60 u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'prims/64 s32 replace': "2026-12-07: 10/5 against the source's 2/0; fakematch",
+ 'prims/64 u32 replace': "2026-12-07: 10/5 against the source's 2/0; fakematch",
+ 'prims/12 s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'prims/12 u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'prims/24 s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'prims/24 u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'prims/36 s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'prims/36 u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'prims/20 s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'prims/20 u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'prims/(s32)sizeof(TerrainTriangle) s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'prims/(s32)sizeof(TerrainTriangle) u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'prims/sizeof(TerrainTriangle) s32 replace': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'prims/sizeof(TerrainTriangle) u32 replace': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'prims/(s32)sizeof(TerrainGridHeader) s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'prims/(s32)sizeof(TerrainGridHeader) u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/68 s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/68 u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/60 s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/60 u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/64 s32 replace': "2026-12-07: 10/4 against the source's 2/0; fakematch",
+ 'cells/64 u32 replace': "2026-12-07: 10/4 against the source's 2/0; fakematch",
+ 'cells/12 s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/12 u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/24 s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/24 u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/36 s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/36 u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/20 s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/20 u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/(s32)sizeof(TerrainTriangle) s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/(s32)sizeof(TerrainTriangle) u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/sizeof(TerrainTriangle) s32 replace': "2026-12-07: 7/5 against the source's 2/0; fakematch",
+ 'cells/sizeof(TerrainTriangle) u32 replace': "2026-12-07: 7/5 against the source's 2/0; fakematch",
+ 'cells/(s32)sizeof(TerrainGridHeader) s32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'cells/(s32)sizeof(TerrainGridHeader) u32 replace': "2026-12-07: 0/0 against the source's 2/0; fakematch",
+ 'lists/68 s32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'lists/68 u32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'lists/60 s32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'lists/60 u32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'lists/64 s32 replace': "2026-12-07: 10/6 against the source's 2/0; fakematch",
+ 'lists/64 u32 replace': "2026-12-07: 10/6 against the source's 2/0; fakematch",
+ 'lists/12 s32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'lists/12 u32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'lists/24 s32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'lists/24 u32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'lists/36 s32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'lists/36 u32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'lists/20 s32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'lists/20 u32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'lists/(s32)sizeof(TerrainTriangle) s32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'lists/(s32)sizeof(TerrainTriangle) u32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'lists/sizeof(TerrainTriangle) s32 replace': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'lists/sizeof(TerrainTriangle) u32 replace': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'lists/(s32)sizeof(TerrainGridHeader) s32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'lists/(s32)sizeof(TerrainGridHeader) u32 replace': "2026-12-07: 4/2 against the source's 2/0; fakematch",
+ 'header/68 s32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch",
+ 'header/68 u32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch",
+ 'header/60 s32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch",
+ 'header/60 u32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch",
+ 'header/64 s32 replace': "2026-12-07: 9/2 against the source's 2/0; fakematch",
+ 'header/64 u32 replace': "2026-12-07: 9/2 against the source's 2/0; fakematch",
+ 'header/12 s32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch",
+ 'header/12 u32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch",
+ 'header/24 s32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch",
+ 'header/24 u32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch",
+ 'header/36 s32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch",
+ 'header/36 u32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch",
+ 'header/20 s32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch",
+ 'header/20 u32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch",
+ 'header/(s32)sizeof(TerrainTriangle) s32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch",
+ 'header/(s32)sizeof(TerrainTriangle) u32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch",
+ 'header/sizeof(TerrainTriangle) s32 replace': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'header/sizeof(TerrainTriangle) u32 replace': "2026-12-07: 2/0 against the source's 2/0; fakematch",
+ 'header/(s32)sizeof(TerrainGridHeader) s32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch",
+ 'header/(s32)sizeof(TerrainGridHeader) u32 replace': "2026-12-07: 5/2 against the source's 2/0; fakematch"}

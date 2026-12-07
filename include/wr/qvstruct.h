@@ -11,7 +11,7 @@ typedef struct QvStruct {
     u8 unk0[0x4];
     u32 flags;        // 0x4, bit 0: texPalette is heap-owned and FreeQvStruct frees it
     Scene* scenePtr;  // 0x8
-    u32 sceneSizeBytes;
+    s32 sceneSizeBytes;
     u32 totalSizeAligned32;
     TEXPalettePtr texPalette; // 0x14
     void* setupDLListP;
