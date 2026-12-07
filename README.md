@@ -36,6 +36,7 @@ I used many other decompilation projects and tools as references:
 - 1080° Avalanche (2003), the next NST game, which shares sound and engine code with this one and ships with its assert messages (see [docs/1080-avalanche.md](docs/1080-avalanche.md)).
 - [rayanht/mwcc](https://github.com/rayanht/mwcc): a matching decompilation of the CodeWarrior compiler itself, to read how it makes its codegen decisions.
 - [PrimeDecomp/mwcc-tools](https://github.com/PrimeDecomp/mwcc-tools): tools to trace MWCC's register allocation, some of which I ported.
+- [ProjectKero/Kero](https://github.com/ProjectKero/Kero): Ribbit King (2003). I copied its idea of searching register renumberings that keep each value among values of its own kind (its `band_search.py`), as `mwcc_explain.py --bands`.
 - [aldelaro5/dolphin-memory-engine](https://github.com/aldelaro5/dolphin-memory-engine): to watch and edit the game's memory while it runs in Dolphin.
 
 And the usual decomp tooling: [decomp-toolkit](https://github.com/encounter/decomp-toolkit), [objdiff](https://github.com/encounter/objdiff), [m2c](https://github.com/matt-kempster/m2c) and [decomp-permuter](https://github.com/simonlindholm/decomp-permuter).
