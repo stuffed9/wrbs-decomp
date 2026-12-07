@@ -32,7 +32,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A stepped pointer whose register is the one ours gives the loaded values, and the reverse, with every instruction matching, is `Base[j]` with an index of its own, not `p++`**: the strength-reduced pointer is made after the loop body's loads, so it is coloured after them.
   Seen here: `for (i = 0, j = 0; i < n; i += 2, j++) { ... samples[j].l ... }` (AudioSettingsComputeSpeakerLevels, 10 to 0), where `s = samples; ... s++` swapped r3 and r6 and its other cases matched both ways.
   Also with an inlined call in the body: `*out++ = AudioVisualizerGetTexelFx(u, v)` to `out[i] = ...` took AudioVisualizerDrawTexturedSpan from 69 wrong lines to 2.
-  Not solved there: when the base is a named pointer set just before the loop, its copy into the reduced pointer stays (`mr`), where the original adds straight into it.
+  When the base is a named pointer set just before the loop, its copy into the reduced pointer stays (`mr`), where the original adds straight into it: the index was a second variable stepped in the `for` (AudioVisualizerDrawTexturedSpan, "Start of the pointer" in [loop-pointer-steps.md](loop-pointer-steps.md)).
 - **`mr rP, rBase` before a loop is `Base[i]` with a local base.**
   Seen here: indexing `particles[i]`, `positions[i]` and `colors[i]` gave the original's copies, and pointer locals did not (wrParticleTypes: UpdatePSFireworks, InitSplashParticles).
   The reverse also gives it: a pointer to an array at offset 0 of a struct pointer, set before the loop and stepped at the end of the body, is `mr rP, rStruct`, where `s->arr[n]` gives `addi rP, rStruct, 0`.

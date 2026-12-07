@@ -50,7 +50,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 ## Which pass unrolled
 
 - **`cmpwi rN, 8; ble; ...; srwi r0, rC, 3` is the front-end unroller (`IRO_LoopUnroller`), factor 8 with a guard; `srwi. r0, rN, 2; mtctr; beq` is the back-end `unroll_ctr_loop`.**
-  The front end refuses loops of more than 100 IR nodes (`copts.fd1`, `is_loop_unrollable`), so the back-end shape means a bigger source body: an inline with parameter copies, a macro with more operators, a pointer that steps, or a local assigned in the body (more nodes, the same code).
+  The front end refuses loops of more than 100 IR nodes (`is_loop_unrollable` in `IroLoop.c` tests `copts.fd1`, which the driver sets to 100), so the back-end shape means a bigger source body: an inline with parameter copies, a macro with more operators, a pointer that steps, or a local assigned in the body (more nodes, the same code).
   Seen here: indexing `orig[j].x = src[j].x` gave the back-end factor 4 where pointer locals gave 8 (InitDeformableObjects, 292 to 68); `js->requestedAnimMaybe = 8` with a stepped `js` gave the back-end shape where `JetSkis[i].field` didn't (PickFinishOrRetireAnimMaybe, 539 to 331); locals for the steps of a one-expression body gave WaveBGUpdateLoadingScreen's back-end loops (754 to 318); `RGB565` with masks before the shifts changed a fill loop from 8 to 4 (wrAudioVisualizer).
   The other way: a body that called an `inline` with two shift parameters went to the back end where the original has factor 8; the same body as a macro with block-scoped temps matched the shape (UpdateJetSkiWake).
 - **A constant loop of 3 rows that is not unrolled, with the 3 stores of a row in its body, is two nested loops: only the inner one is unrolled.**
