@@ -903,6 +903,12 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
 // store (`s32 dy = 0;`, `dy = 0;` at the top or before the dx block: 44); `dy = 0;` above a two-way if is 62;
 // dx reused for dy 109; dy reused for, or as, angle, interval, i, x, y or index 44 or worse; ternaries or a
 // SIGN macro for dx and dy, with or without angle written into the indices, 67 or worse.
+// mwcc_explain (2026-12-07): its annealing now numbers dy just after the CSE of WaveBGBrushHalfWidth + 1 and
+// angle just after the CSE of WaveBGBrushHalfHeight + 1, among the IR's common subexpressions (not as later webs,
+// which come after them), and the ring phase's three values just after the brush loads; giving HalfHeight's
+// load one more neighbour alone leaves 11 of 23 wrong. Tried without effect: dy and angle as later webs of
+// dx, interval, index or each other (44 or worse), the other MAX_ZERO spelling, the clamps' sums swapped, the
+// upper clamps without inner parentheses (44), `HalfWidth + 1` written without parentheses (77).
 void WaveBGUpdateLoadingScreen(void) {
     s32 x;
     s32 y;
@@ -1876,17 +1882,21 @@ void WaveBG_DrawWaterMeshMaybe(void) {
 
 // The title screen: the ripple grid drawn like WaveBG_DrawWaterMeshMaybe, with the ripples of each cell scaled
 // by a 4-bit mask (two masks per byte) that fades in or out with WaveBGTitleMaskFade.
-// TODO: every instruction and stack slot matches; 13 wrong lines, registers only: r9 and r10 swap between the
-// first row's dyA height difference and its hx load and mask byte, and the second row's mask add.
+// TODO: every instruction and stack slot matches; 11 wrong lines, registers only: r9 and r10 swap between the
+// first row's dyA height difference and its hx load and mask byte. `m += offset; m = 15 - m;` in both rows
+// fixed the second row's mask add (13 before; in one row only 12, in neither with `15 - (m + offset)` 13).
 // `a = ...; dyA = a;` reuses `a` only because the original's registers and preheader order need dyA's integer
-// in a named local: `a` is read again in the block, so the IR doesn't propagate it into the conversion (159
-// wrong lines, 4 with registers masked, with `dyA = (...) >> 1;`). Like `u` for ABS (17 without it) and the mask
-// nibble in `m`, which puts the nibble before `offset` in the `add` (14 without it), it is a guess at the
-// original's scratch ints. mwcc_explain: no declaration order gives the rest; `a`'s value has degree 33, so
-// it is coloured early (second simplify pass) and takes r9; one neighbour fewer alone doesn't fix it, and no
-// statement order (mwcc_sched) or reversed decision (mwcc_whatif) does. Also tried: dyA's int in a fresh local,
+// in a named local: `a` is read again in the block, so the IR doesn't propagate it into the conversion (155
+// wrong lines, 4 with registers masked, with `dyA = (...) >> 1;`: the pre-colouring code is the same, but one
+// named web fewer renumbers every value). Like `u` for ABS (17 without it), it is a guess at the original's
+// scratch ints; `m` for dyA's int gives the same 11. mwcc_explain: no declaration order gives the rest; `a`'s
+// value has degree 32 of 29 colours, so it is coloured early (second simplify pass) and takes r9; its annealing
+// gives every register with `a`'s value numbered as a temp just after the GX FIFO base and the mask byte's load
+// just after it, which no source order makes (every order of the row's statements: 11 or worse). No statement
+// order (mwcc_sched) or reversed decision (mwcc_whatif) helps. Also tried: dyA's int in a fresh local,
 // `u` or `t` (155-282: it propagates unless the variable is written again in the block; `u` for dyA and the
-// first alpha gives the same 13), ints for both rows (282+), s16 x/y/y1, a masks pointer, other mask sums.
+// first alpha gives the same 13), ints for both rows (282+), s16 x/y/y1, a masks pointer, other mask sums,
+// `dyA = a * k` (30), `dyA = a;` moved down to the mask or k (same), dxA's int via `a` (22) or `m` (25).
 void WaveBGDrawVariantA(void) {
     Mtx scale;
     Mtx rot;
@@ -2064,7 +2074,8 @@ void WaveBGDrawVariantA(void) {
                 a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;
                 dyA = a;
                 m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;
-                m = 15 - (m + offset);
+                m += offset;
+                m = 15 - m;
                 k = (16 - MAX_ZERO(m)) / 16.0f;
                 dxA *= k;
                 dyA *= k;
@@ -2077,7 +2088,8 @@ void WaveBGDrawVariantA(void) {
                 dxB = (below[col - 1].height - below[col + 1].height) >> 1;
                 dyB = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> 1;
                 m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;
-                m = 15 - (m + offset);
+                m += offset;
+                m = 15 - m;
                 k = (16 - MAX_ZERO(m)) / 16.0f;
                 dxB *= k;
                 dyB *= k;

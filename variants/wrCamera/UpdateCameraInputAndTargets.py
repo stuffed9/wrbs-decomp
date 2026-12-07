@@ -133,7 +133,43 @@ VARIANTS = {'test_nocast': [('if (CameraControllers[i].follow.followTarget[1] < 
                         '        if (JetSkis[PlayerWindowToRender].turboFramesLeft != 0) {\n'
                         '            boostIdx += 4;\n'
                         '        }\n'
-                        '        UpdateRacerCatchingUpWarning(i);\n')]}
+                        '        UpdateRacerCatchingUpWarning(i);\n')],
+ 'skis_local': [('    s16 tables = NumHumanPlayers - 1;\n    PAD_STACK(0x24);\n',
+                 '    s16 tables = NumHumanPlayers - 1;\n    JetSki* skis = JetSkis;\n    PAD_STACK(0x24);\n'),
+                ('        if (JetSkis[PlayerWindowToRender].turboFramesLeft != 0) {\n',
+                 '        if (skis[PlayerWindowToRender].turboFramesLeft != 0) {\n')],
+ 'skis_ski_stmt_pad20': [('    s16 tables = NumHumanPlayers - 1;\n    PAD_STACK(0x24);\n',
+                          '    s16 tables = NumHumanPlayers - 1;\n    JetSki* skis = JetSkis;\n    PAD_STACK(0x24);\n'),
+                         ('        s16 canControl;\n', '        s16 canControl;\n        JetSki* ski;\n'),
+                         ('PAD_STACK(0x24)', 'PAD_STACK(0x20)'),
+                         ('        if (JetSkis[PlayerWindowToRender].turboFramesLeft != 0) {\n',
+                          '        ski = &skis[PlayerWindowToRender];\n        if (ski->turboFramesLeft != 0) {\n')],
+ 'turbo_else': [('        if (JetSkis[PlayerWindowToRender].turboFramesLeft != 0) {\n'
+                 '            boostIdx += 4;\n'
+                 '        }\n',
+                 '        if (JetSkis[PlayerWindowToRender].turboFramesLeft != 0) {\n'
+                 '            boostIdx = proximity + 4;\n'
+                 '        } else {\n'
+                 '            boostIdx = proximity;\n'
+                 '        }\n'),
+                ('boostIdx = Cameras[i].camProximity = proximity;', 'Cameras[i].camProximity = proximity;')],
+ 'skis_ski_in_test': [('    s16 tables = NumHumanPlayers - 1;\n    PAD_STACK(0x24);\n',
+                       '    s16 tables = NumHumanPlayers - 1;\n    JetSki* skis = JetSkis;\n    PAD_STACK(0x24);\n'),
+                      ('        s16 canControl;\n', '        s16 canControl;\n        JetSki* ski;\n'),
+                      ('        if (JetSkis[PlayerWindowToRender].turboFramesLeft != 0) {\n',
+                       '        if ((ski = &skis[PlayerWindowToRender])->turboFramesLeft != 0) {\n')],
+ 'skis_ski_pluseq': [('    s16 tables = NumHumanPlayers - 1;\n    PAD_STACK(0x24);\n',
+                      '    s16 tables = NumHumanPlayers - 1;\n    JetSki* skis = JetSkis;\n    PAD_STACK(0x24);\n'),
+                     ('        s16 canControl;\n', '        s16 canControl;\n        JetSki* ski;\n'),
+                     ('        if (JetSkis[PlayerWindowToRender].turboFramesLeft != 0) {\n',
+                      '        ski = skis;\n'
+                      '        ski += PlayerWindowToRender;\n'
+                      '        if (ski->turboFramesLeft != 0) {\n')],
+ 'loop_ski_pluseq_noouter': [('        s16 canControl;\n', '        s16 canControl;\n        JetSki* ski;\n'),
+                             ('        if (JetSkis[PlayerWindowToRender].turboFramesLeft != 0) {\n',
+                              '        ski = JetSkis;\n'
+                              '        ski += PlayerWindowToRender;\n'
+                              '        if (ski->turboFramesLeft != 0) {\n')]}
 
 TRIED = {'test_nocast': "2026-12-04: 77/50 against the source's 33/17; seeded from an earlier agent's scratch file",
  'curve_u16': "2026-12-04: 60/45 against the source's 33/17; seeded from an earlier agent's scratch file",
@@ -151,4 +187,10 @@ TRIED = {'test_nocast': "2026-12-04: 77/50 against the source's 33/17; seeded fr
  'pad_20': "2026-12-05: 41/40 against the source's 12/12",
  'pad_28': "2026-12-05: 20/19 against the source's 12/12",
  'turbo_ternary': "2026-12-06: 153/78 against the source's 12/12",
- 'turbo_before_call': "2026-12-06: 19/19 against the source's 12/12"}
+ 'turbo_before_call': "2026-12-06: 19/19 against the source's 12/12",
+ 'skis_local': "2026-12-07: 3/3 against the source's 12/12",
+ 'skis_ski_stmt_pad20': "2026-12-07: 3/3 against the source's 12/12",
+ 'turbo_else': "2026-12-07: 134/74 against the source's 12/12",
+ 'skis_ski_in_test': "2026-12-07: 0/0 against the source's 12/12; fakematch",
+ 'skis_ski_pluseq': "2026-12-07: 0/0 against the source's 12/12; fakematch",
+ 'loop_ski_pluseq_noouter': "2026-12-07: 12/12 against the source's 12/12; fakematch"}

@@ -1361,7 +1361,187 @@ VARIANTS = {'masks global local': [('    s32 m;\n', '    s32 m;\n    u8* masks;\
                                   '                GXPosition3s16(x, 0, y1);\n',
                                   '                u = 255.0f * (dxB + dyB) / 1024 - 8.0f;\n'
                                   '                a = 255 - MAX_ZERO(255 - MAX_ZERO(u));\n'
-                                  '                GXPosition3s16(x, 0, y1);\n')]}
+                                  '                GXPosition3s16(x, 0, y1);\n')],
+ 'dyA = a * k': [('                dyA = a;\n', ''), ('                dyA *= k;\n', '                dyA = a * k;\n')],
+ 'dyA = k * a': [('                dyA = a;\n', ''), ('                dyA *= k;\n', '                dyA = k * a;\n')],
+ 'dyA = a after m': [('                dyA = a;\n', ''),
+                     ('                m += offset;\n', '                dyA = a;\n                m += offset;\n')],
+ 'dyA = a before k': [('                dyA = a;\n', ''),
+                      ('                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA *= k;\n',
+                       '                dyA = a;\n'
+                       '                k = (16 - MAX_ZERO(m)) / 16.0f;\n'
+                       '                dxA *= k;\n')],
+ 'dyA = a after k': [('                dyA = a;\n', ''),
+                     ('                dxA *= k;\n                dyA *= k;\n',
+                      '                dyA = a;\n                dxA *= k;\n                dyA *= k;\n')],
+ 'k float int': [('                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                  '                m = 16 - MAX_ZERO(m);\n                k = m / 16.0f;\n')],
+ 'dxA via u': [('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n',
+                '                u = (cell[col - 1].height - cell[col + 1].height) >> 1;\n                dxA = u;\n')],
+ 'mask pluseq/sum': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                      '                m += offset;\n'
+                      '                m = 15 - m;\n',
+                      '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                      '                m += offset;\n'
+                      '                m = 15 - m;\n'),
+                     ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                      '                m += offset;\n'
+                      '                m = 15 - m;\n',
+                      '                m = ((WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF) + offset;\n'
+                      '                m = 15 - m;\n')],
+ 'mask pluseq/one': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                      '                m += offset;\n'
+                      '                m = 15 - m;\n',
+                      '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                      '                m += offset;\n'
+                      '                m = 15 - m;\n'),
+                     ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                      '                m += offset;\n'
+                      '                m = 15 - m;\n',
+                      '                m = 15 - (((WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF) + '
+                      'offset);\n')],
+ 'mask pluseq/minus': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                        '                m += offset;\n'
+                        '                m = 15 - m;\n',
+                        '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                        '                m += offset;\n'
+                        '                m = 15 - m;\n'),
+                       ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                        '                m += offset;\n'
+                        '                m = 15 - m;\n',
+                        '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                        '                m = 15 - m - offset;\n')],
+ 'mask sum/pluseq': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                      '                m += offset;\n'
+                      '                m = 15 - m;\n',
+                      '                m = ((WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF) + offset;\n'
+                      '                m = 15 - m;\n'),
+                     ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                      '                m += offset;\n'
+                      '                m = 15 - m;\n',
+                      '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                      '                m += offset;\n'
+                      '                m = 15 - m;\n')],
+ 'mask sum/sum': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                   '                m += offset;\n'
+                   '                m = 15 - m;\n',
+                   '                m = ((WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF) + offset;\n'
+                   '                m = 15 - m;\n'),
+                  ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                   '                m += offset;\n'
+                   '                m = 15 - m;\n',
+                   '                m = ((WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF) + offset;\n'
+                   '                m = 15 - m;\n')],
+ 'mask sum/one': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                   '                m += offset;\n'
+                   '                m = 15 - m;\n',
+                   '                m = ((WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF) + offset;\n'
+                   '                m = 15 - m;\n'),
+                  ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                   '                m += offset;\n'
+                   '                m = 15 - m;\n',
+                   '                m = 15 - (((WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF) + '
+                   'offset);\n')],
+ 'mask sum/minus': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                     '                m += offset;\n'
+                     '                m = 15 - m;\n',
+                     '                m = ((WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF) + offset;\n'
+                     '                m = 15 - m;\n'),
+                    ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                     '                m += offset;\n'
+                     '                m = 15 - m;\n',
+                     '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                     '                m = 15 - m - offset;\n')],
+ 'mask summz/summz': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                       '                m += offset;\n'
+                       '                m = 15 - m;\n'
+                       '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                       '                m = ((WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF) + offset;\n'
+                       '                k = (16 - MAX_ZERO(15 - m)) / 16.0f;\n'),
+                      ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                       '                m += offset;\n'
+                       '                m = 15 - m;\n'
+                       '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                       '                m = ((WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF) + offset;\n'
+                       '                k = (16 - MAX_ZERO(15 - m)) / 16.0f;\n')],
+ 'mask one/pluseq': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                      '                m += offset;\n'
+                      '                m = 15 - m;\n',
+                      '                m = 15 - (((WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF) + offset);\n'),
+                     ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                      '                m += offset;\n'
+                      '                m = 15 - m;\n',
+                      '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                      '                m += offset;\n'
+                      '                m = 15 - m;\n')],
+ 'mask one/sum': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                   '                m += offset;\n'
+                   '                m = 15 - m;\n',
+                   '                m = 15 - (((WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF) + offset);\n'),
+                  ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                   '                m += offset;\n'
+                   '                m = 15 - m;\n',
+                   '                m = ((WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF) + offset;\n'
+                   '                m = 15 - m;\n')],
+ 'mask one/one': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                   '                m += offset;\n'
+                   '                m = 15 - m;\n',
+                   '                m = 15 - (((WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF) + offset);\n'),
+                  ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                   '                m += offset;\n'
+                   '                m = 15 - m;\n',
+                   '                m = 15 - (((WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF) + '
+                   'offset);\n')],
+ 'mask one/minus': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                     '                m += offset;\n'
+                     '                m = 15 - m;\n',
+                     '                m = 15 - (((WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF) + offset);\n'),
+                    ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                     '                m += offset;\n'
+                     '                m = 15 - m;\n',
+                     '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                     '                m = 15 - m - offset;\n')],
+ 'mask minus/pluseq': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                        '                m += offset;\n'
+                        '                m = 15 - m;\n',
+                        '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                        '                m = 15 - m - offset;\n'),
+                       ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                        '                m += offset;\n'
+                        '                m = 15 - m;\n',
+                        '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                        '                m += offset;\n'
+                        '                m = 15 - m;\n')],
+ 'mask minus/sum': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                     '                m += offset;\n'
+                     '                m = 15 - m;\n',
+                     '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                     '                m = 15 - m - offset;\n'),
+                    ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                     '                m += offset;\n'
+                     '                m = 15 - m;\n',
+                     '                m = ((WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF) + offset;\n'
+                     '                m = 15 - m;\n')],
+ 'mask minus/one': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                     '                m += offset;\n'
+                     '                m = 15 - m;\n',
+                     '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                     '                m = 15 - m - offset;\n'),
+                    ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                     '                m += offset;\n'
+                     '                m = 15 - m;\n',
+                     '                m = 15 - (((WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF) + '
+                     'offset);\n')],
+ 'mask minus/minus': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                       '                m += offset;\n'
+                       '                m = 15 - m;\n',
+                       '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                       '                m = 15 - m - offset;\n'),
+                      ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                       '                m += offset;\n'
+                       '                m = 15 - m;\n',
+                       '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                       '                m = 15 - m - offset;\n')]}
 
 TRIED = {'masks global local': "2026-12-04: 231/41 against the source's 159/4; seeded from an earlier agent's scratch file",
  'masks row': "2026-12-04: 105/27 against the source's 159/4; seeded from an earlier agent's scratch file",
@@ -1503,8 +1683,8 @@ TRIED = {'masks global local': "2026-12-04: 231/41 against the source's 159/4; s
  'h_first': "2026-12-04: 286/135 against the source's 159/4; seeded from an earlier agent's scratch file",
  'h_first_nodecl': "2026-12-04: 286/135 against the source's 159/4; seeded from an earlier agent's scratch file",
  'fx_after_dy': "2026-12-04: 53/10 against the source's 159/4; seeded from an earlier agent's scratch file",
- 'dyA plain': "2026-12-05: 155/4 against the source's 13/0",
- 'dyA via m': "2026-12-05: 13/0 against the source's 13/0",
+ 'dyA plain': "2026-12-07: 155/4 against the source's 11/0",
+ 'dyA via m': "2026-12-07: 11/0 against the source's 11/0",
  'dyA = a = chain': "2026-12-05: 13/0 against the source's 13/0",
  'hx in m, hy in a, before fx': "2026-12-05: 19/0 against the source's 13/0",
  'mask in one expression': "2026-12-05: 14/0 against the source's 13/0",
@@ -1512,8 +1692,8 @@ TRIED = {'masks global local': "2026-12-04: 231/41 against the source's 159/4; s
  'y1 shift offset decl': "2026-12-05: 23/0 against the source's 13/0",
  'fx inline in texcoords': "2026-12-05: did not compile against the source's 13/0",
  'hx hy ints with (void) reads (diagnosis)': "2026-12-05: 19/0 against the source's 13/0; fakematch",
- 'dyA via u': "2026-12-06: 155/4 against the source's 13/0",
- 'dyA via t': "2026-12-06: 155/4 against the source's 13/0",
+ 'dyA via u': "2026-12-07: 155/4 against the source's 11/0",
+ 'dyA via t': "2026-12-07: 155/4 against the source's 11/0",
  'dyA via new dy after a': "2026-12-06: 282/135 against the source's 13/0",
  'dyA via new dy after m': "2026-12-06: 282/135 against the source's 13/0",
  'dyA via new dy after t': "2026-12-06: 282/135 against the source's 13/0",
@@ -1529,7 +1709,7 @@ TRIED = {'masks global local': "2026-12-04: 231/41 against the source's 159/4; s
  'dxB via a': "2026-12-06: 144/6 against the source's 13/0",
  'dyB dxB via a': "2026-12-06: 144/10 against the source's 13/0",
  'dyB via m': "2026-12-06: 125/2 against the source's 13/0",
- 'dxA via m': "2026-12-06: 27/0 against the source's 13/0",
+ 'dxA via m': "2026-12-07: 25/0 against the source's 11/0",
  'dyA a cast f32': "2026-12-06: 13/0 against the source's 13/0",
  'y y1 s16 (today)': "2026-12-06: 144/8 against the source's 13/0",
  'y s16': "2026-12-06: 95/4 against the source's 13/0",
@@ -1550,4 +1730,27 @@ TRIED = {'masks global local': "2026-12-04: 231/41 against the source's 159/4; s
  'dyA via a, alpha both via t': "2026-12-06: 56/36 against the source's 13/0",
  'dyA via a, alpha A via t': "2026-12-06: 21/0 against the source's 13/0",
  'dyA via u, alpha via t both': "2026-12-06: 172/38 against the source's 13/0",
- 'dyA via t, alpha via u both': "2026-12-06: 172/38 against the source's 13/0"}
+ 'dyA via t, alpha via u both': "2026-12-06: 172/38 against the source's 13/0",
+ 'dyA = a * k': "2026-12-07: 30/6 against the source's 11/0",
+ 'dyA = k * a': "2026-12-07: 30/6 against the source's 11/0",
+ 'dyA = a after m': "2026-12-07: 11/0 against the source's 11/0",
+ 'dyA = a before k': "2026-12-07: 11/0 against the source's 11/0",
+ 'dyA = a after k': "2026-12-07: 30/6 against the source's 11/0",
+ 'k float int': "2026-12-07: 11/0 against the source's 11/0",
+ 'dxA via u': "2026-12-07: 11/0 against the source's 11/0",
+ 'mask pluseq/sum': "2026-12-07: 13/0 against the source's 11/0",
+ 'mask pluseq/one': "2026-12-07: 13/0 against the source's 11/0",
+ 'mask pluseq/minus': "2026-12-07: 13/2 against the source's 11/0",
+ 'mask sum/pluseq': "2026-12-07: 12/0 against the source's 11/0",
+ 'mask sum/sum': "2026-12-07: 14/0 against the source's 11/0",
+ 'mask sum/one': "2026-12-07: 14/0 against the source's 11/0",
+ 'mask sum/minus': "2026-12-07: 14/2 against the source's 11/0",
+ 'mask summz/summz': "2026-12-07: 14/0 against the source's 11/0",
+ 'mask one/pluseq': "2026-12-07: 12/0 against the source's 11/0",
+ 'mask one/sum': "2026-12-07: 14/0 against the source's 11/0",
+ 'mask one/one': "2026-12-07: 14/0 against the source's 11/0",
+ 'mask one/minus': "2026-12-07: 14/2 against the source's 11/0",
+ 'mask minus/pluseq': "2026-12-07: 12/2 against the source's 11/0",
+ 'mask minus/sum': "2026-12-07: 14/2 against the source's 11/0",
+ 'mask minus/one': "2026-12-07: 14/2 against the source's 11/0",
+ 'mask minus/minus': "2026-12-07: 14/4 against the source's 11/0"}
