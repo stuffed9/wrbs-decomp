@@ -713,7 +713,13 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // critical path after sinf. Left: the halfW/centerX/halfH/distortion block (registers, and the halfW spill's place),
 // the block after sinf (registers; mwcc_whatif names scheduler picks around the fdivs of scaleX and offsetX, and
 // scaleX's CurWindowViewports index computed again where ours reuses scaleY's), and in the loop a tie between
-// py's add and w's fneg (by source order) and the register of w. No order of the statements after sinf (3000
+// py's add and w's fneg (by source order) and the register of w.
+// The index is the cause: `CurWindowViewports[(int)PlayerWindowToRender].width` in scaleX gives 45 (11), and the
+// block after sinf then differs only in integer registers (40 (11) with the P loads after scaleY and the offsetX
+// rewrite of the ledger). The index type of the original is int (like WINDOW_ASPECT's) in scaleX's width read and
+// long in scaleY's and offsetX's reads (an int there too goes back to 51); the first block's reads can be either.
+// Left out as a bare cast: find what a person would write that types the index that way (a macro, an inline).
+// No order of the statements after sinf (3000
 // sampled), of the first block, or of the declarations helps; w, py first, no w, px /= w, vx /= w (worse) neither.
 // The GWRP01 copy, compiled from this source with efbHeight for the split-screen top, has the same wrong lines.
 // PAD_STACK stands for 0xC bytes at the bottom of the frame that no helper tried (sinf/cosf wrappers, other shapes

@@ -310,7 +310,62 @@ VARIANTS = {'Vec view': [('    f32 dx;\n    f32 dy;\n    f32 dz;\n    PAD_STACK(
                          '                    py = (p11 * vy + p12 * vz) / -vz;\n'
                          '                    px = (p00 * vx + p02 * vz) / -vz;\n')],
  'w last decl': [('    f32 w;\n', ''), ('    f32 dz;\n', '    f32 dz;\n    f32 w;\n')],
- 'w first decl': [('    f32 w;\n', ''), ('    f32 halfW;\n', '    f32 w;\n    f32 halfW;\n')]}
+ 'w first decl': [('    f32 w;\n', ''), ('    f32 halfW;\n', '    f32 w;\n    f32 halfW;\n')],
+ 'sx int cast': [('        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[PlayerWindowToRender].width / '
+                  'pRenderMode->fbWidth);\n',
+                  '        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[(int)PlayerWindowToRender].width / '
+                  'pRenderMode->fbWidth);\n')],
+ 'sy int cast': [('        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / '
+                  'pRenderMode->efbHeight);\n',
+                  '        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[(int)PlayerWindowToRender].height / '
+                  'pRenderMode->efbHeight);\n')],
+ 'sx s32 cast': [('        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[PlayerWindowToRender].width / '
+                  'pRenderMode->fbWidth);\n',
+                  '        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[(s32)PlayerWindowToRender].width / '
+                  'pRenderMode->fbWidth);\n')],
+ 'sx u16 idx': [('        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[PlayerWindowToRender].width / '
+                 'pRenderMode->fbWidth);\n',
+                 '        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[(u16)PlayerWindowToRender].width / '
+                 'pRenderMode->fbWidth);\n')],
+ 'sx ox int cast': [('        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[PlayerWindowToRender].width / '
+                     'pRenderMode->fbWidth);\n',
+                     '        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[(int)PlayerWindowToRender].width '
+                     '/ pRenderMode->fbWidth);\n'),
+                    ('        offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / '
+                     'pRenderMode->fbWidth;\n',
+                     '        offsetX = -nearLeft * scaleX + CurWindowViewports[(int)PlayerWindowToRender].left / '
+                     'pRenderMode->fbWidth;\n')],
+ 'sx aspect width': [('        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[PlayerWindowToRender].width / '
+                      'pRenderMode->fbWidth);\n',
+                      '        scaleX = (1.0f / (2.0f * nearW)) * '
+                      '(CurWindowViewports[(int)(PlayerWindowToRender)].width / pRenderMode->fbWidth);\n')],
+ 'all vp int cast': [('        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[PlayerWindowToRender].width / '
+                      'pRenderMode->fbWidth);\n',
+                      '        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[(int)PlayerWindowToRender].width '
+                      '/ pRenderMode->fbWidth);\n'),
+                     ('        offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / '
+                      'pRenderMode->fbWidth;\n',
+                      '        offsetX = -nearLeft * scaleX + CurWindowViewports[(int)PlayerWindowToRender].left / '
+                      'pRenderMode->fbWidth;\n'),
+                     ('        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / '
+                      'pRenderMode->efbHeight);\n',
+                      '        scaleY = (1.0f / -(2.0f * nearH)) * '
+                      '(CurWindowViewports[(int)PlayerWindowToRender].height / pRenderMode->efbHeight);\n')],
+ 'sx int cast and aspect no cast': [('        scaleX = (1.0f / (2.0f * nearW)) * '
+                                     '(CurWindowViewports[PlayerWindowToRender].width / pRenderMode->fbWidth);\n',
+                                     '        scaleX = (1.0f / (2.0f * nearW)) * '
+                                     '(CurWindowViewports[(int)PlayerWindowToRender].width / pRenderMode->fbWidth);\n'),
+                                    ('        nearW *= WINDOW_ASPECT(PlayerWindowToRender);\n',
+                                     '        nearW *= CurWindowViewports[PlayerWindowToRender].width / '
+                                     'CurWindowViewports[PlayerWindowToRender].height;\n')],
+ 'sy int cast and aspect no cast': [('        scaleY = (1.0f / -(2.0f * nearH)) * '
+                                     '(CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight);\n',
+                                     '        scaleY = (1.0f / -(2.0f * nearH)) * '
+                                     '(CurWindowViewports[(int)PlayerWindowToRender].height / '
+                                     'pRenderMode->efbHeight);\n'),
+                                    ('        nearW *= WINDOW_ASPECT(PlayerWindowToRender);\n',
+                                     '        nearW *= CurWindowViewports[PlayerWindowToRender].width / '
+                                     'CurWindowViewports[PlayerWindowToRender].height;\n')]}
 
 TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
  'P after nearTop': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
@@ -352,4 +407,13 @@ TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from 
  'no w': "2026-12-07: 77/24 against the source's 77/24",
  'no w, py first (2)': "2026-12-07: 77/24 against the source's 77/24",
  'w last decl': "2026-12-07: 77/24 against the source's 77/24",
- 'w first decl': "2026-12-07: 77/24 against the source's 77/24"}
+ 'w first decl': "2026-12-07: 77/24 against the source's 77/24",
+ 'sx int cast': "2026-12-07: 45/11 against the source's 77/24; fakematch",
+ 'sy int cast': "2026-12-07: 79/24 against the source's 77/24; fakematch",
+ 'sx s32 cast': "2026-12-07: 77/24 against the source's 77/24",
+ 'sx u16 idx': "2026-12-07: 131/82 against the source's 77/24",
+ 'sx ox int cast': "2026-12-07: 51/11 against the source's 77/24; fakematch",
+ 'sx aspect width': "2026-12-07: 45/11 against the source's 77/24; fakematch",
+ 'all vp int cast': "2026-12-07: 51/11 against the source's 77/24; fakematch",
+ 'sx int cast and aspect no cast': "2026-12-07: 79/24 against the source's 77/24; fakematch",
+ 'sy int cast and aspect no cast': "2026-12-07: 51/11 against the source's 77/24; fakematch"}
