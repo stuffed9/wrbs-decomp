@@ -598,6 +598,14 @@ void InitCourseOutBuoyArray(void) {
 // A DEBUG_PRINT of def->type after PAD_STACK gives the original's def/buoy schedule (51, 0 with registers masked),
 // but with the nested-assignment fakematch it is still 9 lines, 5 masked: it doesn't combine, so not kept.
 // print_probe's best, CourseOutBuoysByDifficulty[course], gives 50; prints of the globals give 51.
+// 2026-12-07: the propagation is IroPropagate_PropagateExpressions: it skips only an assignment whose value is used,
+// a right side with a call or volatile read, or a local read more than once in the block. Still 51: s32/long/int
+// in every order, `register`, the whole body as an inline helper taking (course, difficulty) (59), for(;;) with a
+// break (59), a guarded do-while (64), `reversed` read in case 3 (58). The permuter's 280 reads def[0] every time
+// (wrong code). Two dead prints, DEBUG_PRINT of def->type after PAD_STACK plus `(s32)def->x / 2` (or
+// `(s32)NumCourseOutBuoys / 2`) at the top of the loop, give 9 lines, 0 masked: left is reversed/difficulty/course
+// rotated (r4/r0/r3 for r0/r3/r4); no declaration order fixes it, and mwcc_explain wants `reversed` numbered after
+// the difficulty CSE. Not kept: neither value means anything.
 void AddCourseOutBuoys_ByDifficulty(void) {
     s16 difficulty = CourseDifficulty;
     s16 course = CourseId;
