@@ -42,6 +42,8 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c`, `IROUseDef.c` and `TOC.c`
   Seen here: values in distant parts of BuildHoldOnPose that share `f28`, `f27`, `f26` in the original were one variable reused (`mx`, `my`, `mz`).
 - **The later webs are made in the order of their variables' first use in the function** (`IroVars_BuildVarRecords`, then the split loop in `IROUseDef.c`), so a later web can need the variable that was used first.
   Seen here: CheckCollisionWithBreakables's thin wall needed its face normal numbered after the cylinder's `px`/`py`/`pz` webs; in `ex`/`ez`, which the CPU racers' branch above it uses first for its offset, it matched (19 masked wrong lines to 0).
+  The order can also be changed from the other variable's side: a scalar first used above a vector makes its later webs before the vector's.
+  Seen here: BuildHoldOnPose's pelvis direction needed its `vx`, `vy`, `vz` webs made after the pelvis `t`; the steering column's clamped forward component in `t` instead of `fwd` puts the first use of `t` above that of `vx` (150 masked wrong lines to 106).
 - **Among the `@` objects the newest gets the lowest number: the later webs come first, then the IR common subexpressions, then an inline helper's objects** (`allocate_object_registers` in `CodeGen.c`; UpdateSoundSpatialization's OBJECT ORIGINS and REGISTER NUMBERS in `mwcc_explain.py`'s report).
   The IR common subexpressions are created in the order of their first reuse, not of their first computation: `IRO_CommonSubs` (`IroCSE.c`) makes a temp at the first statement that it replaces with it, so the temp of an expression reused only late in the function is newer, and numbered lower, than one reused right away.
 - **A small local array or a `Vec` local is scalarized into temps numbered after the IR common subexpressions** ("struct member split into a variable" in `mwcc_explain.py`), apart from the named locals.
@@ -79,8 +81,6 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c`, `IROUseDef.c` and `TOC.c`
 
 ### Reading the asm
 
-  The order can also be changed from the other variable's side: a scalar first used above a vector makes its later webs before the vector's.
-  Seen here: BuildHoldOnPose's pelvis direction needed its `vx`, `vy`, `vz` webs made after the pelvis `t`; the steering column's clamped forward component in `t` instead of `fwd` puts the first use of `t` above that of `vx` (150 masked wrong lines to 106).
 - **A short-lived value in `r4` means something in `r0` and `r3` interferes with it before scheduling**, even if the final asm doesn't show why: look for a statement with one more step, or the steps in another order.
 - **An extra value in the original's graph can come from an instruction deleted after colouring**, so the final asm has no trace of it: see [dead-values.md](dead-values.md).
 - **A named local that feeds a call argument moves its computation before the argument moves**: if the original computes an argument in `r3` before setting up `r3`, the value was a local.
