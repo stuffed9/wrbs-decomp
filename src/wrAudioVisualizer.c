@@ -680,15 +680,6 @@ void AudioVisualizerDrawTexturedSpan(s32 x, s32 y, s32 len, s32 u, s32 v, s32 st
     }
 }
 
-// TODO: registers only: the loads of quad[left][0], uvs[left][0] and uvs[right][0] in the setup rotate r17-r19.
-// The compiler spills (two colouring rounds); mwcc_explain's search of the last round finds no declaration order, and
-// its annealing wants the loads of quad[left][0] and quad[right][0] with one neighbour fewer each: in ours the first
-// is live across first - 1 and the second across leftDX. Tried: all 720 orders of the six setup differences, left
-// and right or the heights in other orders, leftX/leftU/leftV set first and subtracted, the rewrites of rewrite_search,
-// right before left, (first + 3) & 3, *quad[left]. mwcc_sched: every block is in the original's order, so it is the
-// numbering of the three loads that picks their spill-candidate order, not the schedule.
-// The annealing search now wants one neighbour fewer for the loads of quad[left][0] and quad[right][0]. The six
-// differences declared with the function's locals, at each place in the list, change nothing (6).
 void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32 stride) {
     s32 minY = quad[0][1];
     s32 first = 0;
@@ -702,6 +693,7 @@ void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32
     s32 rightU, rightV, stepRightU, stepRightV;
     s32 leftX, stepLeftX, rightX, stepRightX;
     s32 y;
+    s32 leftDX, rightDX, leftDU, leftDV, rightDU, rightDV;
     s32 dx, du, dv;
     s32 prev;
 
@@ -713,30 +705,28 @@ void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32
     }
     left = (first + 1) & 3;
     right = (first - 1) & 3;
+    leftDX = quad[left][0] - quad[first][0];
+    rightDX = quad[right][0] - quad[first][0];
     leftHeight = (quad[left][1] - quad[first][1]) >> 14;
     rightHeight = (quad[right][1] - quad[first][1]) >> 14;
-    {
-        s32 leftDX = quad[left][0] - quad[first][0];
-        s32 rightDX = quad[right][0] - quad[first][0];
-        s32 leftDU = uvs[left][0] - uvs[first][0];
-        s32 leftDV = uvs[left][1] - uvs[first][1];
-        s32 rightDU = uvs[right][0] - uvs[first][0];
-        s32 rightDV = uvs[right][1] - uvs[first][1];
-        if (leftHeight != 0) {
-            stepLeftU = leftDU / leftHeight;
-            stepLeftV = leftDV / leftHeight;
-            stepLeftX = (leftDX << 14) / leftHeight;
-        } else {
-            stepLeftX = stepLeftU = stepLeftV = 0;
-        }
-        if (rightHeight != 0) {
-            stepRightU = rightDU / rightHeight;
-            stepRightV = rightDV / rightHeight;
-            stepRightX = rightDX / rightHeight;
-        } else {
-            // TODO: stepRightX stays uninitialized here, probably a bug in the original
-            stepRightU = stepRightV = 0;
-        }
+    leftDU = uvs[left][0] - uvs[first][0];
+    leftDV = uvs[left][1] - uvs[first][1];
+    rightDU = uvs[right][0] - uvs[first][0];
+    rightDV = uvs[right][1] - uvs[first][1];
+    if (leftHeight != 0) {
+        stepLeftU = leftDU / leftHeight;
+        stepLeftV = leftDV / leftHeight;
+        stepLeftX = (leftDX << 14) / leftHeight;
+    } else {
+        stepLeftX = stepLeftU = stepLeftV = 0;
+    }
+    if (rightHeight != 0) {
+        stepRightU = rightDU / rightHeight;
+        stepRightV = rightDV / rightHeight;
+        stepRightX = rightDX / rightHeight;
+    } else {
+        // TODO: stepRightX stays uninitialized here, probably a bug in the original
+        stepRightU = stepRightV = 0;
     }
     leftU = rightU = uvs[first][0];
     leftV = rightV = uvs[first][1];
