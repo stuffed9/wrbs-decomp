@@ -2142,7 +2142,7 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 
 // Centers the wave patch on the sea in front of the camera, and lays its vertices on a disc that gets
 // sparser away from the center
-// TODO: 74 wrong lines, all registers (0 with registers masked). Floats: in the blend block the original colours
+// TODO: 84 wrong lines, 15 with registers masked (74/0 with the first vertex's print below). Floats: in the blend block the original colours
 // the reads of camPos.x and camPos.z before camForward.y's (mwcc_explain: their IR common subexpressions are made
 // in the other order, and blend's temps after the reads of fwd); a named local for camForward.y is propagated away,
 // and t computed first, the downward point in dx/dz or in new locals, the condition reversed or on fwd.y were worse.
@@ -2152,8 +2152,11 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 // z = startZ + (row << 6) in the body fixed the setup's tie and the order of z's step (150/21 to 96/0): the IR's
 // strength reduction steps z before row, where a z += 64 in the for comes after it; t clamped into itself and the
 // two stores after the scale lines then took it to 74.
-// The first vertex's print fixed its loads (158/36 to 150/21; x, z or the whole vertex, after its x or its z
-// store, did the same); without it the source is 84/15 now.
+// A dead print of the first vertex after its z store, DEBUG_PRINT("first vertex x %f\n", verts[col].x), fixes
+// its loads (84/15 without it, 74/0 with it; x, z or the whole vertex, after its x or its z store, do the same),
+// but it is a fakematch: removed until the rest of the function is closer to matching. Only a read of the stored
+// vertex helps: the row and its span with x and z do too, the row and span alone, the scale, or the bounds after
+// the first vertex, after each row or after the loop don't (84/15).
 // The start local, the first vertex written through verts[col] and dx, dy, dz in the else branch's order took
 // it from 180 to 158; x from start, verts set earlier or first in the row, x += 64 before col++, end - 1 for the
 // last vertex and y stored after x and z were the same or worse.
@@ -2306,7 +2309,6 @@ static void BuildWavePatchGrid(WavePatch* patch) {
         scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);
         verts[col].x = patch->projCenterX + vx * scale;
         verts[col].z = patch->projCenterZ + vz * scale;
-        DEBUG_PRINT("first vertex x %f\n", verts[col].x);
         vx = verts[col].x;
         vz = verts[col].z;
         patch->minX = GROW_MIN(patch->minX, vx);
