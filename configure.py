@@ -496,7 +496,7 @@ config.libs = [
             Object(Matching, "wrPad.c"),
             Object(Matching, "wrSaveData.c"),
             Object(Matching, "THPDraw.c"),
-            Object(NonMatching, "wrjetskishadow.c"),
+            Object(Matching, "wrjetskishadow.c"),
             Object(Matching, "MTHPMain.c"),
             Object(Matching, "wrTransition.c"),
             Object(Matching, "wrReward.c"),
