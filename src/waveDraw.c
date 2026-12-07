@@ -718,6 +718,10 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // between py's add and w's fneg (by source order) and the register of w.
 // No order of the statements after sinf (3000 sampled, before `window`), of the first block, or of the declarations
 // helps; w, py first, no w, px /= w, vx /= w (worse) neither.
+// With `window` in place: 4000 sampled orders of the statements from `window` to fovScale (none better), the
+// LERP written out in both distort lines, uv[1] stored first, py's sum before w, `centerY - py * halfH`, operand
+// swaps: none helps. In the first block the halfW spill is the IR CSE of its expression; mwcc_explain puts the
+// float rotation down to distortion[0]'s CSE getting f1 (the original's f3) early in the colouring.
 // The GWRP01 copy, compiled from this source with efbHeight for the split-screen top, has the same wrong lines.
 // PAD_STACK stands for 0xC bytes at the bottom of the frame that no helper tried (sinf/cosf wrappers, other shapes
 // of ComputeWaveTangents) explains; a `Vec d` (or `Vec view`) in place of dx/dy/dz gives the same code without it.

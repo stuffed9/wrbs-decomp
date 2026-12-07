@@ -365,7 +365,81 @@ VARIANTS = {'Vec view': [('    f32 dx;\n    f32 dy;\n    f32 dz;\n    PAD_STACK(
                                      'pRenderMode->efbHeight);\n'),
                                     ('        nearW *= WINDOW_ASPECT(PlayerWindowToRender);\n',
                                      '        nearW *= CurWindowViewports[PlayerWindowToRender].width / '
-                                     'CurWindowViewports[PlayerWindowToRender].height;\n')]}
+                                     'CurWindowViewports[PlayerWindowToRender].height;\n')],
+ 'uv1 store first': [('                    uv[0] = centerX + px * halfW;\n'
+                      '                    uv[1] = centerY + -py * halfH;\n',
+                      '                    uv[1] = centerY + -py * halfH;\n'
+                      '                    uv[0] = centerX + px * halfW;\n')],
+ 'py first, uv1 first': [('                    px = (p00 * vx + p02 * vz) / w;\n'
+                          '                    py = (p11 * vy + p12 * vz) / w;\n'
+                          '                    uv[0] = centerX + px * halfW;\n'
+                          '                    uv[1] = centerY + -py * halfH;\n',
+                          '                    py = (p11 * vy + p12 * vz) / w;\n'
+                          '                    px = (p00 * vx + p02 * vz) / w;\n'
+                          '                    uv[1] = centerY + -py * halfH;\n'
+                          '                    uv[0] = centerX + px * halfW;\n')],
+ 'no w, uv1 first': [('                    w = -vz;\n'
+                      '                    px = (p00 * vx + p02 * vz) / w;\n'
+                      '                    py = (p11 * vy + p12 * vz) / w;\n'
+                      '                    uv[0] = centerX + px * halfW;\n'
+                      '                    uv[1] = centerY + -py * halfH;\n',
+                      '                    px = (p00 * vx + p02 * vz) / -vz;\n'
+                      '                    py = (p11 * vy + p12 * vz) / -vz;\n'
+                      '                    uv[1] = centerY + -py * halfH;\n'
+                      '                    uv[0] = centerX + px * halfW;\n')],
+ 'inline px py': [('                    px = (p00 * vx + p02 * vz) / w;\n'
+                   '                    py = (p11 * vy + p12 * vz) / w;\n'
+                   '                    uv[0] = centerX + px * halfW;\n'
+                   '                    uv[1] = centerY + -py * halfH;\n',
+                   '                    uv[0] = centerX + (p00 * vx + p02 * vz) / w * halfW;\n'
+                   '                    uv[1] = centerY + -((p11 * vy + p12 * vz) / w) * halfH;\n')],
+ 'uv0 halfW first': [('                    uv[0] = centerX + px * halfW;\n',
+                      '                    uv[0] = px * halfW + centerX;\n')],
+ 'vz neg cond': [('                if (vz < -nearZ) {\n                    w = -vz;\n',
+                  '                w = -vz;\n                if (w > nearZ) {\n')],
+ 'lerp inline twice': [('        distortion = LERP(CurWeatherParams->refractionDistortion[0], '
+                        'CurWeatherParams->refractionDistortion[1],\n'
+                        '                          RaceProgress);\n'
+                        '        distortX = 4.0f * (WavePatchViewMtx[2][0] * distortion);\n',
+                        '        distortX = 4.0f * (WavePatchViewMtx[2][0] * '
+                        'LERP(CurWeatherParams->refractionDistortion[0], CurWeatherParams->refractionDistortion[1], '
+                        'RaceProgress));\n'),
+                       ('        distortZ = 4.0f * (WavePatchViewMtx[2][2] * distortion);\n',
+                        '        distortZ = 4.0f * (WavePatchViewMtx[2][2] * '
+                        'LERP(CurWeatherParams->refractionDistortion[0], CurWeatherParams->refractionDistortion[1], '
+                        'RaceProgress));\n')],
+ 'width*0.5': [('        halfW = 0.5f * CurWindowViewports[PlayerWindowToRender].width / pRenderMode->fbWidth;\n',
+                '        halfW = CurWindowViewports[PlayerWindowToRender].width * 0.5f / pRenderMode->fbWidth;\n')],
+ 'height*0.5': [('        halfH = 0.5f * CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight;\n',
+                 '        halfH = CurWindowViewports[PlayerWindowToRender].height * 0.5f / pRenderMode->efbHeight;\n')],
+ 'dist mul order': [('        distortX = 4.0f * (WavePatchViewMtx[2][0] * distortion);\n',
+                     '        distortX = 4.0f * (distortion * WavePatchViewMtx[2][0]);\n'),
+                    ('        distortZ = 4.0f * (WavePatchViewMtx[2][2] * distortion);\n',
+                     '        distortZ = 4.0f * (distortion * WavePatchViewMtx[2][2]);\n')],
+ 'lerp t first': [('        distortion = LERP(CurWeatherParams->refractionDistortion[0], '
+                   'CurWeatherParams->refractionDistortion[1],\n'
+                   '                          RaceProgress);\n',
+                   '        distortion = CurWeatherParams->refractionDistortion[0] + '
+                   '(CurWeatherParams->refractionDistortion[1] - CurWeatherParams->refractionDistortion[0]) * '
+                   'RaceProgress;\n')],
+ 'halfW f32 fb': [('        halfW = 0.5f * CurWindowViewports[PlayerWindowToRender].width / pRenderMode->fbWidth;\n',
+                   '        halfW = 0.5f * CurWindowViewports[PlayerWindowToRender].width / '
+                   '(f32)pRenderMode->fbWidth;\n')],
+ 'distortion last decl': [('    f32 distortion;\n', ''), ('    f32 dz;\n', '    f32 dz;\n    f32 distortion;\n')],
+ 'centerX left first': [('        centerX = halfW + CurWindowViewports[PlayerWindowToRender].left / '
+                         'pRenderMode->fbWidth;\n',
+                         '        centerX = CurWindowViewports[PlayerWindowToRender].left / pRenderMode->fbWidth + '
+                         'halfW;\n')],
+ 'uv0 halfW*px': [('                    uv[0] = centerX + px * halfW;\n',
+                   '                    uv[0] = centerX + halfW * px;\n')],
+ 'uv1 halfH*-py': [('                    uv[1] = centerY + -py * halfH;\n',
+                    '                    uv[1] = centerY + halfH * -py;\n')],
+ 'py negated': [('                    py = (p11 * vy + p12 * vz) / w;\n',
+                 '                    py = -((p11 * vy + p12 * vz) / w);\n'),
+                ('                    uv[1] = centerY + -py * halfH;\n',
+                 '                    uv[1] = centerY + py * halfH;\n')],
+ 'uv1 minus': [('                    uv[1] = centerY + -py * halfH;\n',
+                '                    uv[1] = centerY - py * halfH;\n')]}
 
 TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
  'P after nearTop': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
@@ -383,8 +457,8 @@ TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from 
  'no w, px first': "2026-12-04: 200/138 against the source's 88/58; seeded from an earlier agent's scratch file",
  'no w, py first': "2026-12-04: 200/138 against the source's 88/58; seeded from an earlier agent's scratch file",
  'w, py first': "2026-12-07: 77/24 against the source's 77/24",
- 'sums then w': "2026-12-04: 176/128 against the source's 88/58; seeded from an earlier agent's scratch file",
- 'py sum, w, px': "2026-12-04: 111/92 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'sums then w': "2026-12-07: 144/84 against the source's 45/11",
+ 'py sum, w, px': "2026-12-07: 70/38 against the source's 45/11",
  'sy': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
  'sx': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
  'sy_sx': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
@@ -416,4 +490,22 @@ TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from 
  'sx aspect width': "2026-12-07: 45/11 against the source's 77/24; fakematch",
  'all vp int cast': "2026-12-07: 51/11 against the source's 77/24; fakematch",
  'sx int cast and aspect no cast': "2026-12-07: 79/24 against the source's 77/24; fakematch",
- 'sy int cast and aspect no cast': "2026-12-07: 51/11 against the source's 77/24; fakematch"}
+ 'sy int cast and aspect no cast': "2026-12-07: 51/11 against the source's 77/24; fakematch",
+ 'uv1 store first': "2026-12-07: 56/22 against the source's 45/11",
+ 'py first, uv1 first': "2026-12-07: 56/22 against the source's 45/11",
+ 'no w, uv1 first': "2026-12-07: 169/99 against the source's 45/11",
+ 'inline px py': "2026-12-07: 47/11 against the source's 45/11",
+ 'uv0 halfW first': "2026-12-07: 45/11 against the source's 45/11",
+ 'vz neg cond': "2026-12-07: 453/191 against the source's 45/11",
+ 'lerp inline twice': "2026-12-07: 168/107 against the source's 45/11",
+ 'width*0.5': "2026-12-07: 45/11 against the source's 45/11",
+ 'height*0.5': "2026-12-07: 45/11 against the source's 45/11",
+ 'dist mul order': "2026-12-07: 45/11 against the source's 45/11",
+ 'lerp t first': "2026-12-07: 45/11 against the source's 45/11",
+ 'halfW f32 fb': "2026-12-07: 45/11 against the source's 45/11",
+ 'distortion last decl': "2026-12-07: 45/11 against the source's 45/11",
+ 'centerX left first': "2026-12-07: 45/11 against the source's 45/11",
+ 'uv0 halfW*px': "2026-12-07: 46/11 against the source's 45/11",
+ 'uv1 halfH*-py': "2026-12-07: 46/11 against the source's 45/11",
+ 'py negated': "2026-12-07: 45/11 against the source's 45/11",
+ 'uv1 minus': "2026-12-07: 52/13 against the source's 45/11"}
