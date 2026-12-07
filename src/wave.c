@@ -2154,7 +2154,9 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 // two stores after the scale lines then took it to 74.
 // A dead print of the first vertex after its z store, DEBUG_PRINT("first vertex x %f\n", verts[col].x), fixes
 // its loads (84/15 without it, 74/0 with it; x, z or the whole vertex, after its x or its z store, do the same),
-// but it is a fakematch: removed until the rest of the function is closer to matching.
+// but it is a fakematch: removed until the rest of the function is closer to matching. Only a read of the stored
+// vertex helps: the row and its span with x and z do too, the row and span alone, the scale, or the bounds after
+// the first vertex, after each row or after the loop don't (84/15).
 // The start local, the first vertex written through verts[col] and dx, dy, dz in the else branch's order took
 // it from 180 to 158; x from start, verts set earlier or first in the row, x += 64 before col++, end - 1 for the
 // last vertex and y stored after x and z were the same or worse.

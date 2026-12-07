@@ -564,7 +564,43 @@ VARIANTS = {'col_after_vz': [('        v->z = patch->projCenterZ + vz * scale;\n
               '            blend = 0.0f;\n'
               '            t = h / -dir.y;\n',
               '            blend = 0.0f;\n'
-              '            t = (h = CurWavePatchCamera->camPos.y - CurrentWaterLevel) / -dir.y;\n')]}
+              '            t = (h = CurWavePatchCamera->camPos.y - CurrentWaterLevel) / -dir.y;\n')],
+ 'x only (old)': [('        verts[col].z = patch->projCenterZ + vz * scale;\n',
+                   '        verts[col].z = patch->projCenterZ + vz * scale;\n'
+                   '        DEBUG_PRINT("first vertex x %f\\n", verts[col].x);\n')],
+ 'xyz': [('        verts[col].z = patch->projCenterZ + vz * scale;\n',
+          '        verts[col].z = patch->projCenterZ + vz * scale;\n'
+          '        DEBUG_PRINT("first vertex %f %f %f\\n", verts[col].x, verts[col].y, verts[col].z);\n')],
+ 'xz': [('        verts[col].z = patch->projCenterZ + vz * scale;\n',
+         '        verts[col].z = patch->projCenterZ + vz * scale;\n'
+         '        DEBUG_PRINT("first vertex %f %f\\n", verts[col].x, verts[col].z);\n')],
+ 'row xz': [('        verts[col].z = patch->projCenterZ + vz * scale;\n',
+             '        verts[col].z = patch->projCenterZ + vz * scale;\n'
+             '        DEBUG_PRINT("row %d: %f %f\\n", row, verts[col].x, verts[col].z);\n')],
+ 'row span xz': [('        verts[col].z = patch->projCenterZ + vz * scale;\n',
+                  '        verts[col].z = patch->projCenterZ + vz * scale;\n'
+                  '        DEBUG_PRINT("row %d (%d-%d): %f %f\\n", row, start, end, verts[col].x, verts[col].z);\n')],
+ 'row span': [('        verts[col].z = patch->projCenterZ + vz * scale;\n',
+               '        verts[col].z = patch->projCenterZ + vz * scale;\n'
+               '        DEBUG_PRINT("row %d: %d-%d\\n", row, start, end);\n')],
+ 'scale': [('        verts[col].z = patch->projCenterZ + vz * scale;\n',
+            '        verts[col].z = patch->projCenterZ + vz * scale;\n        DEBUG_PRINT("scale %f\\n", scale);\n')],
+ 'bounds after first': [('        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n        for (col++',
+                         '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n'
+                         '        DEBUG_PRINT("%f %f %f %f\\n", patch->minX, patch->maxX, patch->minZ, patch->maxZ);\n'
+                         '        for (col++')],
+ 'bounds per row': [('        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n    }\n}\n',
+                     '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n'
+                     '        DEBUG_PRINT("row %d: %f %f %f %f\\n", row, patch->minX, patch->maxX, patch->minZ, '
+                     'patch->maxZ);\n'
+                     '    }\n'
+                     '}\n')],
+ 'bounds at end': [('        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n    }\n}\n',
+                    '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n'
+                    '    }\n'
+                    '    DEBUG_PRINT("patch bounds %f %f %f %f\\n", patch->minX, patch->maxX, patch->minZ, '
+                    'patch->maxZ);\n'
+                    '}\n')]}
 
 TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded from an earlier agent's scratch file",
  'colx_after_vz': "2026-12-04: 180/51 against the source's 180/46; seeded from an earlier agent's scratch file",
@@ -662,4 +698,14 @@ TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded
  'lbl order': "2026-12-07: 74/0 against the source's 74/0; 2026-12-07 session after z from row",
  'dir-fwd xz before': "2026-12-07: 82/0 against the source's 74/0",
  'dir-fwd zx after': "2026-12-07: 82/0 against the source's 74/0",
- 'h after': "2026-12-07: 70/0 against the source's 74/0; fakematch"}
+ 'h after': "2026-12-07: 70/0 against the source's 74/0; fakematch",
+ 'x only (old)': "2026-12-07: 74/0 against the source's 84/15; fakematch",
+ 'xyz': "2026-12-07: 74/0 against the source's 84/15; fakematch",
+ 'xz': "2026-12-07: 74/0 against the source's 84/15; fakematch",
+ 'row xz': "2026-12-07: 74/0 against the source's 84/15; fakematch",
+ 'row span xz': "2026-12-07: 74/0 against the source's 84/15; fakematch",
+ 'row span': "2026-12-07: 84/15 against the source's 84/15; fakematch",
+ 'scale': "2026-12-07: 84/15 against the source's 84/15; fakematch",
+ 'bounds after first': "2026-12-07: 84/15 against the source's 84/15; fakematch",
+ 'bounds per row': "2026-12-07: 84/15 against the source's 84/15; fakematch",
+ 'bounds at end': "2026-12-07: 84/15 against the source's 84/15; fakematch"}
