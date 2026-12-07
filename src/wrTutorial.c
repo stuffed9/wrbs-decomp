@@ -1384,13 +1384,13 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
             }
             break;
         case 5:
-            if (TutorialLessonSucceeded == 0 && jetSki->crouchBlend >= 1.75 && UNITS_TO_KMH(jetSki->curSpeed) > 80.0f &&
+            if (TutorialLessonSucceeded == 0 && jetSki->crouchBlend >= 0.5 && UNITS_TO_KMH(jetSki->curSpeed) > 80.0f &&
                 jetSki->turboFramesLeft <= 0 && jetSki->anim == ANIM_REGULAR) {
                 TutorialLessonSucceeded = 1;
                 TutorialSuccessTick = OSGetTick();
             } else if (TutorialLessonSucceeded != 0 && seconds >= 1) {
                 done = 1;
-            } else if (JetSkis[0].crouchBlend < 1.75 || UNITS_TO_KMH(JetSkis[0].curSpeed) < 80.0f ||
+            } else if (JetSkis[0].crouchBlend < 0.5 || UNITS_TO_KMH(JetSkis[0].curSpeed) < 80.0f ||
                        JetSkis[0].turboFramesLeft > 0 || JetSkis[0].anim != ANIM_REGULAR) {
                 TutorialLessonSucceeded = 0;
             }

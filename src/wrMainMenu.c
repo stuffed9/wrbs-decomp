@@ -4537,7 +4537,7 @@ void CourseSelectTimeAttackUpdate(void) {
         MenuArrowTransparencyVal = 0.0f;
         MenuItemsTransitionOutUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
         weather = WeatherOrRaceIndex;
-        if (CharToCourseTransitionVal < 20.0) {
+        if (CharToCourseTransitionVal < 30.0) {
             if (1.0f == CharToCourseTransitionVal) {
                 WeatherIconAnims[weather].shakeWaterPending = 1;
             }
