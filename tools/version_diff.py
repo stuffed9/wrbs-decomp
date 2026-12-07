@@ -30,7 +30,7 @@ import subprocess
 import sys
 import tempfile
 
-VERSIONS = ("GWRJ01", "GWRP01")
+VERSIONS = ("GWRJ01", "GWRP01", "WR0925KUS")
 OBJDUMP = os.path.join("build", "binutils", "powerpc-eabi-objdump.exe")
 # D-form opcodes whose low 16 bits are an immediate (addi, addis, loads, stores, cmpi...).
 DFORM = set(range(7, 16)) | set(range(24, 30)) | set(range(32, 56))
