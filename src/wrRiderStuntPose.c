@@ -63,7 +63,7 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // Tried before the print: `s32 track[1]`, an inline helper for the loop body, reusing playerId or skeleton for
 // track, trackIds[i] at each use, an AnimTrack* local, an s32 eventFrame, `s16 nextFrame` (two extra extsh).
 // Second target: GWRJ01's copy is an earlier version of the function (variants/wrRiderStuntPose/
-// BuildStandingPose.GWRJ01.c, scored with tools/version_target.py). Its pelvis block is the same code, and our spelling
+// BuildStandingPose.GWRJ01.c, scored with version_diff.py --against). Its pelvis block is the same code, and our spelling
 // of it gives the same wrong float registers there (80 wrong, 34 masked, the rest of the function matches), so the
 // cause is in the pelvis block itself, not in the event-frame code that only GWRE01 has. Its frame hints at no Vec
 // pelvis and no numTracks local. On GWRJ01, k or lean inline or set from an inline helper move lean or k into a

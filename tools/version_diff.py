@@ -1,17 +1,30 @@
 #!/usr/bin/env python3
 # Compares GWRE01 functions with their copies in the Japanese (GWRJ01) and PAL (GWRP01) builds,
-# in orig/<version>/sys/main.dol. Run from wrbs-decomp.
+# in orig/<version>/sys/main.dol (in a worktree without them, the main tree's orig/). Run from wrbs-decomp.
 #   usage: version_diff.py [function ...]          summary (default: the queue's nonmatching functions)
 #          version_diff.py --show <function>       the differing instructions, side by side
+#          version_diff.py --against <unit> <function> <file.c> [--version V] [--diff] [--variants F [--pairs]]
 # Branch targets and the 16-bit offsets of loads, stores and addi/lis are masked, so a function that
 # only moved reads as identical. A function that differs was compiled from different source in that
 # version: its copy can show the shape of ours (which spelling, which dead code).
 # --show numbers the instructions from 1 like func_diff.py's "orig" lines, so the two diffs can be
 # laid over each other.
+# --against scores a source against the function's copy in another build (default GWRJ01), as a second target:
+# write the function as that build had it in a file of its own (kept next to the ledger, as
+# variants/<unit>/<function>.<version>.c), and see whether the lines still wrong in GWRE01 are wrong there too.
+# A difference that both copies share comes from the code they share, not from the code only one has; a spelling
+# that matches both copies is much more likely right. The file replaces the function in src/<unit>.c (a file with
+# an #include is a whole unit instead), and is compiled with the unit's flags outside src/. It prints the wrong
+# lines with the masks above, and with registers masked too; r1 offsets and the frame size are masked, so the
+# frame (stwu) is printed apart. --diff prints the diff; --variants scores a try_variants.py VARIANTS file of text
+# replacements on it, each alone (and each pair with --pairs). For declaration orders and block permutations
+# against another build, use try_variants.py's --version.
 import argparse
 import difflib
+import itertools
 import os
 import re
+import runpy
 import struct
 import subprocess
 import sys
@@ -21,6 +34,20 @@ VERSIONS = ("GWRJ01", "GWRP01")
 OBJDUMP = os.path.join("build", "binutils", "powerpc-eabi-objdump.exe")
 # D-form opcodes whose low 16 bits are an immediate (addi, addis, loads, stores, cmpi...).
 DFORM = set(range(7, 16)) | set(range(24, 30)) | set(range(32, 56))
+
+
+def dol_path(version):
+    """orig/<version>/sys/main.dol here, or in the main tree when this is a worktree without it."""
+    p = os.path.join("orig", version, "sys", "main.dol")
+    if os.path.exists(p):
+        return p
+    r = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                       capture_output=True, text=True)
+    main = os.path.dirname(r.stdout.strip()) if r.returncode == 0 else None
+    q = os.path.join(main, p) if main else None
+    if q and os.path.exists(q):
+        return q
+    sys.exit(f"no {p} here" + (f" or in the main tree ({main})" if main else ""))
 
 
 def load_dol(path):
@@ -63,7 +90,7 @@ def symbols():
 class Version:
     def __init__(self, name):
         self.name = name
-        self.dol = load_dol(os.path.join("orig", name, "sys", "main.dol"))
+        self.dol = load_dol(dol_path(name))
         self.addr = []
         self.words = []
         for a, o, s in self.dol[1]:
@@ -124,6 +151,143 @@ def disasm(words, addr):
     return [lines.get(addr + 4 * i, "?") for i in range(len(words))]
 
 
+# ---------------------------------------------------------------------------------------------
+# A second target: the function's copy in another build, against our compiled object
+
+
+def copy_of(fn, version, syms=None, us=None, v=None):
+    """(address, words) of fn's copy in another build, trimmed to the function as --show aligns it."""
+    addr, size = (syms or symbols())[fn]
+    us = us or load_dol(dol_path("GWRE01"))
+    mw = [mask(w) for w in read_words(us, addr, size // 4)]
+    v = v or Version(version)
+    found = v.locate(mw)
+    if found is None:
+        sys.exit(f"{fn} not found in {version}")
+    ops = v.align(mw, found[0])
+    j0, j1 = ops[0][3], ops[-1][4]
+    return v.addr[j0], list(v.words[j0:j1])
+
+
+def elf_function(path, name):
+    """The words of function name in an ELF object (big-endian, 32-bit), or None."""
+    d = open(path, "rb").read()
+    shoff, = struct.unpack(">I", d[0x20:0x24])
+    shentsize, shnum = struct.unpack(">HH", d[0x2E:0x32])
+    secs = [struct.unpack(">10I", d[shoff + i * shentsize:shoff + i * shentsize + 40]) for i in range(shnum)]
+    want = name.encode()
+    for s in secs:
+        if s[1] != 2:  # SHT_SYMTAB
+            continue
+        strtab = secs[s[6]]
+        for k in range(s[5] // 16):
+            nm, val, size, _, _, shn = struct.unpack(">IIIBBH", d[s[4] + 16 * k:s[4] + 16 * k + 16])
+            st = strtab[4] + nm
+            if d[st:d.index(b"\0", st)] == want and 0 < shn < len(secs):
+                sec = secs[shn]
+                return list(struct.unpack(f">{size // 4}I", d[sec[4] + val:sec[4] + val + size]))
+    return None
+
+
+def norm(w):
+    """mask(), and an sda21 base register (r2, r13 in a DOL) as 0, as it reads in an object before relocation."""
+    w = mask(w)
+    if w >> 26 in DFORM and (w >> 16) & 0x1F in (2, 13):
+        w &= ~(0x1F << 16)
+    return w
+
+
+def word_lines(words):
+    """Comparable text lines of words from a DOL or an object: the masks above, branch targets left out."""
+    out = disasm([norm(w) for w in words], 0)
+    return [re.sub(r"0x[0-9a-f]+", "X", x) if x.startswith("b") else x for x in out]
+
+
+def object_lines(obj, fn):
+    """word_lines() of fn in a compiled object ([] if it isn't there)."""
+    words = elf_function(obj, fn)
+    return word_lines(words) if words else []
+
+
+def splice(unit_text, text, fn):
+    """text with fn's definition put in place of fn's in the unit, or text itself when it is a whole unit."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import try_variants as tv
+    if re.search(r"^\s*#\s*include\b", text, re.M):
+        return text
+    start, _, end = tv.function_span(unit_text, fn)
+    fn_start, _, fn_end = tv.function_span(text, fn)
+    return unit_text[:start] + text[fn_start:fn_end] + unit_text[end:]
+
+
+def against(a):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import try_variants as tv
+    from func_diff import wrong_lines
+    from near_misses import strip_regs
+    unit, fn, path = a.against
+    addr, words = copy_of(fn, a.version)
+    target = word_lines(words)
+    compiler = tv.Compiler(unit, reader=lambda obj, f: elf_function(obj, f) or [])
+    with open(os.path.join("src", unit + compiler.ext), encoding="utf-8") as f:
+        unit_text = f.read()
+    with open(path, encoding="utf-8") as f:
+        text = splice(unit_text, f.read(), fn)
+
+    def score(ours):
+        return wrong_lines(target, ours), wrong_lines(strip_regs(target), strip_regs(ours))
+
+    if not a.variants:
+        res, err = compiler.compile(text, fn)
+        if res is None:
+            sys.exit(err)
+        ours_words = res
+        ours = word_lines(ours_words)
+        wrong, masked = score(ours)
+        print(f"{fn} against its {a.version} copy at {addr:08X}: {len(words)} words, ours {len(ours_words)}; "
+              f"stwu {stwu(words)}, ours {stwu(ours_words)}")
+        print(f"{wrong} wrong lines ({masked} with registers masked)")
+        if a.diff:
+            for line in difflib.unified_diff(target, ours, a.version, "ours", n=2, lineterm=""):
+                print(line)
+        return
+    variants = runpy.run_path(a.variants)["VARIANTS"]
+    jobs = [("(source)", [])] + list(variants.items())
+    if a.pairs:
+        jobs += [(x + " + " + y, variants[x] + variants[y]) for x, y in itertools.combinations(variants, 2)]
+    texts, skipped = [], []
+    for name, reps in jobs:
+        out, _ = tv.replace_texts(text, reps, fn)
+        if out is None:
+            skipped.append(name)
+        else:
+            texts.append((name, out))
+    from concurrent.futures import ThreadPoolExecutor
+
+    def run(job):
+        res, _ = compiler.compile(job[1], fn)
+        return job[0], (score(word_lines(res)) if res else None)
+    with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) // 2)) as ex:
+        results = [r for r in ex.map(run, texts) if r[1]]
+    results.sort(key=lambda r: r[1])
+    print(f"   wrong  masked  (against the {a.version} copy at {addr:08X})")
+    for name, (wrong, masked) in results:
+        print(f"{wrong:8d} {masked:7d}  {name}")
+    if skipped:
+        print(f"skipped (old text not found): {', '.join(skipped)}")
+
+
+def stwu(words):
+    """The frame size of the function's stwu, as hex."""
+    for w in words[:8]:
+        if w >> 16 == 0x9421:
+            return f"{-(w & 0xFFFF) & 0xFFFF:#x}"
+    return "none"
+
+
+# ---------------------------------------------------------------------------------------------
+
+
 def queue_functions():
     names = []
     for line in open("decompilation_queue.md"):
@@ -182,9 +346,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("functions", nargs="*")
     ap.add_argument("--show", metavar="FUNCTION")
+    ap.add_argument("--against", nargs=3, metavar=("UNIT", "FUNCTION", "FILE"))
+    ap.add_argument("--version", default="GWRJ01", choices=VERSIONS, help="with --against (default GWRJ01)")
+    ap.add_argument("--diff", action="store_true", help="with --against, print the diff")
+    ap.add_argument("--variants", help="with --against, a VARIANTS file of text replacements to score")
+    ap.add_argument("--pairs", action="store_true", help="with --variants, also every pair")
     a = ap.parse_args()
+    if a.against:
+        return against(a)
     syms = symbols()
-    us = load_dol(os.path.join("orig", "GWRE01", "sys", "main.dol"))
+    us = load_dol(dol_path("GWRE01"))
     versions = [Version(v) for v in VERSIONS]
     if a.show:
         show(a.show, syms, versions, us)

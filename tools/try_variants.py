@@ -43,6 +43,12 @@ Options:
   --no-cache         compile everything again (results are cached by the hash of the compiled text, the flags and
                      the headers, in build/permuter/tmp/try_variants/cache)
   --keep             write the best variant into the source file
+  --version V        score against the function's copy in another build (GWRJ01 or GWRP01, as version_diff.py
+                     finds it) instead of the original asm: write that build's function in a file of its own
+                     (variants/<unit>/<function>.<version>.c) and pass it with --src; a --src file without an
+                     #include is the function alone, put in place of the one in src/<unit>.c. The lines compared
+                     are version_diff.py's: offsets, branch targets and the frame size are masked, so `masked` is
+                     the wrong lines with registers and `left` without; --region-lines is not available
 
 Scores (lower is better):
   masked   wrong lines with symbol names masked, as func_diff.py counts them ("with symbol names masked")
@@ -106,7 +112,9 @@ def retry(f, tries=6):
 class Compiler:
     """Compiles a unit's text with the unit's flags from build.ninja, each thread in a temp dir of its own."""
 
-    def __init__(self, unit, mw_version=None):
+    def __init__(self, unit, mw_version=None, reader=None):
+        # reader(obj, fn) -> lines of fn in the object ([] if it isn't there), instead of dtk's disassembly
+        self.reader = reader
         text = open(os.path.join(ROOT, "build.ninja"), encoding="utf-8").read().replace("$\n", "")
         target = os.path.join(BUILD, "src", unit.replace("/", os.sep) + ".o")
         for block in re.split(r"\n(?=build )", text):
@@ -181,11 +189,10 @@ class Compiler:
                     return None, out      # a real compile error: no point in trying again
                 err = "the compiler failed (exit code %d): %s" % (r.returncode, out[-300:])
                 continue                  # a crash: try again
-            d2 = subprocess.run([self.dtk, "elf", "disasm", obj, asm], capture_output=True, text=True)
-            if d2.returncode:
-                err = "dtk failed: %s" % (d2.stdout + d2.stderr)[-300:]
+            lines, why = self.read(obj, asm, fn)
+            if lines is None:
+                err = why
                 continue
-            lines = retry(lambda: read_function(asm, fn))
             for p in (obj, asm):
                 try:
                     os.remove(p)
@@ -195,6 +202,15 @@ class Compiler:
                 return None, "%s is not in the object (inlined, renamed, or static and unused?)" % fn
             return lines, None
         return None, err
+
+    def read(self, obj, asm, fn):
+        """(lines of fn in the object, None), or (None, why)."""
+        if self.reader:
+            return retry(lambda: self.reader(obj, fn)), None
+        d2 = subprocess.run([self.dtk, "elf", "disasm", obj, asm], capture_output=True, text=True)
+        if d2.returncode:
+            return None, "dtk failed: %s" % (d2.stdout + d2.stderr)[-300:]
+        return retry(lambda: read_function(asm, fn)), None
 
     def compile_batch(self, texts, fn):
         """compile() of several texts in one compiler call (the compiler's start costs more than a small unit), as
@@ -216,9 +232,7 @@ class Compiler:
         out = []
         if r.returncode == 0 and all(os.path.exists(o) for o in objs):
             for o in objs:
-                asm = o[:-2] + ".s"
-                d2 = subprocess.run([self.dtk, "elf", "disasm", o, asm], capture_output=True, text=True)
-                lines = retry(lambda: read_function(asm, fn)) if d2.returncode == 0 else None
+                lines, _ = self.read(o, o[:-2] + ".s", fn)
                 if lines is None:
                     out = None
                     break
@@ -874,9 +888,9 @@ def is_label(line):
 
 
 class Scorer:
-    def __init__(self, unit, fn):
+    def __init__(self, unit, fn, orig=None):
         self.unit, self.fn = unit, fn
-        self.orig = read_function(os.path.join(ROOT, BUILD, "asm", unit + ".s"), fn)
+        self.orig = orig or read_function(os.path.join(ROOT, BUILD, "asm", unit + ".s"), fn)
         if not self.orig:
             sys.exit("%s is not in the original asm of %s" % (fn, unit))
         self.mo = mask(self.orig)
@@ -913,9 +927,9 @@ class Scorer:
 _scorer = None
 
 
-def _init_scorer(unit, fn, region):
+def _init_scorer(unit, fn, region, orig=None):
     global _scorer
-    _scorer = Scorer(unit, fn)
+    _scorer = Scorer(unit, fn, orig)
     _scorer.region = region
 
 
@@ -933,7 +947,8 @@ def score_many(scorer, outputs, jobs):
     keys = list(distinct)
     if len(keys) > 16 and jobs > 1:
         with concurrent.futures.ProcessPoolExecutor(min(jobs, (len(keys) + 7) // 8), initializer=_init_scorer,
-                                                    initargs=(scorer.unit, scorer.fn, scorer.region)) as ex:
+                                                    initargs=(scorer.unit, scorer.fn, scorer.region,
+                                                              scorer.orig)) as ex:
             vals = list(ex.map(_score, [distinct[k] for k in keys], chunksize=4))
     else:
         vals = [scorer.score(distinct[k]) for k in keys]
@@ -993,8 +1008,14 @@ def region_from_lines(compiler, fn, text, spec, scorer):
 class Runner:
     def __init__(self, args):
         self.args = args
-        self.compiler = Compiler(args.unit, args.mw_version)
-        self.scorer = Scorer(args.unit, args.function)
+        if args.version:
+            import version_diff as vd
+            self.compiler = Compiler(args.unit, args.mw_version, reader=vd.object_lines)
+            self.target_addr, words = vd.copy_of(args.function, args.version)
+            self.scorer = Scorer(args.unit, args.function, vd.word_lines(words))
+        else:
+            self.compiler = Compiler(args.unit, args.mw_version)
+            self.scorer = Scorer(args.unit, args.function)
         self.fn = args.function
         self.full = args.full
         self.mem = {}
@@ -1002,7 +1023,7 @@ class Runner:
         self.hits = self.compiled = 0
         self.asm = {}
         self.lock = threading.Lock()
-        self.inputs = inputs_hash(self.compiler.argv)
+        self.inputs = inputs_hash(self.compiler.argv) + ("\0" + args.version if args.version else "")
         self.splice = None
         self.batching = False
 
@@ -1168,11 +1189,14 @@ def main():
     ap.add_argument("--no-cache", action="store_true")
     ap.add_argument("--mw-version", help="another compiler in build/compilers, like GC/1.2.5n")
     ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--version", choices=["GWRJ01", "GWRP01"])
     args = ap.parse_args()
     if sum(map(bool, (args.variants, args.decl_orders, args.permute_block))) != 1:
         ap.error("pass one of: a variants file, --decl-orders, --permute-block A B")
     if args.region and args.region_lines:
         ap.error("--region or --region-lines, not both")
+    if args.version and args.region_lines:
+        ap.error("--region-lines is not available with --version")
     if args.variants:
         args.variants = os.path.abspath(args.variants)
     src_arg = os.path.abspath(args.src) if args.src else None
@@ -1183,6 +1207,14 @@ def main():
         raw = f.read()
     nl = "\r\n" if "\r\n" in raw else "\n"
     base = raw.replace("\r\n", "\n")
+    if args.version and src_arg and not re.search(r"^\s*#\s*include\b", base, re.M):
+        import version_diff as vd
+        with open(os.path.join(ROOT, "src", args.unit + runner.compiler.ext), encoding="utf-8") as f:
+            base = vd.splice(f.read(), base, args.function)
+        if args.keep:
+            ap.error("--keep with a --src file of the function alone would write the whole unit into it")
+    if args.version:
+        print("scoring against the %s copy at %08X" % (args.version, runner.target_addr))
     function_span(base, args.function)   # exits if it is not defined
 
     names = None

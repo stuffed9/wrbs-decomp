@@ -1,4 +1,4 @@
-// BuildStandingPose as the Japanese build (GWRJ01, 80077530) has it, for tools/version_target.py.
+// BuildStandingPose as the Japanese build (GWRJ01, 80077530) has it, for version_diff.py --against.
 // An earlier version: no event-frame weight, the chest set before the loop, four tracks (the data at 8016C620 is
 // 9, 10, 13, 16), no NULL checks in the loop, and the abdomen blended once with a weight of 0.5.
 // The pelvis block is the same code as GWRE01's, and our spelling of it gives the same wrong float registers here.
