@@ -92,6 +92,8 @@ This section is the project's policy on which spellings we accept, including the
 - **When two spellings both match, choose the one that invents nothing.** A plain local beats a new helper, and an existing helper beats a new one.
 - **Invented helpers are fine when they are plausible** in a C game codebase, even with one use: mark them `// fabricated` (ruled 2026-11-29).
   Shared code is evidence for a helper: one for an expression that several functions repeat, which still matches in each, is welcome even when no match needs it; a copy that only matches written out rules it out for that copy.
+- **A new local is fine when a developer could plausibly have written it, even one used only once**, like `JetSki* skis = JetSkis;` before a loop (UpdateCameraInputAndTargets, ruled 2026-12-07).
+  It is suspect when it doesn't fit the rest of the function: it is never read; or it holds a value that the function's other statements still write out (the global or the expression read directly elsewhere); or it is a bare copy of a variable that stays in use (`n = name;`).
 - **Follow the file's own idioms.** A form that no other function in the file or the game uses is suspect.
 - **Distrust spellings that the compiler rewards more often than developers wrote them.** Some spellings remove register copies or add a read, so they match far more often than they appear in real code, and a better score is not evidence for them.
   Try the plain spellings first (separate statements, a separate local, a macro), and keep one of these only when no plain spelling matches and it reads naturally:
@@ -127,7 +129,7 @@ The user doesn't run objdiff or work in the tree at the same time, so you can us
 - Fix the differences in this order: control flow and call order, then the order of loads and stores, then instruction selection, then registers, then the frame.
   Registers and the frame often fix themselves once the rest is right.
 - **The count is a guide, not the goal.** A change can be right and still raise the count, when it fixes a difference higher in the order above and the registers or the frame shift as a result.
-  Keep it when the asm or the compiler explains it (an operand order, a load order, a branch shape), the count with registers masked doesn't go up, and it invents nothing (no helper or local without other evidence); write both counts in the `TODO`.
+  Keep it when the asm or the compiler explains it (an operand order, a load order, a branch shape), the count with registers masked doesn't go up, and the new source passes Fakematches (a new local or helper is fine when it reads like code a developer would write); write both counts in the `TODO`.
   Otherwise revert it, and note it in the `TODO` as a lead.
 - Make one change at a time and rebuild: small changes have non-local effects on registers and scheduling.
 - Read the whole diff before you act, and work on the biggest cluster first.

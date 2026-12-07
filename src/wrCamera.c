@@ -535,23 +535,20 @@ void UpdateCameraImpactWobble(s32 player) {
     cam->prevImpactMag = mag;
 }
 
-// TODO: 12 wrong lines, 12 with registers masked, all in the hoisted code before the loop: the original issues
-// the hoisted JetSkis address (of the turbo test) and its stack store first, ours after the PadStatus address; the
-// order follows the backend's loop code motion, which no statement order changes (mwcc_sched.py: can't tell).
-// Code motion appends to the preheader in the order it visits the loop's blocks, and the block of the first
-// PadStatus read dominates the turbo test, so it is visited first: moving the turbo test, even above the call, left
-// the preheader as it is. The stick read's PadStatus is in the && body (visited before every block on the main path)
-// and the turbo test is on the main path, so no branch shape of the turbo test helps either.
-// The original's JetSkis address is set up before the loop by the IR: `JetSki* skis = JetSkis;` before the loop
-// fixes the preheader (3 wrong lines), but the body then adds the field offset to the index (`addi; lwzx`), and it
-// matches only with the row pointer in a variable that the IR can't propagate: `(ski = &skis[...])->turboFramesLeft`
-// or `ski = skis; ski += PlayerWindowToRender;` (both 0, fakematches); a plain `ski = &skis[...];` is propagated.
+// The original sets up the JetSkis address before the loop, ahead of every address that the backend's code motion
+// hoists (it visits the stick read's && body first), so the source sets it there: `skis` is that guess (12 to 3).
+// TODO: 3 wrong lines: with `skis`, the turbo test adds the field offset to the index (`addi; lwzx`) where the
+// original adds the row first (`add; lwz 0xcb8`). It matches only with the row pointer in a variable that the IR
+// can't propagate: `(ski = &skis[...])->turboFramesLeft` or `ski = skis; ski += PlayerWindowToRender;` (both 0,
+// fakematches); a plain `ski = &skis[...];` is propagated, and `ski = &JetSkis[PlayerWindowToRender]` before the
+// loop is 30.
 // The y-follow lookup matches with proximity read again into the s16 local and the full expression in each arm:
 // the test reads the field through the propagated expression and the arms through proximity, so the IR shares no
 // address between them and only the backend's value numbering shares the row.
 void UpdateCameraInputAndTargets(void) {
     s16 i;
     s16 tables = NumHumanPlayers - 1;
+    JetSki* skis = JetSkis;
     PAD_STACK(0x24);
 
     for (i = 0; i < NumHumanPlayers; i++) {
@@ -589,7 +586,7 @@ void UpdateCameraInputAndTargets(void) {
 
         UpdateRacerCatchingUpWarning(i);
 
-        if (JetSkis[PlayerWindowToRender].turboFramesLeft != 0) {
+        if (skis[PlayerWindowToRender].turboFramesLeft != 0) {
             boostIdx += 4;
         }
 
