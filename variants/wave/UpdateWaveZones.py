@@ -743,7 +743,574 @@ VARIANTS = {'inplace': [('    lap = MAX_ZERO(maxLap - 1);\n', '    lap = maxLap 
                    '                            s32 diff = (cur->height - prev->height) >> 5;\n'
                    '                            prev->velocity += diff - ((cur->height + prev->height) >> 9);\n'
                    '                            cur->velocity -= diff + ((cur->height + prev->height) >> 9);\n'
-                   '                        }\n')]}
+                   '                        }\n')],
+ 'p_lap1': [('    lap = MAX_ZERO(maxLap - 1);\n',
+             '    lap = MAX_ZERO(maxLap - 1);\n    DEBUG_PRINT("lap %d\\n", lap + 1);\n')],
+ 'p_bit': [('    lap = MAX_ZERO(maxLap - 1);\n',
+            '    lap = MAX_ZERO(maxLap - 1);\n    DEBUG_PRINT("lap %d\\n", 1 << (lap + 8));\n')],
+ 'p_bit2': [('    lap = MAX_ZERO(maxLap - 1);\n',
+             '    lap = MAX_ZERO(maxLap - 1);\n    DEBUG_PRINT("lap %d\\n", 0x100 << lap);\n')],
+ 'p_shr': [('    lap = MAX_ZERO(maxLap - 1);\n',
+            '    lap = MAX_ZERO(maxLap - 1);\n    DEBUG_PRINT("lap %d\\n", lap >> 1);\n')],
+ 'p_neg': [('    lap = MAX_ZERO(maxLap - 1);\n',
+            '    lap = MAX_ZERO(maxLap - 1);\n    DEBUG_PRINT("lap %d\\n", -lap);\n')],
+ 'p_mul': [('    lap = MAX_ZERO(maxLap - 1);\n',
+            '    lap = MAX_ZERO(maxLap - 1);\n    DEBUG_PRINT("lap %d\\n", lap * 3);\n')],
+ 'p_lap8': [('    lap = MAX_ZERO(maxLap - 1);\n',
+             '    lap = MAX_ZERO(maxLap - 1);\n    DEBUG_PRINT("lap %d\\n", lap + 8);\n')],
+ 'p_maxlap': [('    lap = MAX_ZERO(maxLap - 1);\n',
+               '    lap = MAX_ZERO(maxLap - 1);\n    DEBUG_PRINT("lap %d\\n", maxLap);\n')],
+ 'p_bothlap': [('    lap = MAX_ZERO(maxLap - 1);\n',
+                '    lap = MAX_ZERO(maxLap - 1);\n    DEBUG_PRINT("lap %d\\n", maxLap, lap);\n')],
+ 'p_eq': [('    lap = MAX_ZERO(maxLap - 1);\n',
+           '    lap = MAX_ZERO(maxLap - 1);\n    DEBUG_PRINT("lap %d\\n", lap == 0);\n')],
+ 'p_lap1x2': [('    lap = MAX_ZERO(maxLap - 1);\n',
+               '    lap = MAX_ZERO(maxLap - 1);\n    DEBUG_PRINT("lap %d\\n", maxLap + 1, lap + 1);\n')],
+ 'inlfn_both': [('void UpdateWaveZones(void) {\n',
+                 'static inline void CoupleWaveCells(WaveCell* a, WaveCell* b) {\n'
+                 '    s32 diff = (b->height - a->height) >> 5;\n'
+                 '    s32 sum = (b->height + a->height) >> 9;\n'
+                 '    a->velocity += diff - sum;\n'
+                 '    b->velocity -= diff + sum;\n'
+                 '}\n'
+                 '\n'
+                 'void UpdateWaveZones(void) {\n'),
+                ('                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n',
+                 '                        CoupleWaveCells(cell, cur);\n'),
+                ('                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n',
+                 '                        CoupleWaveCells(prev, cur);\n')],
+ 'inlfn_col': [('void UpdateWaveZones(void) {\n',
+                'static inline void CoupleWaveCells(WaveCell* a, WaveCell* b) {\n'
+                '    s32 diff = (b->height - a->height) >> 5;\n'
+                '    s32 sum = (b->height + a->height) >> 9;\n'
+                '    a->velocity += diff - sum;\n'
+                '    b->velocity -= diff + sum;\n'
+                '}\n'
+                '\n'
+                'void UpdateWaveZones(void) {\n'),
+               ('                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n',
+                '                        CoupleWaveCells(cell, cur);\n')],
+ 'inlfn_row': [('void UpdateWaveZones(void) {\n',
+                'static inline void CoupleWaveCells(WaveCell* a, WaveCell* b) {\n'
+                '    s32 diff = (b->height - a->height) >> 5;\n'
+                '    s32 sum = (b->height + a->height) >> 9;\n'
+                '    a->velocity += diff - sum;\n'
+                '    b->velocity -= diff + sum;\n'
+                '}\n'
+                '\n'
+                'void UpdateWaveZones(void) {\n'),
+               ('                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n',
+                '                        CoupleWaveCells(prev, cur);\n')],
+ 'inlfn2_both': [('void UpdateWaveZones(void) {\n',
+                  'static inline void CoupleWaveCells(WaveCell* a, WaveCell* b) {\n'
+                  '    s32 diff;\n'
+                  '    s32 sum;\n'
+                  '\n'
+                  '    diff = (b->height - a->height) >> 5;\n'
+                  '    sum = (b->height + a->height) >> 9;\n'
+                  '    a->velocity += diff - sum;\n'
+                  '    b->velocity -= diff + sum;\n'
+                  '}\n'
+                  '\n'
+                  'void UpdateWaveZones(void) {\n'),
+                 ('                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n',
+                  '                        CoupleWaveCells(cell, cur);\n'),
+                 ('                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n',
+                  '                        CoupleWaveCells(prev, cur);\n')],
+ 'inlfn_both_step': [('void UpdateWaveZones(void) {\n',
+                      'static inline void CoupleWaveCells(WaveCell* a, WaveCell* b) {\n'
+                      '    s32 diff = (b->height - a->height) >> 5;\n'
+                      '    s32 sum = (b->height + a->height) >> 9;\n'
+                      '    a->velocity += diff - sum;\n'
+                      '    b->velocity -= diff + sum;\n'
+                      '}\n'
+                      '\n'
+                      'void UpdateWaveZones(void) {\n'),
+                     ('                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                      '                        cell = cur;\n',
+                      '                        CoupleWaveCells(cell, cur);\n                        cell = cur;\n'),
+                     ('                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                      '                        prev = cur;\n'
+                      '                        cur++;\n',
+                      '                        CoupleWaveCells(prev, cur);\n                        prev = cur++;\n')],
+ 'c_prev_cur__r_left_right__d_cell': [('    WaveCell* cur;\n    s32 p;\n',
+                                       '    WaveCell* cur;\n    WaveCell* left;\n    WaveCell* right;\n    s32 p;\n'),
+                                      ('                    cell = (WaveCell*)zone->cells + col;\n'
+                                       '                    cur = cell + zone->paddedGridWidth;\n'
+                                       '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                       '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                       '                        cell = cur;\n'
+                                       '                        cur += zone->paddedGridWidth;\n'
+                                       '                    }\n',
+                                       '                    prev = (WaveCell*)zone->cells + col;\n'
+                                       '                    cur = prev + zone->paddedGridWidth;\n'
+                                       '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                       '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                       '                        prev = cur;\n'
+                                       '                        cur += zone->paddedGridWidth;\n'
+                                       '                    }\n'),
+                                      ('                    prev = (WaveCell*)zone->cells + row * '
+                                       'zone->paddedGridWidth;\n'
+                                       '                    cur = prev + 1;\n'
+                                       '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                       '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                       '                        prev = cur;\n'
+                                       '                        cur++;\n'
+                                       '                    }\n',
+                                       '                    left = (WaveCell*)zone->cells + row * '
+                                       'zone->paddedGridWidth;\n'
+                                       '                    right = left + 1;\n'
+                                       '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                       '                        COUPLE_WAVE_CELLS(left, right, 5, 9);\n'
+                                       '                        left = right;\n'
+                                       '                        right++;\n'
+                                       '                    }\n'),
+                                      ('            cur = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                       '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                       '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                       '                    cur->height += (cur->velocity * 0x2AA) >> 10;\n'
+                                       '                    cur->velocity -= cur->velocity >> 7;\n'
+                                       '                    cur++;\n'
+                                       '                }\n'
+                                       '                cur += 2;\n',
+                                       '            cell = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                       '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                       '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                       '                    cell->height += (cell->velocity * 0x2AA) >> 10;\n'
+                                       '                    cell->velocity -= cell->velocity >> 7;\n'
+                                       '                    cell++;\n'
+                                       '                }\n'
+                                       '                cell += 2;\n')],
+ 'c_prev_cur__r_left_right__d_cur': [('    WaveCell* cur;\n    s32 p;\n',
+                                      '    WaveCell* cur;\n    WaveCell* left;\n    WaveCell* right;\n    s32 p;\n'),
+                                     ('                    cell = (WaveCell*)zone->cells + col;\n'
+                                      '                    cur = cell + zone->paddedGridWidth;\n'
+                                      '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                      '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                      '                        cell = cur;\n'
+                                      '                        cur += zone->paddedGridWidth;\n'
+                                      '                    }\n',
+                                      '                    prev = (WaveCell*)zone->cells + col;\n'
+                                      '                    cur = prev + zone->paddedGridWidth;\n'
+                                      '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                      '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                      '                        prev = cur;\n'
+                                      '                        cur += zone->paddedGridWidth;\n'
+                                      '                    }\n'),
+                                     ('                    prev = (WaveCell*)zone->cells + row * '
+                                      'zone->paddedGridWidth;\n'
+                                      '                    cur = prev + 1;\n'
+                                      '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                      '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                      '                        prev = cur;\n'
+                                      '                        cur++;\n'
+                                      '                    }\n',
+                                      '                    left = (WaveCell*)zone->cells + row * '
+                                      'zone->paddedGridWidth;\n'
+                                      '                    right = left + 1;\n'
+                                      '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                      '                        COUPLE_WAVE_CELLS(left, right, 5, 9);\n'
+                                      '                        left = right;\n'
+                                      '                        right++;\n'
+                                      '                    }\n'),
+                                     ('            cur = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                      '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                      '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                      '                    cur->height += (cur->velocity * 0x2AA) >> 10;\n'
+                                      '                    cur->velocity -= cur->velocity >> 7;\n'
+                                      '                    cur++;\n'
+                                      '                }\n'
+                                      '                cur += 2;\n',
+                                      '            cur = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                      '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                      '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                      '                    cur->height += (cur->velocity * 0x2AA) >> 10;\n'
+                                      '                    cur->velocity -= cur->velocity >> 7;\n'
+                                      '                    cur++;\n'
+                                      '                }\n'
+                                      '                cur += 2;\n')],
+ 'c_cell_cur__r_left_right__d_cur': [('    WaveCell* cur;\n    s32 p;\n',
+                                      '    WaveCell* cur;\n    WaveCell* left;\n    WaveCell* right;\n    s32 p;\n'),
+                                     ('                    cell = (WaveCell*)zone->cells + col;\n'
+                                      '                    cur = cell + zone->paddedGridWidth;\n'
+                                      '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                      '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                      '                        cell = cur;\n'
+                                      '                        cur += zone->paddedGridWidth;\n'
+                                      '                    }\n',
+                                      '                    cell = (WaveCell*)zone->cells + col;\n'
+                                      '                    cur = cell + zone->paddedGridWidth;\n'
+                                      '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                      '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                      '                        cell = cur;\n'
+                                      '                        cur += zone->paddedGridWidth;\n'
+                                      '                    }\n'),
+                                     ('                    prev = (WaveCell*)zone->cells + row * '
+                                      'zone->paddedGridWidth;\n'
+                                      '                    cur = prev + 1;\n'
+                                      '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                      '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                      '                        prev = cur;\n'
+                                      '                        cur++;\n'
+                                      '                    }\n',
+                                      '                    left = (WaveCell*)zone->cells + row * '
+                                      'zone->paddedGridWidth;\n'
+                                      '                    right = left + 1;\n'
+                                      '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                      '                        COUPLE_WAVE_CELLS(left, right, 5, 9);\n'
+                                      '                        left = right;\n'
+                                      '                        right++;\n'
+                                      '                    }\n'),
+                                     ('            cur = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                      '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                      '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                      '                    cur->height += (cur->velocity * 0x2AA) >> 10;\n'
+                                      '                    cur->velocity -= cur->velocity >> 7;\n'
+                                      '                    cur++;\n'
+                                      '                }\n'
+                                      '                cur += 2;\n',
+                                      '            cur = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                      '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                      '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                      '                    cur->height += (cur->velocity * 0x2AA) >> 10;\n'
+                                      '                    cur->velocity -= cur->velocity >> 7;\n'
+                                      '                    cur++;\n'
+                                      '                }\n'
+                                      '                cur += 2;\n')],
+ 'c_cell_cur__r_left_right__d_cell': [('    WaveCell* cur;\n    s32 p;\n',
+                                       '    WaveCell* cur;\n    WaveCell* left;\n    WaveCell* right;\n    s32 p;\n'),
+                                      ('                    cell = (WaveCell*)zone->cells + col;\n'
+                                       '                    cur = cell + zone->paddedGridWidth;\n'
+                                       '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                       '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                       '                        cell = cur;\n'
+                                       '                        cur += zone->paddedGridWidth;\n'
+                                       '                    }\n',
+                                       '                    cell = (WaveCell*)zone->cells + col;\n'
+                                       '                    cur = cell + zone->paddedGridWidth;\n'
+                                       '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                       '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                       '                        cell = cur;\n'
+                                       '                        cur += zone->paddedGridWidth;\n'
+                                       '                    }\n'),
+                                      ('                    prev = (WaveCell*)zone->cells + row * '
+                                       'zone->paddedGridWidth;\n'
+                                       '                    cur = prev + 1;\n'
+                                       '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                       '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                       '                        prev = cur;\n'
+                                       '                        cur++;\n'
+                                       '                    }\n',
+                                       '                    left = (WaveCell*)zone->cells + row * '
+                                       'zone->paddedGridWidth;\n'
+                                       '                    right = left + 1;\n'
+                                       '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                       '                        COUPLE_WAVE_CELLS(left, right, 5, 9);\n'
+                                       '                        left = right;\n'
+                                       '                        right++;\n'
+                                       '                    }\n'),
+                                      ('            cur = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                       '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                       '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                       '                    cur->height += (cur->velocity * 0x2AA) >> 10;\n'
+                                       '                    cur->velocity -= cur->velocity >> 7;\n'
+                                       '                    cur++;\n'
+                                       '                }\n'
+                                       '                cur += 2;\n',
+                                       '            cell = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                       '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                       '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                       '                    cell->height += (cell->velocity * 0x2AA) >> 10;\n'
+                                       '                    cell->velocity -= cell->velocity >> 7;\n'
+                                       '                    cell++;\n'
+                                       '                }\n'
+                                       '                cell += 2;\n')],
+ 'c_prev_cur__r_left_right__d_right': [('    WaveCell* cur;\n    s32 p;\n',
+                                        '    WaveCell* cur;\n    WaveCell* left;\n    WaveCell* right;\n    s32 p;\n'),
+                                       ('                    cell = (WaveCell*)zone->cells + col;\n'
+                                        '                    cur = cell + zone->paddedGridWidth;\n'
+                                        '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                        '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                        '                        cell = cur;\n'
+                                        '                        cur += zone->paddedGridWidth;\n'
+                                        '                    }\n',
+                                        '                    prev = (WaveCell*)zone->cells + col;\n'
+                                        '                    cur = prev + zone->paddedGridWidth;\n'
+                                        '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                        '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                        '                        prev = cur;\n'
+                                        '                        cur += zone->paddedGridWidth;\n'
+                                        '                    }\n'),
+                                       ('                    prev = (WaveCell*)zone->cells + row * '
+                                        'zone->paddedGridWidth;\n'
+                                        '                    cur = prev + 1;\n'
+                                        '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                        '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                        '                        prev = cur;\n'
+                                        '                        cur++;\n'
+                                        '                    }\n',
+                                        '                    left = (WaveCell*)zone->cells + row * '
+                                        'zone->paddedGridWidth;\n'
+                                        '                    right = left + 1;\n'
+                                        '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                        '                        COUPLE_WAVE_CELLS(left, right, 5, 9);\n'
+                                        '                        left = right;\n'
+                                        '                        right++;\n'
+                                        '                    }\n'),
+                                       ('            cur = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                        '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                        '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                        '                    cur->height += (cur->velocity * 0x2AA) >> 10;\n'
+                                        '                    cur->velocity -= cur->velocity >> 7;\n'
+                                        '                    cur++;\n'
+                                        '                }\n'
+                                        '                cur += 2;\n',
+                                        '            right = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                        '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                        '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                        '                    right->height += (right->velocity * 0x2AA) >> 10;\n'
+                                        '                    right->velocity -= right->velocity >> 7;\n'
+                                        '                    right++;\n'
+                                        '                }\n'
+                                        '                right += 2;\n')],
+ 'c_cell_cur__r_left_right__d_right': [('    WaveCell* cur;\n    s32 p;\n',
+                                        '    WaveCell* cur;\n    WaveCell* left;\n    WaveCell* right;\n    s32 p;\n'),
+                                       ('                    cell = (WaveCell*)zone->cells + col;\n'
+                                        '                    cur = cell + zone->paddedGridWidth;\n'
+                                        '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                        '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                        '                        cell = cur;\n'
+                                        '                        cur += zone->paddedGridWidth;\n'
+                                        '                    }\n',
+                                        '                    cell = (WaveCell*)zone->cells + col;\n'
+                                        '                    cur = cell + zone->paddedGridWidth;\n'
+                                        '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                        '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                        '                        cell = cur;\n'
+                                        '                        cur += zone->paddedGridWidth;\n'
+                                        '                    }\n'),
+                                       ('                    prev = (WaveCell*)zone->cells + row * '
+                                        'zone->paddedGridWidth;\n'
+                                        '                    cur = prev + 1;\n'
+                                        '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                        '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                        '                        prev = cur;\n'
+                                        '                        cur++;\n'
+                                        '                    }\n',
+                                        '                    left = (WaveCell*)zone->cells + row * '
+                                        'zone->paddedGridWidth;\n'
+                                        '                    right = left + 1;\n'
+                                        '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                        '                        COUPLE_WAVE_CELLS(left, right, 5, 9);\n'
+                                        '                        left = right;\n'
+                                        '                        right++;\n'
+                                        '                    }\n'),
+                                       ('            cur = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                        '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                        '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                        '                    cur->height += (cur->velocity * 0x2AA) >> 10;\n'
+                                        '                    cur->velocity -= cur->velocity >> 7;\n'
+                                        '                    cur++;\n'
+                                        '                }\n'
+                                        '                cur += 2;\n',
+                                        '            right = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                        '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                        '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                        '                    right->height += (right->velocity * 0x2AA) >> 10;\n'
+                                        '                    right->velocity -= right->velocity >> 7;\n'
+                                        '                    right++;\n'
+                                        '                }\n'
+                                        '                right += 2;\n')],
+ 'c_prev_cur__r_prev_cur__d_cell': [('    WaveCell* cur;\n    s32 p;\n',
+                                     '    WaveCell* cur;\n    WaveCell* left;\n    WaveCell* right;\n    s32 p;\n'),
+                                    ('                    cell = (WaveCell*)zone->cells + col;\n'
+                                     '                    cur = cell + zone->paddedGridWidth;\n'
+                                     '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                     '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                     '                        cell = cur;\n'
+                                     '                        cur += zone->paddedGridWidth;\n'
+                                     '                    }\n',
+                                     '                    prev = (WaveCell*)zone->cells + col;\n'
+                                     '                    cur = prev + zone->paddedGridWidth;\n'
+                                     '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                     '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                     '                        prev = cur;\n'
+                                     '                        cur += zone->paddedGridWidth;\n'
+                                     '                    }\n'),
+                                    ('                    prev = (WaveCell*)zone->cells + row * '
+                                     'zone->paddedGridWidth;\n'
+                                     '                    cur = prev + 1;\n'
+                                     '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                     '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                     '                        prev = cur;\n'
+                                     '                        cur++;\n'
+                                     '                    }\n',
+                                     '                    prev = (WaveCell*)zone->cells + row * '
+                                     'zone->paddedGridWidth;\n'
+                                     '                    cur = prev + 1;\n'
+                                     '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                     '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                     '                        prev = cur;\n'
+                                     '                        cur++;\n'
+                                     '                    }\n'),
+                                    ('            cur = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                     '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                     '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                     '                    cur->height += (cur->velocity * 0x2AA) >> 10;\n'
+                                     '                    cur->velocity -= cur->velocity >> 7;\n'
+                                     '                    cur++;\n'
+                                     '                }\n'
+                                     '                cur += 2;\n',
+                                     '            cell = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                     '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                     '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                     '                    cell->height += (cell->velocity * 0x2AA) >> 10;\n'
+                                     '                    cell->velocity -= cell->velocity >> 7;\n'
+                                     '                    cell++;\n'
+                                     '                }\n'
+                                     '                cell += 2;\n')],
+ 'c_cell_cur__r_prev_cur__d_cell': [('    WaveCell* cur;\n    s32 p;\n',
+                                     '    WaveCell* cur;\n    WaveCell* left;\n    WaveCell* right;\n    s32 p;\n'),
+                                    ('                    cell = (WaveCell*)zone->cells + col;\n'
+                                     '                    cur = cell + zone->paddedGridWidth;\n'
+                                     '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                     '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                     '                        cell = cur;\n'
+                                     '                        cur += zone->paddedGridWidth;\n'
+                                     '                    }\n',
+                                     '                    cell = (WaveCell*)zone->cells + col;\n'
+                                     '                    cur = cell + zone->paddedGridWidth;\n'
+                                     '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                     '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                     '                        cell = cur;\n'
+                                     '                        cur += zone->paddedGridWidth;\n'
+                                     '                    }\n'),
+                                    ('                    prev = (WaveCell*)zone->cells + row * '
+                                     'zone->paddedGridWidth;\n'
+                                     '                    cur = prev + 1;\n'
+                                     '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                     '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                     '                        prev = cur;\n'
+                                     '                        cur++;\n'
+                                     '                    }\n',
+                                     '                    prev = (WaveCell*)zone->cells + row * '
+                                     'zone->paddedGridWidth;\n'
+                                     '                    cur = prev + 1;\n'
+                                     '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                     '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                     '                        prev = cur;\n'
+                                     '                        cur++;\n'
+                                     '                    }\n'),
+                                    ('            cur = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                     '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                     '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                     '                    cur->height += (cur->velocity * 0x2AA) >> 10;\n'
+                                     '                    cur->velocity -= cur->velocity >> 7;\n'
+                                     '                    cur++;\n'
+                                     '                }\n'
+                                     '                cur += 2;\n',
+                                     '            cell = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                     '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                     '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                     '                    cell->height += (cell->velocity * 0x2AA) >> 10;\n'
+                                     '                    cell->velocity -= cell->velocity >> 7;\n'
+                                     '                    cell++;\n'
+                                     '                }\n'
+                                     '                cell += 2;\n')],
+ 'c_prev_cur__r_cell_cur__d_cell': [('    WaveCell* cur;\n    s32 p;\n',
+                                     '    WaveCell* cur;\n    WaveCell* left;\n    WaveCell* right;\n    s32 p;\n'),
+                                    ('                    cell = (WaveCell*)zone->cells + col;\n'
+                                     '                    cur = cell + zone->paddedGridWidth;\n'
+                                     '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                     '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                     '                        cell = cur;\n'
+                                     '                        cur += zone->paddedGridWidth;\n'
+                                     '                    }\n',
+                                     '                    prev = (WaveCell*)zone->cells + col;\n'
+                                     '                    cur = prev + zone->paddedGridWidth;\n'
+                                     '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                     '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                     '                        prev = cur;\n'
+                                     '                        cur += zone->paddedGridWidth;\n'
+                                     '                    }\n'),
+                                    ('                    prev = (WaveCell*)zone->cells + row * '
+                                     'zone->paddedGridWidth;\n'
+                                     '                    cur = prev + 1;\n'
+                                     '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                     '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                     '                        prev = cur;\n'
+                                     '                        cur++;\n'
+                                     '                    }\n',
+                                     '                    cell = (WaveCell*)zone->cells + row * '
+                                     'zone->paddedGridWidth;\n'
+                                     '                    cur = cell + 1;\n'
+                                     '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                     '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                     '                        cell = cur;\n'
+                                     '                        cur++;\n'
+                                     '                    }\n'),
+                                    ('            cur = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                     '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                     '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                     '                    cur->height += (cur->velocity * 0x2AA) >> 10;\n'
+                                     '                    cur->velocity -= cur->velocity >> 7;\n'
+                                     '                    cur++;\n'
+                                     '                }\n'
+                                     '                cur += 2;\n',
+                                     '            cell = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                     '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                     '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                     '                    cell->height += (cell->velocity * 0x2AA) >> 10;\n'
+                                     '                    cell->velocity -= cell->velocity >> 7;\n'
+                                     '                    cell++;\n'
+                                     '                }\n'
+                                     '                cell += 2;\n')],
+ 'c_prev_cur__r_cell_cur__d_cur': [('    WaveCell* cur;\n    s32 p;\n',
+                                    '    WaveCell* cur;\n    WaveCell* left;\n    WaveCell* right;\n    s32 p;\n'),
+                                   ('                    cell = (WaveCell*)zone->cells + col;\n'
+                                    '                    cur = cell + zone->paddedGridWidth;\n'
+                                    '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                    '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                    '                        cell = cur;\n'
+                                    '                        cur += zone->paddedGridWidth;\n'
+                                    '                    }\n',
+                                    '                    prev = (WaveCell*)zone->cells + col;\n'
+                                    '                    cur = prev + zone->paddedGridWidth;\n'
+                                    '                    for (row = 1; row < zone->paddedGridHeight; row++) {\n'
+                                    '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                    '                        prev = cur;\n'
+                                    '                        cur += zone->paddedGridWidth;\n'
+                                    '                    }\n'),
+                                   ('                    prev = (WaveCell*)zone->cells + row * zone->paddedGridWidth;\n'
+                                    '                    cur = prev + 1;\n'
+                                    '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                    '                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                                    '                        prev = cur;\n'
+                                    '                        cur++;\n'
+                                    '                    }\n',
+                                    '                    cell = (WaveCell*)zone->cells + row * zone->paddedGridWidth;\n'
+                                    '                    cur = cell + 1;\n'
+                                    '                    for (col = 1; col < zone->paddedGridWidth; col++) {\n'
+                                    '                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                                    '                        cell = cur;\n'
+                                    '                        cur++;\n'
+                                    '                    }\n'),
+                                   ('            cur = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                    '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                    '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                    '                    cur->height += (cur->velocity * 0x2AA) >> 10;\n'
+                                    '                    cur->velocity -= cur->velocity >> 7;\n'
+                                    '                    cur++;\n'
+                                    '                }\n'
+                                    '                cur += 2;\n',
+                                    '            cur = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;\n'
+                                    '            for (row = 1; row < zone->paddedGridHeight - 1; row++) {\n'
+                                    '                for (col = 1; col < zone->paddedGridWidth - 1; col++) {\n'
+                                    '                    cur->height += (cur->velocity * 0x2AA) >> 10;\n'
+                                    '                    cur->velocity -= cur->velocity >> 7;\n'
+                                    '                    cur++;\n'
+                                    '                }\n'
+                                    '                cur += 2;\n')]}
 
 TRIED = {'inplace': "2026-12-04: 33/2 against the source's 33/2; seeded from an earlier agent's scratch file",
  'maxLap inplace': "2026-12-04: 144/84 against the source's 33/2; seeded from an earlier agent's scratch file",
@@ -809,4 +1376,30 @@ TRIED = {'inplace': "2026-12-04: 33/2 against the source's 33/2; seeded from an 
  'swapops_row': "2026-12-06: 35/2 against the source's 33/2",
  'diffonly_both': "2026-12-06: 64/14 against the source's 33/2",
  'diffonly_col': "2026-12-06: 42/8 against the source's 33/2",
- 'diffonly_row': "2026-12-06: 55/8 against the source's 33/2"}
+ 'diffonly_row': "2026-12-06: 55/8 against the source's 33/2",
+ 'p_lap1': "2026-12-07: 33/2 against the source's 33/2; fakematch",
+ 'p_bit': "2026-12-07: 33/2 against the source's 33/2; fakematch",
+ 'p_bit2': "2026-12-07: 33/2 against the source's 33/2; fakematch",
+ 'p_shr': "2026-12-07: 28/0 against the source's 33/2; fakematch",
+ 'p_neg': "2026-12-07: 28/0 against the source's 33/2; fakematch",
+ 'p_mul': "2026-12-07: 28/0 against the source's 33/2; fakematch",
+ 'p_lap8': "2026-12-07: 33/2 against the source's 33/2; fakematch",
+ 'p_maxlap': "2026-12-07: 33/2 against the source's 33/2; fakematch",
+ 'p_bothlap': "2026-12-07: 33/2 against the source's 33/2; fakematch",
+ 'p_eq': "2026-12-07: 28/0 against the source's 33/2; fakematch",
+ 'p_lap1x2': "2026-12-07: 33/2 against the source's 33/2; fakematch",
+ 'inlfn_both': "2026-12-07: 66/2 against the source's 33/2",
+ 'inlfn_col': "2026-12-07: 44/2 against the source's 33/2",
+ 'inlfn_row': "2026-12-07: 55/2 against the source's 33/2",
+ 'inlfn2_both': "2026-12-07: 66/2 against the source's 33/2",
+ 'inlfn_both_step': "2026-12-07: 66/2 against the source's 33/2",
+ 'c_prev_cur__r_left_right__d_cell': "2026-12-07: 62/3 against the source's 33/2",
+ 'c_prev_cur__r_left_right__d_cur': "2026-12-07: 50/3 against the source's 33/2",
+ 'c_cell_cur__r_left_right__d_cur': "2026-12-07: 153/84 against the source's 33/2",
+ 'c_cell_cur__r_left_right__d_cell': "2026-12-07: 165/84 against the source's 33/2",
+ 'c_prev_cur__r_left_right__d_right': "2026-12-07: 50/3 against the source's 33/2",
+ 'c_cell_cur__r_left_right__d_right': "2026-12-07: 153/84 against the source's 33/2",
+ 'c_prev_cur__r_prev_cur__d_cell': "2026-12-07: 174/85 against the source's 33/2",
+ 'c_cell_cur__r_prev_cur__d_cell': "2026-12-07: 156/83 against the source's 33/2",
+ 'c_prev_cur__r_cell_cur__d_cell': "2026-12-07: 181/85 against the source's 33/2",
+ 'c_prev_cur__r_cell_cur__d_cur': "2026-12-07: 169/85 against the source's 33/2"}

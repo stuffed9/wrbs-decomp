@@ -1260,6 +1260,12 @@ void WaveGenInit(s32 course, s32 weather) {
 // (cell/cur/col's induction value in the column loop, cur and diff in the row loop). mwcc_sched can't tell, as the
 // preheader holds code hoisted out of the zone loop; `lap = maxLap - 1; lap = MAX_ZERO(lap);`, `maxLap--`, an `if`
 // clamp and other declaration orders of lap and maxLap don't move it.
+// A dead read of lap after the clamp does move it (hoisted out of the zone loop, so any statement of it works):
+// DEBUG_PRINT of `lap / 2`, `-lap`, `lap * 3`, `lap >> 1` or `lap == 0` gives 28 lines, 0 with registers masked, but
+// `lap`, `lap + 1`, `lap + 8`, `1 << (lap + 8)` or `0x100 << lap` don't (left out as a fakematch: no meaning found).
+// The column and row loops' registers stay the same with it; no print_probe read (plain, --arith, --early), no ledger
+// entry and no declaration order fixes them on top of it, nor a static inline for the coupling (39 to 61 lines), nor
+// UpdateOceanRippleSim's names (prev/cur for columns, left/right for rows: 45 lines or worse).
 // Why: the lis of JetSkis is one step higher (lis, addi, then the mr into the j loop's strength-reduced base), and the
 // andc would win the tie. lap computed in the zone loop, maxLap clamped in place, or the clamp written inline in both
 // shifts change much more (144 to 238 lines); `x & ~(x >> 31)` and `lap &= ~(lap >> 31)` change nothing.
