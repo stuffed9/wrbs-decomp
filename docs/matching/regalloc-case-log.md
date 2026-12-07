@@ -35,6 +35,9 @@ Sections, in the order to try them:
   Seen here, not solved: DrawTurboHUD's `&TurboPipsShown[player]`; recomputing it for the clamp's store gives every register but one extra `add` (its `TODO`).
 - **A constant stored twice gets the lower register when its first store is later in the source**, and the order of such stores picks the registers of all the constants.
   Seen here: the "back to the menu" transition matched only as `B = 12; C = 0x60000000; A = 4; D = 4;` although the asm stores `A` first (SaveGhostScreenUpdate and two others); try_variants over all orders is the quickest way.
+- **A chain whose middle value sits in its own register in ours (`add r9, r10, r26; subfic r10, r9, 15`) and in the chain's register in the original (`add r10, r10, r26; subfic r10, r10, 15`): give the middle step its own statement on the variable.**
+  The step then is a web of the variable, coloured with the rest of the chain, where a temp inside one expression is coloured on its own.
+  Seen here: `m = (mask >> shift) & 0xF; m += offset; m = 15 - m;` in both rows, where `m = 15 - (m + offset);` was 13 wrong lines and the split in one row only 12 (WaveBGDrawVariantA, 11).
 - **Two values computed from one variable in swapped volatile registers (`addi r0, rJ, 1; slwi r4, rJ, 4` against ours `addi r4; slwi r0`): the one in the lower register comes later in the source.**
   The later value gets the higher virtual register, so it is coloured first and takes the lowest free one.
   Seen here: `rec = &records[j];` moved above `NewTimeRecordPlace = j + 1;` (UpdateRaceLogic's time records, 246 wrong lines to 234, same instructions).

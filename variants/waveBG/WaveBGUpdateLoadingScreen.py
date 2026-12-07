@@ -2023,7 +2023,608 @@ VARIANTS = {'void_x_mid': [('        WaveBGRippleGrid[index].height = 2048.0f * 
               '    dy = 0;\n    if (WaveBGFirstFrame != 0) {\n        cell')],
  'dy0_before_dx': [('    if (PadStatus[0].stickX < 0) {\n', '    dy = 0;\n    if (PadStatus[0].stickX < 0) {\n')],
  'dxdy0_before_dx': [('    if (PadStatus[0].stickX < 0) {\n',
-                      '    dx = dy = 0;\n    if (PadStatus[0].stickX < 0) {\n')]}
+                      '    dx = dy = 0;\n    if (PadStatus[0].stickX < 0) {\n')],
+ 'maxzero other': [('    WaveBGBrushXOrProgScanChoice =\n        (WaveBGBrushHalfWidth + 1)',
+                    '#undef MAX_ZERO\n'
+                    '#define MAX_ZERO(x) ((x) & ~((x) >> 31))\n'
+                    '    WaveBGBrushXOrProgScanChoice =\n'
+                    '        (WaveBGBrushHalfWidth + 1)'),
+                   ('    // A spinning ring around the brush.\n',
+                    '#undef MAX_ZERO\n'
+                    '#define MAX_ZERO(x) (~((x) >> 31) & (x))\n'
+                    '    // A spinning ring around the brush.\n')],
+ 'clamp sum swapped': [('        (WaveBGBrushHalfWidth + 1) + MAX_ZERO(WaveBGBrushXOrProgScanChoice - '
+                        '(WaveBGBrushHalfWidth + 1));',
+                        '        MAX_ZERO(WaveBGBrushXOrProgScanChoice - (WaveBGBrushHalfWidth + 1)) + '
+                        '(WaveBGBrushHalfWidth + 1);'),
+                       ('    WaveBGBrushY = (WaveBGBrushHalfHeight + 1) + MAX_ZERO(WaveBGBrushY - '
+                        '(WaveBGBrushHalfHeight + 1));',
+                        '    WaveBGBrushY = MAX_ZERO(WaveBGBrushY - (WaveBGBrushHalfHeight + 1)) + '
+                        '(WaveBGBrushHalfHeight + 1);')],
+ 'clamp minus parens': [('(RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) -\n'
+                         '                                   MAX_ZERO((RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) - '
+                         'WaveBGBrushXOrProgScanChoice)',
+                         '(RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) -\n'
+                         '                                   MAX_ZERO(RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth - '
+                         'WaveBGBrushXOrProgScanChoice)'),
+                        ('MAX_ZERO((RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) - WaveBGBrushY)',
+                         'MAX_ZERO(RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight - WaveBGBrushY)')],
+ 'clamp minus hw first': [('(RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) -\n'
+                           '                                   MAX_ZERO((RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) - '
+                           'WaveBGBrushXOrProgScanChoice)',
+                           '(RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) -\n'
+                           '                                   MAX_ZERO(RIPPLE_GRID_W - 2 - (WaveBGBrushHalfWidth + '
+                           'WaveBGBrushXOrProgScanChoice))'),
+                          ('MAX_ZERO((RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) - WaveBGBrushY)',
+                           'MAX_ZERO(RIPPLE_GRID_H - 2 - (WaveBGBrushHalfHeight + WaveBGBrushY))')],
+ 'plus1 inside': [('        (WaveBGBrushHalfWidth + 1) + MAX_ZERO(WaveBGBrushXOrProgScanChoice - (WaveBGBrushHalfWidth '
+                   '+ 1));',
+                   '        WaveBGBrushHalfWidth + 1 + MAX_ZERO(WaveBGBrushXOrProgScanChoice - WaveBGBrushHalfWidth - '
+                   '1);'),
+                  ('    WaveBGBrushY = (WaveBGBrushHalfHeight + 1) + MAX_ZERO(WaveBGBrushY - (WaveBGBrushHalfHeight + '
+                   '1));',
+                   '    WaveBGBrushY = WaveBGBrushHalfHeight + 1 + MAX_ZERO(WaveBGBrushY - WaveBGBrushHalfHeight - '
+                   '1);')],
+ 'dy=dy angle=dy': [('        dy = -1;\n'
+                     '    } else if (PadStatus[0].stickY > 0) {\n'
+                     '        dy = 1;\n'
+                     '    } else {\n'
+                     '        dy = 0;\n'
+                     '    }\n'
+                     '    WaveBGBrushY -= dy;\n',
+                     '        dy = -1;\n'
+                     '    } else if (PadStatus[0].stickY > 0) {\n'
+                     '        dy = 1;\n'
+                     '    } else {\n'
+                     '        dy = 0;\n'
+                     '    }\n'
+                     '    WaveBGBrushY -= dy;\n'),
+                    ('        angle = (i << 12) / 512;\n'
+                     '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                     '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                     '        dy = (i << 12) / 512;\n'
+                     '        x = (s32)(WaveBGBrushHalfWidth * SinTable[dy & 0xFFF]);\n'
+                     '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(dy + 0x400) & 0xFFF]);\n')],
+ 'dy=dy angle=dx': [('        dy = -1;\n'
+                     '    } else if (PadStatus[0].stickY > 0) {\n'
+                     '        dy = 1;\n'
+                     '    } else {\n'
+                     '        dy = 0;\n'
+                     '    }\n'
+                     '    WaveBGBrushY -= dy;\n',
+                     '        dy = -1;\n'
+                     '    } else if (PadStatus[0].stickY > 0) {\n'
+                     '        dy = 1;\n'
+                     '    } else {\n'
+                     '        dy = 0;\n'
+                     '    }\n'
+                     '    WaveBGBrushY -= dy;\n'),
+                    ('        angle = (i << 12) / 512;\n'
+                     '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                     '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                     '        dx = (i << 12) / 512;\n'
+                     '        x = (s32)(WaveBGBrushHalfWidth * SinTable[dx & 0xFFF]);\n'
+                     '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(dx + 0x400) & 0xFFF]);\n')],
+ 'dy=dy angle=interval': [('        dy = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        dy = 1;\n'
+                           '    } else {\n'
+                           '        dy = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= dy;\n',
+                           '        dy = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        dy = 1;\n'
+                           '    } else {\n'
+                           '        dy = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= dy;\n'),
+                          ('        angle = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                           '        interval = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[interval & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(interval + 0x400) & 0xFFF]);\n')],
+ 'dy=dy angle=index': [('        dy = -1;\n'
+                        '    } else if (PadStatus[0].stickY > 0) {\n'
+                        '        dy = 1;\n'
+                        '    } else {\n'
+                        '        dy = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushY -= dy;\n',
+                        '        dy = -1;\n'
+                        '    } else if (PadStatus[0].stickY > 0) {\n'
+                        '        dy = 1;\n'
+                        '    } else {\n'
+                        '        dy = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushY -= dy;\n'),
+                       ('        angle = (i << 12) / 512;\n'
+                        '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                        '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                        '        index = (i << 12) / 512;\n'
+                        '        x = (s32)(WaveBGBrushHalfWidth * SinTable[index & 0xFFF]);\n'
+                        '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(index + 0x400) & 0xFFF]);\n')],
+ 'dy=dx angle=dy': [('        dy = -1;\n'
+                     '    } else if (PadStatus[0].stickY > 0) {\n'
+                     '        dy = 1;\n'
+                     '    } else {\n'
+                     '        dy = 0;\n'
+                     '    }\n'
+                     '    WaveBGBrushY -= dy;\n',
+                     '        dx = -1;\n'
+                     '    } else if (PadStatus[0].stickY > 0) {\n'
+                     '        dx = 1;\n'
+                     '    } else {\n'
+                     '        dx = 0;\n'
+                     '    }\n'
+                     '    WaveBGBrushY -= dx;\n'),
+                    ('        angle = (i << 12) / 512;\n'
+                     '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                     '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                     '        dy = (i << 12) / 512;\n'
+                     '        x = (s32)(WaveBGBrushHalfWidth * SinTable[dy & 0xFFF]);\n'
+                     '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(dy + 0x400) & 0xFFF]);\n')],
+ 'dy=dx angle=dx': [('        dy = -1;\n'
+                     '    } else if (PadStatus[0].stickY > 0) {\n'
+                     '        dy = 1;\n'
+                     '    } else {\n'
+                     '        dy = 0;\n'
+                     '    }\n'
+                     '    WaveBGBrushY -= dy;\n',
+                     '        dx = -1;\n'
+                     '    } else if (PadStatus[0].stickY > 0) {\n'
+                     '        dx = 1;\n'
+                     '    } else {\n'
+                     '        dx = 0;\n'
+                     '    }\n'
+                     '    WaveBGBrushY -= dx;\n'),
+                    ('        angle = (i << 12) / 512;\n'
+                     '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                     '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                     '        dx = (i << 12) / 512;\n'
+                     '        x = (s32)(WaveBGBrushHalfWidth * SinTable[dx & 0xFFF]);\n'
+                     '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(dx + 0x400) & 0xFFF]);\n')],
+ 'dy=dx angle=interval': [('        dy = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        dy = 1;\n'
+                           '    } else {\n'
+                           '        dy = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= dy;\n',
+                           '        dx = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        dx = 1;\n'
+                           '    } else {\n'
+                           '        dx = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= dx;\n'),
+                          ('        angle = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                           '        interval = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[interval & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(interval + 0x400) & 0xFFF]);\n')],
+ 'dy=dx angle=index': [('        dy = -1;\n'
+                        '    } else if (PadStatus[0].stickY > 0) {\n'
+                        '        dy = 1;\n'
+                        '    } else {\n'
+                        '        dy = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushY -= dy;\n',
+                        '        dx = -1;\n'
+                        '    } else if (PadStatus[0].stickY > 0) {\n'
+                        '        dx = 1;\n'
+                        '    } else {\n'
+                        '        dx = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushY -= dx;\n'),
+                       ('        angle = (i << 12) / 512;\n'
+                        '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                        '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                        '        index = (i << 12) / 512;\n'
+                        '        x = (s32)(WaveBGBrushHalfWidth * SinTable[index & 0xFFF]);\n'
+                        '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(index + 0x400) & 0xFFF]);\n')],
+ 'dy=interval angle=angle': [('        dy = -1;\n'
+                              '    } else if (PadStatus[0].stickY > 0) {\n'
+                              '        dy = 1;\n'
+                              '    } else {\n'
+                              '        dy = 0;\n'
+                              '    }\n'
+                              '    WaveBGBrushY -= dy;\n',
+                              '        interval = -1;\n'
+                              '    } else if (PadStatus[0].stickY > 0) {\n'
+                              '        interval = 1;\n'
+                              '    } else {\n'
+                              '        interval = 0;\n'
+                              '    }\n'
+                              '    WaveBGBrushY -= interval;\n'),
+                             ('        angle = (i << 12) / 512;\n'
+                              '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                              '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                              '        angle = (i << 12) / 512;\n'
+                              '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                              '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n')],
+ 'dy=interval angle=dy': [('        dy = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        dy = 1;\n'
+                           '    } else {\n'
+                           '        dy = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= dy;\n',
+                           '        interval = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        interval = 1;\n'
+                           '    } else {\n'
+                           '        interval = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= interval;\n'),
+                          ('        angle = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                           '        dy = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[dy & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(dy + 0x400) & 0xFFF]);\n')],
+ 'dy=interval angle=dx': [('        dy = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        dy = 1;\n'
+                           '    } else {\n'
+                           '        dy = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= dy;\n',
+                           '        interval = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        interval = 1;\n'
+                           '    } else {\n'
+                           '        interval = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= interval;\n'),
+                          ('        angle = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                           '        dx = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[dx & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(dx + 0x400) & 0xFFF]);\n')],
+ 'dy=interval angle=interval': [('        dy = -1;\n'
+                                 '    } else if (PadStatus[0].stickY > 0) {\n'
+                                 '        dy = 1;\n'
+                                 '    } else {\n'
+                                 '        dy = 0;\n'
+                                 '    }\n'
+                                 '    WaveBGBrushY -= dy;\n',
+                                 '        interval = -1;\n'
+                                 '    } else if (PadStatus[0].stickY > 0) {\n'
+                                 '        interval = 1;\n'
+                                 '    } else {\n'
+                                 '        interval = 0;\n'
+                                 '    }\n'
+                                 '    WaveBGBrushY -= interval;\n'),
+                                ('        angle = (i << 12) / 512;\n'
+                                 '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                                 '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                                 '        interval = (i << 12) / 512;\n'
+                                 '        x = (s32)(WaveBGBrushHalfWidth * SinTable[interval & 0xFFF]);\n'
+                                 '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(interval + 0x400) & 0xFFF]);\n')],
+ 'dy=interval angle=index': [('        dy = -1;\n'
+                              '    } else if (PadStatus[0].stickY > 0) {\n'
+                              '        dy = 1;\n'
+                              '    } else {\n'
+                              '        dy = 0;\n'
+                              '    }\n'
+                              '    WaveBGBrushY -= dy;\n',
+                              '        interval = -1;\n'
+                              '    } else if (PadStatus[0].stickY > 0) {\n'
+                              '        interval = 1;\n'
+                              '    } else {\n'
+                              '        interval = 0;\n'
+                              '    }\n'
+                              '    WaveBGBrushY -= interval;\n'),
+                             ('        angle = (i << 12) / 512;\n'
+                              '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                              '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                              '        index = (i << 12) / 512;\n'
+                              '        x = (s32)(WaveBGBrushHalfWidth * SinTable[index & 0xFFF]);\n'
+                              '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(index + 0x400) & 0xFFF]);\n')],
+ 'dy=index angle=angle': [('        dy = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        dy = 1;\n'
+                           '    } else {\n'
+                           '        dy = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= dy;\n',
+                           '        index = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        index = 1;\n'
+                           '    } else {\n'
+                           '        index = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= index;\n'),
+                          ('        angle = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                           '        angle = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n')],
+ 'dy=index angle=dy': [('        dy = -1;\n'
+                        '    } else if (PadStatus[0].stickY > 0) {\n'
+                        '        dy = 1;\n'
+                        '    } else {\n'
+                        '        dy = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushY -= dy;\n',
+                        '        index = -1;\n'
+                        '    } else if (PadStatus[0].stickY > 0) {\n'
+                        '        index = 1;\n'
+                        '    } else {\n'
+                        '        index = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushY -= index;\n'),
+                       ('        angle = (i << 12) / 512;\n'
+                        '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                        '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                        '        dy = (i << 12) / 512;\n'
+                        '        x = (s32)(WaveBGBrushHalfWidth * SinTable[dy & 0xFFF]);\n'
+                        '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(dy + 0x400) & 0xFFF]);\n')],
+ 'dy=index angle=dx': [('        dy = -1;\n'
+                        '    } else if (PadStatus[0].stickY > 0) {\n'
+                        '        dy = 1;\n'
+                        '    } else {\n'
+                        '        dy = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushY -= dy;\n',
+                        '        index = -1;\n'
+                        '    } else if (PadStatus[0].stickY > 0) {\n'
+                        '        index = 1;\n'
+                        '    } else {\n'
+                        '        index = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushY -= index;\n'),
+                       ('        angle = (i << 12) / 512;\n'
+                        '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                        '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                        '        dx = (i << 12) / 512;\n'
+                        '        x = (s32)(WaveBGBrushHalfWidth * SinTable[dx & 0xFFF]);\n'
+                        '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(dx + 0x400) & 0xFFF]);\n')],
+ 'dy=index angle=interval': [('        dy = -1;\n'
+                              '    } else if (PadStatus[0].stickY > 0) {\n'
+                              '        dy = 1;\n'
+                              '    } else {\n'
+                              '        dy = 0;\n'
+                              '    }\n'
+                              '    WaveBGBrushY -= dy;\n',
+                              '        index = -1;\n'
+                              '    } else if (PadStatus[0].stickY > 0) {\n'
+                              '        index = 1;\n'
+                              '    } else {\n'
+                              '        index = 0;\n'
+                              '    }\n'
+                              '    WaveBGBrushY -= index;\n'),
+                             ('        angle = (i << 12) / 512;\n'
+                              '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                              '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                              '        interval = (i << 12) / 512;\n'
+                              '        x = (s32)(WaveBGBrushHalfWidth * SinTable[interval & 0xFFF]);\n'
+                              '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(interval + 0x400) & 0xFFF]);\n')],
+ 'dy=index angle=index': [('        dy = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        dy = 1;\n'
+                           '    } else {\n'
+                           '        dy = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= dy;\n',
+                           '        index = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        index = 1;\n'
+                           '    } else {\n'
+                           '        index = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= index;\n'),
+                          ('        angle = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                           '        index = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[index & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(index + 0x400) & 0xFFF]);\n')],
+ 'dy=angle angle=angle': [('        dy = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        dy = 1;\n'
+                           '    } else {\n'
+                           '        dy = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= dy;\n',
+                           '        angle = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        angle = 1;\n'
+                           '    } else {\n'
+                           '        angle = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= angle;\n'),
+                          ('        angle = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                           '        angle = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n')],
+ 'dy=angle angle=dy': [('        dy = -1;\n'
+                        '    } else if (PadStatus[0].stickY > 0) {\n'
+                        '        dy = 1;\n'
+                        '    } else {\n'
+                        '        dy = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushY -= dy;\n',
+                        '        angle = -1;\n'
+                        '    } else if (PadStatus[0].stickY > 0) {\n'
+                        '        angle = 1;\n'
+                        '    } else {\n'
+                        '        angle = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushY -= angle;\n'),
+                       ('        angle = (i << 12) / 512;\n'
+                        '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                        '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                        '        dy = (i << 12) / 512;\n'
+                        '        x = (s32)(WaveBGBrushHalfWidth * SinTable[dy & 0xFFF]);\n'
+                        '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(dy + 0x400) & 0xFFF]);\n')],
+ 'dy=angle angle=dx': [('        dy = -1;\n'
+                        '    } else if (PadStatus[0].stickY > 0) {\n'
+                        '        dy = 1;\n'
+                        '    } else {\n'
+                        '        dy = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushY -= dy;\n',
+                        '        angle = -1;\n'
+                        '    } else if (PadStatus[0].stickY > 0) {\n'
+                        '        angle = 1;\n'
+                        '    } else {\n'
+                        '        angle = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushY -= angle;\n'),
+                       ('        angle = (i << 12) / 512;\n'
+                        '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                        '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                        '        dx = (i << 12) / 512;\n'
+                        '        x = (s32)(WaveBGBrushHalfWidth * SinTable[dx & 0xFFF]);\n'
+                        '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(dx + 0x400) & 0xFFF]);\n')],
+ 'dy=angle angle=interval': [('        dy = -1;\n'
+                              '    } else if (PadStatus[0].stickY > 0) {\n'
+                              '        dy = 1;\n'
+                              '    } else {\n'
+                              '        dy = 0;\n'
+                              '    }\n'
+                              '    WaveBGBrushY -= dy;\n',
+                              '        angle = -1;\n'
+                              '    } else if (PadStatus[0].stickY > 0) {\n'
+                              '        angle = 1;\n'
+                              '    } else {\n'
+                              '        angle = 0;\n'
+                              '    }\n'
+                              '    WaveBGBrushY -= angle;\n'),
+                             ('        angle = (i << 12) / 512;\n'
+                              '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                              '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                              '        interval = (i << 12) / 512;\n'
+                              '        x = (s32)(WaveBGBrushHalfWidth * SinTable[interval & 0xFFF]);\n'
+                              '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(interval + 0x400) & 0xFFF]);\n')],
+ 'dy=angle angle=index': [('        dy = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        dy = 1;\n'
+                           '    } else {\n'
+                           '        dy = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= dy;\n',
+                           '        angle = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        angle = 1;\n'
+                           '    } else {\n'
+                           '        angle = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= angle;\n'),
+                          ('        angle = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                           '        index = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[index & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(index + 0x400) & 0xFFF]);\n')],
+ 'dy=y angle=angle': [('        dy = -1;\n'
+                       '    } else if (PadStatus[0].stickY > 0) {\n'
+                       '        dy = 1;\n'
+                       '    } else {\n'
+                       '        dy = 0;\n'
+                       '    }\n'
+                       '    WaveBGBrushY -= dy;\n',
+                       '        y = -1;\n'
+                       '    } else if (PadStatus[0].stickY > 0) {\n'
+                       '        y = 1;\n'
+                       '    } else {\n'
+                       '        y = 0;\n'
+                       '    }\n'
+                       '    WaveBGBrushY -= y;\n'),
+                      ('        angle = (i << 12) / 512;\n'
+                       '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                       '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                       '        angle = (i << 12) / 512;\n'
+                       '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                       '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n')],
+ 'dy=y angle=dy': [('        dy = -1;\n'
+                    '    } else if (PadStatus[0].stickY > 0) {\n'
+                    '        dy = 1;\n'
+                    '    } else {\n'
+                    '        dy = 0;\n'
+                    '    }\n'
+                    '    WaveBGBrushY -= dy;\n',
+                    '        y = -1;\n'
+                    '    } else if (PadStatus[0].stickY > 0) {\n'
+                    '        y = 1;\n'
+                    '    } else {\n'
+                    '        y = 0;\n'
+                    '    }\n'
+                    '    WaveBGBrushY -= y;\n'),
+                   ('        angle = (i << 12) / 512;\n'
+                    '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                    '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                    '        dy = (i << 12) / 512;\n'
+                    '        x = (s32)(WaveBGBrushHalfWidth * SinTable[dy & 0xFFF]);\n'
+                    '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(dy + 0x400) & 0xFFF]);\n')],
+ 'dy=y angle=dx': [('        dy = -1;\n'
+                    '    } else if (PadStatus[0].stickY > 0) {\n'
+                    '        dy = 1;\n'
+                    '    } else {\n'
+                    '        dy = 0;\n'
+                    '    }\n'
+                    '    WaveBGBrushY -= dy;\n',
+                    '        y = -1;\n'
+                    '    } else if (PadStatus[0].stickY > 0) {\n'
+                    '        y = 1;\n'
+                    '    } else {\n'
+                    '        y = 0;\n'
+                    '    }\n'
+                    '    WaveBGBrushY -= y;\n'),
+                   ('        angle = (i << 12) / 512;\n'
+                    '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                    '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                    '        dx = (i << 12) / 512;\n'
+                    '        x = (s32)(WaveBGBrushHalfWidth * SinTable[dx & 0xFFF]);\n'
+                    '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(dx + 0x400) & 0xFFF]);\n')],
+ 'dy=y angle=interval': [('        dy = -1;\n'
+                          '    } else if (PadStatus[0].stickY > 0) {\n'
+                          '        dy = 1;\n'
+                          '    } else {\n'
+                          '        dy = 0;\n'
+                          '    }\n'
+                          '    WaveBGBrushY -= dy;\n',
+                          '        y = -1;\n'
+                          '    } else if (PadStatus[0].stickY > 0) {\n'
+                          '        y = 1;\n'
+                          '    } else {\n'
+                          '        y = 0;\n'
+                          '    }\n'
+                          '    WaveBGBrushY -= y;\n'),
+                         ('        angle = (i << 12) / 512;\n'
+                          '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                          '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                          '        interval = (i << 12) / 512;\n'
+                          '        x = (s32)(WaveBGBrushHalfWidth * SinTable[interval & 0xFFF]);\n'
+                          '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(interval + 0x400) & 0xFFF]);\n')],
+ 'dy=y angle=index': [('        dy = -1;\n'
+                       '    } else if (PadStatus[0].stickY > 0) {\n'
+                       '        dy = 1;\n'
+                       '    } else {\n'
+                       '        dy = 0;\n'
+                       '    }\n'
+                       '    WaveBGBrushY -= dy;\n',
+                       '        y = -1;\n'
+                       '    } else if (PadStatus[0].stickY > 0) {\n'
+                       '        y = 1;\n'
+                       '    } else {\n'
+                       '        y = 0;\n'
+                       '    }\n'
+                       '    WaveBGBrushY -= y;\n'),
+                      ('        angle = (i << 12) / 512;\n'
+                       '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                       '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                       '        index = (i << 12) / 512;\n'
+                       '        x = (s32)(WaveBGBrushHalfWidth * SinTable[index & 0xFFF]);\n'
+                       '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(index + 0x400) & 0xFFF]);\n')]}
 
 TRIED = {'void_x_mid': "2026-12-04: 44/0 against the source's 44/0; seeded from an earlier agent's scratch file",
  'bare_x_mid': "2026-12-04: 44/0 against the source's 44/0; seeded from an earlier agent's scratch file",
@@ -2247,4 +2848,37 @@ TRIED = {'void_x_mid': "2026-12-04: 44/0 against the source's 44/0; seeded from 
  'decl_dxdy0': "2026-12-07: 44/0 against the source's 44/0",
  'top_dy0': "2026-12-07: 44/0 against the source's 44/0",
  'dy0_before_dx': "2026-12-07: 44/0 against the source's 44/0",
- 'dxdy0_before_dx': "2026-12-07: 44/0 against the source's 44/0"}
+ 'dxdy0_before_dx': "2026-12-07: 44/0 against the source's 44/0",
+ 'maxzero other': "2026-12-07: 44/0 against the source's 44/0",
+ 'clamp sum swapped': "2026-12-07: 44/0 against the source's 44/0",
+ 'clamp minus parens': "2026-12-07: 44/0 against the source's 44/0",
+ 'clamp minus hw first': "2026-12-07: 62/33 against the source's 44/0",
+ 'plus1 inside': "2026-12-07: 77/50 against the source's 44/0",
+ 'dy=dy angle=dy': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=dy angle=dx': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=dy angle=interval': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=dy angle=index': "2026-12-07: 134/44 against the source's 44/0; fakematch",
+ 'dy=dx angle=dy': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=dx angle=dx': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=dx angle=interval': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=dx angle=index': "2026-12-07: 210/94 against the source's 44/0; fakematch",
+ 'dy=interval angle=angle': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=interval angle=dy': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=interval angle=dx': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=interval angle=interval': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=interval angle=index': "2026-12-07: 210/94 against the source's 44/0; fakematch",
+ 'dy=index angle=angle': "2026-12-07: 44/0 against the source's 44/0; fakematch",
+ 'dy=index angle=dy': "2026-12-07: 44/0 against the source's 44/0; fakematch",
+ 'dy=index angle=dx': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=index angle=interval': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=index angle=index': "2026-12-07: 210/94 against the source's 44/0; fakematch",
+ 'dy=angle angle=angle': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=angle angle=dy': "2026-12-07: 44/0 against the source's 44/0; fakematch",
+ 'dy=angle angle=dx': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=angle angle=interval': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=angle angle=index': "2026-12-07: 134/44 against the source's 44/0; fakematch",
+ 'dy=y angle=angle': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=y angle=dy': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=y angle=dx': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=y angle=interval': "2026-12-07: 109/64 against the source's 44/0; fakematch",
+ 'dy=y angle=index': "2026-12-07: 210/94 against the source's 44/0; fakematch"}
