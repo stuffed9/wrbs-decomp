@@ -76,29 +76,11 @@ void FreeJetSkiShadow(void) {
     JetSkiShadowTexData = NULL;
 }
 
-// TODO: register allocation in the last draw loop: the original has the LOD table address, count
-// and the submesh counter in r30, r29, r28; ours in r29, r28, r30. With j as that loop's counter
-// instead of i, more registers differ.
-// Also tried: a new counter `k` at every declaration position, `i`/`j` as the outer counter with
-// `first` as the start, every position of `i` and of `j`, and rewrite_search (nothing).
-// mwcc_explain: count is coloured early (high degree) and takes r28, which the second loop's counter
-// claimed; in the original the last loop's counter must be coloured before the hoisted LOD address.
-// No declaration order or single value created elsewhere fixes it, and no mwcc_whatif reversal helps.
-// Also tried: a static inline for the two identical submesh loops (frame grows; try_variants 20 to 138), count as a
-// ternary or in j, `int`/`u16` count, every inner/outer counter pair of the two loops with a new `k`,
-// 5 minutes of permuter (nothing below the base score).
-// Also tried (2026-12): a while loop, a SubMesh pointer, count before the matrix loop or as `-= 3`, i/j swapped
-// in each of the four loops (16 combinations), a new counter and/or a second obj at every declaration position
-// (none below 10 masked). mwcc_explain's annealing (100000 iterations, seeds 2 and 3) gives every register only with
-// the counter numbered next to obj plus one more neighbour for it or for first, which no spelling found gives.
-// Also tried: block-scope declarations (obj, the inner counter or count in the loop or if blocks), first as a
-// ternary, either if/else inverted, JetSkiLodPerWindow as [4][8] like wave.c (no change).
-// Also tried: static inlines for the water clip block or one submesh (same code), for one object's submesh loop
-// (10 to 24 in the last loop alone, 95 in both), count kept in i with j as the last inner counter, the matrix loop
-// counting in j or in count (19 to 28), and 15 more minutes of permuter. mwcc_explain's annealing with link edits
-// (seed 7) needs the counter numbered just after obj and also live beside the second loop's outer counter.
-// Also tried: j as the last inner counter with all 720 orders of the six locals, `scene` and CurScenePtr
-// assigned in other orders or statements, color's r/g/b set late (all 10 or worse); rewrite_search again (nothing).
+// fabricated: the last loop in RenderP1JetSkiShadowTexture needs it for its registers
+static inline GeomStruct* GetSceneObject(Scene* scene, s32 i) {
+    return (GeomStruct*)scene->objectPtrArray[i];
+}
+
 void RenderP1JetSkiShadowTexture(void) {
     Mtx mv;
     Mtx44 proj;
@@ -217,15 +199,15 @@ void RenderP1JetSkiShadowTexture(void) {
         count = scene->numObjects;
     }
     for (; first < count; first++) {
-        obj = (GeomStruct*)scene->objectPtrArray[first];
-        for (i = 0; i < obj->numSubMeshes; i++) {
-            SetSubMeshVtxDescFmtAndArrays(obj, i);
-            SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);
+        obj = GetSceneObject(scene, first);
+        for (j = 0; j < obj->numSubMeshes; j++) {
+            SetSubMeshVtxDescFmtAndArrays(obj, j);
+            SetMaterialTextures(obj->subMeshes[j].materialIdx, 0);
             if (JetSkiLodPerWindow[0][0] % 4 != 2) {
                 LoadWaterClipTexMtxs(sJetSkiViewPosMtx[first]);
                 AddWaterClipTevStages(1, 1, 1);
             }
-            GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);
+            GXCallDisplayList(obj->subMeshes[j].dl->data, obj->subMeshes[j].dl->size);
         }
     }
 
