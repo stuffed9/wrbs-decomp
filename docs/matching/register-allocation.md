@@ -98,6 +98,7 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
   Not kept in either: no meaning was found for the printed value.
   The user ruled all four of these (InitCourseNST, InitWallCollisionGrid, InitTerrainCollisionGrid, CourseSelectCycleCourse) fakematches for now (2026-12-06): the mechanism is real, but none of the dead values reads like something a developer wrote, so they stay as leads for finding a plausible variation, not as matches.
   `print_probe.py --arith` searches for these dead values in any function: a hit says that the original had one there, not which one.
+  A dead value needs no carry chain: in UpdateWaveZones a dead `-lap`, `lap * 3`, `lap >> 1` or `lap == 0` after the clamp moves the `andc` of lap ahead of a `lis` (2 masked lines to 0) like `lap / 2`, while `lap + 1`, `lap + 8` and `1 << (lap + 8)`, which fold into the existing `lap + 8`, don't (not solved: its loops' registers stay wrong, see its `TODO`).
 - **A named local that feeds a call argument moves its computation before the argument moves**: if the original computes an argument in `r3` before setting up `r3`, the value was a local.
 - **A constant used twice from one register (`li rN, K` next to a use of `rV` that also holds `K`) is one variable.**
 - **The store order of a chained assignment names the inner target**, and the chain changes the colouring of the whole function.
