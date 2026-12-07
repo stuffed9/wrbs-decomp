@@ -4,7 +4,7 @@ Compiler version and flags, `fp_contract`, float constants, float arithmetic and
 Integer types, signedness, casts, parameter widths, prototypes and call arguments are in [types-and-arguments.md](types-and-arguments.md).
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
-- Game code: GC/1.0, 1.1 or 1.2.5 (we use 1.2.5).
+- Game code: GC/1.2.5 with the flags in configure.py, settled: 1.0 and 1.1 compile it identically, and no other version or flag is a lead.
   Seen here: three wrFreeRoam functions (`DrawFreeRoamMap`, `UpdateFreeRoamMapIconRotation`, `DrawFreeRoamCompass`) get the same score on all three versions, and 1.1p1 is worse (`DrawFreeRoamCompass` goes from 0 to 58 wrong lines), so the version doesn't explain their stack differences.
   Not 1.2.5n: the game has instructions scheduled after `addi r1, r1, N` (stack frame freed), which the 1.2.5n patch prevents.
   Not 1.3+: those store LR after the `stwu`, the game stores it before (`mflr r0; stw r0, 0x4(r1); stwu ...`).

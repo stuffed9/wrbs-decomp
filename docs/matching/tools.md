@@ -79,6 +79,7 @@ It compiles each variant with the unit's flags from `build.ninja` in a temp dir 
   The lines are `version_diff.py`'s, with offsets, branch targets and the frame size masked, so `masked` counts the registers and `left` doesn't.
 - **`--mw-version GC/1.2.5n`** compiles with another compiler from `build/compilers`, to check whether a spelling that doesn't match would with a nearby version.
   Seen here: the 15 spellings of RaiseCrouchDip's clamp rank the same with GC/1.0, 1.1, 1.2.5 and 1.2.5n; 1.2.5n adds only its 2-line epilogue difference (`mtlr` after the `addi r1`).
+  The version and flags are settled (see [compiler-facts.md](compiler-facts.md)): this option is for the SDK and library units, not a lead for a stuck game function.
 
 It prints the best variants with two counts and the rank of the current source among them:
 `masked` is `func_diff.py`'s count with symbol names masked, and `left` is `near_misses.py`'s `left`, with registers and `r1` offsets masked too (`addi rX, r1, N` is not masked, so a frame that is off still counts there).

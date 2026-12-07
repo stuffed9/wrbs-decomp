@@ -8,7 +8,7 @@ Where a fact comes from:
 
 - **Seen here**: we hit it in WRBS.
 - **(SMS)**: measured by the Super Mario Sunshine decomp (`refs/sms/docs/AGENT_MATCHING_TIPS.md`).
-  SMS uses GC/1.2.5 like us, but it is C++ with `-inline deferred`, and we may really be on 1.0 or 1.1.
+  SMS uses GC/1.2.5 like us, but it is C++ with `-inline deferred`.
   Treat these as strong leads, not facts, until a WRBS function confirms one: then change the mark to "Seen here".
 - Other facts name their source (melee wiki, tww docs).
 
@@ -23,6 +23,10 @@ Fix the differences in this order (SMS):
 3. instruction selection,
 4. registers,
 5. the stack frame.
+
+**The compiler version and flags are settled: don't try others for a stuck function.**
+GC/1.0 and 1.1 give the same code as our 1.2.5 for every function tried, and every other flag breaks hundreds of matched functions without helping a stuck one (sweep of 2026-12-07, in [compiler-facts.md](matching/compiler-facts.md)).
+A function that doesn't match differs in its source.
 
 The frame, the prologue/epilogue shape and the registers look easy but are the hardest to fix directly.
 They often fix themselves when steps 1 to 3 are right.
