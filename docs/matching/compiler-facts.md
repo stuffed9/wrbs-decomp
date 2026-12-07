@@ -48,6 +48,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The same for a `u8` argument: `lwz r0; clrlwi r3, r0, 24` after the `fctiwz` is `GXSetPointSize((s32)(24.0f + ...), ...)`, where `(u8)(...)` or no cast loaded the word straight into `r3` (WaveBGDrawVariantC).
 - **`x += -2.0f` vs `x -= 2.0f`**: the first gives `fadds` with a `-2.0` constant, the second `fsubs` with `2.0` (UpdateLighthouseBeam).
 - **A 1-iteration `for (i = 0; i < 1; i++)`** keeps `i` in a register (`li r0, 0; slwi r0, r0, 5`) when it indexes an array of structs, with the base reused from a neighbouring `.bss` object (InitLighthouse).
+  There the loop has a reason: it fetches the TPL's textures, whose count the `OSPanic` just before checks against 1; a one-trip loop with no such count is a fakematch (WaveBGDrawVariantC's, kept as a marked one).
 - **Write folded constants as expressions.** MWCC folds `1.0f / 16` and `(f32)(M_PI / 180.0)` into one `.sdata2` constant, so the expression matches the same bytes as the decimal and is what a person would write (see Goal in `../../CLAUDE.md`).
   The cast to `f32` is needed: `M_PI / 180.0 * x` is double arithmetic (`fmul` + `frsp`), `(f32)(M_PI / 180.0) * x` gives `fmuls` (wrLighthouse).
   Some TUs use a truncated `3.14159f` instead of `M_PI`; check the constant before choosing.

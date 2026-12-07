@@ -7,7 +7,7 @@ With `-inline auto`, MWCC inlines small functions on its own, so a `static` help
 Missing inlines explain many odd shapes: a `goto`-like jump, repeated lookups, a frame that is too small, registers that don't fit.
 The original authors also copied code by hand, so don't assume every repeated block is an inline.
 
-- **The 15-statement gate**: a function is inlinable only with at most 15 statements and at most 1024 bytes of locals (`CInline_IsSmallFunction`).
+- **The 15-statement gate**: a function is inlinable only with at most 15 statements and at most 1024 bytes of locals (`check_statement_count_and_locals_size` in `CInline.c`, which doesn't count `ST_NOP` and `ST_LABEL` statements).
   The decision is per function, so it is the same at every call site: a difference between two sites is never caused by the callee.
   Counting: a declaration with an initializer is 1, one without is 0, `if (c) x;` is 2, `while`/`for` is 4, `return` is 1 (also the implicit one at the end of a `void` function), `break`/`continue` is 1, `(void)0;` is 1, `{}` and `;` are 0, an `&&` chain in one `if` is still 1.
   An `||` chain is not: `if (t < 0.0f || t > 1.0f) { return 0; }` counts 3, measured by SegmentsIntersect2D, whose two such tests put a body of 14 by the count above over the gate (16), where 12 was inlined into PredictWallHitAhead.
@@ -105,7 +105,8 @@ The original authors also copied code by hand, so don't assume every repeated bl
   Seen here: `GetStuntModeCourseEnv(&waves, &weather)` (fabricated, the shape of GetCourseSfxEnvIdsMaybe_8009b9e0's stunt branch, with `state`, `course` and `variant` locals and a dead `*waves` store) fixed every register of DrawStuntModeCourseSelect (32 masked wrong lines to 13, frame left) and DrawMultiplayerStuntModeCourseSelect (32 to 15), and matched DrawStuntModeCourseSelectWeatherFadeOut (12 to 0).
   The same lookup written in the caller, with a `state` or `difficulty` local, or as an inline that returns the weather, did not.
 - **A global loaded inside a repeated block, after the work that comes before it, where an inline's argument is evaluated at the call: a macro.**
-  Seen here: the radius `JETSKI_SPHERE_RADIUS + StartLinePoleRadius` is loaded after the `fdivs` in each pole block of CollideProbeWithBuoys; as an inline function's argument it was added before the `sqrtf` and each expansion cost stack slots (frame 0x58), as a macro argument it moved after the divide (frame 0x48, the original's is 0x38; not solved).
+  Seen here: the radius `JETSKI_SPHERE_RADIUS + StartLinePoleRadius` is loaded after the `fdivs` in each pole block of CollideProbeWithBuoys; as an inline function's argument it was added before the `sqrtf` and each expansion cost stack slots (frame 0x58), as a macro argument it moved after the divide (frame 0x48, the original's is 0x38).
+  The function matched with the pole code as a macro (marked `// fabricated` in wrCollision.c) and a `buoys = TrackBuoyArray` local, which builds the array's address before `NumBuoys` is loaded.
   An inline helper called from another inline helper is not inlined (`bl PushProbeHullPoints` in each pole block).
 - **Loops at the end of a function whose counter and pointer are in each other's registers, with the rest matching, can be a `static` helper with its own counter.**
   Seen here: the code that frees a finished one-shot (`memset`, a search loop, a shift-down loop, `Num--`) as `static void FreeSoundInstance(SoundInstance* inst)` with its own `int j` matched (UpdatePositionalSounds, 38 wrong lines to 0), where reusing the caller's `j`, a new `k` local or other counter types did nothing; the file already has `static FindFreeSoundInstance` as its counterpart.
@@ -121,7 +122,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
 
 - **A loop that recomputes a whole small function of this file in its body, with every global it reads hoisted above the loop, can be a call to that function, expanded by `-inline auto`.**
   Seen here: `Cameras[i].overlayTexAlphaAtPos = SampleOverlayTexAlphaAt(Cameras[i].camPos.x, Cameras[i].camPos.z);` took SampleOverlayTexAlphaAtCameras from 73 wrong lines to 36, with no `bl`; the non-static callee is defined earlier in the file.
-  Not solved: the original's frame is 0x10 bigger and it converts `x` before `z`.
+  The conversion order came from the callee reusing its parameters for the texel coordinates ("An inlined helper that reassigns its parameter" above), which matched it; the frame stays 0x18 short, filled with `PAD_STACK`.
 
 - **Two blocks that look like calls of one inlined helper, where the original loads one block's arguments late (after the first `int`-to-`float` conversion's stack stores) and never reloads them: that block is written out, reading a global array by index.**
   Every argument that reads memory gets a temp at the call (`fn_00513910` in `CInline.c`), so an inline loads them all before its body and the scheduler hoists them; written out, each field is read where it is used, which gave the original's late loads.

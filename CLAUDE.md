@@ -79,7 +79,7 @@ Check the data with `tools/check_unit_data.py`; a zero word at the end of a sect
 A fakematch is code that compiles to the same bytes but is clearly not what the developers wrote: pointless casts, temporaries with no meaning, odd control flow, compiler tricks.
 Don't commit fakematches.
 If only a fakematch matches, leave the function nonmatching with a `TODO` that says what is left.
-The few lines marked `// fakematch` in `src/` were committed by the user, who gave up on those functions; they are not precedents, so don't copy their spellings elsewhere.
+The few functions in `src/` with a marked fakematch (`// fakematch`, `TODO: fakematch, kept to match`) are records of where a search gave up, kept by an earlier decision; they are not precedents, so don't copy their spellings elsewhere or add new ones.
 
 This section is the project's policy on which spellings we accept, including the user's rulings on cases that the general rules leave open (dated, so that a later ruling can replace one).
 `docs/matching/` holds the compiler facts and techniques; when a note there seems to allow something that this section doesn't, this section wins.

@@ -13,7 +13,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   So write pointer accesses and calls in the target's order first; loads through a pointer that come before stores to globals were written first in the source.
   For accesses to named objects, the asm's order is a schedule, not the source's order.
   Even with locals, the IR expression propagation moves the load of a local that is read once, with no store before the read, into that read (see `compiler-facts.md`).
-  Seen here: InitWallCollisionGrid reads all four offsets of its parameter into `u32` locals before storing four globals, and the first local was still loaded last, next to its store; a second read of it, a dead `if (header == 0) {}`, kept the loads in the original's order (9 wrong lines to 2, registers only; a dead value with no meaning, so not kept, see [dead-values.md](dead-values.md)).
+  Seen here: InitWallCollisionGrid reads all four offsets of its parameter into `u32` locals before storing four globals, and the first local was still loaded last, next to its store; a second read of it, a dead `if (header == 0) {}`, kept the loads in the original's order (9 wrong lines to 2, registers only).
+  The check is committed as a guess with a `TODO`, an empty check that stripped debug code may have left, like the game's other top-level empty checks; the further dead values that take it to 0 were rejected (see [dead-values.md](dead-values.md)).
   Two `sda21` globals are two named objects: `MenuJetSkiAlpha = MenuFadeInOutVar; CharSelectMusicDelay = 15;` came out as `lha; li; stw CharSelectMusicDelay; stb MenuJetSkiAlpha`, the stores in the opposite order of the source (GoToCharacterSelectMenu).
 - **Every write in the source is in the asm.** If the asm stores the same location twice, the source wrote it twice.
   MWCC can remove redundant reads, but not always.

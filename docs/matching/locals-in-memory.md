@@ -27,6 +27,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   An array local is scalarized into registers unless its address escapes (it keeps its frame slot either way, see "Structs and arrays" in [stack-frame.md](stack-frame.md)).
 - **The members of a scalarized struct are temps** (`create_temp_object` in `IRO_ScalarizeClassDataMembers`, refs/mwcc `IroVars.c`), made before the IR common subexpressions and after an inline's locals, so their copies coalesce like a later web's (register-allocation.md) and they are coloured before the function's named locals.
   Seen here, not solved: `AABB3 bounds;` with `bounds.minX = ...; bounds.maxX = bounds.minX + 2048.0f + 128.0f;` removed the two `fmr` of the propagated minimums in IsCullCellInFrustum and filled 0x18 of its 0x30 unexplained frame bytes, but the minimums were then coloured before the plane's `nz`, `nx`, `d` (11 wrong lines to 36).
+  The match had no struct: the maximum computed again from the cell through a macro, so nothing propagated `minX` (see [copies-and-coalescing.md](copies-and-coalescing.md)).
   Seen here: UpdateJetSkiPhysicsParamsAndTricks stores two `s16` flags to the stack and reloads them; plain `s16 roll[2]` kept them in registers (2174 wrong lines), and reading them through `s16* rollPtr = roll` kept them on the stack (1190), the same as `volatile`.
 - **A `volatile` field reloads on every access.** `lwzu r3, 0x1454(r4)` followed by `lwz r0, 0(r4)` for the same field, or two loads of one field in a row, means the field is `volatile` (wrStream's `AudioStream.flags`, written by DVD callbacks).
   A `volatile` loop counter reloads the same way, with the loop still unrolled: `lwz r0, 0x18(r1)` before each use, and `str[i] = str[i] + 0x32` reloads where `str[i] += 0x32` doesn't.
@@ -44,9 +45,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Two global increments done one after the other (`lwz; addi; stw; lwz; addi; stw`), where ours loads both first, are two `volatile` globals.**
   Seen here: `SoundGroupLoadsInFlight++; NumPendingSoundGroupLoads++;` with both `volatile` (LoadSoundStateStack, 143 to 133 in `try_variants.py`); with only the first one `volatile`, the second load moved up.
 - **A dead volatile load** comes from a bare `Music.state;`; a named local gets a slot and other registers (FadeOutMusic).
-- **Not solved: loads scheduled before stores to a local array**: `li r0, 8; lha r5, global; stw r0, 0x74(r1)`, where our build keeps the store first.
-  Seen here: MemCardDraw, DrawSaveMenuScreen and SaveConfirmPopupDraw.
-  `int lines[]` and `u32 lines[]` don't compile without casts at the call, and wrapping the array in a struct made it worse (527 to 572 wrong lines).
+- **Loads scheduled among the stores of a fill of a local array, where ours keeps the stores first, are a fill written as a `for` loop**: `li r0, 8; lha r5, global; stw r0, 0x74(r1)`.
+  Seen here: `for (i = 0; i < 8; i++) lines[i] = -1;`, with `s32 i;` declared before the array, in place of eight stores, matched MemCardDraw (124 to 0), DrawSaveMenuScreen, DrawSaveSlotSelect and SaveConfirmPopupDraw, and replaced their `PAD_STACK(8)`.
+  Before that, `int lines[]` and `u32 lines[]` didn't compile without casts at the call, and wrapping the array in a struct made it worse (527 to 572 wrong lines).
 - **`addi rN, r1, off` kept in a callee-saved register for two of three out-parameters means one local struct.**
   Seen here: in `for (k...) for (l...) if (SegmentsIntersect(xs[k], zs[k], xs[(k + 1) % 4], ...))`, the original loads and converts the four values of the outer index before the inner loop; MWCC doesn't hoist them because of the call, and copying them to `s32` locals at the top of the outer loop gave the original's shape (WaveGenInit, 1121 wrong lines to 578).
   Seen here: `&screen.y` and `&screen.z` are hoisted out of the loop while `&screen.x` is built in place, which `Vec screen` gives and three separate `f32` locals don't (UpdateSunVisibility, passed to `GXProject`).
