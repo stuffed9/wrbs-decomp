@@ -1,106 +1,130 @@
 # Instruction order (scheduling)
 
-Split from [register-allocation.md](register-allocation.md).
+How MWCC orders the instructions of a block, and how to tell a tie that the source can fix from a graph that differs.
+The source spellings that gave the original's order in our functions are in [scheduling-spellings.md](scheduling-spellings.md).
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
 `tools/mwcc_sched.py <unit> <fn>` tries every statement order of a block in its model, with the registers each gives, says first whether one gives the original's order, then explains the picks: run it before any search over statement orders (see "Explaining an instruction order" in [tools.md](tools.md)).
+`mwcc_explain.py --section "SCHEDULE before colouring"` lists the first pass with each node's height (`h`), latest start cycle (`lc`) and dependents (`succ`), and the cycle of each instruction (`S` lines).
 
-This file is how the scheduler decides; the source spellings that gave the original's order in our functions are in [scheduling-spellings.md](scheduling-spellings.md).
+- [The model and the pick rule](#the-model-and-the-pick-rule)
+- [Dependences](#dependences)
+- [When the original's pick seems impossible](#when-the-originals-pick-seems-impossible)
+- [Blocks](#blocks)
+- [What moves instructions after scheduling](#what-moves-instructions-after-scheduling)
+- [inspiredrobot's scheduler notes](#inspiredrobots-scheduler-notes)
+- [Open cases](#open-cases)
 
-How MWCC orders the instructions of a block (`Scheduler.c`, `MachineSimulation603.c`, `CodeGen.c`, `Peephole.c`):
+## The model and the pick rule
 
-- **Each block is scheduled once**: blocks without `flags & 3` before register allocation, the others after it.
+From `Scheduler.c`, `MachineSimulation603.c` and `PCodeInfo.c` in refs/mwcc, checked there.
+
+- **The 603 machine model**: `Scheduler_Schedule` has no case for `-proc gekko`, so it takes the default, `machine603`.
+  It issues up to two instructions per cycle, with one unit of each kind (one integer unit: a `mullw` holds it for 5 cycles), and a completion queue of five entries that retires in order.
+  So after an `fdivs` (18 cycles) only four more instructions issue until it completes, and a block of float divisions issues in bursts: in WavePatch_ComputeWaterReflectionTexCoords' setup nothing issues from cycle 4 to 18 behind the `fdivs` of `sinf / cosf`.
+  `mulli` has a latency of 3, so an independent instruction normally fills the slot after it.
+- **Each block is scheduled once**: blocks without `flags & 3` before register allocation, the others after it (`Scheduler_Schedule` skips a block with the scheduled flag 8).
   A block scheduled before register allocation is scheduled again after it when a later pass inserts or removes one of its instructions (`PCode.c` clears its scheduled flag), as when the peephole folds an `addi` base into the loads that use it; that second pass sees the real registers, so a value waits for the earlier reader of its register.
   So when the order before colouring is the original's and only the second pass loses it, take the foldable `addi` out of the block: a block with nothing for the peephole to fold is scheduled once.
-  Seen here: ResetJetSki's probe block lost the original's load order in the second pass (4 lines) until both `addi`s were gone: the fields read directly instead of through `forward = &jetSki->forwardDir`, and the velocity loop over the 4 probes written out as 4 statements (each change alone left 5 lines).
-  `-proc gekko` selects the 603 machine model (`MachineSimulation603.c`), not the 750's: it issues up to two instructions per cycle; among ready ones it picks the one on the critical path (its latest start cycle reached), then the one with more unscheduled dependents, then the greater height (longest latency path), then, in the pass before register allocation, the lower opcode rank (a copy before an `add`), then the source order.
-  A statement order can change the second pass without changing the first: it renumbers the temporaries, the colouring gives them other registers, and the second pass sees other dependences (BuildRegularPose's "rest before gain", in [tools.md](tools.md)).
-  `mulli` has a latency of 3, so an independent instruction normally fills the slot after it.
-  "More unscheduled dependents" counts the dependents for which it is the last unscheduled input (`CountScheduled` in `select_ready_coloring_node`), and a tie on all of these keeps the one generated first, so two loads a slot apart at such a tie were generated in the other order.
-  Not solved: in ReseedHullIfMisoriented one load is a slot away from the original's at such a tie; its `TODO` lists what was tried.
+  Seen here: ResetJetSki's probe block lost the original's load order in the second pass (4 lines) until both `addi`s were gone: the fields read directly instead of through `forward = &jetSki->forwardDir`, and the velocity loop over the 4 probes written out as 4 statements.
+- **The pick** (`select_ready_coloring_node`): among the instructions that are ready this cycle, scanned in generation order, a later one replaces the best so far only by a strict win, in this order:
+  1. urgency: it has reached its latest start cycle (it is on the critical path) and the best hasn't; an urgent best is never replaced by one that isn't;
+  2. more dependents for which it is the last unscheduled input (`CountScheduled`);
+  3. the greater height (longest latency path to the block's end);
+  4. only in the pass before register allocation, the lower opcode rank (`gPCodeOpcodeDescriptors[].rank`): copies `mr`, `fmr` 0; stores and compares 1; arithmetic, shifts, conversions and `extsh` 2; loads 3; `li`, `lis` 4;
+  5. otherwise the one generated first keeps the slot.
+
+  So two loads a slot apart at a full tie were generated in the other order, and a copy beats an independent `add` at a tie unless the `add` has more height or dependents.
+- **A statement order can change the second pass without changing the first**: it renumbers the temporaries, the colouring gives them other registers, and the second pass sees other dependences (BuildRegularPose's "rest before gain", in [tools.md](tools.md)).
   A pick before colouring can change only the registers, since the second run gives the original's final order either way; `mwcc_sched.py` then reports no block in another order and has nothing to search, and only `mwcc_whatif.py` finds the pick (DrawMemCardMessageBox).
-  Not solved: in SolveHandlebarPoleJointsMaybe (wrRider) the products of a vector propagated into an `if` tie with the subtractions of `dx`/`dy`/`dz` from earlier statements, and the original generated the products first; ours issues the subtractions earlier, which shortens the life of the loads they read, so the colouring takes those loads in another pass and every float register moves.
-  Statements moved after the propagated ones are still generated before the `if`, so no statement order helps (its `TODO` lists what was tried).
-- **Before looking for a source order that gives a pick before colouring that `mwcc_whatif.py` names, check that our dependence graph allows it at all**: walk the priorities above with the first pass's listing (`mwcc_explain.py --section "SCHEDULE before colouring"`, whose `h`, `lc` and `succ` give each node's height, latest start cycle and dependents).
-  If the original's pick loses on every priority whatever is issued before it (its dependents also wait on the other candidate, or on a node that can only issue later), no statement or declaration order gives it: the original's graph had another node, edge or height, and it was not a tie (unless the colouring spilled: see the next case).
-  Such a reversal still names what to look for: a value that the original computes in another block, a copy that later coalesced (one cycle more on a path), a memory access that doesn't depend on another.
-  Test a guessed node before looking for its spelling: a no-op conversion such as `(s16)(s32)x` on an `s16` read adds an `extsh` that the scheduler sees and the peephole removes after colouring, one node more on that path (a lone `(s16)` or `(s32)` is folded by the front end and adds nothing).
-  It is a probe, a fakematch to keep out of the source: when it matches, it says where the original's extra node was.
-  Seen here: in InitReplayCameraShotsMaybe_800253d4 the `NumReplayCameraShots` reload could beat the `numTriggers` load only if the block's longest path were one cycle longer, and `(s16)(s32)NumReplayCameraShots` in the size matched it (9 masked wrong lines to 0).
-  The plain spelling was another way to write the same arithmetic: a rounding up written `(n + 31) / 32 * 32` instead of `OSRoundUp32B(n)` (see [scheduling-spellings.md](scheduling-spellings.md)), so look for that before a cast.
-  Not solved: in DrawMemCardMessageBox the `.g` product can't beat the `.r` line's truncation, because its sum waits on the `highlight0.g` load, which waits on the `.r` store, and each `mullw` holds the 603's one integer unit for 5 cycles while a `.r` instruction is always ready; the same probes on its operands did nothing (its `TODO`).
-  The node is per object, not per field: `build_sched_dependencies` (`Scheduler.c`) orders every access to a local struct after an earlier store to it whatever the offsets, so the `.g` load of DrawMemCardMessageBox could only go first if the original generated it before the `.r` store or read another object; an `rgb` local per channel, a lerp helper and a separate base color are all far worse (24 wrong lines to 63-94).
-  A field read and written in one statement (`h.g = f(h.g)`) at a nonzero offset gets its address CSE'd, and its load and store become pointer operations (`fIsPtrOp` in `mwcc_explain.py`'s listing): a pointer read waits on every earlier store to a struct local, not only its own object's.
-  Seen here: the `.g` and `.b` lines of DrawMemCardMessageBox, while the `.r` line (offset 0) and the `highlight1` reads stay direct.
-  Not solved: SetMaterialTevStages (binView) is the same case, where the original's graph needs the `env` chain one longer; for a 32-bit value like `env` there is no conversion that the peephole removes, only a copy that coalesces, and no shift or mask spelling of the bit or of `key &= 0xFF` gives the same final code (its `TODO`).
-  A real tie is fixable from the source: in DrawMiniMap (wrhudmap) the pick is by generation order, but the front end puts the cheaper operand of `+` on the left and code generation evaluates the left operand first, so the half size always comes before the product in one expression (see [compiler-facts.md](compiler-facts.md)).
-  Its match put the subtraction into the target variable in an earlier statement, `arrowX = position.x - centerX;`, which is not propagated because `arrowX` is assigned again (see [scheduling-spellings.md](scheduling-spellings.md)).
-  Not solved: a tie where the original issues an instruction of a store's address before the load of its value: `generate_assignment` (`InstrSelection.c`) generates the right side of an integer store first, so in one statement the value's address and load always come first in generation order.
-  Seen in WaveLinearizeTexData, where `tmp + i` goes 3 lines early in the unrolled body (its `TODO`).
-- **A load or store through a computed address depends on every access to a global, and to a local struct or array, around it in the block; only an access at a constant offset from a named object is told apart from accesses to other objects** (`build_sched_dependencies` in `Scheduler.c`: the first has `fIsPtrOp`, listed as `fl=48` for a load).
-  An indexed element of a named array is such an access too: `ReplayCamFileSlots[i].numTriggers` still kept the store to the global `ReplayCamShots` after the load (InitReplayCameraShotsMaybe_800253d4).
-  A field of a local struct whose address the IR keeps as a temp (`&highlight0 + 1`, read and written in one statement) is one as well, while field 0 is not (DrawMemCardMessageBox).
-  An access to a `volatile` object is ordered against every other `volatile` access in the block too, whatever their objects (`fn_004cd650`, which tests `fIsVolatile` on each earlier access), so `volatile` only adds edges.
-- **When `mwcc_whatif.py` names a pick before colouring that our graph can't make (a node on the critical path passed over), but `mwcc_sched.py` says the original's registers alone give the original's order, the difference is in the colouring after a spill round, where only 11 colours are free and `Coloring_SimplifyGraph` pushes nodes in passes by number.**
-  Two small nodes with the same large neighbours drop below 11 together when one of those is pushed, and the next pass, which scans by number, pushes the lower-numbered one first, so the higher one is coloured first and takes the lower register: one interference more or less on either decides which gets `r3`.
-  A replay of the simplify and select passes from `mwcc_explain.py`'s round-2 `INTERFERENCE` dump reproduces the compiler exactly, and with one edge added or removed tells which interference the original had.
-  Not solved: DrawChampionshipDayWeatherTableFadeIn and FadeOut (wrMainMenu), where the address of the three `DayTableFirst*Y` entries needs one more neighbour than ours; `total = 0;` moved from the top to the preheader takes both from 28 masked wrong lines to 16 by removing a neighbour from the reloads, but the original sets it at the top (their `TODO`s list what was tried).
-  `mwcc_whatif.py --greedy` gives every register with two picks of the first pass reversed: the `lis` of `ChampionshipRaceCourse` ahead of the `GameKind` chain while that chain is on the critical path, and `x + 136` ahead of the `ChampionshipRaceCourse` `addi` at a tie of generation order.
-  That tie needs the invariant before the strength-reduction start in the preheader, which the IR never makes for one loop (next note), so the original's first pass differs in its graph, not in a statement order.
-  With `--kinds sched --alts`, every single pick that brings them closer (12 to 7 masked wrong lines) passes over a node of the `GameKind` chain, the 9-cycle critical path of the merged preheader, and none is a tie.
-  The original's preheader has the same instructions and data edges, so the same heights: its first pass must have had a node or an edge that the final code doesn't show (a copy that coalescing removed, an instruction that the peephole after the first scheduling removed).
-  `total = 0;` in the preheader doesn't change the first pass's order at all: it acts only through `total`'s shorter live range.
-  A static inline for code shared with DrawChampionshipDayWeatherTable, whose parameter copies would be such nodes, doesn't give it: copy propagation removes the copies of `x` and the sums, and only a constant parameter used inside the loop keeps a `li` and a copy in the preheader, which is `total = 0;` moved there again (shapes in the `TODO`).
-- **In a loop's preheader, the IR puts the starts of the strength-reduced pointers before the invariants it hoists out of the same loop**: `reduce_strength_and_move_loop_invariants` (`IroLoop.c`) does the reductions first, and moves each invariant before the preheader's last statement afterwards.
-  So at a tie of generation order in the first pass, a pointer start always wins against a hoisted invariant of its loop; an invariant computed in the source before the loop comes before both.
-  Seen here: DrawChampionshipDayWeatherTableFadeIn's `STATEMENTS BEFORE CODE GENERATION` (`mwcc_explain.py`) has the starts of `DayTableRaceDescriptors[i]` and `ChampionshipRaceCourse[i]` before `x + iconX`, `x + frameX`, `x + labelX`.
-- **Where the colouring spills, `mwcc_sched.py` predicts registers only for the orders that keep the first run's order and the spill sets, but a statement order can still fix the block: sample the orders by compiling them.**
-  `try_variants.py --permute-block A B --sample 3000 --region ...` found it in a minute, where `mwcc_whatif.py` had only named one load of the block taken before another.
-  Seen here: UpdateJetSkiSprayParticles' screen box block matched with registers masked once the view `x` was computed between `halfW` and `halfH`, and the projected `y` before `sx` (108 masked wrong lines to 64, 71 to 27 with registers masked); 15000 sampled orders found nothing better than that plateau.
-- **A copy (`addi rC, rA, 0x0`) after an independent `add rB` in the original, where ours issues the copy first, means the `add` had a dependent in the block that later went away**: at a tie the copy wins by its opcode rank, and a dependent gives the `add` more height.
-  The dependent can be a copy that register allocation coalesced: the `add`'s value read again elsewhere in the function, so that the named pointer became a copy of a CSE temp.
-- **A pointer local's `addi` before an argument copy in the original, after it in ours, with the pointer in the copied parameter's register, can be the pointer read by the block's own loads.**
-  The loads give the `addi` dependents, so the first scheduling issues it before the copy, and the pointer is live beside the parameter and gets a register of its own; the peephole then folds the loads back onto the base (`lfs 0x7f4(r30)`), so the final asm doesn't show the pointer in them.
-  Seen here: `pelvisJoint = &jetSki->riderJoints[JOINT_PELVIS].pos;` read as `pelvisJoint->x` in the `rest` statements right after it gave the original's `addi r25, r30, 0x7f4` before `mr r3, r24` (BuildRegularPose, 58 masked wrong lines to 55), where `jetSki->riderJoints[JOINT_PELVIS].pos.x` there left the pointer in `r24`, after the copy.
-- **The scheduler never moves an instruction across a block boundary, so where the blocks are cut shapes the order** (`CodeGen.c`, `PCodeUtilities.c`, `Peephole.c` in refs/mwcc; `mwcc_explain.py <unit> <fn> --blocks` shows both steps for a function):
-  - Code generation starts a block after each call and each branch, at each label (a loop head, the join after an `if`, a `case`, a `goto` target), and at the start of a statement once the current block holds over 100 instructions.
-    That count is of the instructions as first generated, before any optimization, so it depends on how much code the statements before produce, inlined functions included.
-  - Before scheduling, `Peephole_MergeAdjacentBlocks` joins a block with the next one only when the first has no call or instruction with side effects, doesn't end with a conditional branch or a jump elsewhere, goes only to the next one, the next one has no other predecessor and isn't the epilogue, and together they hold 100 instructions or fewer (counted after the optimizer, which removes many).
-    So the statement cuts of a long straight-line function stay: two blocks of 95 and 87 instructions can't merge.
-  - A cut in another place than the original's shows as differing code on the statements just before and after it, in an otherwise matching function.
-    `mwcc_sched.py` then says `CAN'T TELL`, since no statement order inside our blocks gives the original's.
-    Seen here: ComputeRiderRestOffsets's second foot was cut after its `y`, where the original cuts after its `x`; `skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;` after `jetSki = &JetSkis[playerId];`, instead of `jetSki->e00_...`, generates the address again (the optimizer removes it later), and the extra instructions moved the cut one statement earlier (87 masked wrong lines to 0).
-    To count them, `mwcc_explain.py <unit> <fn> --section "PCODE INITIAL CODE"` tags each instruction with its line (`;@2212`): sum the tags from the block's first line.
-    An instruction that a later pass removes still counts: a named local assigned from a common subexpression is generated as a copy.
-    Seen here: BuildWavePatchGrid's first vertex came to exactly 100 before the `minZ` statement, so the cut fell one statement later, at `maxZ`, where the original mixes `col++` into `minZ`; `end = WavePatchRowSpans[row].start + WavePatchRowSpans[row].width;` after `col = WavePatchRowSpans[row].start;`, instead of `end = col + ...`, makes the start a CSE temp and `col` a copy of it, one instruction more, and moved the cut (57 to 48 lines with registers masked, once the frame was right, see below).
-    An inlined function's body is one statement per line of it, and an argument that reads no memory is written into its use, so computing an argument in a local before the call or in the call itself moves instructions across those statements.
-    Seen here: WaveBGDrawVariantA's loop held 102 instructions at the second store of `GXTexCoord2s16(16384.0f * s, 16384.0f * tA)`, with `s` and `tA` set in statements before it, and was cut there; `GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dx), 16384.0f * (t0 - (1.0f / 32768) * dy))` puts each subtraction in the statement of its store, 89 then 99 at the statement starts, so the cut fell after the call as in the original (44 lines with registers masked to 4).
-    Moving statements inside a block doesn't move a cut, so a placement that doesn't change the count scores the same whatever it is.
-    Joining two statements into one does: a cut falls only at a statement start, so `y = a[i].pos.y = expr;` keeps the store in the block of its computation, where `y = expr; a[i].pos.y = y;` can be cut between them.
-    Seen here: BuildHandstandPose's first elbow block held 103 instructions at the store of `y`, which ours put first in the next block, where the original's store sits among the `frsp` of the statements before it; the chained assignments took it from 106 to 89 wrong lines with registers masked.
-  Seen here: `state = WakeVtxStates[i][row]; v = verts[row];` with `PSMTXMultVec(..., &verts[row][0])` in the `else` instead of `&v[0]` (UpdateJetSkiWakes, 2 wrong lines to 0); `mwcc_whatif.py` named the scheduler pick, and the `else` spelling came from trying the other reads of `v`.
-- **The size and layout of the stack frame can change the order of the instructions, so get the frame to the original's before working on an order.**
-  In a long function with many int-float conversions, the same code with frames of other sizes scheduled differently all over the function, and no statement order could fix it.
-  Seen here: BuildWavePatchGrid went from 178 to 46 lines with registers masked when its frame became the original's 0xF0 (a parameter dropped, `u8 _[24]` among the locals and `PAD_STACK(8)` in a block); `PAD_STACK(4)` or `(16)` in place of the 8, or 16 bytes in place of the 24, left 102 to 180.
-- **The peephole runs between the first scheduling and register allocation, and can move an instruction after it was scheduled.**
-  When it folds two `rlwinm` (`srwi`, `clrlwi`, `extrwi`...) into one, it keeps the later one's position, so a shift that comes later than ours can be a shift and a truncation that were folded.
-  Seen here: `if (key > (oKey = (svoice->sInfo >> 24) & 0xFF))` matched DoSetPitch, where `oKey = (u8)(svoice->sInfo >> 24);` put the `srwi` in the `mulli` slot.
-  An instruction that the peephole removes still delayed its dependents in the scheduling: a store issued one slot later than ours, behind an independent store, can wait for a mask that is gone from the final code.
-  Seen here: `lbz; sth PasswordCourse; sth PasswordWeather` matched as `PasswordWeather = PasswordData[1] & 0xFF; PasswordCourse = 0;` with an `s8` array (its `extsb` and `clrlwi` vanish after the `lbz`), where the plain `u8` read stored `PasswordWeather` first (PasswordEntryUpdate; `mwcc_whatif.py` named the tie of the two stores).
-  No compiler version or flag gave the original's order.
 - **`#pragma scheduling off` before a function shows the order the instructions were generated in**, which is the order the scheduler starts from and keeps at a tie.
   Remove it after: the registers change too, since the other blocks are no longer scheduled before the colouring.
   Seen here: it showed that DrawMiniMap generates `HudMapTexHeight * 0.5f` before the product it is added to, though ours schedules it after.
-  `#pragma debug_listing` is accepted but prints nothing: the listing functions are empty in the release compiler (`PCodeListing.c` in refs/mwcc).
-- **`srawi` and `subfic` set the carry, so the scheduler keeps them in source order: in a run of `MAX_ZERO` clamps, their order in the original is the order of the clamp statements.**
-  Every instruction that writes `XER[CA]` depends on the one before it in the dependence graph (`s0` in `mwcc_sched.py`'s log), whatever else moves around them.
-  Seen here: the original's `srawi`, `subfic`, `srawi`, `srawi`, `subfic`, `srawi` were the X minimum, the X maximum, then the Y pair, where ours interleaved X and Y; with the X pair first and the ring step between the pairs, WaveBGUpdateLoadingScreen went from 67 masked wrong lines to 22.
-- **Not solved: a setup block after a call, with loop-hoisted code merged into it, where the original issues a short chain (a global index's `lha`, `mulli`, `add`, a field load) before the `lhz` that starts a longer conversion chain (`stw`, `lfd`, `fsubs`, `fdivs`).**
-  Ours picks the longer chain by height, and `mwcc_sched.py` can't search statement orders there because of the hoisted code.
-  `mwcc_whatif.py --greedy` names stand-ins only: value-numbering copies kept (the global index, the conversion constant, `1.0f` loaded again at the next statement that reads the render mode), an undone CSE of `pRenderMode`, and scheduler picks.
-  Seen in WavePatch_ComputeWaterReflectionTexCoords, where the first pass's listing (`mwcc_explain.py --section "SCHEDULE before colouring"`) shows the mechanism: neither load is on the critical path at that pick, each has one dependent waiting only on it, so height decides; the original's `lha` needed a second such dependent, one that its final code doesn't show (a copy that the colouring coalesced, which is what the kept value-numbering copy stands for).
-  WavePatch_ComputeRefractionTexCoordsAndTangents looks the same but isn't: there ours issues the viewport load first because it is on the critical path, in both passes.
-  Their `TODO`s list what was tried, among them statement and declaration orders, pointer and index locals, `Vec` locals for pairs of setup values (the IR splits them, so the code is the same) and operand orders.
-- **After an `fdivs` (18 cycles), the 603 model issues only four more instructions until it completes**: its completion queue has five entries and retires in order (`MachineSimulation603.c`).
-  So a block of float divisions issues in bursts, and which instructions take the four slots after each `fdivs` decides much of the order; the `S` lines of the first pass's listing give each instruction's cycle.
-  Seen here: in WavePatch_ComputeWaterReflectionTexCoords' setup, nothing issues from cycle 4 to 18 behind the `fdivs` of `sinf / cosf`.
+  `#pragma debug_listing` is accepted but prints nothing: the listing functions are empty in the release compiler (`PCodeListing.c`).
+
+## Dependences
+
+- **A load or store through a computed address depends on every access to a global, and to a local struct or array, around it in the block; only an access at a constant offset from a named object is told apart from accesses to other objects** (`build_sched_dependencies` in `Scheduler.c`: the first has `fIsPtrOp`, listed as `fl=48` for a load).
+  An indexed element of a named array is such an access too: `ReplayCamFileSlots[i].numTriggers` still kept the store to the global `ReplayCamShots` after the load (InitReplayCameraShotsMaybe_800253d4).
+  The node is per object, not per field: every access to a local struct is ordered after an earlier store to it whatever the offsets.
+  A field read and written in one statement (`h.g = f(h.g)`) at a nonzero offset gets its address CSE'd, and its load and store become pointer operations, which wait on every earlier store to a struct local (DrawMemCardMessageBox's `.g` and `.b` lines, while the `.r` line at offset 0 stays direct).
+- **An access to a `volatile` object is ordered against every other `volatile` access in the block**, whatever their objects (`fn_004cd650`, which tests `fIsVolatile` on each earlier access), so `volatile` only adds edges.
+- **Every instruction that writes `XER[CA]` depends on the one before it** (`s0` in `mwcc_sched.py`'s log), so `srawi` and `subfic` stay in source order: in a run of `MAX_ZERO` clamps, their order in the original is the order of the clamp statements.
+  Seen here: the original's `srawi`, `subfic`, `srawi`, `srawi`, `subfic`, `srawi` were the X minimum, the X maximum, then the Y pair, where ours interleaved X and Y (WaveBGUpdateLoadingScreen, 67 masked wrong lines to 22).
+- **In a loop's preheader, the IR puts the starts of the strength-reduced pointers before the invariants it hoists out of the same loop**: `reduce_strength_and_move_loop_invariants` (`IroLoop.c`) does the reductions first, and moves each invariant before the preheader's last statement afterwards.
+  So at a tie of generation order in the first pass, a pointer start always wins against a hoisted invariant of its loop; an invariant computed in the source before the loop comes before both.
+  Seen here: DrawChampionshipDayWeatherTableFadeIn's `STATEMENTS BEFORE CODE GENERATION` (`mwcc_explain.py`) has the starts of `DayTableRaceDescriptors[i]` and `ChampionshipRaceCourse[i]` before `x + iconX`, `x + frameX`, `x + labelX`.
+- **A copy (`addi rC, rA, 0x0`) after an independent `add rB` in the original, where ours issues the copy first, means the `add` had a dependent in the block that later went away**: at a tie the copy wins by its opcode rank, and a dependent gives the `add` more height.
+  The dependent can be a copy that register allocation coalesced: the `add`'s value read again elsewhere in the function, so that the named pointer became a copy of a CSE temp.
+- **A pointer local's `addi` before an argument copy in the original, after it in ours, with the pointer in the copied parameter's register, can be the pointer read by the block's own loads.**
+  The loads give the `addi` dependents, so the first scheduling issues it before the copy, and the peephole then folds the loads back onto the base (`lfs 0x7f4(r30)`), so the final asm doesn't show the pointer in them.
+  Seen here: `pelvisJoint = &jetSki->riderJoints[JOINT_PELVIS].pos;` read as `pelvisJoint->x` in the `rest` statements right after it gave the original's `addi r25, r30, 0x7f4` before `mr r3, r24` (BuildRegularPose, 58 masked wrong lines to 55).
+- **The size and layout of the stack frame can change the order of the instructions, so get the frame to the original's before working on an order.**
+  In a long function with many int-float conversions, the same code with frames of other sizes scheduled differently all over the function, and no statement order could fix it.
+  Seen here: BuildWavePatchGrid went from 178 to 46 lines with registers masked when its frame became the original's 0xF0.
+
+## When the original's pick seems impossible
+
+- **Before looking for a source order that gives a pick before colouring that `mwcc_whatif.py` names, check that our dependence graph allows it at all**: walk the pick rule with the first pass's listing.
+  If the original's pick loses on every priority whatever is issued before it (its dependents also wait on the other candidate, or on a node that can only issue later), no statement or declaration order gives it: the original's graph had another node, edge or height, and it was not a tie (unless the colouring spilled: see the next note).
+  Such a reversal still names what to look for: a value that the original computes in another block, a copy that later coalesced (one cycle more on a path), a memory access that doesn't depend on another.
+  Test a guessed node before looking for its spelling: a no-op conversion such as `(s16)(s32)x` on an `s16` read adds an `extsh` that the scheduler sees and the peephole removes after colouring, one node more on that path (a lone `(s16)` or `(s32)` is folded by the front end and adds nothing).
+  It is a probe, a fakematch to keep out of the source: when it matches, it says where the original's extra node was.
+  Seen here: in InitReplayCameraShotsMaybe_800253d4 the `NumReplayCameraShots` reload could beat the `numTriggers` load only if the block's longest path were one cycle longer, and `(s16)(s32)NumReplayCameraShots` in the size matched it; the plain spelling was a rounding up written `(n + 31) / 32 * 32` instead of `OSRoundUp32B(n)` (see [scheduling-spellings.md](scheduling-spellings.md)), so look for such arithmetic before a cast.
+- **When `mwcc_whatif.py` names a pick before colouring that our graph can't make, but `mwcc_sched.py` says the original's registers alone give the original's order, the difference is in the colouring after a spill round**, where only 11 colours are free and `Coloring_SimplifyGraph` pushes nodes in scans by number (see [register-allocation.md](register-allocation.md)).
+  Two small nodes with the same large neighbours drop below 11 together when one of those is pushed, and the next scan pushes the lower-numbered one first, so the higher one is coloured first and takes the lower register: one interference more or less on either decides which gets `r3`.
+  A replay of the simplify and select passes from `mwcc_explain.py`'s round-2 `INTERFERENCE` dump reproduces the compiler exactly, and with one edge added or removed tells which interference the original had.
+- **Where the colouring spills, `mwcc_sched.py` predicts registers only for the orders that keep the first run's order and the spill sets, but a statement order can still fix the block: sample the orders by compiling them.**
+  `try_variants.py --permute-block A B --sample 3000 --region ...` found it in a minute, where `mwcc_whatif.py` had only named one load of the block taken before another.
+  Seen here: UpdateJetSkiSprayParticles' screen box block matched with registers masked once the view `x` was computed between `halfW` and `halfH`, and the projected `y` before `sx` (108 masked wrong lines to 64, 71 to 27 with registers masked).
+- **A real tie is fixable from the source**: in DrawMiniMap the pick is by generation order, but the front end puts the cheaper operand of `+` on the left and code generation evaluates the left operand first, so the half size always comes before the product in one expression (see [compiler-facts.md](compiler-facts.md)); its match put the subtraction into the target variable in an earlier statement (see [scheduling-spellings.md](scheduling-spellings.md)).
+- **A store's address can't be generated before its value's load in one statement**: `generate_assignment` (`InstrSelection.c`) generates the right side of an integer store first.
+  Seen in WaveLinearizeTexData, where `tmp + i` goes 3 lines early in the unrolled body (not solved).
+
+## Blocks
+
+**The scheduler never moves an instruction across a block boundary, so where the blocks are cut shapes the order** (`CodeGen.c`, `PCodeUtilities.c`, `Peephole.c`; `mwcc_explain.py <unit> <fn> --blocks` shows both steps for a function).
+
+- Code generation starts a block after each call and each branch, at each label (a loop head, the join after an `if`, a `case`, a `goto` target), and at the start of a statement once the current block holds over 100 instructions.
+  That count is of the instructions as first generated, before any optimization, so it depends on how much code the statements before produce, inlined functions included; an instruction that a later pass removes still counts (a named local assigned from a common subexpression is generated as a copy).
+  To count them, `mwcc_explain.py <unit> <fn> --section "PCODE INITIAL CODE"` tags each instruction with its line (`;@2212`): sum the tags from the block's first line.
+- Before scheduling, `Peephole_MergeAdjacentBlocks` joins a block with the next one only when the first has no call or instruction with side effects, doesn't end with a conditional branch or a jump elsewhere, goes only to the next one, the next one has no other predecessor and isn't the epilogue, and together they hold 100 instructions or fewer (counted after the optimizer).
+  So the statement cuts of a long straight-line function stay: two blocks of 95 and 87 instructions can't merge.
+- A cut in another place than the original's shows as differing code on the statements just before and after it, in an otherwise matching function; `mwcc_sched.py` then says `CAN'T TELL`.
+  Seen here: ComputeRiderRestOffsets's second foot was cut after its `y`, where the original cuts after its `x`; `skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;` after `jetSki = &JetSkis[playerId];`, instead of `jetSki->e00_...`, generates the address again (the optimizer removes it later), and the extra instructions moved the cut one statement earlier (87 masked wrong lines to 0).
+  Seen here: BuildWavePatchGrid's first vertex came to exactly 100 before the `minZ` statement; `end = WavePatchRowSpans[row].start + WavePatchRowSpans[row].width;` after `col = WavePatchRowSpans[row].start;`, instead of `end = col + ...`, makes the start a CSE temp and `col` a copy of it, one instruction more, and moved the cut (57 to 48 lines with registers masked).
+- An inlined function's body is one statement per line of it, and an argument that reads no memory is written into its use, so computing an argument in a local before the call or in the call itself moves instructions across those statements.
+  Seen here: WaveBGDrawVariantA's loop held 102 instructions at the second store of `GXTexCoord2s16(16384.0f * s, 16384.0f * tA)`, with `s` and `tA` set in statements before it; the subtractions written in the call put each in the statement of its store, so the cut fell after the call as in the original (44 lines with registers masked to 4).
+- Moving statements inside a block doesn't move a cut, so a placement that doesn't change the count scores the same whatever it is.
+  Joining two statements into one does: a cut falls only at a statement start, so `y = a[i].pos.y = expr;` keeps the store in the block of its computation, where `y = expr; a[i].pos.y = y;` can be cut between them (BuildHandstandPose's first elbow block, 106 to 89 wrong lines with registers masked).
+- Seen here: `state = WakeVtxStates[i][row]; v = verts[row];` with `PSMTXMultVec(..., &verts[row][0])` in the `else` instead of `&v[0]` (UpdateJetSkiWakes, 2 wrong lines to 0); `mwcc_whatif.py` named the scheduler pick, and the `else` spelling came from trying the other reads of `v`.
+
+## What moves instructions after scheduling
+
+- **The peephole runs between the first scheduling and register allocation, and can move an instruction after it was scheduled.**
+  When it folds two `rlwinm` (`srwi`, `clrlwi`, `extrwi`...) into one, it keeps the later one's position, so a shift that comes later than ours can be a shift and a truncation that were folded.
+  Seen here: `if (key > (oKey = (svoice->sInfo >> 24) & 0xFF))` matched DoSetPitch, where `oKey = (u8)(svoice->sInfo >> 24);` put the `srwi` in the `mulli` slot.
+- **An instruction that the peephole removes still delayed its dependents in the scheduling**: a store issued one slot later than ours, behind an independent store, can wait for a mask that is gone from the final code.
+  Seen here: `lbz; sth PasswordCourse; sth PasswordWeather` matched as `PasswordWeather = PasswordData[1] & 0xFF; PasswordCourse = 0;` with an `s8` array (its `extsb` and `clrlwi` vanish after the `lbz`), where the plain `u8` read stored `PasswordWeather` first (PasswordEntryUpdate).
+- Dead instructions that the colouring or the peephole delete after scheduling still shaped the schedule: see [dead-values.md](dead-values.md).
+
+## inspiredrobot's scheduler notes
+
+`refs/mwcc-inspiredrobot/docs/SCHEDULER.md` models the same scheduler from the binary and a melee function (checked against refs/mwcc 2026-12-07).
+
+- **Agrees**: the default model for `-proc gekko` (its "model at 0x574d70" is `machine603`), two issues per cycle, one unit per kind, the five-entry in-order completion queue, the `fdivs` latency of 18, the pick rule with the same four levels and the same opcode ranks, and WAR/WAW edges of latency 0 for GPRs and FPRs.
+- **Adds, not yet checked in refs/mwcc**: dependences are built walking the block backwards and keep every later access to a register, not only the nearest, so edges are conservative; a call or branch is a barrier against every instruction of the block.
+- **Its case** (grStadium's last unrolled iteration) is the same kind as ours above: two loads tie on all levels because a dependent present in the other iterations is missing in the last one, and no C reaches the one graph edit that fixes it.
+
+## Open cases
+
+Each function's `TODO` lists what was tried.
+
+- ReseedHullIfMisoriented: one load is a slot away from the original's at a full tie.
+- SolveHandlebarPoleJointsMaybe: the products of a vector propagated into an `if` tie with the subtractions of `dx`/`dy`/`dz` from earlier statements, and the original generated the products first; ours issues the subtractions earlier, which shortens the life of the loads they read, so every float register moves.
+- DrawMemCardMessageBox: the `.g` product can't beat the `.r` line's truncation, because its sum waits on the `highlight0.g` load, which waits on the `.r` store (an `rgb` local per channel, a lerp helper and a separate base color are all far worse).
+- SetMaterialTevStages: the original's graph needs the `env` chain one longer; for a 32-bit value there is no conversion that the peephole removes, only a copy that coalesces.
+- DrawChampionshipDayWeatherTableFadeIn and FadeOut: the address of the three `DayTableFirst*Y` entries needs one more neighbour after the spill round; `mwcc_whatif.py --greedy` gives every register with two first-pass picks reversed, one over the 9-cycle `GameKind` chain of the merged preheader, so the original's first pass had a node or edge that the final code doesn't show.
+- WavePatch_ComputeRefractionTexCoordsAndTangents: ours issues the viewport load first because it is on the critical path, in both passes.
+  Its neighbour WavePatch_ComputeWaterReflectionTexCoords, which looked the same (a setup block after a call, where height decided a pick), matched with `halfH = halfW = ...; halfW *= aspect;`, which takes the load off the critical path ([scheduling-spellings.md](scheduling-spellings.md)); the same spelling took the refraction function from 57 to 24 lines with registers masked.
+- WaveLinearizeTexData: a store's address before its value's load (above).
