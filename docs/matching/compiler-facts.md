@@ -11,6 +11,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here (sweep of 2026-12-07, the 25 units of the queue's functions, 618 functions): 1.0 and 1.1 give the same code as 1.2.5 for every function, so the version is no lead for a stuck function.
   The flags are no lead either: `-sym on` and `-char signed` change nothing, and `-O4,s`, `-O3`, `-inline smart`, `-enum min`, `-char unsigned`, 1.2.5n and `-proc 750`/`603e`/`604` break 25 to 577 matched functions without helping a queue function (WaveLinearizeTexData's lower count with `-O4,s` comes with 229 lines wrong with registers masked, against 4).
   `-lang=c++` had no effect on `.c` files (no mangled names), so C++ mode is untested.
+  Per-function pragmas are no lead either (sweep of 2026-12-07): each of the 48 queue functions wrapped in `#pragma push`/`pop` with one of 29 optimizer and scheduling pragmas (`optimization_level 0`–`3`, `optimize_for_size`, every `opt_*`, `peephole`, `global_optimizer`, `scheduling off`/`once`/`twice`/601/603/`PPC603e`/604/`PPC604e`/750/7400, the `ppc_unroll_*` limits) matched none.
+  The 18 pairs with at most 7 declarations whose code kept its masked-register count were also searched in every declaration order under the pragma, against the bias of our source being tuned to the current settings: none matched.
+  Best: InitTerrainCollisionGrid 15/13 to 13/8 (`optimization_level 1`) or 15/7 (`scheduling 604`), but InitWallCollisionGrid, the same code, gets worse under them (2 to 8).
+  Not searched: 8 large functions whose candidates (`opt_lifetimes off`, `opt_propagation off`, `opt_dead_assignments off`, `optimization_level 3`) reshuffle every register; these pragmas only make code slower, so the original would have one only to work around an optimizer bug.
 - Game code is built with `-inline auto` and without `-inline deferred`.
   So MWCC can inline a `static` helper only into functions defined **after** it in the file (SMS), and functions come out in source order.
 - **`fp_contract` is off for game code**: no game TU has `fmadds`/`fmsubs`.
