@@ -299,7 +299,80 @@ VARIANTS = {'i=0 at top': [('void LoadMenuSprite(Sprite** sprite, char* path, s3
                                                                    ('        GetHudDataPalette(&(*sprite)->texPalette, '
                                                                     'hudIndex);\n',
                                                                     '        GetHudDataPalette(&(*sprite)->texPalette, '
-                                                                    'sizes, hudIndex);\n')]}
+                                                                    'sizes, hudIndex);\n')],
+ 'size local in loop': [('    int i;\n    u32 offset = HudDataHeaderSize;\n',
+                         '    int i;\n    u32 offset = HudDataHeaderSize;\n    u32 size;\n'),
+                        ('    for (i = 0; i < index; i++) {\n'
+                         '        offset += OSRoundUp32B(HudDataFile[i + 1]);\n'
+                         '    }\n'
+                         '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);',
+                         '    for (i = 0; i < index; i++) {\n'
+                         '        size = HudDataFile[i + 1];\n'
+                         '        offset += OSRoundUp32B(size);\n'
+                         '    }\n'
+                         '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);')],
+ 'size local in loop, sizes local': [('    int i;\n    u32 offset = HudDataHeaderSize;\n',
+                                      '    int i;\n'
+                                      '    u32 offset = HudDataHeaderSize;\n'
+                                      '    u32* sizes = HudDataFile;\n'
+                                      '    u32 size;\n'),
+                                     ('    for (i = 0; i < index; i++) {\n'
+                                      '        offset += OSRoundUp32B(HudDataFile[i + 1]);\n'
+                                      '    }\n'
+                                      '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);',
+                                      '    for (i = 0; i < index; i++) {\n'
+                                      '        size = sizes[i + 1];\n'
+                                      '        offset += OSRoundUp32B(size);\n'
+                                      '    }\n'
+                                      '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)sizes + offset);')],
+ 'rounded size local in loop, sizes local': [('    int i;\n    u32 offset = HudDataHeaderSize;\n',
+                                              '    int i;\n'
+                                              '    u32 offset = HudDataHeaderSize;\n'
+                                              '    u32* sizes = HudDataFile;\n'
+                                              '    u32 size;\n'),
+                                             ('    for (i = 0; i < index; i++) {\n'
+                                              '        offset += OSRoundUp32B(HudDataFile[i + 1]);\n'
+                                              '    }\n'
+                                              '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);',
+                                              '    for (i = 0; i < index; i++) {\n'
+                                              '        size = OSRoundUp32B(sizes[i + 1]);\n'
+                                              '        offset += size;\n'
+                                              '    }\n'
+                                              '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)sizes + offset);')],
+ 'rounded size local in loop': [('    int i;\n    u32 offset = HudDataHeaderSize;\n',
+                                 '    int i;\n    u32 offset = HudDataHeaderSize;\n    u32 size;\n'),
+                                ('    for (i = 0; i < index; i++) {\n'
+                                 '        offset += OSRoundUp32B(HudDataFile[i + 1]);\n'
+                                 '    }\n'
+                                 '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);',
+                                 '    for (i = 0; i < index; i++) {\n'
+                                 '        size = OSRoundUp32B(HudDataFile[i + 1]);\n'
+                                 '        offset += size;\n'
+                                 '    }\n'
+                                 '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);')],
+ 'block-scoped size, sizes local': [('    int i;\n    u32 offset = HudDataHeaderSize;\n',
+                                     '    int i;\n'
+                                     '    u32 offset = HudDataHeaderSize;\n'
+                                     '    u32* sizes = HudDataFile;\n'),
+                                    ('    for (i = 0; i < index; i++) {\n'
+                                     '        offset += OSRoundUp32B(HudDataFile[i + 1]);\n'
+                                     '    }\n'
+                                     '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);',
+                                     '    for (i = 0; i < index; i++) {\n'
+                                     '        u32 size = sizes[i + 1];\n'
+                                     '        offset += OSRoundUp32B(size);\n'
+                                     '    }\n'
+                                     '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)sizes + offset);')],
+ 'sizes local': [('    int i;\n    u32 offset = HudDataHeaderSize;\n',
+                  '    int i;\n    u32 offset = HudDataHeaderSize;\n    u32* sizes = HudDataFile;\n'),
+                 ('    for (i = 0; i < index; i++) {\n'
+                  '        offset += OSRoundUp32B(HudDataFile[i + 1]);\n'
+                  '    }\n'
+                  '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);',
+                  '    for (i = 0; i < index; i++) {\n'
+                  '        offset += OSRoundUp32B(sizes[i + 1]);\n'
+                  '    }\n'
+                  '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)sizes + offset);')]}
 
 TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
  'i=0 at top, file local': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
@@ -314,4 +387,10 @@ TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded fr
  'caller local assigned after strcpy, passed as a parameter': "2026-12-05: 87/24 against the source's 65/16; "
                                                               '2026-12-05 wt1',
  'caller local assigned before NewSprite, passed as a parameter': "2026-12-05: 79/2 against the source's 65/16; "
-                                                                  '2026-12-05 wt1'}
+                                                                  '2026-12-05 wt1',
+ 'size local in loop': "2026-12-07: 65/16 against the source's 65/16",
+ 'size local in loop, sizes local': "2026-12-07: 86/22 against the source's 65/16",
+ 'rounded size local in loop, sizes local': "2026-12-07: 86/22 against the source's 65/16",
+ 'rounded size local in loop': "2026-12-07: 65/16 against the source's 65/16",
+ 'block-scoped size, sizes local': "2026-12-07: 86/22 against the source's 65/16",
+ 'sizes local': "2026-12-07: 86/22 against the source's 65/16"}

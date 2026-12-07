@@ -213,6 +213,12 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 // 2 lines with registers masked (HudDataFile is then loaded before the call, the original loads it after), but the
 // loop colouring is the same as ours: offset, pal and the walker still take r3-r5, so the colouring is the problem
 // on its own, not where the local lives.
+// The colouring needs offset, pal, the walker and sizes removed in the first simplify scan, before the body temps:
+// `mwcc_explain.py --replay "degree r45 -15; degree r46 -15; degree r43 -15; degree r40 -5"` on the sizes-local
+// version leaves 5 of 38 registers wrong. Each is live beside the unrolled body's 24 temps plus sprite, hudIndex
+// and i (30 or more neighbours), so at their IR-object numbers, below every temp, they can't leave in the first
+// scan; the annealing's best (5 wrong) numbers them among the body temps instead, as codegen values that no
+// spelling found makes. A named `size` local in the loop body (raw or rounded) is propagated away (same code).
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {
