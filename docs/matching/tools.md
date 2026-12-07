@@ -8,7 +8,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 Contents (read the first six sections in full; the last three are reference for when you run those tools):
 
 - [Choosing what to work on](#choosing-what-to-work-on): the queue, near misses, link cost, TU briefs.
-- [Diffing and scoring](#diffing-and-scoring): `func_diff.py`, `func_shape.py`, `score_unit.py`, `check_unit_data.py`.
+- [Diffing and scoring](#diffing-and-scoring): `func_diff.py`, `func_shape.py`, `asm_equiv.py`, `score_unit.py`, `check_unit_data.py`.
 - [Searching for the source](#searching-for-the-source): m2c, `rewrite_search.py`, `try_variants.py`, the permuter.
 - [Reading the output](#reading-the-output): traps that make a wrong function look matched, or a tool's result mean less than it seems.
 - [Data and libraries](#data-and-libraries): `dump_data.py`, data splits, generated tables, MusyX and 1080 tools.
@@ -36,6 +36,7 @@ Contents (read the first six sections in full; the last three are reference for 
 | `func_diff.py` | Rebuilds and diffs one function; the last line counts the wrong lines, with symbol names masked in parentheses | `func_diff.py <unit> <fn> [context] [--mask] [--no-build]` |
 | `func_shape.py` | Diffs with registers masked and prints the register mapping (`r25 -> r28`), to tell structure from colouring | `func_shape.py <unit> <fn>` |
 | `operand_flow.py` | In a registers-only diff, the instructions whose operands come from other instructions than in the original: operands of a commutative operation in the other order (`swapped`, see [compiler-facts.md](compiler-facts.md)) or independent instructions in another order (`other`), which the masked text hides; a label doesn't reset what it tracks, so in a loop a value from the back edge can show as `other` | `operand_flow.py <unit> <fn> [--no-build]` |
+| `asm_equiv.py` | Proves that a function whose diff is registers only does the same as the original, or names the first read that differs (see [Proving a register-only diff equivalent](#proving-a-register-only-diff-equivalent)) | `asm_equiv.py <fn>...`, `asm_equiv.py --unit <unit>` |
 | `score_unit.py` | Masked wrong lines of every function of some units | `score_unit.py <unit>...` |
 | `func_diff_nolabels.py` | `func_diff.py --mask` that ignores labels, for a jump table in a unit whose `.data` isn't split | `func_diff_nolabels.py <unit> <fn>` |
 | `check_unit_data.py` | Compares a unit's data sections and literals with the DOL | `check_unit_data.py <unit>` |
@@ -43,6 +44,24 @@ Contents (read the first six sections in full; the last three are reference for 
 | `sdata2_order.py` | Lists a unit's `.sdata2` constants and the original's side by side, aligned by value, with the functions that use each: the first difference points to the function compiled elsewhere, and a value difference to a wrong literal that objdiff scores as matched (see "`.sdata2` constants and compile order" in [data-and-sections.md](data-and-sections.md)) | `sdata2_order.py <unit> [--all]` |
 | `data_survey.py`, `locate_data_splits.py`, `import_unit_symbols.py` | Splitting data of units that aren't linked: see step 12 of [linking-a-tu.md](linking-a-tu.md) | |
 | objdiff | The same in a GUI; for data, set "Function relocation diffs" to "Name or Address" | |
+
+### Proving a register-only diff equivalent
+
+"0 wrong lines with registers masked" says that the instructions have the same shape, not that they compute the same values: `add r3, r4, r5` against `add r3, r4, r6` masks to the same line even when `r6` holds another value.
+`tools/asm_equiv.py` (ported from Kero, the Ribbit King decomp) turns that state into a proof or a counterexample.
+It reads the objects as they are, so build first.
+
+- It needs the same instructions in the same order, with the same immediates and data targets; only GPR, FPR and CR field numbers may differ, the two inputs of a commutative integer instruction may come in either order, and a register copy may be spelled `mr`, `addi rD, rA, 0` or `ori`.
+- It then proves, by reaching definitions over the control flow graph, that every register read (explicit, or implicit: call arguments, the return value, `r1`, and the callee-saved registers at a return) is fed by the same instructions in both functions; by induction both then compute the same values, access the same memory and branch the same way.
+- Callee-saved registers may differ (the original saves `r31` where we save `r30`), when each function restores every one it touches.
+- `IDENTICAL`: same words and data targets. `EQUIVALENT`: proven, with the count of instructions that differ in registers. `NOT PROVEN`: the first reads that differ, with the instructions each side's value comes from. `UNSUPPORTED`: an opcode it doesn't model (hand-written system code).
+- The proof uses prototypes from `include/` and `src/` (the unit's own `.c` first) for which registers a callee reads and returns in; a prototype with fewer parameters than the callee reads would hide a difference in the others.
+- Anything it assumed is printed in brackets after the verdict: callees with no prototype (or variadic ones) ignoring registers neither side set; registers read after a call clobbered them on some path, the same register after the same call in both (an impossible path or an uninitialized variable in the original too); and data compared by bytes.
+- Data targets compare by name or by place in the unit's data, pool constants and the compiler's literals (`@N`) by their bytes, sized by our object (dtk's sizes include padding or several arrays); where the unit's data isn't split, the original's `lbl_` address must hold the same bytes in `main.dol`.
+- WRBS differences from Kero's version (MWCC 1.3.2): the second paired-single halves of `f14`-`f31` are scratch, because 1.2.5 saves those registers with `stfd` alone; `r1`, `r2` and `r13` are checked at each return (Kero's accepted an epilogue that didn't restore `r1`); a clobbered register never counts as the same value on both sides unless flagged as above; `f()` prototypes give the return type with unknown parameters.
+- Tested by `tools/test_asm_equiv.py` (about 10 minutes): the decoder against dtk on every instruction of the game, every byte-identical function accepted, and some 20,000 single-register mutations, operand swaps and consistent renames of the matching functions, where each accepted mutation must be harmless by a separate liveness analysis.
+- Seen here: its first run found two constants that objdiff scores as 100%, because it compares pool constants by label: TutorialCheckSuccessConditionsMaybe_800e5298 compares `crouchBlend` with 1.75 where the original has 0.5, and CourseSelectTimeAttackUpdate compares with 20.0 where the original has 30.0.
+  `sdata2_order.py` shows such values too, by unit.
 
 ## Searching for the source
 
