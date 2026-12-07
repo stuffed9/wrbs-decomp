@@ -94,6 +94,7 @@ This section is the project's policy on which spellings we accept, including the
   Shared code is evidence for a helper: one for an expression that several functions repeat, which still matches in each, is welcome even when no match needs it; a copy that only matches written out rules it out for that copy.
 - **A new local is fine when a developer could plausibly have written it, even one used only once**, like `JetSki* skis = JetSkis;` before a loop (UpdateCameraInputAndTargets, ruled 2026-12-07).
   It is suspect when it doesn't fit the rest of the function: it is never read; or it holds a value that the function's other statements still write out (the global or the expression read directly elsewhere); or it is a bare copy of a variable that stays in use (`n = name;`).
+  A local that only the compiler's behaviour supports, with no other evidence, is a guess: say so in the function's `TODO`, so that later sessions don't build on it as settled.
 - **Follow the file's own idioms.** A form that no other function in the file or the game uses is suspect.
 - **Distrust spellings that the compiler rewards more often than developers wrote them.** Some spellings remove register copies or add a read, so they match far more often than they appear in real code, and a better score is not evidence for them.
   Try the plain spellings first (separate statements, a separate local, a macro), and keep one of these only when no plain spelling matches and it reads naturally:
