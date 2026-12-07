@@ -40,7 +40,7 @@ With --diff it prints instead the asm diff against the original, each of our ins
 of the statement that generated it, for structural differences: which statement to rewrite.
 
 usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections | --blocks] [--no-solve] [--exhaustive]
-                       [--edits K,...] [--anneal N] [--seed S] [--replay EDITS | --degree-search]
+                       [--edits K,...] [--anneal N] [--seed S] [--replay EDITS | --degree-search | --bands N]
        mwcc_explain.py <unit> <function> --diff [N] [--frame]
        mwcc_explain.py --build | --verify
   --diff [N]    the annotated diff, with N lines of context (default 2), registers, symbols and r1 offsets masked;
@@ -63,6 +63,8 @@ usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections |
   --replay E    instead of the searches, replay the colouring with these graph edits and print the registers they
                 change: "move r97 after r33; order r40 r35 r36; drop r245; degree r35 1; neighbours r35 1;
                 unlink r40 r41; link r40 r41" (numbers as the summary gives them)
+  --bands N     instead of the searches, the band search (mwcc_colouring.band_search): renumberings that keep each
+                value in its band (parameters, named locals, @ objects, codegen temps), up to N replays per stage
   --degree-search  instead of the searches, look for values that leave the simplifier in another scan: adds, one
                 at a time and greedily (pairs when no single one helps), the degree edits that put a node in the first
                 simplify scan (fewer neighbours: a shorter live range, so coloured later) or keep it to a later one
@@ -803,6 +805,65 @@ def solve_anneal(cls_name, graphs, target, numbers, defs, def_lines, kinds, iter
         print("    try another --seed, more --anneal iterations, or --edits with neighbours,link")
 
 
+def solve_bands(cls_name, graphs, target, numbers, defs, def_lines, samples, seed):
+    """Renumberings that keep each value in its band (mwcc_colouring.band_search, after Kero's band_search.py)."""
+    import time
+    g = graphs[-1]
+    target = {v: r for v, r in target.items() if v in g.nodes}
+    first = graphs[0].count if len(graphs) > 1 else None
+    band_list = mwcc_colouring.bands(g, numbers, first)
+    t0 = time.time()
+    res = mwcc_colouring.band_search(g, target, band_list, samples=samples, seed=seed)
+    if res["base"] is None:
+        print(f"\n  band search ({cls_name}): skipped, the replay spills without edits")
+        return
+    if not res["base"]:
+        return
+    print(f"\n  band search ({cls_name}): bands " + ", ".join(
+        f"{kind} {cls_name}{m[0]}-{cls_name}{m[-1]}" for kind, m in band_list) + f"; {time.time() - t0:.0f} s")
+    print("    values renumbered: " + ", ".join(
+        f"{kind} " + " ".join(f"{cls_name}{v}" for v in movers) for kind, _, movers in res["bands"]))
+    for name, tried, space, best in res["stages"]:
+        what = "among their own numbers" if name == "own" else "anywhere in their band"
+        how = ("every one" if tried >= space else f"{tried} replays annealed, of {space:.3g}" if name == "anneal"
+               else f"{tried} sampled of {space:.3g}")
+        print(f"    {what}: {how}, best {best} of {res['base']} wrong")
+
+    def show(edits):
+        for e in edits:
+            print(f"      {describe(cls_name, g, e[1], defs, def_lines)}")
+            print(f"        numbered just {e[2]} {describe(cls_name, g, e[3], defs, def_lines)}")
+        print(f"      --replay \"{'; '.join(mwcc_colouring.show_edit(e, cls_name) for e in edits)}\"")
+
+    exact = spill_filter(graphs, res["exact"], lambda x: {"edits": x[2]}, "of the band orders")
+    if exact:
+        print(f"    {len(exact)} give every register; the fewest values moved first:")
+        for k, (moved, disp, edits) in enumerate(exact[:3], 1):
+            print(f"    {k}. {moved} value{'s' if moved != 1 else ''} moved within {'its' if moved == 1 else 'their'}"
+                  f" band{'s' if moved != 1 else ''} (displacement {disp}):")
+            show(edits)
+        print("    a renumbering that keeps each value's kind: a declaration order, a temp created at another time"
+              " (an expression or statement moved), or a codegen temp emitted elsewhere; compile it to check")
+        return
+    if res["exact"]:
+        print("    so none is a prediction here")
+    elif res["best"]:
+        w, edits = res["best"]
+        print(f"    none gives every register: the best leaves {w} of {res['base']} wrong" + (":" if edits else ""))
+        if edits:
+            show(edits)
+    links = spill_filter(graphs, res["links"], lambda x: {"edits": x}, "of the link sets")
+    if links:
+        print("    so values of the same kinds can't do it (up to the sampling); these link sets give every register"
+              " (the wrong values each live beside the same values: one of those lives longer, or another value"
+              " lives beside them):")
+        for edits in links[:3]:
+            print(f"      --replay \"{'; '.join(mwcc_colouring.show_edit(e, cls_name) for e in edits)}\"")
+    else:
+        print(f"    and no link set of up to 3 values fixes it: the graph differs in another way, or a value has"
+              " another kind (a named local where the original has an expression, or the reverse)")
+
+
 def replay_edits(cls_name, graphs, target, edits, defs, def_lines):
     """mwcc-tools' trace.replay: the registers that the edits change, and how many stay wrong. With several colouring
     rounds it replays the last, after checking that the edits leave the earlier rounds' spill sets as they are."""
@@ -1333,7 +1394,7 @@ def main():
             sys.exit(f"{EXE} not found: run `mwcc_explain.py --build` first")
         return verify()
     opts = {}
-    for name in ("--ir", "--section", "--edits", "--replay", "--anneal", "--seed"):
+    for name in ("--ir", "--section", "--edits", "--replay", "--anneal", "--seed", "--bands"):
         if name in argv:
             i = argv.index(name)
             opts[name] = argv[i + 1]
@@ -1357,8 +1418,9 @@ def main():
     try:
         anneal = int(opts.get("--anneal", 20000))
         seed = int(opts.get("--seed", 1))
+        bands = int(opts["--bands"]) if "--bands" in opts else None
     except ValueError:
-        sys.exit("--anneal and --seed take a number")
+        sys.exit("--anneal, --seed and --bands take a number")
     replay = None
     if "--replay" in opts:
         try:
@@ -1548,6 +1610,13 @@ def main():
                 print(f"\n  degree search ({cls_name}): skipped, the replay doesn't reproduce this colouring ({bad})")
             else:
                 solve_degrees(cls_name, gs, target, defs, def_lines)
+            continue
+        if bands is not None:
+            bad = mwcc_colouring.check_rounds(gs) if gs else "an old explain compiler"
+            if bad:
+                print(f"\n  band search ({cls_name}): skipped, the replay doesn't reproduce this colouring ({bad})")
+            else:
+                solve_bands(cls_name, gs, target, numbers, defs, def_lines, bands, seed)
             continue
         if "--no-solve" not in flags:
             verdict = solve_declarations(cls_name, cls, gs, named, target, structure,

@@ -34,6 +34,9 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c`, `IROUseDef.c` and `TOC.c`
   The named locals rank in the order of their declarations in the text, inner blocks included, so a local of an inner block ranks below the outer locals declared before it (WavePatch_SetJetSkiWakeHeights's two branch blocks, in `mwcc_explain.py`'s REGISTER NUMBERS).
 - **Every compiler temp outranks every named local.**
   So a value that is a CSE temp in the original and a named local in ours (or the reverse) gets another register with the same instructions.
+- **The numbers form bands by kind: parameters, named locals, `@` objects, then the codegen temps in emission order** (`allocate_object_registers` in `CodeGen.c`, then `gUsedVirtualRegistersGPR++` in `InstrSelection.c`; a later round's spill temporaries come after them all).
+  In 243 of our explain reports (418 colourings) every graph had its kinds in this order, each kind one contiguous run.
+  So a source change that keeps every value's kind can only renumber a value inside its own band: a value needed in another band is a value of another kind (a named local where the original has an expression, or the reverse), which `mwcc_explain.py --bands` checks (see [tools.md](tools.md)).
 - **Inside an inlined helper the order flips**: its last-declared local gets the highest register.
 - **A reused variable starts a new web at each assignment, and the later webs rank like temps** (`split_variable_range` in `IROUseDef.c`).
   To lower a value's priority, give it its own variable; to raise it, reuse one, but only when both values fit the variable's name (see Fakematches in `CLAUDE.md`).
