@@ -107,7 +107,7 @@ def apply_chain(base, entries, fn):
 
 
 def make_runner(unit, fn, jobs):
-    args = argparse.Namespace(unit=unit, function=fn, mw_version=None, full=False, no_cache=False, jobs=jobs)
+    args = argparse.Namespace(unit=unit, function=fn, mw_version=None, version=None, full=False, no_cache=False, jobs=jobs)
     runner = tv.Runner(args)
     return runner
 

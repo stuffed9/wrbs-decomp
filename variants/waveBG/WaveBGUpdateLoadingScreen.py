@@ -1520,7 +1520,510 @@ VARIANTS = {'void_x_mid': [('        WaveBGRippleGrid[index].height = 2048.0f * 
                      '    WaveBGBrushRingPhase += 0x80;\n'),
                     ('SinTable[WaveBGBrushRingPhase & 0xFFF]', 'SinTable[WaveBGBrushRingPhase & 0xFFF]')],
  'phase_nested': [('    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;\n',
-                   '    WaveBGBrushRingPhase = (WaveBGBrushRingPhase += 0x80) & 0xFFF;\n')]}
+                   '    WaveBGBrushRingPhase = (WaveBGBrushRingPhase += 0x80) & 0xFFF;\n')],
+ 'init0': [('    if (PadStatus[0].stickY < 0) {\n'
+            '        dy = -1;\n'
+            '    } else if (PadStatus[0].stickY > 0) {\n'
+            '        dy = 1;\n'
+            '    } else {\n'
+            '        dy = 0;\n'
+            '    }\n',
+            '    dy = 0;\n'
+            '    if (PadStatus[0].stickY < 0) {\n'
+            '        dy = -1;\n'
+            '    } else if (PadStatus[0].stickY > 0) {\n'
+            '        dy = 1;\n'
+            '    }\n')],
+ 'one_var': [('    if (PadStatus[0].stickY < 0) {\n'
+              '        dy = -1;\n'
+              '    } else if (PadStatus[0].stickY > 0) {\n'
+              '        dy = 1;\n'
+              '    } else {\n'
+              '        dy = 0;\n'
+              '    }\n',
+              '    if (PadStatus[0].stickY < 0) {\n'
+              '        dx = -1;\n'
+              '    } else if (PadStatus[0].stickY > 0) {\n'
+              '        dx = 1;\n'
+              '    } else {\n'
+              '        dx = 0;\n'
+              '    }\n'),
+             ('    WaveBGBrushY -= dy;\n', '    WaveBGBrushY -= dx;\n')],
+ 'init0_both': [('    if (PadStatus[0].stickX < 0) {\n'
+                 '        dx = -1;\n'
+                 '    } else if (PadStatus[0].stickX > 0) {\n'
+                 '        dx = 1;\n'
+                 '    } else {\n'
+                 '        dx = 0;\n'
+                 '    }\n',
+                 '    dx = 0;\n'
+                 '    if (PadStatus[0].stickX < 0) {\n'
+                 '        dx = -1;\n'
+                 '    } else if (PadStatus[0].stickX > 0) {\n'
+                 '        dx = 1;\n'
+                 '    }\n'),
+                ('    if (PadStatus[0].stickY < 0) {\n'
+                 '        dy = -1;\n'
+                 '    } else if (PadStatus[0].stickY > 0) {\n'
+                 '        dy = 1;\n'
+                 '    } else {\n'
+                 '        dy = 0;\n'
+                 '    }\n',
+                 '    dy = 0;\n'
+                 '    if (PadStatus[0].stickY < 0) {\n'
+                 '        dy = -1;\n'
+                 '    } else if (PadStatus[0].stickY > 0) {\n'
+                 '        dy = 1;\n'
+                 '    }\n')],
+ 'y_update_in_branches': [('    if (PadStatus[0].stickY < 0) {\n'
+                           '        dy = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        dy = 1;\n'
+                           '    } else {\n'
+                           '        dy = 0;\n'
+                           '    }\n',
+                           '    if (PadStatus[0].stickY < 0) {\n'
+                           '        dy = -1;\n'
+                           '        WaveBGBrushY -= dy;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        dy = 1;\n'
+                           '        WaveBGBrushY -= dy;\n'
+                           '    } else {\n'
+                           '        dy = 0;\n'
+                           '        WaveBGBrushY -= dy;\n'
+                           '    }\n')],
+ 'probe_before1': [('    if (PadStatus[0].stickY < 0) {\n'
+                    '        dy = -1;\n'
+                    '    } else if (PadStatus[0].stickY > 0) {\n'
+                    '        dy = 1;\n'
+                    '    } else {\n'
+                    '        dy = 0;\n'
+                    '    }\n',
+                    '    if (PadStatus[0].stickY < 0) {\n'
+                    '        dy = -1;\n'
+                    '    } else if (PadStatus[0].stickY > 0) {\n'
+                    '        DEBUG_PRINT("%d", dy / 2);\n'
+                    '        dy = 1;\n'
+                    '    } else {\n'
+                    '        dy = 0;\n'
+                    '    }\n')],
+ 'probe_before0': [('    if (PadStatus[0].stickY < 0) {\n'
+                    '        dy = -1;\n'
+                    '    } else if (PadStatus[0].stickY > 0) {\n'
+                    '        dy = 1;\n'
+                    '    } else {\n'
+                    '        dy = 0;\n'
+                    '    }\n',
+                    '    if (PadStatus[0].stickY < 0) {\n'
+                    '        dy = -1;\n'
+                    '    } else if (PadStatus[0].stickY > 0) {\n'
+                    '        dy = 1;\n'
+                    '    } else {\n'
+                    '        DEBUG_PRINT("%d", dy / 2);\n'
+                    '        dy = 0;\n'
+                    '    }\n')],
+ 'ternY_ternX_ringinl': [('    if (PadStatus[0].stickY < 0) {\n'
+                          '        dy = -1;\n'
+                          '    } else if (PadStatus[0].stickY > 0) {\n'
+                          '        dy = 1;\n'
+                          '    } else {\n'
+                          '        dy = 0;\n'
+                          '    }\n'
+                          '    WaveBGBrushY -= dy;\n',
+                          '    WaveBGBrushY -= PadStatus[0].stickY < 0 ? -1 : PadStatus[0].stickY > 0 ? 1 : 0;\n'),
+                         ('    if (PadStatus[0].stickX < 0) {\n'
+                          '        dx = -1;\n'
+                          '    } else if (PadStatus[0].stickX > 0) {\n'
+                          '        dx = 1;\n'
+                          '    } else {\n'
+                          '        dx = 0;\n'
+                          '    }\n'
+                          '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                          '    WaveBGBrushXOrProgScanChoice += PadStatus[0].stickX < 0 ? -1 : PadStatus[0].stickX > 0 '
+                          '? 1 : 0;\n'),
+                         ('        angle = (i << 12) / 512;\n'
+                          '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                          '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                          '        x = (s32)(WaveBGBrushHalfWidth * SinTable[((i << 12) / 512) & 0xFFF]);\n'
+                          '        y = (s32)(WaveBGBrushHalfHeight * SinTable[((i << 12) / 512 + 0x400) & 0xFFF]);\n')],
+ 'ternY_ternX_ring': [('    if (PadStatus[0].stickY < 0) {\n'
+                       '        dy = -1;\n'
+                       '    } else if (PadStatus[0].stickY > 0) {\n'
+                       '        dy = 1;\n'
+                       '    } else {\n'
+                       '        dy = 0;\n'
+                       '    }\n'
+                       '    WaveBGBrushY -= dy;\n',
+                       '    WaveBGBrushY -= PadStatus[0].stickY < 0 ? -1 : PadStatus[0].stickY > 0 ? 1 : 0;\n'),
+                      ('    if (PadStatus[0].stickX < 0) {\n'
+                       '        dx = -1;\n'
+                       '    } else if (PadStatus[0].stickX > 0) {\n'
+                       '        dx = 1;\n'
+                       '    } else {\n'
+                       '        dx = 0;\n'
+                       '    }\n'
+                       '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                       '    WaveBGBrushXOrProgScanChoice += PadStatus[0].stickX < 0 ? -1 : PadStatus[0].stickX > 0 ? 1 '
+                       ': 0;\n')],
+ 'ternY_signX_ringinl': [('    if (PadStatus[0].stickY < 0) {\n'
+                          '        dy = -1;\n'
+                          '    } else if (PadStatus[0].stickY > 0) {\n'
+                          '        dy = 1;\n'
+                          '    } else {\n'
+                          '        dy = 0;\n'
+                          '    }\n'
+                          '    WaveBGBrushY -= dy;\n',
+                          '    WaveBGBrushY -= PadStatus[0].stickY < 0 ? -1 : PadStatus[0].stickY > 0 ? 1 : 0;\n'),
+                         ('    if (PadStatus[0].stickX < 0) {\n'
+                          '        dx = -1;\n'
+                          '    } else if (PadStatus[0].stickX > 0) {\n'
+                          '        dx = 1;\n'
+                          '    } else {\n'
+                          '        dx = 0;\n'
+                          '    }\n'
+                          '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                          '    WaveBGBrushXOrProgScanChoice += SIGN(PadStatus[0].stickX);\n'),
+                         ('        angle = (i << 12) / 512;\n'
+                          '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                          '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                          '        x = (s32)(WaveBGBrushHalfWidth * SinTable[((i << 12) / 512) & 0xFFF]);\n'
+                          '        y = (s32)(WaveBGBrushHalfHeight * SinTable[((i << 12) / 512 + 0x400) & 0xFFF]);\n'),
+                         ('void WaveBGUpdateLoadingScreen(void) {',
+                          '#define SIGN(v) ((v) < 0 ? -1 : (v) > 0 ? 1 : 0)\nvoid WaveBGUpdateLoadingScreen(void) {')],
+ 'ternY_signX_ring': [('    if (PadStatus[0].stickY < 0) {\n'
+                       '        dy = -1;\n'
+                       '    } else if (PadStatus[0].stickY > 0) {\n'
+                       '        dy = 1;\n'
+                       '    } else {\n'
+                       '        dy = 0;\n'
+                       '    }\n'
+                       '    WaveBGBrushY -= dy;\n',
+                       '    WaveBGBrushY -= PadStatus[0].stickY < 0 ? -1 : PadStatus[0].stickY > 0 ? 1 : 0;\n'),
+                      ('    if (PadStatus[0].stickX < 0) {\n'
+                       '        dx = -1;\n'
+                       '    } else if (PadStatus[0].stickX > 0) {\n'
+                       '        dx = 1;\n'
+                       '    } else {\n'
+                       '        dx = 0;\n'
+                       '    }\n'
+                       '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                       '    WaveBGBrushXOrProgScanChoice += SIGN(PadStatus[0].stickX);\n'),
+                      ('void WaveBGUpdateLoadingScreen(void) {',
+                       '#define SIGN(v) ((v) < 0 ? -1 : (v) > 0 ? 1 : 0)\nvoid WaveBGUpdateLoadingScreen(void) {')],
+ 'ternY_x_ringinl': [('    if (PadStatus[0].stickY < 0) {\n'
+                      '        dy = -1;\n'
+                      '    } else if (PadStatus[0].stickY > 0) {\n'
+                      '        dy = 1;\n'
+                      '    } else {\n'
+                      '        dy = 0;\n'
+                      '    }\n'
+                      '    WaveBGBrushY -= dy;\n',
+                      '    WaveBGBrushY -= PadStatus[0].stickY < 0 ? -1 : PadStatus[0].stickY > 0 ? 1 : 0;\n'),
+                     ('        angle = (i << 12) / 512;\n'
+                      '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                      '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                      '        x = (s32)(WaveBGBrushHalfWidth * SinTable[((i << 12) / 512) & 0xFFF]);\n'
+                      '        y = (s32)(WaveBGBrushHalfHeight * SinTable[((i << 12) / 512 + 0x400) & 0xFFF]);\n')],
+ 'ternY_x_ring': [('    if (PadStatus[0].stickY < 0) {\n'
+                   '        dy = -1;\n'
+                   '    } else if (PadStatus[0].stickY > 0) {\n'
+                   '        dy = 1;\n'
+                   '    } else {\n'
+                   '        dy = 0;\n'
+                   '    }\n'
+                   '    WaveBGBrushY -= dy;\n',
+                   '    WaveBGBrushY -= PadStatus[0].stickY < 0 ? -1 : PadStatus[0].stickY > 0 ? 1 : 0;\n')],
+ 'ternY2_ternX_ringinl': [('    if (PadStatus[0].stickY < 0) {\n'
+                           '        dy = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        dy = 1;\n'
+                           '    } else {\n'
+                           '        dy = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= dy;\n',
+                           '    dy = PadStatus[0].stickY < 0 ? -1 : PadStatus[0].stickY > 0 ? 1 : 0;\n'
+                           '    WaveBGBrushY -= dy;\n'),
+                          ('    if (PadStatus[0].stickX < 0) {\n'
+                           '        dx = -1;\n'
+                           '    } else if (PadStatus[0].stickX > 0) {\n'
+                           '        dx = 1;\n'
+                           '    } else {\n'
+                           '        dx = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                           '    WaveBGBrushXOrProgScanChoice += PadStatus[0].stickX < 0 ? -1 : PadStatus[0].stickX > 0 '
+                           '? 1 : 0;\n'),
+                          ('        angle = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[((i << 12) / 512) & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[((i << 12) / 512 + 0x400) & '
+                           '0xFFF]);\n')],
+ 'ternY2_ternX_ring': [('    if (PadStatus[0].stickY < 0) {\n'
+                        '        dy = -1;\n'
+                        '    } else if (PadStatus[0].stickY > 0) {\n'
+                        '        dy = 1;\n'
+                        '    } else {\n'
+                        '        dy = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushY -= dy;\n',
+                        '    dy = PadStatus[0].stickY < 0 ? -1 : PadStatus[0].stickY > 0 ? 1 : 0;\n'
+                        '    WaveBGBrushY -= dy;\n'),
+                       ('    if (PadStatus[0].stickX < 0) {\n'
+                        '        dx = -1;\n'
+                        '    } else if (PadStatus[0].stickX > 0) {\n'
+                        '        dx = 1;\n'
+                        '    } else {\n'
+                        '        dx = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                        '    WaveBGBrushXOrProgScanChoice += PadStatus[0].stickX < 0 ? -1 : PadStatus[0].stickX > 0 ? '
+                        '1 : 0;\n')],
+ 'ternY2_signX_ringinl': [('    if (PadStatus[0].stickY < 0) {\n'
+                           '        dy = -1;\n'
+                           '    } else if (PadStatus[0].stickY > 0) {\n'
+                           '        dy = 1;\n'
+                           '    } else {\n'
+                           '        dy = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushY -= dy;\n',
+                           '    dy = PadStatus[0].stickY < 0 ? -1 : PadStatus[0].stickY > 0 ? 1 : 0;\n'
+                           '    WaveBGBrushY -= dy;\n'),
+                          ('    if (PadStatus[0].stickX < 0) {\n'
+                           '        dx = -1;\n'
+                           '    } else if (PadStatus[0].stickX > 0) {\n'
+                           '        dx = 1;\n'
+                           '    } else {\n'
+                           '        dx = 0;\n'
+                           '    }\n'
+                           '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                           '    WaveBGBrushXOrProgScanChoice += SIGN(PadStatus[0].stickX);\n'),
+                          ('        angle = (i << 12) / 512;\n'
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                           '        x = (s32)(WaveBGBrushHalfWidth * SinTable[((i << 12) / 512) & 0xFFF]);\n'
+                           '        y = (s32)(WaveBGBrushHalfHeight * SinTable[((i << 12) / 512 + 0x400) & 0xFFF]);\n'),
+                          ('void WaveBGUpdateLoadingScreen(void) {',
+                           '#define SIGN(v) ((v) < 0 ? -1 : (v) > 0 ? 1 : 0)\nvoid WaveBGUpdateLoadingScreen(void) {')],
+ 'ternY2_signX_ring': [('    if (PadStatus[0].stickY < 0) {\n'
+                        '        dy = -1;\n'
+                        '    } else if (PadStatus[0].stickY > 0) {\n'
+                        '        dy = 1;\n'
+                        '    } else {\n'
+                        '        dy = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushY -= dy;\n',
+                        '    dy = PadStatus[0].stickY < 0 ? -1 : PadStatus[0].stickY > 0 ? 1 : 0;\n'
+                        '    WaveBGBrushY -= dy;\n'),
+                       ('    if (PadStatus[0].stickX < 0) {\n'
+                        '        dx = -1;\n'
+                        '    } else if (PadStatus[0].stickX > 0) {\n'
+                        '        dx = 1;\n'
+                        '    } else {\n'
+                        '        dx = 0;\n'
+                        '    }\n'
+                        '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                        '    WaveBGBrushXOrProgScanChoice += SIGN(PadStatus[0].stickX);\n'),
+                       ('void WaveBGUpdateLoadingScreen(void) {',
+                        '#define SIGN(v) ((v) < 0 ? -1 : (v) > 0 ? 1 : 0)\nvoid WaveBGUpdateLoadingScreen(void) {')],
+ 'ternY2_x_ringinl': [('    if (PadStatus[0].stickY < 0) {\n'
+                       '        dy = -1;\n'
+                       '    } else if (PadStatus[0].stickY > 0) {\n'
+                       '        dy = 1;\n'
+                       '    } else {\n'
+                       '        dy = 0;\n'
+                       '    }\n'
+                       '    WaveBGBrushY -= dy;\n',
+                       '    dy = PadStatus[0].stickY < 0 ? -1 : PadStatus[0].stickY > 0 ? 1 : 0;\n'
+                       '    WaveBGBrushY -= dy;\n'),
+                      ('        angle = (i << 12) / 512;\n'
+                       '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                       '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                       '        x = (s32)(WaveBGBrushHalfWidth * SinTable[((i << 12) / 512) & 0xFFF]);\n'
+                       '        y = (s32)(WaveBGBrushHalfHeight * SinTable[((i << 12) / 512 + 0x400) & 0xFFF]);\n')],
+ 'signY_ternX_ringinl': [('    if (PadStatus[0].stickY < 0) {\n'
+                          '        dy = -1;\n'
+                          '    } else if (PadStatus[0].stickY > 0) {\n'
+                          '        dy = 1;\n'
+                          '    } else {\n'
+                          '        dy = 0;\n'
+                          '    }\n'
+                          '    WaveBGBrushY -= dy;\n',
+                          '    WaveBGBrushY -= SIGN(PadStatus[0].stickY);\n'),
+                         ('void WaveBGUpdateLoadingScreen(void) {',
+                          '#define SIGN(v) ((v) < 0 ? -1 : (v) > 0 ? 1 : 0)\nvoid WaveBGUpdateLoadingScreen(void) {'),
+                         ('    if (PadStatus[0].stickX < 0) {\n'
+                          '        dx = -1;\n'
+                          '    } else if (PadStatus[0].stickX > 0) {\n'
+                          '        dx = 1;\n'
+                          '    } else {\n'
+                          '        dx = 0;\n'
+                          '    }\n'
+                          '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                          '    WaveBGBrushXOrProgScanChoice += PadStatus[0].stickX < 0 ? -1 : PadStatus[0].stickX > 0 '
+                          '? 1 : 0;\n'),
+                         ('        angle = (i << 12) / 512;\n'
+                          '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                          '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                          '        x = (s32)(WaveBGBrushHalfWidth * SinTable[((i << 12) / 512) & 0xFFF]);\n'
+                          '        y = (s32)(WaveBGBrushHalfHeight * SinTable[((i << 12) / 512 + 0x400) & 0xFFF]);\n')],
+ 'signY_ternX_ring': [('    if (PadStatus[0].stickY < 0) {\n'
+                       '        dy = -1;\n'
+                       '    } else if (PadStatus[0].stickY > 0) {\n'
+                       '        dy = 1;\n'
+                       '    } else {\n'
+                       '        dy = 0;\n'
+                       '    }\n'
+                       '    WaveBGBrushY -= dy;\n',
+                       '    WaveBGBrushY -= SIGN(PadStatus[0].stickY);\n'),
+                      ('void WaveBGUpdateLoadingScreen(void) {',
+                       '#define SIGN(v) ((v) < 0 ? -1 : (v) > 0 ? 1 : 0)\nvoid WaveBGUpdateLoadingScreen(void) {'),
+                      ('    if (PadStatus[0].stickX < 0) {\n'
+                       '        dx = -1;\n'
+                       '    } else if (PadStatus[0].stickX > 0) {\n'
+                       '        dx = 1;\n'
+                       '    } else {\n'
+                       '        dx = 0;\n'
+                       '    }\n'
+                       '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                       '    WaveBGBrushXOrProgScanChoice += PadStatus[0].stickX < 0 ? -1 : PadStatus[0].stickX > 0 ? 1 '
+                       ': 0;\n')],
+ 'signY_signX_ringinl': [('    if (PadStatus[0].stickY < 0) {\n'
+                          '        dy = -1;\n'
+                          '    } else if (PadStatus[0].stickY > 0) {\n'
+                          '        dy = 1;\n'
+                          '    } else {\n'
+                          '        dy = 0;\n'
+                          '    }\n'
+                          '    WaveBGBrushY -= dy;\n',
+                          '    WaveBGBrushY -= SIGN(PadStatus[0].stickY);\n'),
+                         ('void WaveBGUpdateLoadingScreen(void) {',
+                          '#define SIGN(v) ((v) < 0 ? -1 : (v) > 0 ? 1 : 0)\nvoid WaveBGUpdateLoadingScreen(void) {'),
+                         ('    if (PadStatus[0].stickX < 0) {\n'
+                          '        dx = -1;\n'
+                          '    } else if (PadStatus[0].stickX > 0) {\n'
+                          '        dx = 1;\n'
+                          '    } else {\n'
+                          '        dx = 0;\n'
+                          '    }\n'
+                          '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                          '    WaveBGBrushXOrProgScanChoice += SIGN(PadStatus[0].stickX);\n'),
+                         ('        angle = (i << 12) / 512;\n'
+                          '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                          '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                          '        x = (s32)(WaveBGBrushHalfWidth * SinTable[((i << 12) / 512) & 0xFFF]);\n'
+                          '        y = (s32)(WaveBGBrushHalfHeight * SinTable[((i << 12) / 512 + 0x400) & 0xFFF]);\n')],
+ 'signY_signX_ring': [('    if (PadStatus[0].stickY < 0) {\n'
+                       '        dy = -1;\n'
+                       '    } else if (PadStatus[0].stickY > 0) {\n'
+                       '        dy = 1;\n'
+                       '    } else {\n'
+                       '        dy = 0;\n'
+                       '    }\n'
+                       '    WaveBGBrushY -= dy;\n',
+                       '    WaveBGBrushY -= SIGN(PadStatus[0].stickY);\n'),
+                      ('void WaveBGUpdateLoadingScreen(void) {',
+                       '#define SIGN(v) ((v) < 0 ? -1 : (v) > 0 ? 1 : 0)\nvoid WaveBGUpdateLoadingScreen(void) {'),
+                      ('    if (PadStatus[0].stickX < 0) {\n'
+                       '        dx = -1;\n'
+                       '    } else if (PadStatus[0].stickX > 0) {\n'
+                       '        dx = 1;\n'
+                       '    } else {\n'
+                       '        dx = 0;\n'
+                       '    }\n'
+                       '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                       '    WaveBGBrushXOrProgScanChoice += SIGN(PadStatus[0].stickX);\n')],
+ 'signY_x_ringinl': [('    if (PadStatus[0].stickY < 0) {\n'
+                      '        dy = -1;\n'
+                      '    } else if (PadStatus[0].stickY > 0) {\n'
+                      '        dy = 1;\n'
+                      '    } else {\n'
+                      '        dy = 0;\n'
+                      '    }\n'
+                      '    WaveBGBrushY -= dy;\n',
+                      '    WaveBGBrushY -= SIGN(PadStatus[0].stickY);\n'),
+                     ('void WaveBGUpdateLoadingScreen(void) {',
+                      '#define SIGN(v) ((v) < 0 ? -1 : (v) > 0 ? 1 : 0)\nvoid WaveBGUpdateLoadingScreen(void) {'),
+                     ('        angle = (i << 12) / 512;\n'
+                      '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                      '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                      '        x = (s32)(WaveBGBrushHalfWidth * SinTable[((i << 12) / 512) & 0xFFF]);\n'
+                      '        y = (s32)(WaveBGBrushHalfHeight * SinTable[((i << 12) / 512 + 0x400) & 0xFFF]);\n')],
+ 'signY_x_ring': [('    if (PadStatus[0].stickY < 0) {\n'
+                   '        dy = -1;\n'
+                   '    } else if (PadStatus[0].stickY > 0) {\n'
+                   '        dy = 1;\n'
+                   '    } else {\n'
+                   '        dy = 0;\n'
+                   '    }\n'
+                   '    WaveBGBrushY -= dy;\n',
+                   '    WaveBGBrushY -= SIGN(PadStatus[0].stickY);\n'),
+                  ('void WaveBGUpdateLoadingScreen(void) {',
+                   '#define SIGN(v) ((v) < 0 ? -1 : (v) > 0 ? 1 : 0)\nvoid WaveBGUpdateLoadingScreen(void) {')],
+ 'y_ternX_ringinl': [('    if (PadStatus[0].stickX < 0) {\n'
+                      '        dx = -1;\n'
+                      '    } else if (PadStatus[0].stickX > 0) {\n'
+                      '        dx = 1;\n'
+                      '    } else {\n'
+                      '        dx = 0;\n'
+                      '    }\n'
+                      '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                      '    WaveBGBrushXOrProgScanChoice += PadStatus[0].stickX < 0 ? -1 : PadStatus[0].stickX > 0 ? 1 '
+                      ': 0;\n'),
+                     ('        angle = (i << 12) / 512;\n'
+                      '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                      '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                      '        x = (s32)(WaveBGBrushHalfWidth * SinTable[((i << 12) / 512) & 0xFFF]);\n'
+                      '        y = (s32)(WaveBGBrushHalfHeight * SinTable[((i << 12) / 512 + 0x400) & 0xFFF]);\n')],
+ 'y_ternX_ring': [('    if (PadStatus[0].stickX < 0) {\n'
+                   '        dx = -1;\n'
+                   '    } else if (PadStatus[0].stickX > 0) {\n'
+                   '        dx = 1;\n'
+                   '    } else {\n'
+                   '        dx = 0;\n'
+                   '    }\n'
+                   '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                   '    WaveBGBrushXOrProgScanChoice += PadStatus[0].stickX < 0 ? -1 : PadStatus[0].stickX > 0 ? 1 : '
+                   '0;\n')],
+ 'y_signX_ringinl': [('    if (PadStatus[0].stickX < 0) {\n'
+                      '        dx = -1;\n'
+                      '    } else if (PadStatus[0].stickX > 0) {\n'
+                      '        dx = 1;\n'
+                      '    } else {\n'
+                      '        dx = 0;\n'
+                      '    }\n'
+                      '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                      '    WaveBGBrushXOrProgScanChoice += SIGN(PadStatus[0].stickX);\n'),
+                     ('        angle = (i << 12) / 512;\n'
+                      '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                      '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                      '        x = (s32)(WaveBGBrushHalfWidth * SinTable[((i << 12) / 512) & 0xFFF]);\n'
+                      '        y = (s32)(WaveBGBrushHalfHeight * SinTable[((i << 12) / 512 + 0x400) & 0xFFF]);\n'),
+                     ('void WaveBGUpdateLoadingScreen(void) {',
+                      '#define SIGN(v) ((v) < 0 ? -1 : (v) > 0 ? 1 : 0)\nvoid WaveBGUpdateLoadingScreen(void) {')],
+ 'y_signX_ring': [('    if (PadStatus[0].stickX < 0) {\n'
+                   '        dx = -1;\n'
+                   '    } else if (PadStatus[0].stickX > 0) {\n'
+                   '        dx = 1;\n'
+                   '    } else {\n'
+                   '        dx = 0;\n'
+                   '    }\n'
+                   '    WaveBGBrushXOrProgScanChoice += dx;\n',
+                   '    WaveBGBrushXOrProgScanChoice += SIGN(PadStatus[0].stickX);\n'),
+                  ('void WaveBGUpdateLoadingScreen(void) {',
+                   '#define SIGN(v) ((v) < 0 ? -1 : (v) > 0 ? 1 : 0)\nvoid WaveBGUpdateLoadingScreen(void) {')],
+ 'y_x_ringinl': [('        angle = (i << 12) / 512;\n'
+                  '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                  '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                  '        x = (s32)(WaveBGBrushHalfWidth * SinTable[((i << 12) / 512) & 0xFFF]);\n'
+                  '        y = (s32)(WaveBGBrushHalfHeight * SinTable[((i << 12) / 512 + 0x400) & 0xFFF]);\n')],
+ 'decl_dy0': [('    s32 dy;\n', '    s32 dy = 0;\n')],
+ 'decl_dxdy0': [('    s32 dy;\n', '    s32 dy = 0;\n'), ('    s32 dx;\n', '    s32 dx = 0;\n')],
+ 'top_dy0': [('    if (WaveBGFirstFrame != 0) {\n        cell',
+              '    dy = 0;\n    if (WaveBGFirstFrame != 0) {\n        cell')],
+ 'dy0_before_dx': [('    if (PadStatus[0].stickX < 0) {\n', '    dy = 0;\n    if (PadStatus[0].stickX < 0) {\n')],
+ 'dxdy0_before_dx': [('    if (PadStatus[0].stickX < 0) {\n',
+                      '    dx = dy = 0;\n    if (PadStatus[0].stickX < 0) {\n')]}
 
 TRIED = {'void_x_mid': "2026-12-04: 44/0 against the source's 44/0; seeded from an earlier agent's scratch file",
  'bare_x_mid': "2026-12-04: 44/0 against the source's 44/0; seeded from an earlier agent's scratch file",
@@ -1711,4 +2214,37 @@ TRIED = {'void_x_mid': "2026-12-04: 44/0 against the source's 44/0; seeded from 
  'phase_local_early': "2026-12-04: 44/0 against the source's 44/0",
  'phase_mod': "2026-12-04: 60/38 against the source's 44/0",
  'phase_ring_and': "2026-12-04: 48/19 against the source's 44/0",
- 'phase_nested': "2026-12-04: 45/1 against the source's 44/0; fakematch"}
+ 'phase_nested': "2026-12-04: 45/1 against the source's 44/0; fakematch",
+ 'init0': "2026-12-07: 62/19 against the source's 44/0",
+ 'one_var': "2026-12-07: 109/64 against the source's 44/0",
+ 'init0_both': "2026-12-07: 75/39 against the source's 44/0",
+ 'y_update_in_branches': "2026-12-07: 50/6 against the source's 44/0",
+ 'probe_before1': "2026-12-07: 28/3 against the source's 44/0; fakematch",
+ 'probe_before0': "2026-12-07: 28/3 against the source's 44/0; fakematch",
+ 'ternY_ternX_ringinl': "2026-12-07: 67/59 against the source's 44/0",
+ 'ternY_ternX_ring': "2026-12-07: 85/67 against the source's 44/0",
+ 'ternY_signX_ringinl': "2026-12-07: 67/59 against the source's 44/0",
+ 'ternY_signX_ring': "2026-12-07: 85/67 against the source's 44/0",
+ 'ternY_x_ringinl': "2026-12-07: 77/67 against the source's 44/0",
+ 'ternY_x_ring': "2026-12-07: 85/67 against the source's 44/0",
+ 'ternY2_ternX_ringinl': "2026-12-07: 67/59 against the source's 44/0",
+ 'ternY2_ternX_ring': "2026-12-07: 85/67 against the source's 44/0",
+ 'ternY2_signX_ringinl': "2026-12-07: 67/59 against the source's 44/0",
+ 'ternY2_signX_ring': "2026-12-07: 85/67 against the source's 44/0",
+ 'ternY2_x_ringinl': "2026-12-07: 77/67 against the source's 44/0",
+ 'signY_ternX_ringinl': "2026-12-07: 67/59 against the source's 44/0",
+ 'signY_ternX_ring': "2026-12-07: 85/67 against the source's 44/0",
+ 'signY_signX_ringinl': "2026-12-07: 67/59 against the source's 44/0",
+ 'signY_signX_ring': "2026-12-07: 85/67 against the source's 44/0",
+ 'signY_x_ringinl': "2026-12-07: 77/67 against the source's 44/0",
+ 'signY_x_ring': "2026-12-07: 85/67 against the source's 44/0",
+ 'y_ternX_ringinl': "2026-12-07: 101/64 against the source's 44/0",
+ 'y_ternX_ring': "2026-12-07: 109/64 against the source's 44/0",
+ 'y_signX_ringinl': "2026-12-07: 101/64 against the source's 44/0",
+ 'y_signX_ring': "2026-12-07: 109/64 against the source's 44/0",
+ 'y_x_ringinl': "2026-12-07: 101/64 against the source's 44/0",
+ 'decl_dy0': "2026-12-07: 44/0 against the source's 44/0",
+ 'decl_dxdy0': "2026-12-07: 44/0 against the source's 44/0",
+ 'top_dy0': "2026-12-07: 44/0 against the source's 44/0",
+ 'dy0_before_dx': "2026-12-07: 44/0 against the source's 44/0",
+ 'dxdy0_before_dx': "2026-12-07: 44/0 against the source's 44/0"}

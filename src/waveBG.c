@@ -897,6 +897,12 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
 // common subexpressions and the ring phase's three values just after the brush loads, as if angle and dy were
 // temporaries; no statement order of the brush updates (MAX_ZERO taken as pure), `i * 4096` or `i * 8` for the
 // angle, y before x, dy negated or stored later, a local or `%` for the phase does it (44 or worse).
+// print_probe --arith's best (28, 3 left) is a dead division of dy above `dy = 1` or `dy = 0`: a read of dy
+// before it is set, which makes dy live from the function's entry (ours then puts dy in r31), so it says only
+// that dy should be coloured later, not that the original read it there. Setting dy early is dropped as a dead
+// store (`s32 dy = 0;`, `dy = 0;` at the top or before the dx block: 44); `dy = 0;` above a two-way if is 62;
+// dx reused for dy 109; dy reused for, or as, angle, interval, i, x, y or index 44 or worse; ternaries or a
+// SIGN macro for dx and dy, with or without angle written into the indices, 67 or worse.
 void WaveBGUpdateLoadingScreen(void) {
     s32 x;
     s32 y;

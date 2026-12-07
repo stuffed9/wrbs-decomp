@@ -380,7 +380,7 @@ def fmt_for(expr):
 
 def probe(unit, fn, jobs, max_variants, window, top, quiet=False, src_file=None, arith=False):
     t0 = time.time()
-    args = types.SimpleNamespace(unit=unit, function=fn, mw_version=None, full=False, no_cache=False, jobs=jobs)
+    args = types.SimpleNamespace(unit=unit, function=fn, mw_version=None, version=None, full=False, no_cache=False, jobs=jobs)
     os.chdir(ROOT)
     runner = tv.Runner(args)
     path = src_file or os.path.join(ROOT, "src", unit + runner.compiler.ext)
