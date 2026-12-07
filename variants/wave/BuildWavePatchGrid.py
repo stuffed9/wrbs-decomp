@@ -600,7 +600,40 @@ VARIANTS = {'col_after_vz': [('        v->z = patch->projCenterZ + vz * scale;\n
                     '    }\n'
                     '    DEBUG_PRINT("patch bounds %f %f %f %f\\n", patch->minX, patch->maxX, patch->minZ, '
                     'patch->maxZ);\n'
-                    '}\n')]}
+                    '}\n')],
+ 'x init from expr': [('        for (col++, x += 64; col < end; col++, x += 64) {',
+                       '        for (x = startX + (col << 6) + 64, col++; col < end; col++, x += 64) {')],
+ 'x init from expr, col first': [('        for (col++, x += 64; col < end; col++, x += 64) {',
+                                  '        for (col++, x = startX + ((col - 1) << 6) + 64; col < end; col++, x += 64) '
+                                  '{')],
+ 'x init from start': [('        for (col++, x += 64; col < end; col++, x += 64) {',
+                        '        for (col++, x = startX + (start << 6) + 64; col < end; col++, x += 64) {')],
+ 'x init start+1': [('        for (col++, x += 64; col < end; col++, x += 64) {',
+                     '        for (col = start + 1, x = startX + (start << 6) + 64; col < end; col++, x += 64) {')],
+ 'no first x, init from expr': [('        x = startX + (col << 6);\n', ''),
+                                ('        vx = x - patch->projCenterX;\n'
+                                 '        vz = z - patch->projCenterZ;\n'
+                                 '        scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                                 '        verts[col].x',
+                                 '        vx = startX + (col << 6) - patch->projCenterX;\n'
+                                 '        vz = z - patch->projCenterZ;\n'
+                                 '        scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                                 '        verts[col].x'),
+                                ('        for (col++, x += 64; col < end; col++, x += 64) {',
+                                 '        for (x = startX + (col << 6) + 64, col++; col < end; col++, x += 64) {')],
+ 'no first x, init from start': [('        x = startX + (col << 6);\n', ''),
+                                 ('        vx = x - patch->projCenterX;\n'
+                                  '        vz = z - patch->projCenterZ;\n'
+                                  '        scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                                  '        verts[col].x',
+                                  '        vx = startX + (start << 6) - patch->projCenterX;\n'
+                                  '        vz = z - patch->projCenterZ;\n'
+                                  '        scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                                  '        verts[col].x'),
+                                 ('        for (col++, x += 64; col < end; col++, x += 64) {',
+                                  '        for (col++, x = startX + (start << 6) + 64; col < end; col++, x += 64) {')],
+ 'x+64 col+1 in for': [('        for (col++, x += 64; col < end; col++, x += 64) {',
+                        '        for (col = col + 1, x = x + 64; col < end; col++, x += 64) {')]}
 
 TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded from an earlier agent's scratch file",
  'colx_after_vz': "2026-12-04: 180/51 against the source's 180/46; seeded from an earlier agent's scratch file",
@@ -708,4 +741,11 @@ TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded
  'scale': "2026-12-07: 84/15 against the source's 84/15; fakematch",
  'bounds after first': "2026-12-07: 84/15 against the source's 84/15; fakematch",
  'bounds per row': "2026-12-07: 84/15 against the source's 84/15; fakematch",
- 'bounds at end': "2026-12-07: 84/15 against the source's 84/15; fakematch"}
+ 'bounds at end': "2026-12-07: 84/15 against the source's 84/15; fakematch",
+ 'x init from expr': "2026-12-07: 84/15 against the source's 84/15",
+ 'x init from expr, col first': "2026-12-07: 128/25 against the source's 84/15",
+ 'x init from start': "2026-12-07: 84/15 against the source's 84/15",
+ 'x init start+1': "2026-12-07: 96/26 against the source's 84/15",
+ 'no first x, init from expr': "2026-12-07: 84/15 against the source's 84/15",
+ 'no first x, init from start': "2026-12-07: 84/15 against the source's 84/15",
+ 'x+64 col+1 in for': "2026-12-07: 84/15 against the source's 84/15"}

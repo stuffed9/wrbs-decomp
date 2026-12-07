@@ -2099,6 +2099,12 @@ static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch) {
 // term first or the clamps as statements (the compiler orders the add's operands the same either way).
 // Also worse (2026-12-07): walking pointers in the inline's loop (`v++`, `nrm += 3`, declared first or last), 68 to
 // 199.
+// mwcc_explain's degree search says the original's verts pointer is live beside 11 fewer values (so the simplifier
+// takes it in its first scan and it gets r31), and the span pointer is coloured early. But ours already has it beside
+// none of the row setup's temps; the rest of its neighbours are the inner loop's temps, beside which a pointer carried
+// round the loop is always live, so no statement order can give that: the original would need fewer values in the
+// loop body. Without the inline, col named and the span's start + 1 as a common subexpression (so the copy into col
+// stays) gives 69/3; see the ledger.
 static inline void WavePatch_ComputeRowNormals(Vec* verts, Vec* n, s32 start, s32 end, s32 dim) {
     s32 col;
     f32 scale;
@@ -2146,9 +2152,12 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 // the reads of camPos.x and camPos.z before camForward.y's (mwcc_explain: their IR common subexpressions are made
 // in the other order, and blend's temps after the reads of fwd); a named local for camForward.y is propagated away,
 // and t computed first, the downward point in dx/dz or in new locals, the condition reversed or on fwd.y were worse.
+// The temps are made at their second reads, but the downward point in locals before blend, which reads camPos.x
+// again first, still leaves camForward.y as the first of the three temps (92/15), so their order comes from elsewhere.
 // GPRs: in the row loop, start/col, verts, the inner loop's x (r28 in the original) and its strength-reduced pointer;
 // no declaration order gives them (mwcc_explain), nor a start-less span read, a width or span local, v stepped with
-// v++, x += 64 in the body, x from col in the inner loop or a second x variable.
+// v++, x += 64 in the body, x from col in the inner loop or a second x variable. The inner loop's x starting from
+// `startX + (col << 6) + 64` or from start, with or without the first vertex's x, compiles the same (84/15).
 // z = startZ + (row << 6) in the body fixed the setup's tie and the order of z's step (150/21 to 96/0): the IR's
 // strength reduction steps z before row, where a z += 64 in the for comes after it; t clamped into itself and the
 // two stores after the scale lines then took it to 74.
