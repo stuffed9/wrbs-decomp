@@ -224,7 +224,253 @@ VARIANTS = {'inline m': [('    f32 mz;\n    f32 my;\n    f32 mx;\n', ''),
                        'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
                        '            dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
                        'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n',
-                       '        } else {\n')]}
+                       '        } else {\n')],
+ 'm locals before if': [('    f32 ax;\n\n', '    f32 ax;\n    f32 mx;\n    f32 my;\n    f32 mz;\n\n'),
+                        ('        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                         '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                         '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                         '            0.0f) {\n'
+                         '            if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                         '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                         '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                         '                0.0f) {\n',
+                         '        mx = by * nz - bz * ny;\n'
+                         '        my = bz * nx - bx * nz;\n'
+                         '        mz = bx * ny - by * nx;\n'
+                         '        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * mx + '
+                         '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * my + '
+                         '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * mz < 0.0f) {\n'
+                         '            if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx + '
+                         '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by + '
+                         '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz < 0.0f) {\n')],
+ 'd locals before if': [('        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                         '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                         '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                         '            0.0f) {\n'
+                         '            if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                         '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                         '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                         '                0.0f) {\n',
+                         '        dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                         '        dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                         '        dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'
+                         '        if (dx * (by * nz - bz * ny) + dy * (bz * nx - bx * nz) + dz * (bx * ny - by * nx) < '
+                         '0.0f) {\n'
+                         '            if (dx * bx + dy * by + dz * bz < 0.0f) {\n'),
+                        ('        } else {\n'
+                         '            dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                         '            dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                         '            dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'
+                         '            len = 1.0f',
+                         '        } else {\n            len = 1.0f')],
+ 'm then d locals': [('    f32 ax;\n\n', '    f32 ax;\n    f32 mx;\n    f32 my;\n    f32 mz;\n\n'),
+                     ('        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                      '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                      '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                      '            0.0f) {\n'
+                      '            if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                      '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                      '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                      '                0.0f) {\n',
+                      '        mx = by * nz - bz * ny;\n'
+                      '        my = bz * nx - bx * nz;\n'
+                      '        mz = bx * ny - by * nx;\n'
+                      '        dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                      '        dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                      '        dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'
+                      '        if (dx * mx + dy * my + dz * mz < 0.0f) {\n'
+                      '            if (dx * bx + dy * by + dz * bz < 0.0f) {\n'),
+                     ('        } else {\n'
+                      '            dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                      '            dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                      '            dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'
+                      '            len = 1.0f',
+                      '        } else {\n            len = 1.0f')],
+ 'd then m locals': [('    f32 ax;\n\n', '    f32 ax;\n    f32 mx;\n    f32 my;\n    f32 mz;\n\n'),
+                     ('        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                      '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                      '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                      '            0.0f) {\n'
+                      '            if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                      '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                      '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                      '                0.0f) {\n',
+                      '        dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                      '        dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                      '        dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'
+                      '        mx = by * nz - bz * ny;\n'
+                      '        my = bz * nx - bx * nz;\n'
+                      '        mz = bx * ny - by * nx;\n'
+                      '        if (dx * mx + dy * my + dz * mz < 0.0f) {\n'
+                      '            if (dx * bx + dy * by + dz * bz < 0.0f) {\n'),
+                     ('        } else {\n'
+                      '            dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                      '            dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                      '            dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                      'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'
+                      '            len = 1.0f',
+                      '        } else {\n            len = 1.0f')],
+ 'm then d locals, m first in products': [('    f32 ax;\n\n', '    f32 ax;\n    f32 mx;\n    f32 my;\n    f32 mz;\n\n'),
+                                          ('        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                                           '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                                           '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                                           '            0.0f) {\n'
+                                           '            if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                                           '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                                           '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                                           '                0.0f) {\n',
+                                           '        mx = by * nz - bz * ny;\n'
+                                           '        my = bz * nx - bx * nz;\n'
+                                           '        mz = bx * ny - by * nx;\n'
+                                           '        dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                                           '        dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                                           '        dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'
+                                           '        if (mx * dx + my * dy + mz * dz < 0.0f) {\n'
+                                           '            if (dx * bx + dy * by + dz * bz < 0.0f) {\n'),
+                                          ('        } else {\n'
+                                           '            dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                                           '            dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                                           '            dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'
+                                           '            len = 1.0f',
+                                           '        } else {\n            len = 1.0f')],
+ 'm locals, m first in products': [('    f32 ax;\n\n', '    f32 ax;\n    f32 mx;\n    f32 my;\n    f32 mz;\n\n'),
+                                   ('        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                                    'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                                    '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                                    'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                                    '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                                    'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                                    '            0.0f) {\n'
+                                    '            if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                                    'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                                    '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                                    'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                                    '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                                    'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                                    '                0.0f) {\n',
+                                    '        mx = by * nz - bz * ny;\n'
+                                    '        my = bz * nx - bx * nz;\n'
+                                    '        mz = bx * ny - by * nx;\n'
+                                    '        if (mx * (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                                    'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) + my * '
+                                    '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                                    'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) + mz * '
+                                    '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                                    'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) < 0.0f) {\n'
+                                    '            if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                                    'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx + '
+                                    '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                                    'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by + '
+                                    '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                                    'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz < 0.0f) {\n')],
+ 'terms dm zyx': [('        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                   '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                   '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                   '            0.0f) {\n',
+                   '        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) + '
+                   '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * '
+                   '(bz * nx - bx * nz) + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) < 0.0f) {\n')],
+ 'terms dm yzx': [('        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                   '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                   '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                   '            0.0f) {\n',
+                   '        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) + '
+                   '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * '
+                   '(bx * ny - by * nx) + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) < 0.0f) {\n')],
+ 'terms dm xzy paren': [('        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                         '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                         '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                         '            0.0f) {\n',
+                         '        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) + '
+                         '((jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) + '
+                         '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz)) < 0.0f) {\n')],
+ 'terms dm yxz': [('        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                   '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                   '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                   '            0.0f) {\n',
+                   '        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) + '
+                   '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * '
+                   '(by * nz - bz * ny) + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) < 0.0f) {\n')]}
 
 TRIED = {'inline m': "2026-12-04: 82/11 against the source's 72/7; seeded from an earlier agent's scratch file",
  'inline m + pad4': "2026-12-04: 82/11 against the source's 72/7; seeded from an earlier agent's scratch file",
@@ -273,4 +519,14 @@ TRIED = {'inline m': "2026-12-04: 82/11 against the source's 72/7; seeded from a
  'd at top of both branches': "2026-12-07: 66/0 against the source's 66/0",
  'n decl ny nx nz': "2026-12-07: 69/0 against the source's 66/0",
  'n decl nz ny nx': "2026-12-07: 71/0 against the source's 66/0",
- 'assign d in cond': "2026-12-07: 59/0 against the source's 66/0; fakematch"}
+ 'assign d in cond': "2026-12-07: 59/0 against the source's 66/0; fakematch",
+ 'm locals before if': "2026-12-07: 79/10 against the source's 66/0",
+ 'd locals before if': "2026-12-07: 83/13 against the source's 66/0",
+ 'm then d locals': "2026-12-07: 83/13 against the source's 66/0",
+ 'd then m locals': "2026-12-07: 83/13 against the source's 66/0",
+ 'm then d locals, m first in products': "2026-12-07: 84/13 against the source's 66/0",
+ 'm locals, m first in products': "2026-12-07: 79/10 against the source's 66/0",
+ 'terms dm zyx': "2026-12-07: 63/2 against the source's 66/0",
+ 'terms dm yzx': "2026-12-07: 63/3 against the source's 66/0",
+ 'terms dm xzy paren': "2026-12-07: 63/2 against the source's 66/0",
+ 'terms dm yxz': "2026-12-07: 66/2 against the source's 66/0"}

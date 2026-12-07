@@ -78,6 +78,8 @@ From `Scheduler.c`, `MachineSimulation603.c` and `PCodeInfo.c` in refs/mwcc, che
   `try_variants.py --permute-block A B --sample 3000 --region ...` found it in a minute, where `mwcc_whatif.py` had only named one load of the block taken before another.
   Seen here: UpdateJetSkiSprayParticles' screen box block matched with registers masked once the view `x` was computed between `halfW` and `halfH`, and the projected `y` before `sx` (108 masked wrong lines to 64, 71 to 27 with registers masked).
 - **A real tie is fixable from the source**: in DrawMiniMap the pick is by generation order, but the front end puts the cheaper operand of `+` on the left and code generation evaluates the left operand first, so the half size always comes before the product in one expression (see [compiler-facts.md](compiler-facts.md)); its match put the subtraction into the target variable in an earlier statement (see [scheduling-spellings.md](scheduling-spellings.md)).
+  The test: when a tie went to the right operand of a product in the original but the instruction still reads the left one first, the left operand was a variable set before, not an expression.
+  Seen in SolveHandlebarPoleJointsMaybe, where each `fmuls` reads the handlebar offset first but the original issues the cross-product term's `fsubs` first (not solved; its `TODO` lists what was tried).
 - **A store's address can't be generated before its value's load in one statement**: `generate_assignment` (`InstrSelection.c`) generates the right side of an integer store first.
   Seen in WaveLinearizeTexData, where `tmp + i` goes 3 lines early in the unrolled body (not solved).
 

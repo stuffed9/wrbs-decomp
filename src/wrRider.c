@@ -705,7 +705,15 @@ static void RaiseCrouchDip(JetSki* jetSki) {
 // structure), each product's operands swapped (same code), dx/dy/dz assigned at the top of both branches (same
 // code), a inline in n, Vec* or RiderJoint* locals for the joints, f32 locals for the column, every order of the
 // a/b/n statements (3000 sampled, best 68 with worse structure), rewrite_search. Assigning dx/dy/dz inside the
-// condition gives 63 (named locals give the offsets the original's f0-f2) but is a fakematch.
+// condition gives 59 (named locals give the offsets the original's f0-f2) but is a fakematch.
+// The registers follow from the condition's six fsubs (the m terms and the offsets), which ours issues offset
+// first: mwcc_sched finds only scheduler ties, which the original won with each m before its offset. But each
+// fmuls reads the offset first, and code generation evaluates the left operand first (emit_binary_fpr_instruction)
+// after optimizecomm put the cheaper offset on the left, so in one expression the offset is always generated
+// first, in every spelling above (the fakematch too). So the original's offsets were probably variables set after
+// the m terms; m then offset locals before the `if` give 83 (13 masked), and every order of those and the n
+// statements (3000 sampled) at best 72 (7 masked). Also tried: the three terms of the sum in every order, with
+// and without parentheses (63 at best, 2 masked); m locals with the offset written out (79, 10 masked).
 void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
