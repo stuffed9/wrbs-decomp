@@ -1138,3 +1138,317 @@ def swap_search(g, target, candidates, jobs=None):
         return dict(_score_swaps(v) for v in candidates)
     with ProcessPoolExecutor(jobs, initializer=_init_moves, initargs=(g, target)) as pool:
         return dict(pool.map(_score_swaps, candidates))
+
+
+# --- band search (after Kero's tools/oracle/band_search.py, refs/Kero) -------------------------------------------
+# allocate_object_registers (refs/mwcc-stuffed9/src/backend/CodeGen.c) numbers the virtual registers in bands: the
+# parameters, the named locals (the locals list is built by prepending, so in reverse declaration order), the `@`
+# and `$` objects (CSE temps, later webs, inlined parameters and locals: reverse creation order), the globals kept
+# in a register; and code generation numbers its temporaries after them all, in emission order. The spill code of a
+# later round numbers its temporaries after every earlier value. Every colouring of 243 explain reports (418 graphs)
+# was ordered by kind like this, each kind one run. A source change that keeps each value's kind can only renumber
+# a value within its band, so a renumbering that moves a value across a band means a value of another kind: a
+# named local where the original has an expression, or the other way round (the creation order search's leads).
+# The annealing search moves values freely; this one keeps each in its band. It samples orders of the search's
+# values, first among their own numbers, then anywhere in their band, and replays each. When none gives every
+# register, no reordering of values of the same kinds does (up to the sampling): another kind or another graph is
+# needed. It then tries Kero's fallback, the wrong values each linked to the same few other values (one value live
+# longer, or another value live beside them).
+
+BAND_FIXED = ("param", "spill")
+
+
+def bands(g, numbers, first_count=None):
+    """[(kind, [vregs ascending])]: the maximal runs of one kind among the active nodes, in number order. Kinds:
+    param, local (from numbers, register_numbers' list), temp (an @ or $ object), object (another named object: a
+    global in a register), codegen (no object), spill (numbered from first_count, the first round's count, on)."""
+    named = {v: k for k, c, v, _ in numbers if c == g.cls}
+    out = []
+    for v in sorted(x for x in g.nodes if x >= 32):
+        name = g.nodes[v][0]
+        if first_count is not None and v >= first_count:
+            kind = "spill"
+        elif v in named:
+            kind = named[v]
+        elif name.startswith(("@", "$")):
+            kind = "temp"
+        elif name == "-":
+            kind = "codegen"
+        else:
+            kind = "object"
+        if out and out[-1][0] == kind:
+            out[-1][1].append(v)
+        else:
+            out.append((kind, [v]))
+    return out
+
+
+def band_renaming(members, seq):
+    """old -> new for a band whose members (ascending) are put in the order seq."""
+    return {old: new for old, new in zip(seq, members) if old != new}
+
+
+def band_edits(members, seq):
+    """The move edits that put a band's members (ascending) in the order seq, each placed next to a value already in
+    its final place: those before the last value that stays, right to left, each just before the one after it in
+    seq; then those after it, left to right, each just after the one before it."""
+    moved = set(moves(members, seq))
+    last = max((k for k, v in enumerate(seq) if v not in moved), default=None)
+    if last is None:
+        return []
+    out = [("move", seq[k], "before", seq[k + 1]) for k in range(last - 1, -1, -1) if seq[k] in moved]
+    out += [("move", seq[k], "after", seq[k - 1]) for k in range(last + 1, len(seq)) if seq[k] in moved]
+    return out
+
+
+def _seq(members, movers, places):
+    """members with movers[i] at index places[i] and the others in their order in the gaps."""
+    seq = [None] * len(members)
+    for v, p in zip(movers, places):
+        seq[p] = v
+    rest = iter(v for v in members if v not in set(movers))
+    return [x if x is not None else next(rest) for x in seq]
+
+
+def _band_wrong(g, target, ren):
+    """Registers wrong with the renumbering, or None if a value spills."""
+    assign, _, _ = simulate(g, ren or None)
+    if any(c is None for v, c in assign.items() if v in g.nodes):
+        return None
+    return sum(1 for v, want in target.items() if assign.get(v) != want)
+
+
+def _init_band(g, target):
+    _W["g"], _W["target"] = g, target
+
+
+def _score_band_chunk(rens):
+    g, target = _W["g"], _W["target"]
+    return [_band_wrong(g, target, ren) for ren in rens]
+
+
+def _score_all(g, target, rens, jobs):
+    if len(rens) * len(g.nodes) < 200000:
+        return [_band_wrong(g, target, r) for r in rens]
+    size = max(1, math.ceil(len(rens) / (jobs * 4)))
+    with ProcessPoolExecutor(jobs, initializer=_init_band, initargs=(g, target)) as pool:
+        return [w for part in pool.map(_score_band_chunk, [rens[i:i + size] for i in range(0, len(rens), size)])
+                for w in part]
+
+
+def _band_realized(movable, seqs):
+    """(renaming, [(members, seq)]) for per-band orders."""
+    ren, out = {}, []
+    for (_, members, _), seq in zip(movable, seqs):
+        ren.update(band_renaming(members, seq))
+        out.append((members, seq))
+    return ren, out
+
+
+def _band_ren(movable, seqs):
+    return _band_realized(movable, seqs)[0]
+
+
+def _band_put_back(members, seq, v):
+    """seq with v back among the values that didn't move, before the first one after it in members."""
+    moved = set(moves(members, seq))
+    pos = {x: k for k, x in enumerate(members)}
+    rest = [x for x in seq if x != v]
+    at = next((k for k, x in enumerate(rest) if x not in moved and pos[x] > pos[v]), len(rest))
+    return rest[:at] + [v] + rest[at:]
+
+
+def _band_tighten(g, target, movable, seqs):
+    """Put moved values back, one at a time, while every register stays right."""
+    seqs = [list(s) for s in seqs]
+    improved = True
+    while improved:
+        improved = False
+        for b, ((_, members, _), seq) in enumerate(zip(movable, seqs)):
+            for v in moves(members, seq):
+                trial = list(seqs)
+                trial[b] = _band_put_back(members, seq, v)
+                if len(moves(members, trial[b])) < len(moves(members, seq)) and \
+                        _band_wrong(g, target, _band_ren(movable, trial)) == 0:
+                    seqs, improved = trial, True
+                    break
+            if improved:
+                break
+    return seqs
+
+
+def _band_anneal(args):
+    """One restart of the band annealing: each step moves one search value to another place in its band. Returns
+    ({exact states as tuples of per-band tuples}, (best wrong, best state))."""
+    g, target, movable, iterations, seed = args
+    rng = random.Random(seed)
+    seqs = [list(members) for _, members, _ in movable]
+    weights = [len(m) for _, _, m in movable]
+
+    def cost_of(seqs):
+        w = _band_wrong(g, target, _band_ren(movable, seqs))
+        if w is None:
+            return None, None
+        moved = sum(len(moves(members, s)) for (_, members, _), s in zip(movable, seqs))
+        return w, w * 100 + moved
+
+    wrong, cost = cost_of(seqs)
+    best = (wrong, tuple(map(tuple, seqs)))
+    exact = set()
+    temperature = 60.0
+    for _ in range(iterations):
+        b = rng.choices(range(len(movable)), weights)[0]
+        v = rng.choice(movable[b][2])
+        seq = [x for x in seqs[b] if x != v]
+        if rng.random() < 0.5:
+            at = rng.randrange(len(seq) + 1)
+        else:
+            at = max(0, min(len(seq), seqs[b].index(v) + rng.randint(-4, 4)))
+        seq.insert(at, v)
+        trial = list(seqs)
+        trial[b] = seq
+        w, c = cost_of(trial)
+        if w is None:
+            continue
+        if c <= cost or rng.random() < math.exp((cost - c) / temperature):
+            seqs, wrong, cost = trial, w, c
+            if w < best[0]:
+                best = (w, tuple(map(tuple, seqs)))
+            if w == 0 and len(exact) < 200:
+                exact.add(tuple(map(tuple, seqs)))
+        temperature = max(temperature * 0.999, 0.5)
+    return exact, best
+
+
+def band_search(g, target, band_list, nodes=None, samples=20000, seed=1, keep=5, link_max=3, link_cap=20000,
+                jobs=None):
+    """Renumberings of the search's values (search_nodes) that keep each in its band; the parameters and the spill
+    temporaries keep their numbers. Two stages: "own", the values of each band permuted among their own numbers
+    (Kero's search; every permutation when there are at most samples, else that many sampled), then, if none is
+    exact, each value anywhere in its band: "band", every placement when there are at most samples, else "anneal",
+    an annealing of the places (samples replays over parallel restarts; its solutions are tightened, moved values
+    put back while every register stays right). Then, if none is exact, the link sets. Returns {"nodes", "base"
+    (wrong now), "bands" [(kind, members, movers)], "stages" [(name, tried, space, best)], "exact" [(moved,
+    displacement, edits)], "best" (wrong, edits) when none is exact, "links" [edits] that fix it}."""
+    target = {v: c for v, c in target.items() if v in g.nodes}
+    jobs = jobs or default_jobs()
+    rng = random.Random(seed)
+    fixed = {v for kind, members in band_list if kind in BAND_FIXED for v in members}
+    nodes = [v for v in (nodes if nodes is not None else search_nodes(g, target)) if v not in fixed]
+    base = _band_wrong(g, target, None)
+    out = {"nodes": nodes, "base": base, "bands": [], "stages": [], "exact": [], "best": None, "links": []}
+    if not base:
+        return out
+    node_set = set(nodes)
+    movable = [(kind, members, [v for v in members if v in node_set]) for kind, members in band_list
+               if kind not in BAND_FIXED]
+    movable = [b for b in movable if b[2]]
+    out["bands"] = movable
+
+    def realize(choice):
+        """choice: per band, the movers' places in it -> (renaming, [(members, seq)])"""
+        ren, seqs = {}, []
+        for (_, members, movers), places in zip(movable, choice):
+            seq = _seq(members, movers, places)
+            ren.update(band_renaming(members, seq))
+            seqs.append((members, seq))
+        return ren, seqs
+
+    def stage(name, place_sets, space):
+        """place_sets: per band, a function giving every choice of places (exhaustive) or one random choice."""
+        if space <= samples:
+            choices = list(itertools.product(*[list(p(None)) for p in place_sets]))
+        else:
+            seen = set()
+            for _ in range(samples * 3):
+                seen.add(tuple(tuple(p(rng)) for p in place_sets))
+                if len(seen) >= samples:
+                    break
+            choices = list(seen)
+        realized = [realize(c) for c in choices]
+        scores = _score_all(g, target, [r for r, _ in realized], jobs)
+        valid = [(w, r) for w, r in zip(scores, realized) if w is not None]
+        best = min((w for w, _ in valid), default=None)
+        out["stages"].append((name, len(choices), space, best))
+        return valid
+
+    def own(movers, members):
+        idx = [members.index(v) for v in movers]
+        return lambda r: (itertools.permutations(idx) if r is None else r.sample(idx, len(idx)))
+
+    def anywhere(movers, members):
+        return lambda r: (itertools.permutations(range(len(members)), len(movers)) if r is None
+                          else r.sample(range(len(members)), len(movers)))
+
+    space_own = math.prod(math.factorial(len(m)) for _, _, m in movable)
+    space_band = math.prod(math.perm(len(b), len(m)) for _, b, m in movable)
+    found = stage("own", [own(m, b) for _, b, m in movable], space_own)
+    exact = [r for w, r in found if w == 0]
+    if not exact and space_band <= samples:
+        found += stage("band", [anywhere(m, b) for _, b, m in movable], space_band)
+        exact = [r for w, r in found if w == 0]
+    elif not exact:
+        # Too many places to sample well: anneal each value's place in its band instead.
+        restarts = max(1, min(jobs, 8))
+        per = max(1, samples // restarts)
+        args = [(g, target, movable, per, f"{seed}-{k}") for k in range(restarts)]
+        if restarts == 1 or per * len(g.nodes) < 20000:
+            parts = [_band_anneal(a) for a in args]
+        else:
+            with ProcessPoolExecutor(restarts) as pool:
+                parts = list(pool.map(_band_anneal, args))
+        best = None
+        states = {}
+        for ex, b in parts:
+            for st in ex:
+                states.setdefault(st, 0)
+            if b[0] is not None and (best is None or b[0] < best[0]):
+                best = b
+        for st in states:
+            seqs = [list(s) for s in st]
+            seqs = _band_tighten(g, target, movable, seqs)
+            exact.append(_band_realized(movable, seqs))
+        if best is not None and not exact:
+            found.append((best[0], _band_realized(movable, [list(s) for s in best[1]])))
+        out["stages"].append(("anneal", per * restarts, space_band, 0 if exact else (best[0] if best else None)))
+
+    def size(seqs):
+        moved = sum(len(moves(members, seq)) for members, seq in seqs)
+        return moved, sum(kendall(seq, members) for members, seq in seqs)
+
+    def edits_of(seqs):
+        return [e for members, seq in seqs for e in band_edits(members, seq)]
+
+    if exact:
+        unique = {tuple(sorted(ren.items())): seqs for ren, seqs in exact}
+        ranked = sorted(((*size(seqs), edits_of(seqs)) for seqs in unique.values()), key=lambda x: (x[0], x[1]))
+        out["exact"] = ranked[:keep]
+        return out
+    if found:
+        w, (ren, seqs) = min(found, key=lambda wr: (wr[0], size(wr[1][1])))
+        out["best"] = (w, edits_of(seqs))
+
+    base_assign, _, _ = simulate(g)
+    wrong = [v for v, want in target.items() if base_assign.get(v) != want]
+    partners = [v for v in nodes if v not in wrong]
+    cands = []
+    for k in range(1, min(link_max, len(partners)) + 1):
+        for sub in itertools.combinations(partners, k):
+            cands.append([("link", w, o) for w in wrong for o in sub])
+            if len(cands) >= link_cap:
+                break
+    if len(cands) * len(g.nodes) < 200000:
+        results = [wrong_with(g, target, c) for c in cands]
+    else:
+        size = max(1, math.ceil(len(cands) / (jobs * 4)))
+        with ProcessPoolExecutor(jobs, initializer=_init_band, initargs=(g, target)) as pool:
+            results = [w for part in pool.map(_score_link_chunk, [cands[i:i + size]
+                                                                   for i in range(0, len(cands), size)])
+                       for w in part]
+    out["links"] = sorted((c for c, r in zip(cands, results) if r is not None and not r), key=len)[:keep]
+    return out
+
+
+def _score_link_chunk(cands):
+    g, target = _W["g"], _W["target"]
+    return [wrong_with(g, target, c) for c in cands]
