@@ -175,6 +175,14 @@ Mtx CurViewMtx;
 // the slot's address, do/while(0) and dead code after a goto are folded first and change nothing.
 // The straight cases' store order is free (the scheduler moves the Current store first), but no struct
 // can hold NextGameState and a stored pointer: .sbss objects are at most 8 bytes and they are 0x20 apart.
+// The PAL main (GWRP01) reloads NextGameState in every case, and is otherwise the same: this source with
+// #pragma opt_common_subs off around main, or with a cast store in every case's first line, gives every
+// PAL instruction and register. So PAL had no CSE of it in any case; the change from US is in each case
+// (12 more loads), but these two spellings, the only ones known, are compiler tricks. Our US source with
+// that pragma, the switch value in a local used by the straight cases and NextGameState in RACE and REPLAY
+// matches every US instruction (variants/wrMain/main.py, cseoff_local_straight); without the pragma the
+// local changes nothing. CSE off for the whole file breaks WaveRaceHWInit, HandleDiscError and others,
+// a volatile NextGameState breaks RunGameState, and no -O level turns CSE off (all from 2 up have it).
 void main(void) {
     BootInit();
     WaveRaceHWInit();

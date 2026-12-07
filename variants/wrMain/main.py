@@ -227,7 +227,306 @@ VARIANTS = {'diag_ptrstore': [('                GameStateDrawFunc = RaceStateDra
                 '            skip:\n'
                 '            GameStateEndFunc = DefaultStateEnd;\n'
                 '            CurrentGameState = NextGameState;\n'
-                '            CurrentGameStateName = "RACE STATE";')]}
+                '            CurrentGameStateName = "RACE STATE";')],
+ 'local_straight': [('void main(void) {\n    BootInit();\n', 'void main(void) {\n    s32 state;\n\n    BootInit();\n'),
+                    ('        switch (NextGameState) {\n',
+                     '        state = NextGameState;\n        switch (state) {\n'),
+                    ('        case WAVE_STATE:\n'
+                     '            GameStateInitFunc = WaveBGInit;\n'
+                     '            GameStateUpdateFunc = WaveBGUpdate;\n'
+                     '            GameStateDrawFunc = WaveBGDraw;\n'
+                     '            GameStateEndFunc = WaveBGEnd;\n'
+                     '            CurrentGameState = NextGameState;\n',
+                     '        case WAVE_STATE:\n'
+                     '            GameStateInitFunc = WaveBGInit;\n'
+                     '            GameStateUpdateFunc = WaveBGUpdate;\n'
+                     '            GameStateDrawFunc = WaveBGDraw;\n'
+                     '            GameStateEndFunc = WaveBGEnd;\n'
+                     '            CurrentGameState = state;\n'),
+                    ('        case MEMORY_CARD_STATE:\n'
+                     '            GameStateInitFunc = MemCardInit;\n'
+                     '            GameStateUpdateFunc = MemCardUpdate;\n'
+                     '            GameStateDrawFunc = MemCardDraw;\n'
+                     '            GameStateEndFunc = MemCardEnd;\n'
+                     '            CurrentGameState = NextGameState;\n',
+                     '        case MEMORY_CARD_STATE:\n'
+                     '            GameStateInitFunc = MemCardInit;\n'
+                     '            GameStateUpdateFunc = MemCardUpdate;\n'
+                     '            GameStateDrawFunc = MemCardDraw;\n'
+                     '            GameStateEndFunc = MemCardEnd;\n'
+                     '            CurrentGameState = state;\n'),
+                    ('        case INTRO_MOVIE_STATE:\n'
+                     '            GameStateInitFunc = IntroMovieInit;\n'
+                     '            GameStateUpdateFunc = IntroMovieUpdate;\n'
+                     '            GameStateDrawFunc = IntroMovieDraw;\n'
+                     '            GameStateEndFunc = IntroMovieEnd;\n'
+                     '            CurrentGameState = NextGameState;\n',
+                     '        case INTRO_MOVIE_STATE:\n'
+                     '            GameStateInitFunc = IntroMovieInit;\n'
+                     '            GameStateUpdateFunc = IntroMovieUpdate;\n'
+                     '            GameStateDrawFunc = IntroMovieDraw;\n'
+                     '            GameStateEndFunc = IntroMovieEnd;\n'
+                     '            CurrentGameState = state;\n'),
+                    ('        case MENU_STATE:\n'
+                     '            GameStateInitFunc = InitCourseMenu;\n'
+                     '            GameStateUpdateFunc = MenuUpdate;\n'
+                     '            GameStateDrawFunc = MenuDraw;\n'
+                     '            GameStateEndFunc = CourseMenuEnd;\n'
+                     '            CurrentGameState = NextGameState;\n',
+                     '        case MENU_STATE:\n'
+                     '            GameStateInitFunc = InitCourseMenu;\n'
+                     '            GameStateUpdateFunc = MenuUpdate;\n'
+                     '            GameStateDrawFunc = MenuDraw;\n'
+                     '            GameStateEndFunc = CourseMenuEnd;\n'
+                     '            CurrentGameState = state;\n'),
+                    ('        case TUTORIAL_STATE_MAYBE:\n'
+                     '            GameStateInitFunc = RaceStateInit;\n'
+                     '            GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '            GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            GameStateEndFunc = DefaultStateEnd;\n'
+                     '            CurrentGameState = NextGameState;\n',
+                     '        case TUTORIAL_STATE_MAYBE:\n'
+                     '            GameStateInitFunc = RaceStateInit;\n'
+                     '            GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '            GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            GameStateEndFunc = DefaultStateEnd;\n'
+                     '            CurrentGameState = state;\n'),
+                    ('        case RESULT_STATE:\n'
+                     '            GameStateInitFunc = ResultStateInit;\n'
+                     '            GameStateUpdateFunc = ResultStateUpdate;\n'
+                     '            GameStateDrawFunc = ResultStateDraw;\n'
+                     '            GameStateEndFunc = ResultStateEnd;\n'
+                     '            CurrentGameState = NextGameState;\n',
+                     '        case RESULT_STATE:\n'
+                     '            GameStateInitFunc = ResultStateInit;\n'
+                     '            GameStateUpdateFunc = ResultStateUpdate;\n'
+                     '            GameStateDrawFunc = ResultStateDraw;\n'
+                     '            GameStateEndFunc = ResultStateEnd;\n'
+                     '            CurrentGameState = state;\n'),
+                    ('        case OPENING_STATE:\n'
+                     '            GameStateInitFunc = OpeningStateInit;\n'
+                     '            GameStateUpdateFunc = OpeningStateUpdate;\n'
+                     '            GameStateDrawFunc = OpeningStateDraw;\n'
+                     '            GameStateEndFunc = OpeningStateEnd;\n'
+                     '            CurrentGameState = NextGameState;\n',
+                     '        case OPENING_STATE:\n'
+                     '            GameStateInitFunc = OpeningStateInit;\n'
+                     '            GameStateUpdateFunc = OpeningStateUpdate;\n'
+                     '            GameStateDrawFunc = OpeningStateDraw;\n'
+                     '            GameStateEndFunc = OpeningStateEnd;\n'
+                     '            CurrentGameState = state;\n'),
+                    ('        case DEMO_STATE:\n'
+                     '            GameStateInitFunc = RaceStateInit;\n'
+                     '            GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '            GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            GameStateEndFunc = DefaultStateEnd;\n'
+                     '            CurrentGameState = NextGameState;\n',
+                     '        case DEMO_STATE:\n'
+                     '            GameStateInitFunc = RaceStateInit;\n'
+                     '            GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '            GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            GameStateEndFunc = DefaultStateEnd;\n'
+                     '            CurrentGameState = state;\n'),
+                    ('        case REWARD_STATE:\n'
+                     '            GameStateInitFunc = RewardStateInit;\n'
+                     '            GameStateUpdateFunc = RewardStateUpdate;\n'
+                     '            GameStateDrawFunc = RewardStateDraw;\n'
+                     '            GameStateEndFunc = RewardStateEnd;\n'
+                     '            CurrentGameState = NextGameState;\n',
+                     '        case REWARD_STATE:\n'
+                     '            GameStateInitFunc = RewardStateInit;\n'
+                     '            GameStateUpdateFunc = RewardStateUpdate;\n'
+                     '            GameStateDrawFunc = RewardStateDraw;\n'
+                     '            GameStateEndFunc = RewardStateEnd;\n'
+                     '            CurrentGameState = state;\n'),
+                    ('        case CREDITS_STATE:\n'
+                     '            GameStateInitFunc = CreditsStateInit;\n'
+                     '            GameStateUpdateFunc = CreditsStateUpdate;\n'
+                     '            GameStateDrawFunc = CreditsStateDraw;\n'
+                     '            GameStateEndFunc = CreditsStateEnd;\n'
+                     '            CurrentGameState = NextGameState;\n',
+                     '        case CREDITS_STATE:\n'
+                     '            GameStateInitFunc = CreditsStateInit;\n'
+                     '            GameStateUpdateFunc = CreditsStateUpdate;\n'
+                     '            GameStateDrawFunc = CreditsStateDraw;\n'
+                     '            GameStateEndFunc = CreditsStateEnd;\n'
+                     '            CurrentGameState = state;\n'),
+                    ('        case CREDITS2_STATE:\n'
+                     '            GameStateInitFunc = CreditsStateInit;\n'
+                     '            GameStateUpdateFunc = CreditsStateUpdate;\n'
+                     '            GameStateDrawFunc = CreditsStateDraw;\n'
+                     '            GameStateEndFunc = CreditsStateEnd;\n'
+                     '            CurrentGameState = NextGameState;\n',
+                     '        case CREDITS2_STATE:\n'
+                     '            GameStateInitFunc = CreditsStateInit;\n'
+                     '            GameStateUpdateFunc = CreditsStateUpdate;\n'
+                     '            GameStateDrawFunc = CreditsStateDraw;\n'
+                     '            GameStateEndFunc = CreditsStateEnd;\n'
+                     '            CurrentGameState = state;\n'),
+                    ('        case PASSWORD_STATE:\n'
+                     '            GameStateInitFunc = PasswordEntryInit;\n'
+                     '            GameStateUpdateFunc = PasswordEntryUpdate;\n'
+                     '            GameStateDrawFunc = PasswordEntryDraw;\n'
+                     '            GameStateEndFunc = PasswordEntryEnd;\n'
+                     '            CurrentGameState = NextGameState;\n',
+                     '        case PASSWORD_STATE:\n'
+                     '            GameStateInitFunc = PasswordEntryInit;\n'
+                     '            GameStateUpdateFunc = PasswordEntryUpdate;\n'
+                     '            GameStateDrawFunc = PasswordEntryDraw;\n'
+                     '            GameStateEndFunc = PasswordEntryEnd;\n'
+                     '            CurrentGameState = state;\n')],
+ 'cseoff_local_straight': [('void main(void) {\n    BootInit();\n',
+                            '#pragma opt_common_subs off\nvoid main(void) {\n    BootInit();\n'),
+                           ('void RunGameState(void) {\n',
+                            '#pragma opt_common_subs reset\n\nvoid RunGameState(void) {\n'),
+                           ('void main(void) {\n    BootInit();\n',
+                            'void main(void) {\n    s32 state;\n\n    BootInit();\n'),
+                           ('        switch (NextGameState) {\n',
+                            '        state = NextGameState;\n        switch (state) {\n'),
+                           ('        case WAVE_STATE:\n'
+                            '            GameStateInitFunc = WaveBGInit;\n'
+                            '            GameStateUpdateFunc = WaveBGUpdate;\n'
+                            '            GameStateDrawFunc = WaveBGDraw;\n'
+                            '            GameStateEndFunc = WaveBGEnd;\n'
+                            '            CurrentGameState = NextGameState;\n',
+                            '        case WAVE_STATE:\n'
+                            '            GameStateInitFunc = WaveBGInit;\n'
+                            '            GameStateUpdateFunc = WaveBGUpdate;\n'
+                            '            GameStateDrawFunc = WaveBGDraw;\n'
+                            '            GameStateEndFunc = WaveBGEnd;\n'
+                            '            CurrentGameState = state;\n'),
+                           ('        case MEMORY_CARD_STATE:\n'
+                            '            GameStateInitFunc = MemCardInit;\n'
+                            '            GameStateUpdateFunc = MemCardUpdate;\n'
+                            '            GameStateDrawFunc = MemCardDraw;\n'
+                            '            GameStateEndFunc = MemCardEnd;\n'
+                            '            CurrentGameState = NextGameState;\n',
+                            '        case MEMORY_CARD_STATE:\n'
+                            '            GameStateInitFunc = MemCardInit;\n'
+                            '            GameStateUpdateFunc = MemCardUpdate;\n'
+                            '            GameStateDrawFunc = MemCardDraw;\n'
+                            '            GameStateEndFunc = MemCardEnd;\n'
+                            '            CurrentGameState = state;\n'),
+                           ('        case INTRO_MOVIE_STATE:\n'
+                            '            GameStateInitFunc = IntroMovieInit;\n'
+                            '            GameStateUpdateFunc = IntroMovieUpdate;\n'
+                            '            GameStateDrawFunc = IntroMovieDraw;\n'
+                            '            GameStateEndFunc = IntroMovieEnd;\n'
+                            '            CurrentGameState = NextGameState;\n',
+                            '        case INTRO_MOVIE_STATE:\n'
+                            '            GameStateInitFunc = IntroMovieInit;\n'
+                            '            GameStateUpdateFunc = IntroMovieUpdate;\n'
+                            '            GameStateDrawFunc = IntroMovieDraw;\n'
+                            '            GameStateEndFunc = IntroMovieEnd;\n'
+                            '            CurrentGameState = state;\n'),
+                           ('        case MENU_STATE:\n'
+                            '            GameStateInitFunc = InitCourseMenu;\n'
+                            '            GameStateUpdateFunc = MenuUpdate;\n'
+                            '            GameStateDrawFunc = MenuDraw;\n'
+                            '            GameStateEndFunc = CourseMenuEnd;\n'
+                            '            CurrentGameState = NextGameState;\n',
+                            '        case MENU_STATE:\n'
+                            '            GameStateInitFunc = InitCourseMenu;\n'
+                            '            GameStateUpdateFunc = MenuUpdate;\n'
+                            '            GameStateDrawFunc = MenuDraw;\n'
+                            '            GameStateEndFunc = CourseMenuEnd;\n'
+                            '            CurrentGameState = state;\n'),
+                           ('        case TUTORIAL_STATE_MAYBE:\n'
+                            '            GameStateInitFunc = RaceStateInit;\n'
+                            '            GameStateUpdateFunc = RaceStateUpdate;\n'
+                            '            GameStateDrawFunc = DefaultStateDraw;\n'
+                            '            GameStateEndFunc = DefaultStateEnd;\n'
+                            '            CurrentGameState = NextGameState;\n',
+                            '        case TUTORIAL_STATE_MAYBE:\n'
+                            '            GameStateInitFunc = RaceStateInit;\n'
+                            '            GameStateUpdateFunc = RaceStateUpdate;\n'
+                            '            GameStateDrawFunc = DefaultStateDraw;\n'
+                            '            GameStateEndFunc = DefaultStateEnd;\n'
+                            '            CurrentGameState = state;\n'),
+                           ('        case RESULT_STATE:\n'
+                            '            GameStateInitFunc = ResultStateInit;\n'
+                            '            GameStateUpdateFunc = ResultStateUpdate;\n'
+                            '            GameStateDrawFunc = ResultStateDraw;\n'
+                            '            GameStateEndFunc = ResultStateEnd;\n'
+                            '            CurrentGameState = NextGameState;\n',
+                            '        case RESULT_STATE:\n'
+                            '            GameStateInitFunc = ResultStateInit;\n'
+                            '            GameStateUpdateFunc = ResultStateUpdate;\n'
+                            '            GameStateDrawFunc = ResultStateDraw;\n'
+                            '            GameStateEndFunc = ResultStateEnd;\n'
+                            '            CurrentGameState = state;\n'),
+                           ('        case OPENING_STATE:\n'
+                            '            GameStateInitFunc = OpeningStateInit;\n'
+                            '            GameStateUpdateFunc = OpeningStateUpdate;\n'
+                            '            GameStateDrawFunc = OpeningStateDraw;\n'
+                            '            GameStateEndFunc = OpeningStateEnd;\n'
+                            '            CurrentGameState = NextGameState;\n',
+                            '        case OPENING_STATE:\n'
+                            '            GameStateInitFunc = OpeningStateInit;\n'
+                            '            GameStateUpdateFunc = OpeningStateUpdate;\n'
+                            '            GameStateDrawFunc = OpeningStateDraw;\n'
+                            '            GameStateEndFunc = OpeningStateEnd;\n'
+                            '            CurrentGameState = state;\n'),
+                           ('        case DEMO_STATE:\n'
+                            '            GameStateInitFunc = RaceStateInit;\n'
+                            '            GameStateUpdateFunc = RaceStateUpdate;\n'
+                            '            GameStateDrawFunc = DefaultStateDraw;\n'
+                            '            GameStateEndFunc = DefaultStateEnd;\n'
+                            '            CurrentGameState = NextGameState;\n',
+                            '        case DEMO_STATE:\n'
+                            '            GameStateInitFunc = RaceStateInit;\n'
+                            '            GameStateUpdateFunc = RaceStateUpdate;\n'
+                            '            GameStateDrawFunc = DefaultStateDraw;\n'
+                            '            GameStateEndFunc = DefaultStateEnd;\n'
+                            '            CurrentGameState = state;\n'),
+                           ('        case REWARD_STATE:\n'
+                            '            GameStateInitFunc = RewardStateInit;\n'
+                            '            GameStateUpdateFunc = RewardStateUpdate;\n'
+                            '            GameStateDrawFunc = RewardStateDraw;\n'
+                            '            GameStateEndFunc = RewardStateEnd;\n'
+                            '            CurrentGameState = NextGameState;\n',
+                            '        case REWARD_STATE:\n'
+                            '            GameStateInitFunc = RewardStateInit;\n'
+                            '            GameStateUpdateFunc = RewardStateUpdate;\n'
+                            '            GameStateDrawFunc = RewardStateDraw;\n'
+                            '            GameStateEndFunc = RewardStateEnd;\n'
+                            '            CurrentGameState = state;\n'),
+                           ('        case CREDITS_STATE:\n'
+                            '            GameStateInitFunc = CreditsStateInit;\n'
+                            '            GameStateUpdateFunc = CreditsStateUpdate;\n'
+                            '            GameStateDrawFunc = CreditsStateDraw;\n'
+                            '            GameStateEndFunc = CreditsStateEnd;\n'
+                            '            CurrentGameState = NextGameState;\n',
+                            '        case CREDITS_STATE:\n'
+                            '            GameStateInitFunc = CreditsStateInit;\n'
+                            '            GameStateUpdateFunc = CreditsStateUpdate;\n'
+                            '            GameStateDrawFunc = CreditsStateDraw;\n'
+                            '            GameStateEndFunc = CreditsStateEnd;\n'
+                            '            CurrentGameState = state;\n'),
+                           ('        case CREDITS2_STATE:\n'
+                            '            GameStateInitFunc = CreditsStateInit;\n'
+                            '            GameStateUpdateFunc = CreditsStateUpdate;\n'
+                            '            GameStateDrawFunc = CreditsStateDraw;\n'
+                            '            GameStateEndFunc = CreditsStateEnd;\n'
+                            '            CurrentGameState = NextGameState;\n',
+                            '        case CREDITS2_STATE:\n'
+                            '            GameStateInitFunc = CreditsStateInit;\n'
+                            '            GameStateUpdateFunc = CreditsStateUpdate;\n'
+                            '            GameStateDrawFunc = CreditsStateDraw;\n'
+                            '            GameStateEndFunc = CreditsStateEnd;\n'
+                            '            CurrentGameState = state;\n'),
+                           ('        case PASSWORD_STATE:\n'
+                            '            GameStateInitFunc = PasswordEntryInit;\n'
+                            '            GameStateUpdateFunc = PasswordEntryUpdate;\n'
+                            '            GameStateDrawFunc = PasswordEntryDraw;\n'
+                            '            GameStateEndFunc = PasswordEntryEnd;\n'
+                            '            CurrentGameState = NextGameState;\n',
+                            '        case PASSWORD_STATE:\n'
+                            '            GameStateInitFunc = PasswordEntryInit;\n'
+                            '            GameStateUpdateFunc = PasswordEntryUpdate;\n'
+                            '            GameStateDrawFunc = PasswordEntryDraw;\n'
+                            '            GameStateEndFunc = PasswordEntryEnd;\n'
+                            '            CurrentGameState = state;\n')]}
 
 TRIED = {'diag_ptrstore': "2026-12-04: 57/55 against the source's 60/56; seeded from an earlier agent's scratch file",
  'boolhelper': "2026-12-04: 60/56 against the source's 60/56; seeded from an earlier agent's scratch file",
@@ -246,4 +545,6 @@ TRIED = {'diag_ptrstore': "2026-12-04: 57/55 against the source's 60/56; seeded 
  'dowhile0': "2026-12-06: 8/4 against the source's 8/4",
  'dowhile0brk': "2026-12-06: 8/4 against the source's 8/4",
  'gotoskip': "2026-12-06: 8/4 against the source's 8/4",
- 'deadafter': "2026-12-06: 8/4 against the source's 8/4"}
+ 'deadafter': "2026-12-06: 8/4 against the source's 8/4",
+ 'local_straight': "2026-12-07: 8/4 against the source's 8/4",
+ 'cseoff_local_straight': "2026-12-07: 0/0 against the source's 8/4; fakematch"}
