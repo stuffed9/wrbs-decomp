@@ -40,7 +40,7 @@ With --diff it prints instead the asm diff against the original, each of our ins
 of the statement that generated it, for structural differences: which statement to rewrite.
 
 usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections | --blocks] [--no-solve] [--exhaustive]
-                       [--edits K,...] [--anneal N] [--seed S] [--replay EDITS]
+                       [--edits K,...] [--anneal N] [--seed S] [--replay EDITS | --degree-search]
        mwcc_explain.py <unit> <function> --diff [N] [--frame]
        mwcc_explain.py --build | --verify
   --diff [N]    the annotated diff, with N lines of context (default 2), registers, symbols and r1 offsets masked;
@@ -63,6 +63,10 @@ usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections |
   --replay E    instead of the searches, replay the colouring with these graph edits and print the registers they
                 change: "move r97 after r33; order r40 r35 r36; drop r245; degree r35 1; neighbours r35 1;
                 unlink r40 r41; link r40 r41" (numbers as the summary gives them)
+  --degree-search  instead of the searches, look for values that leave the simplifier in another scan: adds, one
+                at a time and greedily (pairs when no single one helps), the degree edits that put a node in the first
+                simplify scan (fewer neighbours: a shorter live range, so coloured later) or keep it to a later one
+                (many more: coloured early, a weaker hint, like a renumbering), and prints the best set with its --replay
   --build       build the explain compiler in WSL (../refs/mwcc-stuffed9/tools/wsl_build.sh) and copy it here
   --verify      compile every GC/1.2.5 unit with it and with the real compiler, reporting every function, and
                 check that the objects are identical (about 10 s): run it after every change to the fork
@@ -672,6 +676,71 @@ def solve_graph_edits(cls_name, graphs, target, defs, def_lines, kinds):
           " does it and compile it")
 
 
+def solve_degrees(cls_name, graphs, target, defs, def_lines):
+    """Which values the original's simplifier removes in another scan (found on LoadMenuSprite, where four values
+    needed the first scan together): greedy degree edits, several nodes at once, on the last colouring round."""
+    g = graphs[-1]
+    target = {v: r for v, r in target.items() if v in g.nodes}
+    base = mwcc_colouring.wrong_with(g, target)
+    if not base:
+        return
+    K = g.colours
+    _, _, how = mwcc_colouring.simulate(g, explain=True)
+    cands = []
+    for v, (name, d, cost, nb) in g.nodes.items():
+        if v < 32:
+            continue
+        if d >= K:
+            cands.append(("degree", v, -(d - K + 1)))   # leaves in the first scan
+        cands.append(("degree", v, K + 8))               # kept to a later scan: coloured early
+
+    def wrong(edits):
+        try:
+            w = mwcc_colouring.wrong_with(g, target, edits)
+        except (ValueError, IndexError, KeyError):
+            return None
+        if w is None or mwcc_colouring.spill_change(graphs, edits=edits):
+            return None
+        return len(w)
+
+    chosen = []
+    cur = len(base)
+    print(f"\n  degree search ({cls_name}): {len(base)} wrong, {K} colours, {len(cands)} candidate edits")
+    while cur:
+        used = {c[1] for c in chosen}
+        best = None
+        for e in cands:
+            if e[1] in used:
+                continue
+            w = wrong(chosen + [e])
+            if w is not None and w < cur and (best is None or w < best[0]):
+                best = (w, e)
+        if best is None:
+            # no single edit helps: pairs of first-scan edits (LoadMenuSprite needed several together)
+            drops = [e for e in cands if e[2] < 0 and e[1] not in used]
+            for i in range(len(drops)):
+                for j in range(i + 1, len(drops)):
+                    w = wrong(chosen + [drops[i], drops[j]])
+                    if w is not None and w < cur and (best is None or w < best[0]):
+                        best = (w, drops[i], drops[j])
+        if best is None:
+            break
+        cur = best[0]
+        for e in best[1:]:
+            chosen.append(e)
+            what = "first scan" if e[2] < 0 else "coloured early"
+            print(f"    {mwcc_colouring.show_edit(e, cls_name)} ({what}, degree {g.nodes[e[1]][1]},"
+                  f" {how.get(e[1], '?')})")
+            print(f"      {describe(cls_name, g, e[1], defs, def_lines)}")
+        print(f"      -> {cur} wrong")
+    if not chosen:
+        print("    no degree edit leaves fewer registers wrong")
+        return
+    print(f"    {len(base)} -> {cur} wrong; --replay \"{'; '.join(mwcc_colouring.show_edit(e, cls_name) for e in chosen)}\"")
+    print("    a hypothesis about the graph: a first-scan edit says the value is live beside fewer values in the"
+          " original; find a rewrite that does it and compile it")
+
+
 def solve_anneal(cls_name, graphs, target, numbers, defs, def_lines, kinds, iterations, seed):
     """mwcc-tools' trace.search: a renumbering and graph edits together, by simulated annealing. The parameters keep
     their numbers: the source can't create them at another time; nor can the spill temporaries of a class that
@@ -1274,7 +1343,8 @@ def main():
         n = argv[i + 1] if i + 1 < len(argv) and argv[i + 1].isdigit() else None
         opts["--diff"] = int(n) if n else 2
         del argv[i:i + (2 if n else 1)]
-    flags = {a for a in argv if a in ("--sections", "--no-solve", "--exhaustive", "--frame", "--blocks")}
+    flags = {a for a in argv if a in ("--sections", "--no-solve", "--exhaustive", "--frame", "--blocks",
+                                      "--degree-search")}
     list_sections = "--sections" in flags
     argv = [a for a in argv if a not in flags]
     if len(argv) != 2:
@@ -1471,6 +1541,13 @@ def main():
             else:
                 replay_edits(cls_name, gs, target, replay[1], defs, def_lines)
             replay = None
+            continue
+        if "--degree-search" in flags:
+            bad = mwcc_colouring.check_rounds(gs) if gs else "an old explain compiler"
+            if bad:
+                print(f"\n  degree search ({cls_name}): skipped, the replay doesn't reproduce this colouring ({bad})")
+            else:
+                solve_degrees(cls_name, gs, target, defs, def_lines)
             continue
         if "--no-solve" not in flags:
             verdict = solve_declarations(cls_name, cls, gs, named, target, structure,

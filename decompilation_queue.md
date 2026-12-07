@@ -7,10 +7,13 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-47 functions: 0 open, 2 improved, 45 stuck, 0 data-blocked.
+47 functions: 3 open, 2 improved, 42 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| waveBG | WaveBGDrawVariantA | 13 | regs |  | 0x1244 | 8 | 2026-12-06 | open |  | degree search: a (srawi, dyA) with 5 fewer neighbours (33 -> 28, first simplify scan) leaves 1 of 7 registers wrong; find what makes a live beside fewer values | registers only, 13 lines (r9/r10 swap of a's dyA int vs mask byte); no order, decision or spelling found |
+| waveBG | WaveBGUpdateLoadingScreen | 44 | regs |  | 0x72C | 8 | 2026-12-07 | open |  | degree search: the CSE of WaveBGBrushHalfHeight (line ~1000) coloured early leaves 11 of 23 registers wrong | registers only: clamp temps, dy, ring angle (r25 vs r30); dy print_probe lead was a read before assignment |
+| wave | WavePatch_ComputeNormals | 63 | regs |  | 0x18C | 9 | 2026-12-06 | open |  | degree search: the two strength-reduced row pointers (one with 11 fewer neighbours, one coloured early) leave 13 of 46 registers wrong | registers only (63, 0): colouring order of SR pointers and col |
 | wrEffects | UpdateJetSkiNozzleJet | 104 | struct | 2 | 0x8A0 | 9 | 2026-12-07 | improved |  |  | 104/2: colors walked as a pointer; p1.x before p0.x load tie left, then float registers only |
 | wrRider | SolveHandlebarPoleJointsMaybe | 66 | regs |  | 0x534 | 8 | 2026-12-07 | improved |  |  | registers only (66, 0 masked): offset written in the if conditions; column x/y CSE temps coloured late (f28/f29 vs f0/f1) |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 8 | 2026-12-05 | stuck |  |  | registers only; (int)stage CSE temp must be created before the (u8)s one |
@@ -43,7 +46,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnimData | BuildHoldOnPose | 244 | struct | 10 | 0x2048 | 8 | 2026-12-05 | stuck |  |  | 244/10: fwd/lenSq fmr copies (first webs outside the coalesce window), upDir.z reload, anim r26 |
 | waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 45 | struct | 11 | 0x9DC | 13 | 2026-12-07 | stuck |  |  | 66/11: first-block float registers, integer registers after sinf, loop fneg/fadds tie; no statement order with window helps |
 | wrCamera | UpdateCameraInputAndTargets | 12 | struct | 12 | 0x650 | 8 | 2026-12-06 | stuck |  |  | scheduling only: JetSkis address hoisted after PadStatus; code motion visits blocks in dominator order, no body spelling fixes it |
-| waveBG | WaveBGDrawVariantA | 13 | regs |  | 0x1244 | 8 | 2026-12-06 | stuck |  |  | registers only, 13 lines (r9/r10 swap of a's dyA int vs mask byte); no order, decision or spelling found |
 | wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 | 0x50 | 9 | 2026-12-07 | stuck | dead-carry-instruction |  | 15; matches with the triangle-count print plus an alignment-test value, rejected by the user (2026-12-07) |
 | image | LoadMenuSprite | 65 | struct | 16 | 0x2BC | 8 | 2026-12-07 | stuck |  |  | registers only (65/16): offset/pal/walker/sizes leave in the 2nd simplify scan; degree replay to 5 needs them numbered among body temps, no spelling |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 8 | 2026-12-07 | stuck | day-table-fades |  | registers only, preheader colouring after the spill round; shared-code inlines ruled out |
@@ -51,10 +53,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | BuildWavePatchGrid | 150 | struct | 21 | 0xA20 | 10 | 2026-12-06 | stuck |  |  | scheduling only (150, 21): setup startX/z tie and z += 64 vs row++ |
 | wrEffects | UpdateJetSkiSprayParticles | 61 | struct | 24 | 0x1D10 | 8 | 2026-12-05 | stuck |  |  | registers + preheader hoist order: original's speed / 10 waited for a later code motion pass |
 | wrRiderStuntPose | BuildStandingPose | 84 | struct | 28 | 0x86C | 11 | 2026-12-07 | stuck |  |  | registers only (84, 28): pelvis block wrong on the JP copy too; k named but coloured like a temp |
-| waveBG | WaveBGUpdateLoadingScreen | 44 | regs |  | 0x72C | 8 | 2026-12-07 | stuck |  |  | registers only: clamp temps, dy, ring angle (r25 vs r30); dy print_probe lead was a read before assignment |
 | wrReplay | UpdateCameraMode13 | 183 | struct | 44 | 0x92C | 9 | 2026-12-07 | stuck |  |  | Bezier weight CSE; whole-function opt_common_subs off gives 622; JP/PAL copies same; only fabricated helper matches |
 | wrRiderPose | BuildRegularPose | 244 | struct | 52 | 0x319C | 8 | 2026-12-06 | stuck |  |  | colouring: hips colour bases/offsets before hint1, sy*follow first in sched tie; 52 masked |
-| wave | WavePatch_ComputeNormals | 63 | regs |  | 0x18C | 9 | 2026-12-06 | stuck |  |  | registers only (63, 0): colouring order of SR pointers and col |
 | wrRiderStuntPose | BuildHandstandPose | 296 | struct | 67 | 0xFCC | 11 | 2026-12-06 | stuck |  |  | 296 (67 masked): elbow block scheduling; params right, GPRs need jetSki renumbered (no single graph edit); see TODO |
 | wave | WavePatchInit | 70 | regs |  | 0x948 | 10 | 2026-12-06 | stuck |  |  | registers only (70, 0 masked): backend-hoisted OSPanic address must be numbered after the j loop's memsets, plus j above i; no spelling |
 | wave | UpdateJetSkiWake | 119 | regs |  | 0x1254 | 8 | 2026-12-05 | stuck |  |  | registers only (119, 0 regs-masked); no decl order or creation-order move |
