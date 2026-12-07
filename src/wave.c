@@ -2142,16 +2142,18 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 
 // Centers the wave patch on the sea in front of the camera, and lays its vertices on a disc that gets
 // sparser away from the center
-// TODO: 150 wrong lines, 21 with registers and symbols masked, all scheduling: the setup before the row loop
-// (the original issues z's conversion of half before startX's, though the temps show that it generated startX's
-// first: a tie that it breaks the other way), and z += 64 against row++ (a tie:
-// mwcc_sched says the original generated z += 64 first, but `z += 64, row++` is worse, 159; z += 64 at the end
-// of the body, or a while loop, 151/23; z set in the for's init 164).
-// mwcc_whatif: only those two ties and the setup's picks bring it closer; keeping h for `t = h / -dir.y` changes only
-// registers, and `dy = h` is 201. z before startX gives the same setup block (the slots don't swap) and 152 elsewhere.
+// TODO: 74 wrong lines, all registers (0 with registers masked). Floats: in the blend block the original colours
+// the reads of camPos.x and camPos.z before camForward.y's (mwcc_explain: their IR common subexpressions are made
+// in the other order, and blend's temps after the reads of fwd); a named local for camForward.y is propagated away,
+// and t computed first, the downward point in dx/dz or in new locals, the condition reversed or on fwd.y were worse.
+// GPRs: in the row loop, start/col, verts, the inner loop's x (r28 in the original) and its strength-reduced pointer;
+// no declaration order gives them (mwcc_explain), nor a start-less span read, a width or span local, v stepped with
+// v++, x += 64 in the body, x from col in the inner loop or a second x variable.
+// z = startZ + (row << 6) in the body fixed the setup's tie and the order of z's step (150/21 to 96/0): the IR's
+// strength reduction steps z before row, where a z += 64 in the for comes after it; t clamped into itself and the
+// two stores after the scale lines then took it to 74.
 // The first vertex's print fixed its loads (158/36 to 150/21; x, z or the whole vertex, after its x or its z
-// store, did the same). On top of it, print_probe.py found nothing better than 149; z before startX was 152/25,
-// startX and z each before its own min/max line 182/19, the min/max lines first 197.
+// store, did the same); without it the source is 84/15 now.
 // The start local, the first vertex written through verts[col] and dx, dy, dz in the else branch's order took
 // it from 180 to 158; x from start, verts set earlier or first in the row, x += 64 before col++, end - 1 for the
 // last vertex and y stored after x and z were the same or worse.
@@ -2160,7 +2162,9 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 // The frame is the original's with two placeholders: 24 bytes of locals declared before fwd (Vec center and
 // Vec delta for centerX/Z and dx/dy/dz fill it too, 2 lines worse) and 8 bytes in up's block, between up and the
 // sqrtf temps (objects made after up: dead block-scope locals or temps of an inline). The frame drives the
-// scheduling here: filling it took 336 lines to 216.
+// scheduling here: filling it took 336 lines to 216. A named f32 local that copy propagation removes keeps a
+// 4-byte slot, as the thresholds do (two locals for the downward point took 8 of the 24 bytes), so the
+// placeholders may be such locals.
 // The thresholds are named locals because the original negates them with fneg at run time: copy propagation
 // puts the constant in after the front end has folded the literals, and the IR folds `straightDown -
 // blendStart` but not a float negation (`-0.95f`, `-(0.95f)`, `0.0f - 0.95f` fold, `-y < 0.95f` negates y).
@@ -2186,13 +2190,14 @@ static void BuildWavePatchGrid(WavePatch* patch) {
     f32 dist;
     s32 half;
     s32 vx;
-    s32 startX;
     s32 row;
+    s32 startX;
     s32 col;
     s32 x;
     s32 end;
     s32 start;
     s32 z;
+    s32 startZ;
     Vec* v;
     s32 vz;
     Vec* verts;
@@ -2271,27 +2276,29 @@ static void BuildWavePatchGrid(WavePatch* patch) {
     if (NumHumanPlayers > 2) {
         dist *= 2.0f;
     }
-    lbl_80691030 = 0.0f;
-    lbl_80690680 = 1000.0f;
     WavePatchScaleNear = dist * tanHalfFov / 0.75f;
     WavePatchScaleFar = 2.0f * dist * tanHalfFov / 0.75f;
+    lbl_80691030 = 0.0f;
+    lbl_80690680 = 1000.0f;
     if (CurWavePatchCamera->camForward.y < -farStart) {
         t = (-CurWavePatchCamera->camForward.y - farStart) / (straightDown - farStart);
-        WavePatchScaleFar += (f32)(t > 1.0f ? 1.0 : t * t) * (WavePatchScaleNear - WavePatchScaleFar);
+        t = t > 1.0f ? 1.0 : t * t;
+        WavePatchScaleFar += t * (WavePatchScaleNear - WavePatchScaleFar);
     }
     lbl_80690684 = 1000000.0f;
     lbl_80691034 = 0.0f;
     WavePatchScaleSlope = (WavePatchScaleFar - WavePatchScaleNear) / 1000000.0f;
     half = (patch->gridDim / 2) << 6;
     startX = patch->gridCenterX - half;
-    z = patch->gridCenterZ - half;
+    startZ = patch->gridCenterZ - half;
     patch->minX = patch->maxX = patch->projCenterX;
     patch->minZ = patch->maxZ = patch->projCenterZ;
-    for (row = 0; row < patch->gridDim; row++, z += 64) {
+    for (row = 0; row < patch->gridDim; row++) {
         start = WavePatchRowSpans[row].start;
         end = start + WavePatchRowSpans[row].width;
         col = start;
         x = startX + (col << 6);
+        z = startZ + (row << 6);
         verts = &patch->vertsCur[row * patch->gridDim];
         verts[col].y = 0.0f;
         vx = x - patch->projCenterX;
