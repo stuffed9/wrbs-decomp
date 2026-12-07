@@ -467,7 +467,213 @@ VARIANTS = {'track_inner': [('    s32 track;\n    s32 skeleton', '    s32 skelet
                                 ('        LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full, &yawOnly, weight);\n',
                                  '        LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full, &yawOnly, 0.75f * (1.0f - '
                                  't));\n'),
-                                ('    numTracks = 5;\n', '    weight = 0.75f * (1.0f - t);\n    numTracks = 5;\n')]}
+                                ('    numTracks = 5;\n', '    weight = 0.75f * (1.0f - t);\n    numTracks = 5;\n')],
+ 'both_inline': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                  '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                  ''),
+                 ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n', ''),
+                 ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n',
+                  '    pelvis.x = dx + ((jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character]) * '
+                  'jetSki->leftDir.x + (jetSki->position.x + ((0.9f * jetSki->riderVertSwayRatio - 0.9f) * (dx * '
+                  'jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z)) * jetSki->upDir.x));\n'),
+                 ('    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n',
+                  '    pelvis.y = dy + ((jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character]) * '
+                  'jetSki->leftDir.y + (jetSki->position.y + ((0.9f * jetSki->riderVertSwayRatio - 0.9f) * (dx * '
+                  'jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z)) * jetSki->upDir.y));\n'),
+                 ('    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+                  '    pelvis.z = dz + ((jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character]) * '
+                  'jetSki->leftDir.z + (jetSki->position.z + ((0.9f * jetSki->riderVertSwayRatio - 0.9f) * (dx * '
+                  'jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z)) * jetSki->upDir.z));\n')],
+ 'both_inline_rev': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                      '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                      ''),
+                     ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n', ''),
+                     ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n',
+                      '    pelvis.x = dx + (jetSki->leftDir.x * (jetSki->sideSlipMaybe * '
+                      'StandingSlipLean[jetSki->character]) + (jetSki->position.x + jetSki->upDir.x * ((0.9f * '
+                      'jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                      'jetSki->upDir.z))));\n'),
+                     ('    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n',
+                      '    pelvis.y = dy + (jetSki->leftDir.y * (jetSki->sideSlipMaybe * '
+                      'StandingSlipLean[jetSki->character]) + (jetSki->position.y + jetSki->upDir.y * ((0.9f * '
+                      'jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                      'jetSki->upDir.z))));\n'),
+                     ('    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+                      '    pelvis.z = dz + (jetSki->leftDir.z * (jetSki->sideSlipMaybe * '
+                      'StandingSlipLean[jetSki->character]) + (jetSki->position.z + jetSki->upDir.z * ((0.9f * '
+                      'jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                      'jetSki->upDir.z))));\n')],
+ 'coord_helper': [('s32 BuildStandingPose(',
+                   'static inline f32 PelvisCoord(f32 d, f32 lean, f32 left, f32 pos, f32 k, f32 up) {\n'
+                   '    return d + (lean * left + (pos + k * up));\n'
+                   '}\n'
+                   '\n'
+                   's32 BuildStandingPose('),
+                  ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                   '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                   '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+                   '    pelvis.x = PelvisCoord(dx, lean, jetSki->leftDir.x, jetSki->position.x, k, jetSki->upDir.x);\n'
+                   '    pelvis.y = PelvisCoord(dy, lean, jetSki->leftDir.y, jetSki->position.y, k, jetSki->upDir.y);\n'
+                   '    pelvis.z = PelvisCoord(dz, lean, jetSki->leftDir.z, jetSki->position.z, k, '
+                   'jetSki->upDir.z);\n')],
+ 'dot+lean': [('s32 BuildStandingPose(',
+               'static inline f32 Dot3(f32 x, f32 y, f32 z, Vec* v) {\n'
+               '    return x * v->x + y * v->y + z * v->z;\n'
+               '}\n'
+               '\n'
+               'static inline f32 SlipLean(JetSki* jetSki) {\n'
+               '    return jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n'
+               '}\n'
+               '\n'
+               's32 BuildStandingPose('),
+              ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+               '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+               '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * Dot3(dx, dy, dz, &jetSki->upDir);\n'),
+              ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+               '    lean = SlipLean(jetSki);\n')],
+ 'dot_helper': [('s32 BuildStandingPose(',
+                 'static inline f32 Dot3(f32 x, f32 y, f32 z, Vec* v) {\n'
+                 '    return x * v->x + y * v->y + z * v->z;\n'
+                 '}\n'
+                 '\n'
+                 's32 BuildStandingPose('),
+                ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                 '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                 '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * Dot3(dx, dy, dz, &jetSki->upDir);\n')],
+ 'dot_helper2': [('s32 BuildStandingPose(',
+                  'static inline f32 Dot3(f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz) {\n'
+                  '    return x * vx + y * vy + z * vz;\n'
+                  '}\n'
+                  '\n'
+                  's32 BuildStandingPose('),
+                 ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                  '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                  '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * Dot3(dx, dy, dz, jetSki->upDir.x, '
+                  'jetSki->upDir.y, jetSki->upDir.z);\n')],
+ 'height+lean': [('s32 BuildStandingPose(',
+                  'static inline f32 Height(JetSki* jetSki, f32 dx, f32 dy, f32 dz) {\n'
+                  '    return (0.9f * jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * '
+                  'jetSki->upDir.y + dz * jetSki->upDir.z);\n'
+                  '}\n'
+                  '\n'
+                  'static inline f32 SlipLean(JetSki* jetSki) {\n'
+                  '    return jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n'
+                  '}\n'
+                  '\n'
+                  's32 BuildStandingPose('),
+                 ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                  '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                  '    k = Height(jetSki, dx, dy, dz);\n'),
+                 ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+                  '    lean = SlipLean(jetSki);\n')],
+ 'height_helper': [('s32 BuildStandingPose(',
+                    'static inline f32 Height(JetSki* jetSki, f32 dx, f32 dy, f32 dz) {\n'
+                    '    return (0.9f * jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * '
+                    'jetSki->upDir.y + dz * jetSki->upDir.z);\n'
+                    '}\n'
+                    '\n'
+                    's32 BuildStandingPose('),
+                   ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                    '    k = Height(jetSki, dx, dy, dz);\n')],
+ 'height_inline_use': [('s32 BuildStandingPose(',
+                        'static inline f32 Height(JetSki* jetSki, f32 dx, f32 dy, f32 dz) {\n'
+                        '    return (0.9f * jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * '
+                        'jetSki->upDir.y + dz * jetSki->upDir.z);\n'
+                        '}\n'
+                        '\n'
+                        's32 BuildStandingPose('),
+                       ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                        '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                        ''),
+                       ('    f32 k;\n', ''),
+                       ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * '
+                        'jetSki->upDir.x));\n',
+                        '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + Height(jetSki, dx, dy, '
+                        'dz) * jetSki->upDir.x));\n'),
+                       ('    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * '
+                        'jetSki->upDir.y));\n',
+                        '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + Height(jetSki, dx, dy, '
+                        'dz) * jetSki->upDir.y));\n'),
+                       ('    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * '
+                        'jetSki->upDir.z));\n',
+                        '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + Height(jetSki, dx, dy, '
+                        'dz) * jetSki->upDir.z));\n')],
+ 'k_inline': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+               '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+               ''),
+              ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n',
+               '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + ((0.9f * '
+               'jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+               'jetSki->upDir.z)) * jetSki->upDir.x));\n'),
+              ('    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n',
+               '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + ((0.9f * '
+               'jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+               'jetSki->upDir.z)) * jetSki->upDir.y));\n'),
+              ('    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+               '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + ((0.9f * '
+               'jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+               'jetSki->upDir.z)) * jetSki->upDir.z));\n')],
+ 'k_inline_rev': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                   '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                   ''),
+                  ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n',
+                   '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + jetSki->upDir.x * ((0.9f * '
+                   'jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                   'jetSki->upDir.z))));\n'),
+                  ('    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n',
+                   '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + jetSki->upDir.y * ((0.9f * '
+                   'jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                   'jetSki->upDir.z))));\n'),
+                  ('    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+                   '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + jetSki->upDir.z * ((0.9f * '
+                   'jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                   'jetSki->upDir.z))));\n')],
+ 'k_rev_lean_inl': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                     '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                     ''),
+                    ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n', ''),
+                    ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n',
+                     '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + jetSki->upDir.x * ((0.9f * '
+                     'jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                     'jetSki->upDir.z))));\n'),
+                    ('    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n',
+                     '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + jetSki->upDir.y * ((0.9f * '
+                     'jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                     'jetSki->upDir.z))));\n'),
+                    ('    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+                     '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + jetSki->upDir.z * ((0.9f * '
+                     'jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                     'jetSki->upDir.z))));\n')],
+ 'lean_helper': [('s32 BuildStandingPose(',
+                  'static inline f32 SlipLean(JetSki* jetSki) {\n'
+                  '    return jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n'
+                  '}\n'
+                  '\n'
+                  's32 BuildStandingPose('),
+                 ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+                  '    lean = SlipLean(jetSki);\n')],
+ 'lean_inline': [('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n', ''),
+                 ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n',
+                  '    pelvis.x = dx + ((jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character]) * '
+                  'jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'),
+                 ('    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n',
+                  '    pelvis.y = dy + ((jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character]) * '
+                  'jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'),
+                 ('    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+                  '    pelvis.z = dz + ((jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character]) * '
+                  'jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n')],
+ 'lean_inline_rev': [('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n', ''),
+                     ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n',
+                      '    pelvis.x = dx + (jetSki->leftDir.x * (jetSki->sideSlipMaybe * '
+                      'StandingSlipLean[jetSki->character]) + (jetSki->position.x + k * jetSki->upDir.x));\n'),
+                     ('    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n',
+                      '    pelvis.y = dy + (jetSki->leftDir.y * (jetSki->sideSlipMaybe * '
+                      'StandingSlipLean[jetSki->character]) + (jetSki->position.y + k * jetSki->upDir.y));\n'),
+                     ('    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+                      '    pelvis.z = dz + (jetSki->leftDir.z * (jetSki->sideSlipMaybe * '
+                      'StandingSlipLean[jetSki->character]) + (jetSki->position.z + k * jetSki->upDir.z));\n')],
+ 'lean_reg': [('    f32 lean;\n', '    register f32 lean;\n'), ('    f32 k;\n', '    register f32 k;\n')]}
 
 TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded from an earlier agent's scratch file",
  'i_first': "2026-12-04: 157/33 against the source's 152/33; seeded from an earlier agent's scratch file",
@@ -528,4 +734,20 @@ TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded 
  'move_after_stores': "2026-12-06: 84/28 against the source's 84/28",
  'oldX_decl_late': "2026-12-06: 92/28 against the source's 84/28",
  'weight_late_inline_first': "2026-12-06: 106/40 against the source's 84/28",
- 'weight_late_inline_first_b': "2026-12-06: 106/40 against the source's 84/28"}
+ 'weight_late_inline_first_b': "2026-12-06: 106/40 against the source's 84/28",
+ 'both_inline': "2026-12-07: 119/57 against the source's 84/28",
+ 'both_inline_rev': "2026-12-07: 119/57 against the source's 84/28",
+ 'coord_helper': "2026-12-07: 124/68 against the source's 84/28",
+ 'dot+lean': "2026-12-07: 124/66 against the source's 84/28",
+ 'dot_helper': "2026-12-07: 104/48 against the source's 84/28",
+ 'dot_helper2': "2026-12-07: 123/81 against the source's 84/28",
+ 'height+lean': "2026-12-07: 127/71 against the source's 84/28",
+ 'height_helper': "2026-12-07: 104/48 against the source's 84/28",
+ 'height_inline_use': "2026-12-07: 118/57 against the source's 84/28",
+ 'k_inline': "2026-12-07: 98/39 against the source's 84/28",
+ 'k_inline_rev': "2026-12-07: 98/39 against the source's 84/28",
+ 'k_rev_lean_inl': "2026-12-07: 116/46 against the source's 84/28",
+ 'lean_helper': "2026-12-07: 104/48 against the source's 84/28",
+ 'lean_inline': "2026-12-07: 104/48 against the source's 84/28",
+ 'lean_inline_rev': "2026-12-07: 104/48 against the source's 84/28",
+ 'lean_reg': "2026-12-07: 84/28 against the source's 84/28"}
