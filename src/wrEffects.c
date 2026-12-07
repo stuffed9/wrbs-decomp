@@ -1120,11 +1120,16 @@ void DrawJetSkiSprayParticles(s8 opaque) {
     }
 }
 
-// TODO: 108 wrong lines, 6 with registers masked: volatile float registers in the widening and 5 words of frame.
+// TODO: 104 wrong lines, 2 with registers masked: the original loads p1.x before p0.x, and the float registers
+// of the widening (spread in f8, the copies of the vertices in other registers) differ.
+// With that load order (the scheduler's tie reversed by mwcc_whatif) every instruction matches and only the
+// registers differ (104): the colouring says p0.x's copy was numbered after the other eight, but no order of
+// the nine copies does it (4000 of them sampled, the best 82, orders no one writes); declaration order of
+// p0..p2, copying only p0 and p1 (327), and spread kept in push or alpha change nothing or are worse.
 // The three vertices copied into `Vec` locals field by field put 9 of the original's 14 dead words under texCoords
 // (a struct local keeps its slot when its fields live in registers) and gave every callee-saved FPR (128 to 108);
 // as nine f32 locals or with struct copies (`p0 = verts[0];`) they don't.
-// The original loads p1.x before p0.x: mwcc_sched finds only orders no one would write (p0.x moved after p1.z, 99),
+// The original loads p1.x before p0.x: mwcc_sched finds only orders no one would write (p0.x moved before p1.z, 95),
 // and every order of the copies by vertex or by component is worse.
 // The 5 words left are dead objects made after the declarations: `push` or the framesInAir clamp written as a
 // ternary into the local each keeps one with no other change (a lowering temp that propagation empties), but
@@ -1230,9 +1235,9 @@ void UpdateJetSkiNozzleJet(void) {
         verts = NozzleVerts[GameStateFrameCounter & 1][i][0];
         colors = NozzleColors[GameStateFrameCounter & 1][i][0];
         texCoords = NozzleTexCoords[GameStateFrameCounter & 1][i][0];
-        for (j = 0; j < 3; j++, verts++) {
+        for (j = 0; j < 3; j++, verts++, colors++) {
             PSMTXMultVec(sJetSkiViewPosMtx[i][BONE_JETSKI], &NozzleJetTriangle[j], verts);
-            colors[j].r = colors[j].g = colors[j].b = 255;
+            colors->r = colors->g = colors->b = 255;
             if (JetSkiLodLastFrame[PlayerWindowToRender][i] != -1) {
                 if (JetSkis[i].throtte != 0) {
                     alpha = 255.0f;
@@ -1246,9 +1251,9 @@ void UpdateJetSkiNozzleJet(void) {
                 if (framesInAir > 60) {
                     framesInAir = 60;
                 }
-                colors[j].a = alpha * ((60 - framesInAir) / 60.0f);
+                colors->a = alpha * ((60 - framesInAir) / 60.0f);
             } else {
-                colors[j].a = 0;
+                colors->a = 0;
             }
             texCoords[j][0] = j & 1;
             texCoords[j][1] = 1.0f - (GameStateFrameCounter & 0x3F) / 7.0f;

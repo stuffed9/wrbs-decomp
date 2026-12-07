@@ -351,7 +351,36 @@ VARIANTS = {'comp_012': [('                p0.x = verts[0].x;\n'
                  'JetSkis[i].prevFramePosition.x);\n'
                  '                verts[2].y += p2.y + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;\n'
                  '                verts[2].z += p2.z + 0.6f * (JetSkis[i].position.z - '
-                 'JetSkis[i].prevFramePosition.z);\n')]}
+                 'JetSkis[i].prevFramePosition.z);\n')],
+ 'no_p2_copy': [('                p2.x = verts[2].x;\n'
+                 '                p2.y = verts[2].y;\n'
+                 '                p2.z = verts[2].z;\n',
+                 ''),
+                ('spread * (p2.x + (p1.x - p0.x) - p0.x)', 'spread * (verts[2].x + (p1.x - p0.x) - p0.x)'),
+                ('spread * (p2.y + (p1.y - p0.y) - p0.y)', 'spread * (verts[2].y + (p1.y - p0.y) - p0.y)'),
+                ('spread * (p2.z + (p1.z - p0.z) - p0.z)', 'spread * (verts[2].z + (p1.z - p0.z) - p0.z)'),
+                ('spread * (p2.x + (p0.x - p1.x) - p1.x)', 'spread * (verts[2].x + (p0.x - p1.x) - p1.x)'),
+                ('spread * (p2.y + (p0.y - p1.y) - p1.y)', 'spread * (verts[2].y + (p0.y - p1.y) - p1.y)'),
+                ('spread * (p2.z + (p0.z - p1.z) - p1.z)', 'spread * (verts[2].z + (p0.z - p1.z) - p1.z)'),
+                ('spread * (p0.x + (p1.x - p2.x) - p2.x)', 'spread * (p0.x + (p1.x - verts[2].x) - verts[2].x)'),
+                ('spread * (p0.y + (p1.y - p2.y) - p2.y)', 'spread * (p0.y + (p1.y - verts[2].y) - verts[2].y)'),
+                ('spread * (p0.z + (p1.z - p2.z) - p2.z)', 'spread * (p0.z + (p1.z - verts[2].z) - verts[2].z)'),
+                ('    Vec p2;\n', '')],
+ 'tex_ptr': [('j++, verts++, colors++)', 'j++, verts++, colors++, texCoords++)'),
+             ('texCoords[j][0] = j & 1;', '(*texCoords)[0] = j & 1;'),
+             ('texCoords[j][1] = 1.0f', '(*texCoords)[1] = 1.0f')],
+ 'spread_as_push': [('    f32 spread;\n', ''),
+                    ('spread = 0.5f * NozzleJetWidenRates[j];', 'push = 0.5f * NozzleJetWidenRates[j];'),
+                    ('spread = NozzleJetWidenRates[j];', 'push = NozzleJetWidenRates[j];'),
+                    ('verts[0].x += spread *', 'verts[0].x += push *'),
+                    ('verts[0].y += spread *', 'verts[0].y += push *'),
+                    ('verts[0].z += spread *', 'verts[0].z += push *'),
+                    ('verts[1].x += spread *', 'verts[1].x += push *'),
+                    ('verts[1].y += spread *', 'verts[1].y += push *'),
+                    ('verts[1].z += spread *', 'verts[1].z += push *'),
+                    ('verts[2].x += spread *', 'verts[2].x += push *'),
+                    ('verts[2].y += spread *', 'verts[2].y += push *'),
+                    ('verts[2].z += spread *', 'verts[2].z += push *')]}
 
 TRIED = {'comp_012': "2026-12-04: 199/6 against the source's 108/6; seeded from an earlier agent's scratch file",
  'vec_021': "2026-12-04: 202/6 against the source's 108/6; seeded from an earlier agent's scratch file",
@@ -375,4 +404,7 @@ TRIED = {'comp_012': "2026-12-04: 199/6 against the source's 108/6; seeded from 
  'alpha+fclamp': "2026-12-04: 166/63 against the source's 108/6; seeded from an earlier agent's scratch file",
  'aclamp+fclamp': "2026-12-04: 172/69 against the source's 108/6; seeded from an earlier agent's scratch file",
  'push+aclamp+fclamp': "2026-12-04: 172/69 against the source's 108/6; seeded from an earlier agent's scratch file",
- 'delta_vecs': "2026-12-05: 196/87 against the source's 108/6"}
+ 'delta_vecs': "2026-12-05: 196/87 against the source's 108/6",
+ 'no_p2_copy': "2026-12-07: 327/167 against the source's 104/2; 2026-12-07 wt5",
+ 'tex_ptr': "2026-12-07: 158/58 against the source's 104/2; 2026-12-07 wt5",
+ 'spread_as_push': "2026-12-07: 104/2 against the source's 104/2; 2026-12-07 wt5"}
