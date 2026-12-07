@@ -708,19 +708,16 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // against its normal (more with distance, up to 5000), with a wobble from RefractionWobble that moves by one row
 // per frame, then projected with the camera; coordinates past the viewport are pulled halfway back.
 // Also computes the tangents for bump mapping.
-// TODO: 77 wrong lines (24 with registers masked). `nearH = nearW = ...` with `nearW *= WINDOW_ASPECT` later, the
-// spelling that matched the reflection function, took it from 79 (57): the viewport width load is no longer on the
-// critical path after sinf. Left: the halfW/centerX/halfH/distortion block (registers, and the halfW spill's place),
-// the block after sinf (registers; mwcc_whatif names scheduler picks around the fdivs of scaleX and offsetX, and
-// scaleX's CurWindowViewports index computed again where ours reuses scaleY's), and in the loop a tie between
-// py's add and w's fneg (by source order) and the register of w.
-// The index is the cause: `CurWindowViewports[(int)PlayerWindowToRender].width` in scaleX gives 45 (11), and the
-// block after sinf then differs only in integer registers (40 (11) with the P loads after scaleY and the offsetX
-// rewrite of the ledger). The index type of the original is int (like WINDOW_ASPECT's) in scaleX's width read and
-// long in scaleY's and offsetX's reads (an int there too goes back to 51); the first block's reads can be either.
-// Left out as a bare cast: find what a person would write that types the index that way (a macro, an inline).
-// No order of the statements after sinf (3000
-// sampled), of the first block, or of the declarations helps; w, py first, no w, px /= w, vx /= w (worse) neither.
+// TODO: 66 wrong lines (11 with registers masked). The `int window` copy of PlayerWindowToRender (as in
+// DrawSunLensFlare) for the X axis took it from 77 (24): the aspect and scaleX's width read then convert the index
+// to int and compute it again, as mwcc_whatif said the original does, instead of reusing scaleY's long index.
+// It works assigned anywhere from after sinf to before offsetY, not before sinf (159); an s32 copy gives 95, and
+// `window` in offsetX 51, in fovScale 88. Left: the halfW/centerX/halfH/distortion block (registers, and the halfW
+// spill's place; no statement order fixes it in mwcc_sched's model), integer registers after sinf (42 (11) with the
+// WavePatchProjMtx loads after scaleY, kept out as an order with no reason but the score), and in the loop a tie
+// between py's add and w's fneg (by source order) and the register of w.
+// No order of the statements after sinf (3000 sampled, before `window`), of the first block, or of the declarations
+// helps; w, py first, no w, px /= w, vx /= w (worse) neither.
 // The GWRP01 copy, compiled from this source with efbHeight for the split-screen top, has the same wrong lines.
 // PAD_STACK stands for 0xC bytes at the bottom of the frame that no helper tried (sinf/cosf wrappers, other shapes
 // of ComputeWaveTangents) explains; a `Vec d` (or `Vec view`) in place of dx/dy/dz gives the same code without it.
@@ -771,6 +768,7 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 dx;
     f32 dy;
     f32 dz;
+    int window;
     PAD_STACK(0xC);
 
     if (!WaterRefractionEnabled) {
@@ -809,6 +807,7 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
         nearZ = Cameras[PlayerWindowToRender].nearZ;
         halfFov = 3.14159f * (0.5f * Cameras[PlayerWindowToRender].currentFov) / 180.0f;
         nearH = nearW = nearZ * (sinf(halfFov) / cosf(halfFov));
+        window = PlayerWindowToRender;
         p00 = WavePatchProjMtx[0][0];
         p02 = WavePatchProjMtx[0][2];
         p11 = WavePatchProjMtx[1][1];
@@ -816,9 +815,9 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
         nearTop = nearH + Cameras[PlayerWindowToRender].tiltMaybe;
         scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight);
         offsetY = -nearTop * scaleY + top / pRenderMode->efbHeight;
-        nearW *= WINDOW_ASPECT(PlayerWindowToRender);
-        nearLeft = Cameras[PlayerWindowToRender].field9_0x60 - nearW;
-        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[PlayerWindowToRender].width / pRenderMode->fbWidth);
+        nearW *= CurWindowViewports[window].width / CurWindowViewports[window].height;
+        nearLeft = Cameras[window].field9_0x60 - nearW;
+        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[window].width / pRenderMode->fbWidth);
         offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / pRenderMode->fbWidth;
         fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * Cameras[PlayerWindowToRender].currentFov / 80.0f;
         n = patch->gridDim;
