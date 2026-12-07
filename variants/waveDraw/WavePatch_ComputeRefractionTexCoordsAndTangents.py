@@ -247,7 +247,70 @@ VARIANTS = {'Vec view': [('    f32 dx;\n    f32 dy;\n    f32 dz;\n    PAD_STACK(
                  ('1.0f) * Cameras[PlayerWindowToRender].currentFov', '1.0f) * cam->currentFov')],
  'tan local': [('    PAD_STACK(0xC);\n', '    f32 tanHalf;\n    PAD_STACK(0xC);\n'),
                ('nearH = nearZ * (sinf(halfFov) / cosf(halfFov));',
-                'tanHalf = sinf(halfFov) / cosf(halfFov);\n        nearH = nearZ * tanHalf;')]}
+                'tanHalf = sinf(halfFov) / cosf(halfFov);\n        nearH = nearZ * tanHalf;')],
+ 'vx /= w': [('    f32 px;\n    f32 py;\n', ''),
+             ('                    w = -vz;\n'
+              '                    px = (p00 * vx + p02 * vz) / w;\n'
+              '                    py = (p11 * vy + p12 * vz) / w;\n'
+              '                    uv[0] = centerX + px * halfW;\n'
+              '                    uv[1] = centerY + -py * halfH;\n',
+              '                    vx = p00 * vx + p02 * vz;\n'
+              '                    vy = p11 * vy + p12 * vz;\n'
+              '                    w = -vz;\n'
+              '                    vx /= w;\n'
+              '                    vy /= w;\n'
+              '                    uv[0] = centerX + vx * halfW;\n'
+              '                    uv[1] = centerY + -vy * halfH;\n')],
+ 'w first, vx /= w': [('    f32 px;\n    f32 py;\n', ''),
+                      ('                    w = -vz;\n'
+                       '                    px = (p00 * vx + p02 * vz) / w;\n'
+                       '                    py = (p11 * vy + p12 * vz) / w;\n'
+                       '                    uv[0] = centerX + px * halfW;\n'
+                       '                    uv[1] = centerY + -py * halfH;\n',
+                       '                    w = -vz;\n'
+                       '                    vx = p00 * vx + p02 * vz;\n'
+                       '                    vy = p11 * vy + p12 * vz;\n'
+                       '                    vx /= w;\n'
+                       '                    vy /= w;\n'
+                       '                    uv[0] = centerX + vx * halfW;\n'
+                       '                    uv[1] = centerY + -vy * halfH;\n')],
+ 'px py then /= -vz': [('                    w = -vz;\n'
+                        '                    px = (p00 * vx + p02 * vz) / w;\n'
+                        '                    py = (p11 * vy + p12 * vz) / w;\n'
+                        '                    uv[0] = centerX + px * halfW;\n'
+                        '                    uv[1] = centerY + -py * halfH;\n',
+                        '                    px = p00 * vx + p02 * vz;\n'
+                        '                    py = p11 * vy + p12 * vz;\n'
+                        '                    px /= -vz;\n'
+                        '                    py /= -vz;\n'
+                        '                    uv[0] = centerX + px * halfW;\n'
+                        '                    uv[1] = centerY + -py * halfH;\n')],
+ 'vx /= -vz': [('    f32 px;\n    f32 py;\n', ''),
+               ('                    w = -vz;\n'
+                '                    px = (p00 * vx + p02 * vz) / w;\n'
+                '                    py = (p11 * vy + p12 * vz) / w;\n'
+                '                    uv[0] = centerX + px * halfW;\n'
+                '                    uv[1] = centerY + -py * halfH;\n',
+                '                    vx = p00 * vx + p02 * vz;\n'
+                '                    vy = p11 * vy + p12 * vz;\n'
+                '                    vx /= -vz;\n'
+                '                    vy /= -vz;\n'
+                '                    uv[0] = centerX + vx * halfW;\n'
+                '                    uv[1] = centerY + -vy * halfH;\n')],
+ 'no w': [('    f32 w;\n', ''),
+          ('                    w = -vz;\n'
+           '                    px = (p00 * vx + p02 * vz) / w;\n'
+           '                    py = (p11 * vy + p12 * vz) / w;\n',
+           '                    px = (p00 * vx + p02 * vz) / -vz;\n'
+           '                    py = (p11 * vy + p12 * vz) / -vz;\n')],
+ 'no w, py first (2)': [('    f32 w;\n', ''),
+                        ('                    w = -vz;\n'
+                         '                    px = (p00 * vx + p02 * vz) / w;\n'
+                         '                    py = (p11 * vy + p12 * vz) / w;\n',
+                         '                    py = (p11 * vy + p12 * vz) / -vz;\n'
+                         '                    px = (p00 * vx + p02 * vz) / -vz;\n')],
+ 'w last decl': [('    f32 w;\n', ''), ('    f32 dz;\n', '    f32 dz;\n    f32 w;\n')],
+ 'w first decl': [('    f32 w;\n', ''), ('    f32 halfW;\n', '    f32 w;\n    f32 halfW;\n')]}
 
 TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
  'P after nearTop': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
@@ -264,7 +327,7 @@ TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from 
  'cam in place, nopad': "2026-12-04: 100/71 against the source's 88/58; seeded from an earlier agent's scratch file",
  'no w, px first': "2026-12-04: 200/138 against the source's 88/58; seeded from an earlier agent's scratch file",
  'no w, py first': "2026-12-04: 200/138 against the source's 88/58; seeded from an earlier agent's scratch file",
- 'w, py first': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'w, py first': "2026-12-07: 77/24 against the source's 77/24",
  'sums then w': "2026-12-04: 176/128 against the source's 88/58; seeded from an earlier agent's scratch file",
  'py sum, w, px': "2026-12-04: 111/92 against the source's 88/58; seeded from an earlier agent's scratch file",
  'sy': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
@@ -281,4 +344,12 @@ TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from 
  'aspect no int cast': "2026-12-06: 79/57 against the source's 79/57",
  'vp pointer': "2026-12-06: 188/127 against the source's 79/57",
  'cam pointer': "2026-12-06: 102/64 against the source's 79/57",
- 'tan local': "2026-12-06: 79/57 against the source's 79/57"}
+ 'tan local': "2026-12-06: 79/57 against the source's 79/57",
+ 'vx /= w': "2026-12-07: 171/96 against the source's 77/24",
+ 'w first, vx /= w': "2026-12-07: 175/97 against the source's 77/24",
+ 'px py then /= -vz': "2026-12-07: 101/50 against the source's 77/24",
+ 'vx /= -vz': "2026-12-07: 101/50 against the source's 77/24",
+ 'no w': "2026-12-07: 77/24 against the source's 77/24",
+ 'no w, py first (2)': "2026-12-07: 77/24 against the source's 77/24",
+ 'w last decl': "2026-12-07: 77/24 against the source's 77/24",
+ 'w first decl': "2026-12-07: 77/24 against the source's 77/24"}
