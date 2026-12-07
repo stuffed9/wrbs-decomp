@@ -14,7 +14,7 @@ Contents (read the first six sections in full; the last three are reference for 
 - [Data and libraries](#data-and-libraries): `dump_data.py`, data splits, generated tables, MusyX and 1080 tools.
 - [Compiler warnings](#compiler-warnings): how to see every warning, and which ones find bugs.
 - [Asking the compiler](#asking-the-compiler): `mwcc_explain.py`, why each register, copy and frame slot is what it is.
-- [Reversing the compiler's decisions](#reversing-the-compilers-decisions): `mwcc_whatif.py`, and from a reversal to a source spelling.
+- [Reversing the compiler's decisions](#reversing-the-compilers-decisions): `mwcc_whatif.py`, from a reversal to a source spelling, and `fix_history.py`, the past fixes of the same decision.
 - [Explaining an instruction order](#explaining-an-instruction-order): `mwcc_sched.py`, why a block's instructions come in another order, and which statement orders give the original's.
 
 ## Choosing what to work on
@@ -25,6 +25,9 @@ Contents (read the first six sections in full; the last three are reference for 
 | `near_misses.py` | Scores every function of the NonMatching units in about 12 s, with the kind of difference (`regs`, `frame`, `regs+fr`, `struct N`), the missing functions, and the units with 3 or fewer left | `near_misses.py [--max N] [--kind struct] [<unit>...]` |
 | `link_cost.py` | Ranks the TUs by what is left before they link, and which data sections have no split | `ninja progress` first, then `link_cost.py [--top N]` |
 | `tu_brief.py` | Writes `build/brief/<unit>.md` (functions, status, callees, data) and `build/brief/<unit>.m2c.c` (m2c drafts) | `tu_brief.py <unit> [--all]` |
+| `show_todos.py` | Prints the comment block above each function, where its `TODO` lives | see its docstring |
+| `xcalls.py` | Counts how often each TU is called by other TUs | see its docstring |
+| `setup_worktree.py` | Creates or removes a worktree (`wrbs-decomp-wtN`) for an agent working in parallel; the `decomp-parallel` skill is the workflow | see its docstring |
 
 ## Diffing and scoring
 
@@ -50,12 +53,13 @@ Contents (read the first six sections in full; the last three are reference for 
 | `rewrite_search.py` | Tries the source rewrites from these notes and their combinations, about a minute | `rewrite_search.py <unit> <fn>`, then `--apply <id>`; `--list` names the note behind each kind |
 | `rewrite_batch.py` | `rewrite_search.py` on every function 1 to 40 lines off, about 25 minutes for all units | `rewrite_batch.py [<unit>...]` |
 | `try_variants.py` | Scores your own text replacements, every declaration order, or every legal order of a block of statements, compiled in parallel outside `src/`; see [Trying variants](#trying-variants) | `try_variants.py <unit> <fn> (<variants.py> \| --decl-orders \| --permute-block A B) [--src FILE] [--region A-B] [--keep] [--mw-version GC/1.2.5n] [--version GWRJ01]` |
-| `print_probe.py` | Tries `DEBUG_PRINT("...", <read>);` (`include/wr/debugprint.h`) for each memory read of the function (globals, fields, array elements, casts of locals) at each statement boundary, through `try_variants.py`'s compiler and cache, and lists the ones that lower the masked count; it leaves out volatile reads, empty blocks, and reads of a local before its first use, and keeps each read near its uses when there are more than 6000 pairs. Whether a developer would print that value there is for you to judge (see the dead-read section of [regalloc-named-locals.md](regalloc-named-locals.md)). `--early` also tries reads of a local above its first appearance, which in a loop read the previous iteration's value (results in `build/print_probe_early/`). `--arith` tries signed `/ 2`, `/ 10`, `/ 1000` and `% 10` of integer locals and `(s32)<read> / 2`, `/ 10` of memory reads instead: dead carry instructions that hold a register until after colouring (the dead carry section of [register-allocation.md](register-allocation.md)); results in `build/print_probe_arith/` | `print_probe.py <unit> <fn> [-j N] [--src FILE]`, or `--queue [--resume] [--status S]` for `decompilation_queue.md` (results in `build/print_probe/`) |
+| `print_probe.py` | Tries `DEBUG_PRINT("...", <read>);` (`include/wr/debugprint.h`) for each memory read of the function (globals, fields, array elements, casts of locals) at each statement boundary, through `try_variants.py`'s compiler and cache, and lists the ones that lower the masked count; it leaves out volatile reads, empty blocks, and reads of a local before its first use, and keeps each read near its uses when there are more than 6000 pairs. What it finds is a mechanism, not source: a print is kept only when a developer would plausibly print that value there (the dead values bullet of Fakematches in `CLAUDE.md`; the mechanism is in [dead-values.md](dead-values.md)). `--early` also tries reads of a local above its first appearance, which in a loop read the previous iteration's value (results in `build/print_probe_early/`). `--arith` tries signed `/ 2`, `/ 10`, `/ 1000` and `% 10` of integer locals and `(s32)<read> / 2`, `/ 10` of memory reads instead: dead carry instructions that hold a register until after colouring ([dead-values.md](dead-values.md)); results in `build/print_probe_arith/` | `print_probe.py <unit> <fn> [-j N] [--src FILE]`, or `--queue [--resume] [--status S]` for `decompilation_queue.md` (results in `build/print_probe/`) |
 | `explain_sweep.py` | Runs `mwcc_explain.py`'s register searches (declaration order, force, creation order, graph edits, annealing) on every queued function and tabulates what each found, grouped by finding (what a cause group should come from), with draft `decomp_queue.py reopen` leads to review; a finding is a hypothesis about the graph, not a source change | `explain_sweep.py [--status S] [-j N]` or `UNIT:FN ...` (results in `build/explain_sweep/summary.md`) |
 | `variant_ledger.py` | Keeps the spellings tried on each function in `variants/` and scores them again on today's source, alone and in pairs; see [The variant ledger](#the-variant-ledger) | `variant_ledger.py replay <unit> <fn> [--with <variants.py>]`, `variant_ledger.py add <unit> <fn> <variants.py> [--fakematch]` |
 | decomp-permuter | Random rewrites, for registers; setup and reading in [permuter.md](permuter.md) | `permuter_setup.py <unit> <fn>`, then `tools/permuter.sh <fn> -j24 --best-only` |
 | `permuter_sweep.py` | Runs the permuter on every queued function for a fixed time each, unattended (CPU only, no agent), and collects each best diff in one summary; its output is a hint (see [permuter.md](permuter.md)) | `permuter_sweep.py [--minutes M] [-j N] [--status S] [--resume]` or `UNIT:FN ...` (results in `build/permuter_sweep/summary.md`) |
-| `refs/mwcc` | The compiler's source, see "Where to start" in the core | |
+| `fix_history.py` | The past commits that fixed a function by changing the same kind of compiler decision that `mwcc_whatif.py` names for yours; see [Past fixes of the same decision](#past-fixes-of-the-same-decision) | `fix_history.py query <unit> <fn>`, `query --kind K [--grep TEXT]`, `show <commit> <fn>`, `scan` |
+| `refs/mwcc` | The compiler's source, see "Where to start" in [matching-notes.md](../matching-notes.md) | |
 
 ### Trying variants
 
@@ -137,7 +141,7 @@ A replay result is a candidate like a `rewrite_search` one: check it against Fak
 - **A `rewrite_search.py` candidate is a spelling a developer could write, not proof.**
   `regs` is the score with registers masked too: when it goes up (STRUCTURE WORSE), the rewrite changed the code, not the colouring.
   `net` sums the change over every function that inlines a changed callee.
-  STYLE RISK marks a candidate that uses `assign_in_cond`: keep it only for a lookup or a call tested against NULL or 0, never for arithmetic that a person writes as a statement (`if ((s = stickY / 70.0f) < 0.0f)`).
+  STYLE RISK marks a candidate that uses `assign_in_cond`: Fakematches in `CLAUDE.md` says when an assignment in a condition is kept (a lookup or call tested against NULL or 0; arithmetic only where the file already shows the habit), and [regalloc-case-log-3.md](regalloc-case-log-3.md) (Assignment in a condition) labels each known case.
   Its leads are often better than its candidates: write the spelling a candidate points to (`Array[i].x`, not `(&Array[i])->x`) and check that one.
   Reject: a re-read in a loop condition or across a call that can change the value (InitCourseCulling, PasswordEntryUpdate), a split initializer that leaves the variable read before it is set (InitRiderJointLinks), `x = cond ? a : x`, and a narrower integer type that what the variable holds doesn't support (`u8 n` for an `s16` count).
   It rarely helps where only registers differ and the declarations are already right.
@@ -153,7 +157,10 @@ A replay result is a candidate like a `rewrite_search` one: check it against Fak
 |---|---|
 | `dump_data.py` | C initializers for the objects in an address range of the DOL (`--fmt` for the fields of an element), or `--strings` for packed string literals with their offsets |
 | `propose_sdk_data_splits.py` | Proposes data ranges for library TUs from the symbols their code references (`--write dolphin/` writes them) |
-| `gen_result_data.py`, `gen_replay_data.py`, `gen_animal_data.py`, `gen_course_data.py` | Generate the `src/wr*Data.h` tables from the DOL |
+| `gen_*_data.py` | Generate the `src/wr*Data.h` tables from the DOL (one script per table: animals, buoys, courses, jetskis, results, replays and others) |
+| `find_tu_boundaries.py`, `score_tu_boundaries.py` | Find where a translation unit can start in game code, and score the candidates |
+| `propose_game_data_splits.py`, `propose_lib_splits.py` | Propose data ranges for game TUs that have a `.text` split, and `.text` splits for the libraries |
+| `align_scan.py`, `shift_lis_scan.py` | For the shifted build (code moved from the original addresses): data that is 32-byte aligned only by luck, and address high halves that dtk didn't relocate |
 | `tpl.py` | Lists and decodes TPL textures to PNG (`list`, `png`, `sheet`), from a `.tpl`, at an `--offset` in an archive or at an `--addr` in the DOL; `scan` finds the TPLs inside files. To name a table of sprite descriptors, `sheet` its values in order: `tpl.py sheet Menu1Chr.tpl 32 15 11 26 -o out.png`. Decodes every texture in the game; `test_tpl.py` checks the decoders |
 | `cross_game_match.py` | Finds WRBS functions in another DOL, built for 1080 Avalanche (see [1080-avalanche.md](../1080-avalanche.md)) |
 | `extract_ar.py` | Extracts a CodeWarrior `.a` (GNU ar can't read `musyxD.a`) |
@@ -201,7 +208,8 @@ Reading it:
   "Taken" lists the registers its neighbours already held: to move a value to another register, change what is coloured before it or what lives beside it.
 - The colouring order is the reverse of the order in which the simplifier removed the nodes; in one simplify pass it removes them by ascending virtual register, so the highest number is coloured first.
   "simplify pass 2" means the node still had too many neighbours in pass 1: it is coloured before every node of pass 1.
-  A "spill candidate" was removed when no node had few enough neighbours: the one with the lowest spill cost / degree goes first, so it is coloured late.
+  A "spill candidate" was removed when no node had few enough neighbours: the one with the lowest spill cost / degree goes first (on a tie, the highest-numbered), so it is coloured late.
+  These rules, with their source in `Coloring.c`, are in [register-allocation.md](register-allocation.md).
 - The declaration order search doesn't compile: reordering declarations only renumbers the named locals, so it replays the colouring (`tools/mwcc_colouring.py`) on the dumped graph with the new numbers.
   `mwcc_colouring.py` has no command line: import it in a script to replay a report's graphs (`rounds`, `simulate`) with other numbers or with graph edits (`simulate(g, edits=...)`).
   The replay reproduces the compiler on every colouring round of every unit, and its predictions held on all 32 orders compiled to check it, but compile the order it proposes before you keep it.
@@ -231,15 +239,16 @@ Reading it:
   Force is still exact on only a quarter of the renumbered copies of those colourings, all of which a renumbering would fix: when it isn't exact, run the search before concluding that the graph differs.
   Not ported: `trace.realize`, which writes source variants for an edit.
   Our annealing search runs its restarts in parallel, each with its own seed, so its solutions differ from mwcc-tools' for the same seed; and it keeps the parameters in place, which mwcc-tools can only do by leaving them out of the search.
-  Not solved yet: in LoadSoundVolumeTables it named the loop's hoisted load of `SfxVolFileData` as kept in a local, and the local changed other code (22 wrong lines to 31); in DrawStuntModeCourseSelectWeatherFadeIn it named the inner index of the weather lookup as computed first, which its `TODO` had already tried as a `variant` local.
-  Not solved either: in WavePatchInit it numbers the OSPanic message's address, which the backend's code motion hoists out of the loop with the register that codegen gave it at the call, after the memsets that follow the call; no spelling gives that (see its `TODO`).
+  Its leads are about values, not spellings: in LoadSoundVolumeTables it named the hoisted load of `SfxVolFileData` as kept in a local, and a new local changed other code (22 wrong lines to 31), but the lead was right: the function matched once `SfxVolFileData` became a `void*` (a `LoadSndFile` result, like `BgmVolFileData`) copied into the existing `file` local through a cast, which keeps the copy.
+  In DrawStuntModeCourseSelectWeatherFadeIn it named the inner index of the weather lookup as computed first, which a `variant` local didn't give; the function matched with the lookup in the `GetStuntModeCourseEnv` inline.
+  Not solved yet: in WavePatchInit it numbers the OSPanic message's address, which the backend's code motion hoists out of the loop with the register that codegen gave it at the call, after the memsets that follow the call; no spelling gives that (see its `TODO`).
 - `;@N` after an instruction in a listing is the source line of the statement that generated it, and the summary shows it after "first set by"; values made by later passes (hoisted, CSE) have none.
 - `--diff` is for structural differences: it says which statement to rewrite, without `marker__` calls.
   Our instructions carry their line from the compiler; an instruction that a later pass made (spill code, a peephole rewrite) gets the line of the instruction next to it in that pass's listing, marked `~`.
   The original's instructions have no lines: an extra one is placed by the lines of the paired instructions around it.
   Inlined code has the line of the call, and the prologue and epilogue have none.
   Unlike `func_diff.py`, it pairs a bare address in the original (`lis r0, 0x800c`, where dtk found no relocation) with our symbol at that address, and compares branches by where they go, not by label number, so one extra label doesn't make every later branch differ; a branch to another place is marked "goes elsewhere".
-  The `structure` count of the summary pairs them the same way, so it can be lower than `func_diff.py`'s: wrMain's main has 56 wrong lines in the queue and 4 here.
+  The `structure` count of the summary pairs them the same way, so it can be much lower than `func_diff.py`'s: wrMain's main once had 56 wrong lines in the queue and 4 here.
   The scheduler interleaves statements, so one statement can show up in several hunks, and a hunk can hold several statements.
 - The full report is in `build/GWRE01/explain/<unit>.<fn>.txt`.
   The register mapping works only where the structure matches; with structural differences, fix those first (`--diff` says where they are).
@@ -304,7 +313,7 @@ Reading it:
   For a `cse` or `vn`, what makes the second computation differ from the first (a cast, another type, an assignment in between; its `why:` lists what would kill it); for a `sched`, the reason given is the test of `select_ready_coloring_node` (`Scheduler.c`) that decided, and "tie: it came first before scheduling" means the order of the instructions before scheduling, which follows the source.
 - A reversal that matches only with registers masked (the second count is 0) shows the structure; the registers then follow from colouring (`mwcc_explain.py`).
 - A `cse` reversal that changes only registers (the count with registers masked is the same with and without it) doesn't show that the original made that decision: undoing a CSE adds a value and renumbers the values after it, and other source changes renumber them too.
-  Seen here: UpdateCameraShotsAndProjection matches with the CSE of its window index undone, and also with `CurWindowViewports[(int)PlayerWindowToRender]` in its two projection calls, which adds a conversion there and leaves that CSE alone.
+  Seen here: UpdateCameraShotsAndProjection matched with the CSE of its window index undone, and also with `CurWindowViewports[(int)PlayerWindowToRender]` in its two projection calls, which adds a conversion there and leaves that CSE alone; it is committed with that cast inside the fabricated `WINDOW_ASPECT` macro, with a `TODO` (see [loads-stores-cse.md](loads-stores-cse.md)).
   For such a function, look for any change that renumbers, not only for one that undoes the named CSE.
 - A reversal can be a stand-in: when it only changes the dependences that the scheduler sees, another source change that adds the same dependences gives the same code with no such decision.
   Seen here: keeping the value-numbering copies of two 255s of a `GXColor4u8` took DrawScreenSpaceWaterOverlay from 69 lines to 28 (4 with registers masked), but the original keeps no copy: its alpha is an `int` variable, whose `clrlwi` before the `stb` sits in the block when the scheduler runs and is removed after it.
@@ -336,15 +345,32 @@ Solved cases, from a reversal to the source (measured only; one line each, with 
 - `coalesce` of a loop counter's copy from a global's load, kept outside the window: the counter had counted an earlier loop, so it was a later web (GetWaveHeightAt_SingleZone, 5 to 0; [regalloc-case-log-2.md](regalloc-case-log-2.md), Loop counters).
 - `exprprop` of a local copied from a pointer's fields (`pos.x = v->x;`) into its one read in the block, with the other reads, in later blocks, kept on the local: the original read through the pointer at each use, `view.x = v->x - cam.x;` and `d.x = cam.x - v->x;`, and the IR CSE'd the loads (WavePatch_ComputeWaterReflectionTexCoords, 121 to 93, registers only).
 - `cse` of a global's mask (`WaveBGStateFlags & 0xFF00`) from an `if` into the `switch` after it, with the original computing it again: the original read the global into a local once, `flags = WaveBGStateFlags;`, and masked the local in both (WaveBGUpdateProgressiveScanPrompt, 4 to 0; [loads-stores-cse.md](loads-stores-cse.md), What MWCC keeps).
+- `bcopy` reversal as a stand-in, keeping a copy that only adds a live value: the original had two dead values live across a `memset` (saved registers it never uses), which a print of the weather's name after the loop gives, `DEBUG_PRINT("weather %s\n", WeatherDebugNames[weather]);`, kept as a guess in its `TODO` (14 to 2; [dead-values.md](dead-values.md)); the last 2 lines were a scheduler tie, fixed by indexing `candidates[n]` and `WeatherForecast[race]` instead of stepping two pointer locals (PickWeatherVariantPerCourse, 2 to 0; [loop-pointers.md](loop-pointers.md)).
+- A value-numbering copy kept by the reversal, standing in for a renumbering: the count that the lesson loop's test loads again in each pass had to be numbered before the loop body, and only `for (i = 0; i < (n = TutorialLessonsPerGroup[group]); i++)` does it, which the user accepted because a later loop reads `n` (SetupTutorialMenuScreenSprites, 14 to 0; [regalloc-case-log-3.md](regalloc-case-log-3.md), Assignment in a condition).
 - Several unrelated reversals (copy propagations, a CSE) that each match: they only renumbered the virtual registers, and the original had one float local fewer, `len = sqrtf(len);` reusing the sum's variable, which moved a stored float's number off the base's number that stops the peephole's `addi` sinking (BuildProgressGates, 3 to 0; [addressing.md](addressing.md)).
   When unrelated reversals each match, look for a renumbering, not for a spelling of each.
 
 Not solved yet, from a reversal (one line each, with the function whose `TODO` has the details):
 
-- `bcopy` reversals as stand-ins: in InitSound, RecordsCycleCourse and PickWeatherVariantPerCourse the original's code has none of the conditions that keep a copy, and the copy that the reversal keeps only adds a value that claims a register; look for the extra live value, not for a spelling that keeps the copy (their `TODO`s).
+- `bcopy` reversals as stand-ins: in InitSound and RecordsCycleCourse the original's code has none of the conditions that keep a copy, and the copy that the reversal keeps only adds a value that claims a register; look for the extra live value, not for a spelling that keeps the copy (their `TODO`s; PickWeatherVariantPerCourse, solved above, was one: its extra values were dead).
   A kept value-numbering copy into a temp also renumbers: the copy coalesces, and the value then has the temp's number, which is low, since the IR's objects are numbered before the code's values.
-  Try `mwcc_explain.py --replay "move rV after rT"`, with `rV` the copied value and `rT` the copy's destination: if that gives every register, the original created the value early, in a variable.
-  Seen here: in SetupTutorialMenuScreenSprites the count that the lesson loop's test loads again in each pass (the loop stores through a pointer) has to be numbered before the loop body, and only `for (i = 0; i < (n = TutorialLessonsPerGroup[group]); i++)` does it (14 to 0), an assignment in a loop condition that is left out ([regalloc-case-log-3.md](regalloc-case-log-3.md), Assignment in a condition).
+  Try `mwcc_explain.py --replay "move rV after rT"`, with `rV` the copied value and `rT` the copy's destination: if that gives every register, the original created the value early, in a variable (SetupTutorialMenuScreenSprites, solved above).
+
+### Past fixes of the same decision
+
+`tools/fix_history.py` turns the git history into solved cases like the ones above.
+`scan` compiles each commit's changed `src/*.c` before and after (with that commit's `include/`), scores every function against the original, and for each function that got better records the decisions that the old source made and the new one doesn't (removed), the reverse (added), and the source diff.
+Results are cached per commit in `build/fix_history/commits/`, so a scan after new commits only does those.
+
+- **`query <unit> <fn>`** runs `mwcc_whatif.py` and, for each reversal that helps, lists the past fixes that removed a decision of the same kind, best text match first, each with its commit, function, score change and source diff.
+  When no reversal helps, it matches the near misses against the fixes' added decisions instead.
+- **`query --kind K [--grep TEXT]`** lists the fixes of a kind without running whatif; **`show <commit> <fn>`** prints one fix; **`stats`** counts them.
+
+Reading it:
+
+- A past fix is a spelling that changed that kind of decision once, not one for your function: check it against Fakematches in `CLAUDE.md` like a `rewrite_search.py` candidate, since the history also holds spellings that were later rejected.
+- Decisions are compared by their text with line numbers, cycles and register numbers masked; `bcopy` and `vn` texts are in register terms, so their text matches are weak, and `sched` picks aren't recorded.
+- Sources that no longer compile with today's generated headers, and functions renamed since, are skipped and counted.
 
 ## Explaining an instruction order
 
@@ -403,7 +429,7 @@ Reading the output, in its order:
 How it works:
 
 - The explain compiler logs every block the scheduler orders: the instructions as the scheduler gets them, their operands and memory, the dependence graph, each pick, and what the colouring reads (`INTERFERENCE INPUT`).
-  `mwcc_schedmodel.py` rebuilds the graph and replays `Scheduler.c` with the 603 machine model (`-proc gekko` selects it, not the 750's).
+  `mwcc_schedmodel.py` rebuilds the graph and replays `Scheduler.c` with the 603 machine model: `Scheduler_Schedule` has no case for `-proc gekko`, so it falls to the default, `machine603`, not the 750's (see [scheduling.md](scheduling.md)).
 - The scheduler runs twice: before colouring on virtual registers, and after it on the blocks that a later pass changed (the peephole folding an `addi` into its loads, for one), starting from the first run's order.
   Real registers add dependences in the second run (a register read, then written again), so its order depends on the colouring.
 - Before searching a block it checks that the block's statements are one straight run of simple statements of the source, generated in the source's order (a control statement's code may come first or last, where it stays).
