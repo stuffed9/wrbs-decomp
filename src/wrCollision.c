@@ -1179,15 +1179,6 @@ static void BreakBreakable(JetSki* jetSki, Breakable* breakable, HullPoint* p) {
 
 // The breakables (kind 12). Kind 2 is a sphere, 3 a thin wall (crossed segments for the CPU racers), 4 a cylinder.
 // The jet ski breaks them when it is fast enough or in turbo, otherwise they are solid.
-// TODO: 19 masked wrong lines, 0 with registers masked: kind 4's px, py, pz and impact (`dist`) are in rotated
-// saved registers (orig impact f24 below px f27; ours f29 above). mwcc_explain: the colouring matches if the kind 3
-// later web of `dz` that holds quat.y is numbered below kind 4's later webs of px/py/pz, i.e. made after them; later
-// webs are made in the order of their variables' first use, and dz is first used in kind 2 before px. Tried: impact
-// in dist, impact, rr, inv, y, pen or dy, impact computed before px, px/py/pz in other orders; the kind 3 normal in
-// its own nx/nz declared anywhere (80+ lines), or in later webs of ex/ez (33-63).
-// --replay: the dz web must be numbered below pz's second later web too (after kind 2's pz), so it would have to
-// be a later web of a float first used after kind 2's pz (half, impact, ex, ez, along). Kind 4's push in later
-// webs of x, y, z (dead there, as kind 3 reuses x and z) makes the push webs first but gives 29.
 void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     Breakable* breakable;
     f32 x;
@@ -1291,9 +1282,9 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
             return;
         } else if (breakable->field14_0x54 == 3) {
             if (jetSki->isCpuControlled != 0) {
-                dx = probe->pos.x - breakable->position.x;
-                dz = probe->pos.z - breakable->position.z;
-                if (dx * dx + dz * dz > breakable->sphereRadius * breakable->sphereRadius) {
+                ex = probe->pos.x - breakable->position.x;
+                ez = probe->pos.z - breakable->position.z;
+                if (ex * ex + ez * ez > breakable->sphereRadius * breakable->sphereRadius) {
                     continue;
                 }
                 if (ABS(breakable->position.y - probe->pos.y) > breakable->float_0x44) {
@@ -1337,28 +1328,28 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                     }
                     front = dist > 0.0f ? 1 : 0;
                     if (front) {
-                        dx = breakable->quat.x;
-                        dz = breakable->quat.y;
+                        ex = breakable->quat.x;
+                        ez = breakable->quat.y;
                     } else {
-                        dx = -breakable->quat.x;
-                        dz = -breakable->quat.y;
+                        ex = -breakable->quat.x;
+                        ez = -breakable->quat.y;
                     }
                     // x and z are overwritten, so later breakables are tested against this face point, as in the game
-                    x = breakable->position.x + dx * half;
-                    z = breakable->position.z + dz * half;
-                    ex = x - p->pos.x;
-                    ez = z - p->pos.z;
-                    along = ex * dx + ez * dz;
+                    x = breakable->position.x + ex * half;
+                    z = breakable->position.z + ez * half;
+                    dx = x - p->pos.x;
+                    dz = z - p->pos.z;
+                    along = dx * ex + dz * ez;
                     if (along < 0.0f || along > half) {
                         continue;
                     }
-                    if (ABS(ex * breakable->quat.z + ez * breakable->quat.w) > breakable->sphereRadius) {
+                    if (ABS(dx * breakable->quat.z + dz * breakable->quat.w) > breakable->sphereRadius) {
                         continue;
                     }
                     if (ABS(breakable->position.y - p->pos.y) > breakable->float_0x44) {
                         continue;
                     }
-                    if ((impact = -p->vel.x * dx - p->vel.z * dz) < 0.0f) {
+                    if ((impact = -p->vel.x * ex - p->vel.z * ez) < 0.0f) {
                         continue;
                     }
                     speed = UNITS_TO_KMH(jetSki->curSpeed);
@@ -1374,13 +1365,13 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                         jetSki->impactSfxMaybe = def->hitSfx;
                     }
                     jetSki->impactMagWithBreakables = impact;
-                    jetSki->collNormal.x = dx;
+                    jetSki->collNormal.x = ex;
                     jetSki->collNormal.y = 0.0f;
-                    jetSki->collNormal.z = dz;
-                    p->vel.x += impact * dx;
-                    p->vel.z += impact * dz;
-                    px = along * dx;
-                    pz = along * dz;
+                    jetSki->collNormal.z = ez;
+                    p->vel.x += impact * ex;
+                    p->vel.z += impact * ez;
+                    px = along * ex;
+                    pz = along * ez;
                     for (q = jetSki->hullPoints; q < &jetSki->hullPoints[12]; q++) {
                         q->pos.x += px;
                         q->pos.z += pz;
