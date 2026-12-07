@@ -56,7 +56,7 @@ s32 MaxDrawnSubMeshes;
 #define GET_MATERIAL_PASS(pass, idx)                                                      if ((idx) < 0) {                                                                          pass = 0;                                                                         } else {                                                                                  Material* mat = scene->materialArray[idx];                                            s32 kind = MATERIAL_KIND(mat->header);                                                                                                                                      if (kind == 0) {                                                                          pass = mat->flags & 0x3000000;                                                    } else if (kind == 1) {                                                                   pass = ((AnimatedMaterial*)mat)->flags & 0x3000000;                               }                                                                                 }
 
 // The print of each course scene's size at the end of the k loop is a guess: its dead srawi (a signed / 1024) is
-// needed, it holds r0 across the reload of k for the loop test (register-allocation.md, dead carry).
+// needed, it holds r0 across the reload of k for the loop test (docs/matching/dead-values.md).
 void InitCourseNST(u8 course) {
     CourseEnvHeader* header;
     u32* offsets;

@@ -43,7 +43,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   `(&A[i])->f` and `(A + i)->f` don't change anything, only a separate statement does.
 - **`addi rA, rP, off` used only by a store, next to a load `off(rP)`**: the stored side was written through an expression MWCC keeps as an address, and the load is a separate statement (`u16 timer = scene->objs[i]->t; scene->objs[i]->t = (timer + step) % n;`, AdvanceQvTexAnim).
   A pointer local to the field gives the same shape (`timer = &obj->t;`, UpdateCourseSceneAndCulling), but the two functions disagree on which spelling matches, so one of them may match by accident.
-  Not solved: the same shape in SpawnJetSkiSparkleParticles (`alive`).
+  SpawnJetSkiSparkleParticles has the same shape (`alive`) and matched with its spawn loop indexing `particles[i]`.
 - **One array read through a pointer local, where the original indexes the global, can leave a copy of the pointer**: `RaceContexts[player].lapTimes[lap]` next to `RaceContexts[i].lapTimes[lap]` (DrawLapTextMultiplayerHUD).
 - **Writing the whole access chain at each use can beat a pointer local to its end**, since MWCC CSEs it into one load: `pal->descriptorArray[d].textureHeader->width` (DrawSpriteScaledCentered); `JetSkis[playerIdx].field` (SkinRiderVertsToViewSpace).
 - **`Array[Global] = v` instead of `*p++ = v`** in a conditional store loop (`PlayerPadIdxMaybe[NumPads] = NumPads;`, PollPadsAndMapControllers).

@@ -1,0 +1,103 @@
+# Dead values: reads, prints and carries that leave no instruction
+
+When a register differs and no instruction in the asm explains it, or the original saves a register that it never uses, the original probably had a value that the compiler deleted after it chose the registers.
+This file has the mechanism, the spellings that keep such a value alive until colouring, the tool that searches for them, and the rules on which ones we keep.
+Read [register-allocation.md](register-allocation.md) first for how the colouring works.
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+## Rules on keeping them
+
+A dead value is invented code, so it falls under the fakematch rules of `CLAUDE.md`.
+What the user has ruled so far:
+
+- `DEBUG_PRINT(...)` (`include/wr/debugprint.h`, fabricated after pikmin's release `PRINT`) is the way to write a dead read (2026-12-06).
+  It is allowed when the message and the values read like something a developer would print at that place, from the reads the function needs, also when it only brings a function closer to a match.
+  Keep it if no more plausible spelling replaces it.
+- A dead value with no meaning is a fakematch, even when it matches (2026-12-06, 2026-12-07): InitWallCollisionGrid's `prims / 1000`, InitTerrainCollisionGrid's two values, CourseSelectCycleCourse's print of the previous try, and DrawMemCardMessageBox were rejected.
+  Write such a find in the function's `TODO` as "matches with <spelling>; rejected by the user (2026-12-07), kept in case a more plausible debug print turns up", never as "awaiting ruling".
+- Prints with a slip in their value (an offset where a size belongs, a stale or doubly applied value) are listed in their functions' `TODO`s and have not been ruled on.
+- Don't write `DEBUG_PRINT` inside an otherwise empty `if`: `if (cond) { DEBUG_PRINT(...); }` changed the code of OnMusicStreamStatusFetched, GetWeatherIndexForDifficulty and AppendRecPipesToWorldOBBs (0 to 9, 2 and 1), so those keep `if (cond) {}`.
+
+## The mechanism
+
+From refs/mwcc; each rule was checked in the source.
+
+- **The colouring runs before the peephole, and both delete code that still had neighbours when the registers were chosen.**
+  `Peephole_OptimizeBlocks` (`Peephole.c`) runs after colouring: it deletes a definition that is dead by then (`fn_004cc040`), a store of a value just loaded from the same address (`eliminate_redundant_store`), a copy whose two sides got one register, and it writes a load straight into the register of an `mr` that copies it (`retarget_reaching_def_register`).
+- **The colouring itself deletes dead instructions only after it has computed liveness from them.**
+  `SpillCode_MarkLastUses` (`InterferenceGraph.c`) walks each block back from its live-out and unlinks the dead instructions as it goes, so a value read only by a dead instruction in a later block stays live through the blocks before it.
+- **An instruction that writes a special register or a condition register field is never dead before colouring** (`SpillCode_IsDeadInstruction`, `LiveVariables.c`, returns 0 for any `PCOp_SPR` or `PCOp_CRFIELD` definition).
+  So a dead `srawi`, `addic`, `subfc` or `subfe` (each writes XER's carry) stays and interferes with every value live beside it, and the peephole deletes it after colouring; a dead `neg`, `cntlzw` or `rlwinm` is gone before colouring and changes nothing.
+  Not yet seen here: a dead compare or record form (`cmpwi`, `add.`) should stay the same way.
+- **What reaches the backend at all is decided earlier, by the front end and the IR optimizer.**
+  The front end replaces an expression statement whose top is a load by its address, again until something else is on top, and deletes what is left if it is a bare variable or constant (seen in `mwcc_explain.py --section "STATEMENTS BEFORE IR"`, 2026-12-06).
+  So `x;`, `*p;` and `a[0];` are gone before the IR, `p->f;` stays as the address `p + off` (which code generation then drops), and any arithmetic or cast on top keeps the whole expression, loads inside it included (`*alpha + 16`, `(u8)frame[0]`, `mat->keys[k0].time[i] * 16`).
+  The IR then removes an empty `if` in a loop and a dead store ("Removing If/IfNot_Goto next", "Nop out with side-effects checking"), but an empty `if` at a function's top level reaches it as an expression statement and stays, and so do an assignment nested in another (`course = (ll = x)`) and a `DEBUG_PRINT` argument, in a loop too.
+  `DEBUG_PRINT("fmt", a, b);` expands to the comma expression `("fmt", a, b);`, so the same rules apply to each argument, and the format string is not emitted.
+
+## Which dead values survive
+
+- **A carry chain**: a signed `/`, `%` or `>>` by a power of two, a constant minus a value (`subfic`), a `long long` sign extension, or `x != 0` computed as a value (`addic; subfe`).
+  A signed `/` or `%` by a constant that is not a power of two does it too: its magic-number division ends with a `srawi`.
+- **A load kept by arithmetic or a cast on top of it**, in a print or a bare statement: `(int)x`, `(void)x`, `*alpha + 16`, `Table[load]`.
+  A dead `Table[load]` keeps the inner load to the backend, where a dead plain load (`WeatherForecast[race];`, `s->field;`) leaves only the index CSE or nothing.
+  The read must use the value itself, not an address that a CSE already holds: `JetSkis[playerId].character;` changed nothing in BuildHandstandPose.
+- **Not**: a plain local as the argument (`("%f", dx)`), a volatile read (it changed FadeOutMusic's `Music.state;`, 0 to 4), `diff;`, `diff = diff;`, `if (playerId) {}` in a loop.
+- **A float cast can stay as real code**: `(int)` of a float local leaves an `fctiwz` and a `stfd` (FFTStereo's `(int)toSinIdx`, 66 to 28 masked wrong lines but 4 to 6 with registers masked).
+  Check the diff of a float cast for added instructions before trusting its score.
+  `(int)track` and `(void)track` on an `s32` did the same in BuildStandingPose (152 to 94).
+- **A parameter as an extra argument can hurt**: `DEBUG_PRINT("player %d retired, speed %f\n", player, JetSkis[player].curSpeed);` gave 264 masked wrong lines in UpdatePlayerStuntModeProgress, where the print without `player` matched; leave out arguments that the read doesn't need.
+- **A read through a pointer local can differ from the same read through the array**: in WaveGenInit, `OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR` printed in the branch that uses `tint` took 91 masked wrong lines to 80, and the same fields through `tint->` changed nothing (not solved).
+
+## What a dead value changes
+
+- **One more neighbour for the values live beside it**, which moves their registers.
+  The colouring order still matters: a named local's definition is coloured among the named locals, a temp's among the temps, before every named local.
+  Seen here: RaceResultsScreenInit's `totalTimeMs` was `r3` where the original has `r5`; `DEBUG_PRINT("time %d.%03d\n", totalTimeMs / 1000, totalTimeMs % 1000);` before `PasswordTotalTimeMs += totalTimeMs;` matched (3 wrong lines to 0), while the print after the add, or the plain value, did not.
+  An `s64 totalTimeMs` was the clue: its dead high word gave `r5` too, with extra instructions; it explains CourseSelectCycleCourse's permuter fakematch `course = (ll = CourseMenuOrder[...]);` with a `long long ll` too.
+- **A value live across a call, so a saved register where ours has none, or a saved register that the original never uses** (`stmw r16` with no `r17` anywhere).
+  Seen here: `DEBUG_PRINT("%s", WeatherDebugNames[diff]);` after the last statement kept `diff` and the pooled `.data` base in `r30` and `r31` across `rand()` (PickChampionshipWeatherForecast, 20 masked wrong lines to 0).
+  Where the unused register falls in the colouring tells what the dead value was: one coloured among the named locals is a local, and one coloured among the IR temps is a hoisted address, numbered by where its statement is generated.
+  A dead read in a loop keeps its loop-invariant addresses hoisted into saved registers, and its index computed where it stands.
+  Seen here: a local `weather = WeatherForecast[race];` read only in a print as `WeatherDebugNames[weather]`, declared between `course` and `n`, with the print after the inner loop, gave PickWeatherVariantPerCourse's two unused saved registers, `r17` from the local and `r26` from the print's hoisted base (14 to 2 with a declaration order).
+  Through a pointer: dead reads through both keys after GXSetTevColor made `mat + k0 * 0x26` an IR common subexpression live across the call (SetAnimatedMaterialTextures, 12 masked wrong lines to 7).
+- **A later propagation**: a print of an expression that reads a local counts as a read in the IR's first pass, and the first pass's dead-code removal then deletes the print, so the local is propagated only in the second pass.
+  Seen here: `DEBUG_PRINT("dot %f\n", dx * up->x + dy * up->y + dz * up->z);` before the test of the same dot product matched PinLeftFootToPoseAtLowSpeedMaybe (6 to 0), and `DEBUG_PRINT("animal %s\n", AnimalDefinitions[type].name);` after `type = animal->type;` matched RegisterAnimalPrisms (4 to 0).
+  Why this matters for the CSE temps is in [regalloc-named-locals.md](regalloc-named-locals.md) (the first note).
+- **A value made by a CSE**: `(u8)frame[0]` in a print before `header = frame[0]` gave AdpDecodeStereo's `lbz r0; extsb r18, r0` for the left channel (7 to 5), but the same read of `frame[1]` renumbered every saved register (not solved).
+- **The schedule of its block**, since the scheduler runs before colouring deletes the dead instructions.
+  The first scheduling run puts a `srawi` with no consumer last in its block, so the load that feeds it lives across everything scheduled before it, even a spill reload inserted later; a dead `mulhw` chain makes its load the head of the longest chain and moves an independent `lis` later.
+  Seen here: `DEBUG_PRINT("P%d: lap 3 racing line\n", player + 1);` leaves an `extsh` of player that gave the original's order of the block's loads and stores (UpdatePlayerRaceProgress, 47 lines with registers masked to 40); `player` alone left nothing.
+  `DEBUG_PRINT("career points %d\n", ChampionshipCareerPoints[CourseDifficulty]);` right after the `setCardData` that saves the points took RaceResultsScreenInit from 26 to 3 masked wrong lines, where one statement later it gave 6.
+- **A value from the previous iteration**: in a loop, a dead read placed above a local's assignment reads the previous iteration's value, so the local lives across the back edge and before it is set.
+  When `mwcc_explain.py`'s replay says that a local must be live before its definition, this is the candidate (`print_probe.py --early` tries such reads).
+  Seen here, rejected: `DEBUG_PRINT("%d", (int)inDifficulty);` before the course lookup matched CourseSelectCycleCourse (2 wrong lines to 0).
+- **A dead carry read far below its operand's last visible use keeps the operand live across the calls in between**, so the original saves one more register than its code needs.
+  Seen here, not solved: InitSound's rounded `arenaHi`, read by `DEBUG_PRINT("%d", (s32)arenaHi / 2);`, claims `r30` and pushes the AuxChorus base to `r29` as in the original (28 masked wrong lines to 13), but colours in the wrong order.
+
+A dead value needs no carry chain when it is a computation the IR keeps: in UpdateWaveZones a dead `-lap`, `lap * 3`, `lap >> 1` or `lap == 0` after the clamp moves the `andc` of lap ahead of a `lis` (2 masked lines to 0) like `lap / 2`, while `lap + 1`, `lap + 8` and `1 << (lap + 8)`, which fold into the existing `lap + 8`, don't.
+
+## Finding them
+
+- `tools/print_probe.py` tries a print of every read of a function at every statement boundary; `--arith` tries dead arithmetic (carries) on each value, `--early` reads a local above its first appearance.
+  A hit says that the original had a dead value there, not which one: write what a developer would print.
+  Its "first appearance" is in the source text, so in an if/else chain that sets a local in each branch it also reads the local above its assignment in the later branches, which only makes the local live from the entry (WaveBGUpdateLoadingScreen's `dy / 2`, 44 to 28, not a lead).
+  Before 2026-12-06 it skipped the boundary before an assignment to a variable or an array element, and every chain indexed by `i` or `j`: results of earlier runs miss those places.
+- **When `mwcc_explain.py --edits ...,neighbours` gives every register with `neighbours V +1` for several unrelated nodes, find the nodes whose degree the edit really needs**: replay with `degree` edits on V's neighbours (`mwcc_colouring.simulate`) and drop them one at a time while every register stays right.
+  The few left are what a missing value must sit beside, and a value that leaves no instruction there is a print: run `print_probe.py` and keep the hits where those nodes are live.
+  Seen here: in UpdatePlayerRaceProgress, `neighbours +1` on four nodes each gave every register, and all four came down to one more neighbour for the two CSEs of `player`; `DEBUG_PRINT("P%d: buoy passed\n", player + 1);` on a passed track buoy matched it (289 to 0).
+- When `--replay "link"` or a kept copy gives every register but no visible instruction explains it, look for one of these.
+  In RecordsCycleCourse, `mwcc_whatif.py --greedy` keeps the copy of `start` for the compare, which gets `start`'s register and so leaves no `mr` (9 wrong lines, 0 masked).
+- A print that lowers the masked count a lot can still change the code: check `mwcc_explain.py --diff`.
+  In UpdatePlayerRaceProgress, `JetSkis[player].isCpuControlled` after the call that reads it kept the `JetSkis` offset in a saved register across the call (397 masked to 182), by chance.
+
+## Rejected and open cases
+
+These are recorded in each function's `TODO` too.
+
+- InitWallCollisionGrid (2 to 0) and InitTerrainCollisionGrid (15 to 0): empty checks and prints of `prims / 1000`, `lists % 4`; rejected, no meaning found.
+- InitCourseNST: `DEBUG_PRINT("course scene %d: %d KB\n", k, CourseSceneQvStruct[k].sceneSizeBytes / 1024);` at the end of the loop body put the size's load in `r0` across the spill reload of `k` and matched (4 to 0 masked); the scene size in KB is kept.
+- CourseSelectCycleCourse: the previous try's `inDifficulty`, or a dead carry with an empty range check; rejected.
+- AddCourseOutBuoys_ByDifficulty: two dead values give every instruction but rotate three registers (51 to 9, 0 masked); neither means anything.
+- WavePatchInit: a print of `(int)numVerts` together with the span loop counted with `i` (77 to 70), each worse alone.
+- LeanRiderPoseBySlipMaybe: `(int)moveZ` (68 to 57) works only because the float conversion stays as code; `(int)track` in its copy of the track loop gave 212.

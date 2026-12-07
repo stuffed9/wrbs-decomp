@@ -70,7 +70,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The default warning level doesn't report these; `configure.py --warn all` turns each one into a `function has no prototype` error (see `tools.md` for the full warning build).
 - **A `clrlwi` or `extsh` on an argument right before a `bl`, or none where the value is a wider type, shows the parameter's width.**
   Seen here: with `u8 alpha` on `DrawTexQuadOnWater`, `image.c`'s callers gained a `clrlwi` that the original doesn't have, so the parameter is `s32`.
-  Not solved: `extsh r6, r7` before `bl AddStuntScoreNotification`, for `buoyIdx == StartFinishBuoyIndex ? 1 : 0`, points to an `s16`, but an `s16` last parameter made UpdatePlayerStuntModeProgress 150 wrong lines to 459 and AddStuntScoreNotification itself 0 to 1.
+  `extsh r6, r7` before `bl AddStuntScoreNotification`, for `buoyIdx == StartFinishBuoyIndex ? 1 : 0`, points to an `s16`, but an `s16` last parameter made UpdatePlayerStuntModeProgress 150 wrong lines to 459 and AddStuntScoreNotification itself 0 to 1; a fabricated inline wrapper `AddTimeBonusNotification(s16 player, s32 bonus, s16 finish)` gives the `extsh` at that call only.
   The same with `clrlwi` for a `u16` value passed to an `s32` parameter (CopyAnimFromARAMToSRAM).
 - **An argument register that the caller sets but the callee has no frame slot for is an extra argument through a declaration without a prototype.**
   Every parameter passed in a register keeps a slot in the callee's frame (`CodeGen_AllocateArgumentSlots`), even an unused one, and a prototype that doesn't match the definition is an error.

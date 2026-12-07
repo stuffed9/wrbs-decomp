@@ -28,7 +28,7 @@ that uses it (the mode is printed).
 With --arith it tries arithmetic instead of plain reads: `x / 2`, `x / 10`, `x / 1000` and `x % 10` of each integer
 local and parameter (cast to s32 when unsigned), and `(s32)<read> / 2` and `/ 10` of each memory read. A signed
 division by a constant leaves a carry instruction that is deleted only after colouring, so it holds a register
-(the dead carry section of docs/matching/register-allocation.md; RaceResultsScreenInit). A hit says the original
+(docs/matching/dead-values.md; RaceResultsScreenInit). A hit says the original
 had a dead value there, not which one: the printed value is a stand-in until something plausible fits.
 Results go to build/print_probe_arith/ instead.
 
@@ -295,7 +295,7 @@ class Function:
         """{expression: [line indices]}: signed divisions and remainders by constants of the integer locals and
         parameters and of the memory reads, for --arith. A signed division by a constant leaves a carry
         instruction (srawi, addze) that the compiler deletes only after colouring, so it holds a register
-        (docs/matching/register-allocation.md, the dead carry section)."""
+        (docs/matching/dead-values.md)."""
         found = {}
         own_volatile = {name for i in range(self.first_line, self.last_line + 1)
                         if "volatile" in self.code[i] and is_decl_line(self.code[i])

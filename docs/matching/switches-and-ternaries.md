@@ -18,7 +18,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A subtree whose two branches go to the same place (`cmpwi 0x15; bge end; b end`) is a case range with a body that the IR optimizer keeps and only the backend removes.**
   An empty `case 5: ... case 20: break;` gets its label chained to the end in `IRO_DoJumpChaining`, and the two ranges then share a label and give one `bge end`.
   A store of a value just loaded from the same address survives the IR and is deleted by the peephole (`eliminate_redundant_store`), and that gave the original's tree; a dead local, an empty inline, an empty `if` or `if (0)` did not.
-  A dead read does it too, like stripped debug output: any expression statement that reads a global or a field (`CpuRaceStruct->targetNodeKind;`, now written as a `DEBUG_PRINT`, see regalloc-named-locals.md), or a cast local (`(void)before;`), keeps the block through the IR, and the backend drops its load.
+  A dead read does it too, like stripped debug output: any expression statement that reads a global or a field (`CpuRaceStruct->targetNodeKind;`, now written as a `DEBUG_PRINT`, see [dead-values.md](dead-values.md)), or a cast local (`(void)before;`), keeps the block through the IR, and the backend drops its load.
   A bare local (`nearTarget;`), `(void)0` or an empty body did not.
   Seen here: CpuComputeAimPoint's `case 5: ... case 20: CpuRaceStruct->targetNodeKind; break;`, 22 to 0 masked (a self-assignment `CpuAimSegment.x1 = CpuAimSegment.x1;` matched too).
 - **A `case` with no `b` to the end, right before the `default` code, is a missing `break`** (BuildCourseOutBuoyGrid's `case 1:` falls into `default:`).

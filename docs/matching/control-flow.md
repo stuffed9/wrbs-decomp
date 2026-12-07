@@ -11,7 +11,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The dead statement has to survive the IR optimizer: a dead store of a constant before each `continue` still gave `blt next`, where `skipped++;` with `skipped` never read gave the original's `bge L; b next` for each of four tests (InitAnimalsFromMemInfo, 34 masked wrong lines to 16).
 - **Code repeated in each branch is in the source.**
   MWCC doesn't duplicate tails, so if every branch ends with the same store, write it in every branch (SoundQueueUnlink).
-  The same with a computation in each arm (ZeroOffsetHandler, 89 to 18, not solved).
+  The same with a computation in each arm (ZeroOffsetHandler, 89 to 18; the rest came from compiling synth.c as C++ with `-bool off`, as MusyX's DWARF says, see [headers-and-sdk.md](headers-and-sdk.md)).
 - **`addi rIdx, rIdx, 2; b <loop test>` after every rejected check of a loop body is a `while` loop with `idx++; continue;` in each check**, not a `for` step.
   A `for (; (n = *idx) != 0; idx++)` with plain `continue`s gives one shared increment block, and the loop-invariant constants are loaded before the `b` into the loop instead of at the test.
   Seen here: `while ((n = *idx) != 0) { ...; if (e1 < 0.0f) { idx++; continue; } ... }` with the increment at the end of the body too where it doesn't return (GetPointPenetrationInTerrain 64 wrong lines to 0, ProbeTerrainTriangle 58 to 0, CollideHullWithStaticTerrain 96 to 0, with the `int` fix in regalloc-case-log-2.md); the wall versions of the same grid walk use the `for` form.

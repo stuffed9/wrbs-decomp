@@ -45,7 +45,7 @@ By hand: `rewrite_search.py` doesn't merge or split counters.
 - **A stepped value in a volatile register (`addi r10, r10, 0x1000` next to `addi r25, r25, 1`), where ours gets a saved one, is `n * step` in the source, not an accumulator**: the induction variable that MWCC makes is coloured before the locals.
   Seen here: `angle = spawned * 0x1000 / count;` in place of `angleAccum += 0x1000;` (WaveBG_SpawnSplashParticlesMaybe, 53 to 47, and it freed `r28` for the hoisted `amplitude << 6` like the original).
 - **Loop counters on the stack mean register pressure**, not `volatile` or a taken address: eight `HullPointLeavesTrack(...) ? bit : 0` terms in one OR keep eight registers live and spill `i` (UpdateJetSkiGroundTracks); eight `mask |= ...` statements don't.
-- **Not solved: DrawJetSkiGroundTracks** keeps `start` and `end` in different registers with `k = start; start += len; end = start; ... start = end;`; an `s32 firstVtx` local at the top of the player loop took it from 46 to 35.
+- **DrawJetSkiGroundTracks** kept `start` and `end` in different registers with `k = start; start += len; end = start; ... start = end;`; it matched with an `s16 firstVtx` local, the start clamp as a ternary, and the declaration order `k, player, head, firstVtx`.
 
 ## Types
 
@@ -73,7 +73,7 @@ By hand: `rewrite_search.py` doesn't merge or split counters.
 - **A 64-bit expression added to a `u32` field gives `addc`**: store it in an `s32` local first (MTHPAdvanceFrameAndDecode).
 - **`mulhwu` for `(x << 8) / 1000` means `x` is `u32`**; `s32` gives `mulhw`, `srawi` and a sign fix (HandleTrackEvents).
 - **A wrong field width scores as one line** (`stb` vs `stw`), so it hides near 100%: `tools/func_shape.py` lists them.
-- **Not solved: an `s16` counter passed to an `s32` parameter with no `extsh`** (UpdatePassiveTurboRecharge's `AddTurboMeter(i, 15)`).
+- **An `s16` counter passed to an `int` parameter needs no `extsh`**: UpdatePassiveTurboRecharge matches with `s16 i` and `AddTurboMeter(i, 15)`; what fixed the `extsh` is not recorded.
 
 ## Expression spelling
 
@@ -134,7 +134,7 @@ By hand.
   The evaluation order is `linearize_expression`'s (`refs/mwcc/src/optimizer/IrOptimizer.c`): it walks a binary node's right operand first when its cost is at least the left's, so the terms of `dx * up->x + dy * up->y`, of equal cost, are walked y first.
   Seen here: `IsPlayerWithin(animal, animal->triggerRadius)`, with the distance test in the helper and the radius as its parameter (AnimalFollowBuoyPath, 4 masked wrong lines to 0); UpdateObjectAnimal's copy of the test still matches with the helper, and swapping the sides of the `<` or the terms of the sum was worse.
   The swapped temps need not be the helper's operands: in LoadCourseSrmData two CSE temps of `CourseSrmData` loads came out swapped until a call's argument `end - offset` became a one-line inline `SizeBetween(end, offset)` (7 masked wrong lines to 0); the permuter found it in 3 minutes, after declaration orders, casts, prints and the creation order search had not helped, and a `size` local was worse (6, with 2 more structural).
-  Not solved: PinLeftFootToPoseAtLowSpeedMaybe's `x` and `y` CSE temps come out y first through its test `dx * up->x + dy * up->y + dz * up->z >= 0.0`; `dy * up->y + dx * up->x + ...` gives the original's x then y, but loads the test's operands in another order; its `TODO` lists what was tried.
+  PinLeftFootToPoseAtLowSpeedMaybe's `x` and `y` CSE temps came out y first through its test `dx * up->x + dy * up->y + dz * up->z >= 0.0`; `dy * up->y + dx * up->x + ...` gives the original's x then y, but loads the test's operands in another order; it matched with a print of the dot product ([dead-values.md](dead-values.md)).
 - **Not solved: a load that the original colours before the code generation temps of its own statement is not an IR CSE temp there.**
   IR temps and named locals get lower virtual registers than every code generation temp, so they are coloured after them.
   RegisterAnimalPrisms keeps `type = animal->type` in a CSE temp (`lha r3`, then `lwz r0, AnimalDefinitions`), where the original has `lha r0` and `lwz r3`; RegisterAnimalOBBs, written the same way, matches with the CSE temp.

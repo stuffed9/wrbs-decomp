@@ -46,6 +46,8 @@ To understand a decision it reports, read the compiler.
 | Code generation, register colouring, scheduling, stack frame, peephole | `src/backend/` (`CodeGen.c`, `Coloring.c`, `InterferenceGraph.c`, `Scheduler.c`, `StackFrameEABI.c`, `Peephole.c`, `StrengthReduction.c`) |
 
 Use it to explain a codegen difference, then find a source spelling that a person would write.
+`mwcc_explain.py` and `mwcc_whatif.py` run `refs/mwcc-stuffed9`, the user's fork of it that reports its decisions, so what they print is the compiler's own account.
+`refs/mwcc-inspiredrobot/docs/` has an AI-written model of the allocator and scheduler from melee cases; [register-allocation.md](matching/register-allocation.md) says where it agrees with refs/mwcc and where it doesn't.
 
 ## Which topic file to read
 
@@ -61,6 +63,7 @@ Each one starts with a line on what it covers.
 | Differences bunched on the statements around one place, in a long function or around a call or label | `tools/mwcc_explain.py <unit> <function> --blocks`: where the blocks are cut and why they didn't merge (see [scheduling.md](matching/scheduling.md)) |
 | The frame size differs | [stack-frame.md](matching/stack-frame.md) (method, plain locals, parameters, structs), then [stack-frame-inlines.md](matching/stack-frame-inlines.md) (inline expansions) and [stack-frame-floats-loops.md](matching/stack-frame-floats-loops.md) (conversions, `sqrtf`, loops) |
 | The `r1` offsets of locals differ, or a gap in the frame | [stack-layout.md](matching/stack-layout.md) |
+| A register differs and no instruction explains it, or a saved register is saved but never used | [dead-values.md](matching/dead-values.md) (dead reads, `DEBUG_PRINT`, dead carries) |
 | An extra or missing load, loads and stores in another order | `tools/mwcc_whatif.py` first, then [loads-stores-cse.md](matching/loads-stores-cse.md) |
 | A load or computation above an `if`, among a condition's tests or before a call in the original, below it in ours | [loads-before-branches.md](matching/loads-before-branches.md) |
 | An address built another way: `addi` against a folded offset, `lis; addi` against `sda21`, the index terms in another order | [addressing.md](matching/addressing.md) |
@@ -83,6 +86,20 @@ Each one starts with a line on what it covers.
 The register case log is in five files, grouped by the source change to try (statement order, named locals, pointer locals, counters, types, parameters...).
 The top of [regalloc-case-log.md](matching/regalloc-case-log.md) lists the sections with their symptoms: read that list, then only the section that fits.
 
+## Rulings on spellings
+
+The user's decisions on spellings that the fakematch rules of `CLAUDE.md` leave open.
+They are collected here because agents in the worktrees don't share one memory.
+
+- **Invented inline helpers** are fine when they are plausible in a C game codebase, even with one use; mark them `// fabricated` (2026-11-29).
+  Shared code is evidence too: a helper for an expression that several functions repeat, which still matches in each, is welcome even when no match needs it; a copy that only matches written out rules it out for that copy.
+- **Frame filler**, best first: a meaningful helper that explains the bytes; then, about tied, an unused local with a hint that it existed (copy-pasted, or related to used variables) or `PAD_STACK(n)`; never an unrelated unused variable.
+  Near-duplicate helpers that differ only to fix one function's frame don't count as meaningful: one helper, and `PAD_STACK` in the odd function (2026-11-29).
+- **A reused variable** (a later web) is fine only when both values fit its name and role, like an `anim` holding two anim values or an index holding two indices; across unrelated meanings it is a fakematch (2026-12-06).
+  Don't cite our own earlier source as evidence that a variable is "already" reused: we wrote it.
+- **Dead reads and prints**: see the rules at the top of [dead-values.md](matching/dead-values.md) (2026-12-06, 2026-12-07).
+- **Code organization is soft evidence**: when the binary can't decide where a helper or a TU boundary goes, assume that the developers grouped code sensibly, and say that it is soft evidence (2026-11-30).
+
 ## Adding a note
 
 When you learn something about the compiler or a tool, add it to the topic file it belongs to, not to this core.
@@ -91,5 +108,7 @@ Mark where it comes from: "Seen here" with the function name in parentheses, or 
 One example per note: add another case only when it shows a variant that the rule doesn't cover, and then reword the rule.
 Keep what was tried out of the notes: it goes in the function's `TODO`.
 If a note is wrong, fix it in place.
+When a case listed as not solved gets solved, replace its note with the solution, or delete it if the solution is recorded elsewhere: the 2026-12-07 audit found four such notes still listed as open.
+A compiler rule should name the function in `refs/mwcc` that makes the decision, so that it can be checked.
 If a topic file passes about 25 KB, split it by symptom and update the table above.
 Keep one sentence per line.
