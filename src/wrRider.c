@@ -694,22 +694,18 @@ static void RaiseCrouchDip(JetSki* jetSki) {
     jetSki->crouchDipFactor = (jetSki->crouchDipFactor += 0.01f) > 1.0f ? 1.0f : jetSki->crouchDipFactor;
 }
 
-// TODO: 72 lines left with symbols masked, float registers (7 with registers masked: the post-colouring schedule of
-// the m products). The original keeps the steering column's x/y in f0/f1 (dx/dy reuse them) and its z in f27, ax/az
-// and the m products in f28-f31; ours puts the column's x/y/z and the handlebar's z in f28-f31. mwcc_explain: the
-// column loads are IR CSE temps (shared by dx and ax) numbered before the jetski joints' loads, so they are coloured
-// last; no declaration order gives all registers. The frame hints that mx/my/mz are not all locals: ours has their
-// three slots (they are propagated into the `if`), and with the original's 5 FPR saves only 4 bytes are left for
-// them; written inline the score is the same. mwcc_whatif --greedy only reaches 65 (reading dy/dz in the `if`
-// instead of propagating them, and one pre-colouring pick in the m products). Also tried: the order of the
-// d/a/b/n/m blocks, of dx/dy/dz and of the nx/ny/nz declarations, the `if` operands in other orders, Vec locals
-// for any of d/a/b/n/m, rewrite_search (best 69 with a worse structure), 5 minutes of the permuter.
-// mwcc_sched: the m products against dx/dy/dz before colouring are ties that go to the one generated first, and
-// the original generated the products first (ours computes dx/dy earlier, so the column's x/y die before the
-// m products and get coloured late). Moving the d block after m doesn't help (m is propagated into the `if`).
-// Also no change: locals or Vec* pointers for the column/joints, the dot product in a variable, swapped `if`
-// operands. m written inline in the `if` gives a 0x38 frame with 4 saves (the original's 0x40 once f27 is used).
-// A dead read of any of d, a, b, n or m before the `if` (to delay its propagation by one IR pass) gives 76 to 82.
+// TODO: 66 lines left with symbols masked, float registers only (0 with registers masked). The handlebar's offset from
+// the steering column is written out in the two conditions, as m was before, because the original generates the
+// m products before the offset (mwcc_sched: ties that go to the one generated first); dx/dy/dz assigned before the
+// `if` gave 72 (7 with registers masked) and the frame had three slots for m. The original keeps the column's x/y
+// in f0/f1 and its z in f27, ax/az in f28/f29; ours puts the column's x/y in f28/f29. mwcc_explain: the column
+// loads are IR CSE temps coloured late (#193 of 215) and no declaration order gives them (nx, ny, nz is the best).
+// mwcc_whatif --greedy reaches 59 (3 with registers masked) by computing the y and z offsets again in the inner
+// `if` and two scheduler ties. Also tried with this form: the terms of the condition in other orders (worse
+// structure), each product's operands swapped (same code), dx/dy/dz assigned at the top of both branches (same
+// code), a inline in n, Vec* or RiderJoint* locals for the joints, f32 locals for the column, every order of the
+// a/b/n statements (3000 sampled, best 68 with worse structure), rewrite_search. Assigning dx/dy/dz inside the
+// condition gives 63 (named locals give the offsets the original's f0-f2) but is a fakematch.
 void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
@@ -719,11 +715,8 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     f32 dy;
     f32 dx;
     f32 dz;
-    f32 mz;
-    f32 my;
-    f32 mx;
-    f32 ny;
     f32 nx;
+    f32 ny;
     f32 nz;
     f32 bx;
     f32 by;
@@ -762,9 +755,6 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     }
 
     if (jetSki->simulateHandlebar != 0) {
-        dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;
-        dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;
-        dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;
         ax = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x - jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.x;
         ay = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y - jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.y;
         az = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z - jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.z;
@@ -774,16 +764,22 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
         nx = ay * bz - az * by;
         ny = az * bx - ax * bz;
         nz = ax * by - ay * bx;
-        mx = by * nz - bz * ny;
-        my = bz * nx - bx * nz;
-        mz = bx * ny - by * nx;
-        if (dx * mx + dy * my + dz * mz < 0.0f) {
-            if (dx * bx + dy * by + dz * bz < 0.0f) {
+        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +
+                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +
+                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <
+            0.0f) {
+            if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +
+                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +
+                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <
+                0.0f) {
                 len = -RiderSkeletonDims.dims[skeleton].steeringColumnLength;
             } else {
                 len = RiderSkeletonDims.dims[skeleton].steeringColumnLength;
             }
         } else {
+            dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;
+            dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;
+            dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;
             len = 1.0f / sqrtf(nx * nx + ny * ny + nz * nz);
             nx *= len;
             ny *= len;
