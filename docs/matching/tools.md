@@ -35,6 +35,7 @@ Contents (read the first six sections in full; the last three are reference for 
 |---|---|---|
 | `func_diff.py` | Rebuilds and diffs one function; the last line counts the wrong lines, with symbol names masked in parentheses | `func_diff.py <unit> <fn> [context] [--mask] [--no-build]` |
 | `func_shape.py` | Diffs with registers masked and prints the register mapping (`r25 -> r28`), to tell structure from colouring | `func_shape.py <unit> <fn>` |
+| `operand_flow.py` | In a registers-only diff, the instructions whose operands come from other instructions than in the original: operands of a commutative operation in the other order (`swapped`, see [compiler-facts.md](compiler-facts.md)) or independent instructions in another order (`other`), which the masked text hides; a label doesn't reset what it tracks, so in a loop a value from the back edge can show as `other` | `operand_flow.py <unit> <fn> [--no-build]` |
 | `score_unit.py` | Masked wrong lines of every function of some units | `score_unit.py <unit>...` |
 | `func_diff_nolabels.py` | `func_diff.py --mask` that ignores labels, for a jump table in a unit whose `.data` isn't split | `func_diff_nolabels.py <unit> <fn>` |
 | `check_unit_data.py` | Compares a unit's data sections and literals with the DOL | `check_unit_data.py <unit>` |
