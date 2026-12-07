@@ -1675,6 +1675,8 @@ void UpdateCameraMode12(void) {
 // written out with u (u*u*u, 3*s*u*u...), as statements or as a helper; GetCubicBezier with a local u in every
 // weight (125 here, breaks mode 1); 1.0f - u as the argument; u assigned after the pos call or the branch;
 // GC/1.0, 1.1 and 1.2.5n give the same 183.
+// Not a missing IR CSE for the whole function: #pragma opt_common_subs off gives 622 (it only acts per function, so
+// it can't be scoped to the cur call). The GWRJ01 and GWRP01 copies are the same as this one.
 // Not a kill between the two evaluations: the weights read only s and the temp of 1.0f - s, register locals that a
 // call or a store through a pointer never kills (only an assignment to them does), and u*u (reused) and u*(u*u)
 // (not) depend on the same ones, so no kill can split them. Measured: a cast-pointer store or a call before cur, or

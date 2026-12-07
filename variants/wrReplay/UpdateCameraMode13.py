@@ -408,7 +408,13 @@ VARIANTS = {'swap prev cur': [('        GetCubicBezier(CurrentShots[PlayerWindow
                  '        }\n'
                  '        next = CosSmoothstep(next);\n'
                  '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
-                 '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n')]}
+                 '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n')],
+ 'cse off whole function': [('void UpdateCameraMode13(void) {',
+                             '#pragma opt_common_subs off\nvoid UpdateCameraMode13(void) {')],
+ 'cse off pair around cur': [('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                              '#pragma opt_common_subs off\n'
+                              '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n'
+                              '#pragma opt_common_subs on\n')]}
 
 TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seeded from an earlier agent's scratch file",
  'cur CosSmoothstep(t)': "2026-12-04: 231/138 against the source's 183/44; seeded from an earlier agent's scratch file",
@@ -458,4 +464,6 @@ TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seede
  'next decl first': "2026-12-06: 183/44 against the source's 183/44",
  'next decl after t': "2026-12-06: 183/44 against the source's 183/44",
  'next decl last': "2026-12-06: 183/44 against the source's 183/44",
- 'next in s?': "2026-12-06: 191/45 against the source's 183/44"}
+ 'next in s?': "2026-12-06: 191/45 against the source's 183/44",
+ 'cse off whole function': "2026-12-07: 622/414 against the source's 183/44; fakematch",
+ 'cse off pair around cur': "2026-12-07: 183/44 against the source's 183/44; fakematch"}
