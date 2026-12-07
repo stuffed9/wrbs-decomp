@@ -65,7 +65,75 @@ VARIANTS = {'block': [('    s32 notificationsDone;\n', ''),
                              '                            rec = records + j;')],
  'weather_first': [('records->character = JetSkis[0].character;  ', '@@A  '),
                    ('records->weather = WeatherIndex;  ', 'records->character = JetSkis[0].character;'),
-                   ('@@A  ', 'records->weather = WeatherIndex;  ')]}
+                   ('@@A  ', 'records->weather = WeatherIndex;  ')],
+ 'time_expand': [('RaceContexts[i].time += 1.0f / 30;', 'RaceContexts[i].time = RaceContexts[i].time + 1.0f / 30;')],
+ 'hoist_hard': [('    TimeRecord* rec;\n',
+                 '    TimeRecord* rec;\n    TimeRecord* hard;\n\n    hard = &BestLapRecordsHard[CourseId];\n'),
+                ('    records = &lapRecords[CourseId];  ', '    records = lapRecords;             '),
+                ('INSERT_TIME_RECORDS(BestLapRecordsNormal,', 'INSERT_TIME_RECORDS(&BestLapRecordsNormal[CourseId],'),
+                ('INSERT_TIME_RECORDS(BestLapRecordsHard,', 'INSERT_TIME_RECORDS(hard,'),
+                ('INSERT_TIME_RECORDS(BestLapRecordsExpert,', 'INSERT_TIME_RECORDS(&BestLapRecordsExpert[CourseId],')],
+ 'hoist_hard_t': [('RaceContexts[i].time += 1.0f / 30;', 'RaceContexts[i].time = RaceContexts[i].time + 1.0f / 30;'),
+                  ('    TimeRecord* rec;\n',
+                   '    TimeRecord* rec;\n    TimeRecord* hard;\n\n    hard = &BestLapRecordsHard[CourseId];\n'),
+                  ('    records = &lapRecords[CourseId];  ', '    records = lapRecords;             '),
+                  ('INSERT_TIME_RECORDS(BestLapRecordsNormal,', 'INSERT_TIME_RECORDS(&BestLapRecordsNormal[CourseId],'),
+                  ('INSERT_TIME_RECORDS(BestLapRecordsHard,', 'INSERT_TIME_RECORDS(hard,'),
+                  ('INSERT_TIME_RECORDS(BestLapRecordsExpert,',
+                   'INSERT_TIME_RECORDS(&BestLapRecordsExpert[CourseId],')],
+ 'print_diff': [('    OSGetTime();\n    if (GameKind_80690fe6 == 0 && RaceContexts[0].raceFinished',
+                 '    DEBUG_PRINT("UpdateRaceLogic: %lld\\n", OSGetTime() - startTime);\n'
+                 '    if (GameKind_80690fe6 == 0 && RaceContexts[0].raceFinished')],
+ 'print_end': [('    OSTime startTime; // unused, needed for the stack frame size\n',
+                '    OSTime startTime;\n    OSTime endTime;\n'),
+               ('    OSGetTime();\n    if (GameKind_80690fe6 == 0 && RaceContexts[0].raceFinished',
+                '    endTime = OSGetTime();\n'
+                '    DEBUG_PRINT("UpdateRaceLogic: %lld\\n", endTime - startTime);\n'
+                '    if (GameKind_80690fe6 == 0 && RaceContexts[0].raceFinished')],
+ 'print_end_only': [('    OSTime startTime; // unused, needed for the stack frame size\n',
+                     '    OSTime startTime;\n    OSTime endTime;\n'),
+                    ('    OSGetTime();\n    if (GameKind_80690fe6 == 0 && RaceContexts[0].raceFinished',
+                     '    endTime = OSGetTime();\n    if (GameKind_80690fe6 == 0 && RaceContexts[0].raceFinished')],
+ 'print_start': [('    OSGetTime();\n    if (GameKind_80690fe6 == 0 && RaceContexts[0].raceFinished',
+                  '    DEBUG_PRINT("UpdateRaceLogic: %lld\\n", startTime);\n'
+                  '    OSGetTime();\n'
+                  '    if (GameKind_80690fe6 == 0 && RaceContexts[0].raceFinished')],
+ 'print_us': [('    OSGetTime();\n    if (GameKind_80690fe6 == 0 && RaceContexts[0].raceFinished',
+               '    DEBUG_PRINT("UpdateRaceLogic: %lld us\\n", OSTicksToMicroseconds(OSGetTime() - startTime));\n'
+               '    if (GameKind_80690fe6 == 0 && RaceContexts[0].raceFinished')],
+ 'split_delta_from_ctx': [('RaceContexts[1].splitDeltaMs = time - rivalTime;',
+                           'RaceContexts[1].splitDeltaMs = ctx->splitDeltaMs;'),
+                          ('RaceContexts[0].splitDeltaMs = time - rivalTime;',
+                           'RaceContexts[0].splitDeltaMs = ctx->splitDeltaMs;')],
+ 'split_delta_frames_from_ctx': [('RaceContexts[1].splitDeltaMs = time - rivalTime;',
+                                  'RaceContexts[1].splitDeltaMs = ctx->splitDeltaMs;'),
+                                 ('RaceContexts[0].splitDeltaMs = time - rivalTime;',
+                                  'RaceContexts[0].splitDeltaMs = ctx->splitDeltaMs;'),
+                                 ('RaceContexts[1].splitDisplayFramesLeft = 40;',
+                                  'RaceContexts[1].splitDisplayFramesLeft = ctx->splitDisplayFramesLeft;'),
+                                 ('RaceContexts[0].splitDisplayFramesLeft = 40;',
+                                  'RaceContexts[0].splitDisplayFramesLeft = ctx->splitDisplayFramesLeft;')],
+ 'split_frames_from_ctx': [('RaceContexts[1].splitDisplayFramesLeft = 40;',
+                            'RaceContexts[1].splitDisplayFramesLeft = ctx->splitDisplayFramesLeft;'),
+                           ('RaceContexts[0].splitDisplayFramesLeft = 40;',
+                            'RaceContexts[0].splitDisplayFramesLeft = ctx->splitDisplayFramesLeft;')],
+ 'print_old_lap': [('    records = '
+                    '&lapRecords[CourseId];                                                                   \\\n',
+                    '    records = '
+                    '&lapRecords[CourseId];                                                                   \\\n'
+                    '    DEBUG_PRINT("lap record %d\\n", records->timeMs);                                            '
+                    '\\\n')],
+ 'print_lap_ptr': [('    records = '
+                    '&lapRecords[CourseId];                                                                   \\\n',
+                    '    records = '
+                    '&lapRecords[CourseId];                                                                   \\\n'
+                    '    DEBUG_PRINT("lap record %p\\n", records);                                            \\\n')],
+ 'print_new_lap': [('    records = '
+                    '&lapRecords[CourseId];                                                                   \\\n',
+                    '    records = '
+                    '&lapRecords[CourseId];                                                                   \\\n'
+                    '    DEBUG_PRINT("lap %d record %d\\n", ctx->bestLapTimeMs, '
+                    'records->timeMs);                                            \\\n')]}
 
 TRIED = {'block': "2026-12-04: 232/7 against the source's 232/7; seeded from an earlier agent's scratch file",
  's16': "2026-12-04: 232/8 against the source's 232/7; seeded from an earlier agent's scratch file",
@@ -87,4 +155,18 @@ TRIED = {'block': "2026-12-04: 232/7 against the source's 232/7; seeded from an 
  'stunt_rec_plus': "2026-12-05: 240/18 against the source's 232/7",
  'stunt_records_row': "2026-12-05: 240/18 against the source's 232/7",
  'stunt_records_row_plus': "2026-12-05: 240/18 against the source's 232/7",
- 'weather_first': "2026-12-05: 235/25 against the source's 232/7"}
+ 'weather_first': "2026-12-05: 235/25 against the source's 232/7",
+ 'time_expand': "2026-12-07: 233/7 against the source's 232/7",
+ 'hoist_hard': "2026-12-07: 245/16 against the source's 232/7; fakematch",
+ 'hoist_hard_t': "2026-12-07: 246/16 against the source's 232/7; fakematch",
+ 'print_diff': "2026-12-07: 604/6 against the source's 232/7",
+ 'print_end': "2026-12-07: 604/6 against the source's 232/7",
+ 'print_end_only': "2026-12-07: 239/14 against the source's 232/7",
+ 'print_start': "2026-12-07: 232/7 against the source's 232/7",
+ 'print_us': "2026-12-07: 629/27 against the source's 232/7",
+ 'split_delta_from_ctx': "2026-12-07: 204/9 against the source's 232/7",
+ 'split_delta_frames_from_ctx': "2026-12-07: 235/11 against the source's 232/7",
+ 'split_frames_from_ctx': "2026-12-07: 200/9 against the source's 232/7",
+ 'print_old_lap': "2026-12-07: 232/7 against the source's 232/7",
+ 'print_lap_ptr': "2026-12-07: 232/7 against the source's 232/7",
+ 'print_new_lap': "2026-12-07: 232/7 against the source's 232/7"}

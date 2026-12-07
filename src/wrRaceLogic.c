@@ -713,6 +713,13 @@ void UpdatePassiveTurboRecharge(void) {
 // the stunt case 0 pointer as `records`/`rec = &...[j]` (240, code changes).
 // Also no better (2026-12-07): locals for call arguments (the rank, the split gap, the voice), to add neighbours
 // to the pool base: 232 to 244.
+// Also no better (2026-12-07, ledger): the permuter's `time = time + 1.0f / 30` (233) and its pointer to
+// &BestLapRecordsHard[CourseId] set at the top (245, code changes; a fakematch); a timing print
+// `OSGetTime() - startTime` at the second OSGetTime (startTime then lives in r30/r31, 604); INSERT_TIME_RECORDS as
+// a static inline with pointer or array parameters (315-327, code changes); the rival's splitDeltaMs or
+// splitDisplayFramesLeft copied from ctx (200-204 with registers, but the load stays: 9 left).
+// mwcc_whatif --greedy also names the propagation of `records` into its one read in cases 1 and 2 (the original
+// keeps reading `records`; a second read in that block would), but dead DEBUG_PRINT reads of it change nothing.
 void UpdateRaceLogic(void) {
     OSTime startTime; // unused, needed for the stack frame size
     s16 i;
