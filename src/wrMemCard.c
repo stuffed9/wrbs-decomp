@@ -1490,8 +1490,8 @@ void DrawTexturedPanelWithOverlayMaybe_800d5574(s32 x, s32 y, s32 width, s32 hei
 // Best candidate (2026-12-07): `DEBUG_PRINT("alpha %d\n", (textColor.a * alpha) >> 8);` after the textColor.a
 // line (or after either highlight .a line) matches (0): a print that copies the line's right-hand side, so it
 // would show the alpha scaled twice. Any dead carry there works (`highlight0.r / 2`, `255 - textColor.a`); before
-// the .a lines it does nothing (24), and so do plain or cast reads of the channels. Not kept: the user has not
-// ruled on such slips.
+// the .a lines it does nothing (24), and so do plain or cast reads of the channels. Rejected by the
+// user (2026-12-07), kept here in case a more plausible debug print turns up.
 void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {
     GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };
