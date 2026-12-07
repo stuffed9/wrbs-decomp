@@ -23,8 +23,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | binView | loadBinScene | 18 | struct | 2 | 0x2A0 | 9 | 2026-12-06 | stuck |  |  | registers only: size and string base swapped r29/r30 |
 | binView | SetAnimatedMaterialTextures | 7 | struct | 2 | 0x5A0 | 9 | 2026-12-06 | stuck |  |  | 7 (2 masked): hoisted float const order from loop block walk, mulli r3/r4 |
 | wave | UpdateWaveZones | 33 | struct | 2 | 0xA8C | 9 | 2026-12-07 | stuck |  |  | registers only: a dead read of lap fixes the preheader tie (fakematch); column/row loop colouring unsolved |
-| wrCollision | InitWallCollisionGrid | 2 | regs |  | 0x34 | 10 | 2026-12-07 | stuck | dead-carry-instruction |  | registers only (2); matches with a triangle-count print computed from an offset, awaiting ruling |
-| wrMainMenu | CourseSelectCycleCourse | 2 | regs |  | 0x13C | 10 | 2026-12-07 | stuck |  |  | registers only (r12); matches with a print of the stale inDifficulty (not a dead carry), awaiting ruling |
+| wrCollision | InitWallCollisionGrid | 2 | regs |  | 0x34 | 10 | 2026-12-07 | stuck | dead-carry-instruction |  | registers only (2); matches with a triangle-count print computed from an offset, rejected by the user (2026-12-07) |
+| wrMainMenu | CourseSelectCycleCourse | 2 | regs |  | 0x13C | 10 | 2026-12-07 | stuck |  |  | registers only (r12); matches with a print of the stale inDifficulty (not a dead carry), rejected by the user (2026-12-07) |
 | wrRiderStuntPose | LeanRiderPoseBySlipMaybe | 68 | struct | 2 | 0xBA4 | 10 | 2026-12-06 | stuck |  |  | registers only: lean needs a named local's number; the inline lead doesn't fit |
 | wrSound | InitSound | 23 | struct | 3 | 0x1DC | 9 | 2026-12-07 | stuck |  |  | registers only; a dead read of arenaHi gives the 3rd claim (13/2 with the ternary) but colours in the wrong order; permuter lead is a fakematch |
 | wrAudioVisualizer | FFTStereo | 66 | struct | 4 | 0x284 | 8 | 2026-12-06 | stuck |  |  | registers only, float regs one off; (int) print adds fctiwz |
@@ -32,7 +32,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawMultiplayerCharSelectPickPanel | 4 | regs |  | 0x478 | 8 | 2026-12-05 | stuck |  |  | registers only, 4 lines: labelX/labelY swap |
 | wave | WaveLinearizeTexData | 354 | struct | 4 | 0x4B4 | 8 | 2026-12-05 | stuck |  |  | unrolled loop registers and sched tie on tmp + i (354, 4 masked) |
 | wrMainMenu | RecordsCycleCourse | 12 | struct | 4 | 0xC4 | 9 | 2026-12-06 | stuck |  |  | schedule of the setup before the loop and of the course lookup (12, 4) |
-| wrMemCard | DrawMemCardMessageBox | 24 | struct | 4 | 0x1FC | 9 | 2026-12-07 | stuck | dead-carry-instruction |  | registers plus one kept copy; matches with a print repeating the alpha line's RHS, awaiting ruling |
+| wrMemCard | DrawMemCardMessageBox | 24 | struct | 4 | 0x1FC | 9 | 2026-12-07 | stuck | dead-carry-instruction |  | registers plus one kept copy; matches with a print repeating the alpha line's RHS, rejected by the user (2026-12-07) |
 | wrMain | main | 8 | struct | 4 | 0x600 | 9 | 2026-12-07 | stuck |  |  | NextGameState reload in RACE/REPLAY; PAL matched by CSE off or a kill per case; only a pragma or a cast store matches (fakematches) |
 | wrjetskidraw | UpdateJetSkiLodsAndViewMatrices | 5 | struct | 5 | 0xA0C | 7 | 2026-12-05 | stuck |  |  | frame layout only: m/t must be inline locals but the counter must be a later web |
 | wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | 0x2A0 | 8 | 2026-12-05 | stuck |  |  | registers only: the CSE temps of dx and e.x swap f28/f31; k * dx for x alone matches (fakematch) |
@@ -45,7 +45,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnimData | BuildHoldOnPose | 244 | struct | 10 | 0x2048 | 8 | 2026-12-05 | stuck |  |  | 244/10: fwd/lenSq fmr copies (first webs outside the coalesce window), upDir.z reload, anim r26 |
 | wrCamera | UpdateCameraInputAndTargets | 12 | struct | 12 | 0x650 | 8 | 2026-12-06 | stuck |  |  | scheduling only: JetSkis address hoisted after PadStatus; code motion visits blocks in dominator order, no body spelling fixes it |
 | waveBG | WaveBGDrawVariantA | 13 | regs |  | 0x1244 | 8 | 2026-12-06 | stuck |  |  | registers only, 13 lines (r9/r10 swap of a's dyA int vs mask byte); no order, decision or spelling found |
-| wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 | 0x50 | 9 | 2026-12-07 | stuck | dead-carry-instruction |  | 15; matches with the triangle-count print plus an alignment-test value, awaiting ruling |
+| wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 | 0x50 | 9 | 2026-12-07 | stuck | dead-carry-instruction |  | 15; matches with the triangle-count print plus an alignment-test value, rejected by the user (2026-12-07) |
 | image | LoadMenuSprite | 65 | struct | 16 | 0x2BC | 7 | 2026-12-05 | stuck |  |  | HudDataFile local fixes the single load; offset/pal/walker colour first (r3-r5 vs r10-r12) wherever it lives |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 8 | 2026-12-07 | stuck | day-table-fades |  | registers only, preheader colouring after the spill round; shared-code inlines ruled out |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 9 | 2026-12-07 | stuck | day-table-fades |  | same as FadeIn; shared-code inlines ruled out |

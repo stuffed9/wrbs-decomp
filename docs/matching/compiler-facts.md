@@ -4,10 +4,13 @@ Compiler version and flags, `fp_contract`, float constants, float arithmetic and
 Integer types, signedness, casts, parameter widths, prototypes and call arguments are in [types-and-arguments.md](types-and-arguments.md).
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
-- Game code: GC/1.0, 1.1 or 1.2.5 (we use 1.2.5).
+- Game code: GC/1.2.5 with the flags in configure.py, settled: 1.0 and 1.1 compile it identically, and no other version or flag is a lead.
   Seen here: three wrFreeRoam functions (`DrawFreeRoamMap`, `UpdateFreeRoamMapIconRotation`, `DrawFreeRoamCompass`) get the same score on all three versions, and 1.1p1 is worse (`DrawFreeRoamCompass` goes from 0 to 58 wrong lines), so the version doesn't explain their stack differences.
   Not 1.2.5n: the game has instructions scheduled after `addi r1, r1, N` (stack frame freed), which the 1.2.5n patch prevents.
   Not 1.3+: those store LR after the `stwu`, the game stores it before (`mflr r0; stw r0, 0x4(r1); stwu ...`).
+  Seen here (sweep of 2026-12-07, the 25 units of the queue's functions, 618 functions): 1.0 and 1.1 give the same code as 1.2.5 for every function, so the version is no lead for a stuck function.
+  The flags are no lead either: `-sym on` and `-char signed` change nothing, and `-O4,s`, `-O3`, `-inline smart`, `-enum min`, `-char unsigned`, 1.2.5n and `-proc 750`/`603e`/`604` break 25 to 577 matched functions without helping a queue function (WaveLinearizeTexData's lower count with `-O4,s` comes with 229 lines wrong with registers masked, against 4).
+  `-lang=c++` had no effect on `.c` files (no mangled names), so C++ mode is untested.
 - Game code is built with `-inline auto` and without `-inline deferred`.
   So MWCC can inline a `static` helper only into functions defined **after** it in the file (SMS), and functions come out in source order.
 - **`fp_contract` is off for game code**: no game TU has `fmadds`/`fmsubs`.

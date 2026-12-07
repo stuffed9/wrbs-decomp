@@ -1076,8 +1076,8 @@ void AssignCpuCharacters(s32 numHumans) {
 // Not a dead carry (2026-12-07): any read of inDifficulty that survives the IR (a cast, `+ 0`) works, a bare
 // name doesn't. Best candidate: a trace of the candidate placed one line early, between the course and the
 // inDifficulty loads, `DEBUG_PRINT("course %d difficulty %d\n", course, (int)inDifficulty);` (0): it would
-// print the previous try's inDifficulty. The `(int)` stands for the promotion of a real variadic call. Not kept:
-// the stale value is a slip that the user has not ruled on. At the top, at the end or before the OSReport: 2.
+// print the previous try's inDifficulty. The `(int)` stands for the promotion of a real variadic call. Rejected
+// by the user (2026-12-07), kept here in case a more plausible debug print turns up. At the top, at the end or before the OSReport: 2.
 s32 CourseSelectCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s8 inDifficulty;

@@ -267,7 +267,8 @@ config.linker_version = "GC/1.3.2"
 
 # Game code. Not GC/1.2.5n: the game has code scheduled after the stack frame is
 # freed (e.g. OnMusicStreamStatusFetched), which the 1.2.5n patch prevents.
-# GC/1.0 and GC/1.1 also fit; nothing seen so far tells them apart from 1.2.5.
+# GC/1.0 and GC/1.1 give the same code as 1.2.5 for all the queue's units, and other
+# flags break matched code: settled (docs/matching/compiler-facts.md).
 # fp_contract off: no game code has fmadds/fmsubs, and wrRumble needs it off to match.
 def GameLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {

@@ -147,7 +147,7 @@ void InitStaticCollisionFromEnvFile(void) {
 // `DEBUG_PRINT("%d triangles\n", (s32)prims / (s32)sizeof(TerrainTriangle));` in place of the header check (0):
 // an offset where the buffer size belongs (`lists - prims`), and the terrain struct in the wall function (a
 // copy-paste); a plain `sizeof` makes it unsigned (no srawi), and `/ sizeof(WallSegment)` (32) gives 10.
-// Not kept: the user has not ruled on such slips.
+// Rejected by the user (2026-12-07), kept here in case a more plausible debug print turns up.
 void InitWallCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
@@ -183,8 +183,8 @@ void InitWallCollisionGrid(CollisionGridDesc* grid) {
 // Best candidate (2026-12-07): the triangle count of InitWallCollisionGrid's candidate,
 // `DEBUG_PRINT("%d triangles\n", (s32)prims / (s32)sizeof(TerrainTriangle));` in place of the header check, plus
 // `DEBUG_PRINT("%d\n", (s32)lists % 32 == 0);` (or `% 4`, `% 2`, cells) between the TerrainGridCells store and
-// the lookup: 0. An index count there (`lists / 2`, `(cells - lists) / 2`) gives 9 to 12. Not kept: the
-// second value has no clear meaning.
+// the lookup: 0. An index count there (`lists / 2`, `(cells - lists) / 2`) gives 9 to 12. Rejected by the
+// user (2026-12-07): the second value has no clear meaning. Kept here in case a more plausible debug print turns up.
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
