@@ -12,6 +12,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 1. Make sure the code is equivalent: in objdiff, click a swapped register on each side, and the highlighted uses should line up.
    `tools/func_shape.py` prints the mapping of the original's registers to ours.
    `tools/asm_equiv.py <function>` proves it when the masked diff is empty, or names the read that differs (see "Proving a register-only diff equivalent" in [tools.md](tools.md)).
+   When it is proven, run `tools/mwcc_explain.py <unit> <function> --bands` next: an exact band order is worth chasing, and without one a local tweak that lowers the count was noise every time in Kero (GC/1.3.2), so leave the function with a `TODO`.
 2. Ask the compiler why with `tools/mwcc_explain.py <unit> <function>` (see [tools.md](tools.md)).
    For each wrong register it names the virtual register and the local behind it, its place in the colouring order and why, and the registers its neighbours held when it was coloured; it also lists the copies that stay as `mr`/`fmr` and why.
    It also tries every declaration order of the named locals by replaying the colouring, and prints the orders that give the original's registers, or says that none does.

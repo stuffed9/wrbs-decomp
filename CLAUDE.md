@@ -132,6 +132,10 @@ The user doesn't run objdiff or work in the tree at the same time, so you can us
 - **The count is a guide, not the goal.** A change can be right and still raise the count, when it fixes a difference higher in the order above and the registers or the frame shift as a result.
   Keep it when the asm or the compiler explains it (an operand order, a load order, a branch shape), the count with registers masked doesn't go up, and the new source passes Fakematches (a new local or helper is fine when it reads like code a developer would write); write both counts in the `TODO`.
   Otherwise revert it, and note it in the `TODO` as a lead.
+- **When only registers differ, prove it first.** Run `tools/asm_equiv.py <fn>`: `EQUIVALENT` means the code is logically right and only the register numbering is left, `NOT PROVEN` means some value comes from another instruction (the source's shape differs, or there is a bug: check it before any register work).
+  For an `EQUIVALENT` function, run `tools/mwcc_explain.py <unit> <fn> --bands` before you change anything by hand.
+  When it finds no exact order, don't shave the count with local tweaks (a declaration moved here, a temp added there): in Kero, such tweaks without an exact band order were noise every time.
+  Write what `--bands` found in the `TODO` and move on.
 - Make one change at a time and rebuild: small changes have non-local effects on registers and scheduling.
 - Read the whole diff before you act, and work on the biggest cluster first.
 - To map source to asm, `tools/mwcc_explain.py <unit> <fn> --diff` labels each instruction of the diff with its source line.

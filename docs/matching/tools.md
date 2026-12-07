@@ -62,6 +62,9 @@ It reads the objects as they are, so build first.
 - Tested by `tools/test_asm_equiv.py` (about 10 minutes): the decoder against dtk on every instruction of the game, every byte-identical function accepted, and some 20,000 single-register mutations, operand swaps and consistent renames of the matching functions, where each accepted mutation must be harmless by a separate liveness analysis.
 - Seen here: its first run found two constants that objdiff scores as 100%, because it compares pool constants by label: TutorialCheckSuccessConditionsMaybe_800e5298 compares `crouchBlend` with 1.75 where the original has 0.5, and CourseSelectTimeAttackUpdate compares with 20.0 where the original has 30.0.
   `sdata2_order.py` shows such values too, by unit.
+- `decomp_queue.py` runs it on every queued function whose instructions match with registers or `r1` offsets masked, and writes the verdict in the queue's `proof` column; proven functions are picked last (see [register-allocation.md](register-allocation.md), Method).
+  Of the 15 such functions on 2026-12-08, 11 were proven, and none of the 4 `NOT PROVEN` was a bug: WavePatch_ComputeNormals pairs its index `add`s differently and SolveHandlebarPoleJointsMaybe its six `fsubs` (another evaluation order), DrawJetSkiShadow uses another stack slot, and CourseSelectCycleCourse passes `OSReport` a dead `r6` that its format string doesn't read (the value of `inDifficulty` that the original keeps live across the loop).
+  So `NOT PROVEN` is not a bug by itself: read the reads that it names.
 
 ## Searching for the source
 

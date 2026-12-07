@@ -17,11 +17,17 @@ refresh  scans every game unit marked NonMatching in configure.py (with near_mis
          wrong-line counts, adds the nonmatching functions that aren't queued yet, and drops the ones that match.
          A new function with a TODO comment right above its definition starts at 1 attempt (earlier work).
          A stuck or data-blocked function whose count changed goes back to open, with the change as its lead.
+         For the functions whose instructions match with registers or r1 offsets masked (kind regs, regs+fr or
+         frame), it also runs asm_equiv.py and writes its verdict in the proof column: equiv (proven to compute
+         the same as the original: only the register numbering is left), differs (not proven: some value comes
+         from another instruction, so the source's shape differs, or it is a logic bug), unsupported.
 pick     prints the next N picks (default 5) of the open and improved functions: open before improved, then
-         the fewest lines left to fix (for struct, the lines still wrong with registers and r1 offsets masked),
-         then fewest attempts, then size. stuck and data-blocked functions are never picked. A group comes out
-         whole and counts as one pick; it is picked when any of its members is open or improved. When fewer
-         than N are pickable, it says so: run fewer agents, don't fill the session with parked functions.
+         the proven ones (proof equiv) last, then the fewest lines left to fix (for struct, the lines still wrong
+         with registers and r1 offsets masked), then fewest attempts, then size. stuck and data-blocked functions
+         are never picked. A group comes out whole and counts as one pick; it is picked when any of its members
+         is open or improved. When fewer than N are pickable, it says so: run fewer agents, don't fill the
+         session with parked functions. A proven function's pick says to run mwcc_explain.py --bands first: with
+         no exact band order, hand tweaks to its registers were noise every time (Kero), so record it stuck.
 record   rebuilds the functions' units and records an attempt: attempts + 1, today's date, the new counts and
          STATUS (open, improved, stuck, data-blocked, or keep for the current one). A function that matches now
          is removed, whatever STATUS. An attempt uses up the lead (the column is cleared).
@@ -48,14 +54,17 @@ from near_misses import ROOT, nonmatching_game_units, scan  # noqa: E402
 QUEUE = os.path.join(ROOT, "decompilation_queue.md")
 STATUSES = ("open", "improved", "stuck", "data-blocked")
 STATUS_RANK = {"open": 0, "improved": 1, "stuck": 2, "data-blocked": 3}
-COLUMNS = ("unit", "function", "wrong", "kind", "left", "size", "attempts", "last", "status", "group", "lead",
-           "note")
+COLUMNS = ("unit", "function", "wrong", "kind", "left", "proof", "size", "attempts", "last", "status", "group",
+           "lead", "note")
+PROVABLE = ("regs", "regs+fr", "frame")  # kinds whose instruction streams can be the same
+PROOF = {"EQUIVALENT": "equiv", "IDENTICAL": "equiv", "NOT PROVEN": "differs", "UNSUPPORTED": "unsupported"}
 
 HEADER = """# Decompilation queue
 
 The nonmatching game functions, with how often each was attempted, so that a session works on the functions with something new to try.
 It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queue` skill): don't edit the table by hand, use `record` and `reopen`.
 `wrong` is the count of wrong asm lines with symbol names masked, `kind` and `left` are those of `tools/near_misses.py` (`left`: for `struct`, the lines still wrong with registers and `r1` offsets masked).
+`proof`: for the functions whose instructions match with registers or `r1` offsets masked, the verdict of `tools/asm_equiv.py`: `equiv` (proven to compute the same as the original, only the register numbering is left; picked last, and worth an attempt only when `mwcc_explain.py --bands` finds an exact order), `differs` (some value comes from another instruction: the source's shape differs, or it is a logic bug), `unsupported`.
 `status`: `open` (not tried, or reopened with a lead), `improved` (the last attempt lowered the count), `stuck` (no new idea left: parked, never picked), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
@@ -75,8 +84,10 @@ def load():
         if not line.startswith("| ") or line.startswith("| unit ") or line.startswith("|---"):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
-        if len(cells) == len(COLUMNS) - 1:  # written before the lead column
-            cells.insert(COLUMNS.index("lead"), "")
+        if len(cells) == len(COLUMNS) - 2:  # written before the lead column
+            cells.insert(COLUMNS.index("lead") - 1, "")
+        if len(cells) == len(COLUMNS) - 1:  # written before the proof column
+            cells.insert(COLUMNS.index("proof"), "")
         if len(cells) != len(COLUMNS):
             continue
         e = dict(zip(COLUMNS, cells))
@@ -94,7 +105,8 @@ def effort(e):
 
 
 def pick_key(e):
-    return (STATUS_RANK[e["status"]], effort(e), e["attempts"], e["size"], e["unit"], e["function"])
+    return (STATUS_RANK[e["status"]], e["proof"] == "equiv", effort(e), e["attempts"], e["size"], e["unit"],
+            e["function"])
 
 
 def save(entries):
@@ -104,7 +116,7 @@ def save(entries):
            "| " + " | ".join(COLUMNS) + " |", "|" + "|".join("---" for _ in COLUMNS) + "|"]
     for e in rows:
         cells = [e["unit"], e["function"], str(e["wrong"]), e["kind"], str(e["left"]) if e["left"] else "",
-                 "0x%X" % e["size"], str(e["attempts"]), e["last"], e["status"], e["group"],
+                 e["proof"], "0x%X" % e["size"], str(e["attempts"]), e["last"], e["status"], e["group"],
                  e["lead"].replace("|", "/"), e["note"].replace("|", "/")]
         out.append("| " + " | ".join(cells) + " |")
     open(QUEUE, "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
@@ -129,8 +141,26 @@ def has_todo_above(unit, fn):
     return any("TODO" in s for s in block)
 
 
+def proof_of(unit, fn, kind):
+    """asm_equiv.py's verdict on our built object against the original, for the kinds where it can hold."""
+    if kind not in PROVABLE:
+        return ""
+    import asm_equiv
+    try:
+        pa, pb, src = asm_equiv.unit_paths(unit)
+        if not os.path.exists(pb):
+            return ""
+        asm_equiv.set_preferred_source(src)
+        status, _ = asm_equiv.verdict(pa, pb, fn)
+    except (Exception, SystemExit) as ex:  # a decoding problem must not stop the queue
+        print("asm_equiv failed on %s:%s: %s" % (unit, fn, ex))
+        return ""
+    return PROOF.get(status, "")
+
+
 def update_counts(e, n, kind, left, size):
     e["wrong"], e["kind"], e["left"], e["size"] = n, kind, left if kind == "struct" else 0, size
+    e["proof"] = proof_of(e["unit"], e["function"], kind)
 
 
 def cmd_refresh(entries):
@@ -185,6 +215,10 @@ def picks(entries, n):
 
 def fmt(e):
     left = " (%d left)" % e["left"] if e["kind"] == "struct" else ""
+    if e["proof"] == "equiv":
+        left += " (proven equivalent: run mwcc_explain.py --bands first; no exact order, record stuck)"
+    elif e["proof"]:
+        left += " (asm_equiv: %s)" % e["proof"]
     tried = "%d attempt%s%s" % (e["attempts"], "" if e["attempts"] == 1 else "s",
                                 ", last " + e["last"] if e["last"] else "")
     note = "  - " + e["note"] if e["note"] else ""

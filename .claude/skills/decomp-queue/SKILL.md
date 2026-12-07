@@ -19,6 +19,10 @@ Statuses:
   Stuck functions are parked: `pick` never returns them.
 - `data-blocked`: only data differs (pool offsets from a `...bss.0`/`...data.0` base, `addis; subi` against `addi` for a pooled string, labels), so nothing in the code can fix it until the unit's data is split. These are never picked; `refresh` reopens them when their count changes.
 
+The `proof` column is `tools/asm_equiv.py`'s verdict for the functions whose instructions match with registers masked.
+`equiv` means the code is proven to compute the same as the original, and only the register numbering is left.
+`differs` means some value comes from another instruction: the source's shape differs, or it is a bug.
+
 A group is a family with one shared cause (`palettes`, `weather-fades`, `rider-anim-last-frame`): it is picked whole and counts as one pick.
 
 A lead is a one-line reason to try a function again that its last attempt didn't have: a rule recorded in `docs/matching/`, a new tool, a sweep hit (such as `print_probe.py`), a fix in another function with the same symptom, or a change of its count.
@@ -31,7 +35,7 @@ Every function in the queue has had many attempts, and retrying stuck ones with 
    A stuck function whose count changed goes back to `open`, with the change as its lead.
    Mention the functions it removed or put back to `open`.
 2. `tools/decomp_queue.py pick N`, with N from the user's arguments, or 5.
-   The order is `open` before `improved`, then the fewest lines left to fix, then the fewest attempts.
+   The order is `open` before `improved`, then proven functions (`equiv`) last, then the fewest lines left to fix, then the fewest attempts.
    Take the picks in that order; don't swap in other functions.
 3. When `pick` returns fewer than N, work on fewer: never fill the session with stuck functions.
    When it returns nothing, say so, and stop, with the parked count from its last line.
@@ -41,6 +45,7 @@ Every function in the queue has had many attempts, and retrying stuck ones with 
 Invoke the `decompile` skill once, with the picked functions as its target, and follow its loop for each pick.
 Before you work on a function, read the `TODO` above it: it records what was already tried, so don't repeat that.
 When it has a lead (in `pick`'s output), start with the lead.
+For a proven function (`proven equivalent` in `pick`'s output), start with `tools/mwcc_explain.py <unit> <fn> --bands`: when it finds no exact order, write that in the `TODO` and `record stuck` it, without trying local tweaks (see "When only registers differ, prove it first" in `CLAUDE.md`).
 Work on a group together: one fix usually applies to every member.
 Give each function a fair try, but when it stalls with no new idea, write or update its `TODO` and go to the next pick.
 
