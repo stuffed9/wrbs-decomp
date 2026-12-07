@@ -14,7 +14,7 @@ This file is longer than a first read shows: read all of it, every section below
 - [Goal](#goal): a matching decomp, but readable C that the developers could have written comes first.
 - [Mindset](#mindset): doubt guesses, leave hard functions nonmatching with a `TODO`, report hard calls.
 - [Evidence](#evidence): the ranked kinds of evidence for code, what doesn't count, and when to use a struct.
-- [Fakematches](#fakematches): what not to commit, the frame is not evidence, `PAD_STACK`, permuter output.
+- [Fakematches](#fakematches): the policy on which spellings we accept, with the user's rulings: the frame, invented helpers, reused variables, dead prints, permuter output.
 - [Workflow](#workflow): read `docs/matching-notes.md` first (it points to topic files in `docs/matching/`), how to build and which tools to use.
   - [Matching](#matching): m2c drafts, the order to fix diffs in, markers, reading the MWCC source.
   - [A high match % is not correct code](#a-high-match--is-not-correct-code): logic bugs that hide in the last few percent.
@@ -64,6 +64,7 @@ Look for a name in the decomp first, and when the two disagree, prefer the decom
 Reference decomps use other MWCC versions and C++: take source-level facts from them (names, field order, control flow), not register or frame details.
 A compiler explanation (`mwcc_whatif.py` naming the decision, a search of `mwcc_explain.py`, a rule in refs/mwcc) shows why a spelling compiles as it does, not that the developers wrote it.
 Use it to choose between spellings that a person would write as readily as each other, like `if (x)` and `if (x != 0)`, but not as the evidence for one that reads oddly.
+When the binary can't decide where a helper or a TU boundary goes, how the code reads is soft evidence: assume that the developers grouped code sensibly (same kind of helper, shared tables), and say that it is soft evidence (ruled 2026-11-30).
 
 **Structs and object boundaries.** Without a map, the data symbols that dtk found and their sizes are guesses too.
 A struct is required when the code needs it: an index scaled by the element size, a pointer read at many offsets, a block copy or a pass by value, an allocation of its size, or a pointer that steps from one object into the next (see `docs/matching/pooling.md`).
@@ -79,17 +80,27 @@ A fakematch is code that compiles to the same bytes but is clearly not what the 
 Don't commit fakematches.
 If only a fakematch matches, leave the function nonmatching with a `TODO` that says what is left.
 
+This section is the project's policy on which spellings we accept, including the user's rulings on cases that the general rules leave open (dated, so that a later ruling can replace one).
+`docs/matching/` holds the compiler facts and techniques; when a note there seems to allow something that this section doesn't, this section wins.
+
 - **The frame is not evidence.** A frame difference can be closed in many ways, so a frame match alone says nothing about the source.
   If every instruction matches and only the frame or the `r1` offsets differ, the function is "frame-only": say so, and don't add locals whose only job is the frame.
   A frame that is too small usually means a missing inlined `static` helper, not a missing local (see `docs/matching/stack-frame-inlines.md`).
-  `PAD_STACK(n)` (from melee) is our placeholder for frame space that we can't explain: it says "unknown" and is easy to grep, so prefer it to an invented local.
-  Name an unused local only when there is a reason to think it existed (a copy-paste leftover, like `QvInitDynamicNODVDLOAD`'s `DVDFileInfo`).
+  To fill frame space, best first (ruled 2026-11-29): a meaningful helper that explains the bytes; then, about tied, an unused local with a reason to think it existed (a copy-paste leftover, like `QvInitDynamicNODVDLOAD`'s `DVDFileInfo`, or one related to the variables that are used) or `PAD_STACK(n)` (from melee), which says "unknown" and is easy to grep; never an unused variable unrelated to anything.
+  Near-duplicate helpers that differ only to fix one function's frame don't count as meaningful: use one helper, and `PAD_STACK` in the odd function.
 - **When two spellings both match, choose the one that invents nothing.** A plain local beats a new helper, and an existing helper beats a new one.
+- **Invented helpers are fine when they are plausible** in a C game codebase, even with one use: mark them `// fabricated` (ruled 2026-11-29).
+  Shared code is evidence for a helper: one for an expression that several functions repeat, which still matches in each, is welcome even when no match needs it; a copy that only matches written out rules it out for that copy.
 - **Follow the file's own idioms.** A form that no other function in the file or the game uses is suspect.
-- **An assignment nested in a ternary or in a compound assignment is not a fakematch by itself, but keep it only when no plain spelling matches**: `x = (x += 0.01f) > 1.0f ? 1.0f : x;` (RaiseCrouchDip), `a -= (b = a * k);`.
-  These spellings remove register copies, so they match far more often than the developers wrote them, and a better score is not evidence for them: try the plain spellings first (statements, a later web of a variable, a macro).
-  An assignment nested in other arithmetic is a fakematch.
-  Assigning in an `if` or loop condition is fine for a lookup or call tested against NULL or 0, and for arithmetic only where the file already shows the habit; `docs/matching/regalloc-case-log-3.md` (Assignment in a condition) labels each known case.
+- **Distrust spellings that the compiler rewards more often than developers wrote them.** Some spellings remove register copies or add a read, so they match far more often than they appear in real code, and a better score is not evidence for them.
+  Try the plain spellings first (separate statements, a separate local, a macro), and keep one of these only when no plain spelling matches and it reads naturally:
+  - An assignment nested in a ternary or a compound assignment is not a fakematch by itself: `x = (x += 0.01f) > 1.0f ? 1.0f : x;` (RaiseCrouchDip), `a -= (b = a * k);`.
+    An assignment nested in other arithmetic is a fakematch.
+  - Assigning in an `if` or loop condition is fine for a lookup or call tested against NULL or 0, and for arithmetic only where the file already shows the habit; `docs/matching/regalloc-case-log-3.md` (Assignment in a condition) labels each known case.
+  - A variable reused for a second value (a "later web", which the compiler colours like a temp) is fine only when both values fit its name and role, like an `anim` holding two anim values or an index holding two indices; across unrelated meanings it is a fakematch (ruled 2026-12-06).
+    Don't cite our own earlier source as evidence that a variable is "already" reused: we wrote it.
+  - A dead read is written as `DEBUG_PRINT(...)`, and it is allowed when the message and the values read like something a developer would print at that place; a dead value with no meaning is a fakematch even when it matches (ruled 2026-12-06 and 2026-12-07; the rejected cases and the mechanism are in `docs/matching/dead-values.md`).
+    Record a rejected find in the function's `TODO` as "matches with <spelling>; rejected by the user (<date>)", never as "awaiting ruling".
 - **Permuter output is a hint, not source.** Take the idea and write it the way a person would (see `docs/matching/permuter.md`).
 - Temporary tricks (`volatile` pads, marker calls, `#pragma dont_inline`) are fine for diagnosis, but remove them before you finish.
 

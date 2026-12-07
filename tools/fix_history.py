@@ -356,8 +356,8 @@ def cmd_query(args):
     reversals, cur = [], None
     base = None
     for line in out.splitlines():
-        m = re.match(r"\s*base\D*(\d+)", line)
-        if m and base is None and "base" in line.lower():
+        m = re.match(rf"{re.escape(args.function)}: (\d+) wrong lines", line)
+        if m and base is None:
             base = int(m.group(1))
         m = re.match(r"\s+(\d+)\s+(\d+)\s+(\w+)#(\d+)", line)
         if m:
@@ -365,10 +365,41 @@ def cmd_query(args):
             reversals.append(cur)
         elif cur and line.strip().startswith("ours:"):
             cur[4] = line.split("ours:", 1)[1].strip()
-    if not reversals:
-        print(out[-2000:])
-        sys.exit("no reversals parsed from mwcc_whatif.py")
     print(out.strip().splitlines()[-1] if out.strip() else "")
+    # Reversals that bring the function closer: the original doesn't make that decision.
+    reversals = [r for r in reversals if base is None or r[1] < base]
+    if not reversals:
+        # No reversal helps: the near misses are values that ours computes again and the original may reuse,
+        # so look for past fixes that added a decision of that kind.
+        near = []
+        on = False
+        for line in out.splitlines():
+            if line.startswith("near misses"):
+                on = True
+                continue
+            m = re.match(r"\s+(\*?)\s*(\w+)\s+(.*)$", line) if on else None
+            if m and not line.startswith("summary"):
+                near.append((m.group(2), m.group(3), m.group(1) == "*"))
+            elif on and not line.strip():
+                on = False
+        if not near:
+            sys.exit("no reversal helps and there are no near misses: nothing to match")
+        print("no reversal helps; matching the near misses with past fixes that added a decision of their kind")
+        for kind, text, marked in sorted(near, key=lambda n: not n[2])[:args.top]:
+            norm = normalize(kind, text)
+            cands = []
+            for r in recs:
+                best = max((similarity(norm, t) for k, t in r["added"] if k == kind), default=0)
+                if best:
+                    cands.append((best + min(r["before"][0] - r["after"][0], 40) / 200, r))
+            cands.sort(key=lambda x: -x[0])
+            print(f"\n== near miss{' (on a line where our code differs)' if marked else ''}: {kind} {text}")
+            print(f"   {len(cands)} past fixes added a {kind} decision; the closest:")
+            for score, r in cands[:args.per]:
+                why = max((t for k, t in r["added"] if k == kind), key=lambda t: similarity(norm, t))
+                print_record(r, None)
+                print(f"      added: {why}")
+        return
     for kind, w, s, flip, text in reversals:
         norm = normalize(kind, text)
         sh = shape(kind, norm)

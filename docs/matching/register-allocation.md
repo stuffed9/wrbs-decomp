@@ -36,7 +36,7 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c`, `IROUseDef.c` and `TOC.c`
   So a value that is a CSE temp in the original and a named local in ours (or the reverse) gets another register with the same instructions.
 - **Inside an inlined helper the order flips**: its last-declared local gets the highest register.
 - **A reused variable starts a new web at each assignment, and the later webs rank like temps** (`split_variable_range` in `IROUseDef.c`).
-  To lower a value's priority, give it its own variable; to raise it, reuse one, but only when both values fit the variable's name (see the rulings in [matching-notes.md](../matching-notes.md)).
+  To lower a value's priority, give it its own variable; to raise it, reuse one, but only when both values fit the variable's name (see Fakematches in `CLAUDE.md`).
   Two webs keep the name: the one read before any assignment (from the function's entry), if there is one, and the one visited last; webs are visited from the latest assignment in the code backwards, so that is usually the first web in the code (`fn_00459420` in `IROUseDef.c`).
   The web visited first is not split either (its `first` flag), so a variable's latest web in the code keeps the name too, and only the webs visited between become `@` objects; `mwcc_explain.py`'s full report prints each split ("Splitting range for variable") with the defs left.
   Seen here: values in distant parts of BuildHoldOnPose that share `f28`, `f27`, `f26` in the original were one variable reused (`mx`, `my`, `mz`).

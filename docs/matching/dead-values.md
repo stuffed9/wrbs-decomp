@@ -7,14 +7,12 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 ## Rules on keeping them
 
-A dead value is invented code, so it falls under the fakematch rules of `CLAUDE.md`.
-What the user has ruled so far:
+A dead value is invented code: the rule for it is in the Fakematches section of `CLAUDE.md` (a print that reads like something a developer would print is allowed, a dead value with no meaning is not).
+How to apply it:
 
-- `DEBUG_PRINT(...)` (`include/wr/debugprint.h`, fabricated after pikmin's release `PRINT`) is the way to write a dead read (2026-12-06).
-  It is allowed when the message and the values read like something a developer would print at that place, from the reads the function needs, also when it only brings a function closer to a match.
+- `DEBUG_PRINT(...)` (`include/wr/debugprint.h`, fabricated after pikmin's release `PRINT`) is the way to write a dead read, from the reads the function needs, also when it only brings a function closer to a match.
   Keep it if no more plausible spelling replaces it.
-- A dead value with no meaning is a fakematch, even when it matches (2026-12-06, 2026-12-07): InitWallCollisionGrid's `prims / 1000`, InitTerrainCollisionGrid's two values, CourseSelectCycleCourse's print of the previous try, and DrawMemCardMessageBox were rejected.
-  Write such a find in the function's `TODO` as "matches with <spelling>; rejected by the user (2026-12-07), kept in case a more plausible debug print turns up", never as "awaiting ruling".
+- Rejected so far (2026-12-06, 2026-12-07): InitWallCollisionGrid's `prims / 1000`, InitTerrainCollisionGrid's two values, CourseSelectCycleCourse's print of the previous try, and DrawMemCardMessageBox.
 - Prints with a slip in their value (an offset where a size belongs, a stale or doubly applied value) are listed in their functions' `TODO`s and have not been ruled on.
 - Don't write `DEBUG_PRINT` inside an otherwise empty `if`: `if (cond) { DEBUG_PRINT(...); }` changed the code of OnMusicStreamStatusFetched, GetWeatherIndexForDifficulty and AppendRecPipesToWorldOBBs (0 to 9, 2 and 1), so those keep `if (cond) {}`.
 

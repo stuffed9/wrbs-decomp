@@ -86,19 +86,11 @@ Each one starts with a line on what it covers.
 The register case log is in five files, grouped by the source change to try (statement order, named locals, pointer locals, counters, types, parameters...).
 The top of [regalloc-case-log.md](matching/regalloc-case-log.md) lists the sections with their symptoms: read that list, then only the section that fits.
 
-## Rulings on spellings
+## Which spellings we accept
 
-The user's decisions on spellings that the fakematch rules of `CLAUDE.md` leave open.
-They are collected here because agents in the worktrees don't share one memory.
-
-- **Invented inline helpers** are fine when they are plausible in a C game codebase, even with one use; mark them `// fabricated` (2026-11-29).
-  Shared code is evidence too: a helper for an expression that several functions repeat, which still matches in each, is welcome even when no match needs it; a copy that only matches written out rules it out for that copy.
-- **Frame filler**, best first: a meaningful helper that explains the bytes; then, about tied, an unused local with a hint that it existed (copy-pasted, or related to used variables) or `PAD_STACK(n)`; never an unrelated unused variable.
-  Near-duplicate helpers that differ only to fix one function's frame don't count as meaningful: one helper, and `PAD_STACK` in the odd function (2026-11-29).
-- **A reused variable** (a later web) is fine only when both values fit its name and role, like an `anim` holding two anim values or an index holding two indices; across unrelated meanings it is a fakematch (2026-12-06).
-  Don't cite our own earlier source as evidence that a variable is "already" reused: we wrote it.
-- **Dead reads and prints**: see the rules at the top of [dead-values.md](matching/dead-values.md) (2026-12-06, 2026-12-07).
-- **Code organization is soft evidence**: when the binary can't decide where a helper or a TU boundary goes, assume that the developers grouped code sensibly, and say that it is soft evidence (2026-11-30).
+These notes say what the compiler does with a spelling, not whether we keep it.
+That policy, with the user's rulings (helpers, frame filler, reused variables, dead prints), is the Fakematches section of `CLAUDE.md`, and it wins over any note here.
+A note that records a fakematch says so, as a lead for a plausible spelling.
 
 ## Adding a note
 
