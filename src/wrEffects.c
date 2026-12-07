@@ -1136,6 +1136,13 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 // p1.x, p0.x, p2.x is the order MWCC loads `p2.x + (p1.x - p0.x) - p0.x` in (inner subtraction first), as if the
 // first expression read verts itself; the nine widenings computed from verts into p0..p2 first, then added, are
 // worse (196).
+// 2026-12-07: the copies with p0.x last (p0.y, p0.z, p1, p2, p0.x) load p1.x first and leave no instruction wrong
+// (99/0), but no one writes that order, and it moves the constants' callee-saved registers; of the 72 copy orders
+// by vertex or by component with the components in any order, the best is p0 as y, x, z (99/2).
+// No change (104/2): `Vec p[3]`, `f32 p[3][3]`, `f32 x[3], y[3], z[3]`, block-scope p0..p2, `CopyVec` and
+// `MoveVertex` inlines; worse: nine f32 locals (226), a `Widen(a, b, c)` inline (287), vertex 0's statement
+// reading verts itself (139), a copy loop (323). rewrite_search and print_probe find nothing.
+// mwcc_explain: no renumbering of the values alone gives the colouring (the best leaves 25 wrong).
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
 // back along the tube with its velocity, and a new segment starts at the nozzle.
 void UpdateJetSkiNozzleJet(void) {
