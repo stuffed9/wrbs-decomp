@@ -715,7 +715,83 @@ VARIANTS = {'right leg t': [('    vz = jetSki->riderJoints[JOINT_RIGHT_ANKLE].ta
                             '    }\n'
                             '    vx += cx * jetSki->upDir.x;\n'
                             '    vy += cx * jetSki->upDir.y;\n'
-                            '    vz += cx * jetSki->upDir.z;\n')]}
+                            '    vz += cx * jetSki->upDir.z;\n')],
+ 'pelvis dir in s': [('    vx = 0.5f * (jetSki->riderJoints[JOINT_LEFT_HIP].targetPos.x + '
+                      'jetSki->riderJoints[JOINT_RIGHT_HIP].targetPos.x) - slot->bones[BONE_PELVIS].pos.x;\n'
+                      '    vy = 0.5f * (jetSki->riderJoints[JOINT_LEFT_HIP].targetPos.y + '
+                      'jetSki->riderJoints[JOINT_RIGHT_HIP].targetPos.y) - slot->bones[BONE_PELVIS].pos.y;\n'
+                      '    vz = 0.5f * (jetSki->riderJoints[JOINT_LEFT_HIP].targetPos.z + '
+                      'jetSki->riderJoints[JOINT_RIGHT_HIP].targetPos.z) - slot->bones[BONE_PELVIS].pos.z;\n'
+                      '    t = DIMS.pelvisToHipLine / sqrtf(vx * vx + vy * vy + vz * vz);\n'
+                      '    slot->bones[BONE_PELVIS].dir.x = t * vx;\n'
+                      '    slot->bones[BONE_PELVIS].dir.y = t * vy;\n'
+                      '    slot->bones[BONE_PELVIS].dir.z = t * vz;\n',
+                      '    sx = 0.5f * (jetSki->riderJoints[JOINT_LEFT_HIP].targetPos.x + '
+                      'jetSki->riderJoints[JOINT_RIGHT_HIP].targetPos.x) - slot->bones[BONE_PELVIS].pos.x;\n'
+                      '    sy = 0.5f * (jetSki->riderJoints[JOINT_LEFT_HIP].targetPos.y + '
+                      'jetSki->riderJoints[JOINT_RIGHT_HIP].targetPos.y) - slot->bones[BONE_PELVIS].pos.y;\n'
+                      '    sz = 0.5f * (jetSki->riderJoints[JOINT_LEFT_HIP].targetPos.z + '
+                      'jetSki->riderJoints[JOINT_RIGHT_HIP].targetPos.z) - slot->bones[BONE_PELVIS].pos.z;\n'
+                      '    t = DIMS.pelvisToHipLine / sqrtf(sx * sx + sy * sy + sz * sz);\n'
+                      '    slot->bones[BONE_PELVIS].dir.x = t * sx;\n'
+                      '    slot->bones[BONE_PELVIS].dir.y = t * sy;\n'
+                      '    slot->bones[BONE_PELVIS].dir.z = t * sz;\n')],
+ 'pelvis dir in d': [('    vx = 0.5f * (jetSki->riderJoints[JOINT_LEFT_HIP].targetPos.x + '
+                      'jetSki->riderJoints[JOINT_RIGHT_HIP].targetPos.x) - slot->bones[BONE_PELVIS].pos.x;\n'
+                      '    vy = 0.5f * (jetSki->riderJoints[JOINT_LEFT_HIP].targetPos.y + '
+                      'jetSki->riderJoints[JOINT_RIGHT_HIP].targetPos.y) - slot->bones[BONE_PELVIS].pos.y;\n'
+                      '    vz = 0.5f * (jetSki->riderJoints[JOINT_LEFT_HIP].targetPos.z + '
+                      'jetSki->riderJoints[JOINT_RIGHT_HIP].targetPos.z) - slot->bones[BONE_PELVIS].pos.z;\n'
+                      '    t = DIMS.pelvisToHipLine / sqrtf(vx * vx + vy * vy + vz * vz);\n'
+                      '    slot->bones[BONE_PELVIS].dir.x = t * vx;\n'
+                      '    slot->bones[BONE_PELVIS].dir.y = t * vy;\n'
+                      '    slot->bones[BONE_PELVIS].dir.z = t * vz;\n',
+                      '    dx = 0.5f * (jetSki->riderJoints[JOINT_LEFT_HIP].targetPos.x + '
+                      'jetSki->riderJoints[JOINT_RIGHT_HIP].targetPos.x) - slot->bones[BONE_PELVIS].pos.x;\n'
+                      '    dy = 0.5f * (jetSki->riderJoints[JOINT_LEFT_HIP].targetPos.y + '
+                      'jetSki->riderJoints[JOINT_RIGHT_HIP].targetPos.y) - slot->bones[BONE_PELVIS].pos.y;\n'
+                      '    dz = 0.5f * (jetSki->riderJoints[JOINT_LEFT_HIP].targetPos.z + '
+                      'jetSki->riderJoints[JOINT_RIGHT_HIP].targetPos.z) - slot->bones[BONE_PELVIS].pos.z;\n'
+                      '    t = DIMS.pelvisToHipLine / sqrtf(dx * dx + dy * dy + dz * dz);\n'
+                      '    slot->bones[BONE_PELVIS].dir.x = t * dx;\n'
+                      '    slot->bones[BONE_PELVIS].dir.y = t * dy;\n'
+                      '    slot->bones[BONE_PELVIS].dir.z = t * dz;\n')],
+ 'upZ decl last': [('    f32 upZ;\n', ''), ('    f32 sz;\n', '    f32 sz;\n    f32 upZ;\n')],
+ 'fwd test plain': [('    if ((fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                     'jetSki->forwardDir.z) > -0.1f) {\n',
+                     '    fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z;\n'
+                     '    if (fwd > -0.1f) {\n')],
+ 'up test plain': [('    if ((up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * upZ) < 0.0f) {\n',
+                    '    up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * upZ;\n    if (up < 0.0f) {\n')],
+ 'right leg sum before if': [('    if ((t = vx * vx + vy * vy + vz * vz) > (DIMS.thighLength + DIMS.shinLength - 2.0f) '
+                              '* (DIMS.thighLength + DIMS.shinLength - 2.0f)) {\n'
+                              '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(t);\n'
+                              '        vx *= t;\n'
+                              '        vy *= t;\n'
+                              '        vz *= t;\n'
+                              '    }\n'
+                              '    slot->bones[BONE_RIGHT_FOOT]',
+                              '    t = vx * vx + vy * vy + vz * vz;\n'
+                              '    if (t > (DIMS.thighLength + DIMS.shinLength - 2.0f) * (DIMS.thighLength + '
+                              'DIMS.shinLength - 2.0f)) {\n'
+                              '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(t);\n'
+                              '        vx *= t;\n'
+                              '        vy *= t;\n'
+                              '        vz *= t;\n'
+                              '    }\n'
+                              '    slot->bones[BONE_RIGHT_FOOT]')],
+ 'jet ski bones loop down': [('    anim = RiderAnimSets[skeleton][1];\n'
+                              '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, '
+                              '&slot->bones[BONE_JETSKI]);\n'
+                              '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_STEERING_COLUMN]->frames, '
+                              '&slot->bones[BONE_STEERING_COLUMN]);\n'
+                              '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+                              '&slot->bones[BONE_HANDLEBAR]);\n',
+                              '    anim = RiderAnimSets[skeleton][1];\n'
+                              '    for (i = BONE_JETSKI; i >= BONE_HANDLEBAR; i--) {\n'
+                              '        JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[i]->frames, '
+                              '&slot->bones[i]);\n'
+                              '    }\n')]}
 
 TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded from an earlier agent's scratch file",
  'fwd ternary': "2026-12-04: 320/203 against the source's 246/12; seeded from an earlier agent's scratch file",
@@ -776,4 +852,12 @@ TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded 
  'fwd fwd up cz leg lenSq': "2026-12-05: 251/17 against the source's 244/10",
  'fwd cx up cz leg cy': "2026-12-05: 321/60 against the source's 244/10",
  'fwd t up up leg cx': "2026-12-05: 252/21 against the source's 244/10",
- 'fwd t up cx leg lenSq': "2026-12-05: 207/17 against the source's 244/10"}
+ 'fwd t up cx leg lenSq': "2026-12-05: 207/17 against the source's 244/10",
+ 'pelvis dir in s': "2026-12-07: 106/0 against the source's 150/0; s is the side vector; role reuse (scratch variable "
+                    'ruling); fakematch',
+ 'pelvis dir in d': "2026-12-07: 150/0 against the source's 150/0",
+ 'upZ decl last': "2026-12-07: 194/0 against the source's 150/0",
+ 'fwd test plain': "2026-12-07: 153/1 against the source's 150/0",
+ 'up test plain': "2026-12-07: 153/1 against the source's 150/0",
+ 'right leg sum before if': "2026-12-07: 159/10 against the source's 150/0",
+ 'jet ski bones loop down': "2026-12-07: 244/198 against the source's 150/0"}

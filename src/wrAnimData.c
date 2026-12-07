@@ -343,30 +343,25 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 
 // The rider holds on: the hands go to the targets of the finger joints, the feet to those of the ankles, and
 // the body follows the joint springs, whose velocities are damped first.
-// The right arm's squared length is in cx, a later web, which coalesces with the sum and the roots: a separate
-// lenSq16 local kept two fmr copies and a `b` (365 masked wrong lines to 246, 14 with registers masked to 12).
+// upZ is a local: the original keeps upDir.z in a register across the pos.z store through slot->bones, which no
+// load of a field survives (it loads forwardDir.z, upDir.x and upDir.y again after the stores).
+// The dot products and the squared lengths are assigned in their tests, and the reach tests repeat the length
+// expression with no `reach` local, as BuildPoseFromAnimWithArmIK does: their values are then not propagated into
+// the tests, the clamps need no fmr, and the right leg's sum shares its register with the inlined sqrtf.
 // The thighs are placed one axis at a time (scale, then store): with all three scaled first, the scheduler issued
-// `sx *= t` before mx (a tie that the original broke the other way; 246 masked wrong lines to 244, 12 to 10).
-// TODO: 244 wrong lines with symbols masked, 10 with registers masked too: the original has no fmr for fwd before
-// its clamp and for lenSq in the right leg, keeps the upDir.z load of the steering column for `up` across the pos.z
-// store where ours loads it again (mwcc_whatif: the store may alias), and has anim for the jet ski bones in r26 (as a
-// temp numbered after the named locals; a block-scoped local or an inline helper for the three calls didn't change it).
-// mwcc_whatif: the original didn't propagate fwd's and lenSq's expressions into their tests (each read once in its
-// block: reversing both gives 241 and 8), and it merged the copy from lenSq into the inlined sqrtf's argument
-// (237 and 5), as for a temp; a later web for either (cx, cz, t...) merges its copies but changes the schedule
-// (the steering block, 254/38; the right leg's reach loads move after the sums in the second scheduling, 289/16).
-// fwd's steering web in `t` gives 202 masked (registers only, the fmr stays): a lead, not kept.
-// `up`'s clamp is propagated the same way in ours and has no fmr, so the original may have propagated fwd too and
-// merged its copy; reversing propagations alone gets to 237 and 9 at best (cx, then lenSq; mwcc_whatif --greedy).
-// Tried before: f32 hint locals for the IK calls (worse); lenSq for the first sum and for both arms; reach before
-// lenSq; `fwd` as a ternary or with the pos.z store moved; fwd and up both computed before the pos.z store (worse);
-// the pos.z store before dz (two upDir.z loads); the leg's sum written twice or as an inline LenSq; both legs in
-// lenSq (variants/ has them); rewrite_search finds only fakematches that re-read expressions in place of dz, reach
-// and lenSq16.
-// mwcc_explain: both fmr copies stay because fwd and lenSq are first webs of named locals, outside the coalesce
-// window, so the original's values behave like temps or later webs; yet every later web tried for fwd, up and the
-// leg (cx, cy, cz, dx, t, up, fwd, in all combinations) and the clamps as MinF/MaxF inlines or `>=` were worse.
-// The original loads forwardDir.z again after the pos.z store but not upDir.z: a lead for the order of its source.
+// `sx *= t` before mx (a tie that the original broke the other way).
+// TODO: registers only, 150 wrong lines with symbols masked (244 with 10 left before the changes above): anim for
+// the jet ski bones in r25 (original r26: mwcc_explain wants it numbered like a temp created after the loop
+// counter of the pelvis frames, not as a named local), and the float temps of the steering column, the shoulder
+// swap, the arm reach tests (reach and the forearm length swap f12/f13) and the pelvis direction.
+// upZ declared after vx gives 160 (last: 204); no declaration order gives every register (mwcc_explain).
+// The pelvis direction in sx, sy, sz instead of vx, vy, vz gives 106, but s is the side vector here: not kept.
+// mwcc_explain's best graph edit is one more neighbour for vy's web in the pelvis direction (58 wrong left).
+// Tried: the three jet ski bones as a loop over BONE_JETSKI..BONE_HANDLEBAR (not unrolled, 349), upDir.z read
+// through JetSkis[playerId] (a store kills it too, 472), the leg and arm tests with the sum assigned before the
+// `if` (right leg: an fmr and a `b` around sqrtf), and before 2026-12-07 (other source): f32 hint locals for the
+// IK calls; lenSq for the first sum and for both arms; `fwd` as a ternary or with the pos.z store moved; the pos.z
+// store before dz; the clamps as MinF/MaxF inlines or `>=` (variants/ has them).
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     Vec toHip;
     AnimData* anim;
@@ -384,10 +379,9 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     f32 fwd;
     f32 up;
     f32 vx;
+    f32 upZ;
     f32 vy;
     f32 vz;
-    f32 lenSq;
-    f32 reach;
     f32 t;
     f32 cx;
     f32 cy;
@@ -422,23 +416,22 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     cy = jetSki->position.y + jetSki->upDir.y * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.y * RiderRestOffsets[jetSki->character][3].x;
     dy = -4.0f * jetSki->upDir.y + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y + 0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.y) - cy;
     slot->bones[BONE_STEERING_COLUMN].pos.y = cy;
-    cz = jetSki->position.z + jetSki->upDir.z * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * RiderRestOffsets[jetSki->character][3].x;
-    dz = -4.0f * jetSki->upDir.z + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + 0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - cz;
+    upZ = jetSki->upDir.z;
+    cz = jetSki->position.z + upZ * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * RiderRestOffsets[jetSki->character][3].x;
+    dz = -4.0f * upZ + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + 0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - cz;
     slot->bones[BONE_STEERING_COLUMN].pos.z = cz;
-    fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z;
-    if (fwd > -0.1f) {
+    if ((fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z) > -0.1f) {
         fwd = -0.1f;
     }
     vx = fwd * jetSki->forwardDir.x;
     vy = fwd * jetSki->forwardDir.y;
     vz = fwd * jetSki->forwardDir.z;
-    up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;
-    if (up < 0.0f) {
+    if ((up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * upZ) < 0.0f) {
         up = 0.0f;
     }
     vx += up * jetSki->upDir.x;
     vy += up * jetSki->upDir.y;
-    vz += up * jetSki->upDir.z;
+    vz += up * upZ;
     t = 1.0f / sqrtf(vx * vx + vy * vy + vz * vz);
     // TODO assignment inside expression, feels wrong
     slot->bones[BONE_HANDLEBAR].pos.x = slot->bones[BONE_STEERING_COLUMN].pos.x + DIMS.steeringColumnLength * (slot->bones[BONE_STEERING_COLUMN].dir.x = t * vx);
@@ -493,9 +486,7 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
         dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.x;
         dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.y;
         dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.z;
-        t = dx * dx + dy * dy + dz * dz;
-        reach = DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f;
-        if (t > reach * reach) {
+        if ((t = dx * dx + dy * dy + dz * dz) > (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f) * (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f)) {
             t = (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f) / sqrtf(t);
             slot->bones[BONE_LEFT_UPPER_ARM].pos.x = jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.x + t * dx;
             slot->bones[BONE_LEFT_UPPER_ARM].pos.y = jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.y + t * dy;
@@ -509,9 +500,7 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
         dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.x;
         dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.y;
         dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.z;
-        cx = dx * dx + dy * dy + dz * dz;
-        reach = DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f;
-        if (cx > reach * reach) {
+        if ((cx = dx * dx + dy * dy + dz * dz) > (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f) * (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f)) {
             t = (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f) / sqrtf(cx);
             slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.x + t * dx;
             slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.y + t * dy;
@@ -685,9 +674,7 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     vx = jetSki->riderJoints[JOINT_LEFT_ANKLE].targetPos.x - slot->bones[BONE_LEFT_THIGH].pos.x;
     vy = jetSki->riderJoints[JOINT_LEFT_ANKLE].targetPos.y - slot->bones[BONE_LEFT_THIGH].pos.y;
     vz = jetSki->riderJoints[JOINT_LEFT_ANKLE].targetPos.z - slot->bones[BONE_LEFT_THIGH].pos.z;
-    t = vx * vx + vy * vy + vz * vz;
-    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;
-    if (t > reach * reach) {
+    if ((t = vx * vx + vy * vy + vz * vz) > (DIMS.thighLength + DIMS.shinLength - 2.0f) * (DIMS.thighLength + DIMS.shinLength - 2.0f)) {
         t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(t);
         vx *= t;
         vy *= t;
@@ -699,10 +686,8 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     vx = jetSki->riderJoints[JOINT_RIGHT_ANKLE].targetPos.x - slot->bones[BONE_RIGHT_THIGH].pos.x;
     vy = jetSki->riderJoints[JOINT_RIGHT_ANKLE].targetPos.y - slot->bones[BONE_RIGHT_THIGH].pos.y;
     vz = jetSki->riderJoints[JOINT_RIGHT_ANKLE].targetPos.z - slot->bones[BONE_RIGHT_THIGH].pos.z;
-    lenSq = vx * vx + vy * vy + vz * vz;
-    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;
-    if (lenSq > reach * reach) {
-        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);
+    if ((t = vx * vx + vy * vy + vz * vz) > (DIMS.thighLength + DIMS.shinLength - 2.0f) * (DIMS.thighLength + DIMS.shinLength - 2.0f)) {
+        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(t);
         vx *= t;
         vy *= t;
         vz *= t;
