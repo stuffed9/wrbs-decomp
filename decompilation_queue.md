@@ -7,16 +7,14 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-47 functions: 4 open, 4 improved, 39 stuck, 0 data-blocked.
+47 functions: 4 open, 2 improved, 41 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| wave | BuildWavePatchGrid | 84 | struct | 15 | 0xA20 | 12 | 2026-12-07 | open |  | find which IR pass makes the camera-read CSE temps (pass 0 'Replacing common sub' in the explain listing) before more blend spellings | 84/15: camera-read CSE temp order not set by second-read order; row loop GPRs; first vertex loads |
-| wave | WavePatch_ComputeNormals | 63 | regs |  | 0x18C | 10 | 2026-12-07 | open |  | operand_flow.py: two adds at instructions 33-34 in another order and an add swap at 80, hidden by masking | registers only (63, 0): SR row pointer's neighbours are the loop body's temps |
-| wrRider | SolveHandlebarPoleJointsMaybe | 66 | regs |  | 0x534 | 8 | 2026-12-07 | open |  | operand_flow.py: six fsubs (161-166) computed in another order, hidden by masking: an instruction-order problem (mwcc_sched, statement order) | registers only (66, 0 masked): offset written in the if conditions; column x/y CSE temps coloured late (f28/f29 vs f0/f1) |
-| wave | UpdateJetSkiWake | 119 | regs |  | 0x1254 | 8 | 2026-12-05 | open |  | operand_flow.py: addi/and at 235, 250, 265 read a copy from another definition (orig def 200, ours 225): another copy of the value kept | registers only (119, 0 regs-masked); no decl order or creation-order move |
-| wrEffects | UpdateJetSkiNozzleJet | 104 | struct | 2 | 0x8A0 | 9 | 2026-12-07 | improved |  |  | 104/2: colors walked as a pointer; p1.x before p0.x load tie left, then float registers only |
-| wrCamera | UpdateCameraInputAndTargets | 3 | struct | 3 | 0x650 | 9 | 2026-12-07 | improved |  |  | 12 to 3 with the skis local set before the loop; turbo test addi;lwzx vs add;lwz, only fakematches close it |
+| wrCamera | UpdateCameraInputAndTargets | 3 | struct | 3 | 0x650 | 10 | 2026-12-07 | open |  | with JetSkis[...] read directly (right addressing, 12): why the original sets up the JetSkis address before other hoisted addresses (CodeMotion.c visit order, LoopDetection.c compute_loop_block_sets) | turbo read needs JetSkis as its base (add; lwz 0xcb8); early JetSkis address from skis local unexplained; only fakematches close it |
+| wave | BuildWavePatchGrid | 76 | struct | 15 | 0xA20 | 13 | 2026-12-07 | open |  | make blend's three CSE temps after the reads of fwd (IRO_CommonSubs makes temps at the second read), without a single-use local | 76/15: blend-block float temps and row-loop GPRs left (colouring); camX/camZ locals a compiler-only guess |
+| wave | WavePatch_ComputeNormals | 63 | regs |  | 0x18C | 11 | 2026-12-07 | open |  | clamps as statements + lbl_803935EC[(iz << 6) + ix] give the original's add order; find what undoes its addi/fsubs swap (replay --with 'both stmts shift') | registers only; index add order found but costs a schedule swap |
+| wrRider | SolveHandlebarPoleJointsMaybe | 66 | regs |  | 0x534 | 9 | 2026-12-07 | open |  | offsets must be variables set after the m terms (operand order, scheduling.md): a static inline that assigns its own parameters | registers only; six condition fsubs lose a generation-order tie, no one-expression spelling can win it |
 | waveBG | WaveBGDrawVariantA | 11 | regs |  | 0x1244 | 9 | 2026-12-07 | improved |  |  | registers only, 11: first row r9/r10 swap (dyA int vs hx load and mask byte) |
 | wrAnimData | BuildHoldOnPose | 99 | regs |  | 0x2048 | 10 | 2026-12-07 | improved |  |  | registers only, 99 masked: anim r25, steering constants, shoulder cx/cy, arm target loads |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 8 | 2026-12-05 | stuck |  |  | registers only; (int)stage CSE temp must be created before the (u8)s one |
@@ -32,6 +30,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | UpdateWaveZones | 33 | struct | 2 | 0xA8C | 9 | 2026-12-07 | stuck |  |  | registers only: a dead read of lap fixes the preheader tie (fakematch); column/row loop colouring unsolved |
 | wrCollision | InitWallCollisionGrid | 2 | regs |  | 0x34 | 10 | 2026-12-07 | stuck | dead-carry-instruction |  | registers only (2); matches with a triangle-count print computed from an offset, rejected by the user (2026-12-07) |
 | wrMainMenu | CourseSelectCycleCourse | 2 | regs |  | 0x13C | 10 | 2026-12-07 | stuck |  |  | registers only (r12); matches with a print of the stale inDifficulty (not a dead carry), rejected by the user (2026-12-07) |
+| wrEffects | UpdateJetSkiNozzleJet | 104 | struct | 2 | 0x8A0 | 10 | 2026-12-07 | stuck |  |  | registers only; p1.x-before-p0.x load tie; only a p0.x-copied-last order fixes it |
 | wrRiderStuntPose | LeanRiderPoseBySlipMaybe | 68 | struct | 2 | 0xBA4 | 10 | 2026-12-06 | stuck |  |  | registers only: lean needs a named local's number; the inline lead doesn't fit |
 | wrSound | InitSound | 23 | struct | 3 | 0x1DC | 9 | 2026-12-07 | stuck |  |  | registers only; a dead read of arenaHi gives the 3rd claim (13/2 with the ternary) but colours in the wrong order; permuter lead is a fakematch |
 | wrAudioVisualizer | FFTStereo | 66 | struct | 4 | 0x284 | 8 | 2026-12-06 | stuck |  |  | registers only, float regs one off; (int) print adds fctiwz |
@@ -58,3 +57,4 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRiderPose | BuildRegularPose | 244 | struct | 52 | 0x319C | 8 | 2026-12-06 | stuck |  |  | colouring: hips colour bases/offsets before hint1, sy*follow first in sched tie; 52 masked |
 | wrRiderStuntPose | BuildHandstandPose | 296 | struct | 67 | 0xFCC | 11 | 2026-12-06 | stuck |  |  | 296 (67 masked): elbow block scheduling; params right, GPRs need jetSki renumbered (no single graph edit); see TODO |
 | wave | WavePatchInit | 70 | regs |  | 0x948 | 10 | 2026-12-06 | stuck |  |  | registers only (70, 0 masked): backend-hoisted OSPanic address must be numbered after the j loop's memsets, plus j above i; no spelling |
+| wave | UpdateJetSkiWake | 119 | regs |  | 0x1254 | 9 | 2026-12-07 | stuck |  |  | registers only; operand_flow lead was a scan artifact |
