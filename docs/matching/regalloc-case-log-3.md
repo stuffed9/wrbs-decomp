@@ -66,6 +66,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 The general shape: ours computes into a temp, compares, and copies (`mr`/`fmr`/`addi rX, rY, 0`) into the variable's register; the original computes straight into it.
 
 This spelling removes a copy far more often than a person would write it, so a removed copy alone is not evidence (CLAUDE.md: Fakematches).
+The reason it matches so often: the value of an assignment is not copy-propagated, so a nested assignment does for one value what `#pragma opt_propagation off` or `global_optimizer off` does for a whole function.
+Melee's 2026 cleanups replaced such pragmas with exactly these spellings and stayed byte-identical: `if ((arg1 = 0x80) >= 0x7B)`, `if ((entry = &table[arg1])->unk5 != 0)`, `scan.cursor = (base = arr);`, `f(stageinfo = &stage_info);` (melee#3484).
+That is a compiler fact, not evidence that the developers wrote them; the labels below still decide.
 Each entry below is labelled:
 
 - **[idiomatic]**: a lookup, a call result or a loop variable tested against NULL, 0 or a sentinel, or library code that matches a reference decomp's source. Use it freely.
