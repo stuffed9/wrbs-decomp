@@ -2199,7 +2199,35 @@ VARIANTS = {'shift': [('lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX
                                               '        }\n'
                                               '    }\n'
                                               '}\n'
-                                              '\n')]}
+                                              '\n')],
+ 'iz stmt only': [('        scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - ix))];\n',
+                   '        iz = 63 - MAX_ZERO(63 - iz);\n'
+                   '        scale = lbl_803935EC[iz * 64 + (63 - MAX_ZERO(63 - ix))];\n')],
+ 'ix stmt only': [('        scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - ix))];\n',
+                   '        ix = 63 - MAX_ZERO(63 - ix);\n'
+                   '        scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + ix];\n')],
+ 'both stmts shift': [('        scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - ix))];\n',
+                       '        ix = 63 - MAX_ZERO(63 - ix);\n'
+                       '        iz = 63 - MAX_ZERO(63 - iz);\n'
+                       '        scale = lbl_803935EC[(iz << 6) + ix];\n')],
+ 'iz stmt scaled': [('        scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - ix))];\n',
+                     '        iz = (63 - MAX_ZERO(63 - iz)) * 64;\n'
+                     '        scale = lbl_803935EC[iz + (63 - MAX_ZERO(63 - ix))];\n')],
+ 'ix first iz stmt': [('        scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - ix))];\n',
+                       '        iz = 63 - MAX_ZERO(63 - iz);\n'
+                       '        scale = lbl_803935EC[(63 - MAX_ZERO(63 - ix)) + iz * 64];\n')],
+ '2d cast': [('        scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - ix))];\n',
+              '        scale = ((f32(*)[64])lbl_803935EC)[63 - MAX_ZERO(63 - iz)][63 - MAX_ZERO(63 - ix)];\n')],
+ 'both stmts shift ix first': [('        scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - '
+                                'ix))];\n',
+                                '        ix = 63 - MAX_ZERO(63 - ix);\n'
+                                '        iz = 63 - MAX_ZERO(63 - iz);\n'
+                                '        scale = lbl_803935EC[ix + (iz << 6)];\n')],
+ 'both stmts iz first shift': [('        scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - '
+                                'ix))];\n',
+                                '        iz = 63 - MAX_ZERO(63 - iz);\n'
+                                '        ix = 63 - MAX_ZERO(63 - ix);\n'
+                                '        scale = lbl_803935EC[(iz << 6) + ix];\n')]}
 
 TRIED = {'shift': "2026-12-04: 65/9 against the source's 65/1; seeded from an earlier agent's scratch file",
  'n before verts': "2026-12-04: 65/1 against the source's 65/1; seeded from an earlier agent's scratch file",
@@ -2256,4 +2284,12 @@ TRIED = {'shift': "2026-12-04: 65/9 against the source's 65/1; seeded from an ea
  'cse start: ptrs first': "2026-12-07: 70/9 against the source's 63/0",
  'cse start: cond inline': "2026-12-07: 74/17 against the source's 63/0",
  'start local, col named, no inline': "2026-12-07: 69/1 against the source's 63/0",
- 'start local, col named, start after col': "2026-12-07: 69/1 against the source's 63/0"}
+ 'start local, col named, start after col': "2026-12-07: 69/1 against the source's 63/0",
+ 'iz stmt only': "2026-12-07: 63/8 against the source's 63/0",
+ 'ix stmt only': "2026-12-07: 63/0 against the source's 63/0",
+ 'both stmts shift': "2026-12-07: 63/4 against the source's 63/0",
+ 'iz stmt scaled': "2026-12-07: 63/8 against the source's 63/0",
+ 'ix first iz stmt': "2026-12-07: 63/6 against the source's 63/0",
+ '2d cast': "2026-12-07: 67/8 against the source's 63/0",
+ 'both stmts shift ix first': "2026-12-07: 63/4 against the source's 63/0",
+ 'both stmts iz first shift': "2026-12-07: 63/10 against the source's 63/0"}

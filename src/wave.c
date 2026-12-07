@@ -616,6 +616,9 @@ static void InitJetSkiWake(void) {
 // `turn = ...` between the y and z stores of prevForward gives dot the original's f6 (119 to 114 masked lines),
 // but reads oddly: left out. `dot * 1000.0f` changed nothing; turn before the three stores,
 // `-(1000.0f * dot - 999.0f)`, grid set after the isWet test or in the shared branch were worse.
+// operand_flow.py's "other" reads of cellZ in the switch's cases are its linear scan crossing case labels (ours
+// writes cellZ's r24 in case 0's slw), not a second copy: cellZ is one value in r28 in the original. mwcc_explain's
+// best graph edit (24 wrong registers to 22) unlinks cellZ from case 0's gridSizeLog2 load: a hypothesis only.
 void UpdateJetSkiWake(void) {
     s32 i;
     s32 j;
@@ -2105,6 +2108,9 @@ static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch) {
 // round the loop is always live, so no statement order can give that: the original would need fewer values in the
 // loop body. Without the inline, col named and the span's start + 1 as a common subexpression (so the copy into col
 // stays) gives 69/3; see the ledger.
+// The table index's add has the original's operand order (iz's term first) only with both clamps as statements and
+// `lbl_803935EC[(iz << 6) + ix]` (`iz * 64 + ix`, `ix + (iz << 6)` or the clamps inline put ix first, as
+// optimizecomm puts the cheaper operand first), but then the column's addi and an fsubs swap (63/4): a lead to combine.
 static inline void WavePatch_ComputeRowNormals(Vec* verts, Vec* n, s32 start, s32 end, s32 dim) {
     s32 col;
     f32 scale;
@@ -2148,16 +2154,21 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 
 // Centers the wave patch on the sea in front of the camera, and lays its vertices on a disc that gets
 // sparser away from the center
-// TODO: 84 wrong lines, 15 with registers masked (74/0 with the first vertex's print below). Floats: in the blend block the original colours
-// the reads of camPos.x and camPos.z before camForward.y's (mwcc_explain: their IR common subexpressions are made
-// in the other order, and blend's temps after the reads of fwd); a named local for camForward.y is propagated away,
-// and t computed first, the downward point in dx/dz or in new locals, the condition reversed or on fwd.y were worse.
-// The temps are made at their second reads, but the downward point in locals before blend, which reads camPos.x
-// again first, still leaves camForward.y as the first of the three temps (92/15), so their order comes from elsewhere.
+// TODO: 76 wrong lines, 15 with registers masked (66/0 with the first vertex's print below).
+// camX and camZ are a guess that only the compiler supports (84/15 without them): the IR's CSE pass makes its
+// temps in the order of the second reads, and the expression propagation moves a single-use local (dx = camPos.x
+// + ...) back to its use, after blend's read of camForward.y; reads at the top of the block give the original's
+// f8-f10. But the block's dx after PSVECNormalize still reads camPos.x itself (camX there: 154/44).
+// Floats left: blend's negation, subtraction and 0.85 are coloured after the reads of fwd in the original (the
+// annealing search numbers them after fwd.z); t computed first (84/15 with camX), the downward point before blend
+// (propagated back), Vec pos/target locals for the 24-byte placeholder (kept on the stack, 210+) were worse.
 // GPRs: in the row loop, start/col, verts, the inner loop's x (r28 in the original) and its strength-reduced pointer;
 // no declaration order gives them (mwcc_explain), nor a start-less span read, a width or span local, v stepped with
 // v++, x += 64 in the body, x from col in the inner loop or a second x variable. The inner loop's x starting from
 // `startX + (col << 6) + 64` or from start, with or without the first vertex's x, compiles the same (84/15).
+// mwcc_sched: with the original's registers the scheduler gives the original's row setup, so its 15 masked lines are
+// the colouring. A fabricated inline placing a vertex (first and loop), with or without one for the bounds, was
+// worse (134/35 at best, its slots break the frame).
 // z = startZ + (row << 6) in the body fixed the setup's tie and the order of z's step (150/21 to 96/0): the IR's
 // strength reduction steps z before row, where a z += 64 in the for comes after it; t clamped into itself and the
 // two stores after the scale lines then took it to 74.
@@ -2245,17 +2256,20 @@ static void BuildWavePatchGrid(WavePatch* patch) {
             dir.z = fwd.z - 0.8f * (up.z * tanHalfFov);
         }
         if (dir.y < -0.05f) {
+            f32 camX = CurWavePatchCamera->camPos.x;
+            f32 camZ = CurWavePatchCamera->camPos.z;
+
             h = CurWavePatchCamera->camPos.y - CurrentWaterLevel;
             blend = 0.0f;
             t = h / -dir.y;
-            centerX = CurWavePatchCamera->camPos.x + t * dir.x;
-            centerZ = CurWavePatchCamera->camPos.z + t * dir.z;
+            centerX = camX + t * dir.x;
+            centerZ = camZ + t * dir.z;
             if (CurWavePatchCamera->camForward.y < -blendStart) {
                 blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - blendStart);
                 blend = blend * blend;
                 t = h / -fwd.y;
-                centerX += blend * ((CurWavePatchCamera->camPos.x + t * fwd.x) - centerX);
-                centerZ += blend * ((CurWavePatchCamera->camPos.z + t * fwd.z) - centerZ);
+                centerX += blend * ((camX + t * fwd.x) - centerX);
+                centerZ += blend * ((camZ + t * fwd.z) - centerZ);
             }
             fwd.y = 0.0f;
             PSVECNormalize(&fwd, &fwd);

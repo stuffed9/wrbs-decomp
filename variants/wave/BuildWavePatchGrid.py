@@ -633,7 +633,721 @@ VARIANTS = {'col_after_vz': [('        v->z = patch->projCenterZ + vz * scale;\n
                                  ('        for (col++, x += 64; col < end; col++, x += 64) {',
                                   '        for (col++, x = startX + (start << 6) + 64; col < end; col++, x += 64) {')],
  'x+64 col+1 in for': [('        for (col++, x += 64; col < end; col++, x += 64) {',
-                        '        for (col = col + 1, x = x + 64; col < end; col++, x += 64) {')]}
+                        '        for (col = col + 1, x = x + 64; col < end; col++, x += 64) {')],
+ 'down point before blend': [('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                              '(straightDown - blendStart);\n'
+                              '                blend = blend * blend;\n'
+                              '                t = h / -fwd.y;\n'
+                              '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                              '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                              '                t = h / -fwd.y;\n'
+                              '                dx = camX + t * fwd.x;\n'
+                              '                dz = camZ + t * fwd.z;\n'
+                              '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                              '(straightDown - blendStart);\n'
+                              '                blend = blend * blend;\n'
+                              '                centerX += blend * (dx - centerX);\n'
+                              '                centerZ += blend * (dz - centerZ);\n')],
+ 'fwd reads before blend': [('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown '
+                             '- blendStart);\n'
+                             '                blend = blend * blend;\n'
+                             '                t = h / -fwd.y;\n'
+                             '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                             '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                             '                t = h / -fwd.y;\n'
+                             '                dx = t * fwd.x;\n'
+                             '                dz = t * fwd.z;\n'
+                             '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown '
+                             '- blendStart);\n'
+                             '                blend = blend * blend;\n'
+                             '                centerX += blend * ((camX + dx) - centerX);\n'
+                             '                centerZ += blend * ((camZ + dz) - centerZ);\n')],
+ 'cam locals after normalize': [('            dx = CurWavePatchCamera->camPos.x - centerX;\n',
+                                 '            dx = camX - centerX;\n'),
+                                ('            dz = CurWavePatchCamera->camPos.z - centerZ;\n',
+                                 '            dz = camZ - centerZ;\n')],
+ 'pos copy=0 h=0 targetfirst=0': [('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n',
+                                   '    Vec pos;\n    Vec target;\n'),
+                                  ('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                   '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                   '\n',
+                                   '            pos.x = CurWavePatchCamera->camPos.x;\n'
+                                   '            pos.z = CurWavePatchCamera->camPos.z;\n'),
+                                  ('            centerX = camX + t * dir.x;\n',
+                                   '            centerX = pos.x + t * dir.x;\n'),
+                                  ('            centerZ = camZ + t * dir.z;\n',
+                                   '            centerZ = pos.z + t * dir.z;\n'),
+                                  ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                t = h / -fwd.y;\n'
+                                   '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                   '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                   '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                t = h / -fwd.y;\n'
+                                   '                target.x = pos.x + t * fwd.x;\n'
+                                   '                target.z = pos.z + t * fwd.z;\n'
+                                   '                centerX += blend * (target.x - centerX);\n'
+                                   '                centerZ += blend * (target.z - centerZ);\n')],
+ 'pos copy=0 h=0 targetfirst=1': [('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n',
+                                   '    Vec pos;\n    Vec target;\n'),
+                                  ('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                   '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                   '\n',
+                                   '            pos.x = CurWavePatchCamera->camPos.x;\n'
+                                   '            pos.z = CurWavePatchCamera->camPos.z;\n'),
+                                  ('            centerX = camX + t * dir.x;\n',
+                                   '            centerX = pos.x + t * dir.x;\n'),
+                                  ('            centerZ = camZ + t * dir.z;\n',
+                                   '            centerZ = pos.z + t * dir.z;\n'),
+                                  ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                t = h / -fwd.y;\n'
+                                   '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                   '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                   '                t = h / -fwd.y;\n'
+                                   '                target.x = pos.x + t * fwd.x;\n'
+                                   '                target.z = pos.z + t * fwd.z;\n'
+                                   '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                centerX += blend * (target.x - centerX);\n'
+                                   '                centerZ += blend * (target.z - centerZ);\n')],
+ 'pos copy=1 h=0 targetfirst=0': [('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n',
+                                   '    Vec pos;\n    Vec target;\n'),
+                                  ('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                   '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                   '\n',
+                                   '            pos = CurWavePatchCamera->camPos;\n'),
+                                  ('            centerX = camX + t * dir.x;\n',
+                                   '            centerX = pos.x + t * dir.x;\n'),
+                                  ('            centerZ = camZ + t * dir.z;\n',
+                                   '            centerZ = pos.z + t * dir.z;\n'),
+                                  ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                t = h / -fwd.y;\n'
+                                   '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                   '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                   '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                t = h / -fwd.y;\n'
+                                   '                target.x = pos.x + t * fwd.x;\n'
+                                   '                target.z = pos.z + t * fwd.z;\n'
+                                   '                centerX += blend * (target.x - centerX);\n'
+                                   '                centerZ += blend * (target.z - centerZ);\n')],
+ 'pos copy=1 h=0 targetfirst=1': [('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n',
+                                   '    Vec pos;\n    Vec target;\n'),
+                                  ('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                   '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                   '\n',
+                                   '            pos = CurWavePatchCamera->camPos;\n'),
+                                  ('            centerX = camX + t * dir.x;\n',
+                                   '            centerX = pos.x + t * dir.x;\n'),
+                                  ('            centerZ = camZ + t * dir.z;\n',
+                                   '            centerZ = pos.z + t * dir.z;\n'),
+                                  ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                t = h / -fwd.y;\n'
+                                   '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                   '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                   '                t = h / -fwd.y;\n'
+                                   '                target.x = pos.x + t * fwd.x;\n'
+                                   '                target.z = pos.z + t * fwd.z;\n'
+                                   '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                centerX += blend * (target.x - centerX);\n'
+                                   '                centerZ += blend * (target.z - centerZ);\n')],
+ 'pos copy=1 h=1 targetfirst=0': [('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n',
+                                   '    Vec pos;\n    Vec target;\n'),
+                                  ('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                   '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                   '\n',
+                                   '            pos = CurWavePatchCamera->camPos;\n'),
+                                  ('            h = CurWavePatchCamera->camPos.y - CurrentWaterLevel;\n',
+                                   '            h = pos.y - CurrentWaterLevel;\n'),
+                                  ('            centerX = camX + t * dir.x;\n',
+                                   '            centerX = pos.x + t * dir.x;\n'),
+                                  ('            centerZ = camZ + t * dir.z;\n',
+                                   '            centerZ = pos.z + t * dir.z;\n'),
+                                  ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                t = h / -fwd.y;\n'
+                                   '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                   '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                   '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                t = h / -fwd.y;\n'
+                                   '                target.x = pos.x + t * fwd.x;\n'
+                                   '                target.z = pos.z + t * fwd.z;\n'
+                                   '                centerX += blend * (target.x - centerX);\n'
+                                   '                centerZ += blend * (target.z - centerZ);\n')],
+ 'pos copy=1 h=1 targetfirst=1': [('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n',
+                                   '    Vec pos;\n    Vec target;\n'),
+                                  ('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                   '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                   '\n',
+                                   '            pos = CurWavePatchCamera->camPos;\n'),
+                                  ('            h = CurWavePatchCamera->camPos.y - CurrentWaterLevel;\n',
+                                   '            h = pos.y - CurrentWaterLevel;\n'),
+                                  ('            centerX = camX + t * dir.x;\n',
+                                   '            centerX = pos.x + t * dir.x;\n'),
+                                  ('            centerZ = camZ + t * dir.z;\n',
+                                   '            centerZ = pos.z + t * dir.z;\n'),
+                                  ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                t = h / -fwd.y;\n'
+                                   '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                   '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                   '                t = h / -fwd.y;\n'
+                                   '                target.x = pos.x + t * fwd.x;\n'
+                                   '                target.z = pos.z + t * fwd.z;\n'
+                                   '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                centerX += blend * (target.x - centerX);\n'
+                                   '                centerZ += blend * (target.z - centerZ);\n')],
+ 'pos copy target y': [('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n',
+                        '    Vec pos;\n    Vec target;\n'),
+                       ('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                        '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                        '\n',
+                        '            pos = CurWavePatchCamera->camPos;\n'),
+                       ('            h = CurWavePatchCamera->camPos.y - CurrentWaterLevel;\n',
+                        '            h = pos.y - CurrentWaterLevel;\n'),
+                       ('            centerX = camX + t * dir.x;\n', '            centerX = pos.x + t * dir.x;\n'),
+                       ('            centerZ = camZ + t * dir.z;\n', '            centerZ = pos.z + t * dir.z;\n'),
+                       ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                        'blendStart);\n'
+                        '                blend = blend * blend;\n'
+                        '                t = h / -fwd.y;\n'
+                        '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                        '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                        '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                        'blendStart);\n'
+                        '                blend = blend * blend;\n'
+                        '                t = h / -fwd.y;\n'
+                        '                target.x = pos.x + t * fwd.x;\n'
+                        '                target.y = CurrentWaterLevel;\n'
+                        '                target.z = pos.z + t * fwd.z;\n'
+                        '                centerX += blend * (target.x - centerX);\n'
+                        '                centerZ += blend * (target.z - centerZ);\n')],
+ 'target only, cam locals': [('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n',
+                              '    Vec target;\n    u8 _[12];\n'),
+                             ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                              '(straightDown - blendStart);\n'
+                              '                blend = blend * blend;\n'
+                              '                t = h / -fwd.y;\n'
+                              '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                              '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                              '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                              '(straightDown - blendStart);\n'
+                              '                blend = blend * blend;\n'
+                              '                t = h / -fwd.y;\n'
+                              '                target.x = camX + t * fwd.x;\n'
+                              '                target.z = camZ + t * fwd.z;\n'
+                              '                centerX += blend * (target.x - centerX);\n'
+                              '                centerZ += blend * (target.z - centerZ);\n')],
+ 'target first only, cam locals': [('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n',
+                                    '    Vec target;\n    u8 _[12];\n'),
+                                   ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                    '(straightDown - blendStart);\n'
+                                    '                blend = blend * blend;\n'
+                                    '                t = h / -fwd.y;\n'
+                                    '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                    '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                    '                t = h / -fwd.y;\n'
+                                    '                target.x = camX + t * fwd.x;\n'
+                                    '                target.z = camZ + t * fwd.z;\n'
+                                    '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                    '(straightDown - blendStart);\n'
+                                    '                blend = blend * blend;\n'
+                                    '                centerX += blend * (target.x - centerX);\n'
+                                    '                centerZ += blend * (target.z - centerZ);\n')],
+ 'camY too': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+               '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+               '\n',
+               '            f32 camX = CurWavePatchCamera->camPos.x;\n'
+               '            f32 camY = CurWavePatchCamera->camPos.y;\n'
+               '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+               '\n'),
+              ('            h = CurWavePatchCamera->camPos.y - CurrentWaterLevel;\n',
+               '            h = camY - CurrentWaterLevel;\n')],
+ 'z then x': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+               '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+               '\n',
+               '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+               '            f32 camX = CurWavePatchCamera->camPos.x;\n'
+               '\n')],
+ 'place': [('// Centers the wave patch on the sea in front of the camera',
+            '// fabricated\n'
+            'static inline void PlaceWavePatchVertex(WavePatch* patch, Vec* v, s32 x, s32 z) {\n'
+            '    s32 vx;\n'
+            '    s32 vz;\n'
+            '    f32 scale;\n'
+            '\n'
+            '    v->y = 0.0f;\n'
+            '    vx = x - patch->projCenterX;\n'
+            '    vz = z - patch->projCenterZ;\n'
+            '    scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+            '    v->x = patch->projCenterX + vx * scale;\n'
+            '    v->z = patch->projCenterZ + vz * scale;\n'
+            '}\n'
+            '\n'
+            '// Centers the wave patch on the sea in front of the camera'),
+           ('        verts[col].y = 0.0f;\n'
+            '        vx = x - patch->projCenterX;\n'
+            '        vz = z - patch->projCenterZ;\n'
+            '        scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+            '        verts[col].x = patch->projCenterX + vx * scale;\n'
+            '        verts[col].z = patch->projCenterZ + vz * scale;\n',
+            '        PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+           ('            v = &verts[col];\n'
+            '            v->y = 0.0f;\n'
+            '            vx = x - patch->projCenterX;\n'
+            '            vz = z - patch->projCenterZ;\n'
+            '            scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+            '            v->x = patch->projCenterX + vx * scale;\n'
+            '            v->z = patch->projCenterZ + vz * scale;\n',
+            '            PlaceWavePatchVertex(patch, &verts[col], x, z);\n')],
+ 'place+bounds': [('// Centers the wave patch on the sea in front of the camera',
+                   '// fabricated\n'
+                   'static inline void PlaceWavePatchVertex(WavePatch* patch, Vec* v, s32 x, s32 z) {\n'
+                   '    s32 vx;\n'
+                   '    s32 vz;\n'
+                   '    f32 scale;\n'
+                   '\n'
+                   '    v->y = 0.0f;\n'
+                   '    vx = x - patch->projCenterX;\n'
+                   '    vz = z - patch->projCenterZ;\n'
+                   '    scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                   '    v->x = patch->projCenterX + vx * scale;\n'
+                   '    v->z = patch->projCenterZ + vz * scale;\n'
+                   '}\n'
+                   '\n'
+                   '// Centers the wave patch on the sea in front of the camera'),
+                  ('        verts[col].y = 0.0f;\n'
+                   '        vx = x - patch->projCenterX;\n'
+                   '        vz = z - patch->projCenterZ;\n'
+                   '        scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                   '        verts[col].x = patch->projCenterX + vx * scale;\n'
+                   '        verts[col].z = patch->projCenterZ + vz * scale;\n',
+                   '        PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                  ('            v = &verts[col];\n'
+                   '            v->y = 0.0f;\n'
+                   '            vx = x - patch->projCenterX;\n'
+                   '            vz = z - patch->projCenterZ;\n'
+                   '            scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                   '            v->x = patch->projCenterX + vx * scale;\n'
+                   '            v->z = patch->projCenterZ + vz * scale;\n',
+                   '            PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                  ('// Centers the wave patch on the sea in front of the camera',
+                   '// fabricated\n'
+                   'static inline void GrowWavePatchBounds(WavePatch* patch, Vec* v) {\n'
+                   '    s32 vx = v->x;\n'
+                   '    s32 vz = v->z;\n'
+                   '\n'
+                   '    patch->minX = GROW_MIN(patch->minX, vx);\n'
+                   '    patch->maxX = GROW_MAX(patch->maxX, vx);\n'
+                   '    patch->minZ = GROW_MIN(patch->minZ, vz);\n'
+                   '    patch->maxZ = GROW_MAX(patch->maxZ, vz);\n'
+                   '}\n'
+                   '\n'
+                   '// Centers the wave patch on the sea in front of the camera'),
+                  ('        vx = verts[col].x;\n'
+                   '        vz = verts[col].z;\n'
+                   '        patch->minX = GROW_MIN(patch->minX, vx);\n'
+                   '        patch->maxX = GROW_MAX(patch->maxX, vx);\n'
+                   '        patch->minZ = GROW_MIN(patch->minZ, vz);\n'
+                   '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n',
+                   '        GrowWavePatchBounds(patch, &verts[col]);\n'),
+                  ('        v = &verts[col - 1];\n'
+                   '        vx = v->x;\n'
+                   '        vz = v->z;\n'
+                   '        patch->minX = GROW_MIN(patch->minX, vx);\n'
+                   '        patch->maxX = GROW_MAX(patch->maxX, vx);\n'
+                   '        patch->minZ = GROW_MIN(patch->minZ, vz);\n'
+                   '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n',
+                   '        GrowWavePatchBounds(patch, &verts[col - 1]);\n')],
+ 'place no8': [('// Centers the wave patch on the sea in front of the camera',
+                '// fabricated\n'
+                'static inline void PlaceWavePatchVertex(WavePatch* patch, Vec* v, s32 x, s32 z) {\n'
+                '    s32 vx;\n'
+                '    s32 vz;\n'
+                '    f32 scale;\n'
+                '\n'
+                '    v->y = 0.0f;\n'
+                '    vx = x - patch->projCenterX;\n'
+                '    vz = z - patch->projCenterZ;\n'
+                '    scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                '    v->x = patch->projCenterX + vx * scale;\n'
+                '    v->z = patch->projCenterZ + vz * scale;\n'
+                '}\n'
+                '\n'
+                '// Centers the wave patch on the sea in front of the camera'),
+               ('        verts[col].y = 0.0f;\n'
+                '        vx = x - patch->projCenterX;\n'
+                '        vz = z - patch->projCenterZ;\n'
+                '        scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                '        verts[col].x = patch->projCenterX + vx * scale;\n'
+                '        verts[col].z = patch->projCenterZ + vz * scale;\n',
+                '        PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+               ('            v = &verts[col];\n'
+                '            v->y = 0.0f;\n'
+                '            vx = x - patch->projCenterX;\n'
+                '            vz = z - patch->projCenterZ;\n'
+                '            scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                '            v->x = patch->projCenterX + vx * scale;\n'
+                '            v->z = patch->projCenterZ + vz * scale;\n',
+                '            PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+               ('        PAD_STACK(8);\n\n', '')],
+ 'place+bounds no8': [('// Centers the wave patch on the sea in front of the camera',
+                       '// fabricated\n'
+                       'static inline void PlaceWavePatchVertex(WavePatch* patch, Vec* v, s32 x, s32 z) {\n'
+                       '    s32 vx;\n'
+                       '    s32 vz;\n'
+                       '    f32 scale;\n'
+                       '\n'
+                       '    v->y = 0.0f;\n'
+                       '    vx = x - patch->projCenterX;\n'
+                       '    vz = z - patch->projCenterZ;\n'
+                       '    scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                       '    v->x = patch->projCenterX + vx * scale;\n'
+                       '    v->z = patch->projCenterZ + vz * scale;\n'
+                       '}\n'
+                       '\n'
+                       '// Centers the wave patch on the sea in front of the camera'),
+                      ('        verts[col].y = 0.0f;\n'
+                       '        vx = x - patch->projCenterX;\n'
+                       '        vz = z - patch->projCenterZ;\n'
+                       '        scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                       '        verts[col].x = patch->projCenterX + vx * scale;\n'
+                       '        verts[col].z = patch->projCenterZ + vz * scale;\n',
+                       '        PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                      ('            v = &verts[col];\n'
+                       '            v->y = 0.0f;\n'
+                       '            vx = x - patch->projCenterX;\n'
+                       '            vz = z - patch->projCenterZ;\n'
+                       '            scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                       '            v->x = patch->projCenterX + vx * scale;\n'
+                       '            v->z = patch->projCenterZ + vz * scale;\n',
+                       '            PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                      ('// Centers the wave patch on the sea in front of the camera',
+                       '// fabricated\n'
+                       'static inline void GrowWavePatchBounds(WavePatch* patch, Vec* v) {\n'
+                       '    s32 vx = v->x;\n'
+                       '    s32 vz = v->z;\n'
+                       '\n'
+                       '    patch->minX = GROW_MIN(patch->minX, vx);\n'
+                       '    patch->maxX = GROW_MAX(patch->maxX, vx);\n'
+                       '    patch->minZ = GROW_MIN(patch->minZ, vz);\n'
+                       '    patch->maxZ = GROW_MAX(patch->maxZ, vz);\n'
+                       '}\n'
+                       '\n'
+                       '// Centers the wave patch on the sea in front of the camera'),
+                      ('        vx = verts[col].x;\n'
+                       '        vz = verts[col].z;\n'
+                       '        patch->minX = GROW_MIN(patch->minX, vx);\n'
+                       '        patch->maxX = GROW_MAX(patch->maxX, vx);\n'
+                       '        patch->minZ = GROW_MIN(patch->minZ, vz);\n'
+                       '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n',
+                       '        GrowWavePatchBounds(patch, &verts[col]);\n'),
+                      ('        v = &verts[col - 1];\n'
+                       '        vx = v->x;\n'
+                       '        vz = v->z;\n'
+                       '        patch->minX = GROW_MIN(patch->minX, vx);\n'
+                       '        patch->maxX = GROW_MAX(patch->maxX, vx);\n'
+                       '        patch->minZ = GROW_MIN(patch->minZ, vz);\n'
+                       '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n',
+                       '        GrowWavePatchBounds(patch, &verts[col - 1]);\n'),
+                      ('        PAD_STACK(8);\n\n', '')],
+ 'place no24': [('// Centers the wave patch on the sea in front of the camera',
+                 '// fabricated\n'
+                 'static inline void PlaceWavePatchVertex(WavePatch* patch, Vec* v, s32 x, s32 z) {\n'
+                 '    s32 vx;\n'
+                 '    s32 vz;\n'
+                 '    f32 scale;\n'
+                 '\n'
+                 '    v->y = 0.0f;\n'
+                 '    vx = x - patch->projCenterX;\n'
+                 '    vz = z - patch->projCenterZ;\n'
+                 '    scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                 '    v->x = patch->projCenterX + vx * scale;\n'
+                 '    v->z = patch->projCenterZ + vz * scale;\n'
+                 '}\n'
+                 '\n'
+                 '// Centers the wave patch on the sea in front of the camera'),
+                ('        verts[col].y = 0.0f;\n'
+                 '        vx = x - patch->projCenterX;\n'
+                 '        vz = z - patch->projCenterZ;\n'
+                 '        scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                 '        verts[col].x = patch->projCenterX + vx * scale;\n'
+                 '        verts[col].z = patch->projCenterZ + vz * scale;\n',
+                 '        PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                ('            v = &verts[col];\n'
+                 '            v->y = 0.0f;\n'
+                 '            vx = x - patch->projCenterX;\n'
+                 '            vz = z - patch->projCenterZ;\n'
+                 '            scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                 '            v->x = patch->projCenterX + vx * scale;\n'
+                 '            v->z = patch->projCenterZ + vz * scale;\n',
+                 '            PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                ('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n', '')],
+ 'place+bounds no24': [('// Centers the wave patch on the sea in front of the camera',
+                        '// fabricated\n'
+                        'static inline void PlaceWavePatchVertex(WavePatch* patch, Vec* v, s32 x, s32 z) {\n'
+                        '    s32 vx;\n'
+                        '    s32 vz;\n'
+                        '    f32 scale;\n'
+                        '\n'
+                        '    v->y = 0.0f;\n'
+                        '    vx = x - patch->projCenterX;\n'
+                        '    vz = z - patch->projCenterZ;\n'
+                        '    scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                        '    v->x = patch->projCenterX + vx * scale;\n'
+                        '    v->z = patch->projCenterZ + vz * scale;\n'
+                        '}\n'
+                        '\n'
+                        '// Centers the wave patch on the sea in front of the camera'),
+                       ('        verts[col].y = 0.0f;\n'
+                        '        vx = x - patch->projCenterX;\n'
+                        '        vz = z - patch->projCenterZ;\n'
+                        '        scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                        '        verts[col].x = patch->projCenterX + vx * scale;\n'
+                        '        verts[col].z = patch->projCenterZ + vz * scale;\n',
+                        '        PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                       ('            v = &verts[col];\n'
+                        '            v->y = 0.0f;\n'
+                        '            vx = x - patch->projCenterX;\n'
+                        '            vz = z - patch->projCenterZ;\n'
+                        '            scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                        '            v->x = patch->projCenterX + vx * scale;\n'
+                        '            v->z = patch->projCenterZ + vz * scale;\n',
+                        '            PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                       ('// Centers the wave patch on the sea in front of the camera',
+                        '// fabricated\n'
+                        'static inline void GrowWavePatchBounds(WavePatch* patch, Vec* v) {\n'
+                        '    s32 vx = v->x;\n'
+                        '    s32 vz = v->z;\n'
+                        '\n'
+                        '    patch->minX = GROW_MIN(patch->minX, vx);\n'
+                        '    patch->maxX = GROW_MAX(patch->maxX, vx);\n'
+                        '    patch->minZ = GROW_MIN(patch->minZ, vz);\n'
+                        '    patch->maxZ = GROW_MAX(patch->maxZ, vz);\n'
+                        '}\n'
+                        '\n'
+                        '// Centers the wave patch on the sea in front of the camera'),
+                       ('        vx = verts[col].x;\n'
+                        '        vz = verts[col].z;\n'
+                        '        patch->minX = GROW_MIN(patch->minX, vx);\n'
+                        '        patch->maxX = GROW_MAX(patch->maxX, vx);\n'
+                        '        patch->minZ = GROW_MIN(patch->minZ, vz);\n'
+                        '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n',
+                        '        GrowWavePatchBounds(patch, &verts[col]);\n'),
+                       ('        v = &verts[col - 1];\n'
+                        '        vx = v->x;\n'
+                        '        vz = v->z;\n'
+                        '        patch->minX = GROW_MIN(patch->minX, vx);\n'
+                        '        patch->maxX = GROW_MAX(patch->maxX, vx);\n'
+                        '        patch->minZ = GROW_MIN(patch->minZ, vz);\n'
+                        '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n',
+                        '        GrowWavePatchBounds(patch, &verts[col - 1]);\n'),
+                       ('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n', '')],
+ 'place nopads': [('// Centers the wave patch on the sea in front of the camera',
+                   '// fabricated\n'
+                   'static inline void PlaceWavePatchVertex(WavePatch* patch, Vec* v, s32 x, s32 z) {\n'
+                   '    s32 vx;\n'
+                   '    s32 vz;\n'
+                   '    f32 scale;\n'
+                   '\n'
+                   '    v->y = 0.0f;\n'
+                   '    vx = x - patch->projCenterX;\n'
+                   '    vz = z - patch->projCenterZ;\n'
+                   '    scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                   '    v->x = patch->projCenterX + vx * scale;\n'
+                   '    v->z = patch->projCenterZ + vz * scale;\n'
+                   '}\n'
+                   '\n'
+                   '// Centers the wave patch on the sea in front of the camera'),
+                  ('        verts[col].y = 0.0f;\n'
+                   '        vx = x - patch->projCenterX;\n'
+                   '        vz = z - patch->projCenterZ;\n'
+                   '        scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                   '        verts[col].x = patch->projCenterX + vx * scale;\n'
+                   '        verts[col].z = patch->projCenterZ + vz * scale;\n',
+                   '        PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                  ('            v = &verts[col];\n'
+                   '            v->y = 0.0f;\n'
+                   '            vx = x - patch->projCenterX;\n'
+                   '            vz = z - patch->projCenterZ;\n'
+                   '            scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                   '            v->x = patch->projCenterX + vx * scale;\n'
+                   '            v->z = patch->projCenterZ + vz * scale;\n',
+                   '            PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                  ('        PAD_STACK(8);\n\n', ''),
+                  ('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n', '')],
+ 'place+bounds nopads': [('// Centers the wave patch on the sea in front of the camera',
+                          '// fabricated\n'
+                          'static inline void PlaceWavePatchVertex(WavePatch* patch, Vec* v, s32 x, s32 z) {\n'
+                          '    s32 vx;\n'
+                          '    s32 vz;\n'
+                          '    f32 scale;\n'
+                          '\n'
+                          '    v->y = 0.0f;\n'
+                          '    vx = x - patch->projCenterX;\n'
+                          '    vz = z - patch->projCenterZ;\n'
+                          '    scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                          '    v->x = patch->projCenterX + vx * scale;\n'
+                          '    v->z = patch->projCenterZ + vz * scale;\n'
+                          '}\n'
+                          '\n'
+                          '// Centers the wave patch on the sea in front of the camera'),
+                         ('        verts[col].y = 0.0f;\n'
+                          '        vx = x - patch->projCenterX;\n'
+                          '        vz = z - patch->projCenterZ;\n'
+                          '        scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                          '        verts[col].x = patch->projCenterX + vx * scale;\n'
+                          '        verts[col].z = patch->projCenterZ + vz * scale;\n',
+                          '        PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                         ('            v = &verts[col];\n'
+                          '            v->y = 0.0f;\n'
+                          '            vx = x - patch->projCenterX;\n'
+                          '            vz = z - patch->projCenterZ;\n'
+                          '            scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                          '            v->x = patch->projCenterX + vx * scale;\n'
+                          '            v->z = patch->projCenterZ + vz * scale;\n',
+                          '            PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                         ('// Centers the wave patch on the sea in front of the camera',
+                          '// fabricated\n'
+                          'static inline void GrowWavePatchBounds(WavePatch* patch, Vec* v) {\n'
+                          '    s32 vx = v->x;\n'
+                          '    s32 vz = v->z;\n'
+                          '\n'
+                          '    patch->minX = GROW_MIN(patch->minX, vx);\n'
+                          '    patch->maxX = GROW_MAX(patch->maxX, vx);\n'
+                          '    patch->minZ = GROW_MIN(patch->minZ, vz);\n'
+                          '    patch->maxZ = GROW_MAX(patch->maxZ, vz);\n'
+                          '}\n'
+                          '\n'
+                          '// Centers the wave patch on the sea in front of the camera'),
+                         ('        vx = verts[col].x;\n'
+                          '        vz = verts[col].z;\n'
+                          '        patch->minX = GROW_MIN(patch->minX, vx);\n'
+                          '        patch->maxX = GROW_MAX(patch->maxX, vx);\n'
+                          '        patch->minZ = GROW_MIN(patch->minZ, vz);\n'
+                          '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n',
+                          '        GrowWavePatchBounds(patch, &verts[col]);\n'),
+                         ('        v = &verts[col - 1];\n'
+                          '        vx = v->x;\n'
+                          '        vz = v->z;\n'
+                          '        patch->minX = GROW_MIN(patch->minX, vx);\n'
+                          '        patch->maxX = GROW_MAX(patch->maxX, vx);\n'
+                          '        patch->minZ = GROW_MIN(patch->minZ, vz);\n'
+                          '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n',
+                          '        GrowWavePatchBounds(patch, &verts[col - 1]);\n'),
+                         ('        PAD_STACK(8);\n\n', ''),
+                         ('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n', '')],
+ 'place pad12': [('// Centers the wave patch on the sea in front of the camera',
+                  '// fabricated\n'
+                  'static inline void PlaceWavePatchVertex(WavePatch* patch, Vec* v, s32 x, s32 z) {\n'
+                  '    s32 vx;\n'
+                  '    s32 vz;\n'
+                  '    f32 scale;\n'
+                  '\n'
+                  '    v->y = 0.0f;\n'
+                  '    vx = x - patch->projCenterX;\n'
+                  '    vz = z - patch->projCenterZ;\n'
+                  '    scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                  '    v->x = patch->projCenterX + vx * scale;\n'
+                  '    v->z = patch->projCenterZ + vz * scale;\n'
+                  '}\n'
+                  '\n'
+                  '// Centers the wave patch on the sea in front of the camera'),
+                 ('        verts[col].y = 0.0f;\n'
+                  '        vx = x - patch->projCenterX;\n'
+                  '        vz = z - patch->projCenterZ;\n'
+                  '        scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                  '        verts[col].x = patch->projCenterX + vx * scale;\n'
+                  '        verts[col].z = patch->projCenterZ + vz * scale;\n',
+                  '        PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                 ('            v = &verts[col];\n'
+                  '            v->y = 0.0f;\n'
+                  '            vx = x - patch->projCenterX;\n'
+                  '            vz = z - patch->projCenterZ;\n'
+                  '            scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                  '            v->x = patch->projCenterX + vx * scale;\n'
+                  '            v->z = patch->projCenterZ + vz * scale;\n',
+                  '            PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                 ('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n', '    u8 _[12];\n')],
+ 'place+bounds pad12': [('// Centers the wave patch on the sea in front of the camera',
+                         '// fabricated\n'
+                         'static inline void PlaceWavePatchVertex(WavePatch* patch, Vec* v, s32 x, s32 z) {\n'
+                         '    s32 vx;\n'
+                         '    s32 vz;\n'
+                         '    f32 scale;\n'
+                         '\n'
+                         '    v->y = 0.0f;\n'
+                         '    vx = x - patch->projCenterX;\n'
+                         '    vz = z - patch->projCenterZ;\n'
+                         '    scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                         '    v->x = patch->projCenterX + vx * scale;\n'
+                         '    v->z = patch->projCenterZ + vz * scale;\n'
+                         '}\n'
+                         '\n'
+                         '// Centers the wave patch on the sea in front of the camera'),
+                        ('        verts[col].y = 0.0f;\n'
+                         '        vx = x - patch->projCenterX;\n'
+                         '        vz = z - patch->projCenterZ;\n'
+                         '        scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                         '        verts[col].x = patch->projCenterX + vx * scale;\n'
+                         '        verts[col].z = patch->projCenterZ + vz * scale;\n',
+                         '        PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                        ('            v = &verts[col];\n'
+                         '            v->y = 0.0f;\n'
+                         '            vx = x - patch->projCenterX;\n'
+                         '            vz = z - patch->projCenterZ;\n'
+                         '            scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);\n'
+                         '            v->x = patch->projCenterX + vx * scale;\n'
+                         '            v->z = patch->projCenterZ + vz * scale;\n',
+                         '            PlaceWavePatchVertex(patch, &verts[col], x, z);\n'),
+                        ('// Centers the wave patch on the sea in front of the camera',
+                         '// fabricated\n'
+                         'static inline void GrowWavePatchBounds(WavePatch* patch, Vec* v) {\n'
+                         '    s32 vx = v->x;\n'
+                         '    s32 vz = v->z;\n'
+                         '\n'
+                         '    patch->minX = GROW_MIN(patch->minX, vx);\n'
+                         '    patch->maxX = GROW_MAX(patch->maxX, vx);\n'
+                         '    patch->minZ = GROW_MIN(patch->minZ, vz);\n'
+                         '    patch->maxZ = GROW_MAX(patch->maxZ, vz);\n'
+                         '}\n'
+                         '\n'
+                         '// Centers the wave patch on the sea in front of the camera'),
+                        ('        vx = verts[col].x;\n'
+                         '        vz = verts[col].z;\n'
+                         '        patch->minX = GROW_MIN(patch->minX, vx);\n'
+                         '        patch->maxX = GROW_MAX(patch->maxX, vx);\n'
+                         '        patch->minZ = GROW_MIN(patch->minZ, vz);\n'
+                         '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n',
+                         '        GrowWavePatchBounds(patch, &verts[col]);\n'),
+                        ('        v = &verts[col - 1];\n'
+                         '        vx = v->x;\n'
+                         '        vz = v->z;\n'
+                         '        patch->minX = GROW_MIN(patch->minX, vx);\n'
+                         '        patch->maxX = GROW_MAX(patch->maxX, vx);\n'
+                         '        patch->minZ = GROW_MIN(patch->minZ, vz);\n'
+                         '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n',
+                         '        GrowWavePatchBounds(patch, &verts[col - 1]);\n'),
+                        ('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n', '    u8 _[12];\n')]}
 
 TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded from an earlier agent's scratch file",
  'colx_after_vz': "2026-12-04: 180/51 against the source's 180/46; seeded from an earlier agent's scratch file",
@@ -691,7 +1405,7 @@ TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded
  'dy_h': "2026-12-06: 201/34 against the source's 150/21",
  'dist_h': "2026-12-06: 201/34 against the source's 150/21",
  't_neg': "2026-12-06: 168/32 against the source's 150/21",
- 't before blend': "2026-12-07: 82/0 against the source's 74/0; 2026-12-07 session after z from row",
+ 't before blend': "2026-12-07: 84/15 against the source's 76/15",
  'blend *=': "2026-12-07: 74/0 against the source's 74/0; 2026-12-07 session after z from row",
  'neg cond': "2026-12-07: 81/6 against the source's 74/0; 2026-12-07 session after z from row",
  'center explicit': "2026-12-07: 74/0 against the source's 74/0; 2026-12-07 session after z from row",
@@ -748,4 +1462,28 @@ TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded
  'x init start+1': "2026-12-07: 96/26 against the source's 84/15",
  'no first x, init from expr': "2026-12-07: 84/15 against the source's 84/15",
  'no first x, init from start': "2026-12-07: 84/15 against the source's 84/15",
- 'x+64 col+1 in for': "2026-12-07: 84/15 against the source's 84/15"}
+ 'x+64 col+1 in for': "2026-12-07: 84/15 against the source's 84/15",
+ 'down point before blend': "2026-12-07: 84/15 against the source's 76/15",
+ 'fwd reads before blend': "2026-12-07: 84/15 against the source's 76/15",
+ 'cam locals after normalize': "2026-12-07: 154/44 against the source's 76/15",
+ 'pos copy=0 h=0 targetfirst=0': "2026-12-07: 210/159 against the source's 76/15",
+ 'pos copy=0 h=0 targetfirst=1': "2026-12-07: 218/159 against the source's 76/15",
+ 'pos copy=1 h=0 targetfirst=0': "2026-12-07: 235/177 against the source's 76/15",
+ 'pos copy=1 h=0 targetfirst=1': "2026-12-07: 248/177 against the source's 76/15",
+ 'pos copy=1 h=1 targetfirst=0': "2026-12-07: 235/177 against the source's 76/15",
+ 'pos copy=1 h=1 targetfirst=1': "2026-12-07: 248/177 against the source's 76/15",
+ 'pos copy target y': "2026-12-07: 255/178 against the source's 76/15",
+ 'target only, cam locals': "2026-12-07: 210/159 against the source's 76/15",
+ 'target first only, cam locals': "2026-12-07: 218/159 against the source's 76/15",
+ 'camY too': "2026-12-07: 113/54 against the source's 76/15",
+ 'z then x': "2026-12-07: 78/17 against the source's 76/15",
+ 'place': "2026-12-07: 134/35 against the source's 76/15",
+ 'place+bounds': "2026-12-07: 258/133 against the source's 76/15",
+ 'place no8': "2026-12-07: 244/162 against the source's 76/15",
+ 'place+bounds no8': "2026-12-07: 285/167 against the source's 76/15",
+ 'place no24': "2026-12-07: 213/134 against the source's 76/15",
+ 'place+bounds no24': "2026-12-07: 268/140 against the source's 76/15",
+ 'place nopads': "2026-12-07: 232/154 against the source's 76/15",
+ 'place+bounds nopads': "2026-12-07: 287/169 against the source's 76/15",
+ 'place pad12': "2026-12-07: 225/140 against the source's 76/15",
+ 'place+bounds pad12': "2026-12-07: 183/39 against the source's 76/15"}
