@@ -5667,6 +5667,10 @@ void DrawChampionshipDayWeatherTable(void) {
 // `iconX = 118;` before the second loop with `x + iconX`, as in DrawChampionshipDayWeatherTable, compiles the same;
 // its `frameX = 42;` there too breaks the x + frameX CSE (157). x set by a ternary, a default, or the test inverted,
 // and each constant set before SetFont or before the if, are no better.
+// Shared code as a static inline with parameters (melee's copies that coalesce) is worse in every shape tried: the
+// past-row sprites (91), the future-row branch (42), the points with buf passed in (96), the slide x (50), and the
+// whole first loop (167, frame); the last gives the first 11 preheader lines only by moving total's definition into
+// the preheader as a parameter copy, as `total = 0;` there does.
 // `step` gives the original's unused slot above x, as in the weather fade-ins (DrawStuntModeCourseSelectWeatherFadeIn).
 // DrawChampionshipDayWeatherTable while the course select fades in: the left column slides in and the
 // points fade in.
