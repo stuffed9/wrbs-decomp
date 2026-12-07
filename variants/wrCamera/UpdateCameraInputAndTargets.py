@@ -169,7 +169,40 @@ VARIANTS = {'test_nocast': [('if (CameraControllers[i].follow.followTarget[1] < 
                              ('        if (JetSkis[PlayerWindowToRender].turboFramesLeft != 0) {\n',
                               '        ski = JetSkis;\n'
                               '        ski += PlayerWindowToRender;\n'
-                              '        if (ski->turboFramesLeft != 0) {\n')]}
+                              '        if (ski->turboFramesLeft != 0) {\n')],
+ 'helper_ptr_skis': [('void UpdateCameraInputAndTargets(void) {',
+                      'static inline s32 HasTurbo(JetSki* ski) {\n'
+                      '    return ski->turboFramesLeft != 0;\n'
+                      '}\n'
+                      '\n'
+                      'void UpdateCameraInputAndTargets(void) {'),
+                     ('if (skis[PlayerWindowToRender].turboFramesLeft != 0) {',
+                      'if (HasTurbo(&skis[PlayerWindowToRender])) {')],
+ 'helper_ptr_plain': [('    JetSki* skis = JetSkis;\n', ''),
+                      ('void UpdateCameraInputAndTargets(void) {',
+                       'static inline s32 HasTurbo(JetSki* ski) {\n'
+                       '    return ski->turboFramesLeft != 0;\n'
+                       '}\n'
+                       '\n'
+                       'void UpdateCameraInputAndTargets(void) {'),
+                      ('if (skis[PlayerWindowToRender].turboFramesLeft != 0) {',
+                       'if (HasTurbo(&JetSkis[PlayerWindowToRender])) {')],
+ 'helper_idx': [('    JetSki* skis = JetSkis;\n', ''),
+                ('void UpdateCameraInputAndTargets(void) {',
+                 'static inline s32 HasTurbo(s16 player) {\n'
+                 '    return JetSkis[player].turboFramesLeft != 0;\n'
+                 '}\n'
+                 '\n'
+                 'void UpdateCameraInputAndTargets(void) {'),
+                ('if (skis[PlayerWindowToRender].turboFramesLeft != 0) {', 'if (HasTurbo(PlayerWindowToRender)) {')],
+ 'skis_plus': [('if (skis[PlayerWindowToRender].turboFramesLeft != 0) {',
+                'if ((skis + PlayerWindowToRender)->turboFramesLeft != 0) {')],
+ 'skis_first_elem': [('    JetSki* skis = JetSkis;\n', '    JetSki* skis = &JetSkis[0];\n')],
+ 'unused_skis': [('if (skis[PlayerWindowToRender].turboFramesLeft != 0) {',
+                  'if (JetSkis[PlayerWindowToRender].turboFramesLeft != 0) {')],
+ 'outer_ski_assign': [('    JetSki* skis = JetSkis;\n', '    JetSki* skis = JetSkis;\n    JetSki* ski;\n'),
+                      ('        if (skis[PlayerWindowToRender].turboFramesLeft != 0) {\n',
+                       '        ski = &skis[PlayerWindowToRender];\n        if (ski->turboFramesLeft != 0) {\n')]}
 
 TRIED = {'test_nocast': "2026-12-04: 77/50 against the source's 33/17; seeded from an earlier agent's scratch file",
  'curve_u16': "2026-12-04: 60/45 against the source's 33/17; seeded from an earlier agent's scratch file",
@@ -193,4 +226,11 @@ TRIED = {'test_nocast': "2026-12-04: 77/50 against the source's 33/17; seeded fr
  'turbo_else': "2026-12-07: 134/74 against the source's 12/12",
  'skis_ski_in_test': "2026-12-07: 0/0 against the source's 12/12; fakematch",
  'skis_ski_pluseq': "2026-12-07: 0/0 against the source's 12/12; fakematch",
- 'loop_ski_pluseq_noouter': "2026-12-07: 12/12 against the source's 12/12; fakematch"}
+ 'loop_ski_pluseq_noouter': "2026-12-07: 12/12 against the source's 12/12; fakematch",
+ 'helper_ptr_skis': "2026-12-07: 19/19 against the source's 3/3",
+ 'helper_ptr_plain': "2026-12-07: 20/19 against the source's 3/3",
+ 'helper_idx': "2026-12-07: 20/19 against the source's 3/3",
+ 'skis_plus': "2026-12-07: 3/3 against the source's 3/3",
+ 'skis_first_elem': "2026-12-07: 3/3 against the source's 3/3",
+ 'unused_skis': "2026-12-07: 20/19 against the source's 3/3",
+ 'outer_ski_assign': "2026-12-07: 19/19 against the source's 3/3"}

@@ -542,6 +542,10 @@ void UpdateCameraImpactWobble(s32 player) {
 // can't propagate: `(ski = &skis[...])->turboFramesLeft` or `ski = skis; ski += PlayerWindowToRender;` (both 0,
 // fakematches); a plain `ski = &skis[...];` is propagated, and `ski = &JetSkis[PlayerWindowToRender]` before the
 // loop is 30.
+// Why (refs/mwcc Operands_Add): a base in a register plus the index makes an indexed operand, and the field
+// offset is then added to the index (`addi; lwzx`); only a symbol (`JetSkis` itself, 12) or an unpropagated row
+// pointer gives `add; lwz 0xcb8`. So `skis` is probably wrong and the early address has another cause. Tried
+// (2026-12-07, no gain): inline helpers on the row pointer or the index, `skis + i`, `&JetSkis[0]`, an outer `ski`.
 // The y-follow lookup matches with proximity read again into the s16 local and the full expression in each arm:
 // the test reads the field through the propagated expression and the arms through proximity, so the IR shares no
 // address between them and only the backend's value numbering shares the row.
