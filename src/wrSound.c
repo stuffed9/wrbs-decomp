@@ -136,6 +136,14 @@ void LoadSoundVolumeTables(void) {
 // alone), which no source spelling found does; it may be a stand-in for the missing edges.
 // Lead: a value that the peephole deletes after colouring (register-allocation.md) would leave no trace; a dead
 // `long long` high word beside the arena values (diagnostic) didn't do it.
+// With the ternary, a dead carry read of the rounded arenaHi after the 0 is set (diagnostic: `DEBUG_PRINT("%d",
+// (s32)arenaHi / 2);` or `arenaHi != NULL`, after AuxReverbStd.tempDisableFX = FALSE or later) gives the third claim
+// and AuxChorus in r29 with nothing visible (28/9 to 20/4; 13/2 after InitSpatialSoundData or later): arenaHi living
+// beside the 0 is the missing edge. What is left is the colouring order: arenaHi must colour after the 0 and before
+// arenaLo's copy (mwcc_explain: number arenaHi's later web after the copy, which is a backend temp); late in the
+// function arenaHi is a spill candidate instead and colours first. Not kept: no meaning found for the read.
+// The permuter's lead (OSGetSoundMode() into a local before SndInit, `outputMode = 64` for SndInit's first argument)
+// gives every register (4 masked) but moves the OSGetSoundMode call and reuses outputMode for a voice count.
 // Tried (see variants/wrSound/InitSound.py): outputMode = MONO in many places, other types, if/else, inlines for
 // the mode or the heap (also with parameters, or the whole body taking the arena bounds), aramBase/aramSize
 // locals, declaration orders, other arena spellings, compilers 1.1 to 2.0.
