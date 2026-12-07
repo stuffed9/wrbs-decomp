@@ -7,11 +7,12 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-48 functions: 0 open, 1 improved, 47 stuck, 0 data-blocked.
+47 functions: 0 open, 2 improved, 45 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 45 | struct | 11 | 0x9DC | 12 | 2026-12-07 | improved |  |  | int window copy for the X axis (77/24 -> 66/11); first block and integer registers left |
+| wrEffects | UpdateJetSkiNozzleJet | 104 | struct | 2 | 0x8A0 | 9 | 2026-12-07 | improved |  |  | 104/2: colors walked as a pointer; p1.x before p0.x load tie left, then float registers only |
+| wrRider | SolveHandlebarPoleJointsMaybe | 66 | regs |  | 0x534 | 8 | 2026-12-07 | improved |  |  | registers only (66, 0 masked): offset written in the if conditions; column x/y CSE temps coloured late (f28/f29 vs f0/f1) |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 8 | 2026-12-05 | stuck |  |  | registers only; (int)stage CSE temp must be created before the (u8)s one |
 | wave | WaveGenInit | 80 | struct | 1 | 0x139C | 10 | 2026-12-06 | stuck |  |  | registers only (80, 1): extsh test is a register effect; whatif: original keeps OceanSim+0x10000 base copy (59) |
 | wrTutorial | ShowTutorialControlHints | 11 | struct | 2 | 0xFC | 8 | 2026-12-06 | stuck |  |  | registers plus lbzu: print keeps alpha but same code; sprite/x-load numbering left |
@@ -38,15 +39,13 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | 0x2A0 | 8 | 2026-12-05 | stuck |  |  | registers only: the CSE temps of dx and e.x swap f28/f31; k * dx for x alone matches (fakematch) |
 | wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 | 0x150 | 9 | 2026-12-07 | stuck |  |  | registers only: difficulty/course propagated; two dead prints give 0 masked (fakematch) |
 | wrStream | AdpDecodeStereo | 5 | regs |  | 0x178 | 10 | 2026-12-06 | stuck |  |  | registers only (5): a print of header >> 4 gives header's missing neighbour and every saved register, but the right load is then an IR CSE temp (r0/r3 swap); see TODO |
-| wrAudioVisualizer | AudioVisualizerDrawTexturedQuad | 6 | regs |  | 0x35C | 7 | 2026-12-04 | stuck |  |  | registers only: setup loads r17-r19 rotate; no declaration placement helps |
-| wrEffects | UpdateJetSkiNozzleJet | 108 | struct | 6 | 0x8A0 | 8 | 2026-12-05 | stuck |  |  | volatile FPRs in widening, PAD_STACK(0x14); original loads p1.x, p0.x, p2.x |
-| wrRider | SolveHandlebarPoleJointsMaybe | 72 | struct | 7 | 0x534 | 7 | 2026-12-05 | stuck |  |  | float registers; not the pass-delay cause (dead reads give 76-82) |
 | wrRaceLogic | UpdateRaceLogic | 232 | struct | 7 | 0x13C8 | 8 | 2026-12-07 | stuck |  |  | registers only: pool base r28 (orig r31); permuter lead, startTime print, records reread tried |
 | wrAnimData | BuildHoldOnPose | 244 | struct | 10 | 0x2048 | 8 | 2026-12-05 | stuck |  |  | 244/10: fwd/lenSq fmr copies (first webs outside the coalesce window), upDir.z reload, anim r26 |
+| waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 45 | struct | 11 | 0x9DC | 13 | 2026-12-07 | stuck |  |  | 66/11: first-block float registers, integer registers after sinf, loop fneg/fadds tie; no statement order with window helps |
 | wrCamera | UpdateCameraInputAndTargets | 12 | struct | 12 | 0x650 | 8 | 2026-12-06 | stuck |  |  | scheduling only: JetSkis address hoisted after PadStatus; code motion visits blocks in dominator order, no body spelling fixes it |
 | waveBG | WaveBGDrawVariantA | 13 | regs |  | 0x1244 | 8 | 2026-12-06 | stuck |  |  | registers only, 13 lines (r9/r10 swap of a's dyA int vs mask byte); no order, decision or spelling found |
 | wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 | 0x50 | 9 | 2026-12-07 | stuck | dead-carry-instruction |  | 15; matches with the triangle-count print plus an alignment-test value, rejected by the user (2026-12-07) |
-| image | LoadMenuSprite | 65 | struct | 16 | 0x2BC | 7 | 2026-12-05 | stuck |  |  | HudDataFile local fixes the single load; offset/pal/walker colour first (r3-r5 vs r10-r12) wherever it lives |
+| image | LoadMenuSprite | 65 | struct | 16 | 0x2BC | 8 | 2026-12-07 | stuck |  |  | registers only (65/16): offset/pal/walker/sizes leave in the 2nd simplify scan; degree replay to 5 needs them numbered among body temps, no spelling |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 8 | 2026-12-07 | stuck | day-table-fades |  | registers only, preheader colouring after the spill round; shared-code inlines ruled out |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 9 | 2026-12-07 | stuck | day-table-fades |  | same as FadeIn; shared-code inlines ruled out |
 | wave | BuildWavePatchGrid | 150 | struct | 21 | 0xA20 | 10 | 2026-12-06 | stuck |  |  | scheduling only (150, 21): setup startX/z tie and z += 64 vs row++ |
