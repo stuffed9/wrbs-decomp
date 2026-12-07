@@ -3365,7 +3365,232 @@ VARIANTS = {'grow_before_climb': [('                grow = speed / 30.0f;\n', ''
                         '                if (speed < 10.0f) {\n'
                         '                    marker__();\n'
                         '                    climb *= speed / 10.0f;\n'
-                        '                }\n')]}
+                        '                }\n')],
+ 'w_state_g_state': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                     ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                      '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                     ('                grow = speed / 30.0f;\n', ''),
+                     ('                state = 0;\n',
+                      '                state = 0;\n'
+                      '                widen = speed / 15.0f;\n'
+                      '                grow = speed / 30.0f;\n')],
+ 'g_state_w_state': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                     ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                      '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                     ('                grow = speed / 30.0f;\n', ''),
+                     ('                state = 0;\n',
+                      '                state = 0;\n'
+                      '                grow = speed / 30.0f;\n'
+                      '                widen = speed / 15.0f;\n')],
+ 'w_climb_g_climb': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                     ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                      '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                     ('                grow = speed / 30.0f;\n', ''),
+                     ('                climb = ABS(JetSkis[i].position.y - JetSkis[i].prevFramePosition.y);\n',
+                      '                widen = speed / 15.0f;\n'
+                      '                grow = speed / 30.0f;\n'
+                      '                climb = ABS(JetSkis[i].position.y - JetSkis[i].prevFramePosition.y);\n')],
+ 'w_state_g_climb': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                     ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                      '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                     ('                grow = speed / 30.0f;\n', ''),
+                     ('                state = 0;\n',
+                      '                state = 0;\n                widen = speed / 15.0f;\n'),
+                     ('                climb = ABS(JetSkis[i].position.y - JetSkis[i].prevFramePosition.y);\n',
+                      '                grow = speed / 30.0f;\n'
+                      '                climb = ABS(JetSkis[i].position.y - JetSkis[i].prevFramePosition.y);\n')],
+ 'c_ifs': [('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+            '                if (speed / 15.0f < 1.0f) {\n'
+            '                    t = 1.0f;\n'
+            '                } else if (speed / 15.0f > 1.5f) {\n'
+            '                    t = 1.5f;\n'
+            '                } else {\n'
+            '                    t = speed / 15.0f;\n'
+            '                }\n')],
+ 'c_ifs+g_up': [('                grow = speed / 30.0f;\n', ''),
+                ('                climb = ABS(JetSkis[i].position.y - JetSkis[i].prevFramePosition.y);\n',
+                 '                grow = speed / 30.0f;\n'
+                 '                climb = ABS(JetSkis[i].position.y - JetSkis[i].prevFramePosition.y);\n'),
+                ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                 '                if (speed / 15.0f < 1.0f) {\n'
+                 '                    t = 1.0f;\n'
+                 '                } else if (speed / 15.0f > 1.5f) {\n'
+                 '                    t = 1.5f;\n'
+                 '                } else {\n'
+                 '                    t = speed / 15.0f;\n'
+                 '                }\n')],
+ 'c_ifs+g_between': [('                grow = speed / 30.0f;\n', ''),
+                     ('                if (speed < 10.0f) {\n',
+                      '                grow = speed / 30.0f;\n                if (speed < 10.0f) {\n'),
+                     ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                      '                if (speed / 15.0f < 1.0f) {\n'
+                      '                    t = 1.0f;\n'
+                      '                } else if (speed / 15.0f > 1.5f) {\n'
+                      '                    t = 1.5f;\n'
+                      '                } else {\n'
+                      '                    t = speed / 15.0f;\n'
+                      '                }\n')],
+ 'c_ifs+g_state': [('                grow = speed / 30.0f;\n', ''),
+                   ('                state = 0;\n',
+                    '                state = 0;\n                grow = speed / 30.0f;\n'),
+                   ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                    '                if (speed / 15.0f < 1.0f) {\n'
+                    '                    t = 1.0f;\n'
+                    '                } else if (speed / 15.0f > 1.5f) {\n'
+                    '                    t = 1.5f;\n'
+                    '                } else {\n'
+                    '                    t = speed / 15.0f;\n'
+                    '                }\n')],
+ 'c_tern2': [('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+              '                t = speed / 15.0f < 1.0f ? 1.0f : speed / 15.0f > 1.5f ? 1.5f : speed / 15.0f;\n')],
+ 'c_tern2+g_up': [('                grow = speed / 30.0f;\n', ''),
+                  ('                climb = ABS(JetSkis[i].position.y - JetSkis[i].prevFramePosition.y);\n',
+                   '                grow = speed / 30.0f;\n'
+                   '                climb = ABS(JetSkis[i].position.y - JetSkis[i].prevFramePosition.y);\n'),
+                  ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                   '                t = speed / 15.0f < 1.0f ? 1.0f : speed / 15.0f > 1.5f ? 1.5f : speed / 15.0f;\n')],
+ 'c_tern2+g_between': [('                grow = speed / 30.0f;\n', ''),
+                       ('                if (speed < 10.0f) {\n',
+                        '                grow = speed / 30.0f;\n                if (speed < 10.0f) {\n'),
+                       ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                        '                t = speed / 15.0f < 1.0f ? 1.0f : speed / 15.0f > 1.5f ? 1.5f : speed / '
+                        '15.0f;\n')],
+ 'c_tern2+g_state': [('                grow = speed / 30.0f;\n', ''),
+                     ('                state = 0;\n',
+                      '                state = 0;\n                grow = speed / 30.0f;\n'),
+                     ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                      '                t = speed / 15.0f < 1.0f ? 1.0f : speed / 15.0f > 1.5f ? 1.5f : speed / '
+                      '15.0f;\n')],
+ 'c_tmp': [('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+            '                t = speed / 15.0f;\n                t = CLAMP(t, 1.0f, 1.5f);\n')],
+ 'c_tmp+g_up': [('                grow = speed / 30.0f;\n', ''),
+                ('                climb = ABS(JetSkis[i].position.y - JetSkis[i].prevFramePosition.y);\n',
+                 '                grow = speed / 30.0f;\n'
+                 '                climb = ABS(JetSkis[i].position.y - JetSkis[i].prevFramePosition.y);\n'),
+                ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                 '                t = speed / 15.0f;\n                t = CLAMP(t, 1.0f, 1.5f);\n')],
+ 'c_tmp+g_between': [('                grow = speed / 30.0f;\n', ''),
+                     ('                if (speed < 10.0f) {\n',
+                      '                grow = speed / 30.0f;\n                if (speed < 10.0f) {\n'),
+                     ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                      '                t = speed / 15.0f;\n                t = CLAMP(t, 1.0f, 1.5f);\n')],
+ 'c_tmp+g_state': [('                grow = speed / 30.0f;\n', ''),
+                   ('                state = 0;\n',
+                    '                state = 0;\n                grow = speed / 30.0f;\n'),
+                   ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                    '                t = speed / 15.0f;\n                t = CLAMP(t, 1.0f, 1.5f);\n')],
+ 'c_tmpifs': [('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+               '                t = speed / 15.0f;\n'
+               '                if (t < 1.0f) {\n'
+               '                    t = 1.0f;\n'
+               '                } else if (t > 1.5f) {\n'
+               '                    t = 1.5f;\n'
+               '                }\n')],
+ 'c_tmpifs+g_up': [('                grow = speed / 30.0f;\n', ''),
+                   ('                climb = ABS(JetSkis[i].position.y - JetSkis[i].prevFramePosition.y);\n',
+                    '                grow = speed / 30.0f;\n'
+                    '                climb = ABS(JetSkis[i].position.y - JetSkis[i].prevFramePosition.y);\n'),
+                   ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                    '                t = speed / 15.0f;\n'
+                    '                if (t < 1.0f) {\n'
+                    '                    t = 1.0f;\n'
+                    '                } else if (t > 1.5f) {\n'
+                    '                    t = 1.5f;\n'
+                    '                }\n')],
+ 'c_tmpifs+g_between': [('                grow = speed / 30.0f;\n', ''),
+                        ('                if (speed < 10.0f) {\n',
+                         '                grow = speed / 30.0f;\n                if (speed < 10.0f) {\n'),
+                        ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                         '                t = speed / 15.0f;\n'
+                         '                if (t < 1.0f) {\n'
+                         '                    t = 1.0f;\n'
+                         '                } else if (t > 1.5f) {\n'
+                         '                    t = 1.5f;\n'
+                         '                }\n')],
+ 'c_tmpifs+g_state': [('                grow = speed / 30.0f;\n', ''),
+                      ('                state = 0;\n',
+                       '                state = 0;\n                grow = speed / 30.0f;\n'),
+                      ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                       '                t = speed / 15.0f;\n'
+                       '                if (t < 1.0f) {\n'
+                       '                    t = 1.0f;\n'
+                       '                } else if (t > 1.5f) {\n'
+                       '                    t = 1.5f;\n'
+                       '                }\n')],
+ 'else_mul1': [('                if (speed < 10.0f) {\n'
+                '                    climb *= speed / 10.0f;\n'
+                '                }\n',
+                '                if (speed < 10.0f) {\n'
+                '                    climb *= speed / 10.0f;\n'
+                '                } else {\n'
+                '                    climb *= 1.0f;\n'
+                '                }\n')],
+ 'else_add0': [('                if (speed < 10.0f) {\n'
+                '                    climb *= speed / 10.0f;\n'
+                '                }\n',
+                '                if (speed < 10.0f) {\n'
+                '                    climb *= speed / 10.0f;\n'
+                '                } else {\n'
+                '                    climb += 0.0f;\n'
+                '                }\n')],
+ 'else_self': [('                if (speed < 10.0f) {\n'
+                '                    climb *= speed / 10.0f;\n'
+                '                }\n',
+                '                if (speed < 10.0f) {\n'
+                '                    climb *= speed / 10.0f;\n'
+                '                } else {\n'
+                '                    climb = climb;\n'
+                '                }\n')],
+ 'else_mul1+gat': [('                if (speed < 10.0f) {\n'
+                    '                    climb *= speed / 10.0f;\n'
+                    '                }\n',
+                    '                if (speed < 10.0f) {\n'
+                    '                    climb *= speed / 10.0f;\n'
+                    '                } else {\n'
+                    '                    climb *= 1.0f;\n'
+                    '                }\n'),
+                   ('                grow = speed / 30.0f;\n'
+                    '                p->player = n;\n'
+                    '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                    '                p->player = n;\n'
+                    '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                    '                grow = speed / 30.0f;\n')],
+ 'else_add0+gat': [('                if (speed < 10.0f) {\n'
+                    '                    climb *= speed / 10.0f;\n'
+                    '                }\n',
+                    '                if (speed < 10.0f) {\n'
+                    '                    climb *= speed / 10.0f;\n'
+                    '                } else {\n'
+                    '                    climb += 0.0f;\n'
+                    '                }\n'),
+                   ('                grow = speed / 30.0f;\n'
+                    '                p->player = n;\n'
+                    '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                    '                p->player = n;\n'
+                    '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                    '                grow = speed / 30.0f;\n')],
+ 'and_pos+gat': [('                if (speed < 10.0f) {\n'
+                  '                    climb *= speed / 10.0f;\n'
+                  '                }\n',
+                  '                if (speed < 10.0f && climb != 0.0f) {\n'
+                  '                    climb *= speed / 10.0f;\n'
+                  '                }\n'),
+                 ('                grow = speed / 30.0f;\n'
+                  '                p->player = n;\n'
+                  '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                  '                p->player = n;\n'
+                  '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                  '                grow = speed / 30.0f;\n')],
+ 'diag_s2': [('    f32 grow;\n', '    f32 grow;\n    f32 s2;\n'),
+             ('                state = 0;\n', '                state = 0;\n                s2 = speed;\n'),
+             ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+              '                t = speed / 15.0f < 1.0f ? 1.0f : (s2 / 15.0f > 1.5f ? 1.5f : s2 / 15.0f);\n')],
+ 'diag_s2+g_up': [('    f32 grow;\n', '    f32 grow;\n    f32 s2;\n'),
+                  ('                grow = speed / 30.0f;\n', ''),
+                  ('                state = 0;\n',
+                   '                state = 0;\n                grow = speed / 30.0f;\n                s2 = speed;\n'),
+                  ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                   '                t = speed / 15.0f < 1.0f ? 1.0f : (s2 / 15.0f > 1.5f ? 1.5f : s2 / 15.0f);\n')]}
 
 TRIED = {'grow_before_climb': "2026-12-04: 62/33 against the source's 64/27; seeded from an earlier agent's scratch file",
  'grow_between': "2026-12-04: 62/33 against the source's 64/27; seeded from an earlier agent's scratch file",
@@ -4147,4 +4372,32 @@ TRIED = {'grow_before_climb': "2026-12-04: 62/33 against the source's 64/27; see
  'marker_before': "2026-12-05: 62/25 against the source's 61/24; diagnostic: a call after the division splits the if "
                   'body into two blocks; fakematch',
  'marker_before+gat': "2026-12-05: 54/31 against the source's 61/24; diagnostic: a call after the division splits the "
-                      'if body into two blocks; fakematch'}
+                      'if body into two blocks; fakematch',
+ 'w_state_g_state': "2026-12-07: 20/0 against the source's 61/24",
+ 'g_state_w_state': "2026-12-07: 42/11 against the source's 61/24",
+ 'w_climb_g_climb': "2026-12-07: 20/0 against the source's 61/24",
+ 'w_state_g_climb': "2026-12-07: 20/0 against the source's 61/24",
+ 'c_ifs': "2026-12-07: 61/24 against the source's 61/24",
+ 'c_ifs+g_up': "2026-12-07: 59/30 against the source's 61/24",
+ 'c_ifs+g_between': "2026-12-07: 59/30 against the source's 61/24",
+ 'c_ifs+g_state': "2026-12-07: 59/30 against the source's 61/24",
+ 'c_tern2': "2026-12-07: 61/24 against the source's 61/24",
+ 'c_tern2+g_up': "2026-12-07: 59/30 against the source's 61/24",
+ 'c_tern2+g_between': "2026-12-07: 59/30 against the source's 61/24",
+ 'c_tern2+g_state': "2026-12-07: 59/30 against the source's 61/24",
+ 'c_tmp': "2026-12-07: 160/106 against the source's 61/24",
+ 'c_tmp+g_up': "2026-12-07: 143/97 against the source's 61/24",
+ 'c_tmp+g_between': "2026-12-07: 143/97 against the source's 61/24",
+ 'c_tmp+g_state': "2026-12-07: 143/97 against the source's 61/24",
+ 'c_tmpifs': "2026-12-07: 608/523 against the source's 61/24",
+ 'c_tmpifs+g_up': "2026-12-07: 599/521 against the source's 61/24",
+ 'c_tmpifs+g_between': "2026-12-07: 599/521 against the source's 61/24",
+ 'c_tmpifs+g_state': "2026-12-07: 599/521 against the source's 61/24",
+ 'else_mul1': "2026-12-07: 61/24 against the source's 61/24",
+ 'else_add0': "2026-12-07: 61/24 against the source's 61/24",
+ 'else_self': "2026-12-07: 228/184 against the source's 61/24",
+ 'else_mul1+gat': "2026-12-07: 53/30 against the source's 61/24",
+ 'else_add0+gat': "2026-12-07: 53/30 against the source's 61/24",
+ 'and_pos+gat': "2026-12-07: 55/32 against the source's 61/24",
+ 'diag_s2': "2026-12-07: 206/186 against the source's 61/24; fakematch",
+ 'diag_s2+g_up': "2026-12-07: 196/181 against the source's 61/24; fakematch"}

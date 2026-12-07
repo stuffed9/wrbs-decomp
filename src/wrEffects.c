@@ -619,26 +619,23 @@ void DrawJetSkiWakes(void) {
 // TODO: 61 wrong lines (symbols masked), 24 with registers and r1 offsets masked too: registers and scheduling.
 // The biggest cluster is the particle loop's preheader, where code motion puts the hoisted divisions of `speed`.
 // The original has speed / 15, speed / 30, speed / 10, then the two divisions by 40; ours hoists /10, /30, /15.
-// `grow = speed / 30.0f;` after the `t = CLAMP(...)` gives /15 before /30 (53, 30) but not the /10.
-// Code motion (move_instructions_to_preheader in CodeMotion.c) hoists in the order of the loop's block list, which
-// puts the `climb *=` block before the CLAMP one; the `.sdata2` order (10.0f before 15.0f) keeps the `if` first.
-// A call after `climb *= speed / 10.0f;` splits the body into two blocks, and its first block, listed first, waits
-// for the second pass: with `grow` moved too that gives 29 (6), /15 and /30 right but /10 after the two /40s.
-// So the original's body is probably two blocks with no call; a label, `goto`, `do {} while (0)`, an empty `if`,
-// an inline helper, a ternary or `if`/`else` didn't split it (variant ledger).
-// The loop's block list is built by a walk back from the latch that prepends each block (compute_loop_block_sets in
-// LoopDetection.c), so the `climb *=` block is always listed before the CLAMP block below it: in one pass /15
-// can't be hoisted before /10, so the original's /10 must have waited for a later pass.
-// The ledger pair after_t+gat + if_gt (46, 17) moves the `if` after the CLAMP, against the original's order
-// (its compare of speed with 10.0f comes before the `p->player` store), so it is not kept.
+// Code motion hoists in the order it visits the loop's blocks (see loops.md), and a block is visited before every
+// block that post-dominates it, so the /10 of the `if` body always goes before the /15 and /30 of any statement
+// after the `if`, and the /40s can't wait for a second pass (their 40.0f is loaded in their own block).
+// `widen = speed / 15.0f; grow = speed / 30.0f;` right after `state = 0;`, with `t = CLAMP(widen, 1.0f, 1.5f);`,
+// gives the original's preheader and every instruction: 20 wrong lines, 0 with registers masked, only the screen
+// box registers left (ledger `w_state_g_state`; grow before widen gives 42). But it puts 15.0f before 10.0f in
+// `.sdata2`, where the original has 10.0f first, so the original's first 15.0f literal comes after the climb `if`:
+// not kept. What puts a /15 in a block visited before the `if` body, with the literal after it, is still unknown.
+// A call after `climb *= speed / 10.0f;` makes the `if` body two blocks, visited before the `if`'s own block,
+// whose 10.0f the division shares, so /10 waits for the second pass and lands after the /40s (29, 6).
 // The screen box block has only registers left (`p->pos.z`, `halfH` and the projected `x`, swapped pairs); no
 // declaration or statement order of `halfW`, `x`, `halfH`, `y`, `half`, `scaleX` and `scaleY` changes them.
 // The three 4-byte slots under `corners`, `v` and `right` hold locals with no code: `scaleX` and `scaleY` (read
 // once, so propagated) fill two, `PAD_STACK` the third. `div` set in the `if` saves a copy; written before it, 122.
 // `.sdata2` puts 15.0f, 40.0f and 30.0f after the constants of the loop body, so the widening, `spread` and `grow`
 // are computed in the spawn branch, and code motion hoists them; the damping's 4-byte slot above `speed`'s is such
-// a hoisted expression, not a local. Moving them there took 104 masked wrong lines to 116, but 74 to 72 with
-// registers and r1 offsets masked, and the `.sdata2` order now matches.
+// a hoisted expression, not a local.
 // Each emitter of a jetski spawns one particle a frame at the nearest LOD, and every second or fourth frame at the
 // far ones. With one player, the big particles in front of the camera splash rain droplets on the screen.
 void UpdateJetSkiSprayParticles(void) {
