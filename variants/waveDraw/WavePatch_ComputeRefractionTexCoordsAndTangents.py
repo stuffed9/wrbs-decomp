@@ -784,7 +784,67 @@ VARIANTS = {'Vec view': [('    f32 dx;\n    f32 dy;\n    f32 dz;\n    PAD_STACK(
                     ('(CurWindowViewports[window].width / pRenderMode->fbWidth)', '(vp->width / pRenderMode->fbWidth)'),
                     ('CurWindowViewports[window].left / pRenderMode->fbWidth;\n        fovScale',
                      'vp->left / pRenderMode->fbWidth;\n        fovScale'),
-                    ('Cameras[window].field9_0x60', 'cam->field9_0x60')]}
+                    ('Cameras[window].field9_0x60', 'cam->field9_0x60')],
+ 'a + (b-a)*t': [('    return a + t * (b - a);\n', '    return a + (b - a) * t;\n')],
+ 't*(b-a) + a': [('    return a + t * (b - a);\n', '    return t * (b - a) + a;\n')],
+ '(b-a)*t + a': [('    return a + t * (b - a);\n', '    return (b - a) * t + a;\n')],
+ 'a*(1-t) + b*t': [('    return a + t * (b - a);\n', '    return a * (1.0f - t) + b * t;\n')],
+ 'a - t*(a-b)': [('    return a + t * (b - a);\n', '    return a - t * (a - b);\n')],
+ 'tab pad0': [('static inline f32 Lerp(f32 a, f32 b, f32 t) {\n    return a + t * (b - a);\n}\n',
+               'static inline f32 Lerp(f32 t, f32 a, f32 b) {\n    return a + t * (b - a);\n}\n'),
+              ('distortion = Lerp(CurWeatherParams->refractionDistortion[0], '
+               'CurWeatherParams->refractionDistortion[1],\n'
+               '                          RaceProgress);',
+               'distortion = Lerp(RaceProgress, CurWeatherParams->refractionDistortion[0], '
+               'CurWeatherParams->refractionDistortion[1]);')],
+ 'pair pad12': [('static inline f32 Lerp(f32 a, f32 b, f32 t) {\n    return a + t * (b - a);\n}\n',
+                 'static inline f32 WeatherLerp(f32* v) {\n    return v[0] + RaceProgress * (v[1] - v[0]);\n}\n'),
+                ('distortion = Lerp(CurWeatherParams->refractionDistortion[0], '
+                 'CurWeatherParams->refractionDistortion[1],\n'
+                 '                          RaceProgress);',
+                 'distortion = WeatherLerp(CurWeatherParams->refractionDistortion);'),
+                ('    int window;\n', '    int window;\n    PAD_STACK(12);\n')],
+ 'pair_t pad8': [('static inline f32 Lerp(f32 a, f32 b, f32 t) {\n    return a + t * (b - a);\n}\n',
+                  'static inline f32 WeatherLerp(f32* v, f32 t) {\n    return v[0] + t * (v[1] - v[0]);\n}\n'),
+                 ('distortion = Lerp(CurWeatherParams->refractionDistortion[0], '
+                  'CurWeatherParams->refractionDistortion[1],\n'
+                  '                          RaceProgress);',
+                  'distortion = WeatherLerp(CurWeatherParams->refractionDistortion, RaceProgress);'),
+                 ('    int window;\n', '    int window;\n    PAD_STACK(8);\n')],
+ 'pair_local pad12': [('static inline f32 Lerp(f32 a, f32 b, f32 t) {\n    return a + t * (b - a);\n}\n',
+                       'static inline f32 WeatherLerp(f32* v) {\n'
+                       '    f32 a = v[0];\n'
+                       '    return a + RaceProgress * (v[1] - a);\n'
+                       '}\n'),
+                      ('distortion = Lerp(CurWeatherParams->refractionDistortion[0], '
+                       'CurWeatherParams->refractionDistortion[1],\n'
+                       '                          RaceProgress);',
+                       'distortion = WeatherLerp(CurWeatherParams->refractionDistortion);'),
+                      ('    int window;\n', '    int window;\n    PAD_STACK(12);\n')],
+ 'abt_d pad16': [('static inline f32 Lerp(f32 a, f32 b, f32 t) {\n    return a + t * (b - a);\n}\n',
+                  'static inline f32 Lerp(f32 a, f32 b, f32 t) {\n    f32 d = b - a;\n    return a + t * d;\n}\n'),
+                 ('    int window;\n', '    int window;\n    PAD_STACK(16);\n')],
+ 'abt_res pad16': [('static inline f32 Lerp(f32 a, f32 b, f32 t) {\n    return a + t * (b - a);\n}\n',
+                    'static inline f32 Lerp(f32 a, f32 b, f32 t) {\n    f32 r = a + t * (b - a);\n    return r;\n}\n'),
+                   ('    int window;\n', '    int window;\n    PAD_STACK(16);\n')],
+ 'lerp twice': [('        distortion = Lerp(CurWeatherParams->refractionDistortion[0], '
+                 'CurWeatherParams->refractionDistortion[1],\n'
+                 '                          RaceProgress);\n',
+                 ''),
+                ('        distortX = 4.0f * (WavePatchViewMtx[2][0] * distortion);\n',
+                 '        distortX = 4.0f * (WavePatchViewMtx[2][0] * Lerp(CurWeatherParams->refractionDistortion[0], '
+                 'CurWeatherParams->refractionDistortion[1], RaceProgress));\n'),
+                ('        distortZ = 4.0f * (WavePatchViewMtx[2][2] * distortion);\n',
+                 '        distortZ = 4.0f * (WavePatchViewMtx[2][2] * Lerp(CurWeatherParams->refractionDistortion[0], '
+                 'CurWeatherParams->refractionDistortion[1], RaceProgress));\n')],
+ 'nested assign': [('        distortion = Lerp(CurWeatherParams->refractionDistortion[0], '
+                    'CurWeatherParams->refractionDistortion[1],\n'
+                    '                          RaceProgress);\n',
+                    ''),
+                   ('        distortX = 4.0f * (WavePatchViewMtx[2][0] * distortion);\n',
+                    '        distortX = 4.0f * (WavePatchViewMtx[2][0] * (distortion = '
+                    'Lerp(CurWeatherParams->refractionDistortion[0], CurWeatherParams->refractionDistortion[1], '
+                    'RaceProgress)));\n')]}
 
 TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
  'P after nearTop': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
@@ -892,4 +952,17 @@ TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from 
  'vp1 cam1 pad16': "2026-12-08: 48/10 against the source's 34/9",
  'vp1 cam0 pad20': "2026-12-08: 48/10 against the source's 34/9",
  'vp0 cam1 pad20': "2026-12-08: 151/94 against the source's 34/9",
- 'vp1 cam1 pad20': "2026-12-08: 161/95 against the source's 34/9"}
+ 'vp1 cam1 pad20': "2026-12-08: 161/95 against the source's 34/9",
+ 'a + (b-a)*t': "2026-12-08: 26/9 against the source's 26/9",
+ 't*(b-a) + a': "2026-12-08: 26/9 against the source's 26/9",
+ '(b-a)*t + a': "2026-12-08: 26/9 against the source's 26/9",
+ 'a*(1-t) + b*t': "2026-12-08: 39/17 against the source's 26/9",
+ 'a - t*(a-b)': "2026-12-08: 26/10 against the source's 26/9",
+ 'tab pad0': "2026-12-08: 26/9 against the source's 26/9",
+ 'pair pad12': "2026-12-08: 57/29 against the source's 26/9",
+ 'pair_t pad8': "2026-12-08: 57/29 against the source's 26/9",
+ 'pair_local pad12': "2026-12-08: 57/29 against the source's 26/9",
+ 'abt_d pad16': "2026-12-08: 128/92 against the source's 26/9",
+ 'abt_res pad16': "2026-12-08: 128/92 against the source's 26/9",
+ 'lerp twice': "2026-12-08: 132/94 against the source's 26/9",
+ 'nested assign': "2026-12-08: 56/38 against the source's 26/9; fakematch"}
