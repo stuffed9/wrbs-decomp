@@ -122,7 +122,9 @@ void InitWallCollisionGrid(CollisionGridDesc* grid) {
     u32 lists = grid->indexListsOffset;
     u32 cells = grid->cellsOffset;
 
+    // TODO it's weird that it needs (s32) cast, but it matches...
     DEBUG_PRINT("wall grid %d KB\n", (s32)(cells + grid->numCells * sizeof(u16)) / 1000);
+    
     WallGrid = (WallGridHeader*)((u8*)grid + header);
     WallSegments = (WallSegment*)((u8*)grid + prims);
     WallGridIndexList = (u16*)((u8*)grid + lists);
