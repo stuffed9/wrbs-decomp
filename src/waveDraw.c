@@ -713,30 +713,21 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // against its normal (more with distance, up to 5000), with a wobble from RefractionWobble that moves by one row
 // per frame, then projected with the camera; coordinates past the viewport are pulled halfway back.
 // Also computes the tangents for bump mapping.
-// TODO: 42 wrong lines (11 with registers masked). The `int window` copy of PlayerWindowToRender (as in
-// DrawSunLensFlare) for the X axis took it from 77 (24): the aspect and scaleX's width read then convert the index
-// to int and compute it again, as mwcc_whatif said the original does, instead of reusing scaleY's long index.
-// It works assigned anywhere from after sinf to before offsetY, not before sinf (159); an s32 copy gives 95, and
-// `window` in offsetX 51, in fovScale 88. The WavePatchProjMtx loads between the Y and the X axis took it from
-// 66 (11): mwcc_explain --bands numbers their base pointer after scaleY's temps in the original (2026-12-08).
-// Left: the halfW/centerX/halfH/distortion block (registers, and the halfW spill's place; no statement order fixes
-// it in mwcc_sched's model), two integer registers after sinf (the CurWindowViewports and Cameras index products:
-// --bands wants the `PlayerWindowToRender * 24` temp created before the long index temp, and the WavePatchProjMtx
-// base after scaleX's fbWidth read), and in the loop the register of w (f2 in the original, which pushes the halfW
-// reload after the divides; mwcc_sched can't follow past it).
-// Not better (2026-12-08): the P loads after nearW, nearLeft (43), scaleX, offsetX (49), fovScale; `window` in
-// nearTop or scaleY (49-104); nearTop after scaleY; offsetY after the X axis; an f32 fov local for currentFov (99);
-// 3000 sampled orders of window..fovScale. print_probe: a dead read of Cameras[PlayerWindowToRender].currentFov
-// after scaleX gives 39 (11), fixing the Cameras index register only: not kept, no match.
-// No order of the statements after sinf (3000 sampled, before `window`), of the first block, or of the declarations
-// helps; w, py first, no w, px /= w, vx /= w (worse) neither.
-// With `window` in place: 4000 sampled orders of the statements from `window` to fovScale (none better), the
-// LERP written out in both distort lines, uv[1] stored first, py's sum before w, `centerY - py * halfH`, operand
-// swaps: none helps. In the first block the halfW spill is the IR CSE of its expression; mwcc_explain puts the
-// float rotation down to distortion[0]'s CSE getting f1 (the original's f3) early in the colouring.
-// The GWRP01 copy, compiled from this source with efbHeight for the split-screen top, has the same wrong lines.
-// PAD_STACK stands for 0xC bytes at the bottom of the frame that no helper tried (sinf/cosf wrappers, other shapes
-// of ComputeWaveTangents) explains; a `Vec d` (or `Vec view`) in place of dx/dy/dz gives the same code without it.
+// TODO: 34 wrong lines (9 with registers masked). The loop follows WavePatch_ComputeWaterReflectionTexCoords: one
+// `Vec view` for the eye vector, then the view-space point, projected in place (`view.x = p00 * view.x + ...;
+// w = -view.z; view.x /= w;`), which fixed w's register (42 to 37), and the P loads after scaleX as there (34, with
+// `window` for the viewport reads from scaleY on). `window` (as in DrawSunLensFlare) makes the aspect and scaleX's
+// reads convert the index again, as the original does; not before sinf (159), not in nearTop or fovScale (84-94).
+// Left: the halfW/centerX/halfH/distortion block (float registers, and the halfW spill's place: mwcc_sched finds no
+// order of the block, mwcc_explain's searches no single value created elsewhere), and after sinf the registers of
+// the WavePatchProjMtx base and the Cameras index product, swapped: mwcc_explain wants the product created after the
+// base, but 3000 sampled orders of nearTop..fovScale, a named `Mtx44Ptr proj`, and `vp`/`cam` pointers don't do it.
+// Earlier (2026-12-08, on the old loop): the LERP written out, `centerY - py * halfH`, operand swaps, the orders of
+// the first block and of the declarations; a dead print of Cameras[...].currentFov after scaleX fixes the product's
+// register only (not kept). The GWRP01 copy has the same wrong lines.
+// PAD_STACK(20): the frame has 20 bytes more than the locals use. Unused and copy-propagated locals take 4 bytes
+// each (a `Camera* cam` for nearLeft's one read gives the same code with PAD_STACK(16)), so these may be five such
+// locals, e.g. leftovers from the copy of the reflection function; no helper tried explains them.
 void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 halfW;
     f32 offsetX;
@@ -775,17 +766,10 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 x;
     f32 y;
     f32 z;
-    f32 vx;
-    f32 vy;
-    f32 vz;
     f32 w;
-    f32 px;
-    f32 py;
-    f32 dx;
-    f32 dy;
-    f32 dz;
+    Vec view;
     int window;
-    PAD_STACK(0xC);
+    PAD_STACK(20);
 
     if (!WaterRefractionEnabled) {
         if (WaterBumpMappingEnabled) {
@@ -823,18 +807,18 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
         nearZ = Cameras[PlayerWindowToRender].nearZ;
         halfFov = 3.14159f * (0.5f * Cameras[PlayerWindowToRender].currentFov) / 180.0f;
         nearH = nearW = nearZ * (sinf(halfFov) / cosf(halfFov));
-        window = PlayerWindowToRender;
         nearTop = nearH + Cameras[PlayerWindowToRender].tiltMaybe;
-        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight);
+        window = PlayerWindowToRender;
+        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[window].height / pRenderMode->efbHeight);
         offsetY = -nearTop * scaleY + top / pRenderMode->efbHeight;
+        nearW *= CurWindowViewports[window].width / CurWindowViewports[window].height;
+        nearLeft = Cameras[window].field9_0x60 - nearW;
+        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[window].width / pRenderMode->fbWidth);
         p00 = WavePatchProjMtx[0][0];
         p02 = WavePatchProjMtx[0][2];
         p11 = WavePatchProjMtx[1][1];
         p12 = WavePatchProjMtx[1][2];
-        nearW *= CurWindowViewports[window].width / CurWindowViewports[window].height;
-        nearLeft = Cameras[window].field9_0x60 - nearW;
-        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[window].width / pRenderMode->fbWidth);
-        offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / pRenderMode->fbWidth;
+        offsetX = -nearLeft * scaleX + CurWindowViewports[window].left / pRenderMode->fbWidth;
         fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * Cameras[PlayerWindowToRender].currentFov / 80.0f;
         n = patch->gridDim;
         for (i = 0; i < n; i++) {
@@ -846,10 +830,11 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
                 }
                 nbt = &patch->nbtCur[(i * n + j) * 3];
                 uv = &patch->tex0Cur[(i * n + j) * 2];
-                dx = v->x - camX;
-                dy = v->y - camY;
-                dz = v->z - camZ;
-                depth = -(dx * WavePatchViewMtx[2][0] + dy * WavePatchViewMtx[2][1] + dz * WavePatchViewMtx[2][2]);
+                view.x = v->x - camX;
+                view.y = v->y - camY;
+                view.z = v->z - camZ;
+                depth = -(view.x * WavePatchViewMtx[2][0] + view.y * WavePatchViewMtx[2][1] +
+                          view.z * WavePatchViewMtx[2][2]);
                 if (depth < 0.0f) {
                     continue;
                 }
@@ -863,18 +848,20 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
                 x = v->x - depth * fovScale * (3500.0f * (nbt[0].x + distortX * wobble));
                 y = v->y;
                 z = v->z - depth * fovScale * (3500.0f * (nbt[0].z + distortZ * wobble));
-                vx = WavePatchViewMtx[0][0] * x + WavePatchViewMtx[0][1] * y + WavePatchViewMtx[0][2] * z +
-                     WavePatchViewMtx[0][3];
-                vy = WavePatchViewMtx[1][0] * x + WavePatchViewMtx[1][1] * y + WavePatchViewMtx[1][2] * z +
-                     WavePatchViewMtx[1][3];
-                vz = WavePatchViewMtx[2][0] * x + WavePatchViewMtx[2][1] * y + WavePatchViewMtx[2][2] * z +
-                     WavePatchViewMtx[2][3];
-                if (vz < -nearZ) {
-                    w = -vz;
-                    px = (p00 * vx + p02 * vz) / w;
-                    py = (p11 * vy + p12 * vz) / w;
-                    uv[0] = centerX + px * halfW;
-                    uv[1] = centerY + -py * halfH;
+                view.x = WavePatchViewMtx[0][0] * x + WavePatchViewMtx[0][1] * y + WavePatchViewMtx[0][2] * z +
+                         WavePatchViewMtx[0][3];
+                view.y = WavePatchViewMtx[1][0] * x + WavePatchViewMtx[1][1] * y + WavePatchViewMtx[1][2] * z +
+                         WavePatchViewMtx[1][3];
+                view.z = WavePatchViewMtx[2][0] * x + WavePatchViewMtx[2][1] * y + WavePatchViewMtx[2][2] * z +
+                         WavePatchViewMtx[2][3];
+                if (view.z < -nearZ) {
+                    view.x = p00 * view.x + p02 * view.z;
+                    view.y = p11 * view.y + p12 * view.z;
+                    w = -view.z;
+                    view.x /= w;
+                    view.y /= w;
+                    uv[0] = centerX + view.x * halfW;
+                    uv[1] = centerY + -view.y * halfH;
                     if (uv[0] < centerX - halfW) {
                         uv[0] -= 0.5f * (uv[0] - (centerX - halfW));
                     } else if (uv[0] > centerX + halfW) {
@@ -886,8 +873,8 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
                         uv[1] -= 0.5f * (uv[1] - (centerY + halfH));
                     }
                 } else {
-                    uv[0] = offsetX + vx * scaleX;
-                    uv[1] = offsetY + vy * scaleY;
+                    uv[0] = offsetX + view.x * scaleX;
+                    uv[1] = offsetY + view.y * scaleY;
                 }
             }
         }

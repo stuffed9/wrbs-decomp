@@ -569,7 +569,222 @@ VARIANTS = {'Vec view': [('    f32 dx;\n    f32 dy;\n    f32 dz;\n    PAD_STACK(
                 'pRenderMode->fbWidth);\n',
                 '        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[window].width / '
                 'pRenderMode->fbWidth);\n'
-                '        DEBUG_PRINT("fov %f", Cameras[PlayerWindowToRender].currentFov);\n')]}
+                '        DEBUG_PRINT("fov %f", Cameras[PlayerWindowToRender].currentFov);\n')],
+ 'win in nt+fs': [('nearTop = nearH + Cameras[PlayerWindowToRender].tiltMaybe;',
+                   'nearTop = nearH + Cameras[window].tiltMaybe;'),
+                  ('1.0f) * Cameras[PlayerWindowToRender].currentFov / 80.0f;',
+                   '1.0f) * Cameras[window].currentFov / 80.0f;')],
+ 'proj before f32 p00 pad16': [('    f32 p00;\n', '    Mtx44Ptr proj;\n    f32 p00;\n'),
+                               ('        p00 = WavePatchProjMtx[0][0];\n'
+                                '        p02 = WavePatchProjMtx[0][2];\n'
+                                '        p11 = WavePatchProjMtx[1][1];\n'
+                                '        p12 = WavePatchProjMtx[1][2];\n',
+                                '        proj = WavePatchProjMtx;\n'
+                                '        p00 = proj[0][0];\n'
+                                '        p02 = proj[0][2];\n'
+                                '        p11 = proj[1][1];\n'
+                                '        p12 = proj[1][2];\n'),
+                               ('    PAD_STACK(20);\n', '    PAD_STACK(16);\n')],
+ 'proj after f32 p00 pad16': [('    f32 p00;\n', '    f32 p00;\n    Mtx44Ptr proj;\n'),
+                              ('        p00 = WavePatchProjMtx[0][0];\n'
+                               '        p02 = WavePatchProjMtx[0][2];\n'
+                               '        p11 = WavePatchProjMtx[1][1];\n'
+                               '        p12 = WavePatchProjMtx[1][2];\n',
+                               '        proj = WavePatchProjMtx;\n'
+                               '        p00 = proj[0][0];\n'
+                               '        p02 = proj[0][2];\n'
+                               '        p11 = proj[1][1];\n'
+                               '        p12 = proj[1][2];\n'),
+                              ('    PAD_STACK(20);\n', '    PAD_STACK(16);\n')],
+ 'proj before s32 i pad16': [('    s32 i;\n', '    Mtx44Ptr proj;\n    s32 i;\n'),
+                             ('        p00 = WavePatchProjMtx[0][0];\n'
+                              '        p02 = WavePatchProjMtx[0][2];\n'
+                              '        p11 = WavePatchProjMtx[1][1];\n'
+                              '        p12 = WavePatchProjMtx[1][2];\n',
+                              '        proj = WavePatchProjMtx;\n'
+                              '        p00 = proj[0][0];\n'
+                              '        p02 = proj[0][2];\n'
+                              '        p11 = proj[1][1];\n'
+                              '        p12 = proj[1][2];\n'),
+                             ('    PAD_STACK(20);\n', '    PAD_STACK(16);\n')],
+ 'proj after s32 i pad16': [('    s32 i;\n', '    s32 i;\n    Mtx44Ptr proj;\n'),
+                            ('        p00 = WavePatchProjMtx[0][0];\n'
+                             '        p02 = WavePatchProjMtx[0][2];\n'
+                             '        p11 = WavePatchProjMtx[1][1];\n'
+                             '        p12 = WavePatchProjMtx[1][2];\n',
+                             '        proj = WavePatchProjMtx;\n'
+                             '        p00 = proj[0][0];\n'
+                             '        p02 = proj[0][2];\n'
+                             '        p11 = proj[1][1];\n'
+                             '        p12 = proj[1][2];\n'),
+                            ('    PAD_STACK(20);\n', '    PAD_STACK(16);\n')],
+ 'proj after s32 n pad16': [('    s32 n;\n', '    s32 n;\n    Mtx44Ptr proj;\n'),
+                            ('        p00 = WavePatchProjMtx[0][0];\n'
+                             '        p02 = WavePatchProjMtx[0][2];\n'
+                             '        p11 = WavePatchProjMtx[1][1];\n'
+                             '        p12 = WavePatchProjMtx[1][2];\n',
+                             '        proj = WavePatchProjMtx;\n'
+                             '        p00 = proj[0][0];\n'
+                             '        p02 = proj[0][2];\n'
+                             '        p11 = proj[1][1];\n'
+                             '        p12 = proj[1][2];\n'),
+                            ('    PAD_STACK(20);\n', '    PAD_STACK(16);\n')],
+ 'proj after s32 j pad16': [('    s32 j;\n', '    s32 j;\n    Mtx44Ptr proj;\n'),
+                            ('        p00 = WavePatchProjMtx[0][0];\n'
+                             '        p02 = WavePatchProjMtx[0][2];\n'
+                             '        p11 = WavePatchProjMtx[1][1];\n'
+                             '        p12 = WavePatchProjMtx[1][2];\n',
+                             '        proj = WavePatchProjMtx;\n'
+                             '        p00 = proj[0][0];\n'
+                             '        p02 = proj[0][2];\n'
+                             '        p11 = proj[1][1];\n'
+                             '        p12 = proj[1][2];\n'),
+                            ('    PAD_STACK(20);\n', '    PAD_STACK(16);\n')],
+ 'proj after Vec* v pad16': [('    Vec* v;\n', '    Vec* v;\n    Mtx44Ptr proj;\n'),
+                             ('        p00 = WavePatchProjMtx[0][0];\n'
+                              '        p02 = WavePatchProjMtx[0][2];\n'
+                              '        p11 = WavePatchProjMtx[1][1];\n'
+                              '        p12 = WavePatchProjMtx[1][2];\n',
+                              '        proj = WavePatchProjMtx;\n'
+                              '        p00 = proj[0][0];\n'
+                              '        p02 = proj[0][2];\n'
+                              '        p11 = proj[1][1];\n'
+                              '        p12 = proj[1][2];\n'),
+                             ('    PAD_STACK(20);\n', '    PAD_STACK(16);\n')],
+ 'proj after Vec* nbt pad16': [('    Vec* nbt;\n', '    Vec* nbt;\n    Mtx44Ptr proj;\n'),
+                               ('        p00 = WavePatchProjMtx[0][0];\n'
+                                '        p02 = WavePatchProjMtx[0][2];\n'
+                                '        p11 = WavePatchProjMtx[1][1];\n'
+                                '        p12 = WavePatchProjMtx[1][2];\n',
+                                '        proj = WavePatchProjMtx;\n'
+                                '        p00 = proj[0][0];\n'
+                                '        p02 = proj[0][2];\n'
+                                '        p11 = proj[1][1];\n'
+                                '        p12 = proj[1][2];\n'),
+                               ('    PAD_STACK(20);\n', '    PAD_STACK(16);\n')],
+ 'proj after f32* uv pad16': [('    f32* uv;\n', '    f32* uv;\n    Mtx44Ptr proj;\n'),
+                              ('        p00 = WavePatchProjMtx[0][0];\n'
+                               '        p02 = WavePatchProjMtx[0][2];\n'
+                               '        p11 = WavePatchProjMtx[1][1];\n'
+                               '        p12 = WavePatchProjMtx[1][2];\n',
+                               '        proj = WavePatchProjMtx;\n'
+                               '        p00 = proj[0][0];\n'
+                               '        p02 = proj[0][2];\n'
+                               '        p11 = proj[1][1];\n'
+                               '        p12 = proj[1][2];\n'),
+                              ('    PAD_STACK(20);\n', '    PAD_STACK(16);\n')],
+ 'proj before int window pad16': [('    int window;\n', '    Mtx44Ptr proj;\n    int window;\n'),
+                                  ('        p00 = WavePatchProjMtx[0][0];\n'
+                                   '        p02 = WavePatchProjMtx[0][2];\n'
+                                   '        p11 = WavePatchProjMtx[1][1];\n'
+                                   '        p12 = WavePatchProjMtx[1][2];\n',
+                                   '        proj = WavePatchProjMtx;\n'
+                                   '        p00 = proj[0][0];\n'
+                                   '        p02 = proj[0][2];\n'
+                                   '        p11 = proj[1][1];\n'
+                                   '        p12 = proj[1][2];\n'),
+                                  ('    PAD_STACK(20);\n', '    PAD_STACK(16);\n')],
+ 'proj after int window pad16': [('    int window;\n', '    int window;\n    Mtx44Ptr proj;\n'),
+                                 ('        p00 = WavePatchProjMtx[0][0];\n'
+                                  '        p02 = WavePatchProjMtx[0][2];\n'
+                                  '        p11 = WavePatchProjMtx[1][1];\n'
+                                  '        p12 = WavePatchProjMtx[1][2];\n',
+                                  '        proj = WavePatchProjMtx;\n'
+                                  '        p00 = proj[0][0];\n'
+                                  '        p02 = proj[0][2];\n'
+                                  '        p11 = proj[1][1];\n'
+                                  '        p12 = proj[1][2];\n'),
+                                 ('    PAD_STACK(20);\n', '    PAD_STACK(16);\n')],
+ 'vp1 cam0 pad12': [('    int window;\n', '    int window;\n    WindowViewport* vp;\n'),
+                    ('        window = PlayerWindowToRender;\n',
+                     '        window = PlayerWindowToRender;\n        vp = &CurWindowViewports[window];\n'),
+                    ('    PAD_STACK(20);\n', '    PAD_STACK(12);\n'),
+                    ('CurWindowViewports[window].height / pRenderMode->efbHeight',
+                     'vp->height / pRenderMode->efbHeight'),
+                    ('nearW *= CurWindowViewports[window].width / CurWindowViewports[window].height;',
+                     'nearW *= vp->width / vp->height;'),
+                    ('(CurWindowViewports[window].width / pRenderMode->fbWidth)', '(vp->width / pRenderMode->fbWidth)'),
+                    ('CurWindowViewports[window].left / pRenderMode->fbWidth;\n        fovScale',
+                     'vp->left / pRenderMode->fbWidth;\n        fovScale')],
+ 'vp0 cam1 pad12': [('    int window;\n', '    int window;\n    Camera* cam;\n'),
+                    ('        window = PlayerWindowToRender;\n',
+                     '        window = PlayerWindowToRender;\n        cam = &Cameras[window];\n'),
+                    ('    PAD_STACK(20);\n', '    PAD_STACK(12);\n'),
+                    ('Cameras[window].field9_0x60', 'cam->field9_0x60')],
+ 'vp1 cam1 pad12': [('    int window;\n', '    int window;\n    WindowViewport* vp;\n    Camera* cam;\n'),
+                    ('        window = PlayerWindowToRender;\n',
+                     '        window = PlayerWindowToRender;\n'
+                     '        cam = &Cameras[window];\n'
+                     '        vp = &CurWindowViewports[window];\n'),
+                    ('    PAD_STACK(20);\n', '    PAD_STACK(12);\n'),
+                    ('CurWindowViewports[window].height / pRenderMode->efbHeight',
+                     'vp->height / pRenderMode->efbHeight'),
+                    ('nearW *= CurWindowViewports[window].width / CurWindowViewports[window].height;',
+                     'nearW *= vp->width / vp->height;'),
+                    ('(CurWindowViewports[window].width / pRenderMode->fbWidth)', '(vp->width / pRenderMode->fbWidth)'),
+                    ('CurWindowViewports[window].left / pRenderMode->fbWidth;\n        fovScale',
+                     'vp->left / pRenderMode->fbWidth;\n        fovScale'),
+                    ('Cameras[window].field9_0x60', 'cam->field9_0x60')],
+ 'vp1 cam0 pad16': [('    int window;\n', '    int window;\n    WindowViewport* vp;\n'),
+                    ('        window = PlayerWindowToRender;\n',
+                     '        window = PlayerWindowToRender;\n        vp = &CurWindowViewports[window];\n'),
+                    ('    PAD_STACK(20);\n', '    PAD_STACK(16);\n'),
+                    ('CurWindowViewports[window].height / pRenderMode->efbHeight',
+                     'vp->height / pRenderMode->efbHeight'),
+                    ('nearW *= CurWindowViewports[window].width / CurWindowViewports[window].height;',
+                     'nearW *= vp->width / vp->height;'),
+                    ('(CurWindowViewports[window].width / pRenderMode->fbWidth)', '(vp->width / pRenderMode->fbWidth)'),
+                    ('CurWindowViewports[window].left / pRenderMode->fbWidth;\n        fovScale',
+                     'vp->left / pRenderMode->fbWidth;\n        fovScale')],
+ 'vp0 cam1 pad16': [('    int window;\n', '    int window;\n    Camera* cam;\n'),
+                    ('        window = PlayerWindowToRender;\n',
+                     '        window = PlayerWindowToRender;\n        cam = &Cameras[window];\n'),
+                    ('    PAD_STACK(20);\n', '    PAD_STACK(16);\n'),
+                    ('Cameras[window].field9_0x60', 'cam->field9_0x60')],
+ 'vp1 cam1 pad16': [('    int window;\n', '    int window;\n    WindowViewport* vp;\n    Camera* cam;\n'),
+                    ('        window = PlayerWindowToRender;\n',
+                     '        window = PlayerWindowToRender;\n'
+                     '        cam = &Cameras[window];\n'
+                     '        vp = &CurWindowViewports[window];\n'),
+                    ('    PAD_STACK(20);\n', '    PAD_STACK(16);\n'),
+                    ('CurWindowViewports[window].height / pRenderMode->efbHeight',
+                     'vp->height / pRenderMode->efbHeight'),
+                    ('nearW *= CurWindowViewports[window].width / CurWindowViewports[window].height;',
+                     'nearW *= vp->width / vp->height;'),
+                    ('(CurWindowViewports[window].width / pRenderMode->fbWidth)', '(vp->width / pRenderMode->fbWidth)'),
+                    ('CurWindowViewports[window].left / pRenderMode->fbWidth;\n        fovScale',
+                     'vp->left / pRenderMode->fbWidth;\n        fovScale'),
+                    ('Cameras[window].field9_0x60', 'cam->field9_0x60')],
+ 'vp1 cam0 pad20': [('    int window;\n', '    int window;\n    WindowViewport* vp;\n'),
+                    ('        window = PlayerWindowToRender;\n',
+                     '        window = PlayerWindowToRender;\n        vp = &CurWindowViewports[window];\n'),
+                    ('    PAD_STACK(20);\n', '    PAD_STACK(20);\n'),
+                    ('CurWindowViewports[window].height / pRenderMode->efbHeight',
+                     'vp->height / pRenderMode->efbHeight'),
+                    ('nearW *= CurWindowViewports[window].width / CurWindowViewports[window].height;',
+                     'nearW *= vp->width / vp->height;'),
+                    ('(CurWindowViewports[window].width / pRenderMode->fbWidth)', '(vp->width / pRenderMode->fbWidth)'),
+                    ('CurWindowViewports[window].left / pRenderMode->fbWidth;\n        fovScale',
+                     'vp->left / pRenderMode->fbWidth;\n        fovScale')],
+ 'vp0 cam1 pad20': [('    int window;\n', '    int window;\n    Camera* cam;\n'),
+                    ('        window = PlayerWindowToRender;\n',
+                     '        window = PlayerWindowToRender;\n        cam = &Cameras[window];\n'),
+                    ('    PAD_STACK(20);\n', '    PAD_STACK(20);\n'),
+                    ('Cameras[window].field9_0x60', 'cam->field9_0x60')],
+ 'vp1 cam1 pad20': [('    int window;\n', '    int window;\n    WindowViewport* vp;\n    Camera* cam;\n'),
+                    ('        window = PlayerWindowToRender;\n',
+                     '        window = PlayerWindowToRender;\n'
+                     '        cam = &Cameras[window];\n'
+                     '        vp = &CurWindowViewports[window];\n'),
+                    ('    PAD_STACK(20);\n', '    PAD_STACK(20);\n'),
+                    ('CurWindowViewports[window].height / pRenderMode->efbHeight',
+                     'vp->height / pRenderMode->efbHeight'),
+                    ('nearW *= CurWindowViewports[window].width / CurWindowViewports[window].height;',
+                     'nearW *= vp->width / vp->height;'),
+                    ('(CurWindowViewports[window].width / pRenderMode->fbWidth)', '(vp->width / pRenderMode->fbWidth)'),
+                    ('CurWindowViewports[window].left / pRenderMode->fbWidth;\n        fovScale',
+                     'vp->left / pRenderMode->fbWidth;\n        fovScale'),
+                    ('Cameras[window].field9_0x60', 'cam->field9_0x60')]}
 
 TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
  'P after nearTop': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
@@ -656,4 +871,25 @@ TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from 
  'fov_dlast_beforeCX': "2026-12-08: 99/43 against the source's 42/11",
  'fov_dfirst_beforeHF': "2026-12-08: 99/43 against the source's 42/11",
  'fov_dfirst_beforeCX': "2026-12-08: 99/43 against the source's 42/11",
- 'fov_print': "2026-12-08: 39/11 against the source's 42/11; fakematch"}
+ 'fov_print': "2026-12-08: 39/11 against the source's 42/11; fakematch",
+ 'win in nt+fs': "2026-12-08: 158/121 against the source's 34/9",
+ 'proj before f32 p00 pad16': "2026-12-08: 34/9 against the source's 34/9",
+ 'proj after f32 p00 pad16': "2026-12-08: 34/9 against the source's 34/9",
+ 'proj before s32 i pad16': "2026-12-08: 34/9 against the source's 34/9",
+ 'proj after s32 i pad16': "2026-12-08: 34/9 against the source's 34/9",
+ 'proj after s32 n pad16': "2026-12-08: 34/9 against the source's 34/9",
+ 'proj after s32 j pad16': "2026-12-08: 34/9 against the source's 34/9",
+ 'proj after Vec* v pad16': "2026-12-08: 34/9 against the source's 34/9",
+ 'proj after Vec* nbt pad16': "2026-12-08: 34/9 against the source's 34/9",
+ 'proj after f32* uv pad16': "2026-12-08: 34/9 against the source's 34/9",
+ 'proj before int window pad16': "2026-12-08: 34/9 against the source's 34/9",
+ 'proj after int window pad16': "2026-12-08: 34/9 against the source's 34/9",
+ 'vp1 cam0 pad12': "2026-12-08: 150/85 against the source's 34/9",
+ 'vp0 cam1 pad12': "2026-12-08: 64/38 against the source's 34/9",
+ 'vp1 cam1 pad12': "2026-12-08: 78/39 against the source's 34/9",
+ 'vp1 cam0 pad16': "2026-12-08: 78/39 against the source's 34/9",
+ 'vp0 cam1 pad16': "2026-12-08: 34/9 against the source's 34/9",
+ 'vp1 cam1 pad16': "2026-12-08: 48/10 against the source's 34/9",
+ 'vp1 cam0 pad20': "2026-12-08: 48/10 against the source's 34/9",
+ 'vp0 cam1 pad20': "2026-12-08: 151/94 against the source's 34/9",
+ 'vp1 cam1 pad20': "2026-12-08: 161/95 against the source's 34/9"}
