@@ -126,6 +126,10 @@ void* LoadSndFile(char* name, u32* outSize, s32 useCurrHeap) {
 
 // The copy of name into n matches the original, where name is copied last in the prologue: parameters are copied
 // in order on entry, so the original copied it in the body (docs/matching/regalloc-parameters.md).
+// TODO: fakematch, kept to match. The copy has to be a named local numbered just above the parameters (declared
+// last): as the inlined FindSndFileOffset's own variable for name (an @ object, as when the inline writes its
+// parameter) it comes last too, but buf and offset swap r27 and r28 (7 wrong lines). So no later web of another
+// variable can carry it, as in loadBinScene, and no other local of this function has the role of a file name.
 void* LoadSndFileAsync(char* name, u32* outSize, s32 useCurrHeap, DVDCallback callback, s32 prio) {
     u32 size;
     void* buf;
