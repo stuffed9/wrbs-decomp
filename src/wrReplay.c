@@ -1692,10 +1692,9 @@ void UpdateCameraMode12(void) {
 // TODO: t is clamped to at most 1 - 1 / (30 * segDurationSecs0), so the t >= 1.0f branch can only run with a
 // negative segDurationSecs0 (Mode16 tests s > 0.999999f instead): a possible game bug.
 // TODO: a fresh rewrite from the asm alone (2026-12-08) wrote this same body (prev declared before cur: same code)
-// and found the same helper. The @N labels argue against it: the plain source numbers its labels like the original,
-// and a static helper before this function adds its own numbered objects (data-and-sections.md). The helper with u
-// matches; rejected by the user (2026-12-08). `next = t; next += step;` removes next's fmr (180); rejected by the
-// user (2026-12-08). A hand-written cur with the mixed weights gives 17 (5 with registers masked).
+// and found the same helper. The helper with u matches; rejected by the user (2026-12-08). (The @N labels can't
+// decide it: they were imported from our object, see compiler-facts.md.) `next = t; next += step;` removes next's
+// fmr (180); rejected by the user (2026-12-08). A hand-written cur with the mixed weights gives 17 (5 masked).
 void UpdateCameraMode13(void) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Mtx rot;

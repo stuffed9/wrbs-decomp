@@ -42,7 +42,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 |  | 0xA3C | 9 | 2026-12-07 | stuck | day-table-fades |  | same as FadeIn |
 | wrEffects | UpdateJetSkiSprayParticles | 61 | struct | 24 |  | 0x1D10 | 10 | 2026-12-08 | stuck |  |  | 61/24: literal order and hoist order can't both come from a statement order; screen box has no renumbering fix |
 | wrRiderStuntPose | BuildStandingPose | 84 | struct | 28 |  | 0x86C | 12 | 2026-12-08 | stuck |  |  | registers only (84, 28): no forwarding in the pelvis block; decision reversals find nothing |
-| wrReplay | UpdateCameraMode13 | 183 | struct | 44 |  | 0x92C | 11 | 2026-12-08 | stuck |  |  | fresh rewrite converged (183/44): cur's weight CSE; helper match rejected, @N labels argue against it |
+| wrReplay | UpdateCameraMode13 | 183 | struct | 44 |  | 0x92C | 11 | 2026-12-08 | stuck |  |  | fresh rewrite converged (183/44): cur's weight CSE; helper match rejected by the user |
 | wrRider | SolveHandlebarPoleJointsMaybe | 66 | regs |  | differs | 0x534 | 11 | 2026-12-08 | stuck |  |  | fresh rewrite converged (72/7); perp split =/-= is EQUIVALENT 65/0 but a fakematch: perp not propagated into the test |
 | wrRiderStuntPose | BuildHandstandPose | 296 | struct | 67 |  | 0xFCC | 12 | 2026-12-08 | stuck |  |  | 296 (67 masked): elbow block scheduling; offX forwarding is probably the original's too |
 | wrMainMenu | DrawCharacterSelect | 2 | regs |  | equiv | 0x4B4 | 8 | 2026-12-05 | stuck |  |  | registers only, 1 register (descriptor r5): colour computed before the descriptor store in the original |
