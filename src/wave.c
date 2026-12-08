@@ -2124,36 +2124,20 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 
 // Centers the wave patch on the sea in front of the camera, and lays its vertices on a disc that gets
 // sparser away from the center
-// TODO: 11 wrong lines, 0 with registers masked: every GPR matches, 8 FPRs in the blend lines are left.
-// The GPRs came from three pairs of row locals (2026-12-08, 76/15 to 11/0): the first vertex's offsets (vx, vz),
-// the bounds' reads of a stored vertex (ix, iz, also used for the last vertex), and the inner loop's offsets in
-// the loop's block (offX, offZ). A block's locals are numbered below the function's, so the loop's offsets and
-// x are coloured in the original's order; with them in vx/vz the vertex reload and the inner x took col's and
-// verts' registers. The declaration order is mwcc_explain's (col before row; ix and iz after end); the names
-// are ours, and the split is supported by the colouring only.
-// camX and camZ are a guess that only the compiler supports (19/0 without them, 22/0 with a Camera pointer): the
-// IR's CSE pass makes its temps in the order of the second reads, and the expression propagation moves a single-use
-// local (dx = camPos.x + ...) back to its use, after blend's read of camForward.y; reads at the top of the block give
-// the original's f8-f10. But the block's dx after PSVECNormalize still reads camPos.x itself (camX there: 154/44).
-// Floats left: blend's negation, subtraction and 0.85 are coloured after the reads of fwd in the original (the
-// annealing search numbers them after fwd.z, which is in the centerZ line), so the original emits them after the
-// reads of fwd.x and fwd.z. Worse on today's source (19/0): t computed first, the downward point before blend in
-// dir or in dx/dz (expression propagation moves single-use locals of a block to their use), d for t computed
-// first; also worse: without camX/camZ combined with each of those (27/0), a lerp with 1 - blend, t from
-// camForward.y, blend from -fwd.y. Same code: d for t in place, t inline in the two lines, t between blend and its
-// square, `centerX = centerX + ...`, blend multiplied on the right, `t * fwd.x + camX`; see the ledger.
+// The row loop's three pairs of offset locals (vx/vz, ix/iz, offX/offZ in the inner loop's block) and the order
+// of the declarations come from the colouring only (mwcc_explain); the names are ours.
+// The point straight ahead is computed into dx/dz and made relative in place (dx -= centerX) before blend: that
+// keeps the expression propagation from moving it into the lerp, so blend's temps are made after the reads of fwd.
 // z = startZ + (row << 6) in the body steps z before row as in the original (a z += 64 in the for comes after it).
 // The prototype has no parameters because the caller passes an s16 (its extsh is in r4) that the definition
 // doesn't take: a register parameter would keep a frame slot, and the original has none.
-// The frame is the original's with two placeholders: 24 bytes of locals declared before fwd (Vec center and
-// Vec delta for centerX/Z and dx/dy/dz fill it too, 2 lines worse) and 8 bytes in up's block, between up and the
-// sqrtf temps (objects made after up: dead block-scope locals or temps of an inline). The frame drives the
-// scheduling here: filling it took 336 lines to 216. A named f32 local that copy propagation removes keeps a
-// 4-byte slot, as the thresholds do (two locals for the downward point took 8 of the 24 bytes), so the
-// placeholders may be such locals.
 // The thresholds are named locals because the original negates them with fneg at run time: copy propagation
 // puts the constant in after the front end has folded the literals, and the IR folds `straightDown -
 // blendStart` but not a float negation (`-0.95f`, `-(0.95f)`, `0.0f - 0.95f` fold, `-y < 0.95f` negates y).
+// TODO: the frame has two placeholders: 24 bytes declared between dir and fwd, and 8 bytes in up's block made
+// after up (PAD_STACK). A named f32 local whose reads are all propagated keeps a 4-byte slot (the thresholds do):
+// `f32 camX = camPos.x; f32 camZ = camPos.z;` at the top of the dir.y block, read only in the first center
+// point, fill the 8 bytes exactly with the same code, but the blend block would still read camPos.x directly.
 static void BuildWavePatchGrid(WavePatch* patch) {
     f32 halfFov;
     f32 c;
@@ -2221,20 +2205,22 @@ static void BuildWavePatchGrid(WavePatch* patch) {
             dir.z = fwd.z - 0.8f * (up.z * tanHalfFov);
         }
         if (dir.y < -0.05f) {
-            f32 camX = CurWavePatchCamera->camPos.x;
-            f32 camZ = CurWavePatchCamera->camPos.z;
-
             h = CurWavePatchCamera->camPos.y - CurrentWaterLevel;
             blend = 0.0f;
             t = h / -dir.y;
-            centerX = camX + t * dir.x;
-            centerZ = camZ + t * dir.z;
+            centerX = CurWavePatchCamera->camPos.x + t * dir.x;
+            centerZ = CurWavePatchCamera->camPos.z + t * dir.z;
             if (CurWavePatchCamera->camForward.y < -blendStart) {
+                // Move the center toward the point straight ahead as the camera looks down
+                t = h / -fwd.y;
+                dx = CurWavePatchCamera->camPos.x + t * fwd.x;
+                dz = CurWavePatchCamera->camPos.z + t * fwd.z;
+                dx -= centerX;
+                dz -= centerZ;
                 blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - blendStart);
                 blend = blend * blend;
-                t = h / -fwd.y;
-                centerX += blend * ((camX + t * fwd.x) - centerX);
-                centerZ += blend * ((camZ + t * fwd.z) - centerZ);
+                centerX += blend * dx;
+                centerZ += blend * dz;
             }
             fwd.y = 0.0f;
             PSVECNormalize(&fwd, &fwd);
