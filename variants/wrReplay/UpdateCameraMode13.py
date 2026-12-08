@@ -1410,7 +1410,40 @@ VARIANTS = {'swap prev cur': [('        GetCubicBezier(CurrentShots[PlayerWindow
                                     ('    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
                                      '&CurrentShots[PlayerWindowToRender].pos, s);\n',
                                      '    Bez2(CurrentShots[PlayerWindowToRender].ctrlPoints, '
-                                     '&CurrentShots[PlayerWindowToRender].pos, s);\n')]}
+                                     '&CurrentShots[PlayerWindowToRender].pos, s);\n')],
+ 'fresh: hand-written cur with mixed weights': [('    Vec cur;\n',
+                                                 '    Vec cur;\n'
+                                                 '    f32 b0;\n'
+                                                 '    f32 b1;\n'
+                                                 '    f32 b2;\n'
+                                                 '    f32 b3;\n'
+                                                 '    Vec* ctrl;\n'),
+                                                ('        '
+                                                 'GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, '
+                                                 's);\n',
+                                                 '        ctrl = CurrentShots[PlayerWindowToRender].ctrlPoints;\n'
+                                                 '        b0 = (1.0f - s) * (1.0f - s) * u;\n'
+                                                 '        b1 = 3.0f * s * u * (1.0f - s);\n'
+                                                 '        b2 = 3.0f * s * s * (1.0f - s);\n'
+                                                 '        b3 = s * s * s;\n'
+                                                 '        cur.x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + '
+                                                 'b3 * ctrl[3].x;\n'
+                                                 '        cur.y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + '
+                                                 'b3 * ctrl[3].y;\n'
+                                                 '        cur.z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + '
+                                                 'b3 * ctrl[3].z;\n')],
+ 'fresh: next = t; next += step': [('        next = t + 1.0f / (30.0f * '
+                                    'CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                                    '        if (next > 1.0f) {\n',
+                                    '        next = t;\n'
+                                    '        next += 1.0f / (30.0f * '
+                                    'CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                                    '        if (next > 1.0f) {\n')],
+ 'fresh: next assigned in the test': [('        next = t + 1.0f / (30.0f * '
+                                       'CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                                       '        if (next > 1.0f) {\n',
+                                       '        if ((next = t + 1.0f / (30.0f * '
+                                       'CurrentShots[PlayerWindowToRender].segDurationSecs0)) > 1.0f) {\n')]}
 
 TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seeded from an earlier agent's scratch file",
  'cur CosSmoothstep(t)': "2026-12-04: 231/138 against the source's 183/44; seeded from an earlier agent's scratch file",
@@ -1553,4 +1586,10 @@ TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seede
  'helper local u, b0.3+b1.1, pos': "2026-12-08: 53/30 against the source's 183/44; helper's own local u at b0.3 and "
                                    'b1.1 (the trees of the param-u helper): 53; of the 63 masks of u positions x '
                                    "local/param x cur/pos/global, only a u parameter bound to Mode13's u at b0.3+b1.1 "
-                                   '(+b1.2) gives 3; fakematch'}
+                                   '(+b1.2) gives 3; fakematch',
+ 'fresh: hand-written cur with mixed weights': "2026-12-08: 17/5 against the source's 183/44; fresh rewrite from the "
+                                               'asm (2026-12-08)',
+ 'fresh: next = t; next += step': "2026-12-08: 180/43 against the source's 183/44; fresh rewrite from the asm "
+                                  '(2026-12-08); rejected by the user (2026-12-08); fakematch',
+ 'fresh: next assigned in the test': "2026-12-08: 180/43 against the source's 183/44; fresh rewrite from the asm "
+                                     '(2026-12-08); rejected by the user (2026-12-08); fakematch'}

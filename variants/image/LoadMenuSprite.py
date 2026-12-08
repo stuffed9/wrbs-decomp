@@ -372,7 +372,73 @@ VARIANTS = {'i=0 at top': [('void LoadMenuSprite(Sprite** sprite, char* path, s3
                   '    for (i = 0; i < index; i++) {\n'
                   '        offset += OSRoundUp32B(sizes[i + 1]);\n'
                   '    }\n'
-                  '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)sizes + offset);')]}
+                  '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)sizes + offset);')],
+ 'fresh rewrite (u32* file local in the helper)': [('void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {\n'
+                                                    '    DVDChangeDir("Menus");\n'
+                                                    '    if (*sprite != NULL) {\n'
+                                                    '        FreeSprite(sprite, -1);\n'
+                                                    '    }\n'
+                                                    '    NewSprite(sprite);\n'
+                                                    '    strcpy((*sprite)->filename, path);\n'
+                                                    '    if (hudIndex >= 0) {\n'
+                                                    '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n'
+                                                    '        (*sprite)->texNumDescriptors = '
+                                                    '(*sprite)->texPalette->numDescriptors;\n'
+                                                    '    } else {\n'
+                                                    '        TEXGetPalette_image(&(*sprite)->texPalette, path);\n'
+                                                    '        (*sprite)->texNumDescriptors = '
+                                                    '(*sprite)->texPalette->numDescriptors;\n'
+                                                    '    }\n'
+                                                    '    DVDChangeDir("..");\n'
+                                                    '}\n',
+                                                    'void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {\n'
+                                                    '    DVDChangeDir("Menus");\n'
+                                                    '    if (*sprite != NULL) {\n'
+                                                    '        FreeSprite(sprite, -1);\n'
+                                                    '    }\n'
+                                                    '    NewSprite(sprite);\n'
+                                                    '    strcpy((*sprite)->filename, path);\n'
+                                                    '    if (hudIndex >= 0) {\n'
+                                                    '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n'
+                                                    '        (*sprite)->texNumDescriptors = '
+                                                    '(*sprite)->texPalette->numDescriptors;\n'
+                                                    '    } else {\n'
+                                                    '        TEXGetPalette_image(&(*sprite)->texPalette, path);\n'
+                                                    '        (*sprite)->texNumDescriptors = '
+                                                    '(*sprite)->texPalette->numDescriptors;\n'
+                                                    '    }\n'
+                                                    '    DVDChangeDir("..");\n'
+                                                    '}\n'),
+                                                   ('// The files of HudData are 32-byte aligned, after the header\n'
+                                                    'static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 '
+                                                    'index) {\n'
+                                                    '    int i;\n'
+                                                    '    u32 offset = HudDataHeaderSize;\n'
+                                                    '\n'
+                                                    '    for (i = 0; i < index; i++) {\n'
+                                                    '        offset += OSRoundUp32B(HudDataFile[i + 1]);\n'
+                                                    '    }\n'
+                                                    '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + '
+                                                    'offset);\n'
+                                                    '    UnpackTexPalette_image(*pal);\n'
+                                                    '}\n'
+                                                    '\n',
+                                                    '// The TPL of file index in the HudData file, which is already in '
+                                                    'memory\n'
+                                                    '// fabricated\n'
+                                                    'static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 '
+                                                    'index) {\n'
+                                                    '    int i;\n'
+                                                    '    s32 offset = HudDataHeaderSize;\n'
+                                                    '    u32* file = HudDataFile;\n'
+                                                    '\n'
+                                                    '    for (i = 0; i < index; i++) {\n'
+                                                    '        offset += OSRoundUp32B(file[i + 1]);\n'
+                                                    '    }\n'
+                                                    '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                                                    '    UnpackTexPalette_image(*pal);\n'
+                                                    '}\n'
+                                                    '\n')]}
 
 TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
  'i=0 at top, file local': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
@@ -393,4 +459,6 @@ TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded fr
  'rounded size local in loop, sizes local': "2026-12-07: 86/22 against the source's 65/16",
  'rounded size local in loop': "2026-12-07: 65/16 against the source's 65/16",
  'block-scoped size, sizes local': "2026-12-07: 86/22 against the source's 65/16",
- 'sizes local': "2026-12-07: 86/22 against the source's 65/16"}
+ 'sizes local': "2026-12-07: 86/22 against the source's 65/16",
+ 'fresh rewrite (u32* file local in the helper)': "2026-12-08: 86/22 against the source's 65/16; fresh rewrite from "
+                                                  'the asm (2026-12-08)'}

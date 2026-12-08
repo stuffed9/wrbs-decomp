@@ -219,6 +219,8 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 // and i (30 or more neighbours), so at their IR-object numbers, below every temp, they can't leave in the first
 // scan; the annealing's best (5 wrong) numbers them among the body temps instead, as codegen values that no
 // spelling found makes. A named `size` local in the loop body (raw or rounded) is propagated away (same code).
+// A fresh rewrite from the asm alone (2026-12-08) wrote this same body and helper (with the sizes local, 86/22) and
+// found no colouring fix either (in the ledger).
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {
