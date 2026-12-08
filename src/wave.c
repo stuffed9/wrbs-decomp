@@ -2082,73 +2082,21 @@ static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch) {
     }
 }
 
-// fabricated: the row's loop as an inline, whose locals and parameters are `@` objects like the codegen temps
-// TODO: registers differ (63 lines; every instruction matches with registers masked).
-// Without the inline (65 lines, 1 with registers masked) the copy of `start` into `col` (`addi r7, r9, 0`) went
-// away, because both named locals got r9; mwcc_explain's annealing numbered col and i among the temps, the sign of an
-// inline's locals (regalloc-named-locals.md), and with the inline the copy stays and the original's instructions are all there.
-// What is left is the colouring order: the original colours the row span pointer, the verts row base, the nbt pointer
-// and col (r4 to r7) before row, and the verts pointer (verts + start * 12, stepped by 12) late (r31); ours colours
-// col first (r4), as the newest `@` object, then the three strength-reduced pointers.
-// In the original the nbt pointer is set before the verts pointer at the end of the row setup, so nbtCur's load
-// isn't live beside the verts pointer; ours sets the verts pointer first.
-// Tried with the inline: every order of its locals (col first is best), col as the parameter, other parameter
-// orders, the pointers or the span sums written in the call (same or worse), the whole row in a (patch, row) or
-// (patch, row, dim) inline (4 instructions differ), an `nrm = &n[col * 3]` pointer, dz before dx, the stores in
-// another order, every order of the caller's locals, rewrite_search, the ledger's spellings (none better).
-// Tried before the inline: end/start computed after verts, `for (col = start, end = ...)`, no `start`, `start + 1`
-// in the loop, the end inline in the condition, `end = start + width - 1` with `col = start + 1`, `v = i + col` or
-// `i + col` as the index, an `n` pointer stepped by 3, i reused as the column (64), the permuter, a span pointer,
-// `row * dim` in both row pointers, the span's start unshifted; see variants/wave/WavePatch_ComputeNormals.py.
-// Also tried with the inline: every order of the caller's row setup (none better), and the table index with ix's
-// term first or the clamps as statements (the compiler orders the add's operands the same either way).
-// Also worse (2026-12-07): walking pointers in the inline's loop (`v++`, `nrm += 3`, declared first or last), 68 to
-// 199.
-// mwcc_explain's degree search says the original's verts pointer is live beside 11 fewer values (so the simplifier
-// takes it in its first scan and it gets r31), and the span pointer is coloured early. But ours already has it beside
-// none of the row setup's temps; the rest of its neighbours are the inner loop's temps, beside which a pointer carried
-// round the loop is always live, so no statement order can give that: the original would need fewer values in the
-// loop body. Without the inline, col named and the span's start + 1 as a common subexpression (so the copy into col
-// stays) gives 69/3; see the ledger.
-// The table index's add has the original's operand order (iz's term first) only with both clamps as statements and
-// `lbl_803935EC[(iz << 6) + ix]` (`iz * 64 + ix`, `ix + (iz << 6)` or the clamps inline put ix first, as
-// optimizecomm puts the cheaper operand first), but then the column's addi and an fsubs swap (63/4).
-// That swap is the colouring, not the source (2026-12-08): the first scheduling run keeps the original's order (the
-// verts pointer's step before col++), and the run after colouring swaps them because our verts pointer isn't in r31.
-// mwcc_whatif, with or without that spelling: verts kept as a read instead of propagated into the inline's parameter
-// gives 61/0 with it (61/4 without); the compiler keeps it only if verts is read twice in its block. Passing
-// `&patch->vertsCur[i]` in the call, or a (patch, i) inline with verts and n as its locals, were worse (79/14), no
-// inline 69/1, and no declaration order helps (with the clamp statements); the band search finds no renumbering.
-static inline void WavePatch_ComputeRowNormals(Vec* verts, Vec* n, s32 start, s32 end, s32 dim) {
-    s32 col;
-    f32 scale;
-    f32 dz;
-    f32 dx;
-    s32 ix;
-    s32 iz;
-
-    for (col = start; col < end; col++) {
-        dx = 0.5f * (verts[col - 1].y - verts[col + 1].y) / 64.0f;
-        dz = 0.5f * (verts[col - dim].y - verts[col + dim].y) / 64.0f;
-        ix = 31.0f * dx;
-        iz = 31.0f * dz;
-        ix = ABS(ix);
-        iz = ABS(iz);
-        scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - ix))];
-        n[col * 3].x = scale * dx;
-        n[col * 3].y = scale;
-        n[col * 3].z = scale * dz;
-    }
-}
-
 static void WavePatch_ComputeNormals(WavePatch* patch) {
+    Vec* nrm;
+    s32 col;
     s32 row;
-    s32 start;
-    s32 end;
-    s32 i;
-    s32 dim = patch->gridDim;
     Vec* verts;
     Vec* n;
+    s32 end;
+    s32 i;
+    s32 start;
+    s32 ix;
+    s32 iz;
+    f32 dx;
+    f32 dz;
+    f32 scale;
+    s32 dim = patch->gridDim;
 
     for (row = 1; row < patch->gridDim - 1; row++) {
         i = row * patch->gridDim;
@@ -2156,7 +2104,21 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
         end = start + WavePatchRowSpans[row].width - 2;
         verts = &patch->vertsCur[i];
         n = &patch->nbtCur[i * 3];
-        WavePatch_ComputeRowNormals(verts, n, start, end, dim);
+        nrm = &n[start * 3];
+        for (col = start; col < end; col++, nrm += 3) {
+            dx = 0.5f * (verts[col - 1].y - verts[col + 1].y) / 64.0f;
+            dz = 0.5f * (verts[col - dim].y - verts[col + dim].y) / 64.0f;
+            ix = 31.0f * dx;
+            iz = 31.0f * dz;
+            ix = ABS(ix);
+            iz = ABS(iz);
+            ix = CLAMP_MAX(ix, 63);
+            iz = CLAMP_MAX(iz, 63);
+            scale = lbl_803935EC[(iz << 6) + ix];
+            nrm->x = scale * dx;
+            nrm->y = scale;
+            nrm->z = scale * dz;
+        }
     }
 }
 
