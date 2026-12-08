@@ -536,16 +536,19 @@ void UpdateCameraImpactWobble(s32 player) {
 }
 
 // The original sets up the JetSkis address before the loop, ahead of every address that the backend's code motion
-// hoists (it visits the stick read's && body first), so the source sets it there: `skis` is that guess (12 to 3).
+// hoists, so the source sets it there: `skis` is that guess (12 to 3).
 // TODO: 3 wrong lines: with `skis`, the turbo test adds the field offset to the index (`addi; lwzx`) where the
-// original adds the row first (`add; lwz 0xcb8`). It matches only with the row pointer in a variable that the IR
-// can't propagate: `(ski = &skis[...])->turboFramesLeft` or `ski = skis; ski += PlayerWindowToRender;` (both 0,
-// fakematches); a plain `ski = &skis[...];` is propagated, and `ski = &JetSkis[PlayerWindowToRender]` before the
-// loop is 30.
-// Why (refs/mwcc Operands_Add): a base in a register plus the index makes an indexed operand, and the field
-// offset is then added to the index (`addi; lwzx`); only a symbol (`JetSkis` itself, 12) or an unpropagated row
-// pointer gives `add; lwz 0xcb8`. So `skis` is probably wrong and the early address has another cause. Tried
-// (2026-12-07, no gain): inline helpers on the row pointer or the index, `skis + i`, `&JetSkis[0]`, an outer `ski`.
+// original adds the row first (`add; lwz 0xcb8`), which needs `JetSkis` itself as the base (refs/mwcc Operands_Add:
+// a base in a register plus the index makes an indexed operand). With `JetSkis` read directly (12) the address is
+// hoisted after PadStatus's: code motion always visits the stick read's blocks before the turbo test's.
+// Matches (0) with `JetSkis` read directly and any read of a JetSkis field at a constant index before the loop
+// (`DEBUG_PRINT("turbo %d", JetSkis[0].turboFramesLeft);`, `JetSkis[1]...`, `JetSkis[0].anim`): its `lis; addi`
+// stays in the entry block, value numbering replaces the hoisted copy with it, and the dead load goes. Left out
+// (2026-12-08) as a dead read with no meaning there (player 0, where the loop reads PlayerWindowToRender's ski;
+// that index is 25). Real code that reads JetSkis before the loop and is then dropped would fit; none known.
+// Also 0, fakematches: the row pointer in a variable that the IR can't propagate, `(ski = &skis[...])->turbo...`
+// or `ski = skis; ski += PlayerWindowToRender;`. Tried (no gain): inline helpers on the row pointer or the index,
+// `skis + i`, `&JetSkis[0]`, an outer `ski`, `skis` or `ski = &JetSkis[...]` assigned in the loop (propagated: 12).
 // The y-follow lookup matches with proximity read again into the s16 local and the full expression in each arm:
 // the test reads the field through the propagated expression and the arms through proximity, so the IR shares no
 // address between them and only the backend's value numbering shares the row.
