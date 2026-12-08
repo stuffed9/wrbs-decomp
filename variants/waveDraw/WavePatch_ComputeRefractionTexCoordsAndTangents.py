@@ -439,12 +439,142 @@ VARIANTS = {'Vec view': [('    f32 dx;\n    f32 dy;\n    f32 dz;\n    PAD_STACK(
                 ('                    uv[1] = centerY + -py * halfH;\n',
                  '                    uv[1] = centerY + py * halfH;\n')],
  'uv1 minus': [('                    uv[1] = centerY + -py * halfH;\n',
-                '                    uv[1] = centerY - py * halfH;\n')]}
+                '                    uv[1] = centerY - py * halfH;\n')],
+ 'after_nearW': [('        p00 = WavePatchProjMtx[0][0];\n'
+                  '        p02 = WavePatchProjMtx[0][2];\n'
+                  '        p11 = WavePatchProjMtx[1][1];\n'
+                  '        p12 = WavePatchProjMtx[1][2];\n',
+                  ''),
+                 ('        nearW *= CurWindowViewports[window].width / CurWindowViewports[window].height;\n',
+                  '        nearW *= CurWindowViewports[window].width / CurWindowViewports[window].height;\n'
+                  '        p00 = WavePatchProjMtx[0][0];\n'
+                  '        p02 = WavePatchProjMtx[0][2];\n'
+                  '        p11 = WavePatchProjMtx[1][1];\n'
+                  '        p12 = WavePatchProjMtx[1][2];\n')],
+ 'after_nearLeft': [('        p00 = WavePatchProjMtx[0][0];\n'
+                     '        p02 = WavePatchProjMtx[0][2];\n'
+                     '        p11 = WavePatchProjMtx[1][1];\n'
+                     '        p12 = WavePatchProjMtx[1][2];\n',
+                     ''),
+                    ('        nearLeft = Cameras[window].field9_0x60 - nearW;\n',
+                     '        nearLeft = Cameras[window].field9_0x60 - nearW;\n'
+                     '        p00 = WavePatchProjMtx[0][0];\n'
+                     '        p02 = WavePatchProjMtx[0][2];\n'
+                     '        p11 = WavePatchProjMtx[1][1];\n'
+                     '        p12 = WavePatchProjMtx[1][2];\n')],
+ 'after_scaleX': [('        p00 = WavePatchProjMtx[0][0];\n'
+                   '        p02 = WavePatchProjMtx[0][2];\n'
+                   '        p11 = WavePatchProjMtx[1][1];\n'
+                   '        p12 = WavePatchProjMtx[1][2];\n',
+                   ''),
+                  ('        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[window].width / '
+                   'pRenderMode->fbWidth);\n',
+                   '        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[window].width / '
+                   'pRenderMode->fbWidth);\n'
+                   '        p00 = WavePatchProjMtx[0][0];\n'
+                   '        p02 = WavePatchProjMtx[0][2];\n'
+                   '        p11 = WavePatchProjMtx[1][1];\n'
+                   '        p12 = WavePatchProjMtx[1][2];\n')],
+ 'after_offsetX': [('        p00 = WavePatchProjMtx[0][0];\n'
+                    '        p02 = WavePatchProjMtx[0][2];\n'
+                    '        p11 = WavePatchProjMtx[1][1];\n'
+                    '        p12 = WavePatchProjMtx[1][2];\n',
+                    ''),
+                   ('        offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / '
+                    'pRenderMode->fbWidth;\n',
+                    '        offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / '
+                    'pRenderMode->fbWidth;\n'
+                    '        p00 = WavePatchProjMtx[0][0];\n'
+                    '        p02 = WavePatchProjMtx[0][2];\n'
+                    '        p11 = WavePatchProjMtx[1][1];\n'
+                    '        p12 = WavePatchProjMtx[1][2];\n')],
+ 'nt_w': [('        nearTop = nearH + Cameras[PlayerWindowToRender].tiltMaybe;\n',
+           '        nearTop = nearH + Cameras[window].tiltMaybe;\n')],
+ 'sy_w': [('        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / '
+           'pRenderMode->efbHeight);\n',
+           '        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[window].height / '
+           'pRenderMode->efbHeight);\n')],
+ 'nt_sy_w': [('        nearTop = nearH + Cameras[PlayerWindowToRender].tiltMaybe;\n',
+              '        nearTop = nearH + Cameras[window].tiltMaybe;\n'),
+             ('        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / '
+              'pRenderMode->efbHeight);\n',
+              '        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[window].height / '
+              'pRenderMode->efbHeight);\n')],
+ 'ox_w': [('        offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / '
+           'pRenderMode->fbWidth;\n',
+           '        offsetX = -nearLeft * scaleX + CurWindowViewports[window].left / pRenderMode->fbWidth;\n')],
+ 'fs_w': [('        fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * Cameras[PlayerWindowToRender].currentFov / '
+           '80.0f;\n',
+           '        fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * Cameras[window].currentFov / 80.0f;\n')],
+ 'nt_after_sy': [('        nearTop = nearH + Cameras[PlayerWindowToRender].tiltMaybe;\n', ''),
+                 ('        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / '
+                  'pRenderMode->efbHeight);\n',
+                  '        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / '
+                  'pRenderMode->efbHeight);\n'
+                  '        nearTop = nearH + Cameras[PlayerWindowToRender].tiltMaybe;\n')],
+ 'nt_after_sy_w': [('        nearTop = nearH + Cameras[PlayerWindowToRender].tiltMaybe;\n', ''),
+                   ('        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / '
+                    'pRenderMode->efbHeight);\n',
+                    '        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / '
+                    'pRenderMode->efbHeight);\n'
+                    '        nearTop = nearH + Cameras[window].tiltMaybe;\n')],
+ 'oy_after_x': [('        offsetY = -nearTop * scaleY + top / pRenderMode->efbHeight;\n', ''),
+                ('        offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / '
+                 'pRenderMode->fbWidth;\n',
+                 '        offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / '
+                 'pRenderMode->fbWidth;\n'
+                 '        offsetY = -nearTop * scaleY + top / pRenderMode->efbHeight;\n')],
+ 'nt_oy_after_x': [('        nearTop = nearH + Cameras[PlayerWindowToRender].tiltMaybe;\n', ''),
+                   ('        offsetY = -nearTop * scaleY + top / pRenderMode->efbHeight;\n', ''),
+                   ('        offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / '
+                    'pRenderMode->fbWidth;\n',
+                    '        offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / '
+                    'pRenderMode->fbWidth;\n'
+                    '        nearTop = nearH + Cameras[PlayerWindowToRender].tiltMaybe;\n'
+                    '        offsetY = -nearTop * scaleY + top / pRenderMode->efbHeight;\n')],
+ 'fov_dlast_beforeHF': [('    f32 wobble;\n', '    f32 wobble;\n    f32 fov;\n'),
+                        ('        halfFov = 3.14159f * (0.5f * Cameras[PlayerWindowToRender].currentFov) / 180.0f;\n',
+                         '        fov = Cameras[PlayerWindowToRender].currentFov;\n'
+                         '        halfFov = 3.14159f * (0.5f * fov) / 180.0f;\n'),
+                        ('        fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * '
+                         'Cameras[PlayerWindowToRender].currentFov / 80.0f;\n',
+                         '        fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * fov / 80.0f;\n')],
+ 'fov_dlast_beforeCX': [('    f32 wobble;\n', '    f32 wobble;\n    f32 fov;\n'),
+                        ('        camX = Cameras[PlayerWindowToRender].camPos.x;\n',
+                         '        fov = Cameras[PlayerWindowToRender].currentFov;\n'
+                         '        camX = Cameras[PlayerWindowToRender].camPos.x;\n'),
+                        ('        halfFov = 3.14159f * (0.5f * Cameras[PlayerWindowToRender].currentFov) / 180.0f;\n',
+                         '        halfFov = 3.14159f * (0.5f * fov) / 180.0f;\n'),
+                        ('        fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * '
+                         'Cameras[PlayerWindowToRender].currentFov / 80.0f;\n',
+                         '        fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * fov / 80.0f;\n')],
+ 'fov_dfirst_beforeHF': [('    f32 halfW;\n', '    f32 fov;\n    f32 halfW;\n'),
+                         ('        halfFov = 3.14159f * (0.5f * Cameras[PlayerWindowToRender].currentFov) / 180.0f;\n',
+                          '        fov = Cameras[PlayerWindowToRender].currentFov;\n'
+                          '        halfFov = 3.14159f * (0.5f * fov) / 180.0f;\n'),
+                         ('        fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * '
+                          'Cameras[PlayerWindowToRender].currentFov / 80.0f;\n',
+                          '        fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * fov / 80.0f;\n')],
+ 'fov_dfirst_beforeCX': [('    f32 halfW;\n', '    f32 fov;\n    f32 halfW;\n'),
+                         ('        camX = Cameras[PlayerWindowToRender].camPos.x;\n',
+                          '        fov = Cameras[PlayerWindowToRender].currentFov;\n'
+                          '        camX = Cameras[PlayerWindowToRender].camPos.x;\n'),
+                         ('        halfFov = 3.14159f * (0.5f * Cameras[PlayerWindowToRender].currentFov) / 180.0f;\n',
+                          '        halfFov = 3.14159f * (0.5f * fov) / 180.0f;\n'),
+                         ('        fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * '
+                          'Cameras[PlayerWindowToRender].currentFov / 80.0f;\n',
+                          '        fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * fov / 80.0f;\n')],
+ 'fov_print': [('#include <stdlib.h>\n', '#include <stdlib.h>\n#include "wr/debugprint.h"\n'),
+               ('        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[window].width / '
+                'pRenderMode->fbWidth);\n',
+                '        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[window].width / '
+                'pRenderMode->fbWidth);\n'
+                '        DEBUG_PRINT("fov %f", Cameras[PlayerWindowToRender].currentFov);\n')]}
 
 TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
  'P after nearTop': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
  'P after SY': "2026-12-04: 92/58 against the source's 88/58; seeded from an earlier agent's scratch file",
- 'P after fov': "2026-12-04: 124/70 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'P after fov': "2026-12-08: 121/56 against the source's 42/11",
  'P before nearH': "2026-12-04: 204/137 against the source's 88/58; seeded from an earlier agent's scratch file",
  'fov first': "2026-12-04: 416/225 against the source's 88/58; seeded from an earlier agent's scratch file",
  'DZ before DX': "2026-12-04: 90/62 against the source's 88/58; seeded from an earlier agent's scratch file",
@@ -508,4 +638,22 @@ TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from 
  'uv0 halfW*px': "2026-12-07: 46/11 against the source's 45/11",
  'uv1 halfH*-py': "2026-12-07: 46/11 against the source's 45/11",
  'py negated': "2026-12-07: 45/11 against the source's 45/11",
- 'uv1 minus': "2026-12-07: 52/13 against the source's 45/11"}
+ 'uv1 minus': "2026-12-07: 52/13 against the source's 45/11",
+ 'after_nearW': "2026-12-08: 43/11 against the source's 42/11",
+ 'after_nearLeft': "2026-12-08: 43/11 against the source's 42/11",
+ 'after_scaleX': "2026-12-08: 49/11 against the source's 42/11",
+ 'after_offsetX': "2026-12-08: 49/11 against the source's 42/11",
+ 'nt_w': "2026-12-08: 104/35 against the source's 42/11",
+ 'sy_w': "2026-12-08: 49/11 against the source's 42/11",
+ 'nt_sy_w': "2026-12-08: 102/35 against the source's 42/11",
+ 'ox_w': "2026-12-08: 51/11 against the source's 42/11",
+ 'fs_w': "2026-12-08: 96/52 against the source's 42/11",
+ 'nt_after_sy': "2026-12-08: 42/11 against the source's 42/11",
+ 'nt_after_sy_w': "2026-12-08: 104/35 against the source's 42/11",
+ 'oy_after_x': "2026-12-08: 108/54 against the source's 42/11",
+ 'nt_oy_after_x': "2026-12-08: 108/54 against the source's 42/11",
+ 'fov_dlast_beforeHF': "2026-12-08: 99/43 against the source's 42/11",
+ 'fov_dlast_beforeCX': "2026-12-08: 99/43 against the source's 42/11",
+ 'fov_dfirst_beforeHF': "2026-12-08: 99/43 against the source's 42/11",
+ 'fov_dfirst_beforeCX': "2026-12-08: 99/43 against the source's 42/11",
+ 'fov_print': "2026-12-08: 39/11 against the source's 42/11; fakematch"}
