@@ -8,7 +8,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-39 functions: 0 open, 2 improved, 37 stuck, 0 data-blocked.
+38 functions: 0 open, 2 improved, 36 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -17,7 +17,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrTutorial | ShowTutorialControlHints | 11 | struct | 2 |  | 0xFC | 8 | 2026-12-06 | stuck |  |  | registers plus lbzu: print keeps alpha but same code; sprite/x-load numbering left |
 | waveJetSkiShadow | DrawJetSkiShadow | 2 | frame |  | differs | 0x84C | 8 | 2026-12-06 | stuck |  |  | frame only: sqrtf slot, one hoisted unroll temp too many; inner-loop inline ~301 |
 | wrAnimData | BuildFallenPose | 150 | struct | 2 |  | 0x2500 | 8 | 2026-12-05 | stuck |  |  | registers only: skeleton must be a codegen temp after the lookup's mulli; first lfs order (150, 2 masked) |
-| binView | loadBinScene | 18 | struct | 2 |  | 0x2A0 | 9 | 2026-12-06 | stuck |  |  | registers only: size and string base swapped r29/r30 |
 | wrMainMenu | CourseSelectMultiplayerUpdate | 2 | struct | 2 |  | 0x58C | 9 | 2026-12-08 | stuck |  |  | 2 masked: needs an unpropagated 0.0f local; only a memory-object RHS survives IR propagation (extern const: 0 masked-reg), but the original reads the literal |
 | wave | UpdateWaveZones | 33 | struct | 2 |  | 0xA8C | 10 | 2026-12-08 | stuck |  |  | registers only: andc of lap loses on height (needs one more dependent); column/row loop colouring unsolved |
 | binView | SetAnimatedMaterialTextures | 7 | struct | 2 |  | 0x5A0 | 11 | 2026-12-08 | stuck |  |  | 7/2: the u8 magic must lead the hoisted constants; needs a kept copy (a join or a block of its own), no spelling found |

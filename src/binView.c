@@ -37,42 +37,20 @@ void SetFogTypeOnly(GXFogType type) {
     GXWGFifo.u32 = 0xF1000000 | (type << 21);
 }
 
-// TODO: registers: size and the string base have each other's registers (r30, r29).
-// The EditMeshInit cases read scene->objectPtrArray[i] again (55 to 18 wrong lines) where PtclObjInit takes obj:
-// reading it in all three, or no obj at all, is worse. Check this mix if a better spelling turns up.
-// Tried after that: obj only in the PtclObjInit case, u32 length, rewrite_search, every declaration order, the read
-// assigned in the if, OSRoundUp32B in the call, the relocation as a static inline helper (27), 3 min of permuter,
-// a separate counter for the second loop in every declaration place (no change), one for the first loop instead
-// (the second's i then a named local; same count, 1 more structural line), `ret` or `length` as the first loop's
-// counter; mwcc_whatif finds no decision whose reversal brings it closer.
-// The cause is the colouring order: the original colours size after the second loop's i and before scene, which
-// in simplify pass 2 (ascending numbers) needs size numbered between that i and the loop's induction pointer, as
-// a temp would be, or that i numbered between scene and size; a parameter and named locals can't be either.
-// Confirmed: `s32 size = bufSize;` declared first with the parameter renamed, and a fresh counter for the second
-// loop, give every register (18 to 1 wrong line; the copy alone or a later web as the counter: 18), but the
-// pointer's `li` is then not shared with the counter's (only a later web's `li` is). So the original's size is an
-// @ object made before i's later web: a later web of size would be (size is used first), but the parameter's
-// value reaches the return when filename is NULL, so it is one web. The copy is a fakematch (variants ledger).
-// Lead: the first two messages say "BinViewLoad" and the others "loadBinScene", so this may be BinViewLoad (the
-// checks) returning a static inline loadBinScene (the rest), which writes its parameter size and so gives it an @
-// object (the symbol renamed in symbols.txt and the header). It gives size, filename, scene and the string
-// base the original's registers, but the inline's result temp coalesces with size, so the DVD error returns write
-// size's register instead of r3 (95 wrong lines, with PAD_STACK(8) in BinViewLoad and a fresh counter j for the
-// second loop; with that coalesce reversed by mwcc_whatif, 22, 7 with registers masked: the second loop's j and
-// pointer swapped, the first loop's volatile registers, and fileInfo 4 bytes lower). No spelling found that keeps
-// the result temp apart: assigning the call to size, a u32 or int inline, GC/1.0 and 1.1 all give the same 95.
-// mwcc_explain's creation-order search agrees: the second loop's i numbered between scene and size alone gives
-// every register.
-s32 loadBinScene(char* filename, Scene* scene, s32 size) {
+// Reads the scene from the file into the buffer, or takes it as already there when filename is NULL, and turns
+// the offsets in it into pointers. Returns the size of the scene data.
+// The EditMeshInit cases read scene->objectPtrArray[i] again where PtclObjInit takes obj: either one in all three
+// cases doesn't match.
+s32 loadBinScene(char* filename, Scene* scene, s32 bufSize) {
     DVDFileInfo fileInfo;
     s32 length;
-    s32 rounded;
+    s32 size;
     s32 i;
     s32 ret;
     BinObj* obj;
     PAD_STACK(4);
 
-    if (scene == NULL || size <= 0) {
+    if (scene == NULL || bufSize <= 0) {
         OSReport("BinViewLoad: error, invalid arguments\n");
         return -1;
     }
@@ -86,19 +64,21 @@ s32 loadBinScene(char* filename, Scene* scene, s32 size) {
             return -1;
         }
         length = fileInfo.length - 4;
-        rounded = OSRoundUp32B(length);
-        if (length > size) {
+        size = OSRoundUp32B(length);
+        if (length > bufSize) {
             OSReport("loadBinScene: error, not sufficient memory buffer\n");
             DVDClose(&fileInfo);
             return -1;
         }
-        size = DVDReadPrio(&fileInfo, scene, rounded, 4, 2);
+        size = DVDReadPrio(&fileInfo, scene, size, 4, 2);
         if (length != size) {
             OSReport("loadBinScene: error, fail to read in data file (%d, %d)\n", size, length);
             DVDClose(&fileInfo);
             return -1;
         }
         DVDClose(&fileInfo);
+    } else {
+        size = bufSize;
     }
 
     scene->colorArray = (GXColor*)((u32)scene->colorArray + (u32)scene);
