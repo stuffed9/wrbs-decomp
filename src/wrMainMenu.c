@@ -1043,41 +1043,13 @@ void AssignCpuCharacters(s32 numHumans) {
     }
 }
 
-// TODO: registers only (2 lines): the original has inDifficulty in r12, ours in r6. It only gets r12 if it
-// interferes with the address `&CourseInMode[course]` or the clamp's courseSelection temp (both r6), which it
-// doesn't here. No declaration order or creation order gives it (mwcc_explain), mwcc_whatif finds no decision,
-// rewrite_search nothing. The local declared after tries, or in the loop body, changes the code (92 wrong lines);
-// an s32/u8 local (91), an inMode local too (14), a local for champCourseRaced[course] (same or worse), s32 course or
-// swapped declarations (no change); no local, the test of inDifficulty first (57, 71), nested ifs or a for loop
-// (no change). An edge between inDifficulty and the address of its own load (mwcc_explain --replay "link") gives
-// every register, so the address outlives the load in the original, or inDifficulty is live before it is set.
-// Also no change: the condition as nested ifs, `*(CourseInMode + course)`; worse: the CourseInMode test or the
-// GameKind.kind test first (18 masked).
-// The extra neighbour can be an instruction that the peephole deletes after colouring: the permuter matched with
-// `course = (ll = CourseMenuOrder[...]);` and a `long long ll` (fakematch: the dead high word's srawi takes r6),
-// and `CourseInDifficulty[course] = inDifficulty;` vanishes too but renumbers the IR temps (29). No plausible
-// source found: casts to s16/s32 in the compares, an inMode local of each type, other types for course/start,
-// dead stores of each type (removed by the IR) change nothing.
-// The srawi survives because it writes the carry (register-allocation.md), but in this loop the IR removes every
-// dead store and empty `if` that could leave one: `x = course / 2`, `>> 1`, `% 2` into s16/s32/int/long long
-// locals, `long long x = course;`, and 20 empty checks on course, inDifficulty, start and tries, at two places,
-// all give the same code.
-// A DEBUG_PRINT argument does survive the loop's IR: `DEBUG_PRINT("course %d", 8 - course);` (subfic) or
-// `course >> 1` (srawi) after the course load gives inDifficulty r12 but swaps course and inDifficulty (r11/r12),
-// and with an empty `if (course < 0 || course >= 10) {}` before it matches (0). Not kept: nothing calls for the
-// arithmetic; `course`, `course / 2`, `course != 0` and `course + 1` printed change nothing.
-// The prints of the other two functions of this kind don't fit here: `course / 10`, `% 10`, `/ 5`, `/ 3` and those
-// of courseSelection or tries give 27 to 50 (the magic division stays), at the course load, after inDifficulty or
-// before `tries++`, with or without the range check; `course - 1` and `tries >> 1` change nothing.
-// Matches (0, 2026-12-07): `DEBUG_PRINT("%d", (int)inDifficulty);` in the clamp blocks or just before the course
-// lookup (print_probe.py --early), which reads the previous candidate's value (an unset one on the first try)
-// and keeps inDifficulty live across the back edge, as the replay above asked; at the end of the body it does
-// nothing. Not kept yet: a print of the previous try needs a reason. No change: nested empty checks on course.
-// Not a dead carry (2026-12-07): any read of inDifficulty that survives the IR (a cast, `+ 0`) works, a bare
-// name doesn't. Best candidate: a trace of the candidate placed one line early, between the course and the
-// inDifficulty loads, `DEBUG_PRINT("course %d difficulty %d\n", course, (int)inDifficulty);` (0): it would
-// print the previous try's inDifficulty. The `(int)` stands for the promotion of a real variadic call. Rejected
-// by the user (2026-12-07), kept here in case a more plausible debug print turns up. At the top, at the end or before the OSReport: 2.
+// Steps the course selection in dir until it lands on a course offered in this mode and difficulty.
+// Returns 0 (and restores the selection) after 10 tries with none.
+// TODO: possibly a fakematch, accepted by the user (2026-12-08). The trace of each try is placed one line early,
+// before inDifficulty is set, so it would print the previous try's difficulty (garbage on the first try): sloppy,
+// but this loop was debugged (see its OSReport). It keeps inDifficulty live across the back edge, which gives the
+// original's r12 (2 wrong lines without it). Placed after the inDifficulty load, at the top, at the end or before
+// the OSReport it gives 2; a bare `inDifficulty` without the `(int)` promotion of a variadic call does nothing.
 s32 CourseSelectCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s8 inDifficulty;
@@ -1109,6 +1081,7 @@ s32 CourseSelectCycleCourse(s16 dir) {
             }
         }
         course = CourseMenuOrder[state->courseSelection];
+        DEBUG_PRINT("course %d difficulty %d\n", course, (int)inDifficulty);
         inDifficulty = CourseInDifficulty[course];
         if ((state->champCourseRaced[course] == 0 || GameKind.kind != 0) && CourseInMode[course] == 1 &&
             inDifficulty == 1) {

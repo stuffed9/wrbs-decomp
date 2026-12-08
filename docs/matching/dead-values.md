@@ -12,7 +12,7 @@ How to apply it:
 
 - `DEBUG_PRINT(...)` (`include/wr/debugprint.h`, fabricated after pikmin's release `PRINT`) is the way to write a dead read, from the reads the function needs, also when it only brings a function closer to a match.
   Keep it if no more plausible spelling replaces it.
-- Rejected so far (2026-12-06, 2026-12-07): InitWallCollisionGrid's `prims / 1000`, InitTerrainCollisionGrid's two values, CourseSelectCycleCourse's print of the previous try, and DrawMemCardMessageBox.
+- Rejected so far (2026-12-06, 2026-12-07): InitWallCollisionGrid's `prims / 1000`, InitTerrainCollisionGrid's two values, and DrawMemCardMessageBox.
 - Prints with a slip in their value (an offset where a size belongs, a stale or doubly applied value) are listed in their functions' `TODO`s and have not been ruled on.
 - Don't write `DEBUG_PRINT` inside an otherwise empty `if`: `if (cond) { DEBUG_PRINT(...); }` changed the code of OnMusicStreamStatusFetched, GetWeatherIndexForDifficulty and AppendRecPipesToWorldOBBs (0 to 9, 2 and 1), so those keep `if (cond) {}`.
 
@@ -69,7 +69,7 @@ From refs/mwcc; each rule was checked in the source.
   `DEBUG_PRINT("career points %d\n", ChampionshipCareerPoints[CourseDifficulty]);` right after the `setCardData` that saves the points took RaceResultsScreenInit from 26 to 3 masked wrong lines, where one statement later it gave 6.
 - **A value from the previous iteration**: in a loop, a dead read placed above a local's assignment reads the previous iteration's value, so the local lives across the back edge and before it is set.
   When `mwcc_explain.py`'s replay says that a local must be live before its definition, this is the candidate (`print_probe.py --early` tries such reads).
-  Seen here, rejected: `DEBUG_PRINT("%d", (int)inDifficulty);` before the course lookup matched CourseSelectCycleCourse (2 wrong lines to 0).
+  Seen here: `DEBUG_PRINT("course %d difficulty %d\n", course, (int)inDifficulty);` before the inDifficulty load matched CourseSelectCycleCourse (2 wrong lines to 0); accepted 2026-12-08 as possibly a fakematch.
 - **A dead carry read far below its operand's last visible use keeps the operand live across the calls in between**, so the original saves one more register than its code needs.
   Seen here, not solved: InitSound's rounded `arenaHi`, read by `DEBUG_PRINT("%d", (s32)arenaHi / 2);`, claims `r30` and pushes the AuxChorus base to `r29` as in the original (28 masked wrong lines to 13), but colours in the wrong order.
 
@@ -95,7 +95,7 @@ These are recorded in each function's `TODO` too.
 
 - InitWallCollisionGrid (2 to 0) and InitTerrainCollisionGrid (15 to 0): empty checks and prints of `prims / 1000`, `lists % 4`; rejected, no meaning found.
 - InitCourseNST: `DEBUG_PRINT("course scene %d: %d KB\n", k, CourseSceneQvStruct[k].sceneSizeBytes / 1024);` at the end of the loop body put the size's load in `r0` across the spill reload of `k` and matched (4 to 0 masked); the scene size in KB is kept.
-- CourseSelectCycleCourse: the previous try's `inDifficulty`, or a dead carry with an empty range check; rejected.
+- CourseSelectCycleCourse: a trace of each try placed one line early, which prints the previous try's `inDifficulty`; accepted (2026-12-08) with a `TODO` saying it looks sloppy and may be a fakematch, because the loop was visibly debugged (its OSReport). The dead carry with an empty range check stays rejected.
 - UpdateCameraInputAndTargets: `DEBUG_PRINT("turbo %d\n", JetSkis[0].turboFramesLeft);` before the player loop leaves the `JetSkis` address in the entry block, where value numbering reuses it for the loop's `JetSkis[PlayerWindowToRender]` (3 wrong lines with a `skis` local, 12 without, to 0); accepted (2026-12-08) as the field the function tests, read for player 0 as in one player testing. Any constant index or field works; `JetSkis[PlayerWindowToRender]` in the print doesn't (25).
 - AddCourseOutBuoys_ByDifficulty: two dead values give every instruction but rotate three registers (51 to 9, 0 masked); neither means anything.
 - WavePatchInit: a print of `(int)numVerts` together with the span loop counted with `i` (77 to 70), each worse alone.

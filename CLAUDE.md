@@ -105,6 +105,7 @@ This section is the project's policy on which spellings we accept, including the
     Don't cite our own earlier source as evidence that a variable is "already" reused: we wrote it.
   - A dead read is written as `DEBUG_PRINT(...)`, and it is allowed when the message and the values read like something a developer would print at that place; a dead value with no meaning is a fakematch even when it matches (ruled 2026-12-06 and 2026-12-07; the rejected cases and the mechanism are in `docs/matching/dead-values.md`).
     A print of a value that the function itself uses, read at a constant index such as player 0 where the function loops over players, is allowed: a developer testing alone in one player mode would write that (UpdateCameraInputAndTargets' `JetSkis[0].turboFramesLeft`, accepted 2026-12-08).
+    A trace placed one line early, which prints a variable before it is set, was accepted once where the function was visibly debugged (CourseSelectCycleCourse, next to its OSReport, 2026-12-08); its `TODO` says it may be a fakematch, so don't cite it as a precedent.
     Record a rejected find in the function's `TODO` as "matches with <spelling>; rejected by the user (<date>)", never as "awaiting ruling".
 - **Permuter output is a hint, not source.** Take the idea and write it the way a person would (see `docs/matching/permuter.md`).
 - Temporary tricks (`volatile` pads, marker calls, `#pragma dont_inline`) are fine for diagnosis, but remove them before you finish.
