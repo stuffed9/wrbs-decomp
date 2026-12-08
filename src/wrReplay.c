@@ -1675,6 +1675,10 @@ void UpdateCameraMode12(void) {
 // written out with u (u*u*u, 3*s*u*u...), as statements or as a helper; GetCubicBezier with a local u in every
 // weight (125 here, breaks mode 1); 1.0f - u as the argument; u assigned after the pos call or the branch;
 // GC/1.0, 1.1 and 1.2.5n give the same 183.
+// The leaf must be a variable assigned outside cur's block: of the 63 sets of weight positions holding u, as the
+// helper's own local u or as a u parameter, for cur, pos or every call, only a parameter bound to this function's u
+// at b0's last and b1's first factor gives 3; the helper's local u gives 53 and an inline OneMinus(t) 54. Natural
+// GetCubicBezier bodies with locals u, 3*t, u*u, t*t (declared first or not) give 125 at best; no u here, 183.
 // Not a missing IR CSE for the whole function: #pragma opt_common_subs off gives 622 (it only acts per function, so
 // it can't be scoped to the cur call). The GWRJ01 and GWRP01 copies are the same as this one.
 // Not a kill between the two evaluations: the weights read only s and the temp of 1.0f - s, register locals that a

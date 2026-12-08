@@ -414,7 +414,1003 @@ VARIANTS = {'swap prev cur': [('        GetCubicBezier(CurrentShots[PlayerWindow
  'cse off pair around cur': [('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
                               '#pragma opt_common_subs off\n'
                               '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n'
-                              '#pragma opt_common_subs on\n')]}
+                              '#pragma opt_common_subs on\n')],
+ 'u0 t30 uu0 tt0 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 b0, b1, b2, b3;\n'
+                         '\n'
+                         '    b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    b3 = t * t * t;\n')],
+ 'u0 t30 uu0 tt1 df0': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 tt = t * t;\n'
+                         '    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = tt * t;\n')],
+ 'u0 t30 uu0 tt1 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 tt, b0, b1, b2, b3;\n'
+                         '\n'
+                         '    tt = t * t;\n'
+                         '    b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    b3 = tt * t;\n')],
+ 'u0 t30 uu1 tt0 df0': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 uu = (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b0 = uu * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n')],
+ 'u0 t30 uu1 tt0 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 uu, b0, b1, b2, b3;\n'
+                         '\n'
+                         '    uu = (1.0f - t) * (1.0f - t);\n'
+                         '    b0 = uu * (1.0f - t);\n'
+                         '    b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    b3 = t * t * t;\n')],
+ 'u0 t30 uu1 tt1 df0': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 uu = (1.0f - t) * (1.0f - t);\n'
+                         '    f32 tt = t * t;\n'
+                         '    f32 b0 = uu * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = tt * t;\n')],
+ 'u0 t30 uu1 tt1 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 uu, tt, b0, b1, b2, b3;\n'
+                         '\n'
+                         '    uu = (1.0f - t) * (1.0f - t);\n'
+                         '    tt = t * t;\n'
+                         '    b0 = uu * (1.0f - t);\n'
+                         '    b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    b3 = tt * t;\n')],
+ 'u0 t31 uu0 tt0 df0': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 t3 = 3.0f * t;\n'
+                         '    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = t3 * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = t3 * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n')],
+ 'u0 t31 uu0 tt0 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 t3, b0, b1, b2, b3;\n'
+                         '\n'
+                         '    t3 = 3.0f * t;\n'
+                         '    b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    b1 = t3 * (1.0f - t) * (1.0f - t);\n'
+                         '    b2 = t3 * t * (1.0f - t);\n'
+                         '    b3 = t * t * t;\n')],
+ 'u0 t31 uu0 tt1 df0': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 t3 = 3.0f * t;\n'
+                         '    f32 tt = t * t;\n'
+                         '    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = t3 * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = t3 * t * (1.0f - t);\n'
+                         '    f32 b3 = tt * t;\n')],
+ 'u0 t31 uu0 tt1 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 t3, tt, b0, b1, b2, b3;\n'
+                         '\n'
+                         '    t3 = 3.0f * t;\n'
+                         '    tt = t * t;\n'
+                         '    b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    b1 = t3 * (1.0f - t) * (1.0f - t);\n'
+                         '    b2 = t3 * t * (1.0f - t);\n'
+                         '    b3 = tt * t;\n')],
+ 'u0 t31 uu1 tt0 df0': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 t3 = 3.0f * t;\n'
+                         '    f32 uu = (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b0 = uu * (1.0f - t);\n'
+                         '    f32 b1 = t3 * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = t3 * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n')],
+ 'u0 t31 uu1 tt0 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 t3, uu, b0, b1, b2, b3;\n'
+                         '\n'
+                         '    t3 = 3.0f * t;\n'
+                         '    uu = (1.0f - t) * (1.0f - t);\n'
+                         '    b0 = uu * (1.0f - t);\n'
+                         '    b1 = t3 * (1.0f - t) * (1.0f - t);\n'
+                         '    b2 = t3 * t * (1.0f - t);\n'
+                         '    b3 = t * t * t;\n')],
+ 'u0 t31 uu1 tt1 df0': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 t3 = 3.0f * t;\n'
+                         '    f32 uu = (1.0f - t) * (1.0f - t);\n'
+                         '    f32 tt = t * t;\n'
+                         '    f32 b0 = uu * (1.0f - t);\n'
+                         '    f32 b1 = t3 * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = t3 * t * (1.0f - t);\n'
+                         '    f32 b3 = tt * t;\n')],
+ 'u0 t31 uu1 tt1 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 t3, uu, tt, b0, b1, b2, b3;\n'
+                         '\n'
+                         '    t3 = 3.0f * t;\n'
+                         '    uu = (1.0f - t) * (1.0f - t);\n'
+                         '    tt = t * t;\n'
+                         '    b0 = uu * (1.0f - t);\n'
+                         '    b1 = t3 * (1.0f - t) * (1.0f - t);\n'
+                         '    b2 = t3 * t * (1.0f - t);\n'
+                         '    b3 = tt * t;\n')],
+ 'u1 t30 uu0 tt0 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 u, b0, b1, b2, b3;\n'
+                         '\n'
+                         '    u = 1.0f - t;\n'
+                         '    b0 = u * u * u;\n'
+                         '    b1 = 3.0f * t * u * u;\n'
+                         '    b2 = 3.0f * t * t * u;\n'
+                         '    b3 = t * t * t;\n')],
+ 'u1 t30 uu0 tt1 df0': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 u = 1.0f - t;\n'
+                         '    f32 tt = t * t;\n'
+                         '    f32 b0 = u * u * u;\n'
+                         '    f32 b1 = 3.0f * t * u * u;\n'
+                         '    f32 b2 = 3.0f * t * t * u;\n'
+                         '    f32 b3 = tt * t;\n')],
+ 'u1 t30 uu0 tt1 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 u, tt, b0, b1, b2, b3;\n'
+                         '\n'
+                         '    u = 1.0f - t;\n'
+                         '    tt = t * t;\n'
+                         '    b0 = u * u * u;\n'
+                         '    b1 = 3.0f * t * u * u;\n'
+                         '    b2 = 3.0f * t * t * u;\n'
+                         '    b3 = tt * t;\n')],
+ 'u1 t30 uu1 tt0 df0': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 u = 1.0f - t;\n'
+                         '    f32 uu = u * u;\n'
+                         '    f32 b0 = uu * u;\n'
+                         '    f32 b1 = 3.0f * t * u * u;\n'
+                         '    f32 b2 = 3.0f * t * t * u;\n'
+                         '    f32 b3 = t * t * t;\n')],
+ 'u1 t30 uu1 tt0 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 u, uu, b0, b1, b2, b3;\n'
+                         '\n'
+                         '    u = 1.0f - t;\n'
+                         '    uu = u * u;\n'
+                         '    b0 = uu * u;\n'
+                         '    b1 = 3.0f * t * u * u;\n'
+                         '    b2 = 3.0f * t * t * u;\n'
+                         '    b3 = t * t * t;\n')],
+ 'u1 t30 uu1 tt1 df0': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 u = 1.0f - t;\n'
+                         '    f32 uu = u * u;\n'
+                         '    f32 tt = t * t;\n'
+                         '    f32 b0 = uu * u;\n'
+                         '    f32 b1 = 3.0f * t * u * u;\n'
+                         '    f32 b2 = 3.0f * t * t * u;\n'
+                         '    f32 b3 = tt * t;\n')],
+ 'u1 t30 uu1 tt1 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 u, uu, tt, b0, b1, b2, b3;\n'
+                         '\n'
+                         '    u = 1.0f - t;\n'
+                         '    uu = u * u;\n'
+                         '    tt = t * t;\n'
+                         '    b0 = uu * u;\n'
+                         '    b1 = 3.0f * t * u * u;\n'
+                         '    b2 = 3.0f * t * t * u;\n'
+                         '    b3 = tt * t;\n')],
+ 'u1 t31 uu0 tt0 df0': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 u = 1.0f - t;\n'
+                         '    f32 t3 = 3.0f * t;\n'
+                         '    f32 b0 = u * u * u;\n'
+                         '    f32 b1 = t3 * u * u;\n'
+                         '    f32 b2 = t3 * t * u;\n'
+                         '    f32 b3 = t * t * t;\n')],
+ 'u1 t31 uu0 tt0 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 u, t3, b0, b1, b2, b3;\n'
+                         '\n'
+                         '    u = 1.0f - t;\n'
+                         '    t3 = 3.0f * t;\n'
+                         '    b0 = u * u * u;\n'
+                         '    b1 = t3 * u * u;\n'
+                         '    b2 = t3 * t * u;\n'
+                         '    b3 = t * t * t;\n')],
+ 'u1 t31 uu0 tt1 df0': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 u = 1.0f - t;\n'
+                         '    f32 t3 = 3.0f * t;\n'
+                         '    f32 tt = t * t;\n'
+                         '    f32 b0 = u * u * u;\n'
+                         '    f32 b1 = t3 * u * u;\n'
+                         '    f32 b2 = t3 * t * u;\n'
+                         '    f32 b3 = tt * t;\n')],
+ 'u1 t31 uu0 tt1 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 u, t3, tt, b0, b1, b2, b3;\n'
+                         '\n'
+                         '    u = 1.0f - t;\n'
+                         '    t3 = 3.0f * t;\n'
+                         '    tt = t * t;\n'
+                         '    b0 = u * u * u;\n'
+                         '    b1 = t3 * u * u;\n'
+                         '    b2 = t3 * t * u;\n'
+                         '    b3 = tt * t;\n')],
+ 'u1 t31 uu1 tt0 df0': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 u = 1.0f - t;\n'
+                         '    f32 t3 = 3.0f * t;\n'
+                         '    f32 uu = u * u;\n'
+                         '    f32 b0 = uu * u;\n'
+                         '    f32 b1 = t3 * u * u;\n'
+                         '    f32 b2 = t3 * t * u;\n'
+                         '    f32 b3 = t * t * t;\n')],
+ 'u1 t31 uu1 tt0 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 u, t3, uu, b0, b1, b2, b3;\n'
+                         '\n'
+                         '    u = 1.0f - t;\n'
+                         '    t3 = 3.0f * t;\n'
+                         '    uu = u * u;\n'
+                         '    b0 = uu * u;\n'
+                         '    b1 = t3 * u * u;\n'
+                         '    b2 = t3 * t * u;\n'
+                         '    b3 = t * t * t;\n')],
+ 'u1 t31 uu1 tt1 df0': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 u = 1.0f - t;\n'
+                         '    f32 t3 = 3.0f * t;\n'
+                         '    f32 uu = u * u;\n'
+                         '    f32 tt = t * t;\n'
+                         '    f32 b0 = uu * u;\n'
+                         '    f32 b1 = t3 * u * u;\n'
+                         '    f32 b2 = t3 * t * u;\n'
+                         '    f32 b3 = tt * t;\n')],
+ 'u1 t31 uu1 tt1 df1': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                         '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                         '    f32 b3 = t * t * t;\n',
+                         '    f32 u, t3, uu, tt, b0, b1, b2, b3;\n'
+                         '\n'
+                         '    u = 1.0f - t;\n'
+                         '    t3 = 3.0f * t;\n'
+                         '    uu = u * u;\n'
+                         '    tt = t * t;\n'
+                         '    b0 = uu * u;\n'
+                         '    b1 = t3 * u * u;\n'
+                         '    b2 = t3 * t * u;\n'
+                         '    b3 = tt * t;\n')],
+ 'no u': [('void UpdateCameraMode13(void) {\n'
+           '    Vec up = { 0.0f, 1.0f, 0.0f };\n'
+           '    Mtx rot;\n'
+           '    Vec cur;\n'
+           '    Vec prev;\n'
+           '    f32 t;\n'
+           '    f32 s;\n'
+           '    f32 u;\n'
+           '    f32 next;\n'
+           '    f32 waveY;\n'
+           '\n'
+           '    if (CameraCutFlag[PlayerWindowToRender]) {\n'
+           '        CurrentShots[PlayerWindowToRender].elapsedTimeFrames = 0.0f;\n'
+           '    }\n'
+           '    if (IntroCameraActive && NextGameState == 5) {\n'
+           '        if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {\n'
+           '            CurrentShots[PlayerWindowToRender].ctrlPoints[3].x = Cameras[PlayerWindowToRender].camPos.x;\n'
+           '            CurrentShots[PlayerWindowToRender].ctrlPoints[3].y = Cameras[PlayerWindowToRender].camPos.y;\n'
+           '            CurrentShots[PlayerWindowToRender].ctrlPoints[3].z = Cameras[PlayerWindowToRender].camPos.z;\n'
+           '            CurrentShots[PlayerWindowToRender].fovEnd = Cameras[PlayerWindowToRender].currentFov;\n'
+           '        }\n'
+           '    }\n'
+           '    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - 30.0f * '
+           'CurrentShots[PlayerWindowToRender].segDurationSecs1) /\n'
+           '        (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+           '    if (t < 0.0f) {\n'
+           '        t = 0.0f;\n'
+           '    } else if (t > 1.0f - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0)) {\n'
+           '        t = 1.0f - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+           '    }\n'
+           '    s = CosSmoothstep(t);\n'
+           '    if (IntroCameraActive && NextGameState == 5) {\n'
+           '        if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {\n'
+           '            ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0] = s * '
+           'Cameras[PlayerWindowToRender].field9_0x60;\n'
+           '            ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[1] = s * '
+           'Cameras[PlayerWindowToRender].tiltMaybe;\n'
+           '            IntroCamProjOffsetActive = 1;\n'
+           '        }\n'
+           '    }\n'
+           '    u = 1.0f - s;\n'
+           '    CurrentShots[PlayerWindowToRender].fov = u * CurrentShots[PlayerWindowToRender].fovStart + s * '
+           'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+           '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &CurrentShots[PlayerWindowToRender].pos, '
+           's);\n'
+           '    waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, '
+           'CurrentShots[PlayerWindowToRender].pos.z));\n'
+           '    if (CurrentShots[PlayerWindowToRender].followWaves) {\n'
+           '        CurrentShots[PlayerWindowToRender].pos.y += waveY - CurrentWaterLevel;\n'
+           '    }\n'
+           '    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {\n'
+           '        CurrentShots[PlayerWindowToRender].pos.y = waveY;\n'
+           '    }\n'
+           '    if (t >= 1.0f) {\n'
+           '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &prev, CosSmoothstep(t - 1.0f / '
+           '(30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0)));\n'
+           '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n'
+           '        CurrentShots[PlayerWindowToRender].lookAt.x = CurrentShots[PlayerWindowToRender].pos.x + (cur.x - '
+           'prev.x);\n'
+           '        CurrentShots[PlayerWindowToRender].lookAt.y = CurrentShots[PlayerWindowToRender].pos.y + (cur.y - '
+           'prev.y);\n'
+           '        CurrentShots[PlayerWindowToRender].lookAt.z = CurrentShots[PlayerWindowToRender].pos.z + (cur.z - '
+           'prev.z);\n'
+           '    } else {\n'
+           '        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+           '        if (next > 1.0f) {\n'
+           '            next = 1.0f;\n'
+           '        }\n'
+           '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+           '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n'
+           '    }\n'
+           '    CurrentShots[PlayerWindowToRender].pitch = u * CurrentShots[PlayerWindowToRender].pitchStart + s * '
+           'CurrentShots[PlayerWindowToRender].pitchEnd;\n'
+           '    CurrentShots[PlayerWindowToRender].yaw = u * CurrentShots[PlayerWindowToRender].yawStart + s * '
+           'CurrentShots[PlayerWindowToRender].yawEnd;\n'
+           '    CurrentShots[PlayerWindowToRender].roll = u * CurrentShots[PlayerWindowToRender].rollStart + s * '
+           'CurrentShots[PlayerWindowToRender].rollEnd;\n'
+           '    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, '
+           '&CurrentShots[PlayerWindowToRender].lookAt);\n'
+           "    MTXRotRad(rot, 'y', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].yaw);\n"
+           '    PSMTXConcat(rot, CurViewMtx, CurViewMtx);\n'
+           "    MTXRotRad(rot, 'x', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].pitch);\n"
+           '    PSMTXConcat(rot, CurViewMtx, CurViewMtx);\n'
+           "    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].roll);\n"
+           '    PSMTXConcat(rot, CurViewMtx, CurViewMtx);\n'
+           '    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];\n'
+           '    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];\n'
+           '    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];\n'
+           '    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];\n'
+           '    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];\n'
+           '    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];\n'
+           '    CurrentShots[PlayerWindowToRender].lookAt.x = 1000.0f * -CurViewMtx[2][0] + '
+           'CurrentShots[PlayerWindowToRender].pos.x;\n'
+           '    CurrentShots[PlayerWindowToRender].lookAt.y = 1000.0f * -CurViewMtx[2][1] + '
+           'CurrentShots[PlayerWindowToRender].pos.y;\n'
+           '    CurrentShots[PlayerWindowToRender].lookAt.z = 1000.0f * -CurViewMtx[2][2] + '
+           'CurrentShots[PlayerWindowToRender].pos.z;\n'
+           '    if (IntroCameraActive && NextGameState == 5 && NumReplayCameraShots - 1 == '
+           'CurrentShotIndex[PlayerWindowToRender]) {\n'
+           '        CurrentShots[PlayerWindowToRender].lookAt.x = s * Cameras[PlayerWindowToRender].camLookAt.x + u * '
+           'CurrentShots[PlayerWindowToRender].lookAt.x;\n'
+           '        CurrentShots[PlayerWindowToRender].lookAt.y = s * Cameras[PlayerWindowToRender].camLookAt.y + u * '
+           'CurrentShots[PlayerWindowToRender].lookAt.y;\n'
+           '        CurrentShots[PlayerWindowToRender].lookAt.z = s * Cameras[PlayerWindowToRender].camLookAt.z + u * '
+           'CurrentShots[PlayerWindowToRender].lookAt.z;\n'
+           '        C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, '
+           '&CurrentShots[PlayerWindowToRender].lookAt);\n'
+           '        CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];\n'
+           '        CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];\n'
+           '        CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];\n'
+           '        CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];\n'
+           '        CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];\n'
+           '        CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];\n'
+           '    }\n'
+           '    CurrentShots[PlayerWindowToRender].elapsedTimeFrames += 1.0f;\n'
+           '}\n'
+           '\n',
+           'void UpdateCameraMode13(void) {\n'
+           '    Vec up = { 0.0f, 1.0f, 0.0f };\n'
+           '    Mtx rot;\n'
+           '    Vec cur;\n'
+           '    Vec prev;\n'
+           '    f32 t;\n'
+           '    f32 s;\n'
+           '    f32 next;\n'
+           '    f32 waveY;\n'
+           '\n'
+           '    if (CameraCutFlag[PlayerWindowToRender]) {\n'
+           '        CurrentShots[PlayerWindowToRender].elapsedTimeFrames = 0.0f;\n'
+           '    }\n'
+           '    if (IntroCameraActive && NextGameState == 5) {\n'
+           '        if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {\n'
+           '            CurrentShots[PlayerWindowToRender].ctrlPoints[3].x = Cameras[PlayerWindowToRender].camPos.x;\n'
+           '            CurrentShots[PlayerWindowToRender].ctrlPoints[3].y = Cameras[PlayerWindowToRender].camPos.y;\n'
+           '            CurrentShots[PlayerWindowToRender].ctrlPoints[3].z = Cameras[PlayerWindowToRender].camPos.z;\n'
+           '            CurrentShots[PlayerWindowToRender].fovEnd = Cameras[PlayerWindowToRender].currentFov;\n'
+           '        }\n'
+           '    }\n'
+           '    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - 30.0f * '
+           'CurrentShots[PlayerWindowToRender].segDurationSecs1) /\n'
+           '        (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+           '    if (t < 0.0f) {\n'
+           '        t = 0.0f;\n'
+           '    } else if (t > 1.0f - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0)) {\n'
+           '        t = 1.0f - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+           '    }\n'
+           '    s = CosSmoothstep(t);\n'
+           '    if (IntroCameraActive && NextGameState == 5) {\n'
+           '        if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {\n'
+           '            ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0] = s * '
+           'Cameras[PlayerWindowToRender].field9_0x60;\n'
+           '            ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[1] = s * '
+           'Cameras[PlayerWindowToRender].tiltMaybe;\n'
+           '            IntroCamProjOffsetActive = 1;\n'
+           '        }\n'
+           '    }\n'
+           '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * CurrentShots[PlayerWindowToRender].fovStart + s '
+           '* CurrentShots[PlayerWindowToRender].fovEnd;\n'
+           '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &CurrentShots[PlayerWindowToRender].pos, '
+           's);\n'
+           '    waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, '
+           'CurrentShots[PlayerWindowToRender].pos.z));\n'
+           '    if (CurrentShots[PlayerWindowToRender].followWaves) {\n'
+           '        CurrentShots[PlayerWindowToRender].pos.y += waveY - CurrentWaterLevel;\n'
+           '    }\n'
+           '    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {\n'
+           '        CurrentShots[PlayerWindowToRender].pos.y = waveY;\n'
+           '    }\n'
+           '    if (t >= 1.0f) {\n'
+           '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &prev, CosSmoothstep(t - 1.0f / '
+           '(30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0)));\n'
+           '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n'
+           '        CurrentShots[PlayerWindowToRender].lookAt.x = CurrentShots[PlayerWindowToRender].pos.x + (cur.x - '
+           'prev.x);\n'
+           '        CurrentShots[PlayerWindowToRender].lookAt.y = CurrentShots[PlayerWindowToRender].pos.y + (cur.y - '
+           'prev.y);\n'
+           '        CurrentShots[PlayerWindowToRender].lookAt.z = CurrentShots[PlayerWindowToRender].pos.z + (cur.z - '
+           'prev.z);\n'
+           '    } else {\n'
+           '        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+           '        if (next > 1.0f) {\n'
+           '            next = 1.0f;\n'
+           '        }\n'
+           '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+           '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n'
+           '    }\n'
+           '    CurrentShots[PlayerWindowToRender].pitch = (1.0f - s) * CurrentShots[PlayerWindowToRender].pitchStart '
+           '+ s * CurrentShots[PlayerWindowToRender].pitchEnd;\n'
+           '    CurrentShots[PlayerWindowToRender].yaw = (1.0f - s) * CurrentShots[PlayerWindowToRender].yawStart + s '
+           '* CurrentShots[PlayerWindowToRender].yawEnd;\n'
+           '    CurrentShots[PlayerWindowToRender].roll = (1.0f - s) * CurrentShots[PlayerWindowToRender].rollStart + '
+           's * CurrentShots[PlayerWindowToRender].rollEnd;\n'
+           '    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, '
+           '&CurrentShots[PlayerWindowToRender].lookAt);\n'
+           "    MTXRotRad(rot, 'y', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].yaw);\n"
+           '    PSMTXConcat(rot, CurViewMtx, CurViewMtx);\n'
+           "    MTXRotRad(rot, 'x', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].pitch);\n"
+           '    PSMTXConcat(rot, CurViewMtx, CurViewMtx);\n'
+           "    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].roll);\n"
+           '    PSMTXConcat(rot, CurViewMtx, CurViewMtx);\n'
+           '    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];\n'
+           '    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];\n'
+           '    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];\n'
+           '    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];\n'
+           '    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];\n'
+           '    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];\n'
+           '    CurrentShots[PlayerWindowToRender].lookAt.x = 1000.0f * -CurViewMtx[2][0] + '
+           'CurrentShots[PlayerWindowToRender].pos.x;\n'
+           '    CurrentShots[PlayerWindowToRender].lookAt.y = 1000.0f * -CurViewMtx[2][1] + '
+           'CurrentShots[PlayerWindowToRender].pos.y;\n'
+           '    CurrentShots[PlayerWindowToRender].lookAt.z = 1000.0f * -CurViewMtx[2][2] + '
+           'CurrentShots[PlayerWindowToRender].pos.z;\n'
+           '    if (IntroCameraActive && NextGameState == 5 && NumReplayCameraShots - 1 == '
+           'CurrentShotIndex[PlayerWindowToRender]) {\n'
+           '        CurrentShots[PlayerWindowToRender].lookAt.x = s * Cameras[PlayerWindowToRender].camLookAt.x + '
+           '(1.0f - s) * CurrentShots[PlayerWindowToRender].lookAt.x;\n'
+           '        CurrentShots[PlayerWindowToRender].lookAt.y = s * Cameras[PlayerWindowToRender].camLookAt.y + '
+           '(1.0f - s) * CurrentShots[PlayerWindowToRender].lookAt.y;\n'
+           '        CurrentShots[PlayerWindowToRender].lookAt.z = s * Cameras[PlayerWindowToRender].camLookAt.z + '
+           '(1.0f - s) * CurrentShots[PlayerWindowToRender].lookAt.z;\n'
+           '        C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, '
+           '&CurrentShots[PlayerWindowToRender].lookAt);\n'
+           '        CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];\n'
+           '        CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];\n'
+           '        CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];\n'
+           '        CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];\n'
+           '        CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];\n'
+           '        CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];\n'
+           '    }\n'
+           '    CurrentShots[PlayerWindowToRender].elapsedTimeFrames += 1.0f;\n'
+           '}\n'
+           '\n')],
+ 'u before pitch': [('void UpdateCameraMode13(void) {\n'
+                     '    Vec up = { 0.0f, 1.0f, 0.0f };\n'
+                     '    Mtx rot;\n'
+                     '    Vec cur;\n'
+                     '    Vec prev;\n'
+                     '    f32 t;\n'
+                     '    f32 s;\n'
+                     '    f32 u;\n'
+                     '    f32 next;\n'
+                     '    f32 waveY;\n'
+                     '\n'
+                     '    if (CameraCutFlag[PlayerWindowToRender]) {\n'
+                     '        CurrentShots[PlayerWindowToRender].elapsedTimeFrames = 0.0f;\n'
+                     '    }\n'
+                     '    if (IntroCameraActive && NextGameState == 5) {\n'
+                     '        if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {\n'
+                     '            CurrentShots[PlayerWindowToRender].ctrlPoints[3].x = '
+                     'Cameras[PlayerWindowToRender].camPos.x;\n'
+                     '            CurrentShots[PlayerWindowToRender].ctrlPoints[3].y = '
+                     'Cameras[PlayerWindowToRender].camPos.y;\n'
+                     '            CurrentShots[PlayerWindowToRender].ctrlPoints[3].z = '
+                     'Cameras[PlayerWindowToRender].camPos.z;\n'
+                     '            CurrentShots[PlayerWindowToRender].fovEnd = '
+                     'Cameras[PlayerWindowToRender].currentFov;\n'
+                     '        }\n'
+                     '    }\n'
+                     '    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - 30.0f * '
+                     'CurrentShots[PlayerWindowToRender].segDurationSecs1) /\n'
+                     '        (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                     '    if (t < 0.0f) {\n'
+                     '        t = 0.0f;\n'
+                     '    } else if (t > 1.0f - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0)) '
+                     '{\n'
+                     '        t = 1.0f - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                     '    }\n'
+                     '    s = CosSmoothstep(t);\n'
+                     '    if (IntroCameraActive && NextGameState == 5) {\n'
+                     '        if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {\n'
+                     '            ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0] = s * '
+                     'Cameras[PlayerWindowToRender].field9_0x60;\n'
+                     '            ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[1] = s * '
+                     'Cameras[PlayerWindowToRender].tiltMaybe;\n'
+                     '            IntroCamProjOffsetActive = 1;\n'
+                     '        }\n'
+                     '    }\n'
+                     '    u = 1.0f - s;\n'
+                     '    CurrentShots[PlayerWindowToRender].fov = u * CurrentShots[PlayerWindowToRender].fovStart + s '
+                     '* CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                     '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                     '&CurrentShots[PlayerWindowToRender].pos, s);\n'
+                     '    waveY = 40.0f + (CurrentWaterLevel + '
+                     'GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, '
+                     'CurrentShots[PlayerWindowToRender].pos.z));\n'
+                     '    if (CurrentShots[PlayerWindowToRender].followWaves) {\n'
+                     '        CurrentShots[PlayerWindowToRender].pos.y += waveY - CurrentWaterLevel;\n'
+                     '    }\n'
+                     '    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {\n'
+                     '        CurrentShots[PlayerWindowToRender].pos.y = waveY;\n'
+                     '    }\n'
+                     '    if (t >= 1.0f) {\n'
+                     '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &prev, CosSmoothstep(t - '
+                     '1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0)));\n'
+                     '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n'
+                     '        CurrentShots[PlayerWindowToRender].lookAt.x = CurrentShots[PlayerWindowToRender].pos.x + '
+                     '(cur.x - prev.x);\n'
+                     '        CurrentShots[PlayerWindowToRender].lookAt.y = CurrentShots[PlayerWindowToRender].pos.y + '
+                     '(cur.y - prev.y);\n'
+                     '        CurrentShots[PlayerWindowToRender].lookAt.z = CurrentShots[PlayerWindowToRender].pos.z + '
+                     '(cur.z - prev.z);\n'
+                     '    } else {\n'
+                     '        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                     '        if (next > 1.0f) {\n'
+                     '            next = 1.0f;\n'
+                     '        }\n'
+                     '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                     '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n'
+                     '    }\n'
+                     '    CurrentShots[PlayerWindowToRender].pitch = u * CurrentShots[PlayerWindowToRender].pitchStart '
+                     '+ s * CurrentShots[PlayerWindowToRender].pitchEnd;\n'
+                     '    CurrentShots[PlayerWindowToRender].yaw = u * CurrentShots[PlayerWindowToRender].yawStart + s '
+                     '* CurrentShots[PlayerWindowToRender].yawEnd;\n'
+                     '    CurrentShots[PlayerWindowToRender].roll = u * CurrentShots[PlayerWindowToRender].rollStart + '
+                     's * CurrentShots[PlayerWindowToRender].rollEnd;\n'
+                     '    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, '
+                     '&CurrentShots[PlayerWindowToRender].lookAt);\n'
+                     "    MTXRotRad(rot, 'y', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].yaw);\n"
+                     '    PSMTXConcat(rot, CurViewMtx, CurViewMtx);\n'
+                     "    MTXRotRad(rot, 'x', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].pitch);\n"
+                     '    PSMTXConcat(rot, CurViewMtx, CurViewMtx);\n'
+                     "    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].roll);\n"
+                     '    PSMTXConcat(rot, CurViewMtx, CurViewMtx);\n'
+                     '    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];\n'
+                     '    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];\n'
+                     '    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];\n'
+                     '    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];\n'
+                     '    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];\n'
+                     '    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];\n'
+                     '    CurrentShots[PlayerWindowToRender].lookAt.x = 1000.0f * -CurViewMtx[2][0] + '
+                     'CurrentShots[PlayerWindowToRender].pos.x;\n'
+                     '    CurrentShots[PlayerWindowToRender].lookAt.y = 1000.0f * -CurViewMtx[2][1] + '
+                     'CurrentShots[PlayerWindowToRender].pos.y;\n'
+                     '    CurrentShots[PlayerWindowToRender].lookAt.z = 1000.0f * -CurViewMtx[2][2] + '
+                     'CurrentShots[PlayerWindowToRender].pos.z;\n'
+                     '    if (IntroCameraActive && NextGameState == 5 && NumReplayCameraShots - 1 == '
+                     'CurrentShotIndex[PlayerWindowToRender]) {\n'
+                     '        CurrentShots[PlayerWindowToRender].lookAt.x = s * '
+                     'Cameras[PlayerWindowToRender].camLookAt.x + u * CurrentShots[PlayerWindowToRender].lookAt.x;\n'
+                     '        CurrentShots[PlayerWindowToRender].lookAt.y = s * '
+                     'Cameras[PlayerWindowToRender].camLookAt.y + u * CurrentShots[PlayerWindowToRender].lookAt.y;\n'
+                     '        CurrentShots[PlayerWindowToRender].lookAt.z = s * '
+                     'Cameras[PlayerWindowToRender].camLookAt.z + u * CurrentShots[PlayerWindowToRender].lookAt.z;\n'
+                     '        C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, '
+                     '&CurrentShots[PlayerWindowToRender].lookAt);\n'
+                     '        CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];\n'
+                     '        CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];\n'
+                     '        CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];\n'
+                     '        CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];\n'
+                     '        CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];\n'
+                     '        CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];\n'
+                     '    }\n'
+                     '    CurrentShots[PlayerWindowToRender].elapsedTimeFrames += 1.0f;\n'
+                     '}\n'
+                     '\n',
+                     'void UpdateCameraMode13(void) {\n'
+                     '    Vec up = { 0.0f, 1.0f, 0.0f };\n'
+                     '    Mtx rot;\n'
+                     '    Vec cur;\n'
+                     '    Vec prev;\n'
+                     '    f32 t;\n'
+                     '    f32 s;\n'
+                     '    f32 next;\n'
+                     '    f32 waveY;\n'
+                     '    f32 u;\n'
+                     '\n'
+                     '    if (CameraCutFlag[PlayerWindowToRender]) {\n'
+                     '        CurrentShots[PlayerWindowToRender].elapsedTimeFrames = 0.0f;\n'
+                     '    }\n'
+                     '    if (IntroCameraActive && NextGameState == 5) {\n'
+                     '        if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {\n'
+                     '            CurrentShots[PlayerWindowToRender].ctrlPoints[3].x = '
+                     'Cameras[PlayerWindowToRender].camPos.x;\n'
+                     '            CurrentShots[PlayerWindowToRender].ctrlPoints[3].y = '
+                     'Cameras[PlayerWindowToRender].camPos.y;\n'
+                     '            CurrentShots[PlayerWindowToRender].ctrlPoints[3].z = '
+                     'Cameras[PlayerWindowToRender].camPos.z;\n'
+                     '            CurrentShots[PlayerWindowToRender].fovEnd = '
+                     'Cameras[PlayerWindowToRender].currentFov;\n'
+                     '        }\n'
+                     '    }\n'
+                     '    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - 30.0f * '
+                     'CurrentShots[PlayerWindowToRender].segDurationSecs1) /\n'
+                     '        (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                     '    if (t < 0.0f) {\n'
+                     '        t = 0.0f;\n'
+                     '    } else if (t > 1.0f - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0)) '
+                     '{\n'
+                     '        t = 1.0f - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                     '    }\n'
+                     '    s = CosSmoothstep(t);\n'
+                     '    if (IntroCameraActive && NextGameState == 5) {\n'
+                     '        if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {\n'
+                     '            ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0] = s * '
+                     'Cameras[PlayerWindowToRender].field9_0x60;\n'
+                     '            ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[1] = s * '
+                     'Cameras[PlayerWindowToRender].tiltMaybe;\n'
+                     '            IntroCamProjOffsetActive = 1;\n'
+                     '        }\n'
+                     '    }\n'
+                     '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * '
+                     'CurrentShots[PlayerWindowToRender].fovStart + s * CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                     '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                     '&CurrentShots[PlayerWindowToRender].pos, s);\n'
+                     '    waveY = 40.0f + (CurrentWaterLevel + '
+                     'GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, '
+                     'CurrentShots[PlayerWindowToRender].pos.z));\n'
+                     '    if (CurrentShots[PlayerWindowToRender].followWaves) {\n'
+                     '        CurrentShots[PlayerWindowToRender].pos.y += waveY - CurrentWaterLevel;\n'
+                     '    }\n'
+                     '    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {\n'
+                     '        CurrentShots[PlayerWindowToRender].pos.y = waveY;\n'
+                     '    }\n'
+                     '    if (t >= 1.0f) {\n'
+                     '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &prev, CosSmoothstep(t - '
+                     '1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0)));\n'
+                     '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n'
+                     '        CurrentShots[PlayerWindowToRender].lookAt.x = CurrentShots[PlayerWindowToRender].pos.x + '
+                     '(cur.x - prev.x);\n'
+                     '        CurrentShots[PlayerWindowToRender].lookAt.y = CurrentShots[PlayerWindowToRender].pos.y + '
+                     '(cur.y - prev.y);\n'
+                     '        CurrentShots[PlayerWindowToRender].lookAt.z = CurrentShots[PlayerWindowToRender].pos.z + '
+                     '(cur.z - prev.z);\n'
+                     '    } else {\n'
+                     '        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                     '        if (next > 1.0f) {\n'
+                     '            next = 1.0f;\n'
+                     '        }\n'
+                     '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                     '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n'
+                     '    }\n'
+                     '    u = 1.0f - s;\n'
+                     '    CurrentShots[PlayerWindowToRender].pitch = u * CurrentShots[PlayerWindowToRender].pitchStart '
+                     '+ s * CurrentShots[PlayerWindowToRender].pitchEnd;\n'
+                     '    CurrentShots[PlayerWindowToRender].yaw = u * CurrentShots[PlayerWindowToRender].yawStart + s '
+                     '* CurrentShots[PlayerWindowToRender].yawEnd;\n'
+                     '    CurrentShots[PlayerWindowToRender].roll = u * CurrentShots[PlayerWindowToRender].rollStart + '
+                     's * CurrentShots[PlayerWindowToRender].rollEnd;\n'
+                     '    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, '
+                     '&CurrentShots[PlayerWindowToRender].lookAt);\n'
+                     "    MTXRotRad(rot, 'y', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].yaw);\n"
+                     '    PSMTXConcat(rot, CurViewMtx, CurViewMtx);\n'
+                     "    MTXRotRad(rot, 'x', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].pitch);\n"
+                     '    PSMTXConcat(rot, CurViewMtx, CurViewMtx);\n'
+                     "    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].roll);\n"
+                     '    PSMTXConcat(rot, CurViewMtx, CurViewMtx);\n'
+                     '    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];\n'
+                     '    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];\n'
+                     '    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];\n'
+                     '    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];\n'
+                     '    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];\n'
+                     '    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];\n'
+                     '    CurrentShots[PlayerWindowToRender].lookAt.x = 1000.0f * -CurViewMtx[2][0] + '
+                     'CurrentShots[PlayerWindowToRender].pos.x;\n'
+                     '    CurrentShots[PlayerWindowToRender].lookAt.y = 1000.0f * -CurViewMtx[2][1] + '
+                     'CurrentShots[PlayerWindowToRender].pos.y;\n'
+                     '    CurrentShots[PlayerWindowToRender].lookAt.z = 1000.0f * -CurViewMtx[2][2] + '
+                     'CurrentShots[PlayerWindowToRender].pos.z;\n'
+                     '    if (IntroCameraActive && NextGameState == 5 && NumReplayCameraShots - 1 == '
+                     'CurrentShotIndex[PlayerWindowToRender]) {\n'
+                     '        CurrentShots[PlayerWindowToRender].lookAt.x = s * '
+                     'Cameras[PlayerWindowToRender].camLookAt.x + (1.0f - s) * '
+                     'CurrentShots[PlayerWindowToRender].lookAt.x;\n'
+                     '        CurrentShots[PlayerWindowToRender].lookAt.y = s * '
+                     'Cameras[PlayerWindowToRender].camLookAt.y + (1.0f - s) * '
+                     'CurrentShots[PlayerWindowToRender].lookAt.y;\n'
+                     '        CurrentShots[PlayerWindowToRender].lookAt.z = s * '
+                     'Cameras[PlayerWindowToRender].camLookAt.z + (1.0f - s) * '
+                     'CurrentShots[PlayerWindowToRender].lookAt.z;\n'
+                     '        C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, '
+                     '&CurrentShots[PlayerWindowToRender].lookAt);\n'
+                     '        CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];\n'
+                     '        CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];\n'
+                     '        CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];\n'
+                     '        CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];\n'
+                     '        CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];\n'
+                     '        CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];\n'
+                     '    }\n'
+                     '    CurrentShots[PlayerWindowToRender].elapsedTimeFrames += 1.0f;\n'
+                     '}\n'
+                     '\n')],
+ 'cur ret 14': [('void UpdateCameraMode13(void) {\n',
+                 'static f32 OneMinus(f32 t) {\n'
+                 '    return 1.0f - t;\n'
+                 '}\n'
+                 '\n'
+                 'static void Bez2(Vec* ctrl, Vec* out, f32 t) {\n'
+                 '    f32 b0 = (1.0f - t) * (1.0f - t) * OneMinus(t);\n'
+                 '    f32 b1 = 3.0f * t * OneMinus(t) * (1.0f - t);\n'
+                 '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                 '    f32 b3 = t * t * t;\n'
+                 '\n'
+                 '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                 '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                 '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                 '}\n'
+                 '\n'
+                 'void UpdateCameraMode13(void) {\n'),
+                ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                 '        Bez2(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n')],
+ 'global ret 14': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                    '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                    '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                    '    f32 b3 = t * t * t;\n',
+                    '    f32 b0 = (1.0f - t) * (1.0f - t) * OneMinus(t);\n'
+                    '    f32 b1 = 3.0f * t * OneMinus(t) * (1.0f - t);\n'
+                    '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                    '    f32 b3 = t * t * t;\n'),
+                   ('void GetCubicBezier(Vec* ctrl',
+                    'static f32 OneMinus(f32 t) {\n    return 1.0f - t;\n}\n\nvoid GetCubicBezier(Vec* ctrl')],
+ 'cur ret 34': [('void UpdateCameraMode13(void) {\n',
+                 'static f32 OneMinus(f32 t) {\n'
+                 '    return 1.0f - t;\n'
+                 '}\n'
+                 '\n'
+                 'static void Bez2(Vec* ctrl, Vec* out, f32 t) {\n'
+                 '    f32 b0 = (1.0f - t) * (1.0f - t) * OneMinus(t);\n'
+                 '    f32 b1 = 3.0f * t * OneMinus(t) * OneMinus(t);\n'
+                 '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                 '    f32 b3 = t * t * t;\n'
+                 '\n'
+                 '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                 '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                 '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                 '}\n'
+                 '\n'
+                 'void UpdateCameraMode13(void) {\n'),
+                ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                 '        Bez2(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n')],
+ 'global ret 34': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                    '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                    '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                    '    f32 b3 = t * t * t;\n',
+                    '    f32 b0 = (1.0f - t) * (1.0f - t) * OneMinus(t);\n'
+                    '    f32 b1 = 3.0f * t * OneMinus(t) * OneMinus(t);\n'
+                    '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                    '    f32 b3 = t * t * t;\n'),
+                   ('void GetCubicBezier(Vec* ctrl',
+                    'static f32 OneMinus(f32 t) {\n    return 1.0f - t;\n}\n\nvoid GetCubicBezier(Vec* ctrl')],
+ 'cur ret 77': [('void UpdateCameraMode13(void) {\n',
+                 'static f32 OneMinus(f32 t) {\n'
+                 '    return 1.0f - t;\n'
+                 '}\n'
+                 '\n'
+                 'static void Bez2(Vec* ctrl, Vec* out, f32 t) {\n'
+                 '    f32 b0 = OneMinus(t) * OneMinus(t) * OneMinus(t);\n'
+                 '    f32 b1 = 3.0f * t * OneMinus(t) * OneMinus(t);\n'
+                 '    f32 b2 = 3.0f * t * t * OneMinus(t);\n'
+                 '    f32 b3 = t * t * t;\n'
+                 '\n'
+                 '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                 '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                 '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                 '}\n'
+                 '\n'
+                 'void UpdateCameraMode13(void) {\n'),
+                ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                 '        Bez2(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n')],
+ 'global ret 77': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                    '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                    '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                    '    f32 b3 = t * t * t;\n',
+                    '    f32 b0 = OneMinus(t) * OneMinus(t) * OneMinus(t);\n'
+                    '    f32 b1 = 3.0f * t * OneMinus(t) * OneMinus(t);\n'
+                    '    f32 b2 = 3.0f * t * t * OneMinus(t);\n'
+                    '    f32 b3 = t * t * t;\n'),
+                   ('void GetCubicBezier(Vec* ctrl',
+                    'static f32 OneMinus(f32 t) {\n    return 1.0f - t;\n}\n\nvoid GetCubicBezier(Vec* ctrl')],
+ 'cur ret 04': [('void UpdateCameraMode13(void) {\n',
+                 'static f32 OneMinus(f32 t) {\n'
+                 '    return 1.0f - t;\n'
+                 '}\n'
+                 '\n'
+                 'static void Bez2(Vec* ctrl, Vec* out, f32 t) {\n'
+                 '    f32 b0 = (1.0f - t) * (1.0f - t) * OneMinus(t);\n'
+                 '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                 '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                 '    f32 b3 = t * t * t;\n'
+                 '\n'
+                 '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                 '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                 '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                 '}\n'
+                 '\n'
+                 'void UpdateCameraMode13(void) {\n'),
+                ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                 '        Bez2(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n')],
+ 'global ret 04': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                    '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                    '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                    '    f32 b3 = t * t * t;\n',
+                    '    f32 b0 = (1.0f - t) * (1.0f - t) * OneMinus(t);\n'
+                    '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                    '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                    '    f32 b3 = t * t * t;\n'),
+                   ('void GetCubicBezier(Vec* ctrl',
+                    'static f32 OneMinus(f32 t) {\n    return 1.0f - t;\n}\n\nvoid GetCubicBezier(Vec* ctrl')],
+ 'cur ret 10': [('void UpdateCameraMode13(void) {\n',
+                 'static f32 OneMinus(f32 t) {\n'
+                 '    return 1.0f - t;\n'
+                 '}\n'
+                 '\n'
+                 'static void Bez2(Vec* ctrl, Vec* out, f32 t) {\n'
+                 '    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                 '    f32 b1 = 3.0f * t * OneMinus(t) * (1.0f - t);\n'
+                 '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                 '    f32 b3 = t * t * t;\n'
+                 '\n'
+                 '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                 '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                 '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                 '}\n'
+                 '\n'
+                 'void UpdateCameraMode13(void) {\n'),
+                ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                 '        Bez2(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n')],
+ 'global ret 10': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                    '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                    '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                    '    f32 b3 = t * t * t;\n',
+                    '    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                    '    f32 b1 = 3.0f * t * OneMinus(t) * (1.0f - t);\n'
+                    '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                    '    f32 b3 = t * t * t;\n'),
+                   ('void GetCubicBezier(Vec* ctrl',
+                    'static f32 OneMinus(f32 t) {\n    return 1.0f - t;\n}\n\nvoid GetCubicBezier(Vec* ctrl')],
+ 'helper local u, b0.3+b1.1, cur': [('void UpdateCameraMode13(void) {\n',
+                                     'static void Bez2(Vec* ctrl, Vec* out, f32 t) {\n'
+                                     '    f32 u = 1.0f - t;\n'
+                                     '    f32 b0 = (1.0f - t) * (1.0f - t) * u;\n'
+                                     '    f32 b1 = 3.0f * t * u * (1.0f - t);\n'
+                                     '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                                     '    f32 b3 = t * t * t;\n'
+                                     '\n'
+                                     '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                                     '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                                     '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                                     '}\n'
+                                     '\n'
+                                     'void UpdateCameraMode13(void) {\n'),
+                                    ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, '
+                                     's);\n',
+                                     '        Bez2(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n')],
+ 'helper local u, b0.3+b1.1, pos': [('void UpdateCameraMode13(void) {\n',
+                                     'static void Bez2(Vec* ctrl, Vec* out, f32 t) {\n'
+                                     '    f32 u = 1.0f - t;\n'
+                                     '    f32 b0 = (1.0f - t) * (1.0f - t) * u;\n'
+                                     '    f32 b1 = 3.0f * t * u * (1.0f - t);\n'
+                                     '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                                     '    f32 b3 = t * t * t;\n'
+                                     '\n'
+                                     '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                                     '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                                     '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                                     '}\n'
+                                     '\n'
+                                     'void UpdateCameraMode13(void) {\n'),
+                                    ('    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                     '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                                     '    Bez2(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                     '&CurrentShots[PlayerWindowToRender].pos, s);\n')]}
 
 TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seeded from an earlier agent's scratch file",
  'cur CosSmoothstep(t)': "2026-12-04: 231/138 against the source's 183/44; seeded from an earlier agent's scratch file",
@@ -444,7 +1440,8 @@ TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seede
  'u before pos, fov first': "2026-12-05: 183/49 against the source's 183/44",
  'next in t': "2026-12-05: 184/44 against the source's 183/44",
  'next in t +=': "2026-12-05: 184/44 against the source's 183/44",
- 'local u all': "2026-12-05: 125/45 against the source's 183/44",
+ 'local u all': "2026-12-08: 125/45 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, uu, tt, "
+                'declared then assigned: best 125 (u local), none better',
  'local u all, decl first': "2026-12-05: 125/45 against the source's 183/44",
  'u2 t2': "2026-12-05: 236/80 against the source's 183/44",
  'param u reassigned': "2026-12-05: 202/70 against the source's 183/44",
@@ -466,4 +1463,94 @@ TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seede
  'next decl last': "2026-12-06: 183/44 against the source's 183/44",
  'next in s?': "2026-12-06: 191/45 against the source's 183/44",
  'cse off whole function': "2026-12-07: 622/414 against the source's 183/44; fakematch",
- 'cse off pair around cur': "2026-12-07: 183/44 against the source's 183/44; fakematch"}
+ 'cse off pair around cur': "2026-12-07: 183/44 against the source's 183/44; fakematch",
+ 'u0 t30 uu0 tt0 df1': "2026-12-08: 183/44 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u0 t30 uu0 tt1 df0': "2026-12-08: 184/53 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u0 t30 uu0 tt1 df1': "2026-12-08: 184/53 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u0 t30 uu1 tt0 df0': "2026-12-08: 184/53 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u0 t30 uu1 tt0 df1': "2026-12-08: 184/53 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u0 t30 uu1 tt1 df0': "2026-12-08: 185/61 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u0 t30 uu1 tt1 df1': "2026-12-08: 185/61 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u0 t31 uu0 tt0 df0': "2026-12-08: 183/76 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u0 t31 uu0 tt0 df1': "2026-12-08: 183/76 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u0 t31 uu0 tt1 df0': "2026-12-08: 185/85 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u0 t31 uu0 tt1 df1': "2026-12-08: 185/85 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u0 t31 uu1 tt0 df0': "2026-12-08: 184/85 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u0 t31 uu1 tt0 df1': "2026-12-08: 184/85 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u0 t31 uu1 tt1 df0': "2026-12-08: 186/93 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u0 t31 uu1 tt1 df1': "2026-12-08: 186/93 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u1 t30 uu0 tt0 df1': "2026-12-08: 125/45 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u1 t30 uu0 tt1 df0': "2026-12-08: 126/54 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u1 t30 uu0 tt1 df1': "2026-12-08: 126/54 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u1 t30 uu1 tt0 df0': "2026-12-08: 126/54 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u1 t30 uu1 tt0 df1': "2026-12-08: 126/54 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u1 t30 uu1 tt1 df0': "2026-12-08: 127/62 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u1 t30 uu1 tt1 df1': "2026-12-08: 127/62 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u1 t31 uu0 tt0 df0': "2026-12-08: 171/65 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u1 t31 uu0 tt0 df1': "2026-12-08: 171/65 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u1 t31 uu0 tt1 df0': "2026-12-08: 172/73 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u1 t31 uu0 tt1 df1': "2026-12-08: 172/73 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u1 t31 uu1 tt0 df0': "2026-12-08: 172/73 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u1 t31 uu1 tt0 df1': "2026-12-08: 172/73 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u1 t31 uu1 tt1 df0': "2026-12-08: 173/81 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'u1 t31 uu1 tt1 df1': "2026-12-08: 173/81 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, "
+                       'uu, tt, declared then assigned: best 125 (u local), none better',
+ 'no u': "2026-12-08: 183/44 against the source's 183/44; no u in Mode13 (1.0f - s written out): same code",
+ 'u before pitch': "2026-12-08: 183/49 against the source's 183/44; no u in Mode13 (1.0f - s written out): same code",
+ 'cur ret 14': "2026-12-08: 54/30 against the source's 183/44; OneMinus(t) inline returning 1-t at some weight "
+               'positions: 54 at best; the propagated return value is not the leaf the original had; fakematch',
+ 'global ret 14': "2026-12-08: 184/61 against the source's 183/44; OneMinus(t) inline returning 1-t at some weight "
+                  'positions: 54 at best; the propagated return value is not the leaf the original had; fakematch',
+ 'cur ret 34': "2026-12-08: 55/35 against the source's 183/44; OneMinus(t) inline returning 1-t at some weight "
+               'positions: 54 at best; the propagated return value is not the leaf the original had; fakematch',
+ 'global ret 34': "2026-12-08: 185/69 against the source's 183/44; OneMinus(t) inline returning 1-t at some weight "
+                  'positions: 54 at best; the propagated return value is not the leaf the original had; fakematch',
+ 'cur ret 77': "2026-12-08: 185/61 against the source's 183/44; OneMinus(t) inline returning 1-t at some weight "
+               'positions: 54 at best; the propagated return value is not the leaf the original had; fakematch',
+ 'global ret 77': "2026-12-08: 185/65 against the source's 183/44; OneMinus(t) inline returning 1-t at some weight "
+                  'positions: 54 at best; the propagated return value is not the leaf the original had; fakematch',
+ 'cur ret 04': "2026-12-08: 233/82 against the source's 183/44; OneMinus(t) inline returning 1-t at some weight "
+               'positions: 54 at best; the propagated return value is not the leaf the original had; fakematch',
+ 'global ret 04': "2026-12-08: 184/53 against the source's 183/44; OneMinus(t) inline returning 1-t at some weight "
+                  'positions: 54 at best; the propagated return value is not the leaf the original had; fakematch',
+ 'cur ret 10': "2026-12-08: 193/45 against the source's 183/44; OneMinus(t) inline returning 1-t at some weight "
+               'positions: 54 at best; the propagated return value is not the leaf the original had; fakematch',
+ 'global ret 10': "2026-12-08: 183/53 against the source's 183/44; OneMinus(t) inline returning 1-t at some weight "
+                  'positions: 54 at best; the propagated return value is not the leaf the original had; fakematch',
+ 'helper local u, b0.3+b1.1, cur': "2026-12-08: 53/30 against the source's 183/44; helper's own local u at b0.3 and "
+                                   'b1.1 (the trees of the param-u helper): 53; of the 63 masks of u positions x '
+                                   "local/param x cur/pos/global, only a u parameter bound to Mode13's u at b0.3+b1.1 "
+                                   '(+b1.2) gives 3; fakematch',
+ 'helper local u, b0.3+b1.1, pos': "2026-12-08: 53/30 against the source's 183/44; helper's own local u at b0.3 and "
+                                   'b1.1 (the trees of the param-u helper): 53; of the 63 masks of u positions x '
+                                   "local/param x cur/pos/global, only a u parameter bound to Mode13's u at b0.3+b1.1 "
+                                   '(+b1.2) gives 3; fakematch'}
