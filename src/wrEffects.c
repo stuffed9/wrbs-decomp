@@ -627,6 +627,13 @@ void DrawJetSkiWakes(void) {
 // box registers left (ledger `w_state_g_state`; grow before widen gives 42). But it puts 15.0f before 10.0f in
 // `.sdata2`, where the original has 10.0f first, so the original's first 15.0f literal comes after the climb `if`:
 // not kept. What puts a /15 in a block visited before the `if` body, with the literal after it, is still unknown.
+// 2026-12-08: the literals are pooled from the statements after the IR optimizer, before code motion (CodeGen.c,
+// fn_0049d420), so 10.0f first means a statement reading 10.0f before the first /15; and code motion's block list
+// (compute_loop_block_sets, LoopDetection.c) puts the `if` body right after its test, before every later block
+// except the first blocks of arms of two or more blocks (the clamp's `else` side); the clamp's first test reads the
+// /15 and is in neither, so no statement order of this source gives both. Not the IR CSE of the clamp's three /15
+// either (reversed with mwcc_whatif: same hoists). In the 20/0 variant asm_equiv only flags dead values at calls,
+// and --bands 2000 finds no renumbering for the screen box (10 of 10 left); `x`, `y` not reused (371, 716) are worse.
 // A call after `climb *= speed / 10.0f;` makes the `if` body two blocks, visited before the `if`'s own block,
 // whose 10.0f the division shares, so /10 waits for the second pass and lands after the /40s (29, 6).
 // The screen box block has only registers left (`p->pos.z`, `halfH` and the projected `x`, swapped pairs); no
@@ -1139,6 +1146,9 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 // 2026-12-07: the copies with p0.x last (p0.y, p0.z, p1, p2, p0.x) load p1.x first and leave no instruction wrong
 // (99/0), but no one writes that order, and it moves the constants' callee-saved registers; of the 72 copy orders
 // by vertex or by component with the components in any order, the best is p0 as y, x, z (99/2).
+// 2026-12-08: p0.x last is EQUIVALENT (asm_equiv), and --bands 2000 on it leaves 32 of 50 wrong at best: the hoisted
+// 0.6f, 0.5f, 0.8f and speed are coloured in the third simplify pass, before the outer loop's ten constants, where
+// the original colours them after, and no renumbering changes that ("a value has another kind").
 // No change (104/2): `Vec p[3]`, `f32 p[3][3]`, `f32 x[3], y[3], z[3]`, block-scope p0..p2, `CopyVec` and
 // `MoveVertex` inlines; worse: nine f32 locals (226), a `Widen(a, b, c)` inline (287), vertex 0's statement
 // reading verts itself (139), a copy loop (323). rewrite_search and print_probe find nothing.

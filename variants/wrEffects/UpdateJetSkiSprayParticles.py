@@ -3590,7 +3590,30 @@ VARIANTS = {'grow_before_climb': [('                grow = speed / 30.0f;\n', ''
                   ('                state = 0;\n',
                    '                state = 0;\n                grow = speed / 30.0f;\n                s2 = speed;\n'),
                   ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
-                   '                t = speed / 15.0f < 1.0f ? 1.0f : (s2 / 15.0f > 1.5f ? 1.5f : s2 / 15.0f);\n')]}
+                   '                t = speed / 15.0f < 1.0f ? 1.0f : (s2 / 15.0f > 1.5f ? 1.5f : s2 / 15.0f);\n')],
+ 'sb_px_inline': [('                        x = x * projXX + z * projXZ;\n', ''),
+                  ('                        sx = CurWindowViewports[0].left + (halfW + (x * scaleX - half));\n',
+                   '                        sx = CurWindowViewports[0].left + (halfW + ((x * projXX + z * projXZ) * '
+                   'scaleX - half));\n')],
+ 'sb_py_inline': [('                        y = y * projYY + z * projYZ;\n', ''),
+                  ('                        sy = CurWindowViewports[0].top + (halfH + (y * scaleY - half));\n',
+                   '                        sy = CurWindowViewports[0].top + (halfH + ((y * projYY + z * projYZ) * '
+                   'scaleY - half));\n')],
+ 'sb_pxy_inline': [('                        x = x * projXX + z * projXZ;\n', ''),
+                   ('                        sx = CurWindowViewports[0].left + (halfW + (x * scaleX - half));\n',
+                    '                        sx = CurWindowViewports[0].left + (halfW + ((x * projXX + z * projXZ) * '
+                    'scaleX - half));\n'),
+                   ('                        y = y * projYY + z * projYZ;\n', ''),
+                   ('                        sy = CurWindowViewports[0].top + (halfH + (y * scaleY - half));\n',
+                    '                        sy = CurWindowViewports[0].top + (halfH + ((y * projYY + z * projYZ) * '
+                    'scaleY - half));\n')],
+ 'sb_vp_top': [('                        vp = &CurWindowViewports[PlayerWindowToRender];\n', ''),
+               ('                    if (z < -1.0f && z > -100.0f && dot <= 0.0f) {\n',
+                '                    if (z < -1.0f && z > -100.0f && dot <= 0.0f) {\n'
+                '                        vp = &CurWindowViewports[PlayerWindowToRender];\n')],
+ 'sb_half_late': [('                        half = radius / 2;\n', ''),
+                  ('                        scaleX = halfW / -z;\n',
+                   '                        half = radius / 2;\n                        scaleX = halfW / -z;\n')]}
 
 TRIED = {'grow_before_climb': "2026-12-04: 62/33 against the source's 64/27; seeded from an earlier agent's scratch file",
  'grow_between': "2026-12-04: 62/33 against the source's 64/27; seeded from an earlier agent's scratch file",
@@ -4400,4 +4423,14 @@ TRIED = {'grow_before_climb': "2026-12-04: 62/33 against the source's 64/27; see
  'else_add0+gat': "2026-12-07: 53/30 against the source's 61/24",
  'and_pos+gat': "2026-12-07: 55/32 against the source's 61/24",
  'diag_s2': "2026-12-07: 206/186 against the source's 61/24; fakematch",
- 'diag_s2+g_up': "2026-12-07: 196/181 against the source's 61/24; fakematch"}
+ 'diag_s2+g_up': "2026-12-07: 196/181 against the source's 61/24; fakematch",
+ 'sb_px_inline': "2026-12-08: 397/334 against the source's 61/24; 2026-12-08 wt3: screen box spellings, scored alone "
+                 "on today's source; on top of w_state_g_climb: vp_top and half_late 20/0, px/py inline 371/716",
+ 'sb_py_inline': "2026-12-08: 722/644 against the source's 61/24; 2026-12-08 wt3: screen box spellings, scored alone "
+                 "on today's source; on top of w_state_g_climb: vp_top and half_late 20/0, px/py inline 371/716",
+ 'sb_pxy_inline': "2026-12-08: 735/621 against the source's 61/24; 2026-12-08 wt3: screen box spellings, scored alone "
+                  "on today's source; on top of w_state_g_climb: vp_top and half_late 20/0, px/py inline 371/716",
+ 'sb_vp_top': "2026-12-08: 61/24 against the source's 61/24; 2026-12-08 wt3: screen box spellings, scored alone on "
+              "today's source; on top of w_state_g_climb: vp_top and half_late 20/0, px/py inline 371/716",
+ 'sb_half_late': "2026-12-08: 61/24 against the source's 61/24; 2026-12-08 wt3: screen box spellings, scored alone on "
+                 "today's source; on top of w_state_g_climb: vp_top and half_late 20/0, px/py inline 371/716"}
