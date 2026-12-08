@@ -929,32 +929,19 @@ s32 SegmentsIntersect(f32 x0, f32 z0, f32 x1, f32 z1, f32 x2, f32 z2, f32 x3, f3
     return 1;
 }
 
-// TODO: registers differ (80 lines, 1 with registers masked). The 1 masked line, the original's `extsh.` test of
-// minOceanAmplitude, is colouring too: its lha result stays in r7 for the later `cmpw` against amplitude, so the
-// extsh into r0 can't be removed and takes the compare; ours puts both in r0 (`!x`, (s16) casts and an s16 local
-// don't change it). The 4 bytes of PAD_STACK at the bottom of the frame are
-// unexplained. Left: in the first loop, zone's induction value and the gridPadding temp swap (r4/r5); 0.5f and
-// 7.0f are hoisted in the other order; fz shares ampZ's f2 in the original (fz merged into ampZ was far worse).
-// The first loop's region pointer, set before the loop and stepped at the end of the body, gives the original's
-// `mr` copy of cfg (96/4 to 91/1); stepped in the for header it was 94/3, and zone walked too 112-114.
-// Tried for the rest: decl orders of the pointers and arrays, other spellings of the edge fade, rewrite_search
-// (nothing after the region change); in the first loop, no zone local and a region local before or after zone.
-// Lead: mwcc_whatif.py says the original computes the address of OceanSim.cellSize again for the cellMask line
-// instead of sharing it with the line before (91 to 75, registers only); no spelling found for that yet
-// (`-1 + cellSize`, `(1 << cellSizeLog2) - 1` and `~(-1 << cellSizeLog2)` don't): the address reads no variable,
-// so only another expression for one of the two `OceanSim.cellSize` or another path stops the sharing; the same
-// holds for unk8824 in the crest tint test (`unk8824 >= unk8828` was 89 but 6 masked).
-// That CSE reversal changes registers only, so it shows a renumbering, not the original's IR: the chain
-// `cellMask = (cellSize = 1 << cellSizeLog2) - 1` renumbers the same way (77, 2 masked) but is left out as a fakematch.
-// The crest tint print took it from 91 to 80: a read through the table, not through tint, of tintR and one more
-// field (one field other than tintR was 82, through tint 91). Lead: a second read of the course's row of the
-// table, `OceanCrestTintConfigTable[CourseId]` (as a pointer, or its [0].tintR), gives 74, 1 masked, but no
-// developer would print that.
-// mwcc_whatif on today's source: the best reversal (59, 1 masked) keeps a copy of the OceanSim + 0x10000 base for
-// the cellSizeLog2 line that ours propagates away (the original keeps it only if the base is written, or the use
-// is in another block, in between); then the cellSize address CSE (68) and the table row recomputed for the print
-// (74). Also tried, no better: `2 * gridPadding`, `>= 16`, the mullw operands, the amplitude test reversed or `<= 1`,
-// the water level and splash-source statements in other orders (variants/wave/WaveGenInit.py).
+// fabricated
+static inline WaveGenConfig* GetWaveGenConfig(s32 course, s32 weather) {
+    return course >= 10 ? &EmptyWaveGenConfig : &WaveGenConfigTable[course][weather];
+}
+
+// TODO: registers differ (38 lines, 7 with symbol names masked, 0 with registers masked): the edge fade's 0.5f and
+// 7.0f, hoisted out of the zone loop, are in f26 and f27 swapped and loaded in the other order. The original created
+// the 7.0f first; code motion hoists the fade loops first, so both come from the padded branch, where `t`'s 0.5f is
+// generated before the 7.0f (the left operand is always generated first). Same code: the edge value in a local first
+// (forwarded back into the tree; a new local also keeps a slot), `t` written out, `t` reusing ampZ, other declaration
+// orders. Worse: `edge * t` (swaps the fmuls operands), helpers taking the edge value as an argument (spills).
+// GetWaveGenConfig is a guess for the dead word at the bottom of the frame (a PAD_STACK(4) before), suggested by
+// the course test that the panic above makes redundant; an inline returning the edge value fills it the same way.
 void WaveGenInit(s32 course, s32 weather) {
     WaveGenConfig* cfg;
     WaveRegionConfig* region;
@@ -982,12 +969,9 @@ void WaveGenInit(s32 course, s32 weather) {
     s32 xs2[4];
     s32 zs2[4];
     f32 phase;
-    f32 fz;
-    f32 fx;
     f32 t;
     f32 ampZ;
     f32 ampX;
-    PAD_STACK(4);
 
     if (NextGameState == REWARD_STATE) {
         cfg = &RewardWaveGenConfig;
@@ -995,7 +979,7 @@ void WaveGenInit(s32 course, s32 weather) {
         if (course < 0 || course >= 10 || weather < 0 || weather >= 21) {
             OSPanic(__FILE__, 1890, "WaveGenInit: course index or variation index is invalid!!!\n");
         }
-        cfg = course >= 10 ? &EmptyWaveGenConfig : &WaveGenConfigTable[course][weather];
+        cfg = GetWaveGenConfig(course, weather);
     }
     memset(WaveZones, 0, sizeof(WaveZones));
     numCells = 0;
@@ -1004,14 +988,14 @@ void WaveGenInit(s32 course, s32 weather) {
     for (n = 0; region->angle1 != -1 && n < 12; n++) {
         zone = &WaveZones[n];
         zone->gridPadding = region->flags & 0xF;
-        if (zone->gridPadding != 0) {
+        if (zone->gridPadding) {
             zone->gridPadding += 8;
         }
         if (zone->gridPadding > 15) {
             zone->gridPadding += 8;
         }
         numCells += region->gridWidth * region->gridHeight;
-        if (zone->gridPadding != 0) {
+        if (zone->gridPadding) {
             numPaddedCells += (region->gridWidth + zone->gridPadding * 2) *
                               (region->gridHeight + zone->gridPadding * 2);
         }
@@ -1123,7 +1107,7 @@ void WaveGenInit(s32 course, s32 weather) {
         }
         phaseBuf += zone->gridWidth * zone->gridHeight;
         ampBuf += zone->gridWidth * zone->gridHeight;
-        if (zone->gridPadding != 0) {
+        if (zone->gridPadding) {
             cellBuf += zone->paddedGridWidth * zone->paddedGridHeight;
         }
         NumWaveZones++;
@@ -1136,31 +1120,31 @@ void WaveGenInit(s32 course, s32 weather) {
         }
         // The waves fade in and out at the edges of the zone
         for (row = 0; row < zone->gridHeight; row++) {
-            fz = (f32)row / (zone->gridHeight - 1);
-            if (zone->gridPadding != 0) {
-                if (fz < 0.2f) {
-                    ampZ = fz / 0.2f;
-                } else if (fz > 0.5) {
-                    t = (fz - 0.5f) / 0.5f;
+            ampZ = (f32)row / (zone->gridHeight - 1);
+            if (zone->gridPadding) {
+                if (ampZ < 0.2f) {
+                    ampZ = ampZ / 0.2f;
+                } else if (ampZ > 0.5) {
+                    t = (ampZ - 0.5f) / 0.5f;
                     ampZ = (1.0f - t) + t * (((region->flags >> 4) & 7) / 7.0f);
                 } else {
                     ampZ = 1.0f;
                 }
-            } else if (fz < 0.2f) {
-                ampZ = fz / 0.2f;
-            } else if (fz > 0.8f) {
-                ampZ = 1.0f - (fz - 0.8f) / 0.2f;
+            } else if (ampZ < 0.2f) {
+                ampZ = ampZ / 0.2f;
+            } else if (ampZ > 0.8f) {
+                ampZ = 1.0f - (ampZ - 0.8f) / 0.2f;
             } else {
                 ampZ = 1.0f;
             }
             for (col = 0; col < zone->gridWidth; col++) {
-                fx = (f32)col / (zone->gridWidth - 1);
-                if (zone->gridPadding != 0) {
+                ampX = (f32)col / (zone->gridWidth - 1);
+                if (zone->gridPadding) {
                     ampX = 1.0f;
-                } else if (fx < 0.2f) {
-                    ampX = fx / 0.2f;
-                } else if (fx > 0.8f) {
-                    ampX = 1.0f - (fx - 0.8f) / 0.2f;
+                } else if (ampX < 0.2f) {
+                    ampX = ampX / 0.2f;
+                } else if (ampX > 0.8f) {
+                    ampX = 1.0f - (ampX - 0.8f) / 0.2f;
                 } else {
                     ampX = 1.0f;
                 }
@@ -1185,15 +1169,13 @@ void WaveGenInit(s32 course, s32 weather) {
     OceanSim.cellSize = 1 << OceanSim.cellSizeLog2;
     OceanSim.cellMask = OceanSim.cellSize - 1;
     if (CourseId >= 10 || WeatherIndex >= 21 || OceanSim.amplitude < 2 ||
-        (tint = &OceanCrestTintConfigTable[CourseId][WeatherIndex])->minOceanAmplitude == 0 || OceanSim.amplitude < tint->minOceanAmplitude ||
+        OceanCrestTintConfigTable[CourseId][WeatherIndex].minOceanAmplitude == 0 ||
+        OceanSim.amplitude < OceanCrestTintConfigTable[CourseId][WeatherIndex].minOceanAmplitude ||
         KeepCourseDataLoadedMaybe == 1) {
         OceanSim.crestTint[0] = OceanSim.crestTint[1] = OceanSim.crestTint[2] = OceanSim.crestTint[3] = 0;
         OceanSim.unk8824 = OceanSim.unk8828 = 0;
     } else {
-        DEBUG_PRINT("crest tint %d %d %d %d\n", OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,
-                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,
-                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,
-                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);
+        tint = &OceanCrestTintConfigTable[CourseId][WeatherIndex];
         OceanSim.crestTint[0] = tint->tintR;
         OceanSim.crestTint[1] = tint->tintG;
         OceanSim.crestTint[2] = tint->tintB;
@@ -1207,7 +1189,7 @@ void WaveGenInit(s32 course, s32 weather) {
         OceanSim.unk8828 *= OceanSim.unk8828;
         OceanSim.unk8828 -= OceanSim.unk8824;
         if (OceanSim.cellSize < 64) {
-            OceanSim.unk8828 = OceanSim.unk8824 = 0;
+            OceanSim.unk8824 = OceanSim.unk8828 = 0;
         }
     }
     // Overlapping zones need the slower height function, which adds them up

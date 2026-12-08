@@ -45,7 +45,7 @@ From refs/mwcc; each rule was checked in the source.
   Check the diff of a float cast for added instructions before trusting its score.
   `(int)track` and `(void)track` on an `s32` did the same in BuildStandingPose (152 to 94).
 - **A parameter as an extra argument can hurt**: `DEBUG_PRINT("player %d retired, speed %f\n", player, JetSkis[player].curSpeed);` gave 264 masked wrong lines in UpdatePlayerStuntModeProgress, where the print without `player` matched; leave out arguments that the read doesn't need.
-- **A read through a pointer local can differ from the same read through the array**: in WaveGenInit, `OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR` printed in the branch that uses `tint` took 91 masked wrong lines to 80, and the same fields through `tint->` changed nothing (not solved).
+- **A print that helps only when it reads through the array, not through the pointer local, can stand in for a second address computation**: WaveGenInit's print of `OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR` took 91 masked wrong lines to 80, and the table indexed in the condition with the pointer set in the body matched without it (see [loads-stores-cse.md](loads-stores-cse.md)).
 
 ## What a dead value changes
 

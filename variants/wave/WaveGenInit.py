@@ -193,7 +193,64 @@ VARIANTS = {'nopad': [('    f32 ampX;\n    PAD_STACK(4);\n', '    f32 ampX;\n')]
                     '    WaterLevelPerLap[0] = cfg->waterLevelLap0;\n    CurrentWaterLevel = cfg->waterLevelLap0;')],
  'cur_from_lap': [('    CurrentWaterLevel = cfg->waterLevelLap0;\n    WaterLevelPerLap[0] = cfg->waterLevelLap0;',
                    '    WaterLevelPerLap[0] = cfg->waterLevelLap0;\n    CurrentWaterLevel = WaterLevelPerLap[0];')],
- 'amp_lt2_last': [('OceanSim.amplitude < 2 ||\n        (tint', 'OceanSim.amplitude <= 1 ||\n        (tint')]}
+ 'amp_lt2_last': [('OceanSim.amplitude < 2 ||\n        (tint', 'OceanSim.amplitude <= 1 ||\n        (tint')],
+ 'edge local first': [('                    t = (ampZ - 0.5f) / 0.5f;\n'
+                       '                    ampZ = (1.0f - t) + t * (((region->flags >> 4) & 7) / 7.0f);\n',
+                       '                    edge = ((region->flags >> 4) & 7) / 7.0f;\n'
+                       '                    t = (ampZ - 0.5f) / 0.5f;\n'
+                       '                    ampZ = (1.0f - t) + t * edge;\n'),
+                      ('    f32 t;\n    f32 ampZ;\n', '    f32 t;\n    f32 edge;\n    f32 ampZ;\n')],
+ 'edge in ampX first': [('                    t = (ampZ - 0.5f) / 0.5f;\n'
+                         '                    ampZ = (1.0f - t) + t * (((region->flags >> 4) & 7) / 7.0f);\n',
+                         '                    ampX = ((region->flags >> 4) & 7) / 7.0f;\n'
+                         '                    t = (ampZ - 0.5f) / 0.5f;\n'
+                         '                    ampZ = (1.0f - t) + t * ampX;\n')],
+ 't written out': [('                    t = (ampZ - 0.5f) / 0.5f;\n'
+                    '                    ampZ = (1.0f - t) + t * (((region->flags >> 4) & 7) / 7.0f);\n',
+                    '                    ampZ = (1.0f - (ampZ - 0.5f) / 0.5f) + (ampZ - 0.5f) / 0.5f * ((region->flags '
+                    '>> 4) & 7) / 7.0f;\n'),
+                   ('    f32 t;\n    f32 ampZ;\n', '    f32 ampZ;\n')],
+ 't written out, edge first in product': [('                    t = (ampZ - 0.5f) / 0.5f;\n'
+                                           '                    ampZ = (1.0f - t) + t * (((region->flags >> 4) & 7) / '
+                                           '7.0f);\n',
+                                           '                    ampZ = (1.0f - (ampZ - 0.5f) / 0.5f) + ((region->flags '
+                                           '>> 4) & 7) / 7.0f * (ampZ - 0.5f) / 0.5f;\n'),
+                                          ('    f32 t;\n    f32 ampZ;\n', '    f32 ampZ;\n')],
+ 't reuses ampZ': [('                    t = (ampZ - 0.5f) / 0.5f;\n'
+                    '                    ampZ = (1.0f - t) + t * (((region->flags >> 4) & 7) / 7.0f);\n',
+                    '                    ampZ = (ampZ - 0.5f) / 0.5f;\n'
+                    '                    ampZ = (1.0f - ampZ) + ampZ * (((region->flags >> 4) & 7) / 7.0f);\n'),
+                   ('    f32 t;\n    f32 ampZ;\n', '    f32 ampZ;\n')],
+ 'edge inline instead of cfg inline': [('// fabricated\nstatic inline WaveGenConfig* GetWaveGenConfig(',
+                                        '// fabricated\n'
+                                        'static inline f32 EdgeFade(WaveRegionConfig* region) {\n'
+                                        '    return ((region->flags >> 4) & 7) / 7.0f;\n'
+                                        '}\n'
+                                        '\n'
+                                        '// fabricated\n'
+                                        'static inline WaveGenConfig* GetWaveGenConfig('),
+                                       ('                    t = (ampZ - 0.5f) / 0.5f;\n'
+                                        '                    ampZ = (1.0f - t) + t * (((region->flags >> 4) & 7) / '
+                                        '7.0f);\n',
+                                        '                    ampZ = (1.0f - (ampZ - 0.5f) / 0.5f) + (ampZ - 0.5f) / '
+                                        '0.5f * EdgeFade(region);\n'),
+                                       ('    f32 t;\n    f32 ampZ;\n', '    f32 ampZ;\n'),
+                                       ('cfg = GetWaveGenConfig(course, weather);',
+                                        'cfg = course >= 10 ? &EmptyWaveGenConfig : '
+                                        '&WaveGenConfigTable[course][weather];')],
+ 'fade helper (edge, t)': [('// fabricated\nstatic inline WaveGenConfig* GetWaveGenConfig(',
+                            '// fabricated\n'
+                            'static inline f32 FadeTo(f32 edge, f32 t) {\n'
+                            '    return (1.0f - t) + t * edge;\n'
+                            '}\n'
+                            '\n'
+                            '// fabricated\n'
+                            'static inline WaveGenConfig* GetWaveGenConfig('),
+                           ('                    t = (ampZ - 0.5f) / 0.5f;\n'
+                            '                    ampZ = (1.0f - t) + t * (((region->flags >> 4) & 7) / 7.0f);\n',
+                            '                    ampZ = FadeTo(((region->flags >> 4) & 7) / 7.0f, (ampZ - 0.5f) / '
+                            '0.5f);\n'),
+                           ('    f32 t;\n    f32 ampZ;\n', '    f32 ampZ;\n')]}
 
 TRIED = {'nopad': "2026-12-04: 173/96 against the source's 96/4; seeded from an earlier agent's scratch file",
  'zone_walk': "2026-12-04: 112/17 against the source's 91/1",
@@ -232,4 +289,11 @@ TRIED = {'nopad': "2026-12-04: 173/96 against the source's 96/4; seeded from an 
  'water_before_amp': "2026-12-06: 93/14 against the source's 80/1",
  'cur_after_lap': "2026-12-06: 82/3 against the source's 80/1",
  'cur_from_lap': "2026-12-06: 86/7 against the source's 80/1",
- 'amp_lt2_last': "2026-12-06: 81/3 against the source's 80/1"}
+ 'amp_lt2_last': "2026-12-06: 81/3 against the source's 80/1",
+ 'edge local first': "2026-12-08: 270/219 against the source's 7/0",
+ 'edge in ampX first': "2026-12-08: 7/0 against the source's 7/0",
+ 't written out': "2026-12-08: 10/6 against the source's 7/0",
+ 't written out, edge first in product': "2026-12-08: 10/1 against the source's 7/0",
+ 't reuses ampZ': "2026-12-08: 7/0 against the source's 7/0",
+ 'edge inline instead of cfg inline': "2026-12-08: 7/0 against the source's 7/0",
+ 'fade helper (edge, t)': "2026-12-08: 263/212 against the source's 7/0"}
