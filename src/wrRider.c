@@ -714,6 +714,14 @@ static void RaiseCrouchDip(JetSki* jetSki) {
 // the m terms; m then offset locals before the `if` give 83 (13 masked), and every order of those and the n
 // statements (3000 sampled) at best 72 (7 masked). Also tried: the three terms of the sum in every order, with
 // and without parentheses (63 at best, 2 masked); m locals with the offset written out (79, 10 masked).
+// The original issues m.y, d.y, m.x, d.x, m.z, d.z (ours d.x, m.x, d.y, m.y, d.z, m.z); the masked count can't
+// see it, as every one is an fsubs. A static inline dot product with m as arguments and the offset in its body
+// (assigning its parameters or not, or Dot3(d, m) with either argument order) does generate each m first, but
+// each expression argument leaves a frame slot (0x58 against 0x40, 80 wrong lines). m then d locals: the m
+// statements are forward-propagated into the condition, so d is generated first again (83); m stored in ax/ay/az
+// gives 67. Code generation evaluates the right operand first only when it holds a call
+// (emit_binary_fpr_instruction), so with d on the left of each fmuls, as in the original, m must be computed
+// before the condition in statements that aren't propagated into it.
 void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;

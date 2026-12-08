@@ -80,6 +80,8 @@ From `Scheduler.c`, `MachineSimulation603.c` and `PCodeInfo.c` in refs/mwcc, che
 - **A real tie is fixable from the source**: in DrawMiniMap the pick is by generation order, but the front end puts the cheaper operand of `+` on the left and code generation evaluates the left operand first, so the half size always comes before the product in one expression (see [compiler-facts.md](compiler-facts.md)); its match put the subtraction into the target variable in an earlier statement (see [scheduling-spellings.md](scheduling-spellings.md)).
   The test: when a tie went to the right operand of a product in the original but the instruction still reads the left one first, the left operand was a variable set before, not an expression.
   Seen in SolveHandlebarPoleJointsMaybe, where each `fmuls` reads the handlebar offset first but the original issues the cross-product term's `fsubs` first (not solved; its `TODO` lists what was tried).
+  The exception is `emit_binary_fpr_instruction`'s: it evaluates the right operand first when that holds a call.
+  An inline helper with the right operands as its arguments and the left ones in its body does generate the right ones first, but each expression argument leaves a frame slot (see [stack-frame-inlines.md](stack-frame-inlines.md)): 0x18 more frame for two dot products in SolveHandlebarPoleJointsMaybe.
 - **A store's address can't be generated before its value's load in one statement**: `generate_assignment` (`InstrSelection.c`) generates the right side of an integer store first.
   Seen in WaveLinearizeTexData, where `tmp + i` goes 3 lines early in the unrolled body (not solved).
 

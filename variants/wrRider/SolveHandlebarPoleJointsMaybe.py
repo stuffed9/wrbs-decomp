@@ -470,7 +470,498 @@ VARIANTS = {'inline m': [('    f32 mz;\n    f32 my;\n    f32 mx;\n', ''),
                    'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) + '
                    '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * '
                    '(by * nz - bz * ny) + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
-                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) < 0.0f) {\n')]}
+                   'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) < 0.0f) {\n')],
+ 'inline locals dm': [('// TODO: 66 lines left with symbols masked',
+                       'static inline f32 HandlebarDot(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+                       '    f32 dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                       '    f32 dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                       '    f32 dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'
+                       '\n'
+                       '    return dx * x + dy * y + dz * z;\n'
+                       '}\n'
+                       '\n'
+                       '// TODO: 66 lines left with symbols masked'),
+                      ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                       '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                       '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                       '            0.0f',
+                       'HandlebarDot(jetSki, by * nz - bz * ny, bz * nx - bx * nz, bx * ny - by * nx) < 0.0f'),
+                      ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                       '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                       '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                       '                0.0f',
+                       'HandlebarDot(jetSki, bx, by, bz) < 0.0f')],
+ 'inline locals md': [('// TODO: 66 lines left with symbols masked',
+                       'static inline f32 HandlebarDot(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+                       '    f32 dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                       '    f32 dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                       '    f32 dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'
+                       '\n'
+                       '    return x * dx + y * dy + z * dz;\n'
+                       '}\n'
+                       '\n'
+                       '// TODO: 66 lines left with symbols masked'),
+                      ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                       '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                       '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                       '            0.0f',
+                       'HandlebarDot(jetSki, by * nz - bz * ny, bz * nx - bx * nz, bx * ny - by * nx) < 0.0f'),
+                      ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                       '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                       '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                       'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                       '                0.0f',
+                       'HandlebarDot(jetSki, bx, by, bz) < 0.0f')],
+ 'inline assign params': [('// TODO: 66 lines left with symbols masked',
+                           'static inline f32 HandlebarDot(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+                           '    x *= jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                           '    y *= jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                           '    z *= jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'
+                           '    return x + y + z;\n'
+                           '}\n'
+                           '\n'
+                           '// TODO: 66 lines left with symbols masked'),
+                          ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                           '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                           '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                           '            0.0f',
+                           'HandlebarDot(jetSki, by * nz - bz * ny, bz * nx - bx * nz, bx * ny - by * nx) < 0.0f'),
+                          ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                           '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                           '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                           '                0.0f',
+                           'HandlebarDot(jetSki, bx, by, bz) < 0.0f')],
+ 'inline assign params2': [('// TODO: 66 lines left with symbols masked',
+                            'static inline f32 HandlebarDot(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+                            '    x = (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                            'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * x;\n'
+                            '    y = (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                            'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * y;\n'
+                            '    z = (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                            'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * z;\n'
+                            '    return x + y + z;\n'
+                            '}\n'
+                            '\n'
+                            '// TODO: 66 lines left with symbols masked'),
+                           ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                            'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                            '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                            'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                            '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                            'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                            '            0.0f',
+                            'HandlebarDot(jetSki, by * nz - bz * ny, bz * nx - bx * nz, bx * ny - by * nx) < 0.0f'),
+                           ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                            'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                            '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                            'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                            '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                            'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                            '                0.0f',
+                            'HandlebarDot(jetSki, bx, by, bz) < 0.0f')],
+ 'inline expr': [('// TODO: 66 lines left with symbols masked',
+                  'static inline f32 HandlebarDot(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+                  '    return (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                  'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * x + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y '
+                  '- jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * y + '
+                  '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * '
+                  'z;\n'
+                  '}\n'
+                  '\n'
+                  '// TODO: 66 lines left with symbols masked'),
+                 ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * '
+                  '(by * nz - bz * ny) +\n'
+                  '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                  'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                  '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                  'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                  '            0.0f',
+                  'HandlebarDot(jetSki, by * nz - bz * ny, bz * nx - bx * nz, bx * ny - by * nx) < 0.0f'),
+                 ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * '
+                  'bx +\n'
+                  '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                  'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                  '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                  'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                  '                0.0f',
+                  'HandlebarDot(jetSki, bx, by, bz) < 0.0f')],
+ 'inline vec locals dm': [('// TODO: 66 lines left with symbols masked',
+                           'static inline f32 HandlebarDot(Vec* p, Vec* q, f32 x, f32 y, f32 z) {\n'
+                           '    f32 dx = p->x - q->x;\n'
+                           '    f32 dy = p->y - q->y;\n'
+                           '    f32 dz = p->z - q->z;\n'
+                           '\n'
+                           '    return dx * x + dy * y + dz * z;\n'
+                           '}\n'
+                           '\n'
+                           '// TODO: 66 lines left with symbols masked'),
+                          ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                           '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                           '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                           '            0.0f',
+                           'HandlebarDot(&jetSki->riderJoints[JOINT_HANDLEBAR].pos, '
+                           '&jetSki->riderJoints[JOINT_STEERING_COLUMN].pos, by * nz - bz * ny, bz * nx - bx * nz, bx '
+                           '* ny - by * nx) < 0.0f'),
+                          ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                           '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                           '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                           '                0.0f',
+                           'HandlebarDot(&jetSki->riderJoints[JOINT_HANDLEBAR].pos, '
+                           '&jetSki->riderJoints[JOINT_STEERING_COLUMN].pos, bx, by, bz) < 0.0f')],
+ 'inline vec assign params': [('// TODO: 66 lines left with symbols masked',
+                               'static inline f32 HandlebarDot(Vec* p, Vec* q, f32 x, f32 y, f32 z) {\n'
+                               '    x *= p->x - q->x;\n'
+                               '    y *= p->y - q->y;\n'
+                               '    z *= p->z - q->z;\n'
+                               '    return x + y + z;\n'
+                               '}\n'
+                               '\n'
+                               '// TODO: 66 lines left with symbols masked'),
+                              ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                               'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                               '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                               'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                               '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                               'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                               '            0.0f',
+                               'HandlebarDot(&jetSki->riderJoints[JOINT_HANDLEBAR].pos, '
+                               '&jetSki->riderJoints[JOINT_STEERING_COLUMN].pos, by * nz - bz * ny, bz * nx - bx * nz, '
+                               'bx * ny - by * nx) < 0.0f'),
+                              ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                               'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                               '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                               'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                               '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                               'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                               '                0.0f',
+                               'HandlebarDot(&jetSki->riderJoints[JOINT_HANDLEBAR].pos, '
+                               '&jetSki->riderJoints[JOINT_STEERING_COLUMN].pos, bx, by, bz) < 0.0f')],
+ 'dot3 12 dfirst': [('// TODO: 66 lines left with symbols masked',
+                     'static inline f32 Dot3(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {\n'
+                     '    return x1 * x2 + y1 * y2 + z1 * z2;\n'
+                     '}\n'
+                     '\n'
+                     '// TODO: 66 lines left with symbols masked'),
+                    ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) '
+                     '* (by * nz - bz * ny) +\n'
+                     '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                     '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                     '            0.0f',
+                     'Dot3(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x, jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y, jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z, by * nz - bz * ny, bz * nx - bx * nz, bx * ny '
+                     '- by * nx) < 0.0f'),
+                    ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) '
+                     '* bx +\n'
+                     '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                     '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                     '                0.0f',
+                     'Dot3(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x, jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y, jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z, bx, by, bz) < 0.0f')],
+ 'dot3 12 mfirst': [('// TODO: 66 lines left with symbols masked',
+                     'static inline f32 Dot3(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {\n'
+                     '    return x1 * x2 + y1 * y2 + z1 * z2;\n'
+                     '}\n'
+                     '\n'
+                     '// TODO: 66 lines left with symbols masked'),
+                    ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) '
+                     '* (by * nz - bz * ny) +\n'
+                     '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                     '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                     '            0.0f',
+                     'Dot3(by * nz - bz * ny, bz * nx - bx * nz, bx * ny - by * nx, '
+                     'jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x, '
+                     'jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y, '
+                     'jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) < '
+                     '0.0f'),
+                    ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) '
+                     '* bx +\n'
+                     '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                     '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                     '                0.0f',
+                     'Dot3(bx, by, bz, jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x, jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y, jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) < 0.0f')],
+ 'dot3 21 dfirst': [('// TODO: 66 lines left with symbols masked',
+                     'static inline f32 Dot3(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {\n'
+                     '    return x2 * x1 + y2 * y1 + z2 * z1;\n'
+                     '}\n'
+                     '\n'
+                     '// TODO: 66 lines left with symbols masked'),
+                    ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) '
+                     '* (by * nz - bz * ny) +\n'
+                     '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                     '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                     '            0.0f',
+                     'Dot3(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x, jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y, jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z, by * nz - bz * ny, bz * nx - bx * nz, bx * ny '
+                     '- by * nx) < 0.0f'),
+                    ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) '
+                     '* bx +\n'
+                     '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                     '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                     '                0.0f',
+                     'Dot3(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x, jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y, jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z, bx, by, bz) < 0.0f')],
+ 'dot3 21 mfirst': [('// TODO: 66 lines left with symbols masked',
+                     'static inline f32 Dot3(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {\n'
+                     '    return x2 * x1 + y2 * y1 + z2 * z1;\n'
+                     '}\n'
+                     '\n'
+                     '// TODO: 66 lines left with symbols masked'),
+                    ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) '
+                     '* (by * nz - bz * ny) +\n'
+                     '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                     '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                     '            0.0f',
+                     'Dot3(by * nz - bz * ny, bz * nx - bx * nz, bx * ny - by * nx, '
+                     'jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x, '
+                     'jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y, '
+                     'jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) < '
+                     '0.0f'),
+                    ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) '
+                     '* bx +\n'
+                     '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                     '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                     '                0.0f',
+                     'Dot3(bx, by, bz, jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x, jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y, jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                     'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) < 0.0f')],
+ 'm in a xyz, d locals': [('        nz = ax * by - ay * bx;\n',
+                           '        nz = ax * by - ay * bx;\n'
+                           '        ax = by * nz - bz * ny;\n'
+                           '        ay = bz * nx - bx * nz;\n'
+                           '        az = bx * ny - by * nx;\n'
+                           '        dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                           '        dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                           '        dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'),
+                          ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                           '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                           '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                           '            0.0f',
+                           'dx * ax + dy * ay + dz * az < 0.0f'),
+                          ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                           '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                           '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                           '                0.0f',
+                           'dx * bx + dy * by + dz * bz < 0.0f'),
+                          ('            dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                           '            dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                           '            dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'
+                           '            len = 1.0f',
+                           '            len = 1.0f')],
+ 'm in a xyz, d expr': [('        nz = ax * by - ay * bx;\n',
+                         '        nz = ax * by - ay * bx;\n'
+                         '        ax = by * nz - bz * ny;\n'
+                         '        ay = bz * nx - bx * nz;\n'
+                         '        az = bx * ny - by * nx;\n'),
+                        ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                         '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                         '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                         '            0.0f',
+                         '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * ax +\n'
+                         '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * ay +\n'
+                         '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * az <\n'
+                         '            0.0f')],
+ 'm in a xyz, d locals md': [('        nz = ax * by - ay * bx;\n',
+                              '        nz = ax * by - ay * bx;\n'
+                              '        ax = by * nz - bz * ny;\n'
+                              '        ay = bz * nx - bx * nz;\n'
+                              '        az = bx * ny - by * nx;\n'
+                              '        dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                              '        dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                              '        dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'),
+                             ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                              '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                              '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                              '            0.0f',
+                              'ax * dx + ay * dy + az * dz < 0.0f'),
+                             ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                              '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                              '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                              '                0.0f',
+                              'dx * bx + dy * by + dz * bz < 0.0f'),
+                             ('            dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                              '            dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                              '            dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'
+                              '            len = 1.0f',
+                              '            len = 1.0f')],
+ 'm in a yxz, d locals': [('        nz = ax * by - ay * bx;\n',
+                           '        nz = ax * by - ay * bx;\n'
+                           '        ay = bz * nx - bx * nz;\n'
+                           '        ax = by * nz - bz * ny;\n'
+                           '        az = bx * ny - by * nx;\n'
+                           '        dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                           '        dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                           '        dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'),
+                          ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                           '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                           '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                           '            0.0f',
+                           'dx * ax + dy * ay + dz * az < 0.0f'),
+                          ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                           '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                           '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                           '                0.0f',
+                           'dx * bx + dy * by + dz * bz < 0.0f'),
+                          ('            dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                           '            dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                           '            dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                           'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'
+                           '            len = 1.0f',
+                           '            len = 1.0f')],
+ 'm in a yxz, d expr': [('        nz = ax * by - ay * bx;\n',
+                         '        nz = ax * by - ay * bx;\n'
+                         '        ay = bz * nx - bx * nz;\n'
+                         '        ax = by * nz - bz * ny;\n'
+                         '        az = bx * ny - by * nx;\n'),
+                        ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                         '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                         '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                         '            0.0f',
+                         '(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * ax +\n'
+                         '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * ay +\n'
+                         '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                         'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * az <\n'
+                         '            0.0f')],
+ 'm in a yxz, d locals md': [('        nz = ax * by - ay * bx;\n',
+                              '        nz = ax * by - ay * bx;\n'
+                              '        ay = bz * nx - bx * nz;\n'
+                              '        ax = by * nz - bz * ny;\n'
+                              '        az = bx * ny - by * nx;\n'
+                              '        dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                              '        dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                              '        dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'),
+                             ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (by * nz - bz * ny) +\n'
+                              '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (bz * nx - bx * nz) +\n'
+                              '                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (bx * ny - by * nx) <\n'
+                              '            0.0f',
+                              'ax * dx + ay * dy + az * dz < 0.0f'),
+                             ('(jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * bx +\n'
+                              '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * by +\n'
+                              '                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * bz <\n'
+                              '                0.0f',
+                              'dx * bx + dy * by + dz * bz < 0.0f'),
+                             ('            dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;\n'
+                              '            dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;\n'
+                              '            dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - '
+                              'jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;\n'
+                              '            len = 1.0f',
+                              '            len = 1.0f')]}
 
 TRIED = {'inline m': "2026-12-04: 82/11 against the source's 72/7; seeded from an earlier agent's scratch file",
  'inline m + pad4': "2026-12-04: 82/11 against the source's 72/7; seeded from an earlier agent's scratch file",
@@ -529,4 +1020,38 @@ TRIED = {'inline m': "2026-12-04: 82/11 against the source's 72/7; seeded from a
  'terms dm zyx': "2026-12-07: 63/2 against the source's 66/0",
  'terms dm yzx': "2026-12-07: 63/3 against the source's 66/0",
  'terms dm xzy paren': "2026-12-07: 63/2 against the source's 66/0",
- 'terms dm yxz': "2026-12-07: 66/2 against the source's 66/0"}
+ 'terms dm yxz': "2026-12-07: 66/2 against the source's 66/0",
+ 'inline locals dm': "2026-12-08: 82/19 against the source's 66/0; 2026-12-08: inline helpers (m generated first but 6 "
+                     'parameter slots, frame 0x58) and m stored in the a vector',
+ 'inline locals md': "2026-12-08: 83/19 against the source's 66/0; 2026-12-08: inline helpers (m generated first but 6 "
+                     'parameter slots, frame 0x58) and m stored in the a vector',
+ 'inline assign params': "2026-12-08: 80/17 against the source's 66/0; 2026-12-08: inline helpers (m generated first "
+                         'but 6 parameter slots, frame 0x58) and m stored in the a vector',
+ 'inline assign params2': "2026-12-08: 80/17 against the source's 66/0; 2026-12-08: inline helpers (m generated first "
+                          'but 6 parameter slots, frame 0x58) and m stored in the a vector',
+ 'inline expr': "2026-12-08: 83/14 against the source's 66/0; 2026-12-08: inline helpers (m generated first but 6 "
+                'parameter slots, frame 0x58) and m stored in the a vector',
+ 'inline vec locals dm': "2026-12-08: 82/19 against the source's 66/0; 2026-12-08: inline helpers (m generated first "
+                         'but 6 parameter slots, frame 0x58) and m stored in the a vector',
+ 'inline vec assign params': "2026-12-08: 80/17 against the source's 66/0; 2026-12-08: inline helpers (m generated "
+                             'first but 6 parameter slots, frame 0x58) and m stored in the a vector',
+ 'dot3 12 dfirst': "2026-12-08: 76/18 against the source's 66/0; 2026-12-08: inline helpers (m generated first but 6 "
+                   'parameter slots, frame 0x58) and m stored in the a vector',
+ 'dot3 12 mfirst': "2026-12-08: 84/18 against the source's 66/0; 2026-12-08: inline helpers (m generated first but 6 "
+                   'parameter slots, frame 0x58) and m stored in the a vector',
+ 'dot3 21 dfirst': "2026-12-08: 84/18 against the source's 66/0; 2026-12-08: inline helpers (m generated first but 6 "
+                   'parameter slots, frame 0x58) and m stored in the a vector',
+ 'dot3 21 mfirst': "2026-12-08: 76/18 against the source's 66/0; 2026-12-08: inline helpers (m generated first but 6 "
+                   'parameter slots, frame 0x58) and m stored in the a vector',
+ 'm in a xyz, d locals': "2026-12-08: 83/13 against the source's 66/0; 2026-12-08: inline helpers (m generated first "
+                         'but 6 parameter slots, frame 0x58) and m stored in the a vector',
+ 'm in a xyz, d expr': "2026-12-08: 67/0 against the source's 66/0; 2026-12-08: inline helpers (m generated first but "
+                       '6 parameter slots, frame 0x58) and m stored in the a vector',
+ 'm in a xyz, d locals md': "2026-12-08: 84/13 against the source's 66/0; 2026-12-08: inline helpers (m generated "
+                            'first but 6 parameter slots, frame 0x58) and m stored in the a vector',
+ 'm in a yxz, d locals': "2026-12-08: 83/13 against the source's 66/0; 2026-12-08: inline helpers (m generated first "
+                         'but 6 parameter slots, frame 0x58) and m stored in the a vector',
+ 'm in a yxz, d expr': "2026-12-08: 67/0 against the source's 66/0; 2026-12-08: inline helpers (m generated first but "
+                       '6 parameter slots, frame 0x58) and m stored in the a vector',
+ 'm in a yxz, d locals md': "2026-12-08: 84/13 against the source's 66/0; 2026-12-08: inline helpers (m generated "
+                            'first but 6 parameter slots, frame 0x58) and m stored in the a vector'}
