@@ -8,11 +8,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-39 functions: 0 open, 2 improved, 37 stuck, 0 data-blocked.
+38 functions: 0 open, 1 improved, 37 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| wave | WaveGenInit | 7 | regs |  | differs | 0x139C | 11 | 2026-12-08 | improved |  |  | 80 to 7 masked: cfg accessor fills the frame, fz/fx merged, tint set in the else, bare gridPadding tests; left: hoisted 0.5f/7.0f numbered in the other order (f26/f27) |
 | wrRiderPose | BuildRegularPose | 154 | struct | 45 |  | 0x319C | 10 | 2026-12-08 | improved |  |  | 166/45: order of the spring and hip blocks from the colouring |
 | wrTutorial | ShowTutorialControlHints | 11 | struct | 2 |  | 0xFC | 8 | 2026-12-06 | stuck |  |  | registers plus lbzu: print keeps alpha but same code; sprite/x-load numbering left |
 | waveJetSkiShadow | DrawJetSkiShadow | 2 | frame |  | differs | 0x84C | 8 | 2026-12-06 | stuck |  |  | frame only: sqrtf slot, one hoisted unroll temp too many; inner-loop inline ~301 |

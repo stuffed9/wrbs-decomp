@@ -934,19 +934,16 @@ static inline WaveGenConfig* GetWaveGenConfig(s32 course, s32 weather) {
     return course >= 10 ? &EmptyWaveGenConfig : &WaveGenConfigTable[course][weather];
 }
 
-// TODO: registers differ (38 lines, 7 with symbol names masked, 0 with registers masked): the edge fade's 0.5f and
-// 7.0f, hoisted out of the zone loop, are in f26 and f27 swapped and loaded in the other order. The original created
-// the 7.0f first; code motion hoists the fade loops first, so both come from the padded branch, where `t`'s 0.5f is
-// generated before the 7.0f (the left operand is always generated first). Same code: the edge value in a local first
-// (forwarded back into the tree; a new local also keeps a slot), `t` written out, `t` reusing ampZ, other declaration
-// orders. Worse: `edge * t` (swaps the fmuls operands), helpers taking the edge value as an argument (spills).
-// GetWaveGenConfig is a guess for the dead word at the bottom of the frame (a PAD_STACK(4) before), suggested by
-// the course test that the panic above makes redundant; an inline returning the edge value fills it the same way.
+// TODO: matches with symbol names masked, but three spellings rest on the compiler alone. GetWaveGenConfig is a guess
+// for the dead word at the bottom of the frame, suggested by the course test that the panic above makes redundant.
+// `edge` and its `/=` give the original's order of the hoisted 7.0f and 0.5f (written inline: 7 masked wrong lines).
+// `zone` declared first only keeps its register number off a stored float's, which stops the peephole's addi
+// sinking (declared third: 9); 15 of the 18 places for it match.
 void WaveGenInit(s32 course, s32 weather) {
-    WaveGenConfig* cfg;
-    WaveRegionConfig* region;
     WaveZone* zone;
     WaveZone* other;
+    WaveGenConfig* cfg;
+    WaveRegionConfig* region;
     OceanCrestTintConfig* tint;
     s32 n;
     s32 numCells;
@@ -970,6 +967,7 @@ void WaveGenInit(s32 course, s32 weather) {
     s32 zs2[4];
     f32 phase;
     f32 t;
+    f32 edge;
     f32 ampZ;
     f32 ampX;
 
@@ -1125,8 +1123,10 @@ void WaveGenInit(s32 course, s32 weather) {
                 if (ampZ < 0.2f) {
                     ampZ = ampZ / 0.2f;
                 } else if (ampZ > 0.5) {
+                    edge = (region->flags >> 4) & 7;
+                    edge /= 7.0f;
                     t = (ampZ - 0.5f) / 0.5f;
-                    ampZ = (1.0f - t) + t * (((region->flags >> 4) & 7) / 7.0f);
+                    ampZ = (1.0f - t) + t * edge;
                 } else {
                     ampZ = 1.0f;
                 }
