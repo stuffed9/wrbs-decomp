@@ -362,6 +362,10 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // arithmetic: not kept.
 // No declaration order gives every register (mwcc_explain); its degree search wants the steering's -4.0f * up.x,
 // and the right shoulder target loads of the upper arms, coloured early.
+// mwcc_explain --bands 20000 (2026-12-08) finds no exact order: on the GPRs, renumbering anim anywhere in its band
+// leaves it wrong; only giving it the live range of the temp numbered after it fixes it (anim is a temp in the
+// original, not a named local). On the FPRs the best of 20000 annealed numberings leaves 16 of 51 values wrong
+// (cx, cz, my, mz among them), so no order of the declarations or statements alone is expected to match.
 // Tried: the three jet ski bones as a loop over BONE_JETSKI..BONE_HANDLEBAR (not unrolled, 349), or with [1]
 // written in each call (351); upDir.z read through JetSkis[playerId] (a store kills it too, 472); the leg and arm
 // tests with the sum assigned before the `if` (right leg: an fmr and a `b` around sqrtf); each block of v in the
