@@ -110,6 +110,10 @@ KINDS = {
     "round_div": ("`OSRoundUp32B(x)` becomes `(x + 31) / 32 * 32` (a `srwi`/`slwi` pair before colouring, "
                   "one node more on the chain), one at a time and all at once",
                   "scheduling-spellings.md: A chain one node short before colouring"),
+    "assign_split": ("`x = a - b;` becomes `x = a; x -= b;` (also `+`, `*`, `/`), for a scalar local `x`",
+                     "regalloc-case-log.md: Statement order and splitting (a compound assignment stays where it is)"),
+    "assign_merge": ("`x = a; x -= b;` becomes `x = a - b;` (also `+=`, `*=`, `/=`)",
+                     "regalloc-case-log.md: Statement order and splitting (a compound assignment stays where it is)"),
 }
 
 # Higher is more likely to be what a developer wrote; shown so the reader weighs equal scores.
@@ -119,7 +123,7 @@ PLAUSIBILITY = {
     "incdec": "high", "int_type": "medium", "swap_stmts": "medium", "pad_remove": "high",
     "inline_local": "medium", "reread": "medium", "if_flip": "medium", "sum_stmt": "medium",
     "for_chain_init": "medium", "for_chain_split": "high", "assign_in_cond": "low", "assign_out_cond": "high",
-    "byte_mask": "high", "round_div": "medium",
+    "byte_mask": "high", "round_div": "medium", "assign_split": "medium", "assign_merge": "high",
 }
 
 # Kinds that often match by moving a value into the variable's register in a spelling a person would not
@@ -700,6 +704,100 @@ def gen_byte_mask(fname, lines, ll):
                 {fname: replace_ranges(lines, es)}
 
 
+def last_top_level(code, seps):
+    """(index, sep) of the last occurrence of any of seps at paren depth 0 (outside strings), else None."""
+    d, i, n, found = 0, 0, len(code), None
+    while i < n:
+        c = code[i]
+        if c in "\"'":
+            j = i + 1
+            while j < n and code[j] != c:
+                j += 2 if code[j] == "\\" else 1
+            i = j + 1
+            continue
+        if c in "([{":
+            d += 1
+        elif c in ")]}":
+            d -= 1
+        elif d == 0:
+            for sep in seps:
+                if code.startswith(sep, i):
+                    found = (i, sep)
+                    break
+        i += 1
+    return found
+
+
+LOW_PRECEDENCE = (" ? ", " && ", " || ", " == ", " != ", " < ", " > ", " <= ", " >= ", " & ", " | ", " ^ ",
+                  " << ", " >> ", " = ")
+
+
+def root_operator(rhs):
+    """(a, op, b) for the operator at the root of rhs when it is +, -, * or /, else None."""
+    if last_top_level(rhs, LOW_PRECEDENCE):
+        return None
+    for seps in ((" + ", " - "), (" * ", " / ")):
+        f = last_top_level(rhs, seps)
+        if f:
+            i, sep = f
+            return rhs[:i].strip(), sep.strip(), rhs[i + len(sep):].strip()
+    return None
+
+
+def scalar_locals(ll):
+    return {l.decl["name"] for l in ll if l.decl and not l.decl["aggregate"] and not l.decl["stars"]}
+
+
+def gen_assign_split(fname, lines, ll):
+    # `x = a - b;` as `x = a; x -= b;`: the expression propagation forwards plain assignments only,
+    # so the second statement keeps `a - b` where it is (BuildWavePatchGrid's lerp target)
+    names = scalar_locals(ll)
+    floats = {l.decl["name"] for l in ll if l.decl and l.decl["base"] in ("f32", "f64", "float", "double")}
+    for l in ll:
+        if l.kind != "stmt" or len(l.raw) != 1:
+            continue
+        sa = split_assign(l.code)
+        if not sa or sa[1] != "=" or sa[0] not in names:
+            continue
+        r = root_operator(sa[2])
+        if not r:
+            continue
+        a, op, b = r
+        if re.search(r"(?<![\w.>])%s\b" % re.escape(sa[0]), b) or has_call(b):
+            continue
+        ind = " " * l.indent
+        new = [ind + "%s = %s;" % (sa[0], a), ind + "%s %s= %s;" % (sa[0], op, b)]
+        cav = "" if sa[0] in floats else \
+            "`%s` is converted to the type of `%s` before the `%s`" % (short(a, 30), sa[0], op)
+        yield "assign_split", "`%s` as `%s %s= %s;`" % (short(l.code, 40), sa[0], op, short(b, 30)), cav, \
+            {fname: replace_ranges(lines, [(l.a, l.b, new)])}
+
+
+def gen_assign_merge(fname, lines, ll):
+    # `x = a; x -= b;` as `x = a - b;`, the reverse of assign_split
+    names = scalar_locals(ll)
+    stmts = [k for k, l in enumerate(ll) if l.kind != "blank"]
+    for k, k2 in zip(stmts, stmts[1:]):
+        l, l2 = ll[k], ll[k2]
+        if l.kind != "stmt" or l2.kind != "stmt" or len(l.raw) != 1 or len(l2.raw) != 1:
+            continue
+        sa, sb = split_assign(l.code), split_assign(l2.code)
+        if not sa or not sb or sa[1] != "=" or sb[1] not in ("+=", "-=", "*=", "/=") or sa[0] != sb[0] \
+                or sa[0] not in names:
+            continue
+        x, op, a, b = sa[0], sb[1][0], sa[2], sb[2]
+        if re.search(r"(?<![\w.>])%s\b" % re.escape(x), b) or last_top_level(a, LOW_PRECEDENCE) \
+                or last_top_level(b, LOW_PRECEDENCE):
+            continue
+        if op in "*/" and last_top_level(a, (" + ", " - ")):
+            a = "(%s)" % a
+        if op != "+" and last_top_level(b, (" + ", " - ") if op == "-" else (" + ", " - ", " * ", " / ")):
+            b = "(%s)" % b
+        new = [" " * l.indent + "%s = %s %s %s;" % (x, a, op, b)]
+        yield "assign_merge", "`%s %s` as `%s`" % (short(l.code, 30), short(l2.code, 30), short(new[0].strip(), 40)), \
+            "", {fname: replace_ranges(lines, [(l.a, l2.b, new)])}
+
+
 def gen_round_div(fname, lines, ll):
     # `OSRoundUp32B(x)` as `(x + 31) / 32 * 32`: the same `clrrwi` in the end, but a shift pair until the
     # peephole merges it, so the scheduler before colouring sees a chain one longer
@@ -1146,7 +1244,8 @@ GENERATORS = [
     ("int_type", gen_int_type), ("swap_stmts", gen_swap), ("pad_remove", gen_pad),
     ("inline_local", gen_inline_local), ("reread", gen_reread), ("if_flip", gen_if_flip),
     ("sum_stmt", gen_sum_stmt), ("for_chain_init", gen_for_chain), ("assign_in_cond", gen_assign_cond),
-    ("byte_mask", gen_byte_mask), ("round_div", gen_round_div),
+    ("byte_mask", gen_byte_mask), ("round_div", gen_round_div), ("assign_split", gen_assign_split),
+    ("assign_merge", gen_assign_merge),
 ]
 
 
