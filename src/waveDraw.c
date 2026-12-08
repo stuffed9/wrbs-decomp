@@ -709,33 +709,10 @@ static inline void ComputeWaveTangents(Vec* nbt) {
     nbt[2].z += nbt[0].z * d;
 }
 
-// fabricated: the 20 bytes at the bottom of the refraction's frame, under its locals, are this inline's temps (b,
-// t and two for the result, with distortion's empty slot), with the same code as the LERP macro and no PAD_STACK.
-// TODO: UpdateWaterRadialGradientTexIncremental matches only with the macro (this Lerp for one field: 6 wrong
-// lines), so it is not the file's one blend helper; SetupWaterSurfaceDraw's frame nearly fits it (see there).
-static inline f32 Lerp(f32 a, f32 b, f32 t) {
-    return a + t * (b - a);
-}
-
 // Texture coordinates into the copy of the framebuffer for each vertex of the patch: the vertex is pushed
 // against its normal (more with distance, up to 5000), with a wobble from RefractionWobble that moves by one row
 // per frame, then projected with the camera; coordinates past the viewport are pulled halfway back.
 // Also computes the tangents for bump mapping.
-// TODO: 26 wrong lines (9 with registers masked), all float registers of the halfW/centerX/halfH/distortion block
-// (lines distortion..distortZ); with the original's registers our order turns into the original's (mwcc_sched), so
-// it is the colouring alone. mwcc_explain --bands gives every register by numbering three codegen values earlier:
-// the 4.0f and WavePatchViewMtx[2][0] loads of distortX before the Lerp's RaceProgress and b loads, and the [2][2]
-// load of distortZ before halfW's width load. Not found: every order of the block's statements (120), the Lerp's
-// argument order and body spellings (the IR folds them), and the Lerp moved into distortX's expression, as a
-// nested assignment or called twice (56-146: other code).
-// The camera reads all go through PlayerWindowToRender and the viewport reads after sinf through `window`: an int
-// copy (as in DrawSunLensFlare) makes the aspect and scaleX's reads convert the index again, as the original does.
-// The IR creates a CSE temp at the second occurrence, and nearLeft and nearTop are propagated into offsetX and
-// offsetY, so offsetX before the P loads, with nearLeft's Cameras[PlayerWindowToRender], creates the Cameras index
-// product before the WavePatchProjMtx base, which fixed their registers (34 to 26; each change alone did nothing).
-// The loop follows WavePatch_ComputeWaterReflectionTexCoords (one `Vec view`, projected in place).
-// Earlier: the LERP written out, `centerY - py * halfH`, operand swaps, the orders of the first block and of the
-// declarations; dead prints (not kept). The GWRP01 copy has the same wrong lines.
 void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 halfW;
     f32 offsetX;
@@ -748,7 +725,6 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 centerY;
     f32 distortX;
     f32 distortZ;
-    f32 distortion;
     f32 top;
     f32 nearZ;
     f32 halfFov;
@@ -777,6 +753,7 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 w;
     Vec view;
     int window;
+    PAD_STACK(20);
 
     if (!WaterRefractionEnabled) {
         if (WaterBumpMappingEnabled) {
@@ -794,13 +771,13 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
             }
         }
     } else {
-        distortion = Lerp(CurWeatherParams->refractionDistortion[0], CurWeatherParams->refractionDistortion[1],
-                          RaceProgress);
-        distortX = 4.0f * (WavePatchViewMtx[2][0] * distortion);
+        distortX = 4.0f * (WavePatchViewMtx[2][0] * LERP(CurWeatherParams->refractionDistortion[0],
+                                                         CurWeatherParams->refractionDistortion[1], RaceProgress));
+        distortZ = 4.0f * (WavePatchViewMtx[2][2] * LERP(CurWeatherParams->refractionDistortion[0],
+                                                         CurWeatherParams->refractionDistortion[1], RaceProgress));
         halfW = 0.5f * CurWindowViewports[PlayerWindowToRender].width / pRenderMode->fbWidth;
         centerX = halfW + CurWindowViewports[PlayerWindowToRender].left / pRenderMode->fbWidth;
         halfH = 0.5f * CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight;
-        distortZ = 4.0f * (WavePatchViewMtx[2][2] * distortion);
         if (NumHumanPlayers == 2 && NextGameState != 8 && NextGameState != 9) {
             top = PlayerWindowToRender == 0 ? -(pRenderMode->xfbHeight >> 2) : pRenderMode->xfbHeight >> 2;
             centerY = PlayerWindowToRender == 0 ? 0.25f : 0.75f;

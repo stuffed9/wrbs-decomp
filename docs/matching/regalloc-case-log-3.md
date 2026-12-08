@@ -92,6 +92,9 @@ When only a nested assignment matches, melee's cleanup commits found these behin
 - A wrong object model: `*(item_kinds = &spawner->x4.x4) = HSD_MemAlloc(...)` was a store to a global, `it_804A0E30.x4.x4 = HSD_MemAlloc(...)` (melee `247b1ef48`; see "Structs and object boundaries" in CLAUDE.md).
 - The value written where it is used: `arg1 -= (tmp = 0x7B); if (lb_800144C8(..., arg1, arg2))` was `if (lb_800144C8(..., arg1 -= FtColAnim_SpycloakStart, arg2))` (melee `c29c67335`).
 - Plain statements, once the code around them was right (melee `eb649cc09`, grshrineroute).
+- Ours: the expression written out in each use, as a macro is: the IR CSE makes its temp at the second use and assigns it inside the first use's expression, the same IR as the nested assignment.
+  Code generation evaluates a float operator's left operand first (`emit_binary_fpr_instruction`), so the other operands' loads are numbered before the value's own; when `mwcc_explain.py --bands` asks for that, look for this.
+  Seen here: `distortX = 4.0f * (m[2][0] * (distortion = LERP(a, b, t)));` matched written as `distortX = 4.0f * (m[2][0] * LERP(a, b, t)); distortZ = 4.0f * (m[2][2] * LERP(a, b, t));` with no `distortion` (WavePatch_ComputeRefractionTexCoordsAndTangents, 26 wrong lines to 0); the local and the statements in any order of 120 did not.
 
 - **[idiomatic] Integers**: `if ((macId = Cseq->prgState[midi].macId) != 0xFFFF)` (HandleEvent, as in refs/SFA-Decomp's musyx `seq.c`); `if ((sl = adsr->data.linear.slevel << 3) > 0x7FFF) sl = 0x7FFF;` (HwSetADSR, MusyX); `mr.` for `if ((sl = StartGroup[i].list) != NULL)` (AddStartingEmitter).
 - **[idiomatic] `lhz` then `cmpwi` in a loop over a `u16` list is the value assigned to an `s32` in the condition**: `for (; (n = *idx) != 0; idx++)` (wrCollision's grid lookups).
