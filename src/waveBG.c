@@ -1897,6 +1897,9 @@ void WaveBG_DrawWaterMeshMaybe(void) {
 // `u` or `t` (155-282: it propagates unless the variable is written again in the block; `u` for dyA and the
 // first alpha gives the same 13), ints for both rows (282+), s16 x/y/y1, a masks pointer, other mask sums,
 // `dyA = a * k` (30), `dyA = a;` moved down to the mask or k (same), dxA's int via `a` (22) or `m` (25).
+// mwcc_explain --bands (2026-12-08): no renumbering within the value bands gives every register (best leaves
+// 6 of 6 wrong r values), and no link set of up to 3 values fixes it, so the original's interference graph
+// differs (likely a value that is a named local in one and an expression in the other); not a declaration order.
 void WaveBGDrawVariantA(void) {
     Mtx scale;
     Mtx rot;
