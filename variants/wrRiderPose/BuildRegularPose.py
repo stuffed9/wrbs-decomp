@@ -636,7 +636,373 @@ VARIANTS = {'dz before savedExtraBlend': [('    f32 dx;\n    f32 dy;\n    f32 dz
                                  ('0.9f * (slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z)',
                                   '0.9f * (slot->bones[BONE_PELVIS].pos.z - pelvisJoint->z)'),
                                  ('(slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y)',
-                                  '(slot->bones[BONE_PELVIS].pos.y - pelvisJoint->y)')]}
+                                  '(slot->bones[BONE_PELVIS].pos.y - pelvisJoint->y)')],
+ 'd*=k': [('    cx = dx * k;\n    cy = dy * k;\n    cz = dz * k;\n', '    dx *= k;\n    dy *= k;\n    dz *= k;\n'),
+          ('    cx = cx > KMH_TO_UNITS(20.0f) ? KMH_TO_UNITS(20.0f) : cx < -KMH_TO_UNITS(20.0f) ? -KMH_TO_UNITS(20.0f) '
+           ': cx;\n'
+           '    cy = cy > lim * pelvisSpring[2][jetSki->character]     ? lim * pelvisSpring[2][jetSki->character]\n'
+           '       : cy < -lim * pelvisSpring[2][jetSki->character] ? -lim * pelvisSpring[2][jetSki->character]\n'
+           '                                                         : cy;\n'
+           '    cz = cz > KMH_TO_UNITS(20.0f) ? KMH_TO_UNITS(20.0f) : cz < -KMH_TO_UNITS(20.0f) ? -KMH_TO_UNITS(20.0f) '
+           ': cz;\n',
+           '    cx = dx > KMH_TO_UNITS(20.0f) ? KMH_TO_UNITS(20.0f) : dx < -KMH_TO_UNITS(20.0f) ? -KMH_TO_UNITS(20.0f) '
+           ': dx;\n'
+           '    cy = dy > lim * pelvisSpring[2][jetSki->character]     ? lim * pelvisSpring[2][jetSki->character]\n'
+           '       : dy < -lim * pelvisSpring[2][jetSki->character] ? -lim * pelvisSpring[2][jetSki->character]\n'
+           '                                                         : dy;\n'
+           '    cz = dz > KMH_TO_UNITS(20.0f) ? KMH_TO_UNITS(20.0f) : dz < -KMH_TO_UNITS(20.0f) ? -KMH_TO_UNITS(20.0f) '
+           ': dz;\n')],
+ 'follow inline': [('    follow = pelvisSpring[1][jetSki->character];\n', ''),
+                   ('(sy * follow + (slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f '
+                    '- follow))',
+                    '(sy * pelvisSpring[1][jetSki->character] + (slot->bones[BONE_PELVIS].pos.y - '
+                    'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - pelvisSpring[1][jetSki->character]))')],
+ 'd*=k + follow inline': [('    cx = dx * k;\n    cy = dy * k;\n    cz = dz * k;\n',
+                           '    dx *= k;\n    dy *= k;\n    dz *= k;\n'),
+                          ('    cx = cx > KMH_TO_UNITS(20.0f) ? KMH_TO_UNITS(20.0f) : cx < -KMH_TO_UNITS(20.0f) ? '
+                           '-KMH_TO_UNITS(20.0f) : cx;\n'
+                           '    cy = cy > lim * pelvisSpring[2][jetSki->character]     ? lim * '
+                           'pelvisSpring[2][jetSki->character]\n'
+                           '       : cy < -lim * pelvisSpring[2][jetSki->character] ? -lim * '
+                           'pelvisSpring[2][jetSki->character]\n'
+                           '                                                         : cy;\n'
+                           '    cz = cz > KMH_TO_UNITS(20.0f) ? KMH_TO_UNITS(20.0f) : cz < -KMH_TO_UNITS(20.0f) ? '
+                           '-KMH_TO_UNITS(20.0f) : cz;\n',
+                           '    cx = dx > KMH_TO_UNITS(20.0f) ? KMH_TO_UNITS(20.0f) : dx < -KMH_TO_UNITS(20.0f) ? '
+                           '-KMH_TO_UNITS(20.0f) : dx;\n'
+                           '    cy = dy > lim * pelvisSpring[2][jetSki->character]     ? lim * '
+                           'pelvisSpring[2][jetSki->character]\n'
+                           '       : dy < -lim * pelvisSpring[2][jetSki->character] ? -lim * '
+                           'pelvisSpring[2][jetSki->character]\n'
+                           '                                                         : dy;\n'
+                           '    cz = dz > KMH_TO_UNITS(20.0f) ? KMH_TO_UNITS(20.0f) : dz < -KMH_TO_UNITS(20.0f) ? '
+                           '-KMH_TO_UNITS(20.0f) : dz;\n'),
+                          ('    follow = pelvisSpring[1][jetSki->character];\n', ''),
+                          ('(sy * follow + (slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y) '
+                           '* (1.0f - follow))',
+                           '(sy * pelvisSpring[1][jetSki->character] + (slot->bones[BONE_PELVIS].pos.y - '
+                           'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - pelvisSpring[1][jetSki->character]))')],
+ 'KneeOffset hint1': [('#define DIMS RiderSkeletonDims.dims[skeleton]\n',
+                       '#define DIMS RiderSkeletonDims.dims[skeleton]\n'
+                       '\n'
+                       "// fabricated, as in wrAnim.c: the knee's offset from the middle of the hip and the ankle\n"
+                       'static inline void KneeOffset(Vec* out, Vec* hip, Vec* knee, Vec* ankle) {\n'
+                       '    out->x = knee->x - 0.5 * (hip->x + ankle->x);\n'
+                       '    out->y = knee->y - 0.5 * (hip->y + ankle->y);\n'
+                       '    out->z = knee->z - 0.5 * (hip->z + ankle->z);\n'
+                       '}\n'),
+                      ('    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x '
+                       '+ slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                       '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y '
+                       '+ slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                       '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z '
+                       '+ slot->bones[BONE_RIGHT_FOOT].pos.z);\n',
+                       '    KneeOffset(&hint1, &slot->bones[BONE_RIGHT_THIGH].pos, &slot->bones[BONE_RIGHT_SHIN].pos, '
+                       '&slot->bones[BONE_RIGHT_FOOT].pos);\n')],
+ 'KneeOffset hint0': [('#define DIMS RiderSkeletonDims.dims[skeleton]\n',
+                       '#define DIMS RiderSkeletonDims.dims[skeleton]\n'
+                       '\n'
+                       "// fabricated, as in wrAnim.c: the knee's offset from the middle of the hip and the ankle\n"
+                       'static inline void KneeOffset(Vec* out, Vec* hip, Vec* knee, Vec* ankle) {\n'
+                       '    out->x = knee->x - 0.5 * (hip->x + ankle->x);\n'
+                       '    out->y = knee->y - 0.5 * (hip->y + ankle->y);\n'
+                       '    out->z = knee->z - 0.5 * (hip->z + ankle->z);\n'
+                       '}\n'),
+                      ('    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                       'slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                       '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                       'slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                       '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                       'slot->bones[BONE_LEFT_FOOT].pos.z);\n',
+                       '    KneeOffset(&hint0, &slot->bones[BONE_LEFT_THIGH].pos, &slot->bones[BONE_LEFT_SHIN].pos, '
+                       '&slot->bones[BONE_LEFT_FOOT].pos);\n')],
+ 'KneeOffset both': [('#define DIMS RiderSkeletonDims.dims[skeleton]\n',
+                      '#define DIMS RiderSkeletonDims.dims[skeleton]\n'
+                      '\n'
+                      "// fabricated, as in wrAnim.c: the knee's offset from the middle of the hip and the ankle\n"
+                      'static inline void KneeOffset(Vec* out, Vec* hip, Vec* knee, Vec* ankle) {\n'
+                      '    out->x = knee->x - 0.5 * (hip->x + ankle->x);\n'
+                      '    out->y = knee->y - 0.5 * (hip->y + ankle->y);\n'
+                      '    out->z = knee->z - 0.5 * (hip->z + ankle->z);\n'
+                      '}\n'),
+                     ('    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                      '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                      '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+                      'slot->bones[BONE_RIGHT_FOOT].pos.z);\n',
+                      '    KneeOffset(&hint1, &slot->bones[BONE_RIGHT_THIGH].pos, &slot->bones[BONE_RIGHT_SHIN].pos, '
+                      '&slot->bones[BONE_RIGHT_FOOT].pos);\n'),
+                     ('    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                      '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                      '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                      'slot->bones[BONE_LEFT_FOOT].pos.z);\n',
+                      '    KneeOffset(&hint0, &slot->bones[BONE_LEFT_THIGH].pos, &slot->bones[BONE_LEFT_SHIN].pos, '
+                      '&slot->bones[BONE_LEFT_FOOT].pos);\n')],
+ 'KneeOffset both, left first': [('#define DIMS RiderSkeletonDims.dims[skeleton]\n',
+                                  '#define DIMS RiderSkeletonDims.dims[skeleton]\n'
+                                  '\n'
+                                  "// fabricated, as in wrAnim.c: the knee's offset from the middle of the hip and the "
+                                  'ankle\n'
+                                  'static inline void KneeOffset(Vec* out, Vec* hip, Vec* knee, Vec* ankle) {\n'
+                                  '    out->x = knee->x - 0.5 * (hip->x + ankle->x);\n'
+                                  '    out->y = knee->y - 0.5 * (hip->y + ankle->y);\n'
+                                  '    out->z = knee->z - 0.5 * (hip->z + ankle->z);\n'
+                                  '}\n'),
+                                 ('    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * '
+                                  '(slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                                  '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * '
+                                  '(slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                                  '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * '
+                                  '(slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                                  '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * '
+                                  '(slot->bones[BONE_LEFT_THIGH].pos.x + slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                                  '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * '
+                                  '(slot->bones[BONE_LEFT_THIGH].pos.y + slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                                  '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * '
+                                  '(slot->bones[BONE_LEFT_THIGH].pos.z + slot->bones[BONE_LEFT_FOOT].pos.z);\n',
+                                  '    KneeOffset(&hint0, &slot->bones[BONE_LEFT_THIGH].pos, '
+                                  '&slot->bones[BONE_LEFT_SHIN].pos, &slot->bones[BONE_LEFT_FOOT].pos);\n'
+                                  '    KneeOffset(&hint1, &slot->bones[BONE_RIGHT_THIGH].pos, '
+                                  '&slot->bones[BONE_RIGHT_SHIN].pos, &slot->bones[BONE_RIGHT_FOOT].pos);\n')],
+ 'v before blend': [('    sx = gain * (mid2.x - rest.x) +\n'
+                     '         (jetSki->riderJoints[JOINT_PELVIS].delta.x + invStiffness * '
+                     '((slot->bones[BONE_JETSKI].pos.x - jetSki->riderJoints[JOINT_JETSKI].pos.x) - '
+                     'jetSki->riderJoints[JOINT_JETSKI].delta.x));\n'
+                     '    sy = gain * (mid2.y - rest.y) +\n'
+                     '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * '
+                     '((slot->bones[BONE_JETSKI].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y) - '
+                     'jetSki->riderJoints[JOINT_JETSKI].delta.y));\n'
+                     '    sz = gain * (mid2.z - rest.z) +\n'
+                     '         (jetSki->riderJoints[JOINT_PELVIS].delta.z + invStiffness * '
+                     '((slot->bones[BONE_JETSKI].pos.z - jetSki->riderJoints[JOINT_JETSKI].pos.z) - '
+                     'jetSki->riderJoints[JOINT_JETSKI].delta.z));\n'
+                     '    sy = ApplyRiderBobMaybe(playerId, sy);\n'
+                     '    follow = pelvisSpring[1][jetSki->character];\n'
+                     '    prevX = pelvis->pos.x;\n'
+                     '    prevY = pelvis->pos.y;\n'
+                     '    prevZ = pelvis->pos.z;\n'
+                     '    dx = (pelvisJoint->x + (0.1f * sx + 0.9f * (slot->bones[BONE_PELVIS].pos.x - '
+                     'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;\n'
+                     '    dy = (pelvisJoint->y + (sy * follow + (slot->bones[BONE_PELVIS].pos.y - '
+                     'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;\n'
+                     '    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - '
+                     'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;\n',
+                     '    vx = gain * (mid2.x - rest.x) +\n'
+                     '         (jetSki->riderJoints[JOINT_PELVIS].delta.x + invStiffness * '
+                     '((slot->bones[BONE_JETSKI].pos.x - jetSki->riderJoints[JOINT_JETSKI].pos.x) - '
+                     'jetSki->riderJoints[JOINT_JETSKI].delta.x));\n'
+                     '    vy = gain * (mid2.y - rest.y) +\n'
+                     '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * '
+                     '((slot->bones[BONE_JETSKI].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y) - '
+                     'jetSki->riderJoints[JOINT_JETSKI].delta.y));\n'
+                     '    vz = gain * (mid2.z - rest.z) +\n'
+                     '         (jetSki->riderJoints[JOINT_PELVIS].delta.z + invStiffness * '
+                     '((slot->bones[BONE_JETSKI].pos.z - jetSki->riderJoints[JOINT_JETSKI].pos.z) - '
+                     'jetSki->riderJoints[JOINT_JETSKI].delta.z));\n'
+                     '    vy = ApplyRiderBobMaybe(playerId, vy);\n'
+                     '    follow = pelvisSpring[1][jetSki->character];\n'
+                     '    prevX = pelvis->pos.x;\n'
+                     '    prevY = pelvis->pos.y;\n'
+                     '    prevZ = pelvis->pos.z;\n'
+                     '    dx = (pelvisJoint->x + (0.1f * vx + 0.9f * (slot->bones[BONE_PELVIS].pos.x - '
+                     'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;\n'
+                     '    dy = (pelvisJoint->y + (vy * follow + (slot->bones[BONE_PELVIS].pos.y - '
+                     'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;\n'
+                     '    dz = (pelvisJoint->z + (0.1f * vz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - '
+                     'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;\n'),
+                    ('    f32 blend;\n', '    f32 vx;\n    f32 vy;\n    f32 vz;\n    f32 blend;\n')],
+ 'v before keep': [('    sx = gain * (mid2.x - rest.x) +\n'
+                    '         (jetSki->riderJoints[JOINT_PELVIS].delta.x + invStiffness * '
+                    '((slot->bones[BONE_JETSKI].pos.x - jetSki->riderJoints[JOINT_JETSKI].pos.x) - '
+                    'jetSki->riderJoints[JOINT_JETSKI].delta.x));\n'
+                    '    sy = gain * (mid2.y - rest.y) +\n'
+                    '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * '
+                    '((slot->bones[BONE_JETSKI].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y) - '
+                    'jetSki->riderJoints[JOINT_JETSKI].delta.y));\n'
+                    '    sz = gain * (mid2.z - rest.z) +\n'
+                    '         (jetSki->riderJoints[JOINT_PELVIS].delta.z + invStiffness * '
+                    '((slot->bones[BONE_JETSKI].pos.z - jetSki->riderJoints[JOINT_JETSKI].pos.z) - '
+                    'jetSki->riderJoints[JOINT_JETSKI].delta.z));\n'
+                    '    sy = ApplyRiderBobMaybe(playerId, sy);\n'
+                    '    follow = pelvisSpring[1][jetSki->character];\n'
+                    '    prevX = pelvis->pos.x;\n'
+                    '    prevY = pelvis->pos.y;\n'
+                    '    prevZ = pelvis->pos.z;\n'
+                    '    dx = (pelvisJoint->x + (0.1f * sx + 0.9f * (slot->bones[BONE_PELVIS].pos.x - '
+                    'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;\n'
+                    '    dy = (pelvisJoint->y + (sy * follow + (slot->bones[BONE_PELVIS].pos.y - '
+                    'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;\n'
+                    '    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - '
+                    'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;\n',
+                    '    vx = gain * (mid2.x - rest.x) +\n'
+                    '         (jetSki->riderJoints[JOINT_PELVIS].delta.x + invStiffness * '
+                    '((slot->bones[BONE_JETSKI].pos.x - jetSki->riderJoints[JOINT_JETSKI].pos.x) - '
+                    'jetSki->riderJoints[JOINT_JETSKI].delta.x));\n'
+                    '    vy = gain * (mid2.y - rest.y) +\n'
+                    '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * '
+                    '((slot->bones[BONE_JETSKI].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y) - '
+                    'jetSki->riderJoints[JOINT_JETSKI].delta.y));\n'
+                    '    vz = gain * (mid2.z - rest.z) +\n'
+                    '         (jetSki->riderJoints[JOINT_PELVIS].delta.z + invStiffness * '
+                    '((slot->bones[BONE_JETSKI].pos.z - jetSki->riderJoints[JOINT_JETSKI].pos.z) - '
+                    'jetSki->riderJoints[JOINT_JETSKI].delta.z));\n'
+                    '    vy = ApplyRiderBobMaybe(playerId, vy);\n'
+                    '    follow = pelvisSpring[1][jetSki->character];\n'
+                    '    prevX = pelvis->pos.x;\n'
+                    '    prevY = pelvis->pos.y;\n'
+                    '    prevZ = pelvis->pos.z;\n'
+                    '    dx = (pelvisJoint->x + (0.1f * vx + 0.9f * (slot->bones[BONE_PELVIS].pos.x - '
+                    'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;\n'
+                    '    dy = (pelvisJoint->y + (vy * follow + (slot->bones[BONE_PELVIS].pos.y - '
+                    'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;\n'
+                    '    dz = (pelvisJoint->z + (0.1f * vz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - '
+                    'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;\n'),
+                   ('    f32 keep;\n', '    f32 vx;\n    f32 vy;\n    f32 vz;\n    f32 keep;\n')],
+ 'v before sx': [('    sx = gain * (mid2.x - rest.x) +\n'
+                  '         (jetSki->riderJoints[JOINT_PELVIS].delta.x + invStiffness * '
+                  '((slot->bones[BONE_JETSKI].pos.x - jetSki->riderJoints[JOINT_JETSKI].pos.x) - '
+                  'jetSki->riderJoints[JOINT_JETSKI].delta.x));\n'
+                  '    sy = gain * (mid2.y - rest.y) +\n'
+                  '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * '
+                  '((slot->bones[BONE_JETSKI].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y) - '
+                  'jetSki->riderJoints[JOINT_JETSKI].delta.y));\n'
+                  '    sz = gain * (mid2.z - rest.z) +\n'
+                  '         (jetSki->riderJoints[JOINT_PELVIS].delta.z + invStiffness * '
+                  '((slot->bones[BONE_JETSKI].pos.z - jetSki->riderJoints[JOINT_JETSKI].pos.z) - '
+                  'jetSki->riderJoints[JOINT_JETSKI].delta.z));\n'
+                  '    sy = ApplyRiderBobMaybe(playerId, sy);\n'
+                  '    follow = pelvisSpring[1][jetSki->character];\n'
+                  '    prevX = pelvis->pos.x;\n'
+                  '    prevY = pelvis->pos.y;\n'
+                  '    prevZ = pelvis->pos.z;\n'
+                  '    dx = (pelvisJoint->x + (0.1f * sx + 0.9f * (slot->bones[BONE_PELVIS].pos.x - '
+                  'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;\n'
+                  '    dy = (pelvisJoint->y + (sy * follow + (slot->bones[BONE_PELVIS].pos.y - '
+                  'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;\n'
+                  '    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - '
+                  'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;\n',
+                  '    vx = gain * (mid2.x - rest.x) +\n'
+                  '         (jetSki->riderJoints[JOINT_PELVIS].delta.x + invStiffness * '
+                  '((slot->bones[BONE_JETSKI].pos.x - jetSki->riderJoints[JOINT_JETSKI].pos.x) - '
+                  'jetSki->riderJoints[JOINT_JETSKI].delta.x));\n'
+                  '    vy = gain * (mid2.y - rest.y) +\n'
+                  '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * '
+                  '((slot->bones[BONE_JETSKI].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y) - '
+                  'jetSki->riderJoints[JOINT_JETSKI].delta.y));\n'
+                  '    vz = gain * (mid2.z - rest.z) +\n'
+                  '         (jetSki->riderJoints[JOINT_PELVIS].delta.z + invStiffness * '
+                  '((slot->bones[BONE_JETSKI].pos.z - jetSki->riderJoints[JOINT_JETSKI].pos.z) - '
+                  'jetSki->riderJoints[JOINT_JETSKI].delta.z));\n'
+                  '    vy = ApplyRiderBobMaybe(playerId, vy);\n'
+                  '    follow = pelvisSpring[1][jetSki->character];\n'
+                  '    prevX = pelvis->pos.x;\n'
+                  '    prevY = pelvis->pos.y;\n'
+                  '    prevZ = pelvis->pos.z;\n'
+                  '    dx = (pelvisJoint->x + (0.1f * vx + 0.9f * (slot->bones[BONE_PELVIS].pos.x - '
+                  'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;\n'
+                  '    dy = (pelvisJoint->y + (vy * follow + (slot->bones[BONE_PELVIS].pos.y - '
+                  'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;\n'
+                  '    dz = (pelvisJoint->z + (0.1f * vz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - '
+                  'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;\n'),
+                 ('    f32 sx;\n', '    f32 vx;\n    f32 vy;\n    f32 vz;\n    f32 sx;\n')],
+ 'v last': [('    sx = gain * (mid2.x - rest.x) +\n'
+             '         (jetSki->riderJoints[JOINT_PELVIS].delta.x + invStiffness * ((slot->bones[BONE_JETSKI].pos.x - '
+             'jetSki->riderJoints[JOINT_JETSKI].pos.x) - jetSki->riderJoints[JOINT_JETSKI].delta.x));\n'
+             '    sy = gain * (mid2.y - rest.y) +\n'
+             '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * ((slot->bones[BONE_JETSKI].pos.y - '
+             'jetSki->riderJoints[JOINT_JETSKI].pos.y) - jetSki->riderJoints[JOINT_JETSKI].delta.y));\n'
+             '    sz = gain * (mid2.z - rest.z) +\n'
+             '         (jetSki->riderJoints[JOINT_PELVIS].delta.z + invStiffness * ((slot->bones[BONE_JETSKI].pos.z - '
+             'jetSki->riderJoints[JOINT_JETSKI].pos.z) - jetSki->riderJoints[JOINT_JETSKI].delta.z));\n'
+             '    sy = ApplyRiderBobMaybe(playerId, sy);\n'
+             '    follow = pelvisSpring[1][jetSki->character];\n'
+             '    prevX = pelvis->pos.x;\n'
+             '    prevY = pelvis->pos.y;\n'
+             '    prevZ = pelvis->pos.z;\n'
+             '    dx = (pelvisJoint->x + (0.1f * sx + 0.9f * (slot->bones[BONE_PELVIS].pos.x - '
+             'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;\n'
+             '    dy = (pelvisJoint->y + (sy * follow + (slot->bones[BONE_PELVIS].pos.y - '
+             'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;\n'
+             '    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - '
+             'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;\n',
+             '    vx = gain * (mid2.x - rest.x) +\n'
+             '         (jetSki->riderJoints[JOINT_PELVIS].delta.x + invStiffness * ((slot->bones[BONE_JETSKI].pos.x - '
+             'jetSki->riderJoints[JOINT_JETSKI].pos.x) - jetSki->riderJoints[JOINT_JETSKI].delta.x));\n'
+             '    vy = gain * (mid2.y - rest.y) +\n'
+             '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * ((slot->bones[BONE_JETSKI].pos.y - '
+             'jetSki->riderJoints[JOINT_JETSKI].pos.y) - jetSki->riderJoints[JOINT_JETSKI].delta.y));\n'
+             '    vz = gain * (mid2.z - rest.z) +\n'
+             '         (jetSki->riderJoints[JOINT_PELVIS].delta.z + invStiffness * ((slot->bones[BONE_JETSKI].pos.z - '
+             'jetSki->riderJoints[JOINT_JETSKI].pos.z) - jetSki->riderJoints[JOINT_JETSKI].delta.z));\n'
+             '    vy = ApplyRiderBobMaybe(playerId, vy);\n'
+             '    follow = pelvisSpring[1][jetSki->character];\n'
+             '    prevX = pelvis->pos.x;\n'
+             '    prevY = pelvis->pos.y;\n'
+             '    prevZ = pelvis->pos.z;\n'
+             '    dx = (pelvisJoint->x + (0.1f * vx + 0.9f * (slot->bones[BONE_PELVIS].pos.x - '
+             'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;\n'
+             '    dy = (pelvisJoint->y + (vy * follow + (slot->bones[BONE_PELVIS].pos.y - '
+             'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;\n'
+             '    dz = (pelvisJoint->z + (0.1f * vz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - '
+             'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;\n'),
+            ('    f32 k;\n', '    f32 k;\n    f32 vx;\n    f32 vy;\n    f32 vz;\n')],
+ 'xzy c': [('    cx = dx * k;\n    cy = dy * k;\n    cz = dz * k;\n',
+            '    cx = dx * k;\n    cz = dz * k;\n    cy = dy * k;\n')],
+ 'xzy h0': [('    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+             'slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+             '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+             'slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+             '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+             'slot->bones[BONE_LEFT_FOOT].pos.z);\n',
+             '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+             'slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+             '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+             'slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+             '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+             'slot->bones[BONE_LEFT_FOOT].pos.y);\n')],
+ 'xzy h1': [('    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+             'slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+             '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+             'slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+             '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+             'slot->bones[BONE_RIGHT_FOOT].pos.z);\n',
+             '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + '
+             'slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+             '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + '
+             'slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+             '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + '
+             'slot->bones[BONE_RIGHT_FOOT].pos.y);\n')],
+ 'xzy s': [('    dx -= spring * rel.x;\n    dy -= spring * rel.y;\n    dz -= spring * rel.z;\n',
+            '    dx -= spring * rel.x;\n    dz -= spring * rel.z;\n    dy -= spring * rel.y;\n')],
+ 'xzy d': [('    dx = (pelvisJoint->x + (0.1f * sx + 0.9f * (slot->bones[BONE_PELVIS].pos.x - '
+            'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;\n'
+            '    dy = (pelvisJoint->y + (sy * follow + (slot->bones[BONE_PELVIS].pos.y - '
+            'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;\n'
+            '    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - '
+            'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;\n',
+            '    dx = (pelvisJoint->x + (0.1f * sx + 0.9f * (slot->bones[BONE_PELVIS].pos.x - '
+            'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;\n'
+            '    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - '
+            'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;\n'
+            '    dy = (pelvisJoint->y + (sy * follow + (slot->bones[BONE_PELVIS].pos.y - '
+            'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;\n')],
+ 'xzy p': [('    prevX = pelvis->pos.x;\n    prevY = pelvis->pos.y;\n    prevZ = pelvis->pos.z;\n',
+            '    prevX = pelvis->pos.x;\n    prevZ = pelvis->pos.z;\n    prevY = pelvis->pos.y;\n')],
+ 'dx swap': [('(0.1f * sx + 0.9f * (slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x))',
+              '(0.9f * (slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x) + 0.1f * sx)')],
+ 'dz swap': [('(0.1f * sz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z))',
+              '(0.9f * (slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z) + 0.1f * sz)')],
+ 'dy swap': [('(sy * follow + (slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - '
+              'follow))',
+              '((slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow) + sy * '
+              'follow)')],
+ 'dy commute': [('(sy * follow + (slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - '
+                 'follow))',
+                 '(follow * sy + (1.0f - follow) * (slot->bones[BONE_PELVIS].pos.y - '
+                 'jetSki->riderJoints[JOINT_PELVIS].pos.y))')]}
 
 TRIED = {'dz before savedExtraBlend': "2026-12-04: 233/52 against the source's 244/52; seeded from an earlier agent's scratch "
                               'file',
@@ -724,4 +1090,25 @@ TRIED = {'dz before savedExtraBlend': "2026-12-04: 233/52 against the source's 2
  'prev via slot': "2026-12-06: 361/58 against the source's 244/52",
  'follow before call': "2026-12-06: 405/116 against the source's 244/52",
  'pelvis pos via pelvis ptr in dx': "2026-12-06: 359/69 against the source's 244/52",
- 'joint via pelvisJoint in dx': "2026-12-06: 393/58 against the source's 244/52"}
+ 'joint via pelvisJoint in dx': "2026-12-06: 393/58 against the source's 244/52",
+ 'd*=k': "2026-12-08: 244/48 against the source's 239/45",
+ 'follow inline': "2026-12-08: 489/334 against the source's 239/45",
+ 'd*=k + follow inline': "2026-12-08: 511/337 against the source's 239/45",
+ 'KneeOffset hint1': "2026-12-08: 278/114 against the source's 239/45",
+ 'KneeOffset hint0': "2026-12-08: 563/429 against the source's 239/45",
+ 'KneeOffset both': "2026-12-08: 555/426 against the source's 239/45",
+ 'KneeOffset both, left first': "2026-12-08: 271/97 against the source's 239/45",
+ 'v before blend': "2026-12-08: 267/53 against the source's 239/45",
+ 'v before keep': "2026-12-08: 253/53 against the source's 239/45",
+ 'v before sx': "2026-12-08: 257/53 against the source's 239/45",
+ 'v last': "2026-12-08: 267/60 against the source's 239/45",
+ 'xzy c': "2026-12-08: 257/45 against the source's 239/45",
+ 'xzy h0': "2026-12-08: 242/55 against the source's 239/45",
+ 'xzy h1': "2026-12-08: 242/49 against the source's 239/45",
+ 'xzy s': "2026-12-08: 237/45 against the source's 239/45",
+ 'xzy d': "2026-12-08: 319/57 against the source's 239/45",
+ 'xzy p': "2026-12-08: 239/45 against the source's 239/45",
+ 'dx swap': "2026-12-08: 239/45 against the source's 239/45",
+ 'dz swap': "2026-12-08: 239/45 against the source's 239/45",
+ 'dy swap': "2026-12-08: 243/66 against the source's 239/45",
+ 'dy commute': "2026-12-08: 239/45 against the source's 239/45"}

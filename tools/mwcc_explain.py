@@ -825,8 +825,12 @@ def solve_bands(cls_name, graphs, target, numbers, defs, def_lines, samples, see
         f"{kind} " + " ".join(f"{cls_name}{v}" for v in movers) for kind, _, movers in res["bands"]))
     for name, tried, space, best in res["stages"]:
         what = "among their own numbers" if name == "own" else "anywhere in their band"
-        how = ("every one" if tried >= space else f"{tried} replays annealed, of {space:.3g}" if name == "anneal"
-               else f"{tried} sampled of {space:.3g}")
+        try:
+            size = f"{space:.3g}"
+        except OverflowError:  # a space past the float range
+            size = f"about 1e{len(str(space)) - 1}"
+        how = ("every one" if tried >= space else f"{tried} replays annealed, of {size}" if name == "anneal"
+               else f"{tried} sampled of {size}")
         print(f"    {what}: {how}, best {best} of {res['base']} wrong")
 
     def show(edits):

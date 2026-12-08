@@ -391,9 +391,16 @@ static inline f32 LenSq(f32 x, f32 y, f32 z) {
     return x * x + y * y + z * z;
 }
 
-// TODO: nonmatching, 244 wrong lines; 52 differ with registers masked, nearly all the order
+// TODO: nonmatching, 239 wrong lines; 45 differ with registers masked, nearly all the order
 // of the pelvis spring after ApplyRiderBobMaybe and of the hips of the leg IK. mwcc_sched.py: with the
 // original's registers the scheduler gives the original's order in both blocks, so the colouring is the cause.
+// rel in the order x, z, y is mwcc_sched.py's best order of the spring block (244 to 239, 52 to 45 masked);
+// of 3000 sampled orders of the lines from follow to restLen none does better. The band search (--bands 3000)
+// finds no renumbering that gives the registers, nor a link set: a value has another kind in the original, or
+// the graph differs. Tried on top of it, all worse or the same: the spring's sx, sy, sz as velocities vx, vy, vz
+// at every declaration place (so that the hips' offsets are first webs), dx *= k with the clamps reading dx,
+// follow read twice, the hints through wrAnim.c's KneeOffset, x, z, y orders elsewhere (cx, the spring step
+// and the hints), and the operand orders of dx, dy, dz (the IR puts the commuted sums back).
 // Before the call, rest before gain and invStiffness is the best of all 11340 statement orders, and with
 // pelvisJoint read in rest that block matches but for `addi r3, r24, 0x0` where the original has `mr`: ours
 // puts the copy next to the character index's rlwinm in the first scheduling (see "addi rX, rY, 0 vs mr" in
@@ -424,7 +431,7 @@ static inline f32 LenSq(f32 x, f32 y, f32 z) {
 // masked lines; in named floats 55 too, at any declaration place; the left hint's fields are folded into the call.
 // After the call: mwcc_whatif.py says the original's first scheduling also issues sy * follow before 0.1f * sx (a
 // tie, so by source order); `sy *= follow;` after follow does that, 238 lines but 55 masked (224 with dz+sb).
-// Of the 108 orders of dx, dy, dz, rel and restLen, x, y, z with restLen last is best. GC/1.0 and 1.1 give the same.
+// GC/1.0 and 1.1 give the same.
 void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     const f32 (*pelvisSpring)[8] = PelvisSpringParams; // the original sets its address up first
     f32 blend;
@@ -630,8 +637,8 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     dy = (pelvisJoint->y + (sy * follow + (slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;
     dz = (pelvisJoint->z + (0.1f * sz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;
     rel.x = (prevX + dx) - 0.5 * (leftFoot->pos.x + rightFoot->pos.x);
-    rel.y = (prevY + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);
     rel.z = (prevZ + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);
+    rel.y = (prevY + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);
     restLen = sqrtf(rest.x * rest.x + rest.y * rest.y + rest.z * rest.z);
     len = sqrtf(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z);
     t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);
