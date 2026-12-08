@@ -336,9 +336,11 @@ void SetStaticMaterialTextures(Material* mat) {
 // degrees-to-radians factor first), and swaps r3/r4 on the `mulli` of k1 and the CurScenePtr load after the call;
 // mwcc_whatif.py brings the constants closer by keeping the copies of the magic constant into each u8
 // conversion, which ours removes: keeping any single one of those copies gives 4 wrong lines (0 masked).
-// The order before scheduling is the order code motion hoists them: ours visits the then-block of the
-// `rotDeg != 0.0f` test before the `i == 0` block, which the backward walk of compute_loop_block_sets
-// (refs/mwcc LoopDetection.c) does whenever the factor is first loaded in that then-block.
+// It is not the order code motion hoists them in (2026-12-08): the double 1.0, hoisted from the `i == 0` block
+// before the magic, comes after the factor in the original as in ours, so no block order gives the original's.
+// The magic's lfd needs more height in the preheader's first scheduling (mwcc_whatif: the magic first at the
+// cycle-0 tie, or a kept copy of it, which code motion hoists after it and the colouring coalesces): the
+// original had a dependent of the magic there that the final code doesn't show.
 // rewrite_search (664 rewrites) found nothing.
 void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     UVTransform lerped;

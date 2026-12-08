@@ -8602,6 +8602,9 @@ void RecordsSetupCourseListMaybe(void) {
 // (19 masked); state after tries = 0 changes nothing; state set in the loop or start read through state is worse.
 // The original also issues tries = 0 (an li, which ranks after an addi) before the state addi, so its state addi
 // was not ready yet or not an addi before colouring; and the original reuses the row register for state.
+// mwcc_whatif (2026-12-08): the first pass's tie is state's addi, generated before the loop, against the hoisted
+// CourseMenuOrder addi; code motion hoists the then-blocks' invariants first and then the main path in order
+// (docs/matching/scheduling.md), so a state address hoisted from the loop's first block still comes first.
 // The ledger has the types, loop shapes and orders tried.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;

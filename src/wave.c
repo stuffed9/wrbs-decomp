@@ -1272,6 +1272,8 @@ void WaveGenInit(s32 course, s32 weather) {
 // Why: the lis of JetSkis is one step higher (lis, addi, then the mr into the j loop's strength-reduced base), and the
 // andc would win the tie. lap computed in the zone loop, maxLap clamped in place, or the clamp written inline in both
 // shifts change much more (144 to 238 lines); `x & ~(x >> 31)` and `lap &= ~(lap >> 31)` change nothing.
+// Not the order code motion hoists in (2026-12-08): the andc is generated before every hoisted instruction, so it
+// wins any tie; it loses on height (2, its only dependent the hoisted lap + 8, against 3 for both lis).
 // mwcc_explain: no declaration order gives the loops' registers, the graph differs; rewrite_search finds nothing.
 // Tried in the column and row loops: every pair of cell/cur/prev and of row/col/i/j, the pattern loop's pointer as
 // cur or prev, cur set in the loop, cur from cells, both stepped, the steps in the for header (all the same or worse).
