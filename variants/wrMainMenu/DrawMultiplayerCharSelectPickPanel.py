@@ -81,11 +81,35 @@ VARIANTS = {'x_local': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[po
  'cast_y_only': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
                   '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], (f32)labelY[port]);\n')],
  'cast_x_only': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
-                  '    DrawSpriteUntinted(CurrentMenuSpritePtr, (f32)labelX[port], labelY[port]);\n')]}
+                  '    DrawSpriteUntinted(CurrentMenuSpritePtr, (f32)labelX[port], labelY[port]);\n')],
+ 'x_labelY': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+               '    x = labelY[port];\n    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], x);\n')],
+ 'x_color_and_label': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, colorX[port], colorY[port]);\n',
+                        '    x = colorX[port];\n    DrawSpriteUntinted(CurrentMenuSpritePtr, x, colorY[port]);\n'),
+                       ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                        '    x = labelX[port];\n    DrawSpriteUntinted(CurrentMenuSpritePtr, x, labelY[port]);\n')],
+ 'print_y_after': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                    '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n'
+                    '    DEBUG_PRINT("label y %d\\n", labelY[port]);\n')],
+ 'print_xy_after': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                     '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n'
+                     '    DEBUG_PRINT("label %d %d\\n", labelX[port], labelY[port]);\n')],
+ 'print_y_before': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                     '    DEBUG_PRINT("label y %d\\n", labelY[port]);\n'
+                     '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n')],
+ 'print_xy_before': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                      '    DEBUG_PRINT("label %d %d\\n", labelX[port], labelY[port]);\n'
+                      '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n')],
+ 'print_yx_before': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                      '    DEBUG_PRINT("label %d %d\\n", labelY[port], labelX[port]);\n'
+                      '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n')],
+ 'print_y_top': [('    CurrentMenuSpritePtr->descriptor = MultiplayerCharNameDescriptors',
+                  '    DEBUG_PRINT("label y %d\\n", labelY[port]);\n'
+                  '    CurrentMenuSpritePtr->descriptor = MultiplayerCharNameDescriptors')]}
 
-TRIED = {'x_local': "2026-12-04: 15/0 against the source's 4/0; seeded from an earlier agent's scratch file",
- 'x_local_before_desc': "2026-12-04: 35/8 against the source's 4/0; seeded from an earlier agent's scratch file",
- 'step_y': "2026-12-04: 7/8 against the source's 4/0; seeded from an earlier agent's scratch file",
+TRIED = {'x_local': "2026-12-08: 15/0 against the source's 4/0",
+ 'x_local_before_desc': "2026-12-08: 35/8 against the source's 4/0",
+ 'step_y': "2026-12-08: 7/8 against the source's 4/0",
  'j_y_x': "2026-12-04: 12/0 against the source's 4/0; seeded from an earlier agent's scratch file",
  'inl_label': "2026-12-04: 4/0 against the source's 4/0",
  'inl_both': "2026-12-04: 4/0 against the source's 4/0",
@@ -98,4 +122,12 @@ TRIED = {'x_local': "2026-12-04: 15/0 against the source's 4/0; seeded from an e
  'inl_sprite_xy': "2026-12-05: 6/8 against the source's 4/0",
  'inl_desc_xy': "2026-12-05: 26/13 against the source's 4/0",
  'cast_y_only': "2026-12-05: 4/0 against the source's 4/0",
- 'cast_x_only': "2026-12-05: 4/0 against the source's 4/0"}
+ 'cast_x_only': "2026-12-05: 4/0 against the source's 4/0",
+ 'x_labelY': "2026-12-08: 18/8 against the source's 4/0",
+ 'x_color_and_label': "2026-12-08: 15/0 against the source's 4/0",
+ 'print_y_after': "2026-12-08: 4/0 against the source's 4/0; fakematch",
+ 'print_xy_after': "2026-12-08: 4/0 against the source's 4/0; fakematch",
+ 'print_y_before': "2026-12-08: 6/4 against the source's 4/0; fakematch",
+ 'print_xy_before': "2026-12-08: 8/0 against the source's 4/0; fakematch",
+ 'print_yx_before': "2026-12-08: 6/4 against the source's 4/0; fakematch",
+ 'print_y_top': "2026-12-08: 70/7 against the source's 4/0; fakematch"}

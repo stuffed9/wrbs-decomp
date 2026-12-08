@@ -3845,7 +3845,11 @@ void MultiplayerCharacterSelectUpdate(void) {
 // port[labelX]; swapping the labelX/labelY declarations moves the arrays but not the registers.
 // Nor an inline taking (s32 y, s32 x), an f32 cast on only one argument; an inline taking (f32 x, f32 y) (11) or
 // (Sprite*, x, y) (6) is worse. The annealing search moves only labelY's load, numbered right after the
-// 0x43300000 constant or JetSkis[port]'s address, values of the function's first statements.
+// 0x43300000 constant or JetSkis[port]'s address, values of the function's first statements, or among the IR's
+// common subexpression temps (2026-12-08). A dead read of labelY[port] that the IR could make a common
+// subexpression of doesn't: after the call no change, before it 6 to 8; `x = labelX[port];` (the bars' x) 15,
+// `step = labelY[port];` 7. The call's arguments are generated in order unless one has a call
+// (FunctionCalls_GenerateCall), so the original numbered labelY's load first by some other route.
 // The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
 // to the character's values, and the blinking cursor.
 void DrawMultiplayerCharSelectPickPanel(s32 port) {
@@ -4931,6 +4935,13 @@ void CourseSelectFreeRoamUpdate(void) {
 // A dead expression after THPMovieUpdate whose 0.0f load backend value numbering could reuse at the store, like
 // PickWeatherVariantPerCourse's dead reads, doesn't: compares or sums with 0.0f, alone or as a table index, are
 // deleted by the IR with their constant (2).
+// 2026-12-08: IRO_CopyAndConstantPropagation (IroPropagate.c) replaces every read of a register local whose
+// definition is a constant or another register local, so the original's value came from a definition it couldn't
+// propagate: `zero = <an extern const f32>;` after THPMovieUpdate, stored here, gives the original's instructions
+// (6 lines, 0 with registers masked: only f0/f1 swapped with GameStateTimer's load, in any declaration order).
+// But the original loads the unit's 0.0f literal (lbl_80693864, emitted after 0.05f in MenuItemsHighlightInit, as
+// literals are), not an object of its own, so no spelling of this is known. `register`, a block-scope local, `= 0.0`,
+// `= 0`, `= (f32)0` and an s32 zero are all propagated (7: the emptied local keeps a frame slot).
 void CourseSelectMultiplayerUpdate(void) {
     GameKindInfo* kind = &GameKind;
     CourseSelectDifficultyState* state = &CourseSelectStates[kind->difficulty];
@@ -8578,6 +8589,11 @@ void RecordsSetupCourseListMaybe(void) {
 // mwcc_whatif (2026-12-08): the first pass's tie is state's addi, generated before the loop, against the hoisted
 // CourseMenuOrder addi; code motion hoists the then-blocks' invariants first and then the main path in order
 // (docs/matching/scheduling.md), so a state address hoisted from the loop's first block still comes first.
+// 2026-12-08: mwcc_sched attributes the lbzx to the if: inMode is propagated into the test, so the inDifficulty
+// add and lbz are generated first and the lbzx wins on the critical path. CourseSelectCycleCourse's trace before
+// inDifficulty is set (s8 or int, which would keep it live over the loop and so out of r4) is worse (14 to 23);
+// reading the flags as `*(CourseInMode + course)`, through `&CourseInMode[course]` or as a [2][12] view is no
+// better (12, 13).
 // The ledger has the types, loop shapes and orders tried.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;

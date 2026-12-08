@@ -204,7 +204,46 @@ VARIANTS = {'start s32': [('    s16 start;\n    s16 course;\n    s32 tries;\n   
  'start_from_state_after': [('    start = CourseSelectStates[RecordsDifficulty].courseSelection;\n', ''),
                             ('    state = &CourseSelectStates[RecordsDifficulty];\n',
                              '    state = &CourseSelectStates[RecordsDifficulty];\n'
-                             '    start = state->courseSelection;\n')]}
+                             '    start = state->courseSelection;\n')],
+ 'early_print_int': [('        DEBUG_PRINT("skipped course, in difficulty: %d\\n", CourseInDifficulty[course]);\n', ''),
+                     ('        course = CourseMenuOrder[state->courseSelection];\n',
+                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                      '        DEBUG_PRINT("course %d difficulty %d\\n", course, (int)inDifficulty);\n')],
+ 'early_print_int_keep': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        DEBUG_PRINT("course %d difficulty %d\\n", course, (int)inDifficulty);\n')],
+ 'early_print_s8': [('        DEBUG_PRINT("skipped course, in difficulty: %d\\n", CourseInDifficulty[course]);\n', ''),
+                    ('        course = CourseMenuOrder[state->courseSelection];\n',
+                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                     '        DEBUG_PRINT("course %d difficulty %d\\n", course, (int)inDifficulty);\n'),
+                    ('    int inMode;\n    int inDifficulty;\n', '    int inMode;\n    s8 inDifficulty;\n')],
+ 'early_print_s8_both': [('        DEBUG_PRINT("skipped course, in difficulty: %d\\n", CourseInDifficulty[course]);\n',
+                          ''),
+                         ('        course = CourseMenuOrder[state->courseSelection];\n',
+                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                          '        DEBUG_PRINT("course %d difficulty %d\\n", course, (int)inDifficulty);\n'),
+                         ('    int inMode;\n    int inDifficulty;\n', '    s8 inMode;\n    s8 inDifficulty;\n')],
+ 'early_print_s8_keep': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                          '        DEBUG_PRINT("course %d difficulty %d\\n", course, (int)inDifficulty);\n'),
+                         ('    int inMode;\n    int inDifficulty;\n', '    int inMode;\n    s8 inDifficulty;\n')],
+ 'top_print_s8': [('        DEBUG_PRINT("skipped course, in difficulty: %d\\n", CourseInDifficulty[course]);\n', ''),
+                  ('        state->courseSelection += dir;\n',
+                   '        DEBUG_PRINT("course %d difficulty %d\\n", state->courseSelection, (int)inDifficulty);\n'
+                   '        state->courseSelection += dir;\n'),
+                  ('    int inMode;\n    int inDifficulty;\n', '    int inMode;\n    s8 inDifficulty;\n')],
+ 'end_print_s8': [('        DEBUG_PRINT("skipped course, in difficulty: %d\\n", CourseInDifficulty[course]);\n',
+                   '        DEBUG_PRINT("course %d difficulty %d\\n", course, (int)inDifficulty);\n'),
+                  ('    int inMode;\n    int inDifficulty;\n', '    int inMode;\n    s8 inDifficulty;\n')],
+ 'twod': [('        inMode = CourseInMode[course];\n', '        inMode = ((s8(*)[12])CourseInMode)[0][course];\n'),
+          ('        inDifficulty = CourseInDifficulty[course];\n',
+           '        inDifficulty = ((s8(*)[12])CourseInMode)[1][course];\n')],
+ 'ptr': [('        inMode = CourseInMode[course];\n', '        inMode = *(CourseInMode + course);\n'),
+         ('        inDifficulty = CourseInDifficulty[course];\n',
+          '        inDifficulty = *(CourseInDifficulty + course);\n')],
+ 'ptr_local': [('        inMode = CourseInMode[course];\n', '        inMode = (&CourseInMode[course])[0];\n'),
+               ('        inDifficulty = CourseInDifficulty[course];\n',
+                '        inDifficulty = (&CourseInMode[course])[12];\n')]}
 
 TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
  'course s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
@@ -286,4 +325,14 @@ TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from a
  'state_after_tries': "2026-12-06: 12/4 against the source's 12/4",
  'state_in_loop': "2026-12-06: 25/15 against the source's 12/4",
  'no_state_tries_first': "2026-12-06: 19/4 against the source's 12/4",
- 'start_from_state_after': "2026-12-06: 21/8 against the source's 12/4"}
+ 'start_from_state_after': "2026-12-06: 21/8 against the source's 12/4",
+ 'early_print_int': "2026-12-08: 21/4 against the source's 12/4",
+ 'early_print_int_keep': "2026-12-08: 12/4 against the source's 12/4",
+ 'early_print_s8': "2026-12-08: 23/6 against the source's 12/4",
+ 'early_print_s8_both': "2026-12-08: 23/6 against the source's 12/4",
+ 'early_print_s8_keep': "2026-12-08: 14/6 against the source's 12/4",
+ 'top_print_s8': "2026-12-08: 23/6 against the source's 12/4",
+ 'end_print_s8': "2026-12-08: 22/6 against the source's 12/4",
+ 'twod': "2026-12-08: 13/4 against the source's 12/4",
+ 'ptr': "2026-12-08: 12/4 against the source's 12/4",
+ 'ptr_local': "2026-12-08: 13/4 against the source's 12/4"}
