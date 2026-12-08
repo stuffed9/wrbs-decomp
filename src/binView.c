@@ -313,7 +313,7 @@ void SetStaticMaterialTextures(Material* mat) {
 }
 
 // TODO: 3 wrong lines (2 with registers masked), only the order of three hoisted float constants.
-// The two prints are kept for the count (the user hasn't ruled on them): the key times after GXSetTevColor keep
+// The two prints (the colour indices accepted by the user, 2026-12-08): the key times after GXSetTevColor keep
 // `mat + k0 * 0x26` an IR common subexpression live across the call (the original's r16/r15; 12 to 7), and the
 // colour indices at the top of the block create it before `CurScenePtr->colorArray`, which gives the original's
 // r4/r3 on the k0 `mulli` and the CurScenePtr load (7 to 3, found by print_probe.py). Neither alone does it, and
