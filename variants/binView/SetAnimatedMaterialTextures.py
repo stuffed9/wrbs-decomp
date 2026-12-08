@@ -363,7 +363,116 @@ VARIANTS = {'keys before if': [('    GXColor* c1;\n\n    numLayers',
                                    'mat->keys[k1].colorIdx);\n')],
  'no colors print at top': [('            DEBUG_PRINT("colors %d -> %d\\n", mat->keys[k0].colorIdx, '
                              'mat->keys[k1].colorIdx);\n',
-                             '')]}
+                             '')],
+ 'ret_byval': [('void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {',
+                'static GXColor LerpColor(GXColor c0, GXColor c1, f32 frac) {\n'
+                '    GXColor c;\n'
+                '\n'
+                '    c.r = (1.0 - frac) * c0.r + frac * c1.r;\n'
+                '    c.g = (1.0 - frac) * c0.g + frac * c1.g;\n'
+                '    c.b = (1.0 - frac) * c0.b + frac * c1.b;\n'
+                '    c.a = (1.0 - frac) * c0.a + frac * c1.a;\n'
+                '    return c;\n'
+                '}\n'
+                '\n'
+                'void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {'),
+               ('            color.r = (1.0 - frac) * c0->r + frac * c1->r;\n'
+                '            color.g = (1.0 - frac) * c0->g + frac * c1->g;\n'
+                '            color.b = (1.0 - frac) * c0->b + frac * c1->b;\n'
+                '            color.a = (1.0 - frac) * c0->a + frac * c1->a;\n',
+                '            color = LerpColor(*c0, *c1, frac);\n')],
+ 'out_byval': [('void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {',
+                'static void LerpColor(GXColor* out, GXColor c0, GXColor c1, f32 frac) {\n'
+                '    out->r = (1.0 - frac) * c0.r + frac * c1.r;\n'
+                '    out->g = (1.0 - frac) * c0.g + frac * c1.g;\n'
+                '    out->b = (1.0 - frac) * c0.b + frac * c1.b;\n'
+                '    out->a = (1.0 - frac) * c0.a + frac * c1.a;\n'
+                '}\n'
+                '\n'
+                'void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {'),
+               ('            color.r = (1.0 - frac) * c0->r + frac * c1->r;\n'
+                '            color.g = (1.0 - frac) * c0->g + frac * c1->g;\n'
+                '            color.b = (1.0 - frac) * c0->b + frac * c1->b;\n'
+                '            color.a = (1.0 - frac) * c0->a + frac * c1->a;\n',
+                '            LerpColor(&color, *c0, *c1, frac);\n')],
+ 'out_ptr': [('void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {',
+              'static void LerpColor(GXColor* out, GXColor* c0, GXColor* c1, f32 frac) {\n'
+              '    out->r = (1.0 - frac) * c0->r + frac * c1->r;\n'
+              '    out->g = (1.0 - frac) * c0->g + frac * c1->g;\n'
+              '    out->b = (1.0 - frac) * c0->b + frac * c1->b;\n'
+              '    out->a = (1.0 - frac) * c0->a + frac * c1->a;\n'
+              '}\n'
+              '\n'
+              'void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {'),
+             ('            color.r = (1.0 - frac) * c0->r + frac * c1->r;\n'
+              '            color.g = (1.0 - frac) * c0->g + frac * c1->g;\n'
+              '            color.b = (1.0 - frac) * c0->b + frac * c1->b;\n'
+              '            color.a = (1.0 - frac) * c0->a + frac * c1->a;\n',
+              '            LerpColor(&color, c0, c1, frac);\n')],
+ 'u8': [('void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {',
+         'static u8 LerpU8(u8 a, u8 b, f32 frac) {\n'
+         '    return (1.0 - frac) * a + frac * b;\n'
+         '}\n'
+         '\n'
+         'void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {'),
+        ('            color.r = (1.0 - frac) * c0->r + frac * c1->r;\n'
+         '            color.g = (1.0 - frac) * c0->g + frac * c1->g;\n'
+         '            color.b = (1.0 - frac) * c0->b + frac * c1->b;\n'
+         '            color.a = (1.0 - frac) * c0->a + frac * c1->a;\n',
+         '            color.r = LerpU8(c0->r, c1->r, frac);\n'
+         '            color.g = LerpU8(c0->g, c1->g, frac);\n'
+         '            color.b = LerpU8(c0->b, c1->b, frac);\n'
+         '            color.a = LerpU8(c0->a, c1->a, frac);\n')],
+ 'u8_double': [('void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {',
+                'static u8 LerpU8(u8 a, u8 b, double frac) {\n'
+                '    return (1.0 - frac) * a + frac * b;\n'
+                '}\n'
+                '\n'
+                'void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {'),
+               ('            color.r = (1.0 - frac) * c0->r + frac * c1->r;\n'
+                '            color.g = (1.0 - frac) * c0->g + frac * c1->g;\n'
+                '            color.b = (1.0 - frac) * c0->b + frac * c1->b;\n'
+                '            color.a = (1.0 - frac) * c0->a + frac * c1->a;\n',
+                '            color.r = LerpU8(c0->r, c1->r, frac);\n'
+                '            color.g = LerpU8(c0->g, c1->g, frac);\n'
+                '            color.b = LerpU8(c0->b, c1->b, frac);\n'
+                '            color.a = LerpU8(c0->a, c1->a, frac);\n')],
+ 'u8_f32': [('void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {',
+             'static u8 LerpU8(f32 a, f32 b, f32 frac) {\n'
+             '    return (1.0 - frac) * a + frac * b;\n'
+             '}\n'
+             '\n'
+             'void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {'),
+            ('            color.r = (1.0 - frac) * c0->r + frac * c1->r;\n'
+             '            color.g = (1.0 - frac) * c0->g + frac * c1->g;\n'
+             '            color.b = (1.0 - frac) * c0->b + frac * c1->b;\n'
+             '            color.a = (1.0 - frac) * c0->a + frac * c1->a;\n',
+             '            color.r = LerpU8(c0->r, c1->r, frac);\n'
+             '            color.g = LerpU8(c0->g, c1->g, frac);\n'
+             '            color.b = LerpU8(c0->b, c1->b, frac);\n'
+             '            color.a = LerpU8(c0->a, c1->a, frac);\n')],
+ 'u8_locals': [('            color.r = (1.0 - frac) * c0->r + frac * c1->r;\n'
+                '            color.g = (1.0 - frac) * c0->g + frac * c1->g;\n'
+                '            color.b = (1.0 - frac) * c0->b + frac * c1->b;\n'
+                '            color.a = (1.0 - frac) * c0->a + frac * c1->a;\n',
+                '            {\n'
+                '                u8 r0 = c0->r, g0 = c0->g, b0 = c0->b, a0 = c0->a;\n'
+                '                color.r = (1.0 - frac) * r0 + frac * c1->r;\n'
+                '                color.g = (1.0 - frac) * g0 + frac * c1->g;\n'
+                '                color.b = (1.0 - frac) * b0 + frac * c1->b;\n'
+                '                color.a = (1.0 - frac) * a0 + frac * c1->a;\n'
+                '            }\n')],
+ 'c_copies': [('            color.r = (1.0 - frac) * c0->r + frac * c1->r;\n'
+               '            color.g = (1.0 - frac) * c0->g + frac * c1->g;\n'
+               '            color.b = (1.0 - frac) * c0->b + frac * c1->b;\n'
+               '            color.a = (1.0 - frac) * c0->a + frac * c1->a;\n',
+               '            {\n'
+               '                GXColor a = *c0, b = *c1;\n'
+               '            color.r = (1.0 - frac) * a.r + frac * b.r;\n'
+               '            color.g = (1.0 - frac) * a.g + frac * b.g;\n'
+               '            color.b = (1.0 - frac) * a.b + frac * b.b;\n'
+               '            color.a = (1.0 - frac) * a.a + frac * b.a;\n'
+               '            }\n')]}
 
 TRIED = {'keys before if': "2026-12-04: 84/41 against the source's 12/6; seeded from an earlier agent's scratch file",
  'keys before if, uv too': "2026-12-04: 84/42 against the source's 12/6; seeded from an earlier agent's scratch file",
@@ -423,4 +532,12 @@ TRIED = {'keys before if': "2026-12-04: 84/41 against the source's 12/6; seeded 
  'one print at bottom, both': "2026-12-08: 7/2 against the source's 3/2",
  'top k0 only': "2026-12-08: 3/2 against the source's 3/2",
  'top colors and bottom colors': "2026-12-08: 11/2 against the source's 3/2",
- 'no colors print at top': "2026-12-08: 7/2 against the source's 3/2"}
+ 'no colors print at top': "2026-12-08: 7/2 against the source's 3/2",
+ 'ret_byval': "2026-12-08: 198/188 against the source's 3/2",
+ 'out_byval': "2026-12-08: 202/183 against the source's 3/2",
+ 'out_ptr': "2026-12-08: 3/2 against the source's 3/2",
+ 'u8': "2026-12-08: 108/101 against the source's 3/2",
+ 'u8_double': "2026-12-08: 119/113 against the source's 3/2",
+ 'u8_f32': "2026-12-08: 107/112 against the source's 3/2",
+ 'u8_locals': "2026-12-08: 41/41 against the source's 3/2",
+ 'c_copies': "2026-12-08: 202/183 against the source's 3/2"}

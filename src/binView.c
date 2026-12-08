@@ -335,6 +335,12 @@ void SetStaticMaterialTextures(Material* mat) {
 // - An inner loop over the channels: the IR unrolls it before code motion (110 wrong lines, all from the
 //   unroller's two frame temps), and a loop that only the backend unrolls would share one set of conversion temps,
 //   where the original's four channels have their own.
+// - The colour lerp as a static inline (GXColor by value or by pointer, returned or through an out pointer, or a
+//   u8 lerp per channel), u8 locals and GXColor copies of the keys, retried with the prints (2026-12-08): 3 at best.
+// - Copy propagation's one exception (a copy into a register below gInitialObjectGPRLast) only covers C++ exception
+//   objects, and the scheduler's tie-break (dependents, height, opcode rank) has nothing else to act on.
+// Every matched function whose preheader loads the magic early (searched in the whole DOL, 2026-12-08) gets it from
+// the walk order or from a conversion before its loop, none from a dependent, so no matched code shows a spelling.
 // print_probe.py (plain, --arith, --early) and rewrite_search.py (666 rewrites) find nothing more.
 void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     UVTransform lerped;
