@@ -683,7 +683,457 @@ VARIANTS = {'dist0': [('    if (anim >= 26) {\n', '    dist = 0.0f;\n    if (ani
                  'jetSki->upDir.x);\n'
                  '    ex = x - slot->bones[BONE_LEFT_HAND].pos.x;\n',
                  '    ex = (x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
-                 'jetSki->upDir.x)) - slot->bones[BONE_LEFT_HAND].pos.x;\n')]}
+                 'jetSki->upDir.x)) - slot->bones[BONE_LEFT_HAND].pos.x;\n')],
+ 'hint1 via shoulder/elbow/hand': [('    hint1x = slot->bones[BONE_RIGHT_FOREARM].pos.x - 0.5 * '
+                                    '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.x + slot->bones[BONE_RIGHT_HAND].pos.x);\n'
+                                    '    hint1y = slot->bones[BONE_RIGHT_FOREARM].pos.y - 0.5 * '
+                                    '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.y + slot->bones[BONE_RIGHT_HAND].pos.y);\n'
+                                    '    hint1z = slot->bones[BONE_RIGHT_FOREARM].pos.z - 0.5 * '
+                                    '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.z + slot->bones[BONE_RIGHT_HAND].pos.z);\n',
+                                    '    shoulder = &slot->bones[BONE_RIGHT_UPPER_ARM];\n'
+                                    '    elbow = &slot->bones[BONE_RIGHT_FOREARM];\n'
+                                    '    hand = &slot->bones[BONE_RIGHT_HAND];\n'
+                                    '    hint1x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n'
+                                    '    hint1y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);\n'
+                                    '    hint1z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);\n')],
+ 'hint1 via elbow': [('    hint1x = slot->bones[BONE_RIGHT_FOREARM].pos.x - 0.5 * '
+                      '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.x + slot->bones[BONE_RIGHT_HAND].pos.x);\n'
+                      '    hint1y = slot->bones[BONE_RIGHT_FOREARM].pos.y - 0.5 * '
+                      '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.y + slot->bones[BONE_RIGHT_HAND].pos.y);\n'
+                      '    hint1z = slot->bones[BONE_RIGHT_FOREARM].pos.z - 0.5 * '
+                      '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.z + slot->bones[BONE_RIGHT_HAND].pos.z);\n',
+                      '    elbow = &slot->bones[BONE_RIGHT_FOREARM];\n'
+                      '    hint1x = elbow->pos.x - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.x + '
+                      'slot->bones[BONE_RIGHT_HAND].pos.x);\n'
+                      '    hint1y = elbow->pos.y - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.y + '
+                      'slot->bones[BONE_RIGHT_HAND].pos.y);\n'
+                      '    hint1z = elbow->pos.z - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.z + '
+                      'slot->bones[BONE_RIGHT_HAND].pos.z);\n')],
+ 'offs x z y': [('    offX = lean * jetSki->leftDir.x;\n'
+                 '    offY = lean * jetSki->leftDir.y;\n'
+                 '    offZ = lean * jetSki->leftDir.z;\n',
+                 '    offX = lean * jetSki->leftDir.x;\n'
+                 '    offZ = lean * jetSki->leftDir.z;\n'
+                 '    offY = lean * jetSki->leftDir.y;\n')],
+ 'Vec off, declared after id': [('    offX = lean * jetSki->leftDir.x;\n', '    off.x = lean * jetSki->leftDir.x;\n'),
+                                ('    offY = lean * jetSki->leftDir.y;\n', '    off.y = lean * jetSki->leftDir.y;\n'),
+                                ('    offZ = lean * jetSki->leftDir.z;\n', '    off.z = lean * jetSki->leftDir.z;\n'),
+                                ('    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                                 'jetSki->upDir.x);\n',
+                                 '    x = slot->bones[BONE_LEFT_FOREARM].pos.x = off.x + (jetSki->position.x + dx + k '
+                                 '* jetSki->upDir.x);\n'),
+                                ('    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * '
+                                 'jetSki->upDir.y);\n',
+                                 '    y = slot->bones[BONE_LEFT_FOREARM].pos.y = off.y + (jetSki->position.y + dy + k '
+                                 '* jetSki->upDir.y);\n'),
+                                ('    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * '
+                                 'jetSki->upDir.z);\n',
+                                 '    z = slot->bones[BONE_LEFT_FOREARM].pos.z = off.z + (jetSki->position.z + dz + k '
+                                 '* jetSki->upDir.z);\n'),
+                                ('    x = slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k '
+                                 '* jetSki->upDir.x);\n',
+                                 '    x = slot->bones[BONE_RIGHT_FOREARM].pos.x = off.x + (jetSki->position.x + dx + k '
+                                 '* jetSki->upDir.x);\n'),
+                                ('    y = slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k '
+                                 '* jetSki->upDir.y);\n',
+                                 '    y = slot->bones[BONE_RIGHT_FOREARM].pos.y = off.y + (jetSki->position.y + dy + k '
+                                 '* jetSki->upDir.y);\n'),
+                                ('    z = slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k '
+                                 '* jetSki->upDir.z);\n',
+                                 '    z = slot->bones[BONE_RIGHT_FOREARM].pos.z = off.z + (jetSki->position.z + dz + k '
+                                 '* jetSki->upDir.z);\n'),
+                                ('    f32 offX;\n', ''),
+                                ('    f32 offY;\n', ''),
+                                ('    f32 offZ;\n', ''),
+                                ('    s32 id;\n', '    s32 id;\n    Vec off;\n')],
+ 'Vec off, declared after range': [('    offX = lean * jetSki->leftDir.x;\n',
+                                    '    off.x = lean * jetSki->leftDir.x;\n'),
+                                   ('    offY = lean * jetSki->leftDir.y;\n',
+                                    '    off.y = lean * jetSki->leftDir.y;\n'),
+                                   ('    offZ = lean * jetSki->leftDir.z;\n',
+                                    '    off.z = lean * jetSki->leftDir.z;\n'),
+                                   ('    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + '
+                                    'k * jetSki->upDir.x);\n',
+                                    '    x = slot->bones[BONE_LEFT_FOREARM].pos.x = off.x + (jetSki->position.x + dx + '
+                                    'k * jetSki->upDir.x);\n'),
+                                   ('    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy + '
+                                    'k * jetSki->upDir.y);\n',
+                                    '    y = slot->bones[BONE_LEFT_FOREARM].pos.y = off.y + (jetSki->position.y + dy + '
+                                    'k * jetSki->upDir.y);\n'),
+                                   ('    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + '
+                                    'k * jetSki->upDir.z);\n',
+                                    '    z = slot->bones[BONE_LEFT_FOREARM].pos.z = off.z + (jetSki->position.z + dz + '
+                                    'k * jetSki->upDir.z);\n'),
+                                   ('    x = slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + '
+                                    'k * jetSki->upDir.x);\n',
+                                    '    x = slot->bones[BONE_RIGHT_FOREARM].pos.x = off.x + (jetSki->position.x + dx '
+                                    '+ k * jetSki->upDir.x);\n'),
+                                   ('    y = slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + (jetSki->position.y + dy + '
+                                    'k * jetSki->upDir.y);\n',
+                                    '    y = slot->bones[BONE_RIGHT_FOREARM].pos.y = off.y + (jetSki->position.y + dy '
+                                    '+ k * jetSki->upDir.y);\n'),
+                                   ('    z = slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + '
+                                    'k * jetSki->upDir.z);\n',
+                                    '    z = slot->bones[BONE_RIGHT_FOREARM].pos.z = off.z + (jetSki->position.z + dz '
+                                    '+ k * jetSki->upDir.z);\n'),
+                                   ('    f32 offX;\n', ''),
+                                   ('    f32 offY;\n', ''),
+                                   ('    f32 offZ;\n', ''),
+                                   ('    f32 range;\n', '    f32 range;\n    Vec off;\n')],
+ 'Vec off, declared after k': [('    offX = lean * jetSki->leftDir.x;\n', '    off.x = lean * jetSki->leftDir.x;\n'),
+                               ('    offY = lean * jetSki->leftDir.y;\n', '    off.y = lean * jetSki->leftDir.y;\n'),
+                               ('    offZ = lean * jetSki->leftDir.z;\n', '    off.z = lean * jetSki->leftDir.z;\n'),
+                               ('    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                                'jetSki->upDir.x);\n',
+                                '    x = slot->bones[BONE_LEFT_FOREARM].pos.x = off.x + (jetSki->position.x + dx + k * '
+                                'jetSki->upDir.x);\n'),
+                               ('    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * '
+                                'jetSki->upDir.y);\n',
+                                '    y = slot->bones[BONE_LEFT_FOREARM].pos.y = off.y + (jetSki->position.y + dy + k * '
+                                'jetSki->upDir.y);\n'),
+                               ('    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * '
+                                'jetSki->upDir.z);\n',
+                                '    z = slot->bones[BONE_LEFT_FOREARM].pos.z = off.z + (jetSki->position.z + dz + k * '
+                                'jetSki->upDir.z);\n'),
+                               ('    x = slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                                'jetSki->upDir.x);\n',
+                                '    x = slot->bones[BONE_RIGHT_FOREARM].pos.x = off.x + (jetSki->position.x + dx + k '
+                                '* jetSki->upDir.x);\n'),
+                               ('    y = slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * '
+                                'jetSki->upDir.y);\n',
+                                '    y = slot->bones[BONE_RIGHT_FOREARM].pos.y = off.y + (jetSki->position.y + dy + k '
+                                '* jetSki->upDir.y);\n'),
+                               ('    z = slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * '
+                                'jetSki->upDir.z);\n',
+                                '    z = slot->bones[BONE_RIGHT_FOREARM].pos.z = off.z + (jetSki->position.z + dz + k '
+                                '* jetSki->upDir.z);\n'),
+                               ('    f32 offX;\n', ''),
+                               ('    f32 offY;\n', ''),
+                               ('    f32 offZ;\n', ''),
+                               ('    f32 k;\n', '    f32 k;\n    Vec off;\n')],
+ 'Vec off, declared after lean': [('    offX = lean * jetSki->leftDir.x;\n', '    off.x = lean * jetSki->leftDir.x;\n'),
+                                  ('    offY = lean * jetSki->leftDir.y;\n', '    off.y = lean * jetSki->leftDir.y;\n'),
+                                  ('    offZ = lean * jetSki->leftDir.z;\n', '    off.z = lean * jetSki->leftDir.z;\n'),
+                                  ('    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k '
+                                   '* jetSki->upDir.x);\n',
+                                   '    x = slot->bones[BONE_LEFT_FOREARM].pos.x = off.x + (jetSki->position.x + dx + '
+                                   'k * jetSki->upDir.x);\n'),
+                                  ('    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k '
+                                   '* jetSki->upDir.y);\n',
+                                   '    y = slot->bones[BONE_LEFT_FOREARM].pos.y = off.y + (jetSki->position.y + dy + '
+                                   'k * jetSki->upDir.y);\n'),
+                                  ('    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k '
+                                   '* jetSki->upDir.z);\n',
+                                   '    z = slot->bones[BONE_LEFT_FOREARM].pos.z = off.z + (jetSki->position.z + dz + '
+                                   'k * jetSki->upDir.z);\n'),
+                                  ('    x = slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + '
+                                   'k * jetSki->upDir.x);\n',
+                                   '    x = slot->bones[BONE_RIGHT_FOREARM].pos.x = off.x + (jetSki->position.x + dx + '
+                                   'k * jetSki->upDir.x);\n'),
+                                  ('    y = slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + (jetSki->position.y + dy + '
+                                   'k * jetSki->upDir.y);\n',
+                                   '    y = slot->bones[BONE_RIGHT_FOREARM].pos.y = off.y + (jetSki->position.y + dy + '
+                                   'k * jetSki->upDir.y);\n'),
+                                  ('    z = slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + '
+                                   'k * jetSki->upDir.z);\n',
+                                   '    z = slot->bones[BONE_RIGHT_FOREARM].pos.z = off.z + (jetSki->position.z + dz + '
+                                   'k * jetSki->upDir.z);\n'),
+                                  ('    f32 offX;\n', ''),
+                                  ('    f32 offY;\n', ''),
+                                  ('    f32 offZ;\n', ''),
+                                  ('    f32 lean;\n', '    f32 lean;\n    Vec off;\n')],
+ 'Vec off and hints': [('    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n',
+                        '    hint0.x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n'),
+                       ('    hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);\n',
+                        '    hint0.y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);\n'),
+                       ('    hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);\n',
+                        '    hint0.z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);\n'),
+                       ('    offX = lean * jetSki->leftDir.x;\n', '    off.x = lean * jetSki->leftDir.x;\n'),
+                       ('    offY = lean * jetSki->leftDir.y;\n', '    off.y = lean * jetSki->leftDir.y;\n'),
+                       ('    offZ = lean * jetSki->leftDir.z;\n', '    off.z = lean * jetSki->leftDir.z;\n'),
+                       ('    hint1x = slot->bones[BONE_RIGHT_FOREARM].pos.x - 0.5 * '
+                        '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.x + slot->bones[BONE_RIGHT_HAND].pos.x);\n',
+                        '    hint1.x = slot->bones[BONE_RIGHT_FOREARM].pos.x - 0.5 * '
+                        '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.x + slot->bones[BONE_RIGHT_HAND].pos.x);\n'),
+                       ('    hint1y = slot->bones[BONE_RIGHT_FOREARM].pos.y - 0.5 * '
+                        '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.y + slot->bones[BONE_RIGHT_HAND].pos.y);\n',
+                        '    hint1.y = slot->bones[BONE_RIGHT_FOREARM].pos.y - 0.5 * '
+                        '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.y + slot->bones[BONE_RIGHT_HAND].pos.y);\n'),
+                       ('    hint1z = slot->bones[BONE_RIGHT_FOREARM].pos.z - 0.5 * '
+                        '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.z + slot->bones[BONE_RIGHT_HAND].pos.z);\n',
+                        '    hint1.z = slot->bones[BONE_RIGHT_FOREARM].pos.z - 0.5 * '
+                        '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.z + slot->bones[BONE_RIGHT_HAND].pos.z);\n'),
+                       ('    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                        'jetSki->upDir.x);\n',
+                        '    x = slot->bones[BONE_LEFT_FOREARM].pos.x = off.x + (jetSki->position.x + dx + k * '
+                        'jetSki->upDir.x);\n'),
+                       ('    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * '
+                        'jetSki->upDir.y);\n',
+                        '    y = slot->bones[BONE_LEFT_FOREARM].pos.y = off.y + (jetSki->position.y + dy + k * '
+                        'jetSki->upDir.y);\n'),
+                       ('    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * '
+                        'jetSki->upDir.z);\n',
+                        '    z = slot->bones[BONE_LEFT_FOREARM].pos.z = off.z + (jetSki->position.z + dz + k * '
+                        'jetSki->upDir.z);\n'),
+                       ('    x = slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                        'jetSki->upDir.x);\n',
+                        '    x = slot->bones[BONE_RIGHT_FOREARM].pos.x = off.x + (jetSki->position.x + dx + k * '
+                        'jetSki->upDir.x);\n'),
+                       ('    y = slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * '
+                        'jetSki->upDir.y);\n',
+                        '    y = slot->bones[BONE_RIGHT_FOREARM].pos.y = off.y + (jetSki->position.y + dy + k * '
+                        'jetSki->upDir.y);\n'),
+                       ('    z = slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * '
+                        'jetSki->upDir.z);\n',
+                        '    z = slot->bones[BONE_RIGHT_FOREARM].pos.z = off.z + (jetSki->position.z + dz + k * '
+                        'jetSki->upDir.z);\n'),
+                       ('                        slot->bones[BONE_LEFT_HAND].pos.z, DIMS.upperArmLength * '
+                        'DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength, hint0x, hint0y, hint0z);\n',
+                        '                        slot->bones[BONE_LEFT_HAND].pos.z, DIMS.upperArmLength * '
+                        'DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength, hint0.x, hint0.y, hint0.z);\n'),
+                       ('                        slot->bones[BONE_RIGHT_HAND].pos.z, DIMS.upperArmLength * '
+                        'DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength, hint1x, hint1y, hint1z);\n',
+                        '                        slot->bones[BONE_RIGHT_HAND].pos.z, DIMS.upperArmLength * '
+                        'DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength, hint1.x, hint1.y, hint1.z);\n'),
+                       ('    f32 offX;\n', ''),
+                       ('    f32 offY;\n', ''),
+                       ('    f32 offZ;\n', ''),
+                       ('    f32 hint0x;\n', ''),
+                       ('    f32 hint0y;\n', ''),
+                       ('    f32 hint0z;\n', ''),
+                       ('    f32 hint1x;\n', ''),
+                       ('    f32 hint1y;\n', ''),
+                       ('    f32 hint1z;\n', ''),
+                       ('    s32 id;\n', '    s32 id;\n    Vec off;\n    Vec hint0;\n    Vec hint1;\n')],
+ 'Vec hints': [('    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n',
+                '    hint0.x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n'),
+               ('    hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);\n',
+                '    hint0.y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);\n'),
+               ('    hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);\n',
+                '    hint0.z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);\n'),
+               ('    hint1x = slot->bones[BONE_RIGHT_FOREARM].pos.x - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.x + '
+                'slot->bones[BONE_RIGHT_HAND].pos.x);\n',
+                '    hint1.x = slot->bones[BONE_RIGHT_FOREARM].pos.x - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.x '
+                '+ slot->bones[BONE_RIGHT_HAND].pos.x);\n'),
+               ('    hint1y = slot->bones[BONE_RIGHT_FOREARM].pos.y - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.y + '
+                'slot->bones[BONE_RIGHT_HAND].pos.y);\n',
+                '    hint1.y = slot->bones[BONE_RIGHT_FOREARM].pos.y - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.y '
+                '+ slot->bones[BONE_RIGHT_HAND].pos.y);\n'),
+               ('    hint1z = slot->bones[BONE_RIGHT_FOREARM].pos.z - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.z + '
+                'slot->bones[BONE_RIGHT_HAND].pos.z);\n',
+                '    hint1.z = slot->bones[BONE_RIGHT_FOREARM].pos.z - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.z '
+                '+ slot->bones[BONE_RIGHT_HAND].pos.z);\n'),
+               ('                        slot->bones[BONE_LEFT_HAND].pos.z, DIMS.upperArmLength * DIMS.upperArmLength, '
+                'DIMS.forearmLength * DIMS.forearmLength, hint0x, hint0y, hint0z);\n',
+                '                        slot->bones[BONE_LEFT_HAND].pos.z, DIMS.upperArmLength * DIMS.upperArmLength, '
+                'DIMS.forearmLength * DIMS.forearmLength, hint0.x, hint0.y, hint0.z);\n'),
+               ('                        slot->bones[BONE_RIGHT_HAND].pos.z, DIMS.upperArmLength * '
+                'DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength, hint1x, hint1y, hint1z);\n',
+                '                        slot->bones[BONE_RIGHT_HAND].pos.z, DIMS.upperArmLength * '
+                'DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength, hint1.x, hint1.y, hint1.z);\n'),
+               ('    f32 hint0x;\n', ''),
+               ('    f32 hint0y;\n', ''),
+               ('    f32 hint0z;\n', ''),
+               ('    f32 hint1x;\n', ''),
+               ('    f32 hint1y;\n', ''),
+               ('    f32 hint1z;\n', ''),
+               ('    s32 id;\n', '    s32 id;\n    Vec hint0;\n    Vec hint1;\n')],
+ 'hint helper f32, hint0': [('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n',
+                             'static inline f32 ElbowHint(f32 elbow, f32 shoulder, f32 hand) {\n'
+                             '    return elbow - 0.5 * (shoulder + hand);\n'
+                             '}\n'
+                             '\n'
+                             's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'),
+                            ('    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n'
+                             '    hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);\n'
+                             '    hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);\n',
+                             '    hint0x = ElbowHint(elbow->pos.x, shoulder->pos.x, hand->pos.x);\n'
+                             '    hint0y = ElbowHint(elbow->pos.y, shoulder->pos.y, hand->pos.y);\n'
+                             '    hint0z = ElbowHint(elbow->pos.z, shoulder->pos.z, hand->pos.z);\n')],
+ 'hint helper f32, both': [('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n',
+                            'static inline f32 ElbowHint(f32 elbow, f32 shoulder, f32 hand) {\n'
+                            '    return elbow - 0.5 * (shoulder + hand);\n'
+                            '}\n'
+                            '\n'
+                            's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'),
+                           ('    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n'
+                            '    hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);\n'
+                            '    hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);\n',
+                            '    hint0x = ElbowHint(elbow->pos.x, shoulder->pos.x, hand->pos.x);\n'
+                            '    hint0y = ElbowHint(elbow->pos.y, shoulder->pos.y, hand->pos.y);\n'
+                            '    hint0z = ElbowHint(elbow->pos.z, shoulder->pos.z, hand->pos.z);\n'),
+                           ('    hint1x = slot->bones[BONE_RIGHT_FOREARM].pos.x - 0.5 * '
+                            '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.x + slot->bones[BONE_RIGHT_HAND].pos.x);\n'
+                            '    hint1y = slot->bones[BONE_RIGHT_FOREARM].pos.y - 0.5 * '
+                            '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.y + slot->bones[BONE_RIGHT_HAND].pos.y);\n'
+                            '    hint1z = slot->bones[BONE_RIGHT_FOREARM].pos.z - 0.5 * '
+                            '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.z + slot->bones[BONE_RIGHT_HAND].pos.z);\n',
+                            '    hint1x = ElbowHint(slot->bones[BONE_RIGHT_FOREARM].pos.x, '
+                            'slot->bones[BONE_RIGHT_UPPER_ARM].pos.x, slot->bones[BONE_RIGHT_HAND].pos.x);\n'
+                            '    hint1y = ElbowHint(slot->bones[BONE_RIGHT_FOREARM].pos.y, '
+                            'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y, slot->bones[BONE_RIGHT_HAND].pos.y);\n'
+                            '    hint1z = ElbowHint(slot->bones[BONE_RIGHT_FOREARM].pos.z, '
+                            'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z, slot->bones[BONE_RIGHT_HAND].pos.z);\n')],
+ 'hint helper f32, both direct': [('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                   '{\n',
+                                   'static inline f32 ElbowHint(f32 elbow, f32 shoulder, f32 hand) {\n'
+                                   '    return elbow - 0.5 * (shoulder + hand);\n'
+                                   '}\n'
+                                   '\n'
+                                   's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                   '{\n'),
+                                  ('    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n'
+                                   '    elbow = &slot->bones[BONE_LEFT_FOREARM];\n'
+                                   '    hand = &slot->bones[BONE_LEFT_HAND];\n',
+                                   ''),
+                                  ('    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n'
+                                   '    hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);\n'
+                                   '    hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);\n',
+                                   '    hint0x = ElbowHint(slot->bones[BONE_LEFT_FOREARM].pos.x, '
+                                   'slot->bones[BONE_LEFT_UPPER_ARM].pos.x, slot->bones[BONE_LEFT_HAND].pos.x);\n'
+                                   '    hint0y = ElbowHint(slot->bones[BONE_LEFT_FOREARM].pos.y, '
+                                   'slot->bones[BONE_LEFT_UPPER_ARM].pos.y, slot->bones[BONE_LEFT_HAND].pos.y);\n'
+                                   '    hint0z = ElbowHint(slot->bones[BONE_LEFT_FOREARM].pos.z, '
+                                   'slot->bones[BONE_LEFT_UPPER_ARM].pos.z, slot->bones[BONE_LEFT_HAND].pos.z);\n'),
+                                  ('    hint1x = slot->bones[BONE_RIGHT_FOREARM].pos.x - 0.5 * '
+                                   '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.x + slot->bones[BONE_RIGHT_HAND].pos.x);\n'
+                                   '    hint1y = slot->bones[BONE_RIGHT_FOREARM].pos.y - 0.5 * '
+                                   '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.y + slot->bones[BONE_RIGHT_HAND].pos.y);\n'
+                                   '    hint1z = slot->bones[BONE_RIGHT_FOREARM].pos.z - 0.5 * '
+                                   '(slot->bones[BONE_RIGHT_UPPER_ARM].pos.z + slot->bones[BONE_RIGHT_HAND].pos.z);\n',
+                                   '    hint1x = ElbowHint(slot->bones[BONE_RIGHT_FOREARM].pos.x, '
+                                   'slot->bones[BONE_RIGHT_UPPER_ARM].pos.x, slot->bones[BONE_RIGHT_HAND].pos.x);\n'
+                                   '    hint1y = ElbowHint(slot->bones[BONE_RIGHT_FOREARM].pos.y, '
+                                   'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y, slot->bones[BONE_RIGHT_HAND].pos.y);\n'
+                                   '    hint1z = ElbowHint(slot->bones[BONE_RIGHT_FOREARM].pos.z, '
+                                   'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z, slot->bones[BONE_RIGHT_HAND].pos.z);\n')],
+ 'left: (p + d + k*u) + off': [('    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                                'jetSki->upDir.x);\n',
+                                '    x = slot->bones[BONE_LEFT_FOREARM].pos.x = jetSki->position.x + dx + k * '
+                                'jetSki->upDir.x + offX;\n'),
+                               ('    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * '
+                                'jetSki->upDir.y);\n',
+                                '    y = slot->bones[BONE_LEFT_FOREARM].pos.y = jetSki->position.y + dy + k * '
+                                'jetSki->upDir.y + offY;\n'),
+                               ('    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * '
+                                'jetSki->upDir.z);\n',
+                                '    z = slot->bones[BONE_LEFT_FOREARM].pos.z = jetSki->position.z + dz + k * '
+                                'jetSki->upDir.z + offZ;\n')],
+ 'left: off + (d + p + k*u)': [('    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                                'jetSki->upDir.x);\n',
+                                '    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (dx + jetSki->position.x + k * '
+                                'jetSki->upDir.x);\n'),
+                               ('    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * '
+                                'jetSki->upDir.y);\n',
+                                '    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (dy + jetSki->position.y + k * '
+                                'jetSki->upDir.y);\n'),
+                               ('    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * '
+                                'jetSki->upDir.z);\n',
+                                '    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (dz + jetSki->position.z + k * '
+                                'jetSki->upDir.z);\n')],
+ 'left: off + (p + d) + k*u': [('    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                                'jetSki->upDir.x);\n',
+                                '    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx) + k * '
+                                'jetSki->upDir.x;\n'),
+                               ('    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * '
+                                'jetSki->upDir.y);\n',
+                                '    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy) + k * '
+                                'jetSki->upDir.y;\n'),
+                               ('    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * '
+                                'jetSki->upDir.z);\n',
+                                '    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + dz) + k * '
+                                'jetSki->upDir.z;\n')],
+ 'left: off + (p + (d + k*u))': [('    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k '
+                                  '* jetSki->upDir.x);\n',
+                                  '    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + (dx + k '
+                                  '* jetSki->upDir.x));\n'),
+                                 ('    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k '
+                                  '* jetSki->upDir.y);\n',
+                                  '    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + (dy + k '
+                                  '* jetSki->upDir.y));\n'),
+                                 ('    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k '
+                                  '* jetSki->upDir.z);\n',
+                                  '    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + (dz + k '
+                                  '* jetSki->upDir.z));\n')],
+ 'left: off + (k*u + (p + d))': [('    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k '
+                                  '* jetSki->upDir.x);\n',
+                                  '    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (k * jetSki->upDir.x + '
+                                  '(jetSki->position.x + dx));\n'),
+                                 ('    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k '
+                                  '* jetSki->upDir.y);\n',
+                                  '    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (k * jetSki->upDir.y + '
+                                  '(jetSki->position.y + dy));\n'),
+                                 ('    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k '
+                                  '* jetSki->upDir.z);\n',
+                                  '    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (k * jetSki->upDir.z + '
+                                  '(jetSki->position.z + dz));\n')],
+ 'lean inline in offs': [('    lean = jetSki->sideSlipMaybe * HandstandSlipLean[jetSki->character];\n'
+                          '    offX = lean * jetSki->leftDir.x;\n'
+                          '    offY = lean * jetSki->leftDir.y;\n'
+                          '    offZ = lean * jetSki->leftDir.z;\n',
+                          '    offX = jetSki->sideSlipMaybe * HandstandSlipLean[jetSki->character] * '
+                          'jetSki->leftDir.x;\n'
+                          '    offY = jetSki->sideSlipMaybe * HandstandSlipLean[jetSki->character] * '
+                          'jetSki->leftDir.y;\n'
+                          '    offZ = jetSki->sideSlipMaybe * HandstandSlipLean[jetSki->character] * '
+                          'jetSki->leftDir.z;\n'),
+                         ('    f32 lean;\n', '')],
+ 'ptrs before dx': [('    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n'
+                     '    elbow = &slot->bones[BONE_LEFT_FOREARM];\n'
+                     '    hand = &slot->bones[BONE_LEFT_HAND];\n',
+                     ''),
+                    ('    dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - jetSki->position.x;\n'
+                     '    dy = slot->bones[BONE_LEFT_UPPER_ARM]',
+                     '    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n'
+                     '    elbow = &slot->bones[BONE_LEFT_FOREARM];\n'
+                     '    hand = &slot->bones[BONE_LEFT_HAND];\n'
+                     '    dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - jetSki->position.x;\n'
+                     '    dy = slot->bones[BONE_LEFT_UPPER_ARM]')],
+ 'ptrs before comment': [('    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n'
+                          '    elbow = &slot->bones[BONE_LEFT_FOREARM];\n'
+                          '    hand = &slot->bones[BONE_LEFT_HAND];\n',
+                          ''),
+                         ('    // The elbows lean with the side slip',
+                          '    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n'
+                          '    elbow = &slot->bones[BONE_LEFT_FOREARM];\n'
+                          '    hand = &slot->bones[BONE_LEFT_HAND];\n'
+                          '\n'
+                          '    // The elbows lean with the side slip')],
+ 'ptrs before k': [('    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                    'jetSki->upDir.z);\n'
+                    '    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n'
+                    '    elbow = &slot->bones[BONE_LEFT_FOREARM];\n'
+                    '    hand = &slot->bones[BONE_LEFT_HAND];\n',
+                    '    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n'
+                    '    elbow = &slot->bones[BONE_LEFT_FOREARM];\n'
+                    '    hand = &slot->bones[BONE_LEFT_HAND];\n'
+                    '    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                    'jetSki->upDir.z);\n')],
+ 'ptrs before dx, dx via shoulder': [('    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n'
+                                      '    elbow = &slot->bones[BONE_LEFT_FOREARM];\n'
+                                      '    hand = &slot->bones[BONE_LEFT_HAND];\n',
+                                      ''),
+                                     ('    dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - jetSki->position.x;\n'
+                                      '    dy = slot->bones[BONE_LEFT_UPPER_ARM]',
+                                      '    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n'
+                                      '    elbow = &slot->bones[BONE_LEFT_FOREARM];\n'
+                                      '    hand = &slot->bones[BONE_LEFT_HAND];\n'
+                                      '    dx = shoulder->pos.x - jetSki->position.x;\n'
+                                      '    dy = slot->bones[BONE_LEFT_UPPER_ARM]')],
+ 'ptrs before dx, dxyz via shoulder': [('    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n'
+                                        '    elbow = &slot->bones[BONE_LEFT_FOREARM];\n'
+                                        '    hand = &slot->bones[BONE_LEFT_HAND];\n',
+                                        ''),
+                                       ('    dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - jetSki->position.x;\n'
+                                        '    dy = slot->bones[BONE_LEFT_UPPER_ARM]',
+                                        '    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n'
+                                        '    elbow = &slot->bones[BONE_LEFT_FOREARM];\n'
+                                        '    hand = &slot->bones[BONE_LEFT_HAND];\n'
+                                        '    dx = shoulder->pos.x - jetSki->position.x;\n'
+                                        '    dy = slot->bones[BONE_LEFT_UPPER_ARM]'),
+                                       ('    dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - jetSki->position.y;\n'
+                                        '    dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z',
+                                        '    dy = shoulder->pos.y - jetSki->position.y;\n    dz = shoulder->pos.z')]}
 
 TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seeded from an earlier agent's scratch file",
  'jetSki last': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's scratch file",
@@ -786,4 +1236,27 @@ TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seed
  'J+S(jetSki) after AnimFrame* animFrame;': "2026-12-06: 358/96 against the source's 296/67",
  'diag: ey in y statement (cut before z)': "2026-12-06: 308/97 against the source's 296/67; fakematch",
  'diag: ex in x statement': "2026-12-06: 296/67 against the source's 296/67; fakematch",
- 'diag: both': "2026-12-06: 308/97 against the source's 296/67; fakematch"}
+ 'diag: both': "2026-12-06: 308/97 against the source's 296/67; fakematch",
+ 'hint1 via shoulder/elbow/hand': "2026-12-08: 276/174 against the source's 296/67",
+ 'hint1 via elbow': "2026-12-08: 281/80 against the source's 296/67",
+ 'offs x z y': "2026-12-08: 297/67 against the source's 296/67",
+ 'Vec off, declared after id': "2026-12-08: 510/123 against the source's 296/67",
+ 'Vec off, declared after range': "2026-12-08: 510/123 against the source's 296/67",
+ 'Vec off, declared after k': "2026-12-08: 510/123 against the source's 296/67",
+ 'Vec off, declared after lean': "2026-12-08: 510/123 against the source's 296/67",
+ 'Vec off and hints': "2026-12-08: 514/143 against the source's 296/67",
+ 'Vec hints': "2026-12-08: 433/182 against the source's 296/67",
+ 'hint helper f32, hint0': "2026-12-08: 371/161 against the source's 296/67",
+ 'hint helper f32, both': "2026-12-08: 364/136 against the source's 296/67",
+ 'hint helper f32, both direct': "2026-12-08: 422/141 against the source's 296/67",
+ 'left: (p + d + k*u) + off': "2026-12-08: 296/67 against the source's 296/67",
+ 'left: off + (d + p + k*u)': "2026-12-08: 296/67 against the source's 296/67",
+ 'left: off + (p + d) + k*u': "2026-12-08: 351/72 against the source's 296/67",
+ 'left: off + (p + (d + k*u))': "2026-12-08: 258/117 against the source's 296/67",
+ 'left: off + (k*u + (p + d))': "2026-12-08: 296/83 against the source's 296/67",
+ 'lean inline in offs': "2026-12-08: 304/67 against the source's 296/67",
+ 'ptrs before dx': "2026-12-08: 358/113 against the source's 296/67",
+ 'ptrs before comment': "2026-12-08: 358/113 against the source's 296/67",
+ 'ptrs before k': "2026-12-08: 296/67 against the source's 296/67",
+ 'ptrs before dx, dx via shoulder': "2026-12-08: 358/113 against the source's 296/67",
+ 'ptrs before dx, dxyz via shoulder': "2026-12-08: 380/128 against the source's 296/67"}

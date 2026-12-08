@@ -282,6 +282,13 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // The parameters' registers are right now; the GPRs left are jetSki, handstand, animData and nextFrame, and no
 // single graph edit (drop, degree, unlink, neighbours, link) on the last round gives them: only jetSki numbered
 // between animData and track, the declaration order above.
+// 2026-12-08: the IR forwards offX's product into the x statement (offX is read once in that block), so offX
+// becomes a CSE temp (f11) while offY/offZ stay named; the original's f6/f7/f8 for them hint that it didn't, but
+// reversing that propagation alone gives 312/67, and offsets in a Vec are much worse (510). The kept copy that
+// `mwcc_whatif.py` names is the hint's shoulder x, value-numbered to the dx load; an inline f32 hint helper (whose
+// parameter copy would keep it) is worse (364). Also no gain: the right hint through the pointers or elbow only,
+// offZ before offY, the elbow position's adds in other groupings, lean written into each offset, the pointers
+// assigned before dx or k (see the ledger). `mwcc_sched.py`'s best orders compiled: 294/72 at best.
 s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
