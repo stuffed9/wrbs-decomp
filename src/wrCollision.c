@@ -17,6 +17,7 @@
 #include <wr/wrSetCourse.h>
 #include <wr/wrSpatialSound.h>
 #include <wr/wrjetski.h>
+#include <wr/debugprint.h>
 
 // Collision of the jet skis with the course: the static walls and terrain of the .env file (looked up in a grid
 // of cells), the oriented boxes of ramps and posts, buoys, animals, course-out buoys and breakables.
@@ -115,54 +116,20 @@ void InitStaticCollisionFromEnvFile(void) {
         (JETSKI_SPHERE_RADIUS + StartLinePoleRadius) * (JETSKI_SPHERE_RADIUS + StartLinePoleRadius);
 }
 
-// TODO: one register left: the original has prims and its sum in r5, ours prims in r4 (no declaration order fixes
-// it, mwcc_explain). The dead check on `header` is a guess, probably left by stripped debug code like the one in
-// AppendRecPipesToWorldOBBs: with a single use, the IR propagates the header load into the WallGrid store, after
-// the other loads (9 wrong lines without it, 2 with it). `header < 32`, `header == prims` and other compares
-// give 2 too; `!header`, a check on `grid` and checks on two locals are worse.
-// Also tried before: pointer locals, a CollisionGridDesc copy, the 24 orders of the stores, the sums as arguments
-// of an inline that stores them, and a 3-minute permuter run (only noise).
-// Also no better: the 24 store orders with the check on each local or none, `header != 0`, `(void)(header == 0)`,
-// `||`/`&&` checks (they leave a branch), an `OffsetPtr(base, offset)` inline, a `u8* base` local. In the original,
-// r4 is taken when prims is coloured; `--replay "link"` of prims and the lists sum fixes prims but moves lists to r4.
-// Linking the lists sum to both prims and lists gives every register: a value in r4 lives across both loads and
-// dies before the lists sum, with no instruction in the asm (perhaps one the peephole deletes after colouring,
-// see register-allocation.md). Also no change: an unused second parameter, the loads through a `desc` copy of
-// grid, `u32* offsets` indexed 0/2/4/6.
-// The hidden value is a dead carry-writing instruction defining a named local declared first or second: a
-// diagnostic `s32 x = (s32)header / 4;` (or `>> 1`, `% 4`) declared after header, checked by `if (x == 0) {}`,
-// matches (0), its dead `srawi` surviving until after colouring. Not kept: nothing calls for such a local, and no
-// other check form, field or declaration position does it (variants/wrCollision/InitWallCollisionGrid.py).
-// No local is needed: the empty check written `if ((s32)prims / 4 == 0) {}`, `if ((s32)grid % 32 == 0) {}`, or
-// with s32 locals `if (prims % 4 == 0) {}` or `if (!(prims % 4 == 0)) {}` (an alignment assert), matches (0).
-// Not kept: the game's other empty checks test the error case, and `prims % 4 != 0` gives 4 (two dead values);
-// InitTerrainCollisionGrid, the same code, gets worse with the same check (15 to 16).
-// A DEBUG_PRINT in place of the header check also matches (0), with s32 locals and a signed `/` or `%` of prims or
-// cells by a constant that is not a power of two (5, 10, 12, 24, 100, 1000): `DEBUG_PRINT("%d", prims / 1000);`.
-// Not with u32 locals, `/ 3` (no srawi), a power of two, header, lists or a difference such as the wall count
-// `(lists - prims) / 32` (2 to 10), or a print after the stores. Not kept: no meaning found for such a value.
-// Also worse (2026-12-07): the header check nested around an empty `if` that reads a global, which keeps a dead
-// compare (`if (header == 0) { if (CourseId == 0) {} }`, 10 outer conditions, 2 inner): 6 to 12.
-// Best candidate (2026-12-07), shared with InitTerrainCollisionGrid: a triangle count computed from the offset,
-// `DEBUG_PRINT("%d triangles\n", (s32)prims / (s32)sizeof(TerrainTriangle));` in place of the header check (0):
-// an offset where the buffer size belongs (`lists - prims`), and the terrain struct in the wall function (a
-// copy-paste); a plain `sizeof` makes it unsigned (no srawi), and `/ sizeof(WallSegment)` (32) gives 10.
-// Rejected by the user (2026-12-07), kept here in case a more plausible debug print turns up.
 void InitWallCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
     u32 lists = grid->indexListsOffset;
     u32 cells = grid->cellsOffset;
 
-    if (header == 0) {
-    }
+    DEBUG_PRINT("wall grid %d KB\n", (s32)(cells + grid->numCells * sizeof(u16)) / 1000);
     WallGrid = (WallGridHeader*)((u8*)grid + header);
     WallSegments = (WallSegment*)((u8*)grid + prims);
     WallGridIndexList = (u16*)((u8*)grid + lists);
     WallGridCells = (u16*)((u8*)grid + cells);
 }
 
-// TODO: the dead check on `header` is the guess of InitWallCollisionGrid (16 wrong lines without it, 15 with it):
+// TODO: the dead check on `header` is a guess (16 wrong lines without it, 15 with it):
 // the header load now comes first like the original's, but ours builds the lbl_802C9968 address at cycle 0,
 // the only integer instruction ready there, while the original's `lis` comes after the last use of grid and
 // takes its r3. mwcc_whatif finds no single decision. `if (grid == NULL || header == 0) {}` moves the `lis`
@@ -170,7 +137,7 @@ void InitWallCollisionGrid(CollisionGridDesc* grid) {
 // the stores, in a static inline helper, through a local static/const table, `*(table + CourseId)`, a CourseId
 // or table pointer local (at the top too), an `if (header == 0) return;` (13 masked), the 25 subsets of locals
 // written as `grid->...` in place (13), `#pragma scheduling once` (19, so the original's first run did schedule).
-// Two dead carry-writing values match (0), the way InitWallCollisionGrid matches with one: s32 locals,
+// Two dead carry-writing values match (0), the way InitWallCollisionGrid matches with its size print: s32 locals,
 // `DEBUG_PRINT("%d", prims / 1000);` in place of the header check (or `prims / 68`, `prims % 1000`,
 // `(s32)grid / 1000`, `if (prims / 3 == 0) {}`), which lengthens the loads' chains so the first run puts the
 // `lis` late and every instruction in the original's order (raw 11, 6 masked alone), and an empty
@@ -180,11 +147,14 @@ void InitWallCollisionGrid(CollisionGridDesc* grid) {
 // `(s32)grid / 4` in the top print instead gives 4 (the `lis` and `slwi` registers swapped); alignment checks
 // (`% 4`, `% 32` of grid or the offsets) at the top in place of the print give 9 at best.
 // Ledger: variants/wrCollision/InitTerrainCollisionGrid.py.
-// Best candidate (2026-12-07): the triangle count of InitWallCollisionGrid's candidate,
+// Best candidate (2026-12-07): a triangle count computed from the offset,
 // `DEBUG_PRINT("%d triangles\n", (s32)prims / (s32)sizeof(TerrainTriangle));` in place of the header check, plus
 // `DEBUG_PRINT("%d\n", (s32)lists % 32 == 0);` (or `% 4`, `% 2`, cells) between the TerrainGridCells store and
 // the lookup: 0. An index count there (`lists / 2`, `(cells - lists) / 2`) gives 9 to 12. Rejected by the
 // user (2026-12-07): the second value has no clear meaning. Kept here in case a more plausible debug print turns up.
+// InitWallCollisionGrid's size print (`(s32)(cells + grid->numCells * sizeof(u16)) / 1000` in KB) in place of the
+// header check gives 17 (8 masked); with the header check kept and a triangle count
+// `(lists - prims) / sizeof(TerrainTriangle)` anywhere after it, 11 (8 masked, 4 left) (2026-12-08).
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;

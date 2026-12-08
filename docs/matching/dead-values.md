@@ -12,7 +12,7 @@ How to apply it:
 
 - `DEBUG_PRINT(...)` (`include/wr/debugprint.h`, fabricated after pikmin's release `PRINT`) is the way to write a dead read, from the reads the function needs, also when it only brings a function closer to a match.
   Keep it if no more plausible spelling replaces it.
-- Rejected so far (2026-12-06, 2026-12-07): InitWallCollisionGrid's `prims / 1000`, InitTerrainCollisionGrid's two values, and DrawMemCardMessageBox.
+- Rejected so far (2026-12-06, 2026-12-07): InitWallCollisionGrid's `prims / 1000` (replaced by a size print, below), InitTerrainCollisionGrid's two values, and DrawMemCardMessageBox.
 - Prints with a slip in their value (an offset where a size belongs, a stale or doubly applied value) are listed in their functions' `TODO`s and have not been ruled on.
 - Don't write `DEBUG_PRINT` inside an otherwise empty `if`: `if (cond) { DEBUG_PRINT(...); }` changed the code of OnMusicStreamStatusFetched, GetWeatherIndexForDifficulty and AppendRecPipesToWorldOBBs (0 to 9, 2 and 1), so those keep `if (cond) {}`.
 
@@ -77,6 +77,9 @@ A dead value needs no carry chain when it is a computation the IR keeps: in Upda
 
 ## Finding them
 
+- **Search what a developer would print, not only the function's own reads.**
+  `print_probe.py` and arithmetic on the function's locals find that a dead value is there, but the values they find often mean nothing; a list of useful facts about the data (counts, sizes in bytes or KB, dimensions), each tried at every place, can find one that does, from a field the function never reads.
+  Seen here: after a week of meaningless hits on InitWallCollisionGrid's offsets, its match was the size of the grid data, `cells + grid->numCells * sizeof(u16)`, in KB: `numCells` is read nowhere else in the function (2026-12-08).
 - `tools/print_probe.py` tries a print of every read of a function at every statement boundary; `--arith` tries dead arithmetic (carries) on each value, `--early` reads a local above its first appearance.
   A hit says that the original had a dead value there, not which one: write what a developer would print.
   Its "first appearance" is in the source text, so in an if/else chain that sets a local in each branch it also reads the local above its assignment in the later branches, which only makes the local live from the entry (WaveBGUpdateLoadingScreen's `dy / 2`, 44 to 28, not a lead).
@@ -93,7 +96,9 @@ A dead value needs no carry chain when it is a computation the IR keeps: in Upda
 
 These are recorded in each function's `TODO` too.
 
-- InitWallCollisionGrid (2 to 0) and InitTerrainCollisionGrid (15 to 0): empty checks and prints of `prims / 1000`, `lists % 4`; rejected, no meaning found.
+- InitWallCollisionGrid: `DEBUG_PRINT("wall grid %d KB\n", (s32)(cells + grid->numCells * sizeof(u16)) / 1000);` before the four stores, in place of an empty `if (header == 0) {}`, matched (2 to 0); the size where the data ends, in decimal KB (`/ 1024`, `>> 10` and the unsigned forms give 5 to 10).
+  Committed (2026-12-08) as a size print like InitCourseNST's.
+- InitTerrainCollisionGrid (15 to 0): an empty check and prints of `prims / 1000`, `lists % 4`; rejected, no meaning found. The wall grid's size print gives 11 at best.
 - InitCourseNST: `DEBUG_PRINT("course scene %d: %d KB\n", k, CourseSceneQvStruct[k].sceneSizeBytes / 1024);` at the end of the loop body put the size's load in `r0` across the spill reload of `k` and matched (4 to 0 masked); the scene size in KB is kept.
 - CourseSelectCycleCourse: a trace of each try placed one line early, which prints the previous try's `inDifficulty`; accepted (2026-12-08) with a `TODO` saying it looks sloppy and may be a fakematch, because the loop was visibly debugged (its OSReport). The dead carry with an empty range check stays rejected.
 - UpdateCameraInputAndTargets: `DEBUG_PRINT("turbo %d\n", JetSkis[0].turboFramesLeft);` before the player loop leaves the `JetSkis` address in the entry block, where value numbering reuses it for the loop's `JetSkis[PlayerWindowToRender]` (3 wrong lines with a `skis` local, 12 without, to 0); accepted (2026-12-08) as the field the function tests, read for player 0 as in one player testing. Any constant index or field works; `JetSkis[PlayerWindowToRender]` in the print doesn't (25).
