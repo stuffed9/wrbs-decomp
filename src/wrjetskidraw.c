@@ -665,15 +665,14 @@ void InitJetSkiMemory(void) {
 // The depth of a jetski along the camera's forward axis, and whether it is hidden: behind the
 // camera, out of the visible cells or behind a cull wall.
 // fabricated
-static f32 GetJetSkiDepthAndHidden(Camera* cam, JetSki* jetSki, volatile s8* hidden) {
+static void GetJetSkiDepthAndHidden(Camera* cam, JetSki* jetSki, f32* dist, volatile s8* hidden) {
     BOOL isHidden = TRUE;
     BOOL outOfView = TRUE;
-    f32 dist;
 
-    dist = cam->camForward.x * (jetSki->position.x - cam->camPos.x) +
-           cam->camForward.y * (jetSki->position.y - cam->camPos.y) +
-           cam->camForward.z * (jetSki->position.z - cam->camPos.z);
-    if (!(dist < 0.0f) &&
+    *dist = cam->camForward.x * (jetSki->position.x - cam->camPos.x) +
+            cam->camForward.y * (jetSki->position.y - cam->camPos.y) +
+            cam->camForward.z * (jetSki->position.z - cam->camPos.z);
+    if (!(*dist < 0.0f) &&
         (VisibleCellGrid[PlayerWindowToRender][(s32)(32768.0f + (jetSki->position.z - CourseCenterZ)) >> 11] &
          (1 << ((s32)(32768.0f + (jetSki->position.x - CourseCenterXZ)) >> 11)))) {
         outOfView = FALSE;
@@ -682,21 +681,19 @@ static f32 GetJetSkiDepthAndHidden(Camera* cam, JetSki* jetSki, volatile s8* hid
         isHidden = FALSE;
     }
     *hidden = isHidden;
-    return dist;
 }
 
 // The same in split screen, where only a jetski under the cull walls' top can be hidden by them.
 // fabricated
-static f32 GetJetSkiDepthAndHiddenMulti(Camera* cam, JetSki* jetSki, volatile s8* hidden) {
+static void GetJetSkiDepthAndHiddenMulti(Camera* cam, JetSki* jetSki, f32* dist, volatile s8* hidden) {
     BOOL isHidden = TRUE;
     BOOL outOfView = TRUE;
     BOOL occluded;
-    f32 dist;
 
-    dist = cam->camForward.x * (jetSki->position.x - cam->camPos.x) +
-           cam->camForward.y * (jetSki->position.y - cam->camPos.y) +
-           cam->camForward.z * (jetSki->position.z - cam->camPos.z);
-    if (!(dist < 0.0f) &&
+    *dist = cam->camForward.x * (jetSki->position.x - cam->camPos.x) +
+            cam->camForward.y * (jetSki->position.y - cam->camPos.y) +
+            cam->camForward.z * (jetSki->position.z - cam->camPos.z);
+    if (!(*dist < 0.0f) &&
         (VisibleCellGrid[PlayerWindowToRender][(s32)(32768.0f + (jetSki->position.z - CourseCenterZ)) >> 11] &
          (1 << ((s32)(32768.0f + (jetSki->position.x - CourseCenterXZ)) >> 11)))) {
         outOfView = FALSE;
@@ -712,38 +709,10 @@ static f32 GetJetSkiDepthAndHiddenMulti(Camera* cam, JetSki* jetSki, volatile s8
         }
     }
     *hidden = isHidden;
-    return dist;
-}
-
-// Player 1's jetski reflected in the water under it: the view matrices of its parts.
-// fabricated: the frame puts m and t below the depth helpers' result slots, which only an
-// inline's locals can be (see the TODO of UpdateJetSkiLodsAndViewMatrices).
-static inline void UpdatePlayer1ReflectionMtxs(Vec* eye, Vec* target, f32 waterY) {
-    Mtx t;
-    Mtx m;
-    s32 i;
-
-    C_MTXLookAt(m, eye, &JetSkiReflectionCamUp, target);
-    MTXTrans(t, 0.0f, -waterY, 0.0f);
-    PSMTXConcat(m, t, m);
-    for (i = 0; i < 20; i++) {
-        PSMTXConcat(m, sJetSkiViewPosMtx[0][i], Player1JetSkiReflectionPartMtxs[i]);
-    }
 }
 
 // Chooses the lod of each jetski in the current window (-1 when it is hidden), and computes the
 // view matrices of their parts and the reflection matrices of player 1's jetski.
-// TODO: registers only (11 wrong lines): the reflection loop's counter and its two array pointers
-// (ours r22, r24, r23; the original's r24, r23, r22). Every r1 offset is right.
-// Without the helper, with m and t as this function's locals, only the frame differs (5 lines):
-// the original has t at r1+0x8 and m at r1+0x38, below the two depth helpers' unused result slots,
-// and refs/mwcc runs inlining on the whole body after parsing (inline_statement_list), so every
-// declared local, block-scope ones too, is created before those result objects.
-// mwcc_explain: the original's counter is created after the loop's induction values, as a later web
-// of a reused variable (split_variable_range, after all optimizer passes) is and an inline's local
-// is not. Tried with no change: the counter as a parameter (passed i or 0), initialised, declared
-// first, in a while or do-while loop, in a block, `int` or `u32`; src/dst parameters or a dst
-// pointer for the arrays. The ledger has these as "helper tmi, ..." and "param i ...".
 void UpdateJetSkiLodsAndViewMatrices(void) {
     s32 i;
     s32 j;
@@ -755,6 +724,11 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
     Vec eye;
     Vec target;
     f32 dist;
+    f32 farDist = 1000.0f;
+    f32 midDist = 250.0f;
+    s32 numParts = 20;
+    Mtx m;
+    Mtx t;
     f32 waterY;
 
     memset(CloseCamCharPerWindow, -1, sizeof(CloseCamCharPerWindow));
@@ -766,7 +740,7 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
                 JetSkiLodPerWindow[PlayerWindowToRender][i] = JetSkis[i].character * 4;
                 continue;
             }
-            dist = GetJetSkiDepthAndHidden(cam, &JetSkis[i], &hidden);
+            GetJetSkiDepthAndHidden(cam, &JetSkis[i], &dist, &hidden);
             if (RaceControlModeMaybe != 3) {
                 JetSkiLodPerWindow[PlayerWindowToRender][i] = JetSkis[i].character * 4 + 1;
             } else if (NextGameState == 10) {
@@ -775,9 +749,9 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
                 JetSkiLodPerWindow[PlayerWindowToRender][i] = -1;
             } else {
                 JetSkiLodPerWindow[PlayerWindowToRender][i] = JetSkis[i].character * 4;
-                if (dist > 1000.0f) {
+                if (dist > farDist) {
                     JetSkiLodPerWindow[PlayerWindowToRender][i] += 3;
-                } else if (dist > 250.0f) {
+                } else if (dist > midDist) {
                     JetSkiLodPerWindow[PlayerWindowToRender][i] += 2;
                 } else {
                     JetSkiLodPerWindow[PlayerWindowToRender][i] += 1;
@@ -791,16 +765,16 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
                 JetSkiLodPerWindow[PlayerWindowToRender][i] = NumHumanPlayers <= 2 ? JetSkis[i].character * 4 : JetSkis[i].character * 4 + 1;
                 continue;
             }
-            dist = GetJetSkiDepthAndHiddenMulti(cam, &JetSkis[i], &hidden);
+            GetJetSkiDepthAndHiddenMulti(cam, &JetSkis[i], &dist, &hidden);
             if (RaceControlModeMaybe != 3) {
                 JetSkiLodPerWindow[PlayerWindowToRender][i] = JetSkis[i].character * 4 + 1;
             } else if (hidden) {
                 JetSkiLodPerWindow[PlayerWindowToRender][i] = -1;
             } else {
                 JetSkiLodPerWindow[PlayerWindowToRender][i] = JetSkis[i].character * 4;
-                if (dist > 1000.0f) {
+                if (dist > farDist) {
                     JetSkiLodPerWindow[PlayerWindowToRender][i] += 3;
-                } else if (dist > 250.0f) {
+                } else if (dist > midDist) {
                     JetSkiLodPerWindow[PlayerWindowToRender][i] += 2;
                 } else {
                     JetSkiLodPerWindow[PlayerWindowToRender][i] += 1;
@@ -837,8 +811,8 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
         if (JetSkiLodPerWindow[PlayerWindowToRender][i] == -1) {
             continue;
         }
-        base = i * 20;
-        for (j = 0; j < 20; j++) {
+        base = i * numParts;
+        for (j = 0; j < numParts; j++) {
             PSMTXConcat(CurViewMtx, sJetSkiViewPosMtx[i][j], JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][base + j]);
             JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][base + j][0][0] = JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][base + j][0][0];
             JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][base + j][0][1] = JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][base + j][0][1];
@@ -863,7 +837,12 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
         target.x = eye.x + Cameras[0].camForward.x;
         target.y = eye.y - Cameras[0].camForward.y;
         target.z = eye.z + Cameras[0].camForward.z;
-        UpdatePlayer1ReflectionMtxs(&eye, &target, waterY);
+        C_MTXLookAt(m, &eye, &JetSkiReflectionCamUp, &target);
+        MTXTrans(t, 0.0f, -waterY, 0.0f);
+        PSMTXConcat(m, t, m);
+        for (i = 0; i < numParts; i++) {
+            PSMTXConcat(m, sJetSkiViewPosMtx[0][i], Player1JetSkiReflectionPartMtxs[i]);
+        }
     }
 }
 

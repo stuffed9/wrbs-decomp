@@ -8,11 +8,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-44 functions: 1 open, 4 improved, 39 stuck, 0 data-blocked.
+43 functions: 0 open, 4 improved, 39 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| wrjetskidraw | UpdateJetSkiLodsAndViewMatrices | 5 | struct | 5 |  | 0xA0C | 7 | 2026-12-05 | open |  | declare the counter in an inner block: block locals are numbered below all function locals (BuildWavePatchGrid's offX/offZ) | frame layout only: m/t must be inline locals but the counter must be a later web |
 | waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 34 | struct | 9 |  | 0x9DC | 15 | 2026-12-08 | improved |  |  | 34/9: first-block floats; ProjMtx base and Cameras index product swapped |
 | wrRiderPose | BuildRegularPose | 166 | struct | 45 |  | 0x319C | 10 | 2026-12-08 | improved |  |  | 166/45: order of the spring and hip blocks from the colouring |
 | wrRiderStuntPose | LeanRiderPoseBySlipMaybe | 11 | regs |  | equiv | 0xBA4 | 12 | 2026-12-08 | improved |  |  | registers only (11): one scheduling tie before colouring at the 2nd arm's call |
