@@ -2110,7 +2110,13 @@ static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch) {
 // stays) gives 69/3; see the ledger.
 // The table index's add has the original's operand order (iz's term first) only with both clamps as statements and
 // `lbl_803935EC[(iz << 6) + ix]` (`iz * 64 + ix`, `ix + (iz << 6)` or the clamps inline put ix first, as
-// optimizecomm puts the cheaper operand first), but then the column's addi and an fsubs swap (63/4): a lead to combine.
+// optimizecomm puts the cheaper operand first), but then the column's addi and an fsubs swap (63/4).
+// That swap is the colouring, not the source (2026-12-08): the first scheduling run keeps the original's order (the
+// verts pointer's step before col++), and the run after colouring swaps them because our verts pointer isn't in r31.
+// mwcc_whatif, with or without that spelling: verts kept as a read instead of propagated into the inline's parameter
+// gives 61/0 with it (61/4 without); the compiler keeps it only if verts is read twice in its block. Passing
+// `&patch->vertsCur[i]` in the call, or a (patch, i) inline with verts and n as its locals, were worse (79/14), no
+// inline 69/1, and no declaration order helps (with the clamp statements); the band search finds no renumbering.
 static inline void WavePatch_ComputeRowNormals(Vec* verts, Vec* n, s32 start, s32 end, s32 dim) {
     s32 col;
     f32 scale;
@@ -2162,6 +2168,11 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 // Floats left: blend's negation, subtraction and 0.85 are coloured after the reads of fwd in the original (the
 // annealing search numbers them after fwd.z); t computed first (84/15 with camX), the downward point before blend
 // (propagated back), Vec pos/target locals for the 24-byte placeholder (kept on the stack, 210+) were worse.
+// So the original emits blend's fneg, fsubs and 0.85 after the t line's reads of fwd.x and fwd.z, or those reads
+// are not codegen temps there. Same code (2026-12-08): t inline in the two lines, t between blend and its square,
+// `centerX = centerX + ...`, blend multiplied on the right, `t * fwd.x + camX`, the downward point stored in dir
+// after the blend lines; worse: the point in dir or dx/dz before blend (84/15), blend squared in the two lines (80/16),
+// a Vec for the point (218); see the ledger.
 // GPRs: in the row loop, start/col, verts, the inner loop's x (r28 in the original) and its strength-reduced pointer;
 // no declaration order gives them (mwcc_explain), nor a start-less span read, a width or span local, v stepped with
 // v++, x += 64 in the body, x from col in the inner loop or a second x variable. The inner loop's x starting from

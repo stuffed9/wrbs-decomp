@@ -1347,7 +1347,111 @@ VARIANTS = {'col_after_vz': [('        v->z = patch->projCenterZ + vz * scale;\n
                          '        patch->minZ = GROW_MIN(patch->minZ, vz);\n'
                          '        patch->maxZ = GROW_MAX(patch->maxZ, vz);\n',
                          '        GrowWavePatchBounds(patch, &verts[col - 1]);\n'),
-                        ('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n', '    u8 _[12];\n')]}
+                        ('    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK\n', '    u8 _[12];\n')],
+ 'blend inline t': [('                t = h / -fwd.y;\n'
+                     '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                     '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                     '                centerX += blend * ((camX + h / -fwd.y * fwd.x) - centerX);\n'
+                     '                centerZ += blend * ((camZ + h / -fwd.y * fwd.z) - centerZ);\n')],
+ 'blend t after square': [('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                           'blendStart);\n'
+                           '                blend = blend * blend;\n'
+                           '                t = h / -fwd.y;\n'
+                           '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                           '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                           '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                           'blendStart);\n'
+                           '                t = h / -fwd.y;\n'
+                           '                blend = blend * blend;\n'
+                           '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                           '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n')],
+ 'blend dx dz first': [('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                        'blendStart);\n'
+                        '                blend = blend * blend;\n'
+                        '                t = h / -fwd.y;\n'
+                        '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                        '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                        '                t = h / -fwd.y;\n'
+                        '                dx = (camX + t * fwd.x) - centerX;\n'
+                        '                dz = (camZ + t * fwd.z) - centerZ;\n'
+                        '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                        'blendStart);\n'
+                        '                blend = blend * blend;\n'
+                        '                centerX += blend * dx;\n'
+                        '                centerZ += blend * dz;\n')],
+ 'blend sq in use': [('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                      'blendStart);\n'
+                      '                blend = blend * blend;\n'
+                      '                t = h / -fwd.y;\n'
+                      '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                      '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                      '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                      'blendStart);\n'
+                      '                t = h / -fwd.y;\n'
+                      '                centerX += blend * blend * ((camX + t * fwd.x) - centerX);\n'
+                      '                centerZ += blend * blend * ((camZ + t * fwd.z) - centerZ);\n'
+                      '                blend = blend * blend;\n')],
+ 'blend fwd from cam': [('                t = h / -fwd.y;\n'
+                         '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                         '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                         '                t = h / -CurWavePatchCamera->camForward.y;\n'
+                         '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                         '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n')],
+ 'blend lerp form': [('                t = h / -fwd.y;\n'
+                      '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                      '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                      '                t = h / -fwd.y;\n'
+                      '                centerX = centerX + blend * ((camX + t * fwd.x) - centerX);\n'
+                      '                centerZ = centerZ + blend * ((camZ + t * fwd.z) - centerZ);\n')],
+ 'blend mul right': [('                t = h / -fwd.y;\n'
+                      '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                      '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                      '                t = h / -fwd.y;\n'
+                      '                centerX += ((camX + t * fwd.x) - centerX) * blend;\n'
+                      '                centerZ += ((camZ + t * fwd.z) - centerZ) * blend;\n')],
+ 'blend t fwd first': [('                t = h / -fwd.y;\n'
+                        '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                        '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                        '                t = h / -fwd.y;\n'
+                        '                centerX += blend * ((t * fwd.x + camX) - centerX);\n'
+                        '                centerZ += blend * ((t * fwd.z + camZ) - centerZ);\n')],
+ 'blend dir reuse': [('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                      'blendStart);\n'
+                      '                blend = blend * blend;\n'
+                      '                t = h / -fwd.y;\n'
+                      '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                      '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                      '                t = h / -fwd.y;\n'
+                      '                dir.x = camX + t * fwd.x;\n'
+                      '                dir.z = camZ + t * fwd.z;\n'
+                      '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                      'blendStart);\n'
+                      '                blend = blend * blend;\n'
+                      '                centerX += blend * (dir.x - centerX);\n'
+                      '                centerZ += blend * (dir.z - centerZ);\n')],
+ 'blend dir reuse after': [('                t = h / -fwd.y;\n'
+                            '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                            '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                            '                t = h / -fwd.y;\n'
+                            '                dir.x = camX + t * fwd.x;\n'
+                            '                dir.z = camZ + t * fwd.z;\n'
+                            '                centerX += blend * (dir.x - centerX);\n'
+                            '                centerZ += blend * (dir.z - centerZ);\n')],
+ 'blend down vec': [('    u8 _[24];', '    Vec down;\n    u8 _[12];'),
+                    ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                     'blendStart);\n'
+                     '                blend = blend * blend;\n'
+                     '                t = h / -fwd.y;\n'
+                     '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                     '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                     '                t = h / -fwd.y;\n'
+                     '                down.x = camX + t * fwd.x;\n'
+                     '                down.z = camZ + t * fwd.z;\n'
+                     '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                     'blendStart);\n'
+                     '                blend = blend * blend;\n'
+                     '                centerX += blend * (down.x - centerX);\n'
+                     '                centerZ += blend * (down.z - centerZ);\n')]}
 
 TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded from an earlier agent's scratch file",
  'colx_after_vz': "2026-12-04: 180/51 against the source's 180/46; seeded from an earlier agent's scratch file",
@@ -1486,4 +1590,15 @@ TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded
  'place nopads': "2026-12-07: 232/154 against the source's 76/15",
  'place+bounds nopads': "2026-12-07: 287/169 against the source's 76/15",
  'place pad12': "2026-12-07: 225/140 against the source's 76/15",
- 'place+bounds pad12': "2026-12-07: 183/39 against the source's 76/15"}
+ 'place+bounds pad12': "2026-12-07: 183/39 against the source's 76/15",
+ 'blend inline t': "2026-12-08: 76/15 against the source's 76/15",
+ 'blend t after square': "2026-12-08: 76/15 against the source's 76/15",
+ 'blend dx dz first': "2026-12-08: 84/15 against the source's 76/15",
+ 'blend sq in use': "2026-12-08: 80/16 against the source's 76/15",
+ 'blend fwd from cam': "2026-12-08: 94/21 against the source's 76/15",
+ 'blend lerp form': "2026-12-08: 76/15 against the source's 76/15",
+ 'blend mul right': "2026-12-08: 76/15 against the source's 76/15",
+ 'blend t fwd first': "2026-12-08: 76/15 against the source's 76/15",
+ 'blend dir reuse': "2026-12-08: 84/15 against the source's 76/15",
+ 'blend dir reuse after': "2026-12-08: 76/15 against the source's 76/15",
+ 'blend down vec': "2026-12-08: 218/159 against the source's 76/15"}

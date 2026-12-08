@@ -2227,7 +2227,86 @@ VARIANTS = {'shift': [('lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX
                                 'ix))];\n',
                                 '        iz = 63 - MAX_ZERO(63 - iz);\n'
                                 '        ix = 63 - MAX_ZERO(63 - ix);\n'
-                                '        scale = lbl_803935EC[(iz << 6) + ix];\n')]}
+                                '        scale = lbl_803935EC[(iz << 6) + ix];\n')],
+ 'lead + call verts expr': [('        scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - '
+                             'ix))];\n',
+                             '        ix = 63 - MAX_ZERO(63 - ix);\n'
+                             '        iz = 63 - MAX_ZERO(63 - iz);\n'
+                             '        scale = lbl_803935EC[(iz << 6) + ix];\n'),
+                            ('        verts = &patch->vertsCur[i];\n'
+                             '        n = &patch->nbtCur[i * 3];\n'
+                             '        WavePatch_ComputeRowNormals(verts, n, start, end, dim);\n',
+                             '        n = &patch->nbtCur[i * 3];\n'
+                             '        WavePatch_ComputeRowNormals(&patch->vertsCur[i], n, start, end, dim);\n')],
+ 'lead + inline (patch, i) with verts n locals': [('        scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 '
+                                                   '- MAX_ZERO(63 - ix))];\n',
+                                                   '        ix = 63 - MAX_ZERO(63 - ix);\n'
+                                                   '        iz = 63 - MAX_ZERO(63 - iz);\n'
+                                                   '        scale = lbl_803935EC[(iz << 6) + ix];\n'),
+                                                  ('static inline void WavePatch_ComputeRowNormals(Vec* verts, Vec* n, '
+                                                   's32 start, s32 end, s32 dim) {\n',
+                                                   'static inline void WavePatch_ComputeRowNormals(WavePatch* patch, '
+                                                   's32 i, s32 start, s32 end, s32 dim) {\n'
+                                                   '    Vec* verts = &patch->vertsCur[i];\n'
+                                                   '    Vec* n = &patch->nbtCur[i * 3];\n'),
+                                                  ('        verts = &patch->vertsCur[i];\n'
+                                                   '        n = &patch->nbtCur[i * 3];\n'
+                                                   '        WavePatch_ComputeRowNormals(verts, n, start, end, dim);\n',
+                                                   '        WavePatch_ComputeRowNormals(patch, i, start, end, '
+                                                   'dim);\n')],
+ 'lead + inline (patch, i) locals assigned': [('        scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - '
+                                               'MAX_ZERO(63 - ix))];\n',
+                                               '        ix = 63 - MAX_ZERO(63 - ix);\n'
+                                               '        iz = 63 - MAX_ZERO(63 - iz);\n'
+                                               '        scale = lbl_803935EC[(iz << 6) + ix];\n'),
+                                              ('static inline void WavePatch_ComputeRowNormals(Vec* verts, Vec* n, s32 '
+                                               'start, s32 end, s32 dim) {\n',
+                                               'static inline void WavePatch_ComputeRowNormals(WavePatch* patch, s32 '
+                                               'i, s32 start, s32 end, s32 dim) {\n'
+                                               '    Vec* verts;\n'
+                                               '    Vec* n;\n'),
+                                              ('    for (col = start; col < end; col++) {\n',
+                                               '    verts = &patch->vertsCur[i];\n'
+                                               '    n = &patch->nbtCur[i * 3];\n'
+                                               '    for (col = start; col < end; col++) {\n'),
+                                              ('        verts = &patch->vertsCur[i];\n'
+                                               '        n = &patch->nbtCur[i * 3];\n'
+                                               '        WavePatch_ComputeRowNormals(verts, n, start, end, dim);\n',
+                                               '        WavePatch_ComputeRowNormals(patch, i, start, end, dim);\n')],
+ 'lead + no inline': [('        scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - ix))];\n',
+                       '        ix = 63 - MAX_ZERO(63 - ix);\n'
+                       '        iz = 63 - MAX_ZERO(63 - iz);\n'
+                       '        scale = lbl_803935EC[(iz << 6) + ix];\n'),
+                      ('        verts = &patch->vertsCur[i];\n'
+                       '        n = &patch->nbtCur[i * 3];\n'
+                       '        WavePatch_ComputeRowNormals(verts, n, start, end, dim);\n',
+                       '        verts = &patch->vertsCur[i];\n'
+                       '        n = &patch->nbtCur[i * 3];\n'
+                       '        for (col = start; col < end; col++) {\n'
+                       '            dx = 0.5f * (verts[col - 1].y - verts[col + 1].y) / 64.0f;\n'
+                       '            dz = 0.5f * (verts[col - dim].y - verts[col + dim].y) / 64.0f;\n'
+                       '            ix = 31.0f * dx;\n'
+                       '            iz = 31.0f * dz;\n'
+                       '            ix = ABS(ix);\n'
+                       '            iz = ABS(iz);\n'
+                       '            ix = 63 - MAX_ZERO(63 - ix);\n'
+                       '            iz = 63 - MAX_ZERO(63 - iz);\n'
+                       '            scale = lbl_803935EC[(iz << 6) + ix];\n'
+                       '            n[col * 3].x = scale * dx;\n'
+                       '            n[col * 3].y = scale;\n'
+                       '            n[col * 3].z = scale * dz;\n'
+                       '        }\n'),
+                      ('    Vec* verts;\n    Vec* n;\n\n    for (row',
+                       '    Vec* verts;\n'
+                       '    Vec* n;\n'
+                       '    s32 col;\n'
+                       '    f32 scale;\n'
+                       '    f32 dz;\n'
+                       '    f32 dx;\n'
+                       '    s32 ix;\n'
+                       '    s32 iz;\n'
+                       '\n'
+                       '    for (row')]}
 
 TRIED = {'shift': "2026-12-04: 65/9 against the source's 65/1; seeded from an earlier agent's scratch file",
  'n before verts': "2026-12-04: 65/1 against the source's 65/1; seeded from an earlier agent's scratch file",
@@ -2292,4 +2371,8 @@ TRIED = {'shift': "2026-12-04: 65/9 against the source's 65/1; seeded from an ea
  'ix first iz stmt': "2026-12-07: 63/6 against the source's 63/0",
  '2d cast': "2026-12-07: 67/8 against the source's 63/0",
  'both stmts shift ix first': "2026-12-07: 63/4 against the source's 63/0",
- 'both stmts iz first shift': "2026-12-07: 63/10 against the source's 63/0"}
+ 'both stmts iz first shift': "2026-12-07: 63/10 against the source's 63/0",
+ 'lead + call verts expr': "2026-12-08: 79/14 against the source's 63/0",
+ 'lead + inline (patch, i) with verts n locals': "2026-12-08: 79/14 against the source's 63/0",
+ 'lead + inline (patch, i) locals assigned': "2026-12-08: 79/14 against the source's 63/0",
+ 'lead + no inline': "2026-12-08: 69/1 against the source's 63/0"}
