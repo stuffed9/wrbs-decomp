@@ -391,7 +391,7 @@ static inline f32 LenSq(f32 x, f32 y, f32 z) {
     return x * x + y * y + z * z;
 }
 
-// TODO: nonmatching, 166 wrong lines; 45 differ with registers masked, nearly all the order
+// TODO: nonmatching, 154 wrong lines; 45 differ with registers masked, nearly all the order
 // of the pelvis spring after ApplyRiderBobMaybe and of the hips of the leg IK. mwcc_sched.py: with the
 // original's registers the scheduler gives the original's order in both blocks, so the colouring is the cause.
 // rel in the order x, z, y is mwcc_sched.py's best order of the spring block (244 to 239, 52 to 45 masked);
@@ -441,6 +441,18 @@ static inline f32 LenSq(f32 x, f32 y, f32 z) {
 // the hips as an inline helper (8 more bytes of frame) or a block, the hip offsets in `side`, the arms' hints
 // in floats, and 1500 orders of the lines from follow to restLen (see the ledger). The band search before it
 // still found no renumbering; mwcc_sched.py's verdicts are unchanged.
+// 2026-12-08, later: a comparison of the expression trees of each block (masked counts can't see the operands
+// of a commutative op swapped) found two differences, and no other in the function. extraBlend's division by 8
+// was written as `* 0.125f` (the original's fmuls has the constant second); fixed, 166 to 157. And the original
+// multiplies the pelvis offset by (1.0f - follow) in that order: with locals `oy = slot->bones[...].y - ...`
+// (and ox, oz) the trees match, but the count goes to 162 and 48 masked (159 with savedBlend after sz), so it is
+// not kept; written out, the front end swaps the operands (the difference costs more than 1.0f - follow).
+// savedBlend declared after sz gives it f17, the original's (157 to 154, the same masked).
+// Tried, no better (see the ledger): the legs' hint1 in fresh floats at every declaration place (at best
+// 158, 51 masked), the hips' bases and offsets in each order, RiderYawBlend's return as if/else, every swap of two of
+// the eight Vecs, 3000 more orders of the spring block, and fresh locals for the spring's offsets (they keep
+// frame slots). mwcc_explain.py: the original colours the hips' sx, sy, baseX, baseY before hint1; the 0.1f
+// constant is a degree-34 node in ours, coloured in the second pass.
 void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     const f32 (*pelvisSpring)[8] = PelvisSpringParams; // the original sets its address up first
     f32 blend;
@@ -470,7 +482,6 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     s32 savedExtraKey;
     s32 angle;
     f32 savedExtraBlend;
-    f32 savedBlend;
     f32 yawBlend;
     f32 t;
     f32 stiffness;
@@ -487,6 +498,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     f32 sx;
     f32 sy;
     f32 sz;
+    f32 savedBlend;
     f32 rx;
     f32 ry;
     f32 rz;
@@ -642,12 +654,9 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     prevX = pelvis->pos.x;
     prevY = pelvis->pos.y;
     prevZ = pelvis->pos.z;
-    ox = slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x;
-    oy = slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y;
-    oz = slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z;
-    dx = (pelvisJoint->x + (0.1f * sx + 0.9f * ox)) - prevX;
-    dy = (pelvisJoint->y + (sy * follow + oy * (1.0f - follow))) - prevY;
-    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * oz)) - prevZ;
+    dx = (pelvisJoint->x + (0.1f * sx + 0.9f * (slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;
+    dy = (pelvisJoint->y + (sy * follow + (slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;
+    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;
     rel.x = (prevX + dx) - 0.5 * (leftFoot->pos.x + rightFoot->pos.x);
     rel.z = (prevZ + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);
     rel.y = (prevY + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);
