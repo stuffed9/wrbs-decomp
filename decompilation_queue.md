@@ -16,10 +16,10 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 |  | 0x1D4 | 9 | 2026-12-08 | stuck |  |  | registers only; (int)stage CSE temp must be numbered after the (u8) one; parameter types and increments tried |
 | wave | WaveGenInit | 80 | struct | 1 |  | 0x139C | 10 | 2026-12-06 | stuck |  |  | registers only (80, 1): extsh test is a register effect; whatif: original keeps OceanSim+0x10000 base copy (59) |
 | wrTutorial | ShowTutorialControlHints | 11 | struct | 2 |  | 0xFC | 8 | 2026-12-06 | stuck |  |  | registers plus lbzu: print keeps alpha but same code; sprite/x-load numbering left |
-| wrMainMenu | CourseSelectMultiplayerUpdate | 2 | struct | 2 |  | 0x58C | 8 | 2026-12-05 | stuck |  |  | 2 masked: block after THPMovieUpdate needs its own 0.0f value; zero local is const-propagated |
 | waveJetSkiShadow | DrawJetSkiShadow | 2 | frame |  | differs | 0x84C | 8 | 2026-12-06 | stuck |  |  | frame only: sqrtf slot, one hoisted unroll temp too many; inner-loop inline ~301 |
 | wrAnimData | BuildFallenPose | 150 | struct | 2 |  | 0x2500 | 8 | 2026-12-05 | stuck |  |  | registers only: skeleton must be a codegen temp after the lookup's mulli; first lfs order (150, 2 masked) |
 | binView | loadBinScene | 18 | struct | 2 |  | 0x2A0 | 9 | 2026-12-06 | stuck |  |  | registers only: size and string base swapped r29/r30 |
+| wrMainMenu | CourseSelectMultiplayerUpdate | 2 | struct | 2 |  | 0x58C | 9 | 2026-12-08 | stuck |  |  | 2 masked: needs an unpropagated 0.0f local; only a memory-object RHS survives IR propagation (extern const: 0 masked-reg), but the original reads the literal |
 | wave | UpdateWaveZones | 33 | struct | 2 |  | 0xA8C | 10 | 2026-12-08 | stuck |  |  | registers only: andc of lap loses on height (needs one more dependent); column/row loop colouring unsolved |
 | binView | SetAnimatedMaterialTextures | 7 | struct | 2 |  | 0x5A0 | 11 | 2026-12-08 | stuck |  |  | 7/2: the u8 magic must lead the hoisted constants; needs a kept copy (a join or a block of its own), no spelling found |
 | wrEffects | UpdateJetSkiNozzleJet | 104 | struct | 2 |  | 0x8A0 | 11 | 2026-12-08 | stuck |  |  | registers only; p0.x-last order is equivalent but --bands leaves 32 of 50 wrong (constants' colouring pass) |
@@ -29,7 +29,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | WaveLinearizeTexData | 354 | struct | 4 |  | 0x4B4 | 8 | 2026-12-05 | stuck |  |  | unrolled loop registers and sched tie on tmp + i (354, 4 masked) |
 | wrMemCard | DrawMemCardMessageBox | 24 | struct | 4 |  | 0x1FC | 9 | 2026-12-07 | stuck | dead-carry-instruction |  | registers plus one kept copy; matches with a print repeating the alpha line's RHS, rejected by the user (2026-12-07) |
 | wrMain | main | 8 | struct | 4 |  | 0x600 | 9 | 2026-12-07 | stuck |  |  | NextGameState reload in RACE/REPLAY; PAL matched by CSE off or a kill per case; only a pragma or a cast store matches (fakematches) |
-| wrMainMenu | RecordsCycleCourse | 12 | struct | 4 |  | 0xC4 | 10 | 2026-12-08 | stuck |  |  | first-pass tie of the pre-loop state addi vs the hoisted CourseMenuOrder addi, lbzx/add critical path (12, 4) |
+| wrMainMenu | RecordsCycleCourse | 12 | struct | 4 |  | 0xC4 | 11 | 2026-12-08 | stuck |  |  | first-pass tie of the pre-loop state addi vs the hoisted CourseMenuOrder addi, lbzx/add critical path (12, 4) |
 | wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 |  | 0x150 | 9 | 2026-12-07 | stuck |  |  | registers only: difficulty/course propagated; two dead prints give 0 masked (fakematch) |
 | wrRaceLogic | UpdateRaceLogic | 232 | struct | 7 |  | 0x13C8 | 8 | 2026-12-07 | stuck |  |  | registers only: pool base r28 (orig r31); permuter lead, startTime print, records reread tried |
 | wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 |  | 0x50 | 9 | 2026-12-07 | stuck | dead-carry-instruction |  | 15; matches with the triangle-count print plus an alignment-test value, rejected by the user (2026-12-07) |
@@ -44,7 +44,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawCharacterSelect | 2 | regs |  | equiv | 0x4B4 | 8 | 2026-12-05 | stuck |  |  | registers only, 1 register (descriptor r5): colour computed before the descriptor store in the original |
 | binView | SetMaterialTevStages | 2 | regs |  | equiv | 0xE2C | 8 | 2026-12-06 | stuck |  |  | registers only: env bit r4 vs r0; scheduler pick (start cycle, conflicts, height), no spelling found |
 | wrCollision | InitWallCollisionGrid | 2 | regs |  | equiv | 0x34 | 10 | 2026-12-07 | stuck | dead-carry-instruction |  | registers only (2); matches with a triangle-count print computed from an offset, rejected by the user (2026-12-07) |
-| wrMainMenu | DrawMultiplayerCharSelectPickPanel | 4 | regs |  | equiv | 0x478 | 8 | 2026-12-05 | stuck |  |  | registers only, 4 lines: labelX/labelY swap |
+| wrMainMenu | DrawMultiplayerCharSelectPickPanel | 4 | regs |  | equiv | 0x478 | 9 | 2026-12-08 | stuck |  |  | registers only, 4 lines: labelY load must be numbered first; args generate in order, no call |
 | wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | equiv | 0x2A0 | 8 | 2026-12-05 | stuck |  |  | registers only: the CSE temps of dx and e.x swap f28/f31; k * dx for x alone matches (fakematch) |
 | wrStream | AdpDecodeStereo | 5 | regs |  | equiv | 0x178 | 10 | 2026-12-06 | stuck |  |  | registers only (5): a print of header >> 4 gives header's missing neighbour and every saved register, but the right load is then an IR CSE temp (r0/r3 swap); see TODO |
 | waveBG | WaveBGDrawVariantA | 11 | regs |  | equiv | 0x1244 | 10 | 2026-12-08 | stuck |  |  | registers only, 11; --bands finds no renumbering: the original's interference graph differs |

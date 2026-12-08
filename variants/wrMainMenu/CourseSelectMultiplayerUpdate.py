@@ -83,7 +83,83 @@ VARIANTS = {'zero_after': [('    s32* buttons;\n', '    s32* buttons;\n    f32 z
  'names_conv_add': [('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
                      '        THPMovieUpdate();\n'
                      '        buttons = ButtonDownBitfield;\n'
-                     '        WeatherDebugNames[(s32)(lbl_806917C4 + 0.0f)];\n')]}
+                     '        WeatherDebugNames[(s32)(lbl_806917C4 + 0.0f)];\n')],
+ 'register_zero': [('    s32* buttons;\n', '    s32* buttons;\n    register f32 zero;\n'),
+                   ('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+                    '        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n        zero = 0.0f;\n'),
+                   ('            lbl_806917C4 = 0.0f;\n            if (*buttons & PAD_BUTTON_LEFT) {\n',
+                    '            lbl_806917C4 = zero;\n            if (*buttons & PAD_BUTTON_LEFT) {\n')],
+ 'register_zero_top': [('    s32* buttons;\n', '    s32* buttons;\n    register f32 zero = 0.0f;\n'),
+                       ('            lbl_806917C4 = 0.0f;\n            if (*buttons & PAD_BUTTON_LEFT) {\n',
+                        '            lbl_806917C4 = zero;\n            if (*buttons & PAD_BUTTON_LEFT) {\n')],
+ 'block_zero': [('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+                 '        THPMovieUpdate();\n'
+                 '        {\n'
+                 '        f32 zero = 0.0f;\n'
+                 '        buttons = ButtonDownBitfield;\n'),
+                ('            lbl_806917C4 = 0.0f;\n            if (*buttons & PAD_BUTTON_LEFT) {\n',
+                 '            lbl_806917C4 = zero;\n            if (*buttons & PAD_BUTTON_LEFT) {\n'),
+                ('        MenuItemsHighlightUpdate(CourseIconAnims, 10, state->courseSelection, 0x1A);\n'
+                 '        MenuItemsHighlightUpdate(WeatherIconAnims, 10, WeatherOrRaceIndex, -1);\n'
+                 '    }\n'
+                 '}\n'
+                 '\n'
+                 'void CourseSelectExhibitionUpdate',
+                 '        }\n'
+                 '        MenuItemsHighlightUpdate(CourseIconAnims, 10, state->courseSelection, 0x1A);\n'
+                 '        MenuItemsHighlightUpdate(WeatherIconAnims, 10, WeatherOrRaceIndex, -1);\n'
+                 '    }\n'
+                 '}\n'
+                 '\n'
+                 'void CourseSelectExhibitionUpdate')],
+ 'zero_dbl_lit': [('    s32* buttons;\n', '    s32* buttons;\n    f32 zero;\n'),
+                  ('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+                   '        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n        zero = 0.0;\n'),
+                  ('            lbl_806917C4 = 0.0f;\n            if (*buttons & PAD_BUTTON_LEFT) {\n',
+                   '            lbl_806917C4 = zero;\n            if (*buttons & PAD_BUTTON_LEFT) {\n')],
+ 'zero_int_lit': [('    s32* buttons;\n', '    s32* buttons;\n    f32 zero;\n'),
+                  ('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+                   '        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n        zero = 0;\n'),
+                  ('            lbl_806917C4 = 0.0f;\n            if (*buttons & PAD_BUTTON_LEFT) {\n',
+                   '            lbl_806917C4 = zero;\n            if (*buttons & PAD_BUTTON_LEFT) {\n')],
+ 'zero_cast': [('    s32* buttons;\n', '    s32* buttons;\n    f32 zero;\n'),
+               ('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+                '        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n        zero = (f32)0;\n'),
+               ('            lbl_806917C4 = 0.0f;\n            if (*buttons & PAD_BUTTON_LEFT) {\n',
+                '            lbl_806917C4 = zero;\n            if (*buttons & PAD_BUTTON_LEFT) {\n')],
+ 'zero_s32': [('    s32* buttons;\n', '    s32* buttons;\n    s32 zero;\n'),
+              ('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+               '        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n        zero = 0;\n'),
+              ('            lbl_806917C4 = 0.0f;\n            if (*buttons & PAD_BUTTON_LEFT) {\n',
+               '            lbl_806917C4 = zero;\n            if (*buttons & PAD_BUTTON_LEFT) {\n')],
+ 'extern_const_local': [('void CourseSelectMultiplayerUpdate(void) {\n',
+                         'extern const f32 TestZeroF;\nvoid CourseSelectMultiplayerUpdate(void) {\n'),
+                        ('    s32* buttons;\n', '    s32* buttons;\n    f32 zero;\n'),
+                        ('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+                         '        THPMovieUpdate();\n'
+                         '        buttons = ButtonDownBitfield;\n'
+                         '        zero = TestZeroF;\n'),
+                        ('            lbl_806917C4 = 0.0f;\n            if (*buttons & PAD_BUTTON_LEFT) {\n',
+                         '            lbl_806917C4 = zero;\n            if (*buttons & PAD_BUTTON_LEFT) {\n')],
+ 'extern_const_direct': [('void CourseSelectMultiplayerUpdate(void) {\n',
+                          'extern const f32 TestZeroF;\nvoid CourseSelectMultiplayerUpdate(void) {\n'),
+                         ('            lbl_806917C4 = 0.0f;\n            if (*buttons & PAD_BUTTON_LEFT) {\n',
+                          '            lbl_806917C4 = TestZeroF;\n            if (*buttons & PAD_BUTTON_LEFT) {\n')],
+ 'extern_first': [('void CourseSelectMultiplayerUpdate(void) {\n',
+                   'extern const f32 TestZeroF;\nvoid CourseSelectMultiplayerUpdate(void) {\n    f32 zero;\n'),
+                  ('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+                   '        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n        zero = TestZeroF;\n'),
+                  ('            lbl_806917C4 = 0.0f;\n            if (*buttons & PAD_BUTTON_LEFT) {\n',
+                   '            lbl_806917C4 = zero;\n            if (*buttons & PAD_BUTTON_LEFT) {\n')],
+ 'extern_before_buttons': [('void CourseSelectMultiplayerUpdate(void) {\n',
+                            'extern const f32 TestZeroF;\nvoid CourseSelectMultiplayerUpdate(void) {\n'),
+                           ('    s32* buttons;\n', '    s32* buttons;\n    f32 zero;\n'),
+                           ('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+                            '        THPMovieUpdate();\n'
+                            '        zero = TestZeroF;\n'
+                            '        buttons = ButtonDownBitfield;\n'),
+                           ('            lbl_806917C4 = 0.0f;\n            if (*buttons & PAD_BUTTON_LEFT) {\n',
+                            '            lbl_806917C4 = zero;\n            if (*buttons & PAD_BUTTON_LEFT) {\n')]}
 
 TRIED = {'zero_after': "2026-12-04: 7/7 against the source's 2/2; seeded from an earlier agent's scratch file",
  'zero_before': "2026-12-04: 7/7 against the source's 2/2; seeded from an earlier agent's scratch file",
@@ -104,4 +180,18 @@ TRIED = {'zero_after': "2026-12-04: 7/7 against the source's 2/2; seeded from an
  'gt_c4': "2026-12-05: 2/2 against the source's 2/2; fakematch",
  'names_gt': "2026-12-05: 2/2 against the source's 2/2; fakematch",
  'names_eq_arrow': "2026-12-05: 2/2 against the source's 2/2; fakematch",
- 'names_conv_add': "2026-12-05: 10/10 against the source's 2/2; fakematch"}
+ 'names_conv_add': "2026-12-05: 10/10 against the source's 2/2; fakematch",
+ 'register_zero': "2026-12-08: 7/7 against the source's 2/2",
+ 'register_zero_top': "2026-12-08: 7/7 against the source's 2/2",
+ 'block_zero': "2026-12-08: 7/7 against the source's 2/2",
+ 'zero_dbl_lit': "2026-12-08: 7/7 against the source's 2/2",
+ 'zero_int_lit': "2026-12-08: 7/7 against the source's 2/2",
+ 'zero_cast': "2026-12-08: 7/7 against the source's 2/2",
+ 'zero_s32': "2026-12-08: 7/7 against the source's 2/2",
+ 'extern_const_local': "2026-12-08: 6/0 against the source's 2/2; diagnostic: an extern const object, not the unit's "
+                       'literal',
+ 'extern_const_direct': "2026-12-08: 2/2 against the source's 2/2; diagnostic: an extern const object, not the unit's "
+                        'literal',
+ 'extern_first': "2026-12-08: 6/0 against the source's 2/2; diagnostic: an extern const object, not the unit's literal",
+ 'extern_before_buttons': "2026-12-08: 6/0 against the source's 2/2; diagnostic: an extern const object, not the "
+                          "unit's literal"}
