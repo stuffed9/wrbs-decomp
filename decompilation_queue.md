@@ -8,14 +8,12 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-43 functions: 0 open, 4 improved, 39 stuck, 0 data-blocked.
+41 functions: 0 open, 2 improved, 39 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 34 | struct | 9 |  | 0x9DC | 15 | 2026-12-08 | improved |  |  | 34/9: first-block floats; ProjMtx base and Cameras index product swapped |
 | wrRiderPose | BuildRegularPose | 166 | struct | 45 |  | 0x319C | 10 | 2026-12-08 | improved |  |  | 166/45: order of the spring and hip blocks from the colouring |
 | wrRiderStuntPose | LeanRiderPoseBySlipMaybe | 11 | regs |  | equiv | 0xBA4 | 12 | 2026-12-08 | improved |  |  | registers only (11): one scheduling tie before colouring at the 2nd arm's call |
-| wave | BuildWavePatchGrid | 11 | regs |  | equiv | 0xA20 | 15 | 2026-12-08 | improved |  |  | registers only (11/0): 8 FPRs in the blend lines |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 |  | 0x1D4 | 9 | 2026-12-08 | stuck |  |  | registers only; (int)stage CSE temp must be numbered after the (u8) one; parameter types and increments tried |
 | wave | WaveGenInit | 80 | struct | 1 |  | 0x139C | 10 | 2026-12-06 | stuck |  |  | registers only (80, 1): extsh test is a register effect; whatif: original keeps OceanSim+0x10000 base copy (59) |
 | wrTutorial | ShowTutorialControlHints | 11 | struct | 2 |  | 0xFC | 8 | 2026-12-06 | stuck |  |  | registers plus lbzu: print keeps alpha but same code; sprite/x-load numbering left |
