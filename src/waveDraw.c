@@ -503,6 +503,25 @@ static inline void SetXZTexMtx(Mtx m, s32 minX, s32 maxX, s32 minZ, s32 maxZ) {
     m[2][0] = m[2][1] = m[2][2] = m[2][3] = 0.0f;
 }
 
+void SetupWaterHeightmapDraw(void) {
+    GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXSetNumChans(0);
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0);
+    GXSetNumTexGens(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetNumTevStages(1);
+    GXLoadTexMtxImm(WorldYToHeightRampTexMtx, GX_TEXMTX0, GX_MTX2x4);
+    GXLoadTexObj(&HeightRampTexObj, GX_TEXMAP0);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+}
+
 void UpdateWaterTexGenMatrices(void) {
     f32 lo;
     f32 range;
@@ -560,25 +579,6 @@ void UpdateWaterTexGenMatrices(void) {
 
     SetXZTexMtx(WorldToCourseMapTexMtx, CourseBounds[CourseId].minX, CourseBounds[CourseId].maxX, CourseBounds[CourseId].minZ,
                 CourseBounds[CourseId].maxZ);
-}
-
-void SetupWaterHeightmapDraw(void) {
-    GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
-    GXSetCurrentMtx(GX_PNMTX0);
-    GXSetNumChans(0);
-    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0);
-    GXSetNumTexGens(1);
-    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
-    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
-    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
-    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GXSetNumTevStages(1);
-    GXLoadTexMtxImm(WorldYToHeightRampTexMtx, GX_TEXMTX0, GX_MTX2x4);
-    GXLoadTexObj(&HeightRampTexObj, GX_TEXMAP0);
-    GXSetZCompLoc(GX_TRUE);
-    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
-    GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 }
 
 void AddWaterClipTevStages(u8 stage, u8 texCoord, u8 texMap) {

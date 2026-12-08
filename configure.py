@@ -525,7 +525,7 @@ config.libs = [
             Object(Matching, "wrGuiDrawText.c"),
             Object(NonMatching, "wave.c"),
             Object(NonMatching, "waveJetSkiShadow.c"),
-            Object(NonMatching, "waveDraw.c"),
+            Object(Matching, "waveDraw.c"),
             Object(NonMatching, "wrReplay.c"),
             Object(Matching, "wrRainDroplets.c"),
             Object(NonMatching, "wrEffects.c"),
