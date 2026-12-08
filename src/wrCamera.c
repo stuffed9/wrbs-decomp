@@ -2,6 +2,7 @@
 #include <math.h>
 #include "placeholder.h"
 #include <wr/buoy.h>
+#include <wr/debugprint.h>
 #include <wr/camera.h>
 #include <wr/cpuracerstate.h>
 #include <wr/jetski.h>
@@ -535,28 +536,22 @@ void UpdateCameraImpactWobble(s32 player) {
     cam->prevImpactMag = mag;
 }
 
-// The original sets up the JetSkis address before the loop, ahead of every address that the backend's code motion
-// hoists, so the source sets it there: `skis` is that guess (12 to 3).
-// TODO: 3 wrong lines: with `skis`, the turbo test adds the field offset to the index (`addi; lwzx`) where the
-// original adds the row first (`add; lwz 0xcb8`), which needs `JetSkis` itself as the base (refs/mwcc Operands_Add:
-// a base in a register plus the index makes an indexed operand). With `JetSkis` read directly (12) the address is
-// hoisted after PadStatus's: code motion always visits the stick read's blocks before the turbo test's.
-// Matches (0) with `JetSkis` read directly and any read of a JetSkis field at a constant index before the loop
-// (`DEBUG_PRINT("turbo %d", JetSkis[0].turboFramesLeft);`, `JetSkis[1]...`, `JetSkis[0].anim`): its `lis; addi`
-// stays in the entry block, value numbering replaces the hoisted copy with it, and the dead load goes. Left out
-// (2026-12-08) as a dead read with no meaning there (player 0, where the loop reads PlayerWindowToRender's ski;
-// that index is 25). Real code that reads JetSkis before the loop and is then dropped would fit; none known.
-// Also 0, fakematches: the row pointer in a variable that the IR can't propagate, `(ski = &skis[...])->turbo...`
-// or `ski = skis; ski += PlayerWindowToRender;`. Tried (no gain): inline helpers on the row pointer or the index,
-// `skis + i`, `&JetSkis[0]`, an outer `ski`, `skis` or `ski = &JetSkis[...]` assigned in the loop (propagated: 12).
+// Steps each player's camera proximity with the C stick, and moves the FOV, distance, tilt and height targets
+// toward the tables of that proximity (the boost tables while speeding up, 4 entries on with a turbo).
+// The original sets up the JetSkis address in the entry block, where the dead read of the turbo print leaves it:
+// value numbering then replaces the copy hoisted out of the loop with it, and the turbo test adds the row first
+// (`add; lwz 0xcb8`). Without the print the address is hoisted after PadStatus's (12 wrong lines). The print reads
+// player 0, as a developer testing alone would (accepted by the user, 2026-12-08).
+// TODO: the turbo test reads PlayerWindowToRender's ski for every player's camera: a possible game bug.
 // The y-follow lookup matches with proximity read again into the s16 local and the full expression in each arm:
 // the test reads the field through the propagated expression and the arms through proximity, so the IR shares no
 // address between them and only the backend's value numbering shares the row.
 void UpdateCameraInputAndTargets(void) {
     s16 i;
     s16 tables = NumHumanPlayers - 1;
-    JetSki* skis = JetSkis;
     PAD_STACK(0x24);
+
+    DEBUG_PRINT("turbo %d\n", JetSkis[0].turboFramesLeft);
 
     for (i = 0; i < NumHumanPlayers; i++) {
         CameraFollow* follow;
@@ -593,7 +588,7 @@ void UpdateCameraInputAndTargets(void) {
 
         UpdateRacerCatchingUpWarning(i);
 
-        if (skis[PlayerWindowToRender].turboFramesLeft != 0) {
+        if (JetSkis[PlayerWindowToRender].turboFramesLeft != 0) {
             boostIdx += 4;
         }
 

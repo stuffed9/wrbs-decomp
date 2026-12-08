@@ -96,6 +96,7 @@ These are recorded in each function's `TODO` too.
 - InitWallCollisionGrid (2 to 0) and InitTerrainCollisionGrid (15 to 0): empty checks and prints of `prims / 1000`, `lists % 4`; rejected, no meaning found.
 - InitCourseNST: `DEBUG_PRINT("course scene %d: %d KB\n", k, CourseSceneQvStruct[k].sceneSizeBytes / 1024);` at the end of the loop body put the size's load in `r0` across the spill reload of `k` and matched (4 to 0 masked); the scene size in KB is kept.
 - CourseSelectCycleCourse: the previous try's `inDifficulty`, or a dead carry with an empty range check; rejected.
+- UpdateCameraInputAndTargets: `DEBUG_PRINT("turbo %d\n", JetSkis[0].turboFramesLeft);` before the player loop leaves the `JetSkis` address in the entry block, where value numbering reuses it for the loop's `JetSkis[PlayerWindowToRender]` (3 wrong lines with a `skis` local, 12 without, to 0); accepted (2026-12-08) as the field the function tests, read for player 0 as in one player testing. Any constant index or field works; `JetSkis[PlayerWindowToRender]` in the print doesn't (25).
 - AddCourseOutBuoys_ByDifficulty: two dead values give every instruction but rotate three registers (51 to 9, 0 masked); neither means anything.
 - WavePatchInit: a print of `(int)numVerts` together with the span loop counted with `i` (77 to 70), each worse alone.
 - LeanRiderPoseBySlipMaybe: `(int)moveZ` (68 to 57) works only because the float conversion stays as code; `(int)track` in its copy of the track loop gave 212.
