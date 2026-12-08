@@ -416,7 +416,108 @@ VARIANTS = {'w_early_used': [('    weight = 0.75f * (1.0f - t);\n', ''),
                    '    if (lean < 0.0f)',
                    '    MoveBonePos(slot, BONE_LEFT_THIGH, moveX, moveY, moveZ);\n'
                    '    MoveBonePos(slot, BONE_RIGHT_THIGH, moveX, moveY, moveZ);\n'
-                   '    if (lean < 0.0f)')]}
+                   '    if (lean < 0.0f)')],
+ 'w_inline_loop': [('    weight = 0.75f * (1.0f - t);\n', ''),
+                   ('&trackYawOnly, weight);', '&trackYawOnly, 0.75f * (1.0f - t));'),
+                   ('    f32 weight;\n', '')],
+ 'abd_nested_assign': [('    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n',
+                        '    slot->bones[BONE_ABDOMEN].pos.x += (moveX = slot->bones[BONE_PELVIS].pos.x - '
+                        'slot->bones[BONE_ABDOMEN].pos.x);\n'),
+                       ('    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n', '')],
+ 'w_local_all': [('    numTracks = jetSki->anim', '    weight = 0.75f * (1.0f - t);\n    numTracks = jetSki->anim'),
+                 ('&trackYawOnly, 0.75f * (1.0f - t));', '&trackYawOnly, weight);'),
+                 ('    f32 hintX;\n', '    f32 weight;\n    f32 hintX;\n')],
+ 'leg2_helperH': [('void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+                   'eventFrame, f32 lean) {\n'
+                   '    f32 dx',
+                   'static inline void SolveLegH(BoneFrame* root, BoneFrame* mid, BoneFrame* end, f32 lenSqA, f32 '
+                   'lenSqB, f32 hintX, f32 hintY, f32 hintZ) {\n'
+                   '    SolveTwoBoneIkMaybe(&mid->pos.x, &mid->pos.y, &mid->pos.z, root->pos.x, root->pos.y, '
+                   'root->pos.z, end->pos.x,\n'
+                   '                        end->pos.y, end->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);\n'
+                   '    VEC3_SUB(root->dir, mid->pos, root->pos);\n'
+                   '    OrthonormalizeBoneFrame(root);\n'
+                   '    VEC3_SUB(mid->dir, end->pos, mid->pos);\n'
+                   '    OrthonormalizeBoneFrame(mid);\n'
+                   '}\n'
+                   '\n'
+                   'void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+                   'eventFrame, f32 lean) {\n'
+                   '    f32 dx'),
+                  ('    SolveTwoBoneIkMaybe(&mid->pos.x, &mid->pos.y, &mid->pos.z, root->pos.x, root->pos.y, '
+                   'root->pos.z, end->pos.x,\n'
+                   '                        end->pos.y, end->pos.z, thighLenSq, shinLenSq, hintX, hintY, hintZ);\n'
+                   '    VEC3_SUB(root->dir, mid->pos, root->pos);\n'
+                   '    OrthonormalizeBoneFrame(root);\n'
+                   '    VEC3_SUB(mid->dir, end->pos, mid->pos);\n'
+                   '    OrthonormalizeBoneFrame(mid);\n',
+                   '    SolveLegH(root, mid, end, thighLenSq, shinLenSq, hintX, hintY, hintZ);\n')],
+ 'legs_helperH_both': [('void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+                        'eventFrame, f32 lean) {\n'
+                        '    f32 dx',
+                        'static inline void SolveLegH(BoneFrame* root, BoneFrame* mid, BoneFrame* end, f32 lenSqA, f32 '
+                        'lenSqB, f32 hintX, f32 hintY, f32 hintZ) {\n'
+                        '    SolveTwoBoneIkMaybe(&mid->pos.x, &mid->pos.y, &mid->pos.z, root->pos.x, root->pos.y, '
+                        'root->pos.z, end->pos.x,\n'
+                        '                        end->pos.y, end->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);\n'
+                        '    VEC3_SUB(root->dir, mid->pos, root->pos);\n'
+                        '    OrthonormalizeBoneFrame(root);\n'
+                        '    VEC3_SUB(mid->dir, end->pos, mid->pos);\n'
+                        '    OrthonormalizeBoneFrame(mid);\n'
+                        '}\n'
+                        '\n'
+                        'void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+                        'eventFrame, f32 lean) {\n'
+                        '    f32 dx'),
+                       ('    SolveTwoBoneIkMaybe(&mid->pos.x, &mid->pos.y, &mid->pos.z, root->pos.x, root->pos.y, '
+                        'root->pos.z, end->pos.x,\n'
+                        '                        end->pos.y, end->pos.z, thighLenSq, shinLenSq, hintX, hintY, hintZ);\n'
+                        '    VEC3_SUB(root->dir, mid->pos, root->pos);\n'
+                        '    OrthonormalizeBoneFrame(root);\n'
+                        '    VEC3_SUB(mid->dir, end->pos, mid->pos);\n'
+                        '    OrthonormalizeBoneFrame(mid);\n',
+                        '    SolveLegH(root, mid, end, thighLenSq, shinLenSq, hintX, hintY, hintZ);\n'),
+                       ('    SolveTwoBoneIkMaybe(&mid->pos.x, &mid->pos.y, &mid->pos.z, root->pos.x, root->pos.y, '
+                        'root->pos.z, end->pos.x,\n'
+                        '                        end->pos.y, end->pos.z, thighLenSq, shinLenSq, hintX, hintY, hintZ);\n'
+                        '    VEC3_SUB(root->dir, mid->pos, root->pos);\n'
+                        '    OrthonormalizeBoneFrame(root);\n'
+                        '    VEC3_SUB(mid->dir, end->pos, mid->pos);\n'
+                        '    OrthonormalizeBoneFrame(mid);\n',
+                        '    SolveLegH(root, mid, end, thighLenSq, shinLenSq, hintX, hintY, hintZ);\n')],
+ 'arm2_outs_slot': [('    SolveTwoBoneIkMaybe(&elbow->pos.x, &elbow->pos.y, &elbow->pos.z, shoulder->pos.x, '
+                     'shoulder->pos.y, shoulder->pos.z, hand->pos.x,\n'
+                     '                        hand->pos.y, hand->pos.z, upperArmLenSq, forearmLenSq, hintX, hintY, '
+                     'hintZ);\n'
+                     '    VEC3_SUB(shoulder->dir, elbow->pos, shoulder->pos);\n'
+                     '    OrthonormalizeBoneFrame(shoulder);\n'
+                     '    VEC3_SUB(elbow->dir, hand->pos, elbow->pos);\n'
+                     '    OrthonormalizeBoneFrame(elbow);\n',
+                     '    SolveTwoBoneIkMaybe(&slot->bones[BONE_RIGHT_FOREARM].pos.x, '
+                     '&slot->bones[BONE_RIGHT_FOREARM].pos.y, &slot->bones[BONE_RIGHT_FOREARM].pos.z, shoulder->pos.x, '
+                     'shoulder->pos.y, shoulder->pos.z, hand->pos.x,\n'
+                     '                        hand->pos.y, hand->pos.z, upperArmLenSq, forearmLenSq, hintX, hintY, '
+                     'hintZ);\n'
+                     '    VEC3_SUB(shoulder->dir, elbow->pos, shoulder->pos);\n'
+                     '    OrthonormalizeBoneFrame(shoulder);\n'
+                     '    VEC3_SUB(elbow->dir, hand->pos, elbow->pos);\n'
+                     '    OrthonormalizeBoneFrame(elbow);\n')],
+ 'arm2_dir_slot': [('    SolveTwoBoneIkMaybe(&elbow->pos.x, &elbow->pos.y, &elbow->pos.z, shoulder->pos.x, '
+                    'shoulder->pos.y, shoulder->pos.z, hand->pos.x,\n'
+                    '                        hand->pos.y, hand->pos.z, upperArmLenSq, forearmLenSq, hintX, hintY, '
+                    'hintZ);\n'
+                    '    VEC3_SUB(shoulder->dir, elbow->pos, shoulder->pos);\n'
+                    '    OrthonormalizeBoneFrame(shoulder);\n'
+                    '    VEC3_SUB(elbow->dir, hand->pos, elbow->pos);\n'
+                    '    OrthonormalizeBoneFrame(elbow);\n',
+                    '    SolveTwoBoneIkMaybe(&elbow->pos.x, &elbow->pos.y, &elbow->pos.z, shoulder->pos.x, '
+                    'shoulder->pos.y, shoulder->pos.z, hand->pos.x,\n'
+                    '                        hand->pos.y, hand->pos.z, upperArmLenSq, forearmLenSq, hintX, hintY, '
+                    'hintZ);\n'
+                    '    VEC3_SUB(shoulder->dir, elbow->pos, shoulder->pos);\n'
+                    '    OrthonormalizeBoneFrame(shoulder);\n'
+                    '    VEC3_SUB(slot->bones[BONE_RIGHT_FOREARM].dir, hand->pos, elbow->pos);\n'
+                    '    OrthonormalizeBoneFrame(elbow);\n')]}
 
 TRIED = {'w_early_used': "2026-12-04: 93/15 against the source's 68/2; seeded from an earlier agent's scratch file",
  'w_early': "2026-12-04: 94/16 against the source's 68/2; seeded from an earlier agent's scratch file",
@@ -486,4 +587,11 @@ TRIED = {'w_early_used': "2026-12-04: 93/15 against the source's 68/2; seeded fr
  'idx_loop': "2026-12-08: 68/2 against the source's 68/2",
  'idx_loop_abd': "2026-12-08: 70/4 against the source's 68/2",
  'idx_all': "2026-12-08: 70/4 against the source's 68/2",
- 'idx_loop_thl': "2026-12-08: 68/2 against the source's 68/2"}
+ 'idx_loop_thl': "2026-12-08: 68/2 against the source's 68/2",
+ 'w_inline_loop': "2026-12-08: 11/0 against the source's 11/0",
+ 'abd_nested_assign': "2026-12-08: 19/0 against the source's 11/0",
+ 'w_local_all': "2026-12-08: 22/7 against the source's 11/0",
+ 'leg2_helperH': "2026-12-08: 11/0 against the source's 11/0",
+ 'legs_helperH_both': "2026-12-08: 11/0 against the source's 11/0",
+ 'arm2_outs_slot': "2026-12-08: 35/5 against the source's 11/0",
+ 'arm2_dir_slot': "2026-12-08: 17/6 against the source's 11/0"}

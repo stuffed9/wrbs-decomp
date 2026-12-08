@@ -673,7 +673,15 @@ VARIANTS = {'track_inner': [('    s32 track;\n    s32 skeleton', '    s32 skelet
                      ('    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
                       '    pelvis.z = dz + (jetSki->leftDir.z * (jetSki->sideSlipMaybe * '
                       'StandingSlipLean[jetSki->character]) + (jetSki->position.z + k * jetSki->upDir.z));\n')],
- 'lean_reg': [('    f32 lean;\n', '    register f32 lean;\n'), ('    f32 k;\n', '    register f32 k;\n')]}
+ 'lean_reg': [('    f32 lean;\n', '    register f32 lean;\n'), ('    f32 k;\n', '    register f32 k;\n')],
+ 'loop_inline': [('            LerpBoneFrame(&slot->bones[track], &trackFull, &trackYawOnly, weight);\n',
+                  '            LerpBoneFrame(&slot->bones[track], &trackFull, &trackYawOnly, 0.75f * (1.0f - t));\n')],
+ 'all_inline': [('            LerpBoneFrame(&slot->bones[track], &trackFull, &trackYawOnly, weight);\n',
+                 '            LerpBoneFrame(&slot->bones[track], &trackFull, &trackYawOnly, 0.75f * (1.0f - t));\n'),
+                ('        LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full, &yawOnly, weight);\n',
+                 '        LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full, &yawOnly, 0.75f * (1.0f - t));\n'),
+                ('    weight = 0.75f * (1.0f - t);\n    if (t <= 1.0f && animData', '    if (t <= 1.0f && animData'),
+                ('&full2, &yawOnly2, 0.5f * weight);', '&full2, &yawOnly2, 0.375f * (1.0f - t));')]}
 
 TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded from an earlier agent's scratch file",
  'i_first': "2026-12-04: 157/33 against the source's 152/33; seeded from an earlier agent's scratch file",
@@ -750,4 +758,6 @@ TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded 
  'lean_helper': "2026-12-07: 104/48 against the source's 84/28",
  'lean_inline': "2026-12-07: 104/48 against the source's 84/28",
  'lean_inline_rev': "2026-12-07: 104/48 against the source's 84/28",
- 'lean_reg': "2026-12-07: 84/28 against the source's 84/28"}
+ 'lean_reg': "2026-12-07: 84/28 against the source's 84/28",
+ 'loop_inline': "2026-12-08: 114/44 against the source's 84/28",
+ 'all_inline': "2026-12-08: 142/69 against the source's 84/28"}

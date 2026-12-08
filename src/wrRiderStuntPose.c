@@ -671,40 +671,17 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
 // Moves the pelvis sideways by lean, keeping its distance to the jetski, moves the hips with it and lifts one
 // foot, then solves the legs; near eventFrame, the abdomen and the upper body keep part of the jetski's yaw
 // only, and the arms are solved again.
-// TODO: nonmatching, 68 wrong lines, float and GPR registers only: the original keeps lean in f31 (ours f28) and
-// moveZ in f28 (ours f31), and the arms' later webs of lenSqA and of the bone pointers (r21-r23) differ.
-// The arms' own shoulder/elbow/hand pointers give the original's copies (mr r22, r24; mr r21, r23), and the
-// arrays declared after the scalars give its frame layout; moveY declared before moveX and moveZ gives moveX and
-// moveY their registers (76 to 68).
-// Replaying the colouring: lean coloured first (as a parameter that stays above 31 neighbours into a third
-// simplify pass) gives it f31 but not the others, so more than lean differs in the float graph.
-// Reusing offX/hint/dx for the moves, new or reused locals for the pelvis delta of the second half, and t
-// declared earlier didn't help (the pelvis delta as new locals declared last: 81 to 77).
-// Nor did weight computed earlier (after t, used by the first LerpBoneFrame or not), or moveZ/lenSqA declared
-// last; replaying the colouring with lean numbered just below moveZ fixes lean and moveZ but moves lenSqA and
-// lenSqB (9 to 8 wrong float registers).
-// The annealing search's solutions all number lenSqB, moveZ, the arms' lenSqA and the second moveZ below lean,
-// which no local can be: with the parameter renamed and `f32 lean = leanArg;` declared just before moveZ, lean
-// and moveZ take their registers and the entry fmr its place (68 to 47, 45 with lenSqB declared before lenSqA),
-// so the original's lean is coloured like a local numbered between moveX and moveZ; but a plain copy of a
-// parameter is a fakematch, and a cast from another type would add an instruction (frsp for a double).
-// Replaying lean kept to a third simplify pass with moveZ numbered below lenSqB leaves 6 of 9 float registers.
-// LoadSndFileAsync's parameter also needs a body variable (only a copy gives one, kept there as a marked
-// fakematch; docs/matching/regalloc-parameters.md). loadBinScene's lead, a parameter written by an inline that the
-// function is split into, doesn't fit here: nothing writes lean, and an inline's copy of its parameter is an @
-// object numbered after every named local, not between moveX and moveZ. GC/1.0 and 1.1 compile it the same.
-// rewrite_search.py finds nothing (2000 rewrites).
-// A `DEBUG_PRINT("move z %d\n", (int)moveZ);` after the second moveZ, with lenSqB declared before lenSqA and
-// moveZ, moveY, moveX in that order, gives 39 wrong lines and gives lean and moveZ their registers without the
-// copy, but the cast compiles to an fctiwz and stfd that the original doesn't have, so it is not the source;
-// (void), (float), (f64) or no cast give 79 (see the ledger).
-// 2026-12-08: offX's propagation into the pelvis's += is the original's (reversing it: 76/8). The lead now:
-// `mwcc_whatif.py` keeping the copy of the second moveX from its CSE temp (moveX is read once in its block, by the
-// abdomen's +=, so it is propagated there and the CSE leaves `moveX = temp`, which the backend's copy propagation
-// removes) gives every instruction and lean's f31 (55 wrong lines, 0 masked; the copy of 1.0f that value numbering
-// makes for the loop test, kept, does the same). Not propagating moveX at all gives 68: only the kept copy helps. No spelling
-// found keeps it: the abdomen's += and the moves in other orders or interleaved, weight at each place around them,
-// an inline helper for the bones' += (see the ledger).
+// TODO: nonmatching, 11 wrong lines, GPRs only (asm_equiv.py: EQUIVALENT): in the second arm, the slot's bones
+// pointer gets r4 instead of r3, because the scheduling before colouring issues the `mr r3, elbow` of
+// SolveTwoBoneIkMaybe's first argument before the last loads through it; the original issues the `addi r4` first
+// (`mwcc_whatif.py` reversing that pick: 4 wrong lines). Their counts of dependents and heights tie, so the tie-break
+// on the opcode decides; the outs as `&slot->bones[...].pos.x`, VEC3_SUB on the slot's elbow, and every order and
+// spelling of the arms' pointers and hints (the hints' slot/pointer reads are fixed by the loads) don't help.
+// `mwcc_explain.py --bands` finds no numbering that gives the GPRs.
+// 2026-12-08: 68 to 11 by, one at a time: the loop's LerpBoneFrame weight written out like the abdomen's instead
+// of a weight local (51; lean f31), moveZ, moveY, moveX declared in that order (33), the arms' own squared lengths
+// instead of the legs' lenSqA/lenSqB again (27), and both legs' pointers set root, mid, end (11).
+// Earlier attempts (old source) are in the ledger.
 void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, f32 lean) {
     f32 dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;
     f32 dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;
@@ -729,13 +706,14 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     f32 oldY;
     f32 oldZ;
     f32 scale;
+    f32 moveZ;
     f32 moveY;
     f32 moveX;
-    f32 moveZ;
     f32 t;
-    f32 lenSqA;
-    f32 lenSqB;
-    f32 weight;
+    f32 shinLenSq;
+    f32 thighLenSq;
+    f32 upperArmLenSq;
+    f32 forearmLenSq;
     f32 hintX;
     f32 hintY;
     f32 hintZ;
@@ -810,28 +788,28 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     }
 
     // The legs
-    end = &slot->bones[BONE_LEFT_FOOT];
-    mid = &slot->bones[BONE_LEFT_SHIN];
     root = &slot->bones[BONE_LEFT_THIGH];
+    mid = &slot->bones[BONE_LEFT_SHIN];
+    end = &slot->bones[BONE_LEFT_FOOT];
     hintX = mid->pos.x - 0.5 * (root->pos.x + end->pos.x);
     hintY = mid->pos.y - 0.5 * (root->pos.y + end->pos.y);
     hintZ = mid->pos.z - 0.5 * (root->pos.z + end->pos.z);
-    lenSqB = RiderSkeletonDims.dims[skeleton].shinLength * RiderSkeletonDims.dims[skeleton].shinLength;
-    lenSqA = RiderSkeletonDims.dims[skeleton].thighLength * RiderSkeletonDims.dims[skeleton].thighLength;
+    shinLenSq = RiderSkeletonDims.dims[skeleton].shinLength * RiderSkeletonDims.dims[skeleton].shinLength;
+    thighLenSq = RiderSkeletonDims.dims[skeleton].thighLength * RiderSkeletonDims.dims[skeleton].thighLength;
     SolveTwoBoneIkMaybe(&mid->pos.x, &mid->pos.y, &mid->pos.z, root->pos.x, root->pos.y, root->pos.z, end->pos.x,
-                        end->pos.y, end->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);
+                        end->pos.y, end->pos.z, thighLenSq, shinLenSq, hintX, hintY, hintZ);
     VEC3_SUB(root->dir, mid->pos, root->pos);
     OrthonormalizeBoneFrame(root);
     VEC3_SUB(mid->dir, end->pos, mid->pos);
     OrthonormalizeBoneFrame(mid);
     root = &slot->bones[BONE_RIGHT_THIGH];
-    end = &slot->bones[BONE_RIGHT_FOOT];
     mid = &slot->bones[BONE_RIGHT_SHIN];
+    end = &slot->bones[BONE_RIGHT_FOOT];
     hintX = mid->pos.x - 0.5 * (root->pos.x + end->pos.x);
     hintY = mid->pos.y - 0.5 * (root->pos.y + end->pos.y);
     hintZ = mid->pos.z - 0.5 * (root->pos.z + end->pos.z);
     SolveTwoBoneIkMaybe(&mid->pos.x, &mid->pos.y, &mid->pos.z, root->pos.x, root->pos.y, root->pos.z, end->pos.x,
-                        end->pos.y, end->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);
+                        end->pos.y, end->pos.z, thighLenSq, shinLenSq, hintX, hintY, hintZ);
     VEC3_SUB(root->dir, mid->pos, root->pos);
     OrthonormalizeBoneFrame(root);
     VEC3_SUB(mid->dir, end->pos, mid->pos);
@@ -852,7 +830,6 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     slot->bones[BONE_ABDOMEN].pos.y += moveY;
     slot->bones[BONE_ABDOMEN].pos.z += moveZ;
     numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;
-    weight = 0.75f * (1.0f - t);
     for (i = 0; i < numTracks; i++) {
         track = trackIds[i];
         if (t <= 1.0f && anim->tracks[track] != NULL) {
@@ -860,7 +837,7 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
             JetSkiLocalToWorldForAnimation(jetSki, animFrame, &trackFull);
             AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &trackYawOnly);
             AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &slot->bones[track]);
-            LerpBoneFrame(&slot->bones[track], &trackFull, &trackYawOnly, weight);
+            LerpBoneFrame(&slot->bones[track], &trackFull, &trackYawOnly, 0.75f * (1.0f - t));
         }
         slot->bones[track].pos.x += moveX;
         slot->bones[track].pos.y += moveY;
@@ -880,10 +857,10 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];
     elbow = &slot->bones[BONE_LEFT_FOREARM];
     hand = &slot->bones[BONE_LEFT_HAND];
-    lenSqA = RiderSkeletonDims.dims[skeleton].upperArmLength * RiderSkeletonDims.dims[skeleton].upperArmLength;
-    lenSqB = RiderSkeletonDims.dims[skeleton].forearmLength * RiderSkeletonDims.dims[skeleton].forearmLength;
+    upperArmLenSq = RiderSkeletonDims.dims[skeleton].upperArmLength * RiderSkeletonDims.dims[skeleton].upperArmLength;
+    forearmLenSq = RiderSkeletonDims.dims[skeleton].forearmLength * RiderSkeletonDims.dims[skeleton].forearmLength;
     SolveTwoBoneIkMaybe(&elbow->pos.x, &elbow->pos.y, &elbow->pos.z, shoulder->pos.x, shoulder->pos.y, shoulder->pos.z, hand->pos.x,
-                        hand->pos.y, hand->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);
+                        hand->pos.y, hand->pos.z, upperArmLenSq, forearmLenSq, hintX, hintY, hintZ);
     VEC3_SUB(shoulder->dir, elbow->pos, shoulder->pos);
     OrthonormalizeBoneFrame(shoulder);
     VEC3_SUB(elbow->dir, hand->pos, elbow->pos);
@@ -895,7 +872,7 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     shoulder = &slot->bones[BONE_RIGHT_UPPER_ARM];
     hand = &slot->bones[BONE_RIGHT_HAND];
     SolveTwoBoneIkMaybe(&elbow->pos.x, &elbow->pos.y, &elbow->pos.z, shoulder->pos.x, shoulder->pos.y, shoulder->pos.z, hand->pos.x,
-                        hand->pos.y, hand->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);
+                        hand->pos.y, hand->pos.z, upperArmLenSq, forearmLenSq, hintX, hintY, hintZ);
     VEC3_SUB(shoulder->dir, elbow->pos, shoulder->pos);
     OrthonormalizeBoneFrame(shoulder);
     VEC3_SUB(elbow->dir, hand->pos, elbow->pos);
