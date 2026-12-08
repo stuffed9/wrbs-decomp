@@ -144,11 +144,11 @@ Where it agrees with the rules above, both are confirmed; where it differs, `ref
 Unsolved register problems with a mechanism worth knowing; each function's `TODO` has what was tried.
 
 - AddCourseOutBuoys_ByDifficulty: two IR CSE temps of globals coloured after the named locals beside them, first in the original; `--replay` with the two temps moved last gives every register.
-- AddWaterClipTevStages: two CSE temps created in the reverse of the original's order, because one is reused only late.
 - BuildStandingPose: `track` needs numbering after the later animFrame webs; a diagnostic `s32 track[1]` gets close (152 to 94) but no real array holds it.
 - UpdateJetSkiLodsAndViewMatrices: the frame puts `m` and `t` under the inline slots, but the loop reading `m` needs its counter numbered after the loop's induction values.
 - UpdateRaceLogic: the pool base's degree (above).
 
 Solved since they were listed here (2026-12-07 audit): SetupTutorialMenuScreenSprites (the count assigned in the loop test, [regalloc-case-log-3.md](regalloc-case-log-3.md)), ComputeRiderRestOffsets (a block cut, [scheduling.md](scheduling.md)), DrawTurboHUD (a print, [dead-values.md](dead-values.md)), and GetFallenCamBehindDirMaybe below.
+AddWaterClipTevStages was solved on 2026-12-08 by a `u8` local initialised from an `int` expression ([regalloc-parameters.md](regalloc-parameters.md)).
 
 - **A pointer parameter coloured before the named locals (`out` in `r31`) can be pushed there by a call result kept in a named local**: GetFallenCamBehindDirMaybe matched once FindNearestBuoy's result was copied into a local, which the original keeps.

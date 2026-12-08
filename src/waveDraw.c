@@ -581,53 +581,30 @@ void SetupWaterHeightmapDraw(void) {
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 }
 
-// TODO: the original zero-extends stage into r31 at the start and keeps each stage in r30.
-// int s = stage; u8 cur; with cur = s; and cur = s + 1; gives the instructions but swaps r30/r31 (no declaration order helps);
-// cur = ++s; for the second stage leaves only addi r0 + clrlwi r30, r0 for addi r30 + clrlwi r30, r30, but these locals look invented.
-// With the int/u8 pair mwcc_explain says that the per-stage truncations are CSE temps, which take r31 before s
-// does, and that no declaration order fixes it (22 wrong lines against 25). Also tried: stage + 1 written in
-// each call, (u8)(stage + 1), stage = stage + 1, stage += 1, ++stage in the first call, u8 cur = stage / stage + 1.
-// With int s, declaring coord1 before map0 gives the four coord/map registers (16 wrong lines, registers only, also
-// with (u8)s and (u8)(s + 1) written in each call): s then needs a number above the two CSE temps, like a later web
-// or a temp; s = stage as a later web of an int used first for texCoord folds the double zero-extension away (30).
-// The order coord1 before map0 alone, on the code as it is, gives 28. rewrite_search found nothing.
-// GXTevStageID s = stage; with cur = s; and cur = stage + 1; makes s the CSE temp of (int)stage (shared with
-// stage + 1, as in ParseJsrtplusHeader), 16 wrong lines, 10 with coord1 before map0, but that temp is created
-// after the one of (u8)s and still takes r30; an int s or a param of another type is worse.
-// Why: a CSE temp is created at the first statement that reuses it (IRO_CommonSubs), so (u8)s, reused by the
-// second call, is made before (int)stage, reused only by stage + 1; the original needs the reverse order.
-// Also no better: the stage code in an inline helper with a u8 or int stage, a u8 tev[2] array (18-28).
-// Nor (2026-12) anything that reuses (int)stage before the first call, to create its temp first: the second
-// stage computed at the top (u8, int or GXTevStageID next = s + 1 or stage + 1, then cur = next), u8 stage0/stage1
-// locals from s, or & 0xFF masks (16-35). The callers zero-extend the argument, so the parameter is a u8.
-// Nor (2026-12-08): an int, GXTevStageID, u32, s32, u16 or s8 parameter, alone, with a u8 copy, a u8 cur or (u8)
-// casts in the calls: a u8 parameter compiles like an int one with casts (25-30); u8 cur = stage; with cur++,
-// or the GXTevStageID s version with cur++, ++s or s++ (16-28). print_probe finds nothing on the 10-line version
-// (enum_s_c1 in the ledger); mwcc_whatif finds no decision to reverse, and mwcc_explain's annealing wants the
-// (int)stage temp numbered after the (u8) one, which no spelling tried gives.
 void AddWaterClipTevStages(u8 stage, u8 texCoord, u8 texMap) {
+    u8 tevStage = GX_TEVSTAGE0 + stage;
     GXTexCoordID coord0 = TexCoordIds[texCoord];
-    GXTexMapID map0 = TexMapIds[texMap];
     GXTexCoordID coord1 = TexCoordIds[texCoord + 1];
+    GXTexMapID map0 = TexMapIds[texMap];
     GXTexMapID map1 = TexMapIds[texMap + 1];
 
     GXSetTexCoordGen(coord0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX6);
     GXSetTexCoordGen(coord1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX7);
 
-    GXSetTevOrder(stage, coord0, map0, GX_COLOR_NULL);
-    GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
-    GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
-    GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG2);
-    GXSetTevSwapMode(stage, GX_TEV_SWAP0, GX_TEV_SWAP0);
+    GXSetTevOrder(tevStage, coord0, map0, GX_COLOR_NULL);
+    GXSetTevColorIn(tevStage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
+    GXSetTevAlphaIn(tevStage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
+    GXSetTevColorOp(tevStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(tevStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG2);
+    GXSetTevSwapMode(tevStage, GX_TEV_SWAP0, GX_TEV_SWAP0);
 
-    stage++;
-    GXSetTevOrder(stage, coord1, map1, GX_COLOR_NULL);
-    GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
-    GXSetTevAlphaIn(stage, GX_CA_A2, GX_CA_TEXA, GX_CA_APREV, GX_CA_ZERO);
-    GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GXSetTevAlphaOp(stage, GX_TEV_COMP_A8_GT, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GXSetTevSwapMode(stage, GX_TEV_SWAP0, GX_TEV_SWAP0);
+    tevStage++;
+    GXSetTevOrder(tevStage, coord1, map1, GX_COLOR_NULL);
+    GXSetTevColorIn(tevStage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
+    GXSetTevAlphaIn(tevStage, GX_CA_A2, GX_CA_TEXA, GX_CA_APREV, GX_CA_ZERO);
+    GXSetTevColorOp(tevStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(tevStage, GX_TEV_COMP_A8_GT, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevSwapMode(tevStage, GX_TEV_SWAP0, GX_TEV_SWAP0);
 
     GXLoadTexObj(&HeightRampTexObj, map0);
     GXLoadTexObj(&WaterHeightmapTexObj, map1);

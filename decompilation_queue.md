@@ -8,12 +8,11 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-40 functions: 0 open, 1 improved, 39 stuck, 0 data-blocked.
+39 functions: 0 open, 1 improved, 38 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| wrRiderPose | BuildRegularPose | 166 | struct | 45 |  | 0x319C | 10 | 2026-12-08 | improved |  |  | 166/45: order of the spring and hip blocks from the colouring |
-| waveDraw | AddWaterClipTevStages | 25 | struct | 1 |  | 0x1D4 | 9 | 2026-12-08 | stuck |  |  | registers only; (int)stage CSE temp must be numbered after the (u8) one; parameter types and increments tried |
+| wrRiderPose | BuildRegularPose | 154 | struct | 45 |  | 0x319C | 10 | 2026-12-08 | improved |  |  | 166/45: order of the spring and hip blocks from the colouring |
 | wave | WaveGenInit | 80 | struct | 1 |  | 0x139C | 10 | 2026-12-06 | stuck |  |  | registers only (80, 1): extsh test is a register effect; whatif: original keeps OceanSim+0x10000 base copy (59) |
 | wrTutorial | ShowTutorialControlHints | 11 | struct | 2 |  | 0xFC | 8 | 2026-12-06 | stuck |  |  | registers plus lbzu: print keeps alpha but same code; sprite/x-load numbering left |
 | waveJetSkiShadow | DrawJetSkiShadow | 2 | frame |  | differs | 0x84C | 8 | 2026-12-06 | stuck |  |  | frame only: sqrtf slot, one hoisted unroll temp too many; inner-loop inline ~301 |

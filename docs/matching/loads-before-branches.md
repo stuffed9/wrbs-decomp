@@ -26,6 +26,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A float constant loaded once above an `if` whose two arms each pass it to a call is a local assigned before the `if`.**
   The literal written in both calls is loaded in each arm; the assignment's place in the statements sets where the `lfs` lands, even above an unrelated store.
   Seen here: `blend = 0.2f; jetSki->someCommandMaybe_0xedc = 0; if (...) SetRiderAnim(playerId, A, 1, 1, blend); else SetRiderAnim(playerId, B, 1, 1, blend);` (RiderUpdateNormalCpu).
+  Not solved: a `0.0f` loaded right after a call and kept across two tests to the one store that uses it (CourseSelectMultiplayerUpdate).
+  There a float local is forwarded by the IR copy propagation (`IRO_CopyAndConstantPropagation`) and leaves only an empty frame slot; a local assigned from a memory object (an `extern const f32`) gives the original's instructions, but the original loads the unit's literal; its `TODO` lists what was tried.
 - **The outer index of `Table[a][cond ? x : y]` loaded among the ternary's tests, before its branch, is a local assigned before the statement.**
   MWCC lowers a ternary inside an expression to statements ahead of the rest of the expression, so an index written in place loads after the ternary.
   Seen here: `s32 skeleton = JetSkis[playerId].e00_...;` with `RIDER_ANIM_LAST_FRAME(skeleton, jetSki->anim)` (UpdateRiderJointSpringsMaybe).
