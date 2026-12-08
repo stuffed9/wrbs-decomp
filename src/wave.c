@@ -2124,37 +2124,25 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 
 // Centers the wave patch on the sea in front of the camera, and lays its vertices on a disc that gets
 // sparser away from the center
-// TODO: 76 wrong lines, 15 with registers masked (66/0 with the first vertex's print below).
-// camX and camZ are a guess that only the compiler supports (84/15 without them): the IR's CSE pass makes its
-// temps in the order of the second reads, and the expression propagation moves a single-use local (dx = camPos.x
-// + ...) back to its use, after blend's read of camForward.y; reads at the top of the block give the original's
-// f8-f10. But the block's dx after PSVECNormalize still reads camPos.x itself (camX there: 154/44).
+// TODO: 11 wrong lines, 0 with registers masked: every GPR matches, 8 FPRs in the blend lines are left.
+// The GPRs came from three pairs of row locals (2026-12-08, 76/15 to 11/0): the first vertex's offsets (vx, vz),
+// the bounds' reads of a stored vertex (ix, iz, also used for the last vertex), and the inner loop's offsets in
+// the loop's block (offX, offZ). A block's locals are numbered below the function's, so the loop's offsets and
+// x are coloured in the original's order; with them in vx/vz the vertex reload and the inner x took col's and
+// verts' registers. The declaration order is mwcc_explain's (col before row; ix and iz after end); the names
+// are ours, and the split is supported by the colouring only.
+// camX and camZ are a guess that only the compiler supports (19/0 without them, 22/0 with a Camera pointer): the
+// IR's CSE pass makes its temps in the order of the second reads, and the expression propagation moves a single-use
+// local (dx = camPos.x + ...) back to its use, after blend's read of camForward.y; reads at the top of the block give
+// the original's f8-f10. But the block's dx after PSVECNormalize still reads camPos.x itself (camX there: 154/44).
 // Floats left: blend's negation, subtraction and 0.85 are coloured after the reads of fwd in the original (the
-// annealing search numbers them after fwd.z); t computed first (84/15 with camX), the downward point before blend
-// (propagated back), Vec pos/target locals for the 24-byte placeholder (kept on the stack, 210+) were worse.
-// So the original emits blend's fneg, fsubs and 0.85 after the t line's reads of fwd.x and fwd.z, or those reads
-// are not codegen temps there. Same code (2026-12-08): t inline in the two lines, t between blend and its square,
-// `centerX = centerX + ...`, blend multiplied on the right, `t * fwd.x + camX`, the downward point stored in dir
-// after the blend lines; worse: the point in dir or dx/dz before blend (84/15), blend squared in the two lines (80/16),
-// a Vec for the point (218); see the ledger.
-// GPRs: in the row loop, start/col, verts, the inner loop's x (r28 in the original) and its strength-reduced pointer;
-// no declaration order gives them (mwcc_explain), nor a start-less span read, a width or span local, v stepped with
-// v++, x += 64 in the body, x from col in the inner loop or a second x variable. The inner loop's x starting from
-// `startX + (col << 6) + 64` or from start, with or without the first vertex's x, compiles the same (84/15).
-// mwcc_sched: with the original's registers the scheduler gives the original's row setup, so its 15 masked lines are
-// the colouring. A fabricated inline placing a vertex (first and loop), with or without one for the bounds, was
-// worse (134/35 at best, its slots break the frame).
-// z = startZ + (row << 6) in the body fixed the setup's tie and the order of z's step (150/21 to 96/0): the IR's
-// strength reduction steps z before row, where a z += 64 in the for comes after it; t clamped into itself and the
-// two stores after the scale lines then took it to 74.
-// A dead print of the first vertex after its z store, DEBUG_PRINT("first vertex x %f\n", verts[col].x), fixes
-// its loads (84/15 without it, 74/0 with it; x, z or the whole vertex, after its x or its z store, do the same),
-// but it is a fakematch: removed until the rest of the function is closer to matching. Only a read of the stored
-// vertex helps: the row and its span with x and z do too, the row and span alone, the scale, or the bounds after
-// the first vertex, after each row or after the loop don't (84/15).
-// The start local, the first vertex written through verts[col] and dx, dy, dz in the else branch's order took
-// it from 180 to 158; x from start, verts set earlier or first in the row, x += 64 before col++, end - 1 for the
-// last vertex and y stored after x and z were the same or worse.
+// annealing search numbers them after fwd.z, which is in the centerZ line), so the original emits them after the
+// reads of fwd.x and fwd.z. Worse on today's source (19/0): t computed first, the downward point before blend in
+// dir or in dx/dz (expression propagation moves single-use locals of a block to their use), d for t computed
+// first; also worse: without camX/camZ combined with each of those (27/0), a lerp with 1 - blend, t from
+// camForward.y, blend from -fwd.y. Same code: d for t in place, t inline in the two lines, t between blend and its
+// square, `centerX = centerX + ...`, blend multiplied on the right, `t * fwd.x + camX`; see the ledger.
+// z = startZ + (row << 6) in the body steps z before row as in the original (a z += 64 in the for comes after it).
 // The prototype has no parameters because the caller passes an s16 (its extsh is in r4) that the definition
 // doesn't take: a register parameter would keep a frame slot, and the original has none.
 // The frame is the original's with two placeholders: 24 bytes of locals declared before fwd (Vec center and
@@ -2187,18 +2175,20 @@ static void BuildWavePatchGrid(WavePatch* patch) {
     f32 dz;
     f32 dist;
     s32 half;
-    s32 vx;
+    s32 col;
     s32 row;
     s32 startX;
-    s32 col;
     s32 x;
+    Vec* verts;
     s32 end;
     s32 start;
     s32 z;
     s32 startZ;
     Vec* v;
+    s32 ix;
+    s32 iz;
+    s32 vx;
     s32 vz;
-    Vec* verts;
     f32 scale;
 
     dist = 1.0f;
@@ -2307,28 +2297,31 @@ static void BuildWavePatchGrid(WavePatch* patch) {
         scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);
         verts[col].x = patch->projCenterX + vx * scale;
         verts[col].z = patch->projCenterZ + vz * scale;
-        vx = verts[col].x;
-        vz = verts[col].z;
-        patch->minX = GROW_MIN(patch->minX, vx);
-        patch->maxX = GROW_MAX(patch->maxX, vx);
-        patch->minZ = GROW_MIN(patch->minZ, vz);
-        patch->maxZ = GROW_MAX(patch->maxZ, vz);
+        ix = verts[col].x;
+        iz = verts[col].z;
+        patch->minX = GROW_MIN(patch->minX, ix);
+        patch->maxX = GROW_MAX(patch->maxX, ix);
+        patch->minZ = GROW_MIN(patch->minZ, iz);
+        patch->maxZ = GROW_MAX(patch->maxZ, iz);
         for (col++, x += 64; col < end; col++, x += 64) {
+            s32 offX;
+            s32 offZ;
+
             v = &verts[col];
             v->y = 0.0f;
-            vx = x - patch->projCenterX;
-            vz = z - patch->projCenterZ;
-            scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);
-            v->x = patch->projCenterX + vx * scale;
-            v->z = patch->projCenterZ + vz * scale;
+            offX = x - patch->projCenterX;
+            offZ = z - patch->projCenterZ;
+            scale = WavePatchScaleNear + WavePatchScaleSlope * (offX * offX + offZ * offZ);
+            v->x = patch->projCenterX + offX * scale;
+            v->z = patch->projCenterZ + offZ * scale;
         }
         v = &verts[col - 1];
-        vx = v->x;
-        vz = v->z;
-        patch->minX = GROW_MIN(patch->minX, vx);
-        patch->maxX = GROW_MAX(patch->maxX, vx);
-        patch->minZ = GROW_MIN(patch->minZ, vz);
-        patch->maxZ = GROW_MAX(patch->maxZ, vz);
+        ix = v->x;
+        iz = v->z;
+        patch->minX = GROW_MIN(patch->minX, ix);
+        patch->maxX = GROW_MAX(patch->maxX, ix);
+        patch->minZ = GROW_MIN(patch->minZ, iz);
+        patch->maxZ = GROW_MAX(patch->maxZ, iz);
     }
 }
 

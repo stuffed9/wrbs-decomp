@@ -1451,7 +1451,487 @@ VARIANTS = {'col_after_vz': [('        v->z = patch->projCenterZ + vz * scale;\n
                      'blendStart);\n'
                      '                blend = blend * blend;\n'
                      '                centerX += blend * (down.x - centerX);\n'
-                     '                centerZ += blend * (down.z - centerZ);\n')]}
+                     '                centerZ += blend * (down.z - centerZ);\n')],
+ 'target in fwd first': [('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                          'blendStart);\n'
+                          '                blend = blend * blend;\n'
+                          '                t = h / -fwd.y;\n'
+                          '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                          '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                          '                t = h / -fwd.y;\n'
+                          '                fwd.x = camX + t * fwd.x;\n'
+                          '                fwd.z = camZ + t * fwd.z;\n'
+                          '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                          'blendStart);\n'
+                          '                blend = blend * blend;\n'
+                          '                centerX += blend * (fwd.x - centerX);\n'
+                          '                centerZ += blend * (fwd.z - centerZ);\n')],
+ 'target in dir y too': [('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                          'blendStart);\n'
+                          '                blend = blend * blend;\n'
+                          '                t = h / -fwd.y;\n'
+                          '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                          '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                          '                t = h / -fwd.y;\n'
+                          '                dir.x = camX + t * fwd.x;\n'
+                          '                dir.y = CurrentWaterLevel;\n'
+                          '                dir.z = camZ + t * fwd.z;\n'
+                          '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                          'blendStart);\n'
+                          '                blend = blend * blend;\n'
+                          '                centerX += blend * (dir.x - centerX);\n'
+                          '                centerZ += blend * (dir.z - centerZ);\n')],
+ 'd for t': [('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+              'blendStart);\n'
+              '                blend = blend * blend;\n'
+              '                t = h / -fwd.y;\n'
+              '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+              '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+              '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+              'blendStart);\n'
+              '                blend = blend * blend;\n'
+              '                d = h / -fwd.y;\n'
+              '                centerX += blend * ((camX + d * fwd.x) - centerX);\n'
+              '                centerZ += blend * ((camZ + d * fwd.z) - centerZ);\n')],
+ 'd for t first': [('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                    'blendStart);\n'
+                    '                blend = blend * blend;\n'
+                    '                t = h / -fwd.y;\n'
+                    '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                    '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                    '                d = h / -fwd.y;\n'
+                    '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                    'blendStart);\n'
+                    '                blend = blend * blend;\n'
+                    '                centerX += blend * ((camX + d * fwd.x) - centerX);\n'
+                    '                centerZ += blend * ((camZ + d * fwd.z) - centerZ);\n')],
+ 'lerp 1-blend': [('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                   'blendStart);\n'
+                   '                blend = blend * blend;\n'
+                   '                t = h / -fwd.y;\n'
+                   '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                   '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                   '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                   'blendStart);\n'
+                   '                blend = blend * blend;\n'
+                   '                t = h / -fwd.y;\n'
+                   '                centerX = (1.0f - blend) * centerX + blend * (camX + t * fwd.x);\n'
+                   '                centerZ = (1.0f - blend) * centerZ + blend * (camZ + t * fwd.z);\n')],
+ 'blend from fwd.y': [('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                       'blendStart);\n'
+                       '                blend = blend * blend;\n'
+                       '                t = h / -fwd.y;\n'
+                       '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                       '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                       '                blend = (-fwd.y - blendStart) / (straightDown - blendStart);\n'
+                       '                blend = blend * blend;\n'
+                       '                t = h / -fwd.y;\n'
+                       '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                       '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n')],
+ 'no camX camZ': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                   '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                   '\n',
+                   ''),
+                  ('centerX = camX + t * dir.x;', 'centerX = CurWavePatchCamera->camPos.x + t * dir.x;'),
+                  ('centerZ = camZ + t * dir.z;', 'centerZ = CurWavePatchCamera->camPos.z + t * dir.z;'),
+                  ('((camX + t * fwd.x) - centerX)', '((CurWavePatchCamera->camPos.x + t * fwd.x) - centerX)'),
+                  ('((camZ + t * fwd.z) - centerZ)', '((CurWavePatchCamera->camPos.z + t * fwd.z) - centerZ)')],
+ 'cam pointer': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                  '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                  '\n',
+                  '            Camera* cam = CurWavePatchCamera;\n\n'),
+                 ('centerX = camX + t * dir.x;', 'centerX = cam->camPos.x + t * dir.x;'),
+                 ('centerZ = camZ + t * dir.z;', 'centerZ = cam->camPos.z + t * dir.z;'),
+                 ('((camX + t * fwd.x) - centerX)', '((cam->camPos.x + t * fwd.x) - centerX)'),
+                 ('((camZ + t * fwd.z) - centerZ)', '((cam->camPos.z + t * fwd.z) - centerZ)')],
+ 'nocam + t first': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                      '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                      '\n',
+                      ''),
+                     ('centerX = camX + t * dir.x;', 'centerX = CurWavePatchCamera->camPos.x + t * dir.x;'),
+                     ('centerZ = camZ + t * dir.z;', 'centerZ = CurWavePatchCamera->camPos.z + t * dir.z;'),
+                     ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                      'blendStart);\n'
+                      '                blend = blend * blend;\n'
+                      '                t = h / -fwd.y;\n'
+                      '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                      '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                      '                t = h / -fwd.y;\n'
+                      '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                      'blendStart);\n'
+                      '                blend = blend * blend;\n'
+                      '                centerX += blend * ((CurWavePatchCamera->camPos.x + t * fwd.x) - centerX);\n'
+                      '                centerZ += blend * ((CurWavePatchCamera->camPos.z + t * fwd.z) - centerZ);\n')],
+ 'nocam + target in dir first': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                  '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                  '\n',
+                                  ''),
+                                 ('centerX = camX + t * dir.x;', 'centerX = CurWavePatchCamera->camPos.x + t * dir.x;'),
+                                 ('centerZ = camZ + t * dir.z;', 'centerZ = CurWavePatchCamera->camPos.z + t * dir.z;'),
+                                 ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                  '(straightDown - blendStart);\n'
+                                  '                blend = blend * blend;\n'
+                                  '                t = h / -fwd.y;\n'
+                                  '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                  '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                  '                t = h / -fwd.y;\n'
+                                  '                dir.x = CurWavePatchCamera->camPos.x + t * fwd.x;\n'
+                                  '                dir.z = CurWavePatchCamera->camPos.z + t * fwd.z;\n'
+                                  '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                  '(straightDown - blendStart);\n'
+                                  '                blend = blend * blend;\n'
+                                  '                centerX += blend * (dir.x - centerX);\n'
+                                  '                centerZ += blend * (dir.z - centerZ);\n')],
+ 'nocam + target in dx dz first': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                    '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                    '\n',
+                                    ''),
+                                   ('centerX = camX + t * dir.x;',
+                                    'centerX = CurWavePatchCamera->camPos.x + t * dir.x;'),
+                                   ('centerZ = camZ + t * dir.z;',
+                                    'centerZ = CurWavePatchCamera->camPos.z + t * dir.z;'),
+                                   ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                    '(straightDown - blendStart);\n'
+                                    '                blend = blend * blend;\n'
+                                    '                t = h / -fwd.y;\n'
+                                    '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                    '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                    '                t = h / -fwd.y;\n'
+                                    '                dx = CurWavePatchCamera->camPos.x + t * fwd.x;\n'
+                                    '                dz = CurWavePatchCamera->camPos.z + t * fwd.z;\n'
+                                    '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                    '(straightDown - blendStart);\n'
+                                    '                blend = blend * blend;\n'
+                                    '                centerX += blend * (dx - centerX);\n'
+                                    '                centerZ += blend * (dz - centerZ);\n')],
+ 'nocam + target in fwd first': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                  '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                  '\n',
+                                  ''),
+                                 ('centerX = camX + t * dir.x;', 'centerX = CurWavePatchCamera->camPos.x + t * dir.x;'),
+                                 ('centerZ = camZ + t * dir.z;', 'centerZ = CurWavePatchCamera->camPos.z + t * dir.z;'),
+                                 ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                  '(straightDown - blendStart);\n'
+                                  '                blend = blend * blend;\n'
+                                  '                t = h / -fwd.y;\n'
+                                  '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                  '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                  '                t = h / -fwd.y;\n'
+                                  '                fwd.x = CurWavePatchCamera->camPos.x + t * fwd.x;\n'
+                                  '                fwd.z = CurWavePatchCamera->camPos.z + t * fwd.z;\n'
+                                  '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                  '(straightDown - blendStart);\n'
+                                  '                blend = blend * blend;\n'
+                                  '                centerX += blend * (fwd.x - centerX);\n'
+                                  '                centerZ += blend * (fwd.z - centerZ);\n')],
+ 'nocam + target in dir y too': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                  '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                  '\n',
+                                  ''),
+                                 ('centerX = camX + t * dir.x;', 'centerX = CurWavePatchCamera->camPos.x + t * dir.x;'),
+                                 ('centerZ = camZ + t * dir.z;', 'centerZ = CurWavePatchCamera->camPos.z + t * dir.z;'),
+                                 ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                  '(straightDown - blendStart);\n'
+                                  '                blend = blend * blend;\n'
+                                  '                t = h / -fwd.y;\n'
+                                  '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                  '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                  '                t = h / -fwd.y;\n'
+                                  '                dir.x = CurWavePatchCamera->camPos.x + t * fwd.x;\n'
+                                  '                dir.y = CurrentWaterLevel;\n'
+                                  '                dir.z = CurWavePatchCamera->camPos.z + t * fwd.z;\n'
+                                  '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                  '(straightDown - blendStart);\n'
+                                  '                blend = blend * blend;\n'
+                                  '                centerX += blend * (dir.x - centerX);\n'
+                                  '                centerZ += blend * (dir.z - centerZ);\n')],
+ 'nocam + d for t': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                      '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                      '\n',
+                      ''),
+                     ('centerX = camX + t * dir.x;', 'centerX = CurWavePatchCamera->camPos.x + t * dir.x;'),
+                     ('centerZ = camZ + t * dir.z;', 'centerZ = CurWavePatchCamera->camPos.z + t * dir.z;'),
+                     ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                      'blendStart);\n'
+                      '                blend = blend * blend;\n'
+                      '                t = h / -fwd.y;\n'
+                      '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                      '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                      '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                      'blendStart);\n'
+                      '                blend = blend * blend;\n'
+                      '                d = h / -fwd.y;\n'
+                      '                centerX += blend * ((CurWavePatchCamera->camPos.x + d * fwd.x) - centerX);\n'
+                      '                centerZ += blend * ((CurWavePatchCamera->camPos.z + d * fwd.z) - centerZ);\n')],
+ 'nocam + d for t first': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                            '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                            '\n',
+                            ''),
+                           ('centerX = camX + t * dir.x;', 'centerX = CurWavePatchCamera->camPos.x + t * dir.x;'),
+                           ('centerZ = camZ + t * dir.z;', 'centerZ = CurWavePatchCamera->camPos.z + t * dir.z;'),
+                           ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown '
+                            '- blendStart);\n'
+                            '                blend = blend * blend;\n'
+                            '                t = h / -fwd.y;\n'
+                            '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                            '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                            '                d = h / -fwd.y;\n'
+                            '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown '
+                            '- blendStart);\n'
+                            '                blend = blend * blend;\n'
+                            '                centerX += blend * ((CurWavePatchCamera->camPos.x + d * fwd.x) - '
+                            'centerX);\n'
+                            '                centerZ += blend * ((CurWavePatchCamera->camPos.z + d * fwd.z) - '
+                            'centerZ);\n')],
+ 'nocam + lerp 1-blend': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                           '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                           '\n',
+                           ''),
+                          ('centerX = camX + t * dir.x;', 'centerX = CurWavePatchCamera->camPos.x + t * dir.x;'),
+                          ('centerZ = camZ + t * dir.z;', 'centerZ = CurWavePatchCamera->camPos.z + t * dir.z;'),
+                          ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                           'blendStart);\n'
+                           '                blend = blend * blend;\n'
+                           '                t = h / -fwd.y;\n'
+                           '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                           '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                           '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                           'blendStart);\n'
+                           '                blend = blend * blend;\n'
+                           '                t = h / -fwd.y;\n'
+                           '                centerX = (1.0f - blend) * centerX + blend * (CurWavePatchCamera->camPos.x '
+                           '+ t * fwd.x);\n'
+                           '                centerZ = (1.0f - blend) * centerZ + blend * (CurWavePatchCamera->camPos.z '
+                           '+ t * fwd.z);\n')],
+ 'nocam + blend from fwd.y': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                               '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                               '\n',
+                               ''),
+                              ('centerX = camX + t * dir.x;', 'centerX = CurWavePatchCamera->camPos.x + t * dir.x;'),
+                              ('centerZ = camZ + t * dir.z;', 'centerZ = CurWavePatchCamera->camPos.z + t * dir.z;'),
+                              ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                               '(straightDown - blendStart);\n'
+                               '                blend = blend * blend;\n'
+                               '                t = h / -fwd.y;\n'
+                               '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                               '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                               '                blend = (-fwd.y - blendStart) / (straightDown - blendStart);\n'
+                               '                blend = blend * blend;\n'
+                               '                t = h / -fwd.y;\n'
+                               '                centerX += blend * ((CurWavePatchCamera->camPos.x + t * fwd.x) - '
+                               'centerX);\n'
+                               '                centerZ += blend * ((CurWavePatchCamera->camPos.z + t * fwd.z) - '
+                               'centerZ);\n')],
+ 'nocam + t uses camForward': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                '\n',
+                                ''),
+                               ('centerX = camX + t * dir.x;', 'centerX = CurWavePatchCamera->camPos.x + t * dir.x;'),
+                               ('centerZ = camZ + t * dir.z;', 'centerZ = CurWavePatchCamera->camPos.z + t * dir.z;'),
+                               ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                '(straightDown - blendStart);\n'
+                                '                blend = blend * blend;\n'
+                                '                t = h / -fwd.y;\n'
+                                '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                '(straightDown - blendStart);\n'
+                                '                blend = blend * blend;\n'
+                                '                t = h / -CurWavePatchCamera->camForward.y;\n'
+                                '                centerX += blend * ((CurWavePatchCamera->camPos.x + t * fwd.x) - '
+                                'centerX);\n'
+                                '                centerZ += blend * ((CurWavePatchCamera->camPos.z + t * fwd.z) - '
+                                'centerZ);\n')],
+ 'camptr + t first': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                       '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                       '\n',
+                       '            Camera* cam = CurWavePatchCamera;\n\n'),
+                      ('centerX = camX + t * dir.x;', 'centerX = cam->camPos.x + t * dir.x;'),
+                      ('centerZ = camZ + t * dir.z;', 'centerZ = cam->camPos.z + t * dir.z;'),
+                      ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                       'blendStart);\n'
+                       '                blend = blend * blend;\n'
+                       '                t = h / -fwd.y;\n'
+                       '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                       '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                       '                t = h / -fwd.y;\n'
+                       '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                       'blendStart);\n'
+                       '                blend = blend * blend;\n'
+                       '                centerX += blend * ((cam->camPos.x + t * fwd.x) - centerX);\n'
+                       '                centerZ += blend * ((cam->camPos.z + t * fwd.z) - centerZ);\n')],
+ 'camptr + target in dir first': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                   '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                   '\n',
+                                   '            Camera* cam = CurWavePatchCamera;\n\n'),
+                                  ('centerX = camX + t * dir.x;', 'centerX = cam->camPos.x + t * dir.x;'),
+                                  ('centerZ = camZ + t * dir.z;', 'centerZ = cam->camPos.z + t * dir.z;'),
+                                  ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                t = h / -fwd.y;\n'
+                                   '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                   '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                   '                t = h / -fwd.y;\n'
+                                   '                dir.x = cam->camPos.x + t * fwd.x;\n'
+                                   '                dir.z = cam->camPos.z + t * fwd.z;\n'
+                                   '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                centerX += blend * (dir.x - centerX);\n'
+                                   '                centerZ += blend * (dir.z - centerZ);\n')],
+ 'camptr + target in dx dz first': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                     '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                     '\n',
+                                     '            Camera* cam = CurWavePatchCamera;\n\n'),
+                                    ('centerX = camX + t * dir.x;', 'centerX = cam->camPos.x + t * dir.x;'),
+                                    ('centerZ = camZ + t * dir.z;', 'centerZ = cam->camPos.z + t * dir.z;'),
+                                    ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                     '(straightDown - blendStart);\n'
+                                     '                blend = blend * blend;\n'
+                                     '                t = h / -fwd.y;\n'
+                                     '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                     '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                     '                t = h / -fwd.y;\n'
+                                     '                dx = cam->camPos.x + t * fwd.x;\n'
+                                     '                dz = cam->camPos.z + t * fwd.z;\n'
+                                     '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                     '(straightDown - blendStart);\n'
+                                     '                blend = blend * blend;\n'
+                                     '                centerX += blend * (dx - centerX);\n'
+                                     '                centerZ += blend * (dz - centerZ);\n')],
+ 'camptr + target in fwd first': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                   '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                   '\n',
+                                   '            Camera* cam = CurWavePatchCamera;\n\n'),
+                                  ('centerX = camX + t * dir.x;', 'centerX = cam->camPos.x + t * dir.x;'),
+                                  ('centerZ = camZ + t * dir.z;', 'centerZ = cam->camPos.z + t * dir.z;'),
+                                  ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                t = h / -fwd.y;\n'
+                                   '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                   '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                   '                t = h / -fwd.y;\n'
+                                   '                fwd.x = cam->camPos.x + t * fwd.x;\n'
+                                   '                fwd.z = cam->camPos.z + t * fwd.z;\n'
+                                   '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                centerX += blend * (fwd.x - centerX);\n'
+                                   '                centerZ += blend * (fwd.z - centerZ);\n')],
+ 'camptr + target in dir y too': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                   '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                   '\n',
+                                   '            Camera* cam = CurWavePatchCamera;\n\n'),
+                                  ('centerX = camX + t * dir.x;', 'centerX = cam->camPos.x + t * dir.x;'),
+                                  ('centerZ = camZ + t * dir.z;', 'centerZ = cam->camPos.z + t * dir.z;'),
+                                  ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                t = h / -fwd.y;\n'
+                                   '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                   '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                   '                t = h / -fwd.y;\n'
+                                   '                dir.x = cam->camPos.x + t * fwd.x;\n'
+                                   '                dir.y = CurrentWaterLevel;\n'
+                                   '                dir.z = cam->camPos.z + t * fwd.z;\n'
+                                   '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                   '(straightDown - blendStart);\n'
+                                   '                blend = blend * blend;\n'
+                                   '                centerX += blend * (dir.x - centerX);\n'
+                                   '                centerZ += blend * (dir.z - centerZ);\n')],
+ 'camptr + d for t': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                       '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                       '\n',
+                       '            Camera* cam = CurWavePatchCamera;\n\n'),
+                      ('centerX = camX + t * dir.x;', 'centerX = cam->camPos.x + t * dir.x;'),
+                      ('centerZ = camZ + t * dir.z;', 'centerZ = cam->camPos.z + t * dir.z;'),
+                      ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                       'blendStart);\n'
+                       '                blend = blend * blend;\n'
+                       '                t = h / -fwd.y;\n'
+                       '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                       '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                       '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - '
+                       'blendStart);\n'
+                       '                blend = blend * blend;\n'
+                       '                d = h / -fwd.y;\n'
+                       '                centerX += blend * ((cam->camPos.x + d * fwd.x) - centerX);\n'
+                       '                centerZ += blend * ((cam->camPos.z + d * fwd.z) - centerZ);\n')],
+ 'camptr + d for t first': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                             '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                             '\n',
+                             '            Camera* cam = CurWavePatchCamera;\n\n'),
+                            ('centerX = camX + t * dir.x;', 'centerX = cam->camPos.x + t * dir.x;'),
+                            ('centerZ = camZ + t * dir.z;', 'centerZ = cam->camPos.z + t * dir.z;'),
+                            ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown '
+                             '- blendStart);\n'
+                             '                blend = blend * blend;\n'
+                             '                t = h / -fwd.y;\n'
+                             '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                             '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                             '                d = h / -fwd.y;\n'
+                             '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown '
+                             '- blendStart);\n'
+                             '                blend = blend * blend;\n'
+                             '                centerX += blend * ((cam->camPos.x + d * fwd.x) - centerX);\n'
+                             '                centerZ += blend * ((cam->camPos.z + d * fwd.z) - centerZ);\n')],
+ 'camptr + lerp 1-blend': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                            '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                            '\n',
+                            '            Camera* cam = CurWavePatchCamera;\n\n'),
+                           ('centerX = camX + t * dir.x;', 'centerX = cam->camPos.x + t * dir.x;'),
+                           ('centerZ = camZ + t * dir.z;', 'centerZ = cam->camPos.z + t * dir.z;'),
+                           ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown '
+                            '- blendStart);\n'
+                            '                blend = blend * blend;\n'
+                            '                t = h / -fwd.y;\n'
+                            '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                            '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                            '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown '
+                            '- blendStart);\n'
+                            '                blend = blend * blend;\n'
+                            '                t = h / -fwd.y;\n'
+                            '                centerX = (1.0f - blend) * centerX + blend * (cam->camPos.x + t * '
+                            'fwd.x);\n'
+                            '                centerZ = (1.0f - blend) * centerZ + blend * (cam->camPos.z + t * '
+                            'fwd.z);\n')],
+ 'camptr + blend from fwd.y': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                '\n',
+                                '            Camera* cam = CurWavePatchCamera;\n\n'),
+                               ('centerX = camX + t * dir.x;', 'centerX = cam->camPos.x + t * dir.x;'),
+                               ('centerZ = camZ + t * dir.z;', 'centerZ = cam->camPos.z + t * dir.z;'),
+                               ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                '(straightDown - blendStart);\n'
+                                '                blend = blend * blend;\n'
+                                '                t = h / -fwd.y;\n'
+                                '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                '                blend = (-fwd.y - blendStart) / (straightDown - blendStart);\n'
+                                '                blend = blend * blend;\n'
+                                '                t = h / -fwd.y;\n'
+                                '                centerX += blend * ((cam->camPos.x + t * fwd.x) - centerX);\n'
+                                '                centerZ += blend * ((cam->camPos.z + t * fwd.z) - centerZ);\n')],
+ 'camptr + t uses camForward': [('            f32 camX = CurWavePatchCamera->camPos.x;\n'
+                                 '            f32 camZ = CurWavePatchCamera->camPos.z;\n'
+                                 '\n',
+                                 '            Camera* cam = CurWavePatchCamera;\n\n'),
+                                ('centerX = camX + t * dir.x;', 'centerX = cam->camPos.x + t * dir.x;'),
+                                ('centerZ = camZ + t * dir.z;', 'centerZ = cam->camPos.z + t * dir.z;'),
+                                ('                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                 '(straightDown - blendStart);\n'
+                                 '                blend = blend * blend;\n'
+                                 '                t = h / -fwd.y;\n'
+                                 '                centerX += blend * ((camX + t * fwd.x) - centerX);\n'
+                                 '                centerZ += blend * ((camZ + t * fwd.z) - centerZ);\n',
+                                 '                blend = (-CurWavePatchCamera->camForward.y - blendStart) / '
+                                 '(straightDown - blendStart);\n'
+                                 '                blend = blend * blend;\n'
+                                 '                t = h / -CurWavePatchCamera->camForward.y;\n'
+                                 '                centerX += blend * ((cam->camPos.x + t * fwd.x) - centerX);\n'
+                                 '                centerZ += blend * ((cam->camPos.z + t * fwd.z) - centerZ);\n')]}
 
 TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded from an earlier agent's scratch file",
  'colx_after_vz': "2026-12-04: 180/51 against the source's 180/46; seeded from an earlier agent's scratch file",
@@ -1567,7 +2047,7 @@ TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded
  'no first x, init from expr': "2026-12-07: 84/15 against the source's 84/15",
  'no first x, init from start': "2026-12-07: 84/15 against the source's 84/15",
  'x+64 col+1 in for': "2026-12-07: 84/15 against the source's 84/15",
- 'down point before blend': "2026-12-07: 84/15 against the source's 76/15",
+ 'down point before blend': "2026-12-08: 19/0 against the source's 11/0",
  'fwd reads before blend': "2026-12-07: 84/15 against the source's 76/15",
  'cam locals after normalize': "2026-12-07: 154/44 against the source's 76/15",
  'pos copy=0 h=0 targetfirst=0': "2026-12-07: 210/159 against the source's 76/15",
@@ -1599,6 +2079,34 @@ TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded
  'blend lerp form': "2026-12-08: 76/15 against the source's 76/15",
  'blend mul right': "2026-12-08: 76/15 against the source's 76/15",
  'blend t fwd first': "2026-12-08: 76/15 against the source's 76/15",
- 'blend dir reuse': "2026-12-08: 84/15 against the source's 76/15",
+ 'blend dir reuse': "2026-12-08: 19/0 against the source's 11/0",
  'blend dir reuse after': "2026-12-08: 76/15 against the source's 76/15",
- 'blend down vec': "2026-12-08: 218/159 against the source's 76/15"}
+ 'blend down vec': "2026-12-08: 218/159 against the source's 76/15",
+ 'target in fwd first': "2026-12-08: 40/20 against the source's 11/0",
+ 'target in dir y too': "2026-12-08: 19/0 against the source's 11/0",
+ 'd for t': "2026-12-08: 11/0 against the source's 11/0",
+ 'd for t first': "2026-12-08: 19/0 against the source's 11/0",
+ 'lerp 1-blend': "2026-12-08: 19/6 against the source's 11/0",
+ 'blend from fwd.y': "2026-12-08: 30/5 against the source's 11/0",
+ 'no camX camZ': "2026-12-08: 19/0 against the source's 11/0",
+ 'cam pointer': "2026-12-08: 22/0 against the source's 11/0",
+ 'nocam + t first': "2026-12-08: 27/0 against the source's 11/0",
+ 'nocam + target in dir first': "2026-12-08: 27/0 against the source's 11/0",
+ 'nocam + target in dx dz first': "2026-12-08: 27/0 against the source's 11/0",
+ 'nocam + target in fwd first': "2026-12-08: 42/22 against the source's 11/0",
+ 'nocam + target in dir y too': "2026-12-08: 27/0 against the source's 11/0",
+ 'nocam + d for t': "2026-12-08: 19/0 against the source's 11/0",
+ 'nocam + d for t first': "2026-12-08: 27/0 against the source's 11/0",
+ 'nocam + lerp 1-blend': "2026-12-08: 27/6 against the source's 11/0",
+ 'nocam + blend from fwd.y': "2026-12-08: 30/5 against the source's 11/0",
+ 'nocam + t uses camForward': "2026-12-08: 25/6 against the source's 11/0",
+ 'camptr + t first': "2026-12-08: 30/0 against the source's 11/0",
+ 'camptr + target in dir first': "2026-12-08: 30/0 against the source's 11/0",
+ 'camptr + target in dx dz first': "2026-12-08: 30/0 against the source's 11/0",
+ 'camptr + target in fwd first': "2026-12-08: 42/21 against the source's 11/0",
+ 'camptr + target in dir y too': "2026-12-08: 30/0 against the source's 11/0",
+ 'camptr + d for t': "2026-12-08: 22/0 against the source's 11/0",
+ 'camptr + d for t first': "2026-12-08: 30/0 against the source's 11/0",
+ 'camptr + lerp 1-blend': "2026-12-08: 30/6 against the source's 11/0",
+ 'camptr + blend from fwd.y': "2026-12-08: 35/5 against the source's 11/0",
+ 'camptr + t uses camForward': "2026-12-08: 32/6 against the source's 11/0"}
