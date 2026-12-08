@@ -136,7 +136,287 @@ VARIANTS = {'w_early_used': [('    weight = 0.75f * (1.0f - t);\n', ''),
  'print_z_f64': [('    DEBUG_PRINT("move z %d\\n", (int)moveZ);\n', '    DEBUG_PRINT("move z %f\\n", (f64)moveZ);\n')],
  'print_z_float': [('    DEBUG_PRINT("move z %d\\n", (int)moveZ);\n',
                     '    DEBUG_PRINT("move z %f\\n", (float)moveZ);\n')],
- 'print_z_none': [('    DEBUG_PRINT("move z %d\\n", (int)moveZ);\n', '')]}
+ 'print_z_none': [('    DEBUG_PRINT("move z %d\\n", (int)moveZ);\n', '')],
+ 'interleave': [('    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+                 '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+                 '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+                 '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+                 '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+                 '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n'
+                 '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n',
+                 '    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+                 '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+                 '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+                 '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+                 '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+                 '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n'
+                 '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n')],
+ 'adds_zyx': [('    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+               '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+               '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n'
+               '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n',
+               '    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+               '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+               '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+               '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n')],
+ 'adds_yzx': [('    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+               '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+               '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n'
+               '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n',
+               '    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+               '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+               '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+               '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n')],
+ 'adds_yxz': [('    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+               '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+               '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n'
+               '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n',
+               '    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+               '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+               '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n'
+               '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n')],
+ 'adds_xzy': [('    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+               '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+               '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n'
+               '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n',
+               '    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+               '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+               '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n'
+               '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+               '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n')],
+ 'numTracks_first': [('    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+                      '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+                      '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+                      '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+                      '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+                      '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n'
+                      '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n',
+                      '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n'
+                      '    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+                      '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+                      '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+                      '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+                      '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+                      '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n')],
+ 'numTracks_mid': [('    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+                    '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+                    '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+                    '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+                    '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+                    '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n'
+                    '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n',
+                    '    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+                    '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+                    '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+                    '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n'
+                    '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+                    '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+                    '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n')],
+ 'abd_set_pelvis_assign': [('    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+                            '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+                            '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+                            '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+                            '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+                            '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n'
+                            '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n',
+                            '    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n'
+                            '    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;\n'
+                            '    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;\n'
+                            '    slot->bones[BONE_ABDOMEN].pos.x = slot->bones[BONE_ABDOMEN].pos.x + moveX;\n'
+                            '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+                            '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n'
+                            '    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n')],
+ 'ptr_loop': [('void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+               'eventFrame, f32 lean) {\n',
+               'static inline void MoveBonePos(BoneFrame* bone, f32 x, f32 y, f32 z) {\n'
+               '    bone->pos.x += x;\n'
+               '    bone->pos.y += y;\n'
+               '    bone->pos.z += z;\n'
+               '}\n'
+               '\n'
+               'void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+               'eventFrame, f32 lean) {\n'),
+              ('        slot->bones[track].pos.x += moveX;\n'
+               '        slot->bones[track].pos.y += moveY;\n'
+               '        slot->bones[track].pos.z += moveZ;\n',
+               '        MoveBonePos(&slot->bones[track], moveX, moveY, moveZ);\n')],
+ 'ptr_loop_abd': [('void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+                   'eventFrame, f32 lean) {\n',
+                   'static inline void MoveBonePos(BoneFrame* bone, f32 x, f32 y, f32 z) {\n'
+                   '    bone->pos.x += x;\n'
+                   '    bone->pos.y += y;\n'
+                   '    bone->pos.z += z;\n'
+                   '}\n'
+                   '\n'
+                   'void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+                   'eventFrame, f32 lean) {\n'),
+                  ('        slot->bones[track].pos.x += moveX;\n'
+                   '        slot->bones[track].pos.y += moveY;\n'
+                   '        slot->bones[track].pos.z += moveZ;\n',
+                   '        MoveBonePos(&slot->bones[track], moveX, moveY, moveZ);\n'),
+                  ('    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+                   '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+                   '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n',
+                   '    MoveBonePos(&slot->bones[BONE_ABDOMEN], moveX, moveY, moveZ);\n')],
+ 'ptr_all': [('void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+              'eventFrame, f32 lean) {\n',
+              'static inline void MoveBonePos(BoneFrame* bone, f32 x, f32 y, f32 z) {\n'
+              '    bone->pos.x += x;\n'
+              '    bone->pos.y += y;\n'
+              '    bone->pos.z += z;\n'
+              '}\n'
+              '\n'
+              'void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+              'eventFrame, f32 lean) {\n'),
+             ('        slot->bones[track].pos.x += moveX;\n'
+              '        slot->bones[track].pos.y += moveY;\n'
+              '        slot->bones[track].pos.z += moveZ;\n',
+              '        MoveBonePos(&slot->bones[track], moveX, moveY, moveZ);\n'),
+             ('    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+              '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+              '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n',
+              '    MoveBonePos(&slot->bones[BONE_ABDOMEN], moveX, moveY, moveZ);\n'),
+             ('    slot->bones[BONE_LEFT_THIGH].pos.x += moveX;\n'
+              '    slot->bones[BONE_LEFT_THIGH].pos.y += moveY;\n'
+              '    slot->bones[BONE_LEFT_THIGH].pos.z += moveZ;\n'
+              '    slot->bones[BONE_RIGHT_THIGH].pos.x += moveX;\n'
+              '    slot->bones[BONE_RIGHT_THIGH].pos.y += moveY;\n'
+              '    slot->bones[BONE_RIGHT_THIGH].pos.z += moveZ;\n'
+              '    if (lean < 0.0f)',
+              '    MoveBonePos(&slot->bones[BONE_LEFT_THIGH], moveX, moveY, moveZ);\n'
+              '    MoveBonePos(&slot->bones[BONE_RIGHT_THIGH], moveX, moveY, moveZ);\n'
+              '    if (lean < 0.0f)')],
+ 'ptr_loop_thl': [('void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+                   'eventFrame, f32 lean) {\n',
+                   'static inline void MoveBonePos(BoneFrame* bone, f32 x, f32 y, f32 z) {\n'
+                   '    bone->pos.x += x;\n'
+                   '    bone->pos.y += y;\n'
+                   '    bone->pos.z += z;\n'
+                   '}\n'
+                   '\n'
+                   'void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+                   'eventFrame, f32 lean) {\n'),
+                  ('        slot->bones[track].pos.x += moveX;\n'
+                   '        slot->bones[track].pos.y += moveY;\n'
+                   '        slot->bones[track].pos.z += moveZ;\n',
+                   '        MoveBonePos(&slot->bones[track], moveX, moveY, moveZ);\n'),
+                  ('    slot->bones[BONE_LEFT_THIGH].pos.x += moveX;\n'
+                   '    slot->bones[BONE_LEFT_THIGH].pos.y += moveY;\n'
+                   '    slot->bones[BONE_LEFT_THIGH].pos.z += moveZ;\n'
+                   '    slot->bones[BONE_RIGHT_THIGH].pos.x += moveX;\n'
+                   '    slot->bones[BONE_RIGHT_THIGH].pos.y += moveY;\n'
+                   '    slot->bones[BONE_RIGHT_THIGH].pos.z += moveZ;\n'
+                   '    if (lean < 0.0f)',
+                   '    MoveBonePos(&slot->bones[BONE_LEFT_THIGH], moveX, moveY, moveZ);\n'
+                   '    MoveBonePos(&slot->bones[BONE_RIGHT_THIGH], moveX, moveY, moveZ);\n'
+                   '    if (lean < 0.0f)')],
+ 'idx_loop': [('void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+               'eventFrame, f32 lean) {\n',
+               'static inline void MoveBonePos(PoseSlot* slot, s32 i, f32 x, f32 y, f32 z) {\n'
+               '    slot->bones[i].pos.x += x;\n'
+               '    slot->bones[i].pos.y += y;\n'
+               '    slot->bones[i].pos.z += z;\n'
+               '}\n'
+               '\n'
+               'void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+               'eventFrame, f32 lean) {\n'),
+              ('        slot->bones[track].pos.x += moveX;\n'
+               '        slot->bones[track].pos.y += moveY;\n'
+               '        slot->bones[track].pos.z += moveZ;\n',
+               '        MoveBonePos(slot, track, moveX, moveY, moveZ);\n')],
+ 'idx_loop_abd': [('void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+                   'eventFrame, f32 lean) {\n',
+                   'static inline void MoveBonePos(PoseSlot* slot, s32 i, f32 x, f32 y, f32 z) {\n'
+                   '    slot->bones[i].pos.x += x;\n'
+                   '    slot->bones[i].pos.y += y;\n'
+                   '    slot->bones[i].pos.z += z;\n'
+                   '}\n'
+                   '\n'
+                   'void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+                   'eventFrame, f32 lean) {\n'),
+                  ('        slot->bones[track].pos.x += moveX;\n'
+                   '        slot->bones[track].pos.y += moveY;\n'
+                   '        slot->bones[track].pos.z += moveZ;\n',
+                   '        MoveBonePos(slot, track, moveX, moveY, moveZ);\n'),
+                  ('    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+                   '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+                   '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n',
+                   '    MoveBonePos(slot, BONE_ABDOMEN, moveX, moveY, moveZ);\n')],
+ 'idx_all': [('void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+              'eventFrame, f32 lean) {\n',
+              'static inline void MoveBonePos(PoseSlot* slot, s32 i, f32 x, f32 y, f32 z) {\n'
+              '    slot->bones[i].pos.x += x;\n'
+              '    slot->bones[i].pos.y += y;\n'
+              '    slot->bones[i].pos.z += z;\n'
+              '}\n'
+              '\n'
+              'void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+              'eventFrame, f32 lean) {\n'),
+             ('        slot->bones[track].pos.x += moveX;\n'
+              '        slot->bones[track].pos.y += moveY;\n'
+              '        slot->bones[track].pos.z += moveZ;\n',
+              '        MoveBonePos(slot, track, moveX, moveY, moveZ);\n'),
+             ('    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+              '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+              '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n',
+              '    MoveBonePos(slot, BONE_ABDOMEN, moveX, moveY, moveZ);\n'),
+             ('    slot->bones[BONE_LEFT_THIGH].pos.x += moveX;\n'
+              '    slot->bones[BONE_LEFT_THIGH].pos.y += moveY;\n'
+              '    slot->bones[BONE_LEFT_THIGH].pos.z += moveZ;\n'
+              '    slot->bones[BONE_RIGHT_THIGH].pos.x += moveX;\n'
+              '    slot->bones[BONE_RIGHT_THIGH].pos.y += moveY;\n'
+              '    slot->bones[BONE_RIGHT_THIGH].pos.z += moveZ;\n'
+              '    if (lean < 0.0f)',
+              '    MoveBonePos(slot, BONE_LEFT_THIGH, moveX, moveY, moveZ);\n'
+              '    MoveBonePos(slot, BONE_RIGHT_THIGH, moveX, moveY, moveZ);\n'
+              '    if (lean < 0.0f)')],
+ 'idx_loop_thl': [('void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+                   'eventFrame, f32 lean) {\n',
+                   'static inline void MoveBonePos(PoseSlot* slot, s32 i, f32 x, f32 y, f32 z) {\n'
+                   '    slot->bones[i].pos.x += x;\n'
+                   '    slot->bones[i].pos.y += y;\n'
+                   '    slot->bones[i].pos.z += z;\n'
+                   '}\n'
+                   '\n'
+                   'void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 '
+                   'eventFrame, f32 lean) {\n'),
+                  ('        slot->bones[track].pos.x += moveX;\n'
+                   '        slot->bones[track].pos.y += moveY;\n'
+                   '        slot->bones[track].pos.z += moveZ;\n',
+                   '        MoveBonePos(slot, track, moveX, moveY, moveZ);\n'),
+                  ('    slot->bones[BONE_LEFT_THIGH].pos.x += moveX;\n'
+                   '    slot->bones[BONE_LEFT_THIGH].pos.y += moveY;\n'
+                   '    slot->bones[BONE_LEFT_THIGH].pos.z += moveZ;\n'
+                   '    slot->bones[BONE_RIGHT_THIGH].pos.x += moveX;\n'
+                   '    slot->bones[BONE_RIGHT_THIGH].pos.y += moveY;\n'
+                   '    slot->bones[BONE_RIGHT_THIGH].pos.z += moveZ;\n'
+                   '    if (lean < 0.0f)',
+                   '    MoveBonePos(slot, BONE_LEFT_THIGH, moveX, moveY, moveZ);\n'
+                   '    MoveBonePos(slot, BONE_RIGHT_THIGH, moveX, moveY, moveZ);\n'
+                   '    if (lean < 0.0f)')]}
 
 TRIED = {'w_early_used': "2026-12-04: 93/15 against the source's 68/2; seeded from an earlier agent's scratch file",
  'w_early': "2026-12-04: 94/16 against the source's 68/2; seeded from an earlier agent's scratch file",
@@ -156,17 +436,28 @@ TRIED = {'w_early_used': "2026-12-04: 93/15 against the source's 68/2; seeded fr
  'rev_ternary': "2026-12-04: 103/2 against the source's 68/2; seeded from an earlier agent's scratch file",
  'rev_i': "2026-12-04: 88/2 against the source's 68/2; seeded from an earlier agent's scratch file",
  'rev_track': "2026-12-04: 122/15 against the source's 68/2; seeded from an earlier agent's scratch file",
- 'before dx': "2026-12-04: 89/10 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch (a copy of the parameter)",
- 'before newDist': "2026-12-04: 75/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch (a copy of the parameter)",
- 'before scale': "2026-12-04: 75/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch (a copy of the parameter)",
- 'before moveY': "2026-12-04: 75/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch (a copy of the parameter)",
- 'before moveX': "2026-12-04: 71/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch (a copy of the parameter)",
- 'before moveZ': "2026-12-04: 47/0 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch (a copy of the parameter)",
- 'before t': "2026-12-04: 71/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch (a copy of the parameter)",
- 'before lenSqA': "2026-12-04: 71/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch (a copy of the parameter)",
- 'before lenSqB': "2026-12-04: 69/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch (a copy of the parameter)",
- 'before weight': "2026-12-04: 68/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch (a copy of the parameter)",
- 'before hintZ': "2026-12-04: 68/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch (a copy of the parameter)",
+ 'before dx': "2026-12-04: 89/10 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch (a "
+              'copy of the parameter)',
+ 'before newDist': "2026-12-04: 75/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch "
+                   '(a copy of the parameter)',
+ 'before scale': "2026-12-04: 75/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch "
+                 '(a copy of the parameter)',
+ 'before moveY': "2026-12-04: 75/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch "
+                 '(a copy of the parameter)',
+ 'before moveX': "2026-12-04: 71/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch "
+                 '(a copy of the parameter)',
+ 'before moveZ': "2026-12-04: 47/0 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch "
+                 '(a copy of the parameter)',
+ 'before t': "2026-12-04: 71/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch (a "
+             'copy of the parameter)',
+ 'before lenSqA': "2026-12-04: 71/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch "
+                  '(a copy of the parameter)',
+ 'before lenSqB': "2026-12-04: 69/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch "
+                  '(a copy of the parameter)',
+ 'before weight': "2026-12-04: 68/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch "
+                  '(a copy of the parameter)',
+ 'before hintZ': "2026-12-04: 68/2 against the source's 68/2; seeded from an earlier agent's scratch file; fakematch "
+                 '(a copy of the parameter)',
  'dp_track': "2026-12-06: 183/15 against the source's 39/2",
  'dp_weight_loop': "2026-12-06: 41/4 against the source's 39/2",
  'dp_numTracks': "2026-12-06: 39/2 against the source's 39/2",
@@ -179,4 +470,20 @@ TRIED = {'w_early_used': "2026-12-04: 93/15 against the source's 68/2; seeded fr
  'print_z_void': "2026-12-06: 79/2 against the source's 39/2",
  'print_z_f64': "2026-12-06: 79/2 against the source's 39/2",
  'print_z_float': "2026-12-06: 79/2 against the source's 39/2",
- 'print_z_none': "2026-12-06: 79/2 against the source's 39/2"}
+ 'print_z_none': "2026-12-06: 79/2 against the source's 39/2",
+ 'interleave': "2026-12-08: 95/12 against the source's 68/2",
+ 'adds_zyx': "2026-12-08: 83/13 against the source's 68/2",
+ 'adds_yzx': "2026-12-08: 87/19 against the source's 68/2",
+ 'adds_yxz': "2026-12-08: 88/19 against the source's 68/2",
+ 'adds_xzy': "2026-12-08: 75/10 against the source's 68/2",
+ 'numTracks_first': "2026-12-08: 110/24 against the source's 68/2",
+ 'numTracks_mid': "2026-12-08: 89/29 against the source's 68/2",
+ 'abd_set_pelvis_assign': "2026-12-08: 68/2 against the source's 68/2",
+ 'ptr_loop': "2026-12-08: 203/16 against the source's 68/2",
+ 'ptr_loop_abd': "2026-12-08: 247/56 against the source's 68/2",
+ 'ptr_all': "2026-12-08: 259/80 against the source's 68/2",
+ 'ptr_loop_thl': "2026-12-08: 215/40 against the source's 68/2",
+ 'idx_loop': "2026-12-08: 68/2 against the source's 68/2",
+ 'idx_loop_abd': "2026-12-08: 70/4 against the source's 68/2",
+ 'idx_all': "2026-12-08: 70/4 against the source's 68/2",
+ 'idx_loop_thl': "2026-12-08: 68/2 against the source's 68/2"}

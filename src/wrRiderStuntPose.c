@@ -69,6 +69,8 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // pelvis and no numTracks local. On GWRJ01, k or lean inline or set from an inline helper move lean or k into a
 // volatile register (k inline: 78 and 21 masked, but the products then read up.x * k), none of which helps here
 // (98 to 124); statement orders (3000 sampled) and Vecs for the old position, dx/dy/dz or the moves don't fix it there.
+// 2026-12-08: the pelvis block has no expression propagation to undo (lean and k are read three times, dx/dy/dz
+// twice), and `mwcc_whatif.py` finds no propagation, CSE, value numbering or kept copy that brings it closer.
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
@@ -289,6 +291,9 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // parameter copy would keep it) is worse (364). Also no gain: the right hint through the pointers or elbow only,
 // offZ before offY, the elbow position's adds in other groupings, lean written into each offset, the pointers
 // assigned before dx or k (see the ledger). `mwcc_sched.py`'s best orders compiled: 294/72 at best.
+// LeanRiderPoseBySlipMaybe has the same `offX = lean * jetSki->leftDir.x;` read once before any store, and there
+// the original does forward it (reversing that propagation moves instructions, 68/2 to 76/8), so offX's
+// propagation here is likely the original's too, and f6/f7/f8 are not evidence against it.
 s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
@@ -693,6 +698,13 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
 // moveZ, moveY, moveX in that order, gives 39 wrong lines and gives lean and moveZ their registers without the
 // copy, but the cast compiles to an fctiwz and stfd that the original doesn't have, so it is not the source;
 // (void), (float), (f64) or no cast give 79 (see the ledger).
+// 2026-12-08: offX's propagation into the pelvis's += is the original's (reversing it: 76/8). The lead now:
+// `mwcc_whatif.py` keeping the copy of the second moveX from its CSE temp (moveX is read once in its block, by the
+// abdomen's +=, so it is propagated there and the CSE leaves `moveX = temp`, which the backend's copy propagation
+// removes) gives every instruction and lean's f31 (55 wrong lines, 0 masked; the copy of 1.0f that value numbering
+// makes for the loop test, kept, does the same). Not propagating moveX at all gives 68: only the kept copy helps. No spelling
+// found keeps it: the abdomen's += and the moves in other orders or interleaved, weight at each place around them,
+// an inline helper for the bones' += (see the ledger).
 void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, f32 lean) {
     f32 dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;
     f32 dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;
