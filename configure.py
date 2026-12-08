@@ -549,7 +549,7 @@ config.libs = [
             Object(Matching, "wrWeather.c"),
             Object(NonMatching, "wrTutorial.c"),
             Object(Matching, "wrResult.c"),
-            Object(NonMatching, "wrjetskidraw.c"),
+            Object(Matching, "wrjetskidraw.c"),
         ],
     ),
     DolphinLib(

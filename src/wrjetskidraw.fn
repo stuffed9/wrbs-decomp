@@ -1,6 +1,6 @@
 // Included by wrjetskidraw.c. The game's strings have "wrjetskidraw.fn" as the __FILE__ of
 // initJetDolphin's last panic, and they come before the strings of wrjetskidraw.c, so this file
-// was included near the top. Only this function is known to come from it.
+// was included near the top. Only InitRiderDolphin is known to come from it.
 
 // TODO: fabricated name. The OSPanic line, 1665, says that the original file was much longer.
 void InitRiderDolphin(void) {
@@ -13,3 +13,121 @@ void InitRiderDolphin(void) {
         OSPanic(__FILE__, 1665, "initJetDolphin: error, cannot allocate memory\n");
     }
 }
+
+// TODO: fabricated. Copies of LerpAnimFrame and UpdateDolphinModeAnim that nothing calls, so the
+// linker strips them. The constants of those two functions come right after InitRiderDolphin's
+// 1.2f in .sdata2, long before the functions themselves in .text, so their code was compiled here
+// first: probably an older version of the rider's dolphin code in this file. Their bodies are
+// unknown; these copies give the original's constants in its order.
+static void StrippedLerpAnimFrame(AnimFrame* out, AnimFrame* a, AnimFrame* b, f32 t) {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 ux;
+    f32 uy;
+    f32 uz;
+    f32 lenSq;
+    f32 scale;
+
+    out->pos[0] = a->pos[0] + t * (b->pos[0] - a->pos[0]);
+    out->pos[1] = a->pos[1] + t * (b->pos[1] - a->pos[1]);
+    out->pos[2] = a->pos[2] + t * (b->pos[2] - a->pos[2]);
+
+    x = a->dir[0] + t * (b->dir[0] - a->dir[0]);
+    y = a->dir[1] + t * (b->dir[1] - a->dir[1]);
+    z = a->dir[2] + t * (b->dir[2] - a->dir[2]);
+    if ((lenSq = x * x + y * y + z * z) != 0.0f) {
+        scale = 1.0f / sqrtf(lenSq);
+        dx = scale * x;
+        dy = scale * y;
+        dz = scale * z;
+
+        x = a->up[0] + t * (b->up[0] - a->up[0]);
+        y = a->up[1] + t * (b->up[1] - a->up[1]);
+        z = a->up[2] + t * (b->up[2] - a->up[2]);
+        if ((lenSq = x * x + y * y + z * z) != 0.0f) {
+            scale = 1.0f / sqrtf(lenSq);
+            ux = scale * x;
+            uy = scale * y;
+            uz = scale * z;
+
+            x = uy * dz - uz * dy;
+            y = uz * dx - ux * dz;
+            z = ux * dy - uy * dx;
+            if ((lenSq = x * x + y * y + z * z) != 0.0f) {
+                scale = 1.0f / sqrtf(lenSq);
+                x *= scale;
+                y *= scale;
+                z *= scale;
+                out->up[0] = (dy * z - dz * y) / (1.0f / 127);
+                out->up[1] = (dz * x - dx * z) / (1.0f / 127);
+                out->up[2] = (dx * y - dy * x) / (1.0f / 127);
+                out->dir[0] = dx / (1.0f / 127);
+                out->dir[1] = dy / (1.0f / 127);
+                out->dir[2] = dz / (1.0f / 127);
+            }
+        }
+    }
+}
+
+static void StrippedUpdateDolphinModeAnim(void) {
+    s32 i;
+    AnimFrame* frame;
+    AnimalStruct* dolphin;
+    f32 speed;
+    s32 numFrames;
+    f32 frac;
+    AnimData** anims;
+    AnimFrame* frames;
+    AnimFrame tmp;
+    Mtx base;
+    Mtx m;
+    s16 type;
+
+    dolphin = &RiderDolphin;
+    type = dolphin->type;
+    anims = AnimalDefinitions[type].anims;
+    speed = (5.0f + JetSkis[0].curSpeed) / 25.0f;
+    if (speed > 1.0f) {
+        speed = 1.0f;
+    }
+    DolphinAnimTime += speed;
+    numFrames = AnimalDefinitions[type].anims[dolphin->animIdx]->tracks[0]->numFrames;
+    if (DolphinAnimTime >= numFrames) {
+        DolphinAnimTime = 0.0f;
+    }
+    dolphin->animFrame = DolphinAnimTime;
+    frac = DolphinAnimTime - dolphin->animFrame;
+    frame = &tmp;
+    PSMTXCopy(JetSkiPartModelViewMtxsPerWindow[0][19], base);
+    for (i = 0; i < 6; i++) {
+        frames = anims[dolphin->animIdx]->tracks[i]->frames;
+        if (frac == 0.0f) {
+            frame = &frames[dolphin->animFrame];
+        } else {
+            StrippedLerpAnimFrame(frame, &frames[dolphin->animFrame], &frames[(dolphin->animFrame + 1) % numFrames], frac);
+        }
+        if (i == 0) {
+            memcpy(&DolphinGripFrame, frame, sizeof(AnimFrame));
+        } else if (i == 1) {
+            memcpy(&DolphinSaddleFrame, frame, sizeof(AnimFrame));
+        }
+        m[0][2] = (1.0f / 127) * frame->dir[0];
+        m[1][2] = (1.0f / 127) * frame->dir[1];
+        m[2][2] = (1.0f / 127) * frame->dir[2];
+        m[0][1] = (1.0f / 127) * frame->up[0];
+        m[1][1] = (1.0f / 127) * frame->up[1];
+        m[2][1] = (1.0f / 127) * frame->up[2];
+        m[0][0] = m[1][1] * m[2][2] - m[2][1] * m[1][2];
+        m[1][0] = m[2][1] * m[0][2] - m[0][1] * m[2][2];
+        m[2][0] = m[0][1] * m[1][2] - m[1][1] * m[0][2];
+        m[0][3] = (1.0f / 16) * frame->pos[0];
+        m[1][3] = (1.0f / 16) * frame->pos[1];
+        m[2][3] = (1.0f / 16) * frame->pos[2];
+        PSMTXConcat(base, m, dolphin->mtxs[PlayerWindowToRender][i]);
+    }
+}
+

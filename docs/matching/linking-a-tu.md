@@ -5,6 +5,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 1. All functions at 100%.
    If they are and `.text` still isn't, the function order is wrong.
+   objdiff scores each function alone, so check the order of the linked ELF with `powerpc-eabi-nm -n` against symbols.txt (wrjetskidraw had three functions out of place with every function at 100%).
 2. Remove unused declarations or includes that emit data.
 3. Split the TU's data sections in splits.txt and map our symbols to the originals in objdiff.
    Every section our `.o` has needs a split, `.rodata` and `.sdata2` too: without one, the TU's constants are linked twice, once from our `.o` and once from the auto-split file (wrRiderCpu and wrRiderReward: `.sdata2` 0x60 too big, and a `multiply-defined` error for a non-static `.rodata` table).
@@ -73,4 +74,4 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    With all of this, 79.1% of all data.
    `.sdata2` constants in another order come from the compile order (see "`.sdata2` constants and compile order" in [data-and-sections.md](data-and-sections.md)); `tools/sdata2_order.py` shows where.
    That put the `.sdata2` of wrRider, wrRiderPose, wrRiderStuntPose and wrRaceSfx in order, and they are split.
-   Left: wrMain's `.data` and wrRaceLogic's hold the jump tables of `main` and UpdatePlayerStuntModeProgress, which don't match yet; the `.sdata2` of wave, waveBG, wrRaceLogic, wrMainMenu and wrjetskidraw still have constants in another order; and wrRaceLogic's `.bss` misses 16 bytes before `PendingTurboMeterGain`.
+   Left: wrMain's `.data` and wrRaceLogic's hold the jump tables of `main` and UpdatePlayerStuntModeProgress, which don't match yet; the `.sdata2` of wave, waveBG, wrRaceLogic and wrMainMenu still have constants in another order; and wrRaceLogic's `.bss` misses 16 bytes before `PendingTurboMeterGain`.

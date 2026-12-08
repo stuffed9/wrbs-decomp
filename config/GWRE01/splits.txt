@@ -505,6 +505,8 @@ wrjetskidraw.c:
 	.data       start:0x8033C940 end:0x8033F028
 	.bss        start:0x8065AA90 end:0x8065D188
 	.sdata      start:0x80690E58 end:0x80690E60
+	.sbss       start:0x80691D90 end:0x80691DC8
+	.sdata2     start:0x806941C8 end:0x80694230
 
 wrjetskishadow.c:
 	.text       start:0x80103A74 end:0x8010439C

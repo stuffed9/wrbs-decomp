@@ -25,8 +25,6 @@
 extern JetSki JetSkis[];
 extern GXTexMapID TexMapIds[];
 extern GXTexCoordID TexCoordIds[];
-extern s32 jsrtplusFileEntryNum;
-extern u32 JsrtplusFileSize;
 extern s32 LoadFileInProgress;
 extern u32 AramAllocCursor;
 extern u16 RiderDrawnDrawSyncToken;
@@ -209,38 +207,41 @@ DVDFileInfo JsrtplusFileInfos[8]; // 0x2518
 // The bone of each lod 0 object, or -1 for the view matrix
 s8 JetSkiLod0ObjBoneIdx[5] = { -1, 10, 17, 18, 19 };
 
-// .sbss
+// .sbss: all globals, which MWCC puts in reverse declaration order
 
-s32 DrawJetSkiCharIdx;
+u16 MenuJetSkiPickPending[4];
+u16 MenuJetSkiDrawnAfterPick;
+u8 MenuJetSkiAlpha;
+QvStruct* CurJetSkiQv;
+Scene* DrawJetSkiScene;
+GeomStruct* DrawJetSkiCurGeom;
+u32 JsrtplusFileSize;
+s32 jsrtplusFileEntryNum;
+s32 MenuJetSkiReloadDelay;
+f32 DolphinAnimTime;
+TEXPalettePtr JetSkiBodySpecTpl;
+TEXPalettePtr JetSkiSpecTpl;
 u8 DeferCloseCamRiderPerWindow[4];
+s32 DrawJetSkiCharIdx;
+
 extern s32 lbl_80691324;
 extern FileContents courseEnvFileContents[];
 extern AnimalDefinition* AnimalDefinitions;
-extern QvStruct* CurJetSkiQv;
 extern QvStruct AnimalQvStructArray[];
-extern f32 DolphinAnimTime;
 extern Mtx44 FullscreenProjMtxMaybe;
 extern Mtx Player1JetSkiReflectionPartMtxs[20];
 extern f32 CullWallMaxCamYPerCourse[];
 extern s16 CurrentWaterLevel;
 extern GXRenderModeObj* pRenderMode;
 extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
-extern u16 MenuJetSkiDrawnAfterPick;
-extern u16 MenuJetSkiPickPending[4];
 extern AnimFrame DolphinSaddleFrame;
 extern AnimFrame DolphinGripFrame;
-extern GeomStruct* DrawJetSkiCurGeom;
-extern Scene* DrawJetSkiScene;
 extern Scene* CurScenePtr;
 extern TEXPalettePtr CurTexPalette;
 
-static TEXPalettePtr JetSkiSpecTpl;
-static TEXPalettePtr JetSkiBodySpecTpl;
-s32 MenuJetSkiReloadDelay;
-u8 MenuJetSkiAlpha;
-
-// TODO: fabricated. It puts the globals in their order of first use, until the functions that use
-// them first (DrawJetSkis and the others at the start of the file) are written.
+// TODO: fabricated. It puts the globals in their order of first use. Every function is written, and
+// without it RiderDolphin, which InitRiderDolphin in wrjetskidraw.fn uses, comes first: so code
+// before InitRiderDolphin in the original .fn file probably used these globals first.
 static void PoolOrderPlaceholder(void) {
     *(s32*)sJetSkiViewPosMtx = 0; // integer stores: a float 0 would put 0.0f first in .sdata2
     JetSkiLodPerWindow[0][0] = 0;
@@ -548,6 +549,24 @@ void SkinRiderVertsPlayer0AfterDrawSync(void) {
     DCStoreRangeNoSync(JetSkis[0].riderVertViewNormal, JetSkis[0].numRiderVerts * sizeof(Vec));
 }
 
+void SkinRiderVertsAllPlayersAfterDrawSync(void) {
+    u16 token;
+
+    for (PlayerWindowToRender = 0; PlayerWindowToRender < NumCharactersInRace; PlayerWindowToRender++) {
+        if (NextGameState == 10 || JetSkiLodPerWindow[PlayerWindowToRender][PlayerWindowToRender] % 4 == 0) {
+            do {
+                token = GXReadDrawSync();
+            } while (token != (&RiderDrawnDrawSyncToken)[PlayerWindowToRender] && token != 0xB000);
+            SkinRiderVertsToViewSpace(PlayerWindowToRender);
+            DCStoreRangeNoSync(JetSkis[PlayerWindowToRender].riderVertViewPos,
+                               JetSkis[PlayerWindowToRender].numRiderVerts * sizeof(Vec));
+            DCStoreRangeNoSync(JetSkis[PlayerWindowToRender].riderVertViewNormal,
+                               JetSkis[PlayerWindowToRender].numRiderVerts * sizeof(Vec));
+        }
+    }
+    PlayerWindowToRender = 0;
+}
+
 // Blends each rider vertex and normal from the view-space matrices of its 1 or 2 bones.
 void SkinRiderVertsToViewSpace(s32 playerIdx) {
     u16 i;
@@ -605,63 +624,6 @@ void SkinRiderVertsToViewSpace(s32 playerIdx) {
     }
 }
 
-void SkinRiderVertsAllPlayersAfterDrawSync(void) {
-    u16 token;
-
-    for (PlayerWindowToRender = 0; PlayerWindowToRender < NumCharactersInRace; PlayerWindowToRender++) {
-        if (NextGameState == 10 || JetSkiLodPerWindow[PlayerWindowToRender][PlayerWindowToRender] % 4 == 0) {
-            do {
-                token = GXReadDrawSync();
-            } while (token != (&RiderDrawnDrawSyncToken)[PlayerWindowToRender] && token != 0xB000);
-            SkinRiderVertsToViewSpace(PlayerWindowToRender);
-            DCStoreRangeNoSync(JetSkis[PlayerWindowToRender].riderVertViewPos,
-                               JetSkis[PlayerWindowToRender].numRiderVerts * sizeof(Vec));
-            DCStoreRangeNoSync(JetSkis[PlayerWindowToRender].riderVertViewNormal,
-                               JetSkis[PlayerWindowToRender].numRiderVerts * sizeof(Vec));
-        }
-    }
-    PlayerWindowToRender = 0;
-}
-
-void InitJetSkiSpecTextures(void) {
-    JetSkiSpecTpl = (TEXPalettePtr)JetSkiSpecTexPalette;
-    UnpackTexPalette(JetSkiSpecTpl);
-    TEXGetGXTexObjFromPalette(JetSkiSpecTpl, &JetSkiSpecTexObj, 0);
-    GXInitTexObjWrapMode(&JetSkiSpecTexObj, GX_CLAMP, GX_CLAMP);
-    JetSkiBodySpecTpl = (TEXPalettePtr)JetSkiBodySpecTexPalette;
-    UnpackTexPalette(JetSkiBodySpecTpl);
-    TEXGetGXTexObjFromPalette(JetSkiBodySpecTpl, &JetSkiBodySpecTexObj, 0);
-    GXInitTexObjWrapMode(&JetSkiBodySpecTexObj, GX_CLAMP, GX_CLAMP);
-}
-
-void InitJetSkiMemory(void) {
-    u16 i;
-
-    for (i = 0; i < NumHumanPlayers; i++) {
-        if (GameKind_80690fe6 == 3) {
-            JetSkiPartModelViewMtxsPerWindow[i] = OSAlloc(20 * sizeof(Mtx) * NumHumanPlayers);
-            JetSkiPartNrmMtxsPerWindow[i] = OSAlloc(20 * sizeof(Mtx33) * NumHumanPlayers);
-        } else {
-            JetSkiPartModelViewMtxsPerWindow[i] = OSAlloc(8 * 20 * sizeof(Mtx));
-            JetSkiPartNrmMtxsPerWindow[i] = OSAlloc(8 * 20 * sizeof(Mtx33));
-        }
-        if (JetSkiPartModelViewMtxsPerWindow[i] == NULL || JetSkiPartNrmMtxsPerWindow[i] == NULL) {
-            OSPanic(__FILE__, 1546, "InitJetSkiMemory(): Can't allocate sJetSkiViewPosMtx memory");
-        }
-    }
-    for (i = 0; i < NumCharactersInRace; i++) {
-        JetSkis[i].poseSlots[0].numBones = JetSkis[i].poseSlots[1].numBones = JetSkis[i].poseSlots[2].numBones = 20;
-        // TODO: the size of a Mtx per bone, not a BoneFrame
-        JetSkis[i].poseSlots[0].bones = OSAlloc(20 * sizeof(Mtx));
-        JetSkis[i].poseSlots[1].bones = OSAlloc(20 * sizeof(Mtx));
-        JetSkis[i].poseSlots[2].bones = OSAlloc(20 * sizeof(Mtx));
-        if (JetSkis[i].poseSlots[0].bones == NULL || JetSkis[i].poseSlots[1].bones == NULL ||
-            JetSkis[i].poseSlots[2].bones == NULL) {
-            OSPanic(__FILE__, 1581, "InitJetSkiMemory(): Can't allocate memory for mtx tables");
-        }
-    }
-}
-
 // The depth of a jetski along the camera's forward axis, and whether it is hidden: behind the
 // camera, out of the visible cells or behind a cull wall.
 // fabricated
@@ -685,7 +647,7 @@ static void GetJetSkiDepthAndHidden(Camera* cam, JetSki* jetSki, f32* dist, vola
 
 // The same in split screen, where only a jetski under the cull walls' top can be hidden by them.
 // fabricated
-static void GetJetSkiDepthAndHiddenMulti(Camera* cam, JetSki* jetSki, f32* dist, volatile s8* hidden) {
+static inline void GetJetSkiDepthAndHiddenMulti(Camera* cam, JetSki* jetSki, f32* dist, volatile s8* hidden) {
     BOOL isHidden = TRUE;
     BOOL outOfView = TRUE;
     BOOL occluded;
@@ -846,6 +808,34 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
     }
 }
 
+void InitJetSkiMemory(void) {
+    u16 i;
+
+    for (i = 0; i < NumHumanPlayers; i++) {
+        if (GameKind_80690fe6 == 3) {
+            JetSkiPartModelViewMtxsPerWindow[i] = OSAlloc(20 * sizeof(Mtx) * NumHumanPlayers);
+            JetSkiPartNrmMtxsPerWindow[i] = OSAlloc(20 * sizeof(Mtx33) * NumHumanPlayers);
+        } else {
+            JetSkiPartModelViewMtxsPerWindow[i] = OSAlloc(8 * 20 * sizeof(Mtx));
+            JetSkiPartNrmMtxsPerWindow[i] = OSAlloc(8 * 20 * sizeof(Mtx33));
+        }
+        if (JetSkiPartModelViewMtxsPerWindow[i] == NULL || JetSkiPartNrmMtxsPerWindow[i] == NULL) {
+            OSPanic(__FILE__, 1546, "InitJetSkiMemory(): Can't allocate sJetSkiViewPosMtx memory");
+        }
+    }
+    for (i = 0; i < NumCharactersInRace; i++) {
+        JetSkis[i].poseSlots[0].numBones = JetSkis[i].poseSlots[1].numBones = JetSkis[i].poseSlots[2].numBones = 20;
+        // TODO: the size of a Mtx per bone, not a BoneFrame
+        JetSkis[i].poseSlots[0].bones = OSAlloc(20 * sizeof(Mtx));
+        JetSkis[i].poseSlots[1].bones = OSAlloc(20 * sizeof(Mtx));
+        JetSkis[i].poseSlots[2].bones = OSAlloc(20 * sizeof(Mtx));
+        if (JetSkis[i].poseSlots[0].bones == NULL || JetSkis[i].poseSlots[1].bones == NULL ||
+            JetSkis[i].poseSlots[2].bones == NULL) {
+            OSPanic(__FILE__, 1581, "InitJetSkiMemory(): Can't allocate memory for mtx tables");
+        }
+    }
+}
+
 // Copies a part of the jetski model file to ARAM: its header is a count, then the file offset of
 // each of its 48 entries. Part 0 is the jetski geometry (4 lods per character), 1 and 2 the
 // jsrtplus colors, 3 the rider skins.
@@ -912,6 +902,17 @@ void CopyJsrgeousToARAM(FileContents* file, s32 part) {
             AramAllocCursor += size;
         }
     }
+}
+
+void InitJetSkiSpecTextures(void) {
+    JetSkiSpecTpl = (TEXPalettePtr)JetSkiSpecTexPalette;
+    UnpackTexPalette(JetSkiSpecTpl);
+    TEXGetGXTexObjFromPalette(JetSkiSpecTpl, &JetSkiSpecTexObj, 0);
+    GXInitTexObjWrapMode(&JetSkiSpecTexObj, GX_CLAMP, GX_CLAMP);
+    JetSkiBodySpecTpl = (TEXPalettePtr)JetSkiBodySpecTexPalette;
+    UnpackTexPalette(JetSkiBodySpecTpl);
+    TEXGetGXTexObjFromPalette(JetSkiBodySpecTpl, &JetSkiBodySpecTexObj, 0);
+    GXInitTexObjWrapMode(&JetSkiBodySpecTexObj, GX_CLAMP, GX_CLAMP);
 }
 
 // The header of jsrtplus.bin: a count, then the file offset of each of its 32 entries

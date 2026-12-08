@@ -70,6 +70,7 @@ Check our order with `powerpc-eabi-nm -n` on the `.o`, and the original's with `
   `tools/sdata2_order.py <unit>` lists the original's constants and ours side by side, each with the functions that use it, and marks where they differ.
 - **A plain `static` function small enough to inline (15 statements or fewer, `CInline.c`) is compiled at its definition too, even when every call is inlined**; the linker strips the copy that nothing calls.
   So a constant used only inside a function, but placed among the constants of functions defined earlier, is in a small helper defined there.
+  The other way round, a `static inline` helper moves its constants into its caller: wrjetskidraw's `12.0f` came after UpdateJetSkiLodsAndViewMatrices' `1000.0f, 250.0f` only with GetJetSkiDepthAndHiddenMulti `static inline`, with the same code.
   Seen here: wrRider's crouch dip `0.01f` sits between UpdateRiderSwayAndLeanMaybe's and SolveHandlebarPoleJointsMaybe's constants, and only a `static` helper defined between them put it there; wrRiderPose's `RiderYawBlend` went from `static inline` to `static` for the same reason.
 - **A `static inline` or `inline` function is not compiled at its definition** (`CInline.c`): its constants come with its first inlined use, in the caller's statement order.
   A non-`static` `inline` function that is called without being inlined is compiled in place if something referenced it earlier, otherwise right after the first function that calls it, with its constants there too.
@@ -94,7 +95,7 @@ Check our order with `powerpc-eabi-nm -n` on the `.o`, and the original's with `
   A `static u8` colour-lerp helper defined there and inlined into DrawRaceRankIndicators puts it there with the same instructions, but every spelling of it grows that function's frame (by 8 to 0x20 bytes), so the original had no such inline.
   A dummy `static` function with a `u32` to `f32` conversion, defined there and called by nothing, gave the original's `.sdata2` and the linker strips it (as quickView's `StrippedQvInit`): wrBuoy linked with it.
   wrStatus linked with two: `248.0f, 41.0f` right after UpdateRaceHudAnimations' `255.0f` are the pulsing yellow `255, 248, 41 * HudPulseFactor` that two later functions write out three times; a plain `static` helper for it, defined there and called at those places, gives the order but adds an `mr` for its return value and 0x10 bytes of frame in DrawHeadIconGridHUD (86 lines), so the dummy is that code, called by nothing.
-  Not solved: LerpAnimFrame's constants in wrjetskidraw.
+  wrjetskidraw linked with copies of LerpAnimFrame and UpdateDolphinModeAnim in `wrjetskidraw.fn`, called by nothing: their constants come right after the .fn's `1.2f`, long before the two functions in `.text`.
   Also wave's `0.0` of `sqrt_800118d0`, the last function of the file, which comes right after WavePatchInit's constants: an `inline` compiled where WavePatchInit calls it without inlining it puts the constant there, but its code too.
 - **A whole-function `asm` turns off the peephole for every function after it in the TU** (SMS): functions at the end of a TU with no record-form instructions (`rlwinm rX; cmpwi rX, 0` instead of `rlwinm.`) and no `lbzu`/`stbu`.
 
