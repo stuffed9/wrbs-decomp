@@ -615,6 +615,18 @@ void MenuItemsTransitionOutUpdateMaybe(MenuItemAnim* items, s16 count, s16 selec
     }
 }
 
+// fabricated: the original's 30.0 and 30.0f come right after MenuItemsTransitionOutUpdateMaybe's constants in
+// .sdata2, and CourseSelectTimeAttackUpdate is their only user.
+static void WeatherItemTransitionOutUpdate(MenuItemAnim* items, s16 selected) {
+    if (CharToCourseTransitionVal < 30.0) {
+        if (1.0f == CharToCourseTransitionVal) {
+            items[selected].shakeWaterPending = 1;
+        }
+        items[selected].progress = 0.1f * CharToCourseTransitionVal;
+        items[selected].value = 0.75f + 0.25f * ((30.0f - CharToCourseTransitionVal) / 30.0f);
+    }
+}
+
 void MenuItemsTransitionInUpdateMaybe(MenuItemAnim* items, s16 count, s16 selected) {
     f32 t;
     s32 i;
@@ -665,6 +677,65 @@ void MenuFadeInUpdate(void) {
     }
     MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
     MenuArrowTransparencyVal = 0.0f;
+}
+
+// fabricated: the fades of the menus' transitions, the siblings of MenuFadeInUpdate that every menu's update
+// wrote out. Their constants come right after MenuFadeInUpdate's in .sdata2, before any of their callers'.
+static void MenuTransitionFadeInUpdate(void) {
+    CharToCourseTransitionVal += 1.0f;
+    if (CharToCourseTransitionVal > 80.0f) {
+        MenuFadeInOutVar = 255.0f * (CharToCourseTransitionVal - 80.0f) / 10.0f;
+    } else {
+        MenuFadeInOutVar = 0;
+    }
+    if (CharToCourseTransitionVal >= 90.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+        MenuTransitionState = 1;
+        InCharacterCustomizeScreen = 0;
+    }
+    MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+    MenuArrowTransparencyVal = 0.0f;
+}
+
+static void MenuTransitionFadeOutUpdate(void) {
+    CharToCourseTransitionVal += 1.0f;
+    if (CharToCourseTransitionVal <= 60.0f) {
+        MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
+    } else {
+        MenuFadeInOutVar = 0;
+    }
+    if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+        if (WentForwardBackwardInMenus == 1) {
+            MenuTransitionState = 10;
+        } else {
+            MenuTransitionState = 11;
+        }
+    }
+    MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+    MenuArrowTransparencyVal = 0.0f;
+}
+
+// Draws the menu movie and copies it to FrameBufCopy, while the menu is faded in enough.
+// fabricated: the movie block that the course and character select screens share.
+// TODO: rect is a guess for the 8 dead frame bytes that every caller has below white (any struct local declared
+// before white and folded away fits).
+static void CopyMovieFrame(void) {
+    struct {
+        s16 x, y, w, h;
+    } rect;
+    GXColor white = { 255, 255, 255, 255 };
+
+    rect.x = 0;
+    rect.y = 5;
+    rect.w = 389;
+    rect.h = 279;
+    if (MenuFadeInOutVar > 128) {
+        Setup2DRenderState();
+        DrawTHPMovie(white);
+        GXSetTexCopySrc(rect.x, rect.y, rect.w, rect.h);
+        GXSetTexCopyDst(rect.w, rect.h, GX_TF_RGB565, GX_FALSE);
+        GXCopyTex(FrameBufCopy, GX_FALSE);
+        GXPixModeSync();
+    }
 }
 
 void EnterInitialMenu(void) {
@@ -2103,38 +2174,13 @@ void CharacterSelectUpdate(void) {
             MenuFadeInUpdate();
             MenuJetSkiAlpha = MenuFadeInOutVar;
         } else {
-            CharToCourseTransitionVal += 1.0f;
-            if (CharToCourseTransitionVal > 80.0f) {
-                MenuFadeInOutVar = 255.0f * (CharToCourseTransitionVal - 80.0f) / 10.0f;
-            } else {
-                MenuFadeInOutVar = 0;
-            }
-            if (CharToCourseTransitionVal >= 90.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
-                MenuTransitionState = 1;
-                InCharacterCustomizeScreen = 0;
-            }
-            MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-            MenuArrowTransparencyVal = 0.0f;
+            MenuTransitionFadeInUpdate();
             MenuItemsTransitionInUpdateMaybe(CharSelectIconAnims, 8, CharSelectCursor);
             MenuJetSkiAlpha = 255;
         }
     } else if (MenuTransitionState == 4) {
         if (InCharacterCustomizeScreen != 0) {
-            CharToCourseTransitionVal += 1.0f;
-            if (CharToCourseTransitionVal <= 60.0f) {
-                MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
-            } else {
-                MenuFadeInOutVar = 0;
-            }
-            if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
-                if (WentForwardBackwardInMenus == 1) {
-                    MenuTransitionState = 10;
-                } else {
-                    MenuTransitionState = 11;
-                }
-            }
-            MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-            MenuArrowTransparencyVal = 0.0f;
+            MenuTransitionFadeOutUpdate();
             MenuItemsTransitionOutUpdateMaybe(CharSelectIconAnims, 8, CharSelectCursor);
         } else {
             MenuFadeInOutVar -= 10;
@@ -2153,37 +2199,12 @@ void CharacterSelectUpdate(void) {
             MenuJetSkiAlpha = MenuFadeInOutVar;
         }
     } else if (MenuTransitionState == 8) {
-        CharToCourseTransitionVal += 1.0f;
-        if (CharToCourseTransitionVal > 80.0f) {
-            MenuFadeInOutVar = 255.0f * (CharToCourseTransitionVal - 80.0f) / 10.0f;
-        } else {
-            MenuFadeInOutVar = 0;
-        }
-        if (CharToCourseTransitionVal >= 90.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
-            MenuTransitionState = 1;
-            InCharacterCustomizeScreen = 0;
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuTransitionFadeInUpdate();
         MenuItemsTransitionInUpdateMaybe(CharSelectIconAnims, 8, CharSelectCursor);
         MenuJetSkiAlpha = MenuFadeInOutVar;
         SavedGameStateTimer = GameStateTimer;
     } else if (MenuTransitionState == 9) {
-        CharToCourseTransitionVal += 1.0f;
-        if (CharToCourseTransitionVal <= 60.0f) {
-            MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
-        } else {
-            MenuFadeInOutVar = 0;
-        }
-        if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
-            if (WentForwardBackwardInMenus == 1) {
-                MenuTransitionState = 10;
-            } else {
-                MenuTransitionState = 11;
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuTransitionFadeOutUpdate();
         MenuItemsTransitionOutUpdateMaybe(CharSelectIconAnims, 8, CharSelectCursor);
         if (InCharacterCustomizeScreen == 0) {
             MenuJetSkiAlpha = MenuFadeInOutVar;
@@ -2507,30 +2528,6 @@ void DrawCharacterSelectCursorCharSprite(void) {
     }
     DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 109, 290, CharSelectCursorCharAnim.progress, CharSelectCursorCharAnim.value);
     CurrentMenuSpritePtr->alpha = 255;
-}
-
-// Draws the menu movie and copies it to FrameBufCopy, while the menu is faded in enough.
-// fabricated: the movie block that the course and character select screens share.
-// TODO: rect is a guess for the 8 dead frame bytes that every caller has below white (any struct local declared
-// before white and folded away fits).
-static void CopyMovieFrame(void) {
-    struct {
-        s16 x, y, w, h;
-    } rect;
-    GXColor white = { 255, 255, 255, 255 };
-
-    rect.x = 0;
-    rect.y = 5;
-    rect.w = 389;
-    rect.h = 279;
-    if (MenuFadeInOutVar > 128) {
-        Setup2DRenderState();
-        DrawTHPMovie(white);
-        GXSetTexCopySrc(rect.x, rect.y, rect.w, rect.h);
-        GXSetTexCopyDst(rect.w, rect.h, GX_TF_RGB565, GX_FALSE);
-        GXCopyTex(FrameBufCopy, GX_FALSE);
-        GXPixModeSync();
-    }
 }
 
 // fabricated: the blinking arrow of the character select, with a named color like DrawStuntModeCourseSelectWeather's.
@@ -2984,21 +2981,7 @@ void CharacterCustomizeUpdate(void) {
             MenuArrowTransparencyVal = 0.0f;
         }
     } else if (MenuTransitionState == 9) {
-        CharToCourseTransitionVal += 1.0f;
-        if (CharToCourseTransitionVal <= 60.0f) {
-            MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
-        } else {
-            MenuFadeInOutVar = 0;
-        }
-        if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
-            if (WentForwardBackwardInMenus == 1) {
-                MenuTransitionState = 10;
-            } else {
-                MenuTransitionState = 11;
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuTransitionFadeOutUpdate();
         MenuJetSkiAlpha = MenuFadeInOutVar;
         return;
     }
@@ -4306,35 +4289,10 @@ void CourseSelectChampionshipUpdate(void) {
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
     } else if (MenuTransitionState == 8) {
-        CharToCourseTransitionVal += 1.0f;
-        if (CharToCourseTransitionVal > 80.0f) {
-            MenuFadeInOutVar = 255.0f * (CharToCourseTransitionVal - 80.0f) / 10.0f;
-        } else {
-            MenuFadeInOutVar = 0;
-        }
-        if (CharToCourseTransitionVal >= 90.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
-            MenuTransitionState = 1;
-            InCharacterCustomizeScreen = 0;
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuTransitionFadeInUpdate();
         MenuItemsTransitionInUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 9) {
-        CharToCourseTransitionVal += 1.0f;
-        if (CharToCourseTransitionVal <= 60.0f) {
-            MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
-        } else {
-            MenuFadeInOutVar = 0;
-        }
-        if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
-            if (WentForwardBackwardInMenus == 1) {
-                MenuTransitionState = 10;
-            } else {
-                MenuTransitionState = 11;
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuTransitionFadeOutUpdate();
         MenuItemsTransitionOutUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 2) {
         MenuExitDelay--;
@@ -4482,45 +4440,14 @@ void CourseSelectTimeAttackUpdate(void) {
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
     } else if (MenuTransitionState == 8) {
-        CharToCourseTransitionVal += 1.0f;
-        if (CharToCourseTransitionVal > 80.0f) {
-            MenuFadeInOutVar = 255.0f * (CharToCourseTransitionVal - 80.0f) / 10.0f;
-        } else {
-            MenuFadeInOutVar = 0;
-        }
-        if (CharToCourseTransitionVal >= 90.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
-            MenuTransitionState = 1;
-            InCharacterCustomizeScreen = 0;
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuTransitionFadeInUpdate();
         MenuItemsTransitionInUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
         MenuItemsTransitionInUpdateMaybe(WeatherIconAnims, 10, WeatherOrRaceIndex);
     } else if (MenuTransitionState == 9) {
-        CharToCourseTransitionVal += 1.0f;
-        if (CharToCourseTransitionVal <= 60.0f) {
-            MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
-        } else {
-            MenuFadeInOutVar = 0;
-        }
-        if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
-            if (WentForwardBackwardInMenus == 1) {
-                MenuTransitionState = 10;
-            } else {
-                MenuTransitionState = 11;
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuTransitionFadeOutUpdate();
         MenuItemsTransitionOutUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
         weather = WeatherOrRaceIndex;
-        if (CharToCourseTransitionVal < 30.0) {
-            if (1.0f == CharToCourseTransitionVal) {
-                WeatherIconAnims[weather].shakeWaterPending = 1;
-            }
-            WeatherIconAnims[weather].progress = 0.1f * CharToCourseTransitionVal;
-            WeatherIconAnims[weather].value = 0.75f + 0.25f * ((30.0f - CharToCourseTransitionVal) / 30.0f);
-        }
+        WeatherItemTransitionOutUpdate(WeatherIconAnims, weather);
     } else if (MenuTransitionState == 2) {
         MenuExitDelay--;
         if (MenuExitDelay == 0) {
@@ -4687,35 +4614,10 @@ void CourseSelectStuntModeUpdate(void) {
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
     } else if (MenuTransitionState == 8) {
-        CharToCourseTransitionVal += 1.0f;
-        if (CharToCourseTransitionVal > 80.0f) {
-            MenuFadeInOutVar = 255.0f * (CharToCourseTransitionVal - 80.0f) / 10.0f;
-        } else {
-            MenuFadeInOutVar = 0;
-        }
-        if (CharToCourseTransitionVal >= 90.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
-            MenuTransitionState = 1;
-            InCharacterCustomizeScreen = 0;
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuTransitionFadeInUpdate();
         MenuItemsTransitionInUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 9) {
-        CharToCourseTransitionVal += 1.0f;
-        if (CharToCourseTransitionVal <= 60.0f) {
-            MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
-        } else {
-            MenuFadeInOutVar = 0;
-        }
-        if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
-            if (WentForwardBackwardInMenus == 1) {
-                MenuTransitionState = 10;
-            } else {
-                MenuTransitionState = 11;
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuTransitionFadeOutUpdate();
         MenuItemsTransitionOutUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 2) {
         MenuExitDelay--;
@@ -4813,35 +4715,10 @@ void CourseSelectFreeRoamUpdate(void) {
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
     } else if (MenuTransitionState == 8) {
-        CharToCourseTransitionVal += 1.0f;
-        if (CharToCourseTransitionVal > 80.0f) {
-            MenuFadeInOutVar = 255.0f * (CharToCourseTransitionVal - 80.0f) / 10.0f;
-        } else {
-            MenuFadeInOutVar = 0;
-        }
-        if (CharToCourseTransitionVal >= 90.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
-            MenuTransitionState = 1;
-            InCharacterCustomizeScreen = 0;
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuTransitionFadeInUpdate();
         MenuItemsTransitionInUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 9) {
-        CharToCourseTransitionVal += 1.0f;
-        if (CharToCourseTransitionVal <= 60.0f) {
-            MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
-        } else {
-            MenuFadeInOutVar = 0;
-        }
-        if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
-            if (WentForwardBackwardInMenus == 1) {
-                MenuTransitionState = 10;
-            } else {
-                MenuTransitionState = 11;
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuTransitionFadeOutUpdate();
         MenuItemsTransitionOutUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 2) {
         MenuExitDelay--;
@@ -5113,35 +4990,10 @@ void CourseSelectExhibitionUpdate(void) {
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
     } else if (MenuTransitionState == 8) {
-        CharToCourseTransitionVal += 1.0f;
-        if (CharToCourseTransitionVal > 80.0f) {
-            MenuFadeInOutVar = 255.0f * (CharToCourseTransitionVal - 80.0f) / 10.0f;
-        } else {
-            MenuFadeInOutVar = 0;
-        }
-        if (CharToCourseTransitionVal >= 90.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
-            MenuTransitionState = 1;
-            InCharacterCustomizeScreen = 0;
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuTransitionFadeInUpdate();
         MenuItemsTransitionInUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 9) {
-        CharToCourseTransitionVal += 1.0f;
-        if (CharToCourseTransitionVal <= 60.0f) {
-            MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
-        } else {
-            MenuFadeInOutVar = 0;
-        }
-        if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
-            if (WentForwardBackwardInMenus == 1) {
-                MenuTransitionState = 10;
-            } else {
-                MenuTransitionState = 11;
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuTransitionFadeOutUpdate();
         MenuItemsTransitionOutUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 2) {
         MenuExitDelay--;

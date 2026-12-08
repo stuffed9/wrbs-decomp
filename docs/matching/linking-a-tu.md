@@ -75,3 +75,13 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    `.sdata2` constants in another order come from the compile order (see "`.sdata2` constants and compile order" in [data-and-sections.md](data-and-sections.md)); `tools/sdata2_order.py` shows where.
    That put the `.sdata2` of wrRider, wrRiderPose, wrRiderStuntPose and wrRaceSfx in order, and they are split.
    Left: wrMain's `.data` and wrRaceLogic's hold the jump tables of `main` and UpdatePlayerStuntModeProgress, which don't match yet; the `.sdata2` of wave, waveBG, wrRaceLogic and wrMainMenu still have constants in another order; and wrRaceLogic's `.bss` misses 16 bytes before `PendingTurboMeterGain`.
+
+## An `Equivalent` TU
+
+`Object(Equivalent, ...)` links a TU whose functions don't all match, but only in `--non-matching` builds; the normal build still uses the original's code for it.
+A function may stay nonmatching there when it does the same as the original: `tools/asm_equiv.py` proves a register-only diff, and `tools/tree_diff.py` shows that a reordered one computes the same values (then read its diff for a load moved past a store that it could read).
+Then build with `configure.py --non-matching`, compare the DOL with the original byte by byte, and map each differing byte to its function: every one must be in the nonmatching functions.
+When the TU's `.sdata2` isn't split, our constants are linked in our order: one constant out of place moves every constant after it, and every function that loads one differs in its `@sda21` offsets.
+So put the constants in the original's order first (see [data-and-sections.md](data-and-sections.md)).
+Seen here: wrMainMenu had over 1300 differing bytes in 70 matching functions until three fabricated `static` helpers put its 30.0, 255.0f, 90.0f, 60.0f and `white` initializer where the original has them; then only its six nonmatching functions differed.
+Last, boot the DOL in Dolphin (copy it to `../GWRE01 modded/sys/`) and run each nonmatching function.
