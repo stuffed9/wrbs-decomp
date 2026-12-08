@@ -51,7 +51,8 @@ the order of the first, and real registers add dependences (a register written a
 usage: mwcc_sched.py <unit> <function> [--src FILE] [--block N] [--search N] [--compile K] [--no-search] [--picks N]
                      [--check] [--verify K]
   --src FILE    a copy of the unit's source to read instead (a scratch version; its includes still resolve)
-  --block N     only block N (as the output numbers them, B<N>)
+  --block N     only block N (as the output numbers them, B<N>), also when its order is already the original's:
+                where only registers differ, the search then scores statement orders by the registers they give
   --picks N     explain up to N differing picks per block (default 6)
   --search N    the most statement orders to try per block (default 5000; above it a local search
                 from the current order, moving one statement at a time)
@@ -1940,7 +1941,7 @@ def main():
         for n in b.nodes:
             (by_ptr0 if b.virtual else by_ptr1)[n.ptr] = b
     want = opts.get("--block")
-    todo = [s for s in status if s[3] == "reordered" and (want is None or s[0] == want)]
+    todo = [s for s in status if (s[3] == "reordered" or (want is not None and s[3] == "same")) and (want is None or s[0] == want)]
     if want is not None and not todo:
         st = next((s for s in status if s[0] == want), None)
         out(f"B{want}: " + (f"{st[3]}" if st else "no such final block"))

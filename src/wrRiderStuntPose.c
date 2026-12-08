@@ -671,17 +671,6 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
 // Moves the pelvis sideways by lean, keeping its distance to the jetski, moves the hips with it and lifts one
 // foot, then solves the legs; near eventFrame, the abdomen and the upper body keep part of the jetski's yaw
 // only, and the arms are solved again.
-// TODO: nonmatching, 11 wrong lines, GPRs only (asm_equiv.py: EQUIVALENT): in the second arm, the slot's bones
-// pointer gets r4 instead of r3, because the scheduling before colouring issues the `mr r3, elbow` of
-// SolveTwoBoneIkMaybe's first argument before the last loads through it; the original issues the `addi r4` first
-// (`mwcc_whatif.py` reversing that pick: 4 wrong lines). Their counts of dependents and heights tie, so the tie-break
-// on the opcode decides; the outs as `&slot->bones[...].pos.x`, VEC3_SUB on the slot's elbow, and every order and
-// spelling of the arms' pointers and hints (the hints' slot/pointer reads are fixed by the loads) don't help.
-// `mwcc_explain.py --bands` finds no numbering that gives the GPRs.
-// 2026-12-08: 68 to 11 by, one at a time: the loop's LerpBoneFrame weight written out like the abdomen's instead
-// of a weight local (51; lean f31), moveZ, moveY, moveX declared in that order (33), the arms' own squared lengths
-// instead of the legs' lenSqA/lenSqB again (27), and both legs' pointers set root, mid, end (11).
-// Earlier attempts (old source) are in the ledger.
 void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, f32 lean) {
     f32 dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;
     f32 dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;
@@ -866,7 +855,7 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     VEC3_SUB(elbow->dir, hand->pos, elbow->pos);
     OrthonormalizeBoneFrame(elbow);
     elbow = &slot->bones[BONE_RIGHT_FOREARM];
-    hintX = elbow->pos.x - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.x + slot->bones[BONE_RIGHT_HAND].pos.x);
+    hintX = slot->bones[BONE_RIGHT_FOREARM].pos.x - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.x + slot->bones[BONE_RIGHT_HAND].pos.x);
     hintY = elbow->pos.y - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.y + slot->bones[BONE_RIGHT_HAND].pos.y);
     hintZ = elbow->pos.z - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.z + slot->bones[BONE_RIGHT_HAND].pos.z);
     shoulder = &slot->bones[BONE_RIGHT_UPPER_ARM];
