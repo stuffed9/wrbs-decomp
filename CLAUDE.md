@@ -164,6 +164,7 @@ In SMS, real bugs were found in functions at 97-99.8%:
 - `MAX` written where the original has `MIN`.
 
 For each operand difference in the diff, check the data flow: which offset feeds which store, which register goes to the call, which branch writes the result.
+`tools/tree_diff.py <unit> <fn>` checks it for the whole function: it compares what the two listings compute, whatever the instruction order, registers and frame, and names each wrong offset, input or operand order.
 Even 100% can hide one: objdiff doesn't score where a switch's jump table entries go, so a case label on the wrong case body passes (wrAnimal had `case SHARK:` for `case SWORDFISH:`); `tools/check_jump_tables.py` checks them.
 
 ### Comments in source
