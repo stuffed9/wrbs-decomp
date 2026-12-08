@@ -79,6 +79,9 @@ A named local ranks below every temp, so adding or removing one moves a value's 
   Seen here: `dx = scale * x;` for the normalized direction and up, with `x`, `y`, `z` reused for the lerps and the side vector, as in LerpBoneFrame, matched LerpAnimFrame.
   The reverse: a product written over its factor's register (`fmuls f1, f1, f4` with `nx` in `f1`) is the factor scaled in place: `nx *= depth; q->pos.x += nx;`, not `px = nx * depth;` (CollideHullWithWorldOBBs).
   A constant loaded into a delta's register on one path tells the same: `dy = 0.0f; dx *= t; dz *= t;` for a flat normal, instead of `nx`, `ny`, `nz` locals (CollideProbeWithCourseOutBuoys).
+- **Float registers wrong across a long block, with the same instructions, where a variable is updated in place and then copied into the next one (`dx -= spring * rel.x; ... cx = dx * k;`): write the update into the next variable instead (`cx = dx - spring * rel.x; ... cx *= k;`).**
+  The instructions don't change, but `dx` keeps one value, and the webs and numbers of the float graph change with it.
+  Seen here: BuildRegularPose's pelvis spring, 239 wrong lines to 166 (45 with registers masked both times); the band search had found no renumbering, which fits a graph that differs.
 - **A quotient computed into its numerator's register (`fdivs f0, f0, f5`), with the numerator loaded into that register before the inline `sqrtf` of the denominator, is one variable divided in place.**
   Seen here: `t = AbsF(dx * up.x + dy * up.y + dz * up.z); t /= sqrtf(dx * dx + dy * dy + dz * dz);` in both legs of SolveKneesMaybe, where a `dot` local or one expression put the quotient elsewhere.
   The same for a negated step (`fneg f1, f0; fmuls f1, f1, f2` with the CSE'd load in `f0`): `level = -s->prevInput_0x90; level /= 32; s->input_0x90 = s->prevInput_0x90 + level;` (UpdateRacerSfxParamsMaybe).
