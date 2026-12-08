@@ -605,7 +605,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     mid1.z = pelvis->pos.z - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);
     extraKey = savedExtraKey;
     blend = savedBlend;
-    extraBlend = jetSki->numSubmergedHullPoints * 0.125f * jetSki->curSpeed / KMH_TO_UNITS(120.0f);
+    extraBlend = jetSki->numSubmergedHullPoints / 8.0f * jetSki->curSpeed / KMH_TO_UNITS(120.0f);
     if (extraBlend > 1.0f) {
         extraBlend = 1.0f;
     }
@@ -642,9 +642,12 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     prevX = pelvis->pos.x;
     prevY = pelvis->pos.y;
     prevZ = pelvis->pos.z;
-    dx = (pelvisJoint->x + (0.1f * sx + 0.9f * (slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;
-    dy = (pelvisJoint->y + (sy * follow + (slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;
-    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;
+    ox = slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x;
+    oy = slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y;
+    oz = slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z;
+    dx = (pelvisJoint->x + (0.1f * sx + 0.9f * ox)) - prevX;
+    dy = (pelvisJoint->y + (sy * follow + oy * (1.0f - follow))) - prevY;
+    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * oz)) - prevZ;
     rel.x = (prevX + dx) - 0.5 * (leftFoot->pos.x + rightFoot->pos.x);
     rel.z = (prevZ + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);
     rel.y = (prevY + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);
