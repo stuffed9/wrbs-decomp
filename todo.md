@@ -211,7 +211,7 @@ Linked (`Matching`) TUs have no entry.
   `AspectRatio` in symbols.txt is only the literal `1.33333f`: nothing outside `UpdateCourseCulling_80090044` reads it.
 - **binView.c** (loads a scene, GX state of its materials):
   `SetFogTypeOnly` moved here from `quickView.c`, because `SetMaterialRenderState` inlines it.
-  `.sdata2` has `0.5f` and `0.0f` swapped at its start, and nothing in the code explains the original's order yet.
+  `.sdata2` matches with a fabricated stripped dummy, `StrippedZeroF32`, that pools `0.0f` before SetStaticMaterialTextures pools `0.5f`; what the stripped function did is unknown.
   `lbl_80691338` is only written, and `lbl_80691334` is set by wrCourse and changes how setup display lists are baked; neither is named.
   The `QV_MODE_*` names are deductions and `QvLoadMode` values 0 and 6 aren't seen in these files.
   The owner of `CurTexPalette` is `quickView.c`, by the alignment gap before `QvLoadMode`; it isn't defined there yet.

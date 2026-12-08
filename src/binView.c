@@ -15,8 +15,6 @@
 
 #define M_PI 3.14159265358979323846
 
-// TODO: this file's .sdata2 starts with 0.5f, 0.0f, and the original has 0.0f, 0.5f; the rest of it matches.
-
 extern s32 CurFogType;
 
 s32 JetSkiDrawNoExtraStageMaybe = 1;
@@ -282,6 +280,13 @@ void SetMaterialTextures(s32 idx, s32 time) {
     }
 }
 
+// TODO: a function stripped by the linker. The original .sdata2 starts with 0.0f and then 0.5f, which
+// SetStaticMaterialTextures pools the other way round, and nothing in .text uses 0.0f first. This dummy puts it
+// there; what the function did is unknown.
+static f32 StrippedZeroF32(void) { // fabricated
+    return 0.0f;
+}
+
 void SetStaticMaterialTextures(Material* mat) {
     Mtx tmp;
     Mtx texMtx;
@@ -342,6 +347,14 @@ void SetStaticMaterialTextures(Material* mat) {
 // cycle-0 tie, or a kept copy of it, which code motion hoists after it and the colouring coalesces): the
 // original had a dependent of the magic there that the final code doesn't show.
 // rewrite_search (664 rewrites) found nothing.
+// Why (2026-12-08, refs/mwcc): code motion hoists in the order of the loop's block list, which LoopDetection builds
+// by prepending, so the rotation block's factor comes first; the 1.0 and the magic both come from the colour block,
+// 1.0 first, and value numbering turns every later magic load there into a copy of the first, which copy propagation
+// removes (can_propagate_copy_to_use: the use is an fsub in the same block). A copy stays only when its use is
+// itself a copy or is in another block, which straight-line conversions can't give: the original's colour code
+// had another shape (a join or a block of its own for one conversion) that the final code doesn't show.
+// Tried then: the four channels as a loop (not unrolled, 110), as u8 array indices (same code), a degrees-to-radians
+// local (45-46; the permuter's best in 5 minutes, at the loop top), all in the ledger.
 void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     UVTransform lerped;
     GXColor color;

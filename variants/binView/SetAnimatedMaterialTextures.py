@@ -281,7 +281,33 @@ VARIANTS = {'keys before if': [('    GXColor* c1;\n\n    numLayers',
                                        '            GXSetTevColor(GX_TEVREG0, color);\n')],
  'no print': [('            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, mat->keys[k1].time[i] * 16);\n',
                '')],
- 't after k1': [('    s32 t;\n    s32 k0;\n    s32 k1;\n', '    s32 k0;\n    s32 k1;\n    s32 t;\n')]}
+ 't after k1': [('    s32 t;\n    s32 k0;\n    s32 k1;\n', '    s32 k0;\n    s32 k1;\n    s32 t;\n')],
+ 'u8 arrays': [('            color.r = (1.0 - frac) * c0->r + frac * c1->r;\n'
+                '            color.g = (1.0 - frac) * c0->g + frac * c1->g;\n'
+                '            color.b = (1.0 - frac) * c0->b + frac * c1->b;\n'
+                '            color.a = (1.0 - frac) * c0->a + frac * c1->a;\n',
+                '            ((u8*)&color)[0] = (1.0 - frac) * ((u8*)c0)[0] + frac * ((u8*)c1)[0];\n'
+                '            ((u8*)&color)[1] = (1.0 - frac) * ((u8*)c0)[1] + frac * ((u8*)c1)[1];\n'
+                '            ((u8*)&color)[2] = (1.0 - frac) * ((u8*)c0)[2] + frac * ((u8*)c1)[2];\n'
+                '            ((u8*)&color)[3] = (1.0 - frac) * ((u8*)c0)[3] + frac * ((u8*)c1)[3];\n')],
+ 'deg local in loop top': [('    GXColor* c1;\n', '    GXColor* c1;\n    f32 degToRad;\n'),
+                           ('    for (i = 0; i < numLayers; i++) {\n        if (mat->keys',
+                            '    for (i = 0; i < numLayers; i++) {\n'
+                            '        degToRad = (f32)(M_PI / 180.0);\n'
+                            '        if (mat->keys'),
+                           ('(f32)(M_PI / 180.0) * uv->rotDeg', 'degToRad * uv->rotDeg')],
+ 'deg local before loop': [('    GXColor* c1;\n', '    GXColor* c1;\n    f32 degToRad;\n'),
+                           ('    numLayers = MATERIAL_NUM_LAYERS(mat->header);\n    for (i = 0;',
+                            '    numLayers = MATERIAL_NUM_LAYERS(mat->header);\n'
+                            '    degToRad = (f32)(M_PI / 180.0);\n'
+                            '    for (i = 0;'),
+                           ('(f32)(M_PI / 180.0) * uv->rotDeg', 'degToRad * uv->rotDeg')],
+ 'deg local init': [('    GXColor* c1;\n', '    GXColor* c1;\n    f32 degToRad = (f32)(M_PI / 180.0);\n'),
+                    ('(f32)(M_PI / 180.0) * uv->rotDeg', 'degToRad * uv->rotDeg')],
+ 'deg local in rot block': [('    GXColor* c1;\n', '    GXColor* c1;\n    f32 rad;\n'),
+                            ("            MTXRotRad(tmp, 'z', (f32)(M_PI / 180.0) * uv->rotDeg);",
+                             '            rad = (f32)(M_PI / 180.0) * uv->rotDeg;\n'
+                             "            MTXRotRad(tmp, 'z', rad);")]}
 
 TRIED = {'keys before if': "2026-12-04: 84/41 against the source's 12/6; seeded from an earlier agent's scratch file",
  'keys before if, uv too': "2026-12-04: 84/42 against the source's 12/6; seeded from an earlier agent's scratch file",
@@ -299,7 +325,7 @@ TRIED = {'keys before if': "2026-12-04: 84/41 against the source's 12/6; seeded 
  'keys local color only': "2026-12-05: 84/9 against the source's 12/6",
  'keys local in if': "2026-12-05: 84/9 against the source's 12/6",
  'key0 key1 ptrs': "2026-12-05: 115/89 against the source's 12/6",
- 'byte loop': "2026-12-05: 115/89 against the source's 12/6",
+ 'byte loop': "2026-12-08: 110/85 against the source's 7/2",
  'byte loop k': "2026-12-05: 117/91 against the source's 12/6",
  'if in else-less merged': "2026-12-05: 12/6 against the source's 12/6",
  'dead colorIdx reads': "2026-12-05: 7/2 against the source's 7/2; fakematch",
@@ -326,4 +352,9 @@ TRIED = {'keys before if': "2026-12-04: 84/41 against the source's 12/6; seeded 
  'print raw times': "2026-12-06: 14/2 against the source's 7/2",
  'print times before GXSetTevColor': "2026-12-06: 24/9 against the source's 7/2",
  'no print': "2026-12-06: 12/6 against the source's 7/2",
- 't after k1': "2026-12-06: 18/2 against the source's 7/2"}
+ 't after k1': "2026-12-06: 18/2 against the source's 7/2",
+ 'u8 arrays': "2026-12-08: 7/2 against the source's 7/2",
+ 'deg local in loop top': "2026-12-08: 45/4 against the source's 7/2",
+ 'deg local before loop': "2026-12-08: 46/2 against the source's 7/2",
+ 'deg local init': "2026-12-08: 46/2 against the source's 7/2",
+ 'deg local in rot block': "2026-12-08: 7/2 against the source's 7/2"}
