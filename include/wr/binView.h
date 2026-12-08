@@ -12,7 +12,7 @@ typedef struct QvStruct QvStruct;
 typedef struct Scene Scene;
 
 void SetFogTypeOnly(GXFogType type);
-s32 loadBinScene(char* filename, Scene* scene, s32 size);
+s32 loadBinScene(char* filename, Scene* scene, s32 bufSize);
 void PrepareSceneObjectsMaybe(Scene* scene);
 s32 BinViewInitDynamic(void* unused, char* filename, QvStruct* qv);
 void SetStaticMaterialTextures(Material* mat);
