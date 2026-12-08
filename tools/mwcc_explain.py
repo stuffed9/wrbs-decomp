@@ -40,7 +40,7 @@ With --diff it prints instead the asm diff against the original, each of our ins
 of the statement that generated it, for structural differences: which statement to rewrite.
 
 usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections | --blocks] [--no-solve] [--exhaustive]
-                       [--edits K,...] [--anneal N] [--seed S] [--replay EDITS | --degree-search | --bands N]
+                       [--edits K,...] [--anneal N] [--seed S] [--replay EDITS | --degree-search | --bands [N]]
        mwcc_explain.py <unit> <function> --diff [N] [--frame]
        mwcc_explain.py --build | --verify
   --diff [N]    the annotated diff, with N lines of context (default 2), registers, symbols and r1 offsets masked;
@@ -63,8 +63,9 @@ usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections |
   --replay E    instead of the searches, replay the colouring with these graph edits and print the registers they
                 change: "move r97 after r33; order r40 r35 r36; drop r245; degree r35 1; neighbours r35 1;
                 unlink r40 r41; link r40 r41" (numbers as the summary gives them)
-  --bands N     instead of the searches, the band search (mwcc_colouring.band_search): renumberings that keep each
+  --bands [N]   instead of the searches, the band search (mwcc_colouring.band_search): renumberings that keep each
                 value in its band (parameters, named locals, @ objects, codegen temps), up to N replays per stage
+                (default 20000)
   --degree-search  instead of the searches, look for values that leave the simplifier in another scan: adds, one
                 at a time and greedily (pairs when no single one helps), the degree edits that put a node in the first
                 simplify scan (fewer neighbours: a shorter live range, so coloured later) or keep it to a later one
@@ -805,6 +806,9 @@ def solve_anneal(cls_name, graphs, target, numbers, defs, def_lines, kinds, iter
         print("    try another --seed, more --anneal iterations, or --edits with neighbours,link")
 
 
+BANDS_DEFAULT = 20000
+
+
 def solve_bands(cls_name, graphs, target, numbers, defs, def_lines, samples, seed):
     """Renumberings that keep each value in its band (mwcc_colouring.band_search, after Kero's band_search.py)."""
     import time
@@ -1398,7 +1402,7 @@ def main():
             sys.exit(f"{EXE} not found: run `mwcc_explain.py --build` first")
         return verify()
     opts = {}
-    for name in ("--ir", "--section", "--edits", "--replay", "--anneal", "--seed", "--bands"):
+    for name in ("--ir", "--section", "--edits", "--replay", "--anneal", "--seed"):
         if name in argv:
             i = argv.index(name)
             opts[name] = argv[i + 1]
@@ -1407,6 +1411,11 @@ def main():
         i = argv.index("--diff")
         n = argv[i + 1] if i + 1 < len(argv) and argv[i + 1].isdigit() else None
         opts["--diff"] = int(n) if n else 2
+        del argv[i:i + (2 if n else 1)]
+    if "--bands" in argv:  # an optional count of replays per stage follows
+        i = argv.index("--bands")
+        n = argv[i + 1] if i + 1 < len(argv) and argv[i + 1].isdigit() else None
+        opts["--bands"] = n or str(BANDS_DEFAULT)
         del argv[i:i + (2 if n else 1)]
     flags = {a for a in argv if a in ("--sections", "--no-solve", "--exhaustive", "--frame", "--blocks",
                                       "--degree-search")}
