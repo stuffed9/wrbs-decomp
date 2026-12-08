@@ -337,7 +337,131 @@ VARIANTS = {'block mt': [('    f32 dist;\n    Mtx m;\n    Mtx t;\n    f32 waterY
                        '        for (i = 0; i < 20; i++) {\n'
                        '            PSMTXConcat(m, sJetSkiViewPosMtx[0][i], Player1JetSkiReflectionPartMtxs[i]);\n'
                        '        }\n',
-                       '        UpdatePlayer1ReflectionMtxs(&eye, &target, waterY);\n')]}
+                       '        UpdatePlayer1ReflectionMtxs(&eye, &target, waterY);\n')],
+ 'helper tmi, int counter': [('    Mtx m;\n    Mtx t;\n    f32 waterY;\n', '    f32 waterY;\n'),
+                             ('void UpdateJetSkiLodsAndViewMatrices(void) {\n',
+                              'static inline void UpdatePlayer1ReflectionMtxs(Vec* eye, Vec* target, f32 waterY) {\n'
+                              '    Mtx t;\n'
+                              '    Mtx m;\n'
+                              '    s32 i;\n'
+                              '\n'
+                              '    C_MTXLookAt(m, eye, &JetSkiReflectionCamUp, target);\n'
+                              '    MTXTrans(t, 0.0f, -waterY, 0.0f);\n'
+                              '    PSMTXConcat(m, t, m);\n'
+                              '    for (i = 0; i < 20; i++) {\n'
+                              '        PSMTXConcat(m, sJetSkiViewPosMtx[0][i], Player1JetSkiReflectionPartMtxs[i]);\n'
+                              '    }\n'
+                              '}\n'
+                              '\n'
+                              'void UpdateJetSkiLodsAndViewMatrices(void) {\n'),
+                             ('        C_MTXLookAt(m, &eye, &JetSkiReflectionCamUp, &target);\n'
+                              '        MTXTrans(t, 0.0f, -waterY, 0.0f);\n'
+                              '        PSMTXConcat(m, t, m);\n'
+                              '        for (i = 0; i < 20; i++) {\n'
+                              '            PSMTXConcat(m, sJetSkiViewPosMtx[0][i], '
+                              'Player1JetSkiReflectionPartMtxs[i]);\n'
+                              '        }\n',
+                              '        UpdatePlayer1ReflectionMtxs(&eye, &target, waterY);\n'),
+                             ('    Mtx m;\n    s32 i;\n\n    C_MTXLookAt(m, eye,',
+                              '    Mtx m;\n    int i;\n\n    C_MTXLookAt(m, eye,')],
+ 'helper tmi, u32 counter': [('    Mtx m;\n    Mtx t;\n    f32 waterY;\n', '    f32 waterY;\n'),
+                             ('void UpdateJetSkiLodsAndViewMatrices(void) {\n',
+                              'static inline void UpdatePlayer1ReflectionMtxs(Vec* eye, Vec* target, f32 waterY) {\n'
+                              '    Mtx t;\n'
+                              '    Mtx m;\n'
+                              '    s32 i;\n'
+                              '\n'
+                              '    C_MTXLookAt(m, eye, &JetSkiReflectionCamUp, target);\n'
+                              '    MTXTrans(t, 0.0f, -waterY, 0.0f);\n'
+                              '    PSMTXConcat(m, t, m);\n'
+                              '    for (i = 0; i < 20; i++) {\n'
+                              '        PSMTXConcat(m, sJetSkiViewPosMtx[0][i], Player1JetSkiReflectionPartMtxs[i]);\n'
+                              '    }\n'
+                              '}\n'
+                              '\n'
+                              'void UpdateJetSkiLodsAndViewMatrices(void) {\n'),
+                             ('        C_MTXLookAt(m, &eye, &JetSkiReflectionCamUp, &target);\n'
+                              '        MTXTrans(t, 0.0f, -waterY, 0.0f);\n'
+                              '        PSMTXConcat(m, t, m);\n'
+                              '        for (i = 0; i < 20; i++) {\n'
+                              '            PSMTXConcat(m, sJetSkiViewPosMtx[0][i], '
+                              'Player1JetSkiReflectionPartMtxs[i]);\n'
+                              '        }\n',
+                              '        UpdatePlayer1ReflectionMtxs(&eye, &target, waterY);\n'),
+                             ('    Mtx m;\n    s32 i;\n\n    C_MTXLookAt(m, eye,',
+                              '    Mtx m;\n    u32 i;\n\n    C_MTXLookAt(m, eye,')],
+ 'helper tmi, while loop': [('    Mtx m;\n    Mtx t;\n    f32 waterY;\n', '    f32 waterY;\n'),
+                            ('void UpdateJetSkiLodsAndViewMatrices(void) {\n',
+                             'static inline void UpdatePlayer1ReflectionMtxs(Vec* eye, Vec* target, f32 waterY) {\n'
+                             '    Mtx t;\n'
+                             '    Mtx m;\n'
+                             '    s32 i;\n'
+                             '\n'
+                             '    C_MTXLookAt(m, eye, &JetSkiReflectionCamUp, target);\n'
+                             '    MTXTrans(t, 0.0f, -waterY, 0.0f);\n'
+                             '    PSMTXConcat(m, t, m);\n'
+                             '    for (i = 0; i < 20; i++) {\n'
+                             '        PSMTXConcat(m, sJetSkiViewPosMtx[0][i], Player1JetSkiReflectionPartMtxs[i]);\n'
+                             '    }\n'
+                             '}\n'
+                             '\n'
+                             'void UpdateJetSkiLodsAndViewMatrices(void) {\n'),
+                            ('        C_MTXLookAt(m, &eye, &JetSkiReflectionCamUp, &target);\n'
+                             '        MTXTrans(t, 0.0f, -waterY, 0.0f);\n'
+                             '        PSMTXConcat(m, t, m);\n'
+                             '        for (i = 0; i < 20; i++) {\n'
+                             '            PSMTXConcat(m, sJetSkiViewPosMtx[0][i], '
+                             'Player1JetSkiReflectionPartMtxs[i]);\n'
+                             '        }\n',
+                             '        UpdatePlayer1ReflectionMtxs(&eye, &target, waterY);\n'),
+                            ('    for (i = 0; i < 20; i++) {\n'
+                             '        PSMTXConcat(m, sJetSkiViewPosMtx[0][i], Player1JetSkiReflectionPartMtxs[i]);\n'
+                             '    }\n'
+                             '}',
+                             '    i = 0;\n'
+                             '    do {\n'
+                             '        PSMTXConcat(m, sJetSkiViewPosMtx[0][i], Player1JetSkiReflectionPartMtxs[i]);\n'
+                             '        i++;\n'
+                             '    } while (i < 20);\n'
+                             '}')],
+ 'helper tmi, pointer dst': [('    Mtx m;\n    Mtx t;\n    f32 waterY;\n', '    f32 waterY;\n'),
+                             ('void UpdateJetSkiLodsAndViewMatrices(void) {\n',
+                              'static inline void UpdatePlayer1ReflectionMtxs(Vec* eye, Vec* target, f32 waterY) {\n'
+                              '    Mtx t;\n'
+                              '    Mtx m;\n'
+                              '    s32 i;\n'
+                              '\n'
+                              '    C_MTXLookAt(m, eye, &JetSkiReflectionCamUp, target);\n'
+                              '    MTXTrans(t, 0.0f, -waterY, 0.0f);\n'
+                              '    PSMTXConcat(m, t, m);\n'
+                              '    for (i = 0; i < 20; i++) {\n'
+                              '        PSMTXConcat(m, sJetSkiViewPosMtx[0][i], Player1JetSkiReflectionPartMtxs[i]);\n'
+                              '    }\n'
+                              '}\n'
+                              '\n'
+                              'void UpdateJetSkiLodsAndViewMatrices(void) {\n'),
+                             ('        C_MTXLookAt(m, &eye, &JetSkiReflectionCamUp, &target);\n'
+                              '        MTXTrans(t, 0.0f, -waterY, 0.0f);\n'
+                              '        PSMTXConcat(m, t, m);\n'
+                              '        for (i = 0; i < 20; i++) {\n'
+                              '            PSMTXConcat(m, sJetSkiViewPosMtx[0][i], '
+                              'Player1JetSkiReflectionPartMtxs[i]);\n'
+                              '        }\n',
+                              '        UpdatePlayer1ReflectionMtxs(&eye, &target, waterY);\n'),
+                             ('    for (i = 0; i < 20; i++) {\n'
+                              '        PSMTXConcat(m, sJetSkiViewPosMtx[0][i], Player1JetSkiReflectionPartMtxs[i]);\n'
+                              '    }\n'
+                              '}',
+                              '    for (i = 0; i < 20; i++) {\n'
+                              '        PSMTXConcat(m, sJetSkiViewPosMtx[0][i], *dst++);\n'
+                              '    }\n'
+                              '}'),
+                             ('    Mtx m;\n    s32 i;\n\n    C_MTXLookAt(m, eye,',
+                              '    Mtx m;\n'
+                              '    s32 i;\n'
+                              '    Mtx* dst = Player1JetSkiReflectionPartMtxs;\n'
+                              '\n'
+                              '    C_MTXLookAt(m, eye,')]}
 
 TRIED = {'block mt': "2026-12-04: 5/5 against the source's 5/5; seeded from an earlier agent's scratch file",
  'block tm': "2026-12-04: 5/5 against the source's 5/5; seeded from an earlier agent's scratch file",
@@ -356,4 +480,8 @@ TRIED = {'block mt': "2026-12-04: 5/5 against the source's 5/5; seeded from an e
  'param i passed i': "2026-12-05: 11/0 against the source's 5/5",
  'param i passed 0': "2026-12-05: 11/0 against the source's 5/5",
  'param i first passed i': "2026-12-05: 11/0 against the source's 5/5",
- 'helper two loops': "2026-12-05: 103/83 against the source's 5/5"}
+ 'helper two loops': "2026-12-05: 103/83 against the source's 5/5",
+ 'helper tmi, int counter': "2026-12-08: 11/0 against the source's 5/5",
+ 'helper tmi, u32 counter': "2026-12-08: 11/1 against the source's 5/5",
+ 'helper tmi, while loop': "2026-12-08: 11/0 against the source's 5/5",
+ 'helper tmi, pointer dst': "2026-12-08: 25/15 against the source's 5/5"}

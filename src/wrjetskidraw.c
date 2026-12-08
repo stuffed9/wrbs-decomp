@@ -730,7 +730,11 @@ static f32 GetJetSkiDepthAndHiddenMulti(Camera* cam, JetSki* jetSki, volatile s8
 // reflection's block don't move them either: block-scope locals still go above inlined ones.
 // The original's counter is a range that split_variable_range makes after all optimizer passes, so a
 // helper's counter has to be the second def-use range of its variable; as a parameter (passed i or 0)
-// it is the parameter copy's only range and gets the same registers as a local.
+// it is the parameter copy's only range and gets the same registers as a local. An `int` or `u32`
+// counter, a do-while or a `dst` pointer for the output array don't help either (2026-12-08).
+// No source without such a helper can give the layout: refs/mwcc runs inlining on the whole body
+// after parsing (inline_statement_list), so every declared local, block-scope ones too, is created
+// before the depth helpers' result objects.
 void UpdateJetSkiLodsAndViewMatrices(void) {
     s32 i;
     s32 j;
