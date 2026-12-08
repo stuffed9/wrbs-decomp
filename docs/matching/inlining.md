@@ -137,3 +137,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
   A pointer to the index, read as `points[*idx]` in the body, is substituted at each use instead: the load of `Table[1]` and its `* size` are CSE'd across the body's blocks, and in the first block the caller's `points = jetSki->hullPoints` folds into the first load (`lwzx rX, rJetSki, (idx * 0x34 + 0xac)`).
   Seen here: `HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe[1])` in UpdateJetSkiGroundTracks, 45 wrong lines with registers masked to 28 (the frame left).
   The eight bodies written out in the caller gave that shape too, but its flags started from three `li` in the first body, where an inline's fresh locals give the original's `li r0, 0; mr r4, r0; mr r5, r0`.
+- **An inline's arguments are computed before its body.**
+  So a value that the original reads after the helper's first calls can't be one of its arguments: wrMainMenu's 15 menu headers matched as `DrawMenuHeaderBar()` with the title drawn by each caller, but `DrawMenuHeader(title)` moved the five titles read from a table (`MenuModeTitleDescriptors[GameKind.kind]`) above the bar's draw calls.
+- **A loop moved into an inline helper, with its counters as the helper's locals, gets other induction code.**
+  wrMainMenu's stat bars, written out in four character select draws, set up their counters and pointers in other registers and order as a `static inline` helper, so the original wrote the loops out.

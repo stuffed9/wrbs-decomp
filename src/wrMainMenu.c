@@ -501,6 +501,15 @@ void DrawMenuHeaderRect(u32 alpha) {
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
 }
 
+// fabricated: the bar at the top of every menu screen, which fades with the menu.
+static inline void DrawMenuHeaderBar(void) {
+    DrawMenuHeaderRect(186);
+    MenuFadeAlpha = MenuFadeInOutVar;
+    CurrentMenuSpritePtr->descriptor = 10;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    MenuFadeAlpha = 255;
+}
+
 void MenuItemsHighlightInit(MenuItemAnim* items, s16 count, s16 selected) {
     s32 i;
 
@@ -714,6 +723,24 @@ static void MenuTransitionFadeOutUpdate(void) {
     MenuArrowTransparencyVal = 0.0f;
 }
 
+// fabricated: the fade to black when a menu is left, the counterpart of MenuFadeInUpdate that the menus' updates
+// wrote out.
+static void MenuFadeOutUpdate(void) {
+    MenuFadeInOutVar -= 10;
+    if (MenuFadeInOutVar <= 0) {
+        MenuFadeInOutVar = 0;
+        if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
+            if (WentForwardBackwardInMenus == 1) {
+                MenuTransitionState = 5;
+            } else {
+                MenuTransitionState = 6;
+            }
+        }
+    }
+    MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+    MenuArrowTransparencyVal = 0.0f;
+}
+
 // Draws the menu movie and copies it to FrameBufCopy, while the menu is faded in enough.
 // fabricated: the movie block that the course and character select screens share.
 // TODO: rect is a guess for the 8 dead frame bytes that every caller has below white (any struct local declared
@@ -735,6 +762,20 @@ static void CopyMovieFrame(void) {
         GXSetTexCopyDst(rect.w, rect.h, GX_TF_RGB565, GX_FALSE);
         GXCopyTex(FrameBufCopy, GX_FALSE);
         GXPixModeSync();
+    }
+}
+
+// fabricated: a menu that is entered frees the previous menu's sprites and takes the ones that were preloaded
+// for it, or loads its own.
+static inline void TakeNextMenuSprites(char* file) {
+    if (CurrentMenuSpritePtr != NULL) {
+        FreeSprite(&CurrentMenuSpritePtr, -1);
+    }
+    if (NextMenuSpritePtr != NULL) {
+        CurrentMenuSpritePtr = NextMenuSpritePtr;
+        NextMenuSpritePtr = NULL;
+    } else {
+        LoadMenuSprite(&CurrentMenuSpritePtr, file, -1);
     }
 }
 
@@ -1162,6 +1203,22 @@ s32 CourseSelectCycleCourse(s16 dir) {
     }
 }
 
+// fabricated: Left or Right on a course select moves to the previous or next course, and restarts the course's
+// movie when it moved.
+static void CourseSelectCycleCourseWithPad(void) {
+    if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
+        if (CourseSelectCycleCourse(-1) != 0) {
+            MenuShakeWaterPending = 1;
+            MenuMovieStartFadeOut();
+        }
+    } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
+        if (CourseSelectCycleCourse(1) != 0) {
+            MenuShakeWaterPending = 1;
+            MenuMovieStartFadeOut();
+        }
+    }
+}
+
 // Marks which courses the selected mode and difficulty offer, then moves the course selection to an offered one.
 // Returns 0 (and keeps the selection) when there is none.
 s32 InitCourseSelectAvailability(void) {
@@ -1317,15 +1374,7 @@ void GoToMainMenu(void) {
     }
     MenuEnteredFromPause = 0;
     MainMenuEmblemAlpha = 120;
-    if (CurrentMenuSpritePtr != NULL) {
-        FreeSprite(&CurrentMenuSpritePtr, -1);
-    }
-    if (NextMenuSpritePtr != NULL) {
-        CurrentMenuSpritePtr = NextMenuSpritePtr;
-        NextMenuSpritePtr = NULL;
-    } else {
-        LoadMenuSprite(&CurrentMenuSpritePtr, "MENUMODE.TPL", -1);
-    }
+    TakeNextMenuSprites("MENUMODE.TPL");
     MainMenuSubmenuOpen = 0;
     SavedGameStateTimer = GameStateTimer;
     BackMenu = -1;
@@ -1494,19 +1543,7 @@ void MainMenuGameModeSelectUpdate(void) {
     if (MenuTransitionState == 0) {
         MenuFadeInUpdate();
     } else if (MenuTransitionState == 4) {
-        MenuFadeInOutVar -= 10;
-        if (MenuFadeInOutVar <= 0) {
-            MenuFadeInOutVar = 0;
-            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                if (WentForwardBackwardInMenus == 1) {
-                    MenuTransitionState = 5;
-                } else {
-                    MenuTransitionState = 6;
-                }
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuFadeOutUpdate();
     } else if (MenuTransitionState == 2) {
         MenuExitDelay--;
         if (MenuExitDelay == 0) {
@@ -1721,19 +1758,7 @@ void MainMenuMoveSubmenuSelection(s16 dir) {
 // The submenu of a game mode. Start, X and Z held together on the options submenu unlock the password item.
 void MainMenuSubmenuUpdate(void) {
     if (MenuTransitionState == 4) {
-        MenuFadeInOutVar -= 10;
-        if (MenuFadeInOutVar <= 0) {
-            MenuFadeInOutVar = 0;
-            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                if (WentForwardBackwardInMenus == 1) {
-                    MenuTransitionState = 5;
-                } else {
-                    MenuTransitionState = 6;
-                }
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuFadeOutUpdate();
     } else if (MenuTransitionState == 2) {
         MenuExitDelay--;
         if (MenuExitDelay == 0) {
@@ -2100,15 +2125,7 @@ s16 MenuMovieDimAlpha = 255; // .sdata
 
 void GoToCharacterSelectMenu(void) {
     OSCheckHeap(MainHeap);
-    if (CurrentMenuSpritePtr != NULL) {
-        FreeSprite(&CurrentMenuSpritePtr, -1);
-    }
-    if (NextMenuSpritePtr != NULL) {
-        CurrentMenuSpritePtr = NextMenuSpritePtr;
-        NextMenuSpritePtr = NULL;
-    } else {
-        LoadMenuSprite(&CurrentMenuSpritePtr, "MENU1CHR.TPL", -1);
-    }
+    TakeNextMenuSprites("MENU1CHR.TPL");
     BackMenu = 0;
     SavedGameStateTimer = GameStateTimer;
     MenuShakeWaterPending = 0;
@@ -2183,19 +2200,7 @@ void CharacterSelectUpdate(void) {
             MenuTransitionFadeOutUpdate();
             MenuItemsTransitionOutUpdateMaybe(CharSelectIconAnims, 8, CharSelectCursor);
         } else {
-            MenuFadeInOutVar -= 10;
-            if (MenuFadeInOutVar <= 0) {
-                MenuFadeInOutVar = 0;
-                if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                    if (WentForwardBackwardInMenus == 1) {
-                        MenuTransitionState = 5;
-                    } else {
-                        MenuTransitionState = 6;
-                    }
-                }
-            }
-            MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-            MenuArrowTransparencyVal = 0.0f;
+            MenuFadeOutUpdate();
             MenuJetSkiAlpha = MenuFadeInOutVar;
         }
     } else if (MenuTransitionState == 8) {
@@ -2666,11 +2671,7 @@ void DrawCharacterSelectTransitionToCustomize(void) {
     }
     MenuFadeAlpha = 255;
     Setup2DRenderState();
-    DrawMenuHeaderRect(186);
-    MenuFadeAlpha = MenuFadeInOutVar;
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    MenuFadeAlpha = 255;
+    DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = MenuModeTitleDescriptors[GameKind.kind];
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     if (GameKind.kind != 5 && GameKind.kind != 4) {
@@ -2751,11 +2752,7 @@ void DrawCharacterSelectFadeIn(void) {
     WaveBGDraw();
     Setup2DRenderState();
     MenuFadeAlpha = 255;
-    DrawMenuHeaderRect(186);
-    MenuFadeAlpha = MenuFadeInOutVar;
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    MenuFadeAlpha = 255;
+    DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = MenuModeTitleDescriptors[GameKind.kind];
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     if (GameKind.kind != 5 && GameKind.kind != 4) {
@@ -2847,11 +2844,7 @@ void DrawCharacterSelectFadeOut(void) {
     }
     Setup2DRenderState();
     MenuFadeAlpha = 255;
-    DrawMenuHeaderRect(186);
-    MenuFadeAlpha = MenuFadeInOutVar;
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    MenuFadeAlpha = 255;
+    DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = MenuModeTitleDescriptors[GameKind.kind];
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     if (GameKind.kind != 5 && GameKind.kind != 4) {
@@ -2925,15 +2918,7 @@ void DrawCharacterSelectFadeOut(void) {
 
 void GoToCharacterCustomizeMenu(void) {
     OSCheckHeap(MainHeap);
-    if (CurrentMenuSpritePtr != NULL) {
-        FreeSprite(&CurrentMenuSpritePtr, -1);
-    }
-    if (NextMenuSpritePtr != NULL) {
-        CurrentMenuSpritePtr = NextMenuSpritePtr;
-        NextMenuSpritePtr = NULL;
-    } else {
-        LoadMenuSprite(&CurrentMenuSpritePtr, "MENU1CST.TPL", -1);
-    }
+    TakeNextMenuSprites("MENU1CST.TPL");
     RecordsTabSelectionMaybe = 0;
     SavedGameStateTimer = GameStateTimer;
     MenuShakeWaterPending = 0;
@@ -2966,19 +2951,7 @@ void CharacterCustomizeUpdate(void) {
             if (WentForwardBackwardInMenus == 1) {
                 MenuJetSkiAlpha = MenuFadeInOutVar;
             }
-            MenuFadeInOutVar -= 10;
-            if (MenuFadeInOutVar <= 0) {
-                MenuFadeInOutVar = 0;
-                if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                    if (WentForwardBackwardInMenus == 1) {
-                        MenuTransitionState = 5;
-                    } else {
-                        MenuTransitionState = 6;
-                    }
-                }
-            }
-            MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-            MenuArrowTransparencyVal = 0.0f;
+            MenuFadeOutUpdate();
         }
     } else if (MenuTransitionState == 9) {
         MenuTransitionFadeOutUpdate();
@@ -3154,11 +3127,7 @@ void DrawCharacterCustomize(void) {
     WaveBGDraw();
     Setup2DRenderState();
     MenuFadeAlpha = 255;
-    DrawMenuHeaderRect(186);
-    MenuFadeAlpha = MenuFadeInOutVar;
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    MenuFadeAlpha = 255;
+    DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = CustomizeModeTitleDescriptors[GameKind.kind];
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     if (GameKind.kind != 5 && GameKind.kind != 4) {
@@ -3236,11 +3205,7 @@ void DrawCharacterCustomizeFadeOut(void) {
     WaveBGDraw();
     Setup2DRenderState();
     MenuFadeAlpha = 255;
-    DrawMenuHeaderRect(186);
-    MenuFadeAlpha = MenuFadeInOutVar;
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    MenuFadeAlpha = 255;
+    DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = CustomizeModeTitleDescriptors[GameKind.kind];
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     if (GameKind.kind != 5 && GameKind.kind != 4) {
@@ -3330,15 +3295,7 @@ void GoToMultiplayerCharacterSelectMenu(void) {
     s32 i;
 
     OSCheckHeap(MainHeap);
-    if (CurrentMenuSpritePtr != NULL) {
-        FreeSprite(&CurrentMenuSpritePtr, -1);
-    }
-    if (NextMenuSpritePtr != NULL) {
-        CurrentMenuSpritePtr = NextMenuSpritePtr;
-        NextMenuSpritePtr = NULL;
-    } else {
-        LoadMenuSprite(&CurrentMenuSpritePtr, "MENUMCHR.TPL", -1);
-    }
+    TakeNextMenuSprites("MENUMCHR.TPL");
     MultiplayerCharSelectUseSnapshot = 0;
     MultiplayerActiveControllerBitfield = 0;
     MultiplayerPortDroppedOut[0] = MultiplayerPortDroppedOut[1] = MultiplayerPortDroppedOut[2] =
@@ -3617,19 +3574,7 @@ void MultiplayerCharacterSelectUpdate(void) {
         GameKind.numPlayers = NumPads;
         MenuFadeInUpdate();
     } else if (MenuTransitionState == 4) {
-        MenuFadeInOutVar -= 10;
-        if (MenuFadeInOutVar <= 0) {
-            MenuFadeInOutVar = 0;
-            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                if (WentForwardBackwardInMenus == 1) {
-                    MenuTransitionState = 5;
-                } else {
-                    MenuTransitionState = 6;
-                }
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuFadeOutUpdate();
     } else if (MenuTransitionState == 2) {
         MenuExitDelay--;
         if (MenuExitDelay == 0) {
@@ -4118,15 +4063,7 @@ void MultiplayerCharacterSelectDraw(void) {
 
 void GoToMultiplayerPlayerCountMenuMaybe(void) {
     OSCheckHeap(MainHeap);
-    if (CurrentMenuSpritePtr != NULL) {
-        FreeSprite(&CurrentMenuSpritePtr, -1);
-    }
-    if (NextMenuSpritePtr != NULL) {
-        CurrentMenuSpritePtr = NextMenuSpritePtr;
-        NextMenuSpritePtr = NULL;
-    } else {
-        LoadMenuSprite(&CurrentMenuSpritePtr, "MENUNUMP.TPL", -1);
-    }
+    TakeNextMenuSprites("MENUNUMP.TPL");
     GameKind.numPlayers = NumPads;
     BackMenu = 0;
     SavedGameStateTimer = GameStateTimer;
@@ -4146,19 +4083,7 @@ void MultiplayerPlayerCountMenuUpdate_800a55cc(void) {
     if (MenuTransitionState == 0) {
         MenuFadeInUpdate();
     } else if (MenuTransitionState == 4) {
-        MenuFadeInOutVar -= 10;
-        if (MenuFadeInOutVar <= 0) {
-            MenuFadeInOutVar = 0;
-            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                if (WentForwardBackwardInMenus == 1) {
-                    MenuTransitionState = 5;
-                } else {
-                    MenuTransitionState = 6;
-                }
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuFadeOutUpdate();
     } else if (MenuTransitionState == 2) {
         MenuExitDelay--;
         if (MenuExitDelay == 0) {
@@ -4219,15 +4144,7 @@ void GoToCourseSelectMenu(void) {
         state = &CourseSelectStates[GameKind.difficulty];
     }
     GhostIconBobFrame = 0;
-    if (CurrentMenuSpritePtr != NULL) {
-        FreeSprite(&CurrentMenuSpritePtr, -1);
-    }
-    if (NextMenuSpritePtr != NULL) {
-        CurrentMenuSpritePtr = NextMenuSpritePtr;
-        NextMenuSpritePtr = NULL;
-    } else {
-        LoadMenuSprite(&CurrentMenuSpritePtr, "MENUCRS.TPL", -1);
-    }
+    TakeNextMenuSprites("MENUCRS.TPL");
     if (GameKind.kind == 7) {
         GameKind.numCharacters = 8;
         GameKind.kind = 0;
@@ -4275,19 +4192,7 @@ void CourseSelectChampionshipUpdate(void) {
     if (MenuTransitionState == 0) {
         MenuFadeInUpdate();
     } else if (MenuTransitionState == 4) {
-        MenuFadeInOutVar -= 10;
-        if (MenuFadeInOutVar <= 0) {
-            MenuFadeInOutVar = 0;
-            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                if (WentForwardBackwardInMenus == 1) {
-                    MenuTransitionState = 5;
-                } else {
-                    MenuTransitionState = 6;
-                }
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuFadeOutUpdate();
     } else if (MenuTransitionState == 8) {
         MenuTransitionFadeInUpdate();
         MenuItemsTransitionInUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
@@ -4343,17 +4248,7 @@ void CourseSelectChampionshipUpdate(void) {
             if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
                 MenuShakeWaterPending = 1;
                 SavedGameStateTimer = GameStateTimer;
-                if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
-                    if (CourseSelectCycleCourse(-1) != 0) {
-                        MenuShakeWaterPending = 1;
-                        MenuMovieStartFadeOut();
-                    }
-                } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
-                    if (CourseSelectCycleCourse(1) != 0) {
-                        MenuShakeWaterPending = 1;
-                        MenuMovieStartFadeOut();
-                    }
-                }
+                CourseSelectCycleCourseWithPad();
             } else if (MenuMovieState == 9) {
                 StopTHPVideoAndFree();
                 MenuMovieState = 10;
@@ -4426,19 +4321,7 @@ void CourseSelectTimeAttackUpdate(void) {
     if (MenuTransitionState == 0) {
         MenuFadeInUpdate();
     } else if (MenuTransitionState == 4) {
-        MenuFadeInOutVar -= 10;
-        if (MenuFadeInOutVar <= 0) {
-            MenuFadeInOutVar = 0;
-            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                if (WentForwardBackwardInMenus == 1) {
-                    MenuTransitionState = 5;
-                } else {
-                    MenuTransitionState = 6;
-                }
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuFadeOutUpdate();
     } else if (MenuTransitionState == 8) {
         MenuTransitionFadeInUpdate();
         MenuItemsTransitionInUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
@@ -4600,19 +4483,7 @@ void CourseSelectStuntModeUpdate(void) {
     if (MenuTransitionState == 0) {
         MenuFadeInUpdate();
     } else if (MenuTransitionState == 4) {
-        MenuFadeInOutVar -= 10;
-        if (MenuFadeInOutVar <= 0) {
-            MenuFadeInOutVar = 0;
-            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                if (WentForwardBackwardInMenus == 1) {
-                    MenuTransitionState = 5;
-                } else {
-                    MenuTransitionState = 6;
-                }
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuFadeOutUpdate();
     } else if (MenuTransitionState == 8) {
         MenuTransitionFadeInUpdate();
         MenuItemsTransitionInUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
@@ -4672,17 +4543,7 @@ void CourseSelectStuntModeUpdate(void) {
             MenuShakeWaterPending = 1;
             lbl_806917C0 = 1;
             lbl_806917C4 = 0.0f;
-            if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
-                if (CourseSelectCycleCourse(-1) != 0) {
-                    MenuShakeWaterPending = 1;
-                    MenuMovieStartFadeOut();
-                }
-            } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
-                if (CourseSelectCycleCourse(1) != 0) {
-                    MenuShakeWaterPending = 1;
-                    MenuMovieStartFadeOut();
-                }
-            }
+            CourseSelectCycleCourseWithPad();
         } else if (MenuMovieState == 9) {
             StopTHPVideoAndFree();
             MenuMovieState = 10;
@@ -4701,19 +4562,7 @@ void CourseSelectFreeRoamUpdate(void) {
     if (MenuTransitionState == 0) {
         MenuFadeInUpdate();
     } else if (MenuTransitionState == 4) {
-        MenuFadeInOutVar -= 10;
-        if (MenuFadeInOutVar <= 0) {
-            MenuFadeInOutVar = 0;
-            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                if (WentForwardBackwardInMenus == 1) {
-                    MenuTransitionState = 5;
-                } else {
-                    MenuTransitionState = 6;
-                }
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuFadeOutUpdate();
     } else if (MenuTransitionState == 8) {
         MenuTransitionFadeInUpdate();
         MenuItemsTransitionInUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
@@ -4773,17 +4622,7 @@ void CourseSelectFreeRoamUpdate(void) {
             MenuShakeWaterPending = 1;
             lbl_806917C0 = 1;
             lbl_806917C4 = 0.0f;
-            if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
-                if (CourseSelectCycleCourse(-1) != 0) {
-                    MenuShakeWaterPending = 1;
-                    MenuMovieStartFadeOut();
-                }
-            } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
-                if (CourseSelectCycleCourse(1) != 0) {
-                    MenuShakeWaterPending = 1;
-                    MenuMovieStartFadeOut();
-                }
-            }
+            CourseSelectCycleCourseWithPad();
         } else if (MenuMovieState == 9) {
             StopTHPVideoAndFree();
             MenuMovieState = 10;
@@ -4827,19 +4666,7 @@ void CourseSelectMultiplayerUpdate(void) {
     if (MenuTransitionState == 0) {
         MenuFadeInUpdate();
     } else if (MenuTransitionState == 4) {
-        MenuFadeInOutVar -= 10;
-        if (MenuFadeInOutVar <= 0) {
-            MenuFadeInOutVar = 0;
-            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                if (WentForwardBackwardInMenus == 1) {
-                    MenuTransitionState = 5;
-                } else {
-                    MenuTransitionState = 6;
-                }
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuFadeOutUpdate();
     } else if (MenuTransitionState == 2) {
         MenuExitDelay--;
         if (MenuExitDelay == 0) {
@@ -4976,19 +4803,7 @@ void CourseSelectExhibitionUpdate(void) {
     if (MenuTransitionState == 0) {
         MenuFadeInUpdate();
     } else if (MenuTransitionState == 4) {
-        MenuFadeInOutVar -= 10;
-        if (MenuFadeInOutVar <= 0) {
-            MenuFadeInOutVar = 0;
-            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                if (WentForwardBackwardInMenus == 1) {
-                    MenuTransitionState = 5;
-                } else {
-                    MenuTransitionState = 6;
-                }
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuFadeOutUpdate();
     } else if (MenuTransitionState == 8) {
         MenuTransitionFadeInUpdate();
         MenuItemsTransitionInUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
@@ -6502,11 +6317,7 @@ void DrawChampionshipMenuCourseSelectFadeIn(void) {
     DrawMaskedFrameBufCopy(216, 88);
     Setup2DRenderState();
     MenuFadeAlpha = 255;
-    DrawMenuHeaderRect(186);
-    MenuFadeAlpha = MenuFadeInOutVar;
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    MenuFadeAlpha = 255;
+    DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 0;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
@@ -6570,11 +6381,7 @@ void DrawChampionshipMenuCourseSelectFadeOut(void) {
     MenuTransitionOpacityR.a = alpha;
     Setup2DRenderState();
     MenuFadeAlpha = 255;
-    DrawMenuHeaderRect(186);
-    MenuFadeAlpha = MenuFadeInOutVar;
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    MenuFadeAlpha = 255;
+    DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 0;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
@@ -6691,11 +6498,7 @@ void DrawTimeAttackCourseSelectFadeIn(void) {
     DrawMaskedFrameBufCopy(216, 88);
     Setup2DRenderState();
     MenuFadeAlpha = 255;
-    DrawMenuHeaderRect(186);
-    MenuFadeAlpha = MenuFadeInOutVar;
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    MenuFadeAlpha = 255;
+    DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 4;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
@@ -6761,11 +6564,7 @@ void DrawTimeAttackCourseSelectFadeOut(void) {
     MenuTransitionOpacityR.a = alpha;
     Setup2DRenderState();
     MenuFadeAlpha = 255;
-    DrawMenuHeaderRect(186);
-    MenuFadeAlpha = MenuFadeInOutVar;
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    MenuFadeAlpha = 255;
+    DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 4;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
@@ -6861,11 +6660,7 @@ void DrawStuntModeCourseSelectFadeIn(void) {
     DrawMaskedFrameBufCopy(216, 88);
     Setup2DRenderState();
     MenuFadeAlpha = 255;
-    DrawMenuHeaderRect(186);
-    MenuFadeAlpha = MenuFadeInOutVar;
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    MenuFadeAlpha = 255;
+    DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 3;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
@@ -6913,11 +6708,7 @@ void DrawStuntModeCourseSelectFadeOut(void) {
     MenuTransitionOpacityR.a = alpha;
     Setup2DRenderState();
     MenuFadeAlpha = 255;
-    DrawMenuHeaderRect(186);
-    MenuFadeAlpha = MenuFadeInOutVar;
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    MenuFadeAlpha = 255;
+    DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 3;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
@@ -7010,11 +6801,7 @@ void DrawFreeRoamCourseSelectFadeIn(void) {
     DrawMaskedFrameBufCopy(216, 88);
     Setup2DRenderState();
     MenuFadeAlpha = 255;
-    DrawMenuHeaderRect(186);
-    MenuFadeAlpha = MenuFadeInOutVar;
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    MenuFadeAlpha = 255;
+    DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 1;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     if (CharToCourseTransitionVal >= 80.0f) {
@@ -7055,11 +6842,7 @@ void DrawFreeRoamCourseSelectFadeOut(void) {
     MenuTransitionOpacityR.a = alpha;
     Setup2DRenderState();
     MenuFadeAlpha = 255;
-    DrawMenuHeaderRect(186);
-    MenuFadeAlpha = MenuFadeInOutVar;
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    MenuFadeAlpha = 255;
+    DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 1;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     if (CharToCourseTransitionVal < 60.0f) {
@@ -7201,11 +6984,7 @@ void DrawExhibitionCourseSelectFadeIn(void) {
     DrawMaskedFrameBufCopy(216, 88);
     Setup2DRenderState();
     MenuFadeAlpha = 255;
-    DrawMenuHeaderRect(186);
-    MenuFadeAlpha = MenuFadeInOutVar;
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    MenuFadeAlpha = 255;
+    DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 0;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = 5;
@@ -7254,11 +7033,7 @@ void DrawExhibitionCourseSelectFadeOut(void) {
     MenuTransitionOpacityR.a = alpha;
     Setup2DRenderState();
     MenuFadeAlpha = 255;
-    DrawMenuHeaderRect(186);
-    MenuFadeAlpha = MenuFadeInOutVar;
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    MenuFadeAlpha = 255;
+    DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 0;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = 5;
@@ -7943,19 +7718,7 @@ void AudioSettingsUpdate(void) {
         return;
     }
     if (MenuTransitionState == 4) {
-        MenuFadeInOutVar -= 10;
-        if (MenuFadeInOutVar <= 0) {
-            MenuFadeInOutVar = 0;
-            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                if (WentForwardBackwardInMenus == 1) {
-                    MenuTransitionState = 5;
-                } else {
-                    MenuTransitionState = 6;
-                }
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuFadeOutUpdate();
         SetStreamVolume(MenuFadeInOutVar * (MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127) / 255);
         return;
     }
@@ -8488,15 +8251,7 @@ void GoToRecordsMenu(void) {
     PAD_STACK(8);
 
     OSCheckHeap(MainHeap);
-    if (CurrentMenuSpritePtr != NULL) {
-        FreeSprite(&CurrentMenuSpritePtr, -1);
-    }
-    if (NextMenuSpritePtr != NULL) {
-        CurrentMenuSpritePtr = NextMenuSpritePtr;
-        NextMenuSpritePtr = NULL;
-    } else {
-        LoadMenuSprite(&CurrentMenuSpritePtr, "MENUREC.TPL", -1);
-    }
+    TakeNextMenuSprites("MENUREC.TPL");
     BackMenu = 0;
     SavedGameStateTimer = GameStateTimer;
     RecordsDifficulty = 0;
@@ -8525,19 +8280,7 @@ void RecordsMenuUpdate(void) {
     if (MenuTransitionState == 0) {
         MenuFadeInUpdate();
     } else if (MenuTransitionState == 4) {
-        MenuFadeInOutVar -= 10;
-        if (MenuFadeInOutVar <= 0) {
-            MenuFadeInOutVar = 0;
-            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                if (WentForwardBackwardInMenus == 1) {
-                    MenuTransitionState = 5;
-                } else {
-                    MenuTransitionState = 6;
-                }
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuFadeOutUpdate();
     } else if (MenuTransitionState == 2) {
         MenuExitDelay--;
         if (MenuExitDelay == 0) {
@@ -9025,19 +8768,7 @@ void OptionsMenuUpdate(void) {
     if (MenuTransitionState == 0) {
         MenuFadeInUpdate();
     } else if (MenuTransitionState == 4) {
-        MenuFadeInOutVar -= 10;
-        if (MenuFadeInOutVar <= 0) {
-            MenuFadeInOutVar = 0;
-            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                if (WentForwardBackwardInMenus == 1) {
-                    MenuTransitionState = 5;
-                } else {
-                    MenuTransitionState = 6;
-                }
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuFadeOutUpdate();
     } else if (MenuTransitionState == 2) {
         MenuExitDelay--;
         if (MenuExitDelay == 0) {
@@ -9126,19 +8857,7 @@ void RumbleFeatureUpdate(void) {
     if (MenuTransitionState == 0) {
         MenuFadeInUpdate();
     } else if (MenuTransitionState == 4) {
-        MenuFadeInOutVar -= 10;
-        if (MenuFadeInOutVar <= 0) {
-            MenuFadeInOutVar = 0;
-            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
-                if (WentForwardBackwardInMenus == 1) {
-                    MenuTransitionState = 5;
-                } else {
-                    MenuTransitionState = 6;
-                }
-            }
-        }
-        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
-        MenuArrowTransparencyVal = 0.0f;
+        MenuFadeOutUpdate();
     } else if (MenuTransitionState == 2) {
         if (RumbleSaveConfirmed == 0) {
             SaveConfirmPopupUpdate();

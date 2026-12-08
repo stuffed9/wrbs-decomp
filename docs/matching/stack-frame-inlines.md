@@ -123,6 +123,8 @@ Seen here (wrMainMenu, measured, not kept):
 - **A ternary assigned to a local in an inline costs each expansion a slot** (see "Ternaries" in [stack-frame.md](stack-frame.md)).
 - **A loop counter passed to a narrower inline parameter costs frame space.**
   Seen here: wrTransition's WaveWipe had a frame 0x10 too big with `for (s32 i...) GXPosition1x8(i);`; writing the 4 vertices out (or a `u8 i`) matched.
+- **A float-to-int conversion in an inline costs each expansion its own conversion slots.**
+  Seen here: wrMainMenu's six copies of the submenu item colour (`r = 255.0f * (1.0f - t) + 80.0f * t;` for `r`, `g`, `b`) as one `static inline` helper kept every instruction but grew MainMenuSubmenuDraw's frame by 72 bytes (12 per expansion), so the original wrote them out.
 
 ## Evidence for a helper
 

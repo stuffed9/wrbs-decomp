@@ -363,24 +363,51 @@ void MemCardEnd(void) {
     MemCardBusy = 0;
 }
 
-void MemCardUpdate(void) {
-    s32 bytesFree;
-    s32 filesFree;
-    CARDFileInfo fileInfo;
-    s32 result;
-    s32 i;
-    PAD_STACK(8);
+// fabricated: unmounts the card and fades to another screen of the memory card menu.
+static void MemCardUnmountAndShow(s32 next) {
+    CARDUnmount(MemCardChannel);
+    MemCardNextState = next;
+    MemCardScreenFadeState = 2;
+}
 
-    if (CardMenuPopupTPLLoaded == 0 && PollAsyncTexPaletteLoadsMaybe_80011350() != 0) {
-        return;
+// fabricated: what the memory card menu does when a CARD call fails: back to the start (state 0) if the card was
+// taken out (CARD_RESULT_NOCARD), otherwise to the error screen 0x14.
+static void MemCardCardError(s32 result) {
+    CARDUnmount(MemCardChannel);
+    MemCardNextState = result == -3 ? 0 : 0x14;
+    MemCardScreenFadeState = 2;
+}
+
+// fabricated: the GX state of the memory card screens' 2D drawing, on the screen plane.
+static inline void MemCardSetupScreenPlaneDraw(void) {
+    GXSetProjection(ScreenPlaneProjMtx, GX_PERSPECTIVE);
+    GXLoadPosMtxImm(ScreenPlaneViewMtx, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD2, GX_TEXMAP2, GX_COLOR0A0);
+    GXSetNumTexGens(1);
+    GXSetNumTevStages(1);
+    GXSetNumChans(1);
+    GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 8);
+}
+
+// fabricated: moves the cursor between the two answers of a yes/no question with the stick.
+static void MemCardMoveYesNoCursor(void) {
+    if ((MemCardMenuCursor == 0 && PadStatus[0].stickX > 0) || (MemCardMenuCursor == 1 && PadStatus[0].stickX < 0)) {
+        MemCardMenuCursor = (MemCardMenuCursor ^ 1) & 1;
+        PlaySfx(0xC6, 0x7F, 0x40);
     }
-    CardMenuPopupTPLLoaded = 1;
-    if (MemCardEntryGameState == 3) {
-        WaveBGUpdate();
-    }
-    if (MemCardScreenActive == 0) {
-        return;
-    }
+}
+
+// fabricated: the menu input of the memory card screens, which three updates wrote out: the d-pad acts as the
+// stick, the stick has a dead zone and repeats every 15 frames, and its direction is put back in ButtonDownBitfield.
+static inline void MemCardUpdateMenuDirections(void) {
     if (ButtonPressedBitfield[0] & 8) {
         PadStatus[0].stickY = 50;
     }
@@ -425,6 +452,27 @@ void MemCardUpdate(void) {
     if (PadStatus[0].stickY > 0) {
         ButtonDownBitfield[0] |= 8;
     }
+}
+
+void MemCardUpdate(void) {
+    s32 bytesFree;
+    s32 filesFree;
+    CARDFileInfo fileInfo;
+    s32 result;
+    s32 i;
+    PAD_STACK(8);
+
+    if (CardMenuPopupTPLLoaded == 0 && PollAsyncTexPaletteLoadsMaybe_80011350() != 0) {
+        return;
+    }
+    CardMenuPopupTPLLoaded = 1;
+    if (MemCardEntryGameState == 3) {
+        WaveBGUpdate();
+    }
+    if (MemCardScreenActive == 0) {
+        return;
+    }
+    MemCardUpdateMenuDirections();
     if (MemCardEntryGameState != 3) {
         if (MemCardNextState != 0xC && MemCardNextState != 0xD && MemCardNextState != 0xE && MemCardNextState != 0x10) {
             if (MemCardOverlayAlpha != 0xFF && MemCardOverlayAlpha < 0x2DF) {
@@ -615,9 +663,7 @@ void MemCardUpdate(void) {
             MemCardState = 0;
             break;
         default:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x14);
             break;
         }
         break;
@@ -642,9 +688,7 @@ void MemCardUpdate(void) {
             MemCardState = 0;
             break;
         default:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x14);
             break;
         }
         break;
@@ -680,17 +724,13 @@ void MemCardUpdate(void) {
             MemCardState = 0;
             break;
         default:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x14);
             break;
         }
         break;
     case 10:
         if (CARDFormatAsync(MemCardChannel, NULL) != 0) {
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0);
         } else {
             MemCardState = 0xB;
             MemCardXferStartBytes = CARDGetXferredBytes(MemCardChannel);
@@ -711,14 +751,10 @@ void MemCardUpdate(void) {
             MemCardScreenFadeState = 2;
             break;
         case -3:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0);
             break;
         default:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x18;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x18);
             break;
         }
         break;
@@ -796,28 +832,20 @@ void MemCardUpdate(void) {
         }
         break;
     case 21:
-        if ((MemCardMenuCursor == 0 && PadStatus[0].stickX > 0) || (MemCardMenuCursor == 1 && PadStatus[0].stickX < 0)) {
-            MemCardMenuCursor = (MemCardMenuCursor ^ 1) & 1;
-            PlaySfx(0xC6, 0x7F, 0x40);
-        }
+        MemCardMoveYesNoCursor();
         if (ButtonDownBitfield[0] & 0x100) {
             PlaySfx(0x18, 0x7F, 0x40);
             if (MemCardMenuCursor == 0) {
                 MemCardNextState = 0x1F;
                 MemCardScreenFadeState = 2;
             } else {
-                CARDUnmount(MemCardChannel);
-                MemCardNextState = 0x14;
-                MemCardScreenFadeState = 2;
+                MemCardUnmountAndShow(0x14);
             }
         }
         break;
     case 22:
     case 23:
-        if ((MemCardMenuCursor == 0 && PadStatus[0].stickX > 0) || (MemCardMenuCursor == 1 && PadStatus[0].stickX < 0)) {
-            MemCardMenuCursor = (MemCardMenuCursor ^ 1) & 1;
-            PlaySfx(0xC6, 0x7F, 0x40);
-        }
+        MemCardMoveYesNoCursor();
         if (ButtonDownBitfield[0] & 0x100) {
             PlaySfx(0x18, 0x7F, 0x40);
             if (MemCardMenuCursor == 0) {
@@ -851,10 +879,7 @@ void MemCardUpdate(void) {
         }
         break;
     case 31:
-        if ((MemCardMenuCursor == 0 && PadStatus[0].stickX > 0) || (MemCardMenuCursor == 1 && PadStatus[0].stickX < 0)) {
-            MemCardMenuCursor = (MemCardMenuCursor ^ 1) & 1;
-            PlaySfx(0xC6, 0x7F, 0x40);
-        }
+        MemCardMoveYesNoCursor();
         if (ButtonDownBitfield[0] & 0x100) {
             PlaySfx(0x18, 0x7F, 0x40);
             MemCardScreenFadeState = 2;
@@ -867,10 +892,7 @@ void MemCardUpdate(void) {
         }
         break;
     case 32:
-        if ((MemCardMenuCursor == 0 && PadStatus[0].stickX > 0) || (MemCardMenuCursor == 1 && PadStatus[0].stickX < 0)) {
-            MemCardMenuCursor = (MemCardMenuCursor ^ 1) & 1;
-            PlaySfx(0xC6, 0x7F, 0x40);
-        }
+        MemCardMoveYesNoCursor();
         if (ButtonDownBitfield[0] & 0x100) {
             PlaySfx(0x18, 0x7F, 0x40);
             if (MemCardMenuCursor == 0) {
@@ -924,21 +946,7 @@ void MemCardDraw(void) {
         alpha = 0xFF;
     }
     DrawScreenSpaceWaterOverlay(&texObj, 320 - width / 2, 260 - height / 2, width, height, 0.25f * alpha, 0.5f);
-    GXSetProjection(ScreenPlaneProjMtx, GX_PERSPECTIVE);
-    GXLoadPosMtxImm(ScreenPlaneViewMtx, GX_PNMTX0);
-    GXSetCurrentMtx(GX_PNMTX0);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR0A0);
-    GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD2, GX_TEXMAP2, GX_COLOR0A0);
-    GXSetNumTexGens(1);
-    GXSetNumTevStages(1);
-    GXSetNumChans(1);
-    GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 8);
+    MemCardSetupScreenPlaneDraw();
     if (MemCardEntryGameState != 3) {
         GXColor color1;
         GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };
@@ -1241,9 +1249,7 @@ void UpdateSaveSlotSelect(void) {
                 }
                 if (MemCardMenuCursor == 0) {
                     LoadSelectedSaveSlot();
-                    CARDUnmount(MemCardChannel);
-                    MemCardNextState = 0xD;
-                    MemCardScreenFadeState = 2;
+                    MemCardUnmountAndShow(0xD);
                     MemCardSubFadeState = 2;
                     MemCardBoxFadeFlags = 1;
                     return;
@@ -1283,9 +1289,7 @@ void UpdateSaveSlotSelect(void) {
         if (MemCardEntryGameState != 3 && (ButtonDownBitfield[0] & 0x200)) {
             if (MemCardCancelLocked == 0) {
                 PlaySfx(0x17, 0x7F, 0x40);
-                CARDUnmount(MemCardChannel);
-                MemCardNextState = 0x10;
-                MemCardScreenFadeState = 2;
+                MemCardUnmountAndShow(0x10);
                 MemCardBoxFadeFlags = 1;
                 return;
             }
@@ -1325,9 +1329,7 @@ void UpdateSaveSlotSelect(void) {
                         return;
                     }
                     LoadSelectedSaveSlot();
-                    CARDUnmount(MemCardChannel);
-                    MemCardNextState = 0xD;
-                    MemCardScreenFadeState = 2;
+                    MemCardUnmountAndShow(0xD);
                     MemCardBoxFadeFlags = 1;
                     return;
                 }
@@ -1653,9 +1655,7 @@ void CreateCardSaveFile(void) {
     if (MemCardSubState == 0x24) {
         result = CARDCreateAsync(MemCardChannel, CardFileName, 0x18000, &CardCreateFileInfo, NULL);
         if (result != 0) {
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = result == -3 ? 0 : 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardCardError(result);
             return;
         }
         for (i = 0; i < SAVE_FILE_COUNT; i++) {
@@ -1677,14 +1677,10 @@ void CreateCardSaveFile(void) {
             }
             break;
         case -3:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0);
             return;
         default:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x14);
             return;
         }
         if (CardCreateStep == 0) {
@@ -1696,9 +1692,7 @@ void CreateCardSaveFile(void) {
             DCStoreRange(CardFileBuffer, 0x18000);
             result = CARDWriteAsync(&CardCreateFileInfo, CardFileBuffer, 0x18000, 0, NULL);
             if (result != 0) {
-                CARDUnmount(MemCardChannel);
-                MemCardNextState = result == -3 ? 0 : 0x14;
-                MemCardScreenFadeState = 2;
+                MemCardCardError(result);
                 return;
             }
             CardCreateStep = 1;
@@ -1707,9 +1701,7 @@ void CreateCardSaveFile(void) {
             CARDClose(&CardCreateFileInfo);
             result = CARDGetStatus(MemCardChannel, fileNo, &stat);
             if (result != 0) {
-                CARDUnmount(MemCardChannel);
-                MemCardNextState = result == -3 ? 0 : 0x14;
-                MemCardScreenFadeState = 2;
+                MemCardCardError(result);
                 return;
             }
             CARDSetCommentAddress(&stat, 4);
@@ -1722,9 +1714,7 @@ void CreateCardSaveFile(void) {
             CARDSetIconAnim(&stat, CARD_STAT_ANIM_LOOP);
             result = CARDSetStatusAsync(MemCardChannel, fileNo, &stat, NULL);
             if (result != 0) {
-                CARDUnmount(MemCardChannel);
-                MemCardNextState = result == -3 ? 0 : 0x14;
-                MemCardScreenFadeState = 2;
+                MemCardCardError(result);
                 return;
             }
             CardCreateStep = 2;
@@ -1753,9 +1743,7 @@ void VerifyAndRepairCardSaveFile(void) {
         }
         result = CARDOpen(MemCardChannel, CardFileName, &CardVerifyFileInfo);
         if (result != 0) {
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = result == -3 ? 0 : 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardCardError(result);
             return;
         }
         MemCardSkippedXferBytes = 0;
@@ -1775,9 +1763,7 @@ void VerifyAndRepairCardSaveFile(void) {
             result = CARDWriteAsync(&CardVerifyFileInfo, CardSaveFileBuffers[i], SAVE_FILE_SIZE,
                                     (i << 14) + 0x6000, NULL);
             if (result != 0) {
-                CARDUnmount(MemCardChannel);
-                MemCardNextState = result == -3 ? 0 : 0x14;
-                MemCardScreenFadeState = 2;
+                MemCardCardError(result);
                 return;
             }
             MemCardSubState++;
@@ -1794,9 +1780,7 @@ void VerifyAndRepairCardSaveFile(void) {
             result = CARDWriteAsync(&CardVerifyFileInfo, CardSaveFileBuffers[i], SAVE_FILE_SIZE,
                                     (i << 14) + 0x6000, NULL);
             if (result != 0) {
-                CARDUnmount(MemCardChannel);
-                MemCardNextState = result == -3 ? 0 : 0x14;
-                MemCardScreenFadeState = 2;
+                MemCardCardError(result);
                 return;
             }
             MemCardNextSubState = i == 0 ? 0x30 : i == 1 ? 0x32 : 0x34;
@@ -1809,9 +1793,7 @@ void VerifyAndRepairCardSaveFile(void) {
             result = CARDWriteAsync(&CardVerifyFileInfo, CardSaveFileBuffers[i], SAVE_FILE_SIZE,
                                     (i << 14) + 0x6000, NULL);
             if (result != 0) {
-                CARDUnmount(MemCardChannel);
-                MemCardNextState = result == -3 ? 0 : 0x14;
-                MemCardScreenFadeState = 2;
+                MemCardCardError(result);
                 return;
             }
             MemCardNextSubState = i == 0 ? 0x30 : i == 1 ? 0x32 : 0x34;
@@ -1831,9 +1813,7 @@ void VerifyAndRepairCardSaveFile(void) {
         DCStoreRange(header, 0x6000);
         result = CARDWriteAsync(&CardVerifyFileInfo, header, 0x6000, 0, NULL);
         if (result != 0) {
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = result == -3 ? 0 : 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardCardError(result);
             return;
         }
         MemCardSubState = 0x36;
@@ -1841,9 +1821,7 @@ void VerifyAndRepairCardSaveFile(void) {
         fileNo = CardVerifyFileInfo.fileNo;
         result = CARDGetStatus(MemCardChannel, fileNo, &stat);
         if (result != 0) {
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = result == -3 ? 0 : 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardCardError(result);
             return;
         }
         oldStat = stat;
@@ -1864,9 +1842,7 @@ void VerifyAndRepairCardSaveFile(void) {
         }
         result = CARDSetStatusAsync(MemCardChannel, fileNo, &stat, NULL);
         if (result != 0) {
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = result == -3 ? 0 : 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardCardError(result);
             return;
         }
         MemCardSubState = 0x38;
@@ -1890,14 +1866,10 @@ void VerifyAndRepairCardSaveFile(void) {
         case 0:
             break;
         case -3:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0);
             break;
         default:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x14);
             break;
         }
         if (MemCardSubState == 0x38) {
@@ -1918,16 +1890,12 @@ void ReadCardSaveFile(void) {
     if (MemCardSubState == 0x27) {
         result = CARDOpen(MemCardChannel, CardFileName, &CardReadFileInfo);
         if (result != 0) {
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = result == -3 ? 0 : 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardCardError(result);
             return;
         }
         result = CARDReadAsync(&CardReadFileInfo, CardFileBuffer, 0x18000, 0, NULL);
         if (result != 0) {
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = result == -3 ? 0 : 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardCardError(result);
             return;
         }
         CardSaveFileChecksums[0] = 0;
@@ -1945,14 +1913,10 @@ void ReadCardSaveFile(void) {
         case 0:
             break;
         case -3:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0);
             break;
         default:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x14);
             break;
         }
         CARDClose(&CardReadFileInfo);
@@ -1970,17 +1934,13 @@ void WriteSaveSlotToCard(void) {
     if (MemCardSubState == 0x2A) {
         result = CARDOpen(MemCardChannel, CardFileName, &CardWriteFileInfo);
         if (result != 0) {
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = result == -3 ? 0 : 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardCardError(result);
             return;
         }
         DCStoreRange(CardFileBuffer, 0x18000);
         result = CARDWriteAsync(&CardWriteFileInfo, CardSaveFileBuffers[SelectedSaveSlot], SAVE_FILE_SIZE, 0x12000, NULL);
         if (result != 0) {
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = result == -3 ? 0 : 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardCardError(result);
             return;
         }
         MemCardXferStartBytes = CARDGetXferredBytes(MemCardChannel);
@@ -2000,21 +1960,15 @@ void WriteSaveSlotToCard(void) {
                     MemCardSubState = 0x2C;
                     return;
                 }
-                CARDUnmount(MemCardChannel);
-                MemCardNextState = result == -3 ? 0 : 0x14;
-                MemCardScreenFadeState = 2;
+                MemCardCardError(result);
                 return;
             }
             break;
         case -3:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0);
             break;
         default:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x14);
             break;
         }
         if (result == 0 && MemCardSubState == 0x2C) {
@@ -2090,6 +2044,14 @@ void setCardData(void* src, s32 offset, s32 size) {
     }
 }
 
+// fabricated: the linker stripped SaveCardDataVerify, whose two messages stay in .data between setCardData's and
+// SaveConfirmPopupInit's strings (see "Stripped functions leave their string literals" in
+// docs/matching/data-and-sections.md). Only its name and its messages are known.
+static void StrippedSaveCardDataVerify(void) {
+    OSReport("SaveCardDataVerify: data is not backup properly\n");
+    OSReport("SaveCardDataVerify: data is restored properly\n");
+}
+
 void ClearCardSaveFileBuffers(void) {
     s32 i;
 
@@ -2160,50 +2122,7 @@ void UpdateMemCardSaveStateMachine(void) {
     }
     CardMenuPopupTPLLoaded = 1;
     backup = CardSaveFileBuffers[3];
-    if (ButtonPressedBitfield[0] & 8) {
-        PadStatus[0].stickY = 50;
-    }
-    if (ButtonPressedBitfield[0] & 4) {
-        PadStatus[0].stickY = -50;
-    }
-    if (ButtonPressedBitfield[0] & 1) {
-        PadStatus[0].stickX = -50;
-    }
-    if (ButtonPressedBitfield[0] & 2) {
-        PadStatus[0].stickX = 50;
-    }
-    if (PadStatus[0].stickX > -40 && PadStatus[0].stickX < 40) {
-        PadStatus[0].stickX = 0;
-    }
-    if (PadStatus[0].stickY > -40 && PadStatus[0].stickY < 40) {
-        PadStatus[0].stickY = 0;
-    }
-    if (MemCardStickRepeatTimer > 0) {
-        if (PadStatus[0].stickX != 0 || PadStatus[0].stickY != 0) {
-            MemCardStickRepeatTimer--;
-        } else {
-            MemCardStickRepeatTimer = 0;
-        }
-    }
-    if (MemCardStickRepeatTimer > 0) {
-        PadStatus[0].stickX = 0;
-        PadStatus[0].stickY = 0;
-    } else if (PadStatus[0].stickX != 0 || PadStatus[0].stickY != 0) {
-        MemCardStickRepeatTimer = 15;
-    }
-    ButtonDownBitfield[0] &= ~0xF;
-    if (PadStatus[0].stickX < 0) {
-        ButtonDownBitfield[0] |= 1;
-    }
-    if (PadStatus[0].stickX > 0) {
-        ButtonDownBitfield[0] |= 2;
-    }
-    if (PadStatus[0].stickY < 0) {
-        ButtonDownBitfield[0] |= 4;
-    }
-    if (PadStatus[0].stickY > 0) {
-        ButtonDownBitfield[0] |= 8;
-    }
+    MemCardUpdateMenuDirections();
     switch (MemCardScreenFadeState) {
     case 0:
         if ((MemCardScreenAlpha += 0x20) >= 0xFF) {
@@ -2223,9 +2142,7 @@ void UpdateMemCardSaveStateMachine(void) {
     case 1:
     default:
         if (CARDProbe(MemCardChannel) == 0 && MemCardState == 0x1C) {
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0);
         }
         break;
     }
@@ -2288,14 +2205,10 @@ void UpdateMemCardSaveStateMachine(void) {
             MemCardScreenFadeState = 2;
             break;
         case -3:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x13;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x13);
             break;
         default:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x14);
             break;
         }
         break;
@@ -2311,42 +2224,30 @@ void UpdateMemCardSaveStateMachine(void) {
             break;
         case -13:
         case -6:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x15;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x15);
             break;
         case -3:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x13;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x13);
             break;
         default:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x14);
             break;
         }
         break;
     case 7:
         switch (CARDOpen(MemCardChannel, CardFileName, &CardSaveMenuFileInfo)) {
         case -4:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x1A;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x1A);
             break;
         case 0:
             if (CARDReadAsync(&CardSaveMenuFileInfo, backup, 0x200, 0, NULL) == 0) {
                 MemCardState = 8;
             } else {
-                CARDUnmount(MemCardChannel);
-                MemCardNextState = 0x14;
-                MemCardScreenFadeState = 2;
+                MemCardUnmountAndShow(0x14);
             }
             break;
         default:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x14);
             break;
         }
         break;
@@ -2361,20 +2262,14 @@ void UpdateMemCardSaveStateMachine(void) {
                 MemCardNextState = 0x1C;
                 MemCardScreenFadeState = 2;
             } else {
-                CARDUnmount(MemCardChannel);
-                MemCardNextState = 0x1B;
-                MemCardScreenFadeState = 2;
+                MemCardUnmountAndShow(0x1B);
             }
             break;
         case -3:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x13;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x13);
             break;
         default:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x14);
             break;
         }
         break;
@@ -2384,10 +2279,7 @@ void UpdateMemCardSaveStateMachine(void) {
     case 26:
     case 27:
     case 30:
-        if ((MemCardMenuCursor == 0 && PadStatus[0].stickX > 0) || (MemCardMenuCursor == 1 && PadStatus[0].stickX < 0)) {
-            MemCardMenuCursor = (MemCardMenuCursor ^ 1) & 1;
-            PlaySfx(0xC6, 0x7F, 0x40);
-        }
+        MemCardMoveYesNoCursor();
         if (ButtonDownBitfield[0] & 0x100) {
             PlaySfx(0x18, 0x7F, 0x40);
             MemCardScreenFadeState = 2;
@@ -2430,19 +2322,13 @@ void UpdateMemCardSaveStateMachine(void) {
             MemCardState = 0x2B;
             break;
         case -3:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x13;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x13);
             break;
         case -4:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x1A;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x1A);
             break;
         default:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x14;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x14);
             break;
         }
         break;
@@ -2469,14 +2355,10 @@ void UpdateMemCardSaveStateMachine(void) {
             }
             break;
         case -3:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x13;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x13);
             break;
         default:
-            CARDUnmount(MemCardChannel);
-            MemCardNextState = 0x1E;
-            MemCardScreenFadeState = 2;
+            MemCardUnmountAndShow(0x1E);
             break;
         }
         break;
@@ -2484,10 +2366,7 @@ void UpdateMemCardSaveStateMachine(void) {
         MemCardScreenActive = 0;
         break;
     case 32:
-        if ((MemCardMenuCursor == 0 && PadStatus[0].stickX > 0) || (MemCardMenuCursor == 1 && PadStatus[0].stickX < 0)) {
-            MemCardMenuCursor = (MemCardMenuCursor ^ 1) & 1;
-            PlaySfx(0xC6, 0x7F, 0x40);
-        }
+        MemCardMoveYesNoCursor();
         if (ButtonDownBitfield[0] & 0x100) {
             PlaySfx(0x18, 0x7F, 0x40);
             if (MemCardMenuCursor == 0) {
@@ -2512,21 +2391,7 @@ void DrawSaveMenuScreen(void) {
     if (CardMenuPopupTPLLoaded == 0) {
         return;
     }
-    GXSetProjection(ScreenPlaneProjMtx, GX_PERSPECTIVE);
-    GXLoadPosMtxImm(ScreenPlaneViewMtx, GX_PNMTX0);
-    GXSetCurrentMtx(GX_PNMTX0);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR0A0);
-    GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD2, GX_TEXMAP2, GX_COLOR0A0);
-    GXSetNumTexGens(1);
-    GXSetNumTevStages(1);
-    GXSetNumChans(1);
-    GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 8);
+    MemCardSetupScreenPlaneDraw();
     DrawFullscreenColorQuad(0, 0, 0, MemCardDimAlpha >> 1);
     for (i = 0; i < 8; i++) {
         lines[i] = -1;
@@ -2609,50 +2474,7 @@ void SaveConfirmPopupUpdate(void) {
     if (SaveConfirmPopupAnswer[0] == -1 && (CardMenuPopupTPLLoaded != 0 || PollAsyncTexPaletteLoadsMaybe_80011350() == 0)) {
         CardMenuPopupTPLLoaded = 1;
         if (NextGameState != 4) {
-            if (ButtonPressedBitfield[0] & 8) {
-                PadStatus[0].stickY = 50;
-            }
-            if (ButtonPressedBitfield[0] & 4) {
-                PadStatus[0].stickY = -50;
-            }
-            if (ButtonPressedBitfield[0] & 1) {
-                PadStatus[0].stickX = -50;
-            }
-            if (ButtonPressedBitfield[0] & 2) {
-                PadStatus[0].stickX = 50;
-            }
-            if (PadStatus[0].stickX > -40 && PadStatus[0].stickX < 40) {
-                PadStatus[0].stickX = 0;
-            }
-            if (PadStatus[0].stickY > -40 && PadStatus[0].stickY < 40) {
-                PadStatus[0].stickY = 0;
-            }
-            if (MemCardStickRepeatTimer > 0) {
-                if (PadStatus[0].stickX != 0 || PadStatus[0].stickY != 0) {
-                    MemCardStickRepeatTimer--;
-                } else {
-                    MemCardStickRepeatTimer = 0;
-                }
-            }
-            if (MemCardStickRepeatTimer > 0) {
-                PadStatus[0].stickX = 0;
-                PadStatus[0].stickY = 0;
-            } else if (PadStatus[0].stickX != 0 || PadStatus[0].stickY != 0) {
-                MemCardStickRepeatTimer = 15;
-            }
-            ButtonDownBitfield[0] &= ~0xF;
-            if (PadStatus[0].stickX < 0) {
-                ButtonDownBitfield[0] |= 1;
-            }
-            if (PadStatus[0].stickX > 0) {
-                ButtonDownBitfield[0] |= 2;
-            }
-            if (PadStatus[0].stickY < 0) {
-                ButtonDownBitfield[0] |= 4;
-            }
-            if (PadStatus[0].stickY > 0) {
-                ButtonDownBitfield[0] |= 8;
-            }
+            MemCardUpdateMenuDirections();
         }
         switch (MemCardScreenFadeState) {
         case 1:
@@ -2694,21 +2516,7 @@ void SaveConfirmPopupDraw(s32 message) {
     s32 lines[8];
 
     if (SaveConfirmPopupAnswer[0] == -1 && CardMenuPopupTPLLoaded != 0) {
-        GXSetProjection(ScreenPlaneProjMtx, GX_PERSPECTIVE);
-        GXLoadPosMtxImm(ScreenPlaneViewMtx, GX_PNMTX0);
-        GXSetCurrentMtx(GX_PNMTX0);
-        GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-        GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR0A0);
-        GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD2, GX_TEXMAP2, GX_COLOR0A0);
-        GXSetNumTexGens(1);
-        GXSetNumTevStages(1);
-        GXSetNumChans(1);
-        GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
-        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 8);
+        MemCardSetupScreenPlaneDraw();
         for (i = 0; i < 8; i++) {
             lines[i] = -1;
         }
@@ -2718,4 +2526,10 @@ void SaveConfirmPopupDraw(s32 message) {
         lines[5] = 6;
         DrawMemCardMessageBox(lines, MemCardMenuCursor + 4, MemCardScreenAlpha);
     }
+}
+
+// fabricated: a date format stays at the end of .data, after the last function's jump tables, with no code that
+// reads it: the string of a function that the linker stripped. What it printed is a guess.
+static void StrippedPrintDate(OSCalendarTime* t) {
+    OSReport("%4d/%2d/%2d %2d:%2d:%2d", t->year, t->mon + 1, t->mday, t->hour, t->min, t->sec);
 }
