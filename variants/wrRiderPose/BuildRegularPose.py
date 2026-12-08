@@ -1002,7 +1002,3600 @@ VARIANTS = {'dz before savedExtraBlend': [('    f32 dx;\n    f32 dy;\n    f32 dz
  'dy commute': [('(sy * follow + (slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - '
                  'follow))',
                  '(follow * sy + (1.0f - follow) * (slot->bones[BONE_PELVIS].pos.y - '
-                 'jetSki->riderJoints[JOINT_PELVIS].pos.y))')]}
+                 'jetSki->riderJoints[JOINT_PELVIS].pos.y))')],
+ 'gain written out': [('    gain = 20.0f * pelvisSpring[0][jetSki->character] / stiffness;\n', ''),
+                      ('sx = gain * (mid2.x - rest.x) +',
+                       'sx = 20.0f * pelvisSpring[0][jetSki->character] / stiffness * (mid2.x - rest.x) +'),
+                      ('sy = gain * (mid2.y - rest.y) +',
+                       'sy = 20.0f * pelvisSpring[0][jetSki->character] / stiffness * (mid2.y - rest.y) +'),
+                      ('sz = gain * (mid2.z - rest.z) +',
+                       'sz = 20.0f * pelvisSpring[0][jetSki->character] / stiffness * (mid2.z - rest.z) +')],
+ 'invStiffness written out': [('    invStiffness = 250.0f / stiffness;\n', ''),
+                              ('invStiffness * ((slot->bones[BONE_JETSKI].pos.x',
+                               '250.0f / stiffness * ((slot->bones[BONE_JETSKI].pos.x'),
+                              ('invStiffness * ((slot->bones[BONE_JETSKI].pos.y',
+                               '250.0f / stiffness * ((slot->bones[BONE_JETSKI].pos.y'),
+                              ('invStiffness * ((slot->bones[BONE_JETSKI].pos.z',
+                               '250.0f / stiffness * ((slot->bones[BONE_JETSKI].pos.z')],
+ 'lift written out': [('    lift = 0.8f * blend * cy;\n', ''),
+                      ('slot->bones[BONE_LEFT_FOOT].pos.y += lift;',
+                       'slot->bones[BONE_LEFT_FOOT].pos.y += 0.8f * blend * cy;'),
+                      ('slot->bones[BONE_RIGHT_FOOT].pos.y += lift;',
+                       'slot->bones[BONE_RIGHT_FOOT].pos.y += 0.8f * blend * cy;')],
+ 'damping written out': [('    t = 1.0f - HandlebarPelvisDamping[jetSki->character];\n', ''),
+                         ('(slot->bones[BONE_HANDLEBAR].pos.x + cx * t)',
+                          '(slot->bones[BONE_HANDLEBAR].pos.x + cx * (1.0f - '
+                          'HandlebarPelvisDamping[jetSki->character]))'),
+                         ('(slot->bones[BONE_HANDLEBAR].pos.y + cy * t)',
+                          '(slot->bones[BONE_HANDLEBAR].pos.y + cy * (1.0f - '
+                          'HandlebarPelvisDamping[jetSki->character]))'),
+                         ('(slot->bones[BONE_HANDLEBAR].pos.z + cz * t)',
+                          '(slot->bones[BONE_HANDLEBAR].pos.z + cz * (1.0f - '
+                          'HandlebarPelvisDamping[jetSki->character]))')],
+ 'maxLenSq written out': [('    maxLenSq = (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + '
+                           'DIMS.upperArmLength);\n',
+                           ''),
+                          ('        if (LenSq(dx, dy, dz) > maxLenSq) {\n'
+                           '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));\n'
+                           '            slot->bones[BONE_LEFT_UPPER_ARM]',
+                           '        if (LenSq(dx, dy, dz) > (DIMS.forearmLength + DIMS.upperArmLength) * '
+                           '(DIMS.forearmLength + DIMS.upperArmLength)) {\n'
+                           '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));\n'
+                           '            slot->bones[BONE_LEFT_UPPER_ARM]'),
+                          ('        if (LenSq(dx, dy, dz) > maxLenSq) {\n'
+                           '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));\n'
+                           '            slot->bones[BONE_RIGHT_UPPER_ARM]',
+                           '        if (LenSq(dx, dy, dz) > (DIMS.forearmLength + DIMS.upperArmLength) * '
+                           '(DIMS.forearmLength + DIMS.upperArmLength)) {\n'
+                           '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));\n'
+                           '            slot->bones[BONE_RIGHT_UPPER_ARM]')],
+ 'grip t written out': [('    t = DIMS.gripOffset + DIMS.handLength;\n', ''),
+                        ('slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x',
+                         'slot->bones[BONE_HANDLEBAR].pos.x - (DIMS.gripOffset + DIMS.handLength) * '
+                         'slot->bones[BONE_LEFT_HAND].dir.x'),
+                        ('slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y',
+                         'slot->bones[BONE_HANDLEBAR].pos.y - (DIMS.gripOffset + DIMS.handLength) * '
+                         'slot->bones[BONE_LEFT_HAND].dir.y'),
+                        ('slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z',
+                         'slot->bones[BONE_HANDLEBAR].pos.z - (DIMS.gripOffset + DIMS.handLength) * '
+                         'slot->bones[BONE_LEFT_HAND].dir.z')],
+ 'neck t written out': [('    t = DIMS.chestToShoulderLine + DIMS.shoulderLineToNeck;\n', ''),
+                        ('neck->pos.x = chest->pos.x + t * chest->dir.x;',
+                         'neck->pos.x = chest->pos.x + (DIMS.chestToShoulderLine + DIMS.shoulderLineToNeck) * '
+                         'chest->dir.x;'),
+                        ('neck->pos.y = chest->pos.y + t * chest->dir.y;',
+                         'neck->pos.y = chest->pos.y + (DIMS.chestToShoulderLine + DIMS.shoulderLineToNeck) * '
+                         'chest->dir.y;'),
+                        ('neck->pos.z = chest->pos.z + t * chest->dir.z;',
+                         'neck->pos.z = chest->pos.z + (DIMS.chestToShoulderLine + DIMS.shoulderLineToNeck) * '
+                         'chest->dir.z;')],
+ 'stretch local': [('    f32 spring;\n', '    f32 spring;\n    f32 stretch;\n'),
+                   ('    t = len - restLen;\n    if (t <= 0.0f) {\n        spring = t * (t * (-0.1f',
+                    '    stretch = len - restLen;\n'
+                    '    if (stretch <= 0.0f) {\n'
+                    '        spring = stretch * (stretch * (-0.1f'),
+                   ('        spring = t * (t * (0.2f', '        spring = stretch * (stretch * (0.2f')],
+ 'spring inline stretch': [('    t = len - restLen;\n    if (t <= 0.0f) {\n        spring = t * (t * (-0.1f',
+                            '    if (len - restLen <= 0.0f) {\n'
+                            '        spring = (len - restLen) * ((len - restLen) * (-0.1f'),
+                           ('        spring = t * (t * (0.2f',
+                            '        spring = (len - restLen) * ((len - restLen) * (0.2f')],
+ 'minLen/maxLen locals': [('    f32 spring;\n', '    f32 spring;\n    f32 minLen;\n    f32 maxLen;\n'),
+                          ('    t = PelvisMinLengthScale[jetSki->character] * sqrtf(mid1.x * mid1.x + mid1.y * mid1.y '
+                           '+ mid1.z * mid1.z);\n'
+                           '    if (len < t) {\n'
+                           '        k = len / t;',
+                           '    minLen = PelvisMinLengthScale[jetSki->character] * sqrtf(mid1.x * mid1.x + mid1.y * '
+                           'mid1.y + mid1.z * mid1.z);\n'
+                           '    if (len < minLen) {\n'
+                           '        k = len / minLen;'),
+                          ('        t = 1.2f * sqrtf(mid0.x * mid0.x + mid0.y * mid0.y + mid0.z * mid0.z);\n'
+                           '        if (len > t) {\n'
+                           '            k = t / len;',
+                           '        maxLen = 1.2f * sqrtf(mid0.x * mid0.x + mid0.y * mid0.y + mid0.z * mid0.z);\n'
+                           '        if (len > maxLen) {\n'
+                           '            k = maxLen / len;')],
+ 'clen local': [('    f32 spring;\n', '    f32 spring;\n    f32 clen;\n'),
+                ('    len = sqrtf(cx * cx + cy * cy + cz * cz);\n'
+                 '    if (len > KMH_TO_UNITS(60.0f)) {\n'
+                 '        t = KMH_TO_UNITS(60.0f) / len;',
+                 '    clen = sqrtf(cx * cx + cy * cy + cz * cz);\n'
+                 '    if (clen > KMH_TO_UNITS(60.0f)) {\n'
+                 '        t = KMH_TO_UNITS(60.0f) / clen;')],
+ 'handlebar dir own @k': [('    f32 k;\n', '    f32 k;\n    f32 hx;\n    f32 hy;\n    f32 hz;\n'),
+                          ('        t = KMH_TO_UNITS(60.0f) / len;\n'
+                           '        cx *= t;\n'
+                           '        cy *= t;\n'
+                           '        cz *= t;\n'
+                           '    }\n'
+                           '    pelvis->pos.x = prevX + cx;\n'
+                           '    pelvis->pos.y = prevY + cy;\n'
+                           '    pelvis->pos.z = prevZ + cz;\n',
+                           '        t = KMH_TO_UNITS(60.0f) / len;\n'
+                           '        cx *= t;\n'
+                           '        cy *= t;\n'
+                           '        cz *= t;\n'
+                           '    }\n'
+                           '    pelvis->pos.x = prevX + cx;\n'
+                           '    pelvis->pos.y = prevY + cy;\n'
+                           '    pelvis->pos.z = prevZ + cz;\n')],
+ 'handlebar dir own @dz': [('    f32 dz;\n', '    f32 dz;\n    f32 hx;\n    f32 hy;\n    f32 hz;\n'),
+                           ('        t = KMH_TO_UNITS(60.0f) / len;\n'
+                            '        cx *= t;\n'
+                            '        cy *= t;\n'
+                            '        cz *= t;\n'
+                            '    }\n'
+                            '    pelvis->pos.x = prevX + cx;\n'
+                            '    pelvis->pos.y = prevY + cy;\n'
+                            '    pelvis->pos.z = prevZ + cz;\n',
+                            '        t = KMH_TO_UNITS(60.0f) / len;\n'
+                            '        cx *= t;\n'
+                            '        cy *= t;\n'
+                            '        cz *= t;\n'
+                            '    }\n'
+                            '    pelvis->pos.x = prevX + cx;\n'
+                            '    pelvis->pos.y = prevY + cy;\n'
+                            '    pelvis->pos.z = prevZ + cz;\n')],
+ 'handlebar dir own @sz': [('    f32 sz;\n', '    f32 sz;\n    f32 hx;\n    f32 hy;\n    f32 hz;\n'),
+                           ('        t = KMH_TO_UNITS(60.0f) / len;\n'
+                            '        cx *= t;\n'
+                            '        cy *= t;\n'
+                            '        cz *= t;\n'
+                            '    }\n'
+                            '    pelvis->pos.x = prevX + cx;\n'
+                            '    pelvis->pos.y = prevY + cy;\n'
+                            '    pelvis->pos.z = prevZ + cz;\n',
+                            '        t = KMH_TO_UNITS(60.0f) / len;\n'
+                            '        cx *= t;\n'
+                            '        cy *= t;\n'
+                            '        cz *= t;\n'
+                            '    }\n'
+                            '    pelvis->pos.x = prevX + cx;\n'
+                            '    pelvis->pos.y = prevY + cy;\n'
+                            '    pelvis->pos.z = prevZ + cz;\n')],
+ 'handlebar dir own @t': [('    f32 t;\n', '    f32 t;\n    f32 hx;\n    f32 hy;\n    f32 hz;\n'),
+                          ('        t = KMH_TO_UNITS(60.0f) / len;\n'
+                           '        cx *= t;\n'
+                           '        cy *= t;\n'
+                           '        cz *= t;\n'
+                           '    }\n'
+                           '    pelvis->pos.x = prevX + cx;\n'
+                           '    pelvis->pos.y = prevY + cy;\n'
+                           '    pelvis->pos.z = prevZ + cz;\n',
+                           '        t = KMH_TO_UNITS(60.0f) / len;\n'
+                           '        cx *= t;\n'
+                           '        cy *= t;\n'
+                           '        cz *= t;\n'
+                           '    }\n'
+                           '    pelvis->pos.x = prevX + cx;\n'
+                           '    pelvis->pos.y = prevY + cy;\n'
+                           '    pelvis->pos.z = prevZ + cz;\n')],
+ 'handlebar dir own @savedBlend': [('    f32 savedBlend;\n',
+                                    '    f32 savedBlend;\n    f32 hx;\n    f32 hy;\n    f32 hz;\n'),
+                                   ('        t = KMH_TO_UNITS(60.0f) / len;\n'
+                                    '        cx *= t;\n'
+                                    '        cy *= t;\n'
+                                    '        cz *= t;\n'
+                                    '    }\n'
+                                    '    pelvis->pos.x = prevX + cx;\n'
+                                    '    pelvis->pos.y = prevY + cy;\n'
+                                    '    pelvis->pos.z = prevZ + cz;\n',
+                                    '        t = KMH_TO_UNITS(60.0f) / len;\n'
+                                    '        cx *= t;\n'
+                                    '        cy *= t;\n'
+                                    '        cz *= t;\n'
+                                    '    }\n'
+                                    '    pelvis->pos.x = prevX + cx;\n'
+                                    '    pelvis->pos.y = prevY + cy;\n'
+                                    '    pelvis->pos.z = prevZ + cz;\n')],
+ 'turn vec own @k': [('    f32 k;\n', '    f32 k;\n    f32 tx;\n    f32 ty;\n    f32 tz;\n'),
+                     ('    if (jetSki->riderJoints[JOINT_LEFT_TOE].mode == 1 && cy > 0.0f) {\n'
+                      '        slot->bones[BONE_LEFT_FOOT].pos.y += lift;\n'
+                      '    }\n'
+                      '    if (jetSki->riderJoints[JOINT_RIGHT_TOE].mode == 1 && cy > 0.0f) {\n'
+                      '        slot->bones[BONE_RIGHT_FOOT].pos.y += lift;\n'
+                      '    }\n'
+                      '    BLEND_KEY_POSES_YAW(BONE_ABDOMEN);\n'
+                      '    VEC3_SET(slot->bones[BONE_ABDOMEN].pos, slot->bones[BONE_PELVIS].pos);\n'
+                      '    VEC3_ADD_SCALED(slot->bones[BONE_HANDLEBAR].pos, slot->bones[BONE_STEERING_COLUMN].pos, '
+                      'slot->bones[BONE_STEERING_COLUMN].dir, DIMS.steeringColumnLength);\n',
+                      '    if (jetSki->riderJoints[JOINT_LEFT_TOE].mode == 1 && cy > 0.0f) {\n'
+                      '        slot->bones[BONE_LEFT_FOOT].pos.y += lift;\n'
+                      '    }\n'
+                      '    if (jetSki->riderJoints[JOINT_RIGHT_TOE].mode == 1 && cy > 0.0f) {\n'
+                      '        slot->bones[BONE_RIGHT_FOOT].pos.y += lift;\n'
+                      '    }\n'
+                      '    BLEND_KEY_POSES_YAW(BONE_ABDOMEN);\n'
+                      '    VEC3_SET(slot->bones[BONE_ABDOMEN].pos, slot->bones[BONE_PELVIS].pos);\n'
+                      '    VEC3_ADD_SCALED(slot->bones[BONE_HANDLEBAR].pos, slot->bones[BONE_STEERING_COLUMN].pos, '
+                      'slot->bones[BONE_STEERING_COLUMN].dir, DIMS.steeringColumnLength);\n')],
+ 'turn vec own @dz': [('    f32 dz;\n', '    f32 dz;\n    f32 tx;\n    f32 ty;\n    f32 tz;\n'),
+                      ('    if (jetSki->riderJoints[JOINT_LEFT_TOE].mode == 1 && cy > 0.0f) {\n'
+                       '        slot->bones[BONE_LEFT_FOOT].pos.y += lift;\n'
+                       '    }\n'
+                       '    if (jetSki->riderJoints[JOINT_RIGHT_TOE].mode == 1 && cy > 0.0f) {\n'
+                       '        slot->bones[BONE_RIGHT_FOOT].pos.y += lift;\n'
+                       '    }\n'
+                       '    BLEND_KEY_POSES_YAW(BONE_ABDOMEN);\n'
+                       '    VEC3_SET(slot->bones[BONE_ABDOMEN].pos, slot->bones[BONE_PELVIS].pos);\n'
+                       '    VEC3_ADD_SCALED(slot->bones[BONE_HANDLEBAR].pos, slot->bones[BONE_STEERING_COLUMN].pos, '
+                       'slot->bones[BONE_STEERING_COLUMN].dir, DIMS.steeringColumnLength);\n',
+                       '    if (jetSki->riderJoints[JOINT_LEFT_TOE].mode == 1 && cy > 0.0f) {\n'
+                       '        slot->bones[BONE_LEFT_FOOT].pos.y += lift;\n'
+                       '    }\n'
+                       '    if (jetSki->riderJoints[JOINT_RIGHT_TOE].mode == 1 && cy > 0.0f) {\n'
+                       '        slot->bones[BONE_RIGHT_FOOT].pos.y += lift;\n'
+                       '    }\n'
+                       '    BLEND_KEY_POSES_YAW(BONE_ABDOMEN);\n'
+                       '    VEC3_SET(slot->bones[BONE_ABDOMEN].pos, slot->bones[BONE_PELVIS].pos);\n'
+                       '    VEC3_ADD_SCALED(slot->bones[BONE_HANDLEBAR].pos, slot->bones[BONE_STEERING_COLUMN].pos, '
+                       'slot->bones[BONE_STEERING_COLUMN].dir, DIMS.steeringColumnLength);\n')],
+ 'turn vec own @sz': [('    f32 sz;\n', '    f32 sz;\n    f32 tx;\n    f32 ty;\n    f32 tz;\n'),
+                      ('    if (jetSki->riderJoints[JOINT_LEFT_TOE].mode == 1 && cy > 0.0f) {\n'
+                       '        slot->bones[BONE_LEFT_FOOT].pos.y += lift;\n'
+                       '    }\n'
+                       '    if (jetSki->riderJoints[JOINT_RIGHT_TOE].mode == 1 && cy > 0.0f) {\n'
+                       '        slot->bones[BONE_RIGHT_FOOT].pos.y += lift;\n'
+                       '    }\n'
+                       '    BLEND_KEY_POSES_YAW(BONE_ABDOMEN);\n'
+                       '    VEC3_SET(slot->bones[BONE_ABDOMEN].pos, slot->bones[BONE_PELVIS].pos);\n'
+                       '    VEC3_ADD_SCALED(slot->bones[BONE_HANDLEBAR].pos, slot->bones[BONE_STEERING_COLUMN].pos, '
+                       'slot->bones[BONE_STEERING_COLUMN].dir, DIMS.steeringColumnLength);\n',
+                       '    if (jetSki->riderJoints[JOINT_LEFT_TOE].mode == 1 && cy > 0.0f) {\n'
+                       '        slot->bones[BONE_LEFT_FOOT].pos.y += lift;\n'
+                       '    }\n'
+                       '    if (jetSki->riderJoints[JOINT_RIGHT_TOE].mode == 1 && cy > 0.0f) {\n'
+                       '        slot->bones[BONE_RIGHT_FOOT].pos.y += lift;\n'
+                       '    }\n'
+                       '    BLEND_KEY_POSES_YAW(BONE_ABDOMEN);\n'
+                       '    VEC3_SET(slot->bones[BONE_ABDOMEN].pos, slot->bones[BONE_PELVIS].pos);\n'
+                       '    VEC3_ADD_SCALED(slot->bones[BONE_HANDLEBAR].pos, slot->bones[BONE_STEERING_COLUMN].pos, '
+                       'slot->bones[BONE_STEERING_COLUMN].dir, DIMS.steeringColumnLength);\n')],
+ 'turn vec own @t': [('    f32 t;\n', '    f32 t;\n    f32 tx;\n    f32 ty;\n    f32 tz;\n'),
+                     ('    if (jetSki->riderJoints[JOINT_LEFT_TOE].mode == 1 && cy > 0.0f) {\n'
+                      '        slot->bones[BONE_LEFT_FOOT].pos.y += lift;\n'
+                      '    }\n'
+                      '    if (jetSki->riderJoints[JOINT_RIGHT_TOE].mode == 1 && cy > 0.0f) {\n'
+                      '        slot->bones[BONE_RIGHT_FOOT].pos.y += lift;\n'
+                      '    }\n'
+                      '    BLEND_KEY_POSES_YAW(BONE_ABDOMEN);\n'
+                      '    VEC3_SET(slot->bones[BONE_ABDOMEN].pos, slot->bones[BONE_PELVIS].pos);\n'
+                      '    VEC3_ADD_SCALED(slot->bones[BONE_HANDLEBAR].pos, slot->bones[BONE_STEERING_COLUMN].pos, '
+                      'slot->bones[BONE_STEERING_COLUMN].dir, DIMS.steeringColumnLength);\n',
+                      '    if (jetSki->riderJoints[JOINT_LEFT_TOE].mode == 1 && cy > 0.0f) {\n'
+                      '        slot->bones[BONE_LEFT_FOOT].pos.y += lift;\n'
+                      '    }\n'
+                      '    if (jetSki->riderJoints[JOINT_RIGHT_TOE].mode == 1 && cy > 0.0f) {\n'
+                      '        slot->bones[BONE_RIGHT_FOOT].pos.y += lift;\n'
+                      '    }\n'
+                      '    BLEND_KEY_POSES_YAW(BONE_ABDOMEN);\n'
+                      '    VEC3_SET(slot->bones[BONE_ABDOMEN].pos, slot->bones[BONE_PELVIS].pos);\n'
+                      '    VEC3_ADD_SCALED(slot->bones[BONE_HANDLEBAR].pos, slot->bones[BONE_STEERING_COLUMN].pos, '
+                      'slot->bones[BONE_STEERING_COLUMN].dir, DIMS.steeringColumnLength);\n')],
+ 'turn vec own @savedBlend': [('    f32 savedBlend;\n', '    f32 savedBlend;\n    f32 tx;\n    f32 ty;\n    f32 tz;\n'),
+                              ('    if (jetSki->riderJoints[JOINT_LEFT_TOE].mode == 1 && cy > 0.0f) {\n'
+                               '        slot->bones[BONE_LEFT_FOOT].pos.y += lift;\n'
+                               '    }\n'
+                               '    if (jetSki->riderJoints[JOINT_RIGHT_TOE].mode == 1 && cy > 0.0f) {\n'
+                               '        slot->bones[BONE_RIGHT_FOOT].pos.y += lift;\n'
+                               '    }\n'
+                               '    BLEND_KEY_POSES_YAW(BONE_ABDOMEN);\n'
+                               '    VEC3_SET(slot->bones[BONE_ABDOMEN].pos, slot->bones[BONE_PELVIS].pos);\n'
+                               '    VEC3_ADD_SCALED(slot->bones[BONE_HANDLEBAR].pos, '
+                               'slot->bones[BONE_STEERING_COLUMN].pos, slot->bones[BONE_STEERING_COLUMN].dir, '
+                               'DIMS.steeringColumnLength);\n',
+                               '    if (jetSki->riderJoints[JOINT_LEFT_TOE].mode == 1 && cy > 0.0f) {\n'
+                               '        slot->bones[BONE_LEFT_FOOT].pos.y += lift;\n'
+                               '    }\n'
+                               '    if (jetSki->riderJoints[JOINT_RIGHT_TOE].mode == 1 && cy > 0.0f) {\n'
+                               '        slot->bones[BONE_RIGHT_FOOT].pos.y += lift;\n'
+                               '    }\n'
+                               '    BLEND_KEY_POSES_YAW(BONE_ABDOMEN);\n'
+                               '    VEC3_SET(slot->bones[BONE_ABDOMEN].pos, slot->bones[BONE_PELVIS].pos);\n'
+                               '    VEC3_ADD_SCALED(slot->bones[BONE_HANDLEBAR].pos, '
+                               'slot->bones[BONE_STEERING_COLUMN].pos, slot->bones[BONE_STEERING_COLUMN].dir, '
+                               'DIMS.steeringColumnLength);\n')],
+ 'hips offsets own @k': [('    f32 k;\n', '    f32 k;\n    f32 hipX;\n    f32 hipY;\n    f32 hipZ;\n'),
+                         ('    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                          '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * '
+                          '(slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                          '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * '
+                          '(slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                          '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * '
+                          '(slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                          '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x '
+                          '+ slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                          '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y '
+                          '+ slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                          '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z '
+                          '+ slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                          '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                          'DIMS.pelvisToHipLine;\n'
+                          '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                          'DIMS.pelvisToHipLine;\n'
+                          '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                          'DIMS.pelvisToHipLine;\n'
+                          '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                          'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                          'slot->bones[BONE_PELVIS].dir.z);\n'
+                          '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                          'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                          'slot->bones[BONE_PELVIS].dir.x);\n',
+                          '    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                          '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * '
+                          '(slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                          '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * '
+                          '(slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                          '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * '
+                          '(slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                          '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x '
+                          '+ slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                          '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y '
+                          '+ slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                          '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z '
+                          '+ slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                          '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                          'DIMS.pelvisToHipLine;\n'
+                          '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                          'DIMS.pelvisToHipLine;\n'
+                          '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                          'DIMS.pelvisToHipLine;\n'
+                          '    hipY = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                          'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                          'slot->bones[BONE_PELVIS].dir.z);\n'
+                          '    hipZ = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                          'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                          'slot->bones[BONE_PELVIS].dir.x);\n')],
+ 'hips offsets own @dz': [('    f32 dz;\n', '    f32 dz;\n    f32 hipX;\n    f32 hipY;\n    f32 hipZ;\n'),
+                          ('    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                           '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * '
+                           '(slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                           '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * '
+                           '(slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                           '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * '
+                           '(slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                           '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * '
+                           '(slot->bones[BONE_LEFT_THIGH].pos.x + slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                           '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * '
+                           '(slot->bones[BONE_LEFT_THIGH].pos.y + slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                           '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * '
+                           '(slot->bones[BONE_LEFT_THIGH].pos.z + slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                           '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                           'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                           'slot->bones[BONE_PELVIS].dir.z);\n'
+                           '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                           'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                           'slot->bones[BONE_PELVIS].dir.x);\n',
+                           '    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                           '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * '
+                           '(slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                           '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * '
+                           '(slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                           '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * '
+                           '(slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                           '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * '
+                           '(slot->bones[BONE_LEFT_THIGH].pos.x + slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                           '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * '
+                           '(slot->bones[BONE_LEFT_THIGH].pos.y + slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                           '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * '
+                           '(slot->bones[BONE_LEFT_THIGH].pos.z + slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                           '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    hipY = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                           'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                           'slot->bones[BONE_PELVIS].dir.z);\n'
+                           '    hipZ = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                           'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                           'slot->bones[BONE_PELVIS].dir.x);\n')],
+ 'hips offsets own @sz': [('    f32 sz;\n', '    f32 sz;\n    f32 hipX;\n    f32 hipY;\n    f32 hipZ;\n'),
+                          ('    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                           '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * '
+                           '(slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                           '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * '
+                           '(slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                           '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * '
+                           '(slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                           '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * '
+                           '(slot->bones[BONE_LEFT_THIGH].pos.x + slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                           '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * '
+                           '(slot->bones[BONE_LEFT_THIGH].pos.y + slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                           '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * '
+                           '(slot->bones[BONE_LEFT_THIGH].pos.z + slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                           '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                           'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                           'slot->bones[BONE_PELVIS].dir.z);\n'
+                           '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                           'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                           'slot->bones[BONE_PELVIS].dir.x);\n',
+                           '    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                           '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * '
+                           '(slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                           '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * '
+                           '(slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                           '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * '
+                           '(slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                           '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * '
+                           '(slot->bones[BONE_LEFT_THIGH].pos.x + slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                           '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * '
+                           '(slot->bones[BONE_LEFT_THIGH].pos.y + slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                           '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * '
+                           '(slot->bones[BONE_LEFT_THIGH].pos.z + slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                           '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                           'DIMS.pelvisToHipLine;\n'
+                           '    hipY = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                           'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                           'slot->bones[BONE_PELVIS].dir.z);\n'
+                           '    hipZ = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                           'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                           'slot->bones[BONE_PELVIS].dir.x);\n')],
+ 'hips offsets own @t': [('    f32 t;\n', '    f32 t;\n    f32 hipX;\n    f32 hipY;\n    f32 hipZ;\n'),
+                         ('    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                          '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * '
+                          '(slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                          '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * '
+                          '(slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                          '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * '
+                          '(slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                          '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x '
+                          '+ slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                          '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y '
+                          '+ slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                          '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z '
+                          '+ slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                          '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                          'DIMS.pelvisToHipLine;\n'
+                          '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                          'DIMS.pelvisToHipLine;\n'
+                          '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                          'DIMS.pelvisToHipLine;\n'
+                          '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                          'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                          'slot->bones[BONE_PELVIS].dir.z);\n'
+                          '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                          'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                          'slot->bones[BONE_PELVIS].dir.x);\n',
+                          '    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                          '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * '
+                          '(slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                          '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * '
+                          '(slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                          '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * '
+                          '(slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                          '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x '
+                          '+ slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                          '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y '
+                          '+ slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                          '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z '
+                          '+ slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                          '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                          'DIMS.pelvisToHipLine;\n'
+                          '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                          'DIMS.pelvisToHipLine;\n'
+                          '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                          'DIMS.pelvisToHipLine;\n'
+                          '    hipY = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                          'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                          'slot->bones[BONE_PELVIS].dir.z);\n'
+                          '    hipZ = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                          'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                          'slot->bones[BONE_PELVIS].dir.x);\n')],
+ 'hips offsets own @savedBlend': [('    f32 savedBlend;\n',
+                                   '    f32 savedBlend;\n    f32 hipX;\n    f32 hipY;\n    f32 hipZ;\n'),
+                                  ('    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                                   '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * '
+                                   '(slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                                   '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * '
+                                   '(slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                                   '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * '
+                                   '(slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                                   '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * '
+                                   '(slot->bones[BONE_LEFT_THIGH].pos.x + slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                                   '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * '
+                                   '(slot->bones[BONE_LEFT_THIGH].pos.y + slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                                   '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * '
+                                   '(slot->bones[BONE_LEFT_THIGH].pos.z + slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                                   '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                                   'DIMS.pelvisToHipLine;\n'
+                                   '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                                   'DIMS.pelvisToHipLine;\n'
+                                   '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                                   'DIMS.pelvisToHipLine;\n'
+                                   '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                                   'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                                   'slot->bones[BONE_PELVIS].dir.z);\n'
+                                   '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                                   'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                                   'slot->bones[BONE_PELVIS].dir.x);\n',
+                                   '    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                                   '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * '
+                                   '(slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                                   '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * '
+                                   '(slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                                   '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * '
+                                   '(slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                                   '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * '
+                                   '(slot->bones[BONE_LEFT_THIGH].pos.x + slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                                   '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * '
+                                   '(slot->bones[BONE_LEFT_THIGH].pos.y + slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                                   '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * '
+                                   '(slot->bones[BONE_LEFT_THIGH].pos.z + slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                                   '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                                   'DIMS.pelvisToHipLine;\n'
+                                   '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                                   'DIMS.pelvisToHipLine;\n'
+                                   '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                                   'DIMS.pelvisToHipLine;\n'
+                                   '    hipY = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                                   'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                                   'slot->bones[BONE_PELVIS].dir.z);\n'
+                                   '    hipZ = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                                   'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                                   'slot->bones[BONE_PELVIS].dir.x);\n')],
+ 'hips base own @k': [('    f32 k;\n', '    f32 k;\n    f32 hipBaseX;\n    f32 hipBaseY;\n    f32 hipBaseZ;\n'),
+                      ('    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                       '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x '
+                       '+ slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                       '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y '
+                       '+ slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                       '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z '
+                       '+ slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                       '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                       'slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                       '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                       'slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                       '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                       'slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                       '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                       'DIMS.pelvisToHipLine;\n'
+                       '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                       'DIMS.pelvisToHipLine;\n'
+                       '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                       'DIMS.pelvisToHipLine;\n'
+                       '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - '
+                       'slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+                       '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - '
+                       'slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n',
+                       '    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                       '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x '
+                       '+ slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                       '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y '
+                       '+ slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                       '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z '
+                       '+ slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                       '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                       'slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                       '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                       'slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                       '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                       'slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                       '    hipBaseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                       'DIMS.pelvisToHipLine;\n'
+                       '    hipBaseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                       'DIMS.pelvisToHipLine;\n'
+                       '    hipBaseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                       'DIMS.pelvisToHipLine;\n'
+                       '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - '
+                       'slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+                       '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - '
+                       'slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n')],
+ 'hips base own @dz': [('    f32 dz;\n', '    f32 dz;\n    f32 hipBaseX;\n    f32 hipBaseY;\n    f32 hipBaseZ;\n'),
+                       ('    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                        '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                        '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                        '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                        '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                        '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                        '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                        '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x '
+                        '- slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+                        '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y '
+                        '- slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n',
+                        '    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                        '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                        '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                        '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                        '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                        '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                        '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                        '    hipBaseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    hipBaseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    hipBaseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x '
+                        '- slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+                        '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y '
+                        '- slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n')],
+ 'hips base own @sz': [('    f32 sz;\n', '    f32 sz;\n    f32 hipBaseX;\n    f32 hipBaseY;\n    f32 hipBaseZ;\n'),
+                       ('    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                        '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                        '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                        '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                        '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                        '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                        '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                        '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x '
+                        '- slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+                        '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y '
+                        '- slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n',
+                        '    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                        '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                        '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                        '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z '
+                        '+ slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                        '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                        '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                        '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                        'slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                        '    hipBaseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    hipBaseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    hipBaseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x '
+                        '- slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+                        '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y '
+                        '- slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n')],
+ 'hips base own @t': [('    f32 t;\n', '    f32 t;\n    f32 hipBaseX;\n    f32 hipBaseY;\n    f32 hipBaseZ;\n'),
+                      ('    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                       '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x '
+                       '+ slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                       '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y '
+                       '+ slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                       '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z '
+                       '+ slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                       '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                       'slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                       '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                       'slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                       '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                       'slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                       '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                       'DIMS.pelvisToHipLine;\n'
+                       '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                       'DIMS.pelvisToHipLine;\n'
+                       '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                       'DIMS.pelvisToHipLine;\n'
+                       '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - '
+                       'slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+                       '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - '
+                       'slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n',
+                       '    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                       '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x '
+                       '+ slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                       '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y '
+                       '+ slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                       '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z '
+                       '+ slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                       '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + '
+                       'slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                       '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + '
+                       'slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                       '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + '
+                       'slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                       '    hipBaseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                       'DIMS.pelvisToHipLine;\n'
+                       '    hipBaseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                       'DIMS.pelvisToHipLine;\n'
+                       '    hipBaseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                       'DIMS.pelvisToHipLine;\n'
+                       '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - '
+                       'slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+                       '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - '
+                       'slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n')],
+ 'hips base own @savedBlend': [('    f32 savedBlend;\n',
+                                '    f32 savedBlend;\n    f32 hipBaseX;\n    f32 hipBaseY;\n    f32 hipBaseZ;\n'),
+                               ('    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                                '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * '
+                                '(slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                                '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * '
+                                '(slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                                '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * '
+                                '(slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                                '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * '
+                                '(slot->bones[BONE_LEFT_THIGH].pos.x + slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                                '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * '
+                                '(slot->bones[BONE_LEFT_THIGH].pos.y + slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                                '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * '
+                                '(slot->bones[BONE_LEFT_THIGH].pos.z + slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                                '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                                'DIMS.pelvisToHipLine;\n'
+                                '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                                'DIMS.pelvisToHipLine;\n'
+                                '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                                'DIMS.pelvisToHipLine;\n'
+                                '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                                'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                                'slot->bones[BONE_PELVIS].dir.z);\n'
+                                '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                                'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                                'slot->bones[BONE_PELVIS].dir.x);\n',
+                                '    // The legs: the hips on each side of the pelvis, then the knees from IK\n'
+                                '    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * '
+                                '(slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);\n'
+                                '    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * '
+                                '(slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);\n'
+                                '    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * '
+                                '(slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);\n'
+                                '    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * '
+                                '(slot->bones[BONE_LEFT_THIGH].pos.x + slot->bones[BONE_LEFT_FOOT].pos.x);\n'
+                                '    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * '
+                                '(slot->bones[BONE_LEFT_THIGH].pos.y + slot->bones[BONE_LEFT_FOOT].pos.y);\n'
+                                '    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * '
+                                '(slot->bones[BONE_LEFT_THIGH].pos.z + slot->bones[BONE_LEFT_FOOT].pos.z);\n'
+                                '    hipBaseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                                'DIMS.pelvisToHipLine;\n'
+                                '    hipBaseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                                'DIMS.pelvisToHipLine;\n'
+                                '    hipBaseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                                'DIMS.pelvisToHipLine;\n'
+                                '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                                'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                                'slot->bones[BONE_PELVIS].dir.z);\n'
+                                '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                                'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                                'slot->bones[BONE_PELVIS].dir.x);\n')],
+ 'grip own @k': [('    f32 k;\n', '    f32 k;\n    f32 gx;\n    f32 gy;\n    f32 gz;\n'),
+                 ('        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                  '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                  '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                  '    }\n'
+                  '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                  '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                  '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                  '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                  '    }\n'
+                  '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                  '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                  '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                  '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                  '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                  '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                  '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                  '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + sx;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + sy;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + sz;\n'
+                  '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                  '    } else {\n'
+                  '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                  '    }\n'
+                  '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n',
+                  '        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                  '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                  '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                  '    }\n'
+                  '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                  '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                  '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                  '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                  '    }\n'
+                  '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                  '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                  '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                  '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                  '    gx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                  '    gy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                  '    gz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                  '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + gx;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + gy;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + gz;\n'
+                  '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                  '    } else {\n'
+                  '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                  '    }\n'
+                  '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n')],
+ 'grip own @dz': [('    f32 dz;\n', '    f32 dz;\n    f32 gx;\n    f32 gy;\n    f32 gz;\n'),
+                  ('        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                   '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                   '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                   '    }\n'
+                   '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                   '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                   '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                   '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                   '    }\n'
+                   '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                   '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                   '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                   '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                   '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                   '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                   '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                   '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + sx;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + sy;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + sz;\n'
+                   '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                   '    } else {\n'
+                   '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                   '    }\n'
+                   '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n',
+                   '        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                   '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                   '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                   '    }\n'
+                   '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                   '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                   '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                   '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                   '    }\n'
+                   '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                   '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                   '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                   '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                   '    gx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                   '    gy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                   '    gz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                   '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + gx;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + gy;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + gz;\n'
+                   '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                   '    } else {\n'
+                   '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                   '    }\n'
+                   '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n')],
+ 'grip own @sz': [('    f32 sz;\n', '    f32 sz;\n    f32 gx;\n    f32 gy;\n    f32 gz;\n'),
+                  ('        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                   '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                   '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                   '    }\n'
+                   '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                   '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                   '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                   '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                   '    }\n'
+                   '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                   '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                   '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                   '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                   '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                   '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                   '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                   '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + sx;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + sy;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + sz;\n'
+                   '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                   '    } else {\n'
+                   '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                   '    }\n'
+                   '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n',
+                   '        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                   '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                   '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                   '    }\n'
+                   '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                   '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                   '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                   '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                   'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                   'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                   '    }\n'
+                   '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                   '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                   '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                   '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                   '    gx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                   '    gy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                   '    gz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                   '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + gx;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + gy;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + gz;\n'
+                   '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                   '    } else {\n'
+                   '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                   '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                   '    }\n'
+                   '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n')],
+ 'grip own @t': [('    f32 t;\n', '    f32 t;\n    f32 gx;\n    f32 gy;\n    f32 gz;\n'),
+                 ('        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                  '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                  '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                  '    }\n'
+                  '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                  '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                  '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                  '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                  '    }\n'
+                  '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                  '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                  '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                  '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                  '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                  '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                  '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                  '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + sx;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + sy;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + sz;\n'
+                  '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                  '    } else {\n'
+                  '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                  '    }\n'
+                  '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n',
+                  '        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                  '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                  '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                  '    }\n'
+                  '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                  '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                  '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                  '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                  'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                  'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                  '    }\n'
+                  '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                  '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                  '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                  '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                  '    gx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                  '    gy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                  '    gz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                  '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + gx;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + gy;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + gz;\n'
+                  '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                  '    } else {\n'
+                  '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                  '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                  '    }\n'
+                  '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n')],
+ 'grip own @savedBlend': [('    f32 savedBlend;\n', '    f32 savedBlend;\n    f32 gx;\n    f32 gy;\n    f32 gz;\n'),
+                          ('        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                           'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                           'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                           '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                           'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                           'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                           '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                           'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                           'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                           '    }\n'
+                           '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                           '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                           'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                           'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                           '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                           'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                           'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                           '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                           'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                           'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                           '    }\n'
+                           '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                           '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                           '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                           '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                           '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                           '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                           '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                           '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                           '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + sx;\n'
+                           '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + sy;\n'
+                           '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + sz;\n'
+                           '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                           '    } else {\n'
+                           '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                           '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                           '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                           '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                           '    }\n'
+                           '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n',
+                           '        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                           'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                           'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                           '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                           'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                           'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                           '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                           'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                           'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                           '    }\n'
+                           '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                           '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                           'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                           'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                           '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                           'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                           'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                           '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                           'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                           'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                           '    }\n'
+                           '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                           '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                           '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                           '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                           '    gx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                           '    gy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                           '    gz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                           '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                           '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + gx;\n'
+                           '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + gy;\n'
+                           '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + gz;\n'
+                           '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                           '    } else {\n'
+                           '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                           '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                           '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                           '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                           '    }\n'
+                           '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n')],
+ 'grip base own @k': [('    f32 k;\n', '    f32 k;\n    f32 gripX;\n    f32 gripY;\n    f32 gripZ;\n'),
+                      ('        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                       '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                       '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                       '    }\n'
+                       '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                       '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                       '    }\n'
+                       '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                       '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                       '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                       '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                       '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                       '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                       '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                       '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + sx;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + sy;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + sz;\n'
+                       '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                       '    } else {\n'
+                       '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                       '    }\n'
+                       '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n',
+                       '        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                       '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                       '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                       '    }\n'
+                       '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                       '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                       '    }\n'
+                       '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                       '    gripX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                       '    gripY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                       '    gripZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                       '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                       '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                       '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                       '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.x = gripX + sx;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.y = gripY + sy;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.z = gripZ + sz;\n'
+                       '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                       '    } else {\n'
+                       '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                       '    }\n'
+                       '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n')],
+ 'grip base own @dz': [('    f32 dz;\n', '    f32 dz;\n    f32 gripX;\n    f32 gripY;\n    f32 gripZ;\n'),
+                       ('        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                        '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                        '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                        '    }\n'
+                        '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                        '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                        '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                        '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                        '    }\n'
+                        '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                        '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                        '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                        '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                        '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                        '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                        '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                        '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + sx;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + sy;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + sz;\n'
+                        '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                        '    } else {\n'
+                        '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                        '    }\n'
+                        '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n',
+                        '        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                        '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                        '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                        '    }\n'
+                        '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                        '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                        '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                        '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                        '    }\n'
+                        '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                        '    gripX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                        '    gripY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                        '    gripZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                        '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                        '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                        '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                        '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.x = gripX + sx;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.y = gripY + sy;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.z = gripZ + sz;\n'
+                        '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                        '    } else {\n'
+                        '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                        '    }\n'
+                        '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n')],
+ 'grip base own @sz': [('    f32 sz;\n', '    f32 sz;\n    f32 gripX;\n    f32 gripY;\n    f32 gripZ;\n'),
+                       ('        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                        '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                        '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                        '    }\n'
+                        '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                        '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                        '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                        '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                        '    }\n'
+                        '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                        '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                        '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                        '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                        '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                        '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                        '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                        '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + sx;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + sy;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + sz;\n'
+                        '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                        '    } else {\n'
+                        '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                        '    }\n'
+                        '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n',
+                        '        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                        '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                        '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                        '    }\n'
+                        '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                        '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                        '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                        '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                        'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                        'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                        '    }\n'
+                        '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                        '    gripX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                        '    gripY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                        '    gripZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                        '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                        '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                        '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                        '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.x = gripX + sx;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.y = gripY + sy;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.z = gripZ + sz;\n'
+                        '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                        '    } else {\n'
+                        '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                        '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                        '    }\n'
+                        '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n')],
+ 'grip base own @t': [('    f32 t;\n', '    f32 t;\n    f32 gripX;\n    f32 gripY;\n    f32 gripZ;\n'),
+                      ('        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                       '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                       '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                       '    }\n'
+                       '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                       '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                       '    }\n'
+                       '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                       '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                       '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                       '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                       '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                       '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                       '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                       '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + sx;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + sy;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + sz;\n'
+                       '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                       '    } else {\n'
+                       '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                       '    }\n'
+                       '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n',
+                       '        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                       '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                       '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                       '    }\n'
+                       '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                       '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                       'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                       'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                       '    }\n'
+                       '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                       '    gripX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                       '    gripY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                       '    gripZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                       '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                       '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                       '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                       '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.x = gripX + sx;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.y = gripY + sy;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.z = gripZ + sz;\n'
+                       '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                       '    } else {\n'
+                       '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                       '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                       '    }\n'
+                       '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n')],
+ 'grip base own @savedBlend': [('    f32 savedBlend;\n',
+                                '    f32 savedBlend;\n    f32 gripX;\n    f32 gripY;\n    f32 gripZ;\n'),
+                               ('        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                                'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                                'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                                '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                                'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                                'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                                '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                                'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                                'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                                '    }\n'
+                                '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                                '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                                'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                                'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                                '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                                'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                                'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                                '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                                'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                                'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                                '    }\n'
+                                '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                                '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * '
+                                'slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                                '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * '
+                                'slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                                '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * '
+                                'slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                                '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                                '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                                '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                                '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                                '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + sx;\n'
+                                '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + sy;\n'
+                                '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + sz;\n'
+                                '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                                '    } else {\n'
+                                '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                                '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                                '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                                '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                                '    }\n'
+                                '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n',
+                                '        slot->bones[BONE_LEFT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                                'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                                'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                                '        slot->bones[BONE_LEFT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                                'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                                'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                                '        slot->bones[BONE_LEFT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                                'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                                'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                                '    }\n'
+                                '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                                '        slot->bones[BONE_RIGHT_HAND].dir.x = slot->bones[BONE_HANDLEBAR].up.z * '
+                                'slot->bones[BONE_HANDLEBAR].dir.y - slot->bones[BONE_HANDLEBAR].up.y * '
+                                'slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                                '        slot->bones[BONE_RIGHT_HAND].dir.y = slot->bones[BONE_HANDLEBAR].up.x * '
+                                'slot->bones[BONE_HANDLEBAR].dir.z - slot->bones[BONE_HANDLEBAR].up.z * '
+                                'slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                                '        slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * '
+                                'slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * '
+                                'slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                                '    }\n'
+                                '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                                '    gripX = slot->bones[BONE_HANDLEBAR].pos.x - t * '
+                                'slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                                '    gripY = slot->bones[BONE_HANDLEBAR].pos.y - t * '
+                                'slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                                '    gripZ = slot->bones[BONE_HANDLEBAR].pos.z - t * '
+                                'slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                                '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                                '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                                '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                                '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                                '        slot->bones[BONE_LEFT_HAND].pos.x = gripX + sx;\n'
+                                '        slot->bones[BONE_LEFT_HAND].pos.y = gripY + sy;\n'
+                                '        slot->bones[BONE_LEFT_HAND].pos.z = gripZ + sz;\n'
+                                '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                                '    } else {\n'
+                                '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                                '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                                '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                                '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                                '    }\n'
+                                '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n')],
+ 'shoulder own @k': [('    f32 k;\n', '    f32 k;\n    f32 shX;\n    f32 shY;\n    f32 shZ;\n'),
+                     ('        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                      '    } else {\n'
+                      '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                      '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                      '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                      '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                      '    }\n'
+                      '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                      '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                      'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                      '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                      'DIMS.chestToShoulderLine;\n'
+                      '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                      'DIMS.chestToShoulderLine;\n'
+                      '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                      'DIMS.chestToShoulderLine;\n',
+                      '        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                      '    } else {\n'
+                      '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                      '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                      '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                      '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                      '    }\n'
+                      '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                      '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                      'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                      '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                      'DIMS.chestToShoulderLine;\n'
+                      '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                      'DIMS.chestToShoulderLine;\n'
+                      '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                      'DIMS.chestToShoulderLine;\n')],
+ 'shoulder own @dz': [('    f32 dz;\n', '    f32 dz;\n    f32 shX;\n    f32 shY;\n    f32 shZ;\n'),
+                      ('        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                       '    } else {\n'
+                       '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                       '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                       '    }\n'
+                       '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                       '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                       'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                       '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                       'DIMS.chestToShoulderLine;\n'
+                       '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                       'DIMS.chestToShoulderLine;\n'
+                       '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                       'DIMS.chestToShoulderLine;\n',
+                       '        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                       '    } else {\n'
+                       '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                       '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                       '    }\n'
+                       '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                       '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                       'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                       '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                       'DIMS.chestToShoulderLine;\n'
+                       '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                       'DIMS.chestToShoulderLine;\n'
+                       '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                       'DIMS.chestToShoulderLine;\n')],
+ 'shoulder own @sz': [('    f32 sz;\n', '    f32 sz;\n    f32 shX;\n    f32 shY;\n    f32 shZ;\n'),
+                      ('        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                       '    } else {\n'
+                       '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                       '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                       '    }\n'
+                       '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                       '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                       'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                       '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                       'DIMS.chestToShoulderLine;\n'
+                       '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                       'DIMS.chestToShoulderLine;\n'
+                       '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                       'DIMS.chestToShoulderLine;\n',
+                       '        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                       '    } else {\n'
+                       '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                       '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                       '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                       '    }\n'
+                       '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                       '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                       'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                       '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                       'DIMS.chestToShoulderLine;\n'
+                       '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                       'DIMS.chestToShoulderLine;\n'
+                       '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                       'DIMS.chestToShoulderLine;\n')],
+ 'shoulder own @t': [('    f32 t;\n', '    f32 t;\n    f32 shX;\n    f32 shY;\n    f32 shZ;\n'),
+                     ('        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                      '    } else {\n'
+                      '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                      '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                      '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                      '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                      '    }\n'
+                      '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                      '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                      'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                      '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                      'DIMS.chestToShoulderLine;\n'
+                      '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                      'DIMS.chestToShoulderLine;\n'
+                      '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                      'DIMS.chestToShoulderLine;\n',
+                      '        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                      '    } else {\n'
+                      '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                      '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                      '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                      '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                      '    }\n'
+                      '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                      '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                      'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                      '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                      'DIMS.chestToShoulderLine;\n'
+                      '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                      'DIMS.chestToShoulderLine;\n'
+                      '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                      'DIMS.chestToShoulderLine;\n')],
+ 'shoulder own @savedBlend': [('    f32 savedBlend;\n',
+                               '    f32 savedBlend;\n    f32 shX;\n    f32 shY;\n    f32 shZ;\n'),
+                              ('        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                               '    } else {\n'
+                               '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                               '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                               '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                               '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                               '    }\n'
+                               '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                               '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                               'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                               '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                               'DIMS.chestToShoulderLine;\n'
+                               '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                               'DIMS.chestToShoulderLine;\n'
+                               '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                               'DIMS.chestToShoulderLine;\n',
+                               '        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                               '    } else {\n'
+                               '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                               '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                               '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                               '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                               '    }\n'
+                               '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                               '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                               'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                               '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                               'DIMS.chestToShoulderLine;\n'
+                               '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                               'DIMS.chestToShoulderLine;\n'
+                               '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                               'DIMS.chestToShoulderLine;\n')],
+ 'shoulder base own @k': [('    f32 k;\n', '    f32 k;\n    f32 shBaseX;\n    f32 shBaseY;\n    f32 shBaseZ;\n'),
+                          ('        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                           '    } else {\n'
+                           '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                           '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                           '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                           '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                           '    }\n'
+                           '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                           '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                           'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                           '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                           'DIMS.chestToShoulderLine;\n'
+                           '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                           'DIMS.chestToShoulderLine;\n'
+                           '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                           'DIMS.chestToShoulderLine;\n',
+                           '        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                           '    } else {\n'
+                           '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                           '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                           '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                           '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                           '    }\n'
+                           '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                           '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                           'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                           '    shBaseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                           'DIMS.chestToShoulderLine;\n'
+                           '    shBaseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                           'DIMS.chestToShoulderLine;\n'
+                           '    shBaseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                           'DIMS.chestToShoulderLine;\n')],
+ 'shoulder base own @dz': [('    f32 dz;\n', '    f32 dz;\n    f32 shBaseX;\n    f32 shBaseY;\n    f32 shBaseZ;\n'),
+                           ('        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                            '    } else {\n'
+                            '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                            '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                            '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                            '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                            '    }\n'
+                            '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                            '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                            'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                            '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                            'DIMS.chestToShoulderLine;\n'
+                            '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                            'DIMS.chestToShoulderLine;\n'
+                            '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                            'DIMS.chestToShoulderLine;\n',
+                            '        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                            '    } else {\n'
+                            '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                            '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                            '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                            '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                            '    }\n'
+                            '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                            '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                            'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                            '    shBaseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                            'DIMS.chestToShoulderLine;\n'
+                            '    shBaseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                            'DIMS.chestToShoulderLine;\n'
+                            '    shBaseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                            'DIMS.chestToShoulderLine;\n')],
+ 'shoulder base own @sz': [('    f32 sz;\n', '    f32 sz;\n    f32 shBaseX;\n    f32 shBaseY;\n    f32 shBaseZ;\n'),
+                           ('        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                            '    } else {\n'
+                            '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                            '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                            '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                            '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                            '    }\n'
+                            '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                            '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                            'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                            '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                            'DIMS.chestToShoulderLine;\n'
+                            '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                            'DIMS.chestToShoulderLine;\n'
+                            '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                            'DIMS.chestToShoulderLine;\n',
+                            '        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                            '    } else {\n'
+                            '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                            '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                            '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                            '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                            '    }\n'
+                            '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                            '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                            'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                            '    shBaseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                            'DIMS.chestToShoulderLine;\n'
+                            '    shBaseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                            'DIMS.chestToShoulderLine;\n'
+                            '    shBaseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                            'DIMS.chestToShoulderLine;\n')],
+ 'shoulder base own @t': [('    f32 t;\n', '    f32 t;\n    f32 shBaseX;\n    f32 shBaseY;\n    f32 shBaseZ;\n'),
+                          ('        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                           '    } else {\n'
+                           '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                           '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                           '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                           '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                           '    }\n'
+                           '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                           '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                           'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                           '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                           'DIMS.chestToShoulderLine;\n'
+                           '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                           'DIMS.chestToShoulderLine;\n'
+                           '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                           'DIMS.chestToShoulderLine;\n',
+                           '        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);\n'
+                           '    } else {\n'
+                           '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                           '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                           '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                           '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                           '    }\n'
+                           '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                           '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                           'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                           '    shBaseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                           'DIMS.chestToShoulderLine;\n'
+                           '    shBaseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                           'DIMS.chestToShoulderLine;\n'
+                           '    shBaseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                           'DIMS.chestToShoulderLine;\n')],
+ 'shoulder base own @savedBlend': [('    f32 savedBlend;\n',
+                                    '    f32 savedBlend;\n    f32 shBaseX;\n    f32 shBaseY;\n    f32 shBaseZ;\n'),
+                                   ('        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, '
+                                    'slot->bones[BONE_HANDLEBAR].up);\n'
+                                    '    } else {\n'
+                                    '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                                    '    }\n'
+                                    '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                                    '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                                    'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                                    '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                                    'DIMS.chestToShoulderLine;\n'
+                                    '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                                    'DIMS.chestToShoulderLine;\n'
+                                    '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                                    'DIMS.chestToShoulderLine;\n',
+                                    '        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, '
+                                    'slot->bones[BONE_HANDLEBAR].up);\n'
+                                    '    } else {\n'
+                                    '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                                    '    }\n'
+                                    '    BLEND_KEY_POSES_YAW(BONE_CHEST);\n'
+                                    '    VEC3_ADD_SCALED(slot->bones[BONE_CHEST].pos, slot->bones[BONE_ABDOMEN].pos, '
+                                    'slot->bones[BONE_ABDOMEN].dir, DIMS.abdomenLength);\n'
+                                    '    shBaseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                                    'DIMS.chestToShoulderLine;\n'
+                                    '    shBaseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                                    'DIMS.chestToShoulderLine;\n'
+                                    '    shBaseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                                    'DIMS.chestToShoulderLine;\n')],
+ 'chest dir own @k': [('    f32 k;\n', '    f32 k;\n    f32 ux;\n    f32 uy;\n    f32 uz;\n'),
+                      ('        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = ox + dx;\n'
+                       '        oy = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.y + '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y);\n'
+                       '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = oy + dy;\n'
+                       '        oz = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.z + '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z);\n'
+                       '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = oz + dz;\n'
+                       '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = ox - dx;\n'
+                       '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = oy - dy;\n',
+                       '        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = ox + ux;\n'
+                       '        oy = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.y + '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y);\n'
+                       '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = oy + uy;\n'
+                       '        oz = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.z + '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z);\n'
+                       '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = oz + uz;\n'
+                       '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = ox - ux;\n'
+                       '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = oy - uy;\n')],
+ 'chest dir own @dz': [('    f32 dz;\n', '    f32 dz;\n    f32 ux;\n    f32 uy;\n    f32 uz;\n'),
+                       ('        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = ox + dx;\n'
+                        '        oy = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.y + '
+                        'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y);\n'
+                        '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = oy + dy;\n'
+                        '        oz = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.z + '
+                        'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z);\n'
+                        '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = oz + dz;\n'
+                        '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = ox - dx;\n'
+                        '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = oy - dy;\n',
+                        '        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = ox + ux;\n'
+                        '        oy = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.y + '
+                        'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y);\n'
+                        '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = oy + uy;\n'
+                        '        oz = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.z + '
+                        'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z);\n'
+                        '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = oz + uz;\n'
+                        '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = ox - ux;\n'
+                        '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = oy - uy;\n')],
+ 'chest dir own @sz': [('    f32 sz;\n', '    f32 sz;\n    f32 ux;\n    f32 uy;\n    f32 uz;\n'),
+                       ('        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = ox + dx;\n'
+                        '        oy = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.y + '
+                        'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y);\n'
+                        '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = oy + dy;\n'
+                        '        oz = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.z + '
+                        'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z);\n'
+                        '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = oz + dz;\n'
+                        '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = ox - dx;\n'
+                        '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = oy - dy;\n',
+                        '        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = ox + ux;\n'
+                        '        oy = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.y + '
+                        'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y);\n'
+                        '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = oy + uy;\n'
+                        '        oz = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.z + '
+                        'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z);\n'
+                        '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = oz + uz;\n'
+                        '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = ox - ux;\n'
+                        '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = oy - uy;\n')],
+ 'chest dir own @t': [('    f32 t;\n', '    f32 t;\n    f32 ux;\n    f32 uy;\n    f32 uz;\n'),
+                      ('        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = ox + dx;\n'
+                       '        oy = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.y + '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y);\n'
+                       '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = oy + dy;\n'
+                       '        oz = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.z + '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z);\n'
+                       '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = oz + dz;\n'
+                       '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = ox - dx;\n'
+                       '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = oy - dy;\n',
+                       '        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = ox + ux;\n'
+                       '        oy = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.y + '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y);\n'
+                       '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = oy + uy;\n'
+                       '        oz = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.z + '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z);\n'
+                       '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = oz + uz;\n'
+                       '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = ox - ux;\n'
+                       '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = oy - uy;\n')],
+ 'chest dir own @savedBlend': [('    f32 savedBlend;\n',
+                                '    f32 savedBlend;\n    f32 ux;\n    f32 uy;\n    f32 uz;\n'),
+                               ('        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = ox + dx;\n'
+                                '        oy = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.y + '
+                                'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y);\n'
+                                '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = oy + dy;\n'
+                                '        oz = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.z + '
+                                'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z);\n'
+                                '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = oz + dz;\n'
+                                '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = ox - dx;\n'
+                                '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = oy - dy;\n',
+                                '        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = ox + ux;\n'
+                                '        oy = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.y + '
+                                'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y);\n'
+                                '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = oy + uy;\n'
+                                '        oz = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.z + '
+                                'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z);\n'
+                                '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = oz + uz;\n'
+                                '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = ox - ux;\n'
+                                '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = oy - uy;\n')],
+ 'loop own @k': [('    f32 k;\n', '    f32 k;\n    f32 ax;\n    f32 ay;\n    f32 az;\n'),
+                 ('    sy = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * slot->bones[BONE_CHEST].dir.x - '
+                  'slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.z);\n'
+                  '    sz = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.y - '
+                  'slot->bones[BONE_CHEST].up.y * slot->bones[BONE_CHEST].dir.x);\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - sx;\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - sy;\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - sz;\n'
+                  '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + sx;\n'
+                  '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + sy;\n'
+                  '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + sz;\n'
+                  '    maxLenSq = (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + '
+                  'DIMS.upperArmLength);\n'
+                  '    for (iter = 0; iter < 3; iter++) {\n'
+                  '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_LEFT_HAND].pos.x;\n'
+                  '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_LEFT_HAND].pos.y;\n'
+                  '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_LEFT_HAND].pos.z;\n'
+                  '        if (LenSq(dx, dy, dz) > maxLenSq) {\n'
+                  '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));\n'
+                  '            slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_LEFT_HAND].pos.x + t * dx;\n'
+                  '            slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + t * dy;\n'
+                  '            slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + t * dz;\n'
+                  '        }\n'
+                  '        dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                  '        dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_HAND].pos.y;\n'
+                  '        dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_HAND].pos.z;\n'
+                  '        if (LenSq(dx, dy, dz) > maxLenSq) {\n'
+                  '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));\n'
+                  '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_RIGHT_HAND].pos.x + t * dx;\n'
+                  '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_RIGHT_HAND].pos.y + t * dy;\n'
+                  '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_RIGHT_HAND].pos.z + t * dz;\n'
+                  '        }\n'
+                  '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                  '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                  '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                  '        t = DIMS.chestToShoulder / sqrtf(LenSq(dx, dy, dz));\n'
+                  '        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * dx;\n'
+                  '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                  '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                  '        dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                  '        dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                  '        dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                  '        t = DIMS.chestToShoulder / sqrtf(LenSq(dx, dy, dz));\n'
+                  '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * dx;\n'
+                  '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                  '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                  '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                  '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                  '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                  '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));\n'
+                  '        dx *= t;\n'
+                  '        dy *= t;\n'
+                  '        dz *= t;\n',
+                  '    sy = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * slot->bones[BONE_CHEST].dir.x - '
+                  'slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.z);\n'
+                  '    sz = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.y - '
+                  'slot->bones[BONE_CHEST].up.y * slot->bones[BONE_CHEST].dir.x);\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - sx;\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - sy;\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - sz;\n'
+                  '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + sx;\n'
+                  '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + sy;\n'
+                  '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + sz;\n'
+                  '    maxLenSq = (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + '
+                  'DIMS.upperArmLength);\n'
+                  '    for (iter = 0; iter < 3; iter++) {\n'
+                  '        ax = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_LEFT_HAND].pos.x;\n'
+                  '        ay = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_LEFT_HAND].pos.y;\n'
+                  '        az = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_LEFT_HAND].pos.z;\n'
+                  '        if (LenSq(ax, ay, az) > maxLenSq) {\n'
+                  '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(ax, ay, az));\n'
+                  '            slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_LEFT_HAND].pos.x + t * ax;\n'
+                  '            slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + t * ay;\n'
+                  '            slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + t * az;\n'
+                  '        }\n'
+                  '        ax = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                  '        ay = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_HAND].pos.y;\n'
+                  '        az = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_HAND].pos.z;\n'
+                  '        if (LenSq(ax, ay, az) > maxLenSq) {\n'
+                  '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(ax, ay, az));\n'
+                  '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_RIGHT_HAND].pos.x + t * ax;\n'
+                  '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_RIGHT_HAND].pos.y + t * ay;\n'
+                  '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_RIGHT_HAND].pos.z + t * az;\n'
+                  '        }\n'
+                  '        ax = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                  '        ay = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                  '        az = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                  '        t = DIMS.chestToShoulder / sqrtf(LenSq(ax, ay, az));\n'
+                  '        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * ax;\n'
+                  '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * ay;\n'
+                  '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * az;\n'
+                  '        ax = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                  '        ay = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                  '        az = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                  '        t = DIMS.chestToShoulder / sqrtf(LenSq(ax, ay, az));\n'
+                  '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * ax;\n'
+                  '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * ay;\n'
+                  '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * az;\n'
+                  '        ax = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                  '        ay = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                  '        az = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                  '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(ax, ay, az));\n'
+                  '        ax *= t;\n'
+                  '        ay *= t;\n'
+                  '        az *= t;\n')],
+ 'loop own @dz': [('    f32 dz;\n', '    f32 dz;\n    f32 ax;\n    f32 ay;\n    f32 az;\n'),
+                  ('    sy = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * slot->bones[BONE_CHEST].dir.x - '
+                   'slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.z);\n'
+                   '    sz = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.y - '
+                   'slot->bones[BONE_CHEST].up.y * slot->bones[BONE_CHEST].dir.x);\n'
+                   '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - sx;\n'
+                   '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - sy;\n'
+                   '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - sz;\n'
+                   '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + sx;\n'
+                   '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + sy;\n'
+                   '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + sz;\n'
+                   '    maxLenSq = (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + '
+                   'DIMS.upperArmLength);\n'
+                   '    for (iter = 0; iter < 3; iter++) {\n'
+                   '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_LEFT_HAND].pos.x;\n'
+                   '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_LEFT_HAND].pos.y;\n'
+                   '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_LEFT_HAND].pos.z;\n'
+                   '        if (LenSq(dx, dy, dz) > maxLenSq) {\n'
+                   '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));\n'
+                   '            slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_LEFT_HAND].pos.x + t * dx;\n'
+                   '            slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + t * dy;\n'
+                   '            slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + t * dz;\n'
+                   '        }\n'
+                   '        dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                   '        dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_HAND].pos.y;\n'
+                   '        dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_HAND].pos.z;\n'
+                   '        if (LenSq(dx, dy, dz) > maxLenSq) {\n'
+                   '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));\n'
+                   '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_RIGHT_HAND].pos.x + t * '
+                   'dx;\n'
+                   '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_RIGHT_HAND].pos.y + t * '
+                   'dy;\n'
+                   '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_RIGHT_HAND].pos.z + t * '
+                   'dz;\n'
+                   '        }\n'
+                   '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                   '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                   '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                   '        t = DIMS.chestToShoulder / sqrtf(LenSq(dx, dy, dz));\n'
+                   '        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * dx;\n'
+                   '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                   '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                   '        dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                   '        dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                   '        dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                   '        t = DIMS.chestToShoulder / sqrtf(LenSq(dx, dy, dz));\n'
+                   '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * dx;\n'
+                   '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                   '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                   '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                   '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                   '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                   '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));\n'
+                   '        dx *= t;\n'
+                   '        dy *= t;\n'
+                   '        dz *= t;\n',
+                   '    sy = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * slot->bones[BONE_CHEST].dir.x - '
+                   'slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.z);\n'
+                   '    sz = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.y - '
+                   'slot->bones[BONE_CHEST].up.y * slot->bones[BONE_CHEST].dir.x);\n'
+                   '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - sx;\n'
+                   '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - sy;\n'
+                   '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - sz;\n'
+                   '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + sx;\n'
+                   '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + sy;\n'
+                   '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + sz;\n'
+                   '    maxLenSq = (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + '
+                   'DIMS.upperArmLength);\n'
+                   '    for (iter = 0; iter < 3; iter++) {\n'
+                   '        ax = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_LEFT_HAND].pos.x;\n'
+                   '        ay = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_LEFT_HAND].pos.y;\n'
+                   '        az = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_LEFT_HAND].pos.z;\n'
+                   '        if (LenSq(ax, ay, az) > maxLenSq) {\n'
+                   '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(ax, ay, az));\n'
+                   '            slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_LEFT_HAND].pos.x + t * ax;\n'
+                   '            slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + t * ay;\n'
+                   '            slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + t * az;\n'
+                   '        }\n'
+                   '        ax = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                   '        ay = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_HAND].pos.y;\n'
+                   '        az = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_HAND].pos.z;\n'
+                   '        if (LenSq(ax, ay, az) > maxLenSq) {\n'
+                   '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(ax, ay, az));\n'
+                   '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_RIGHT_HAND].pos.x + t * '
+                   'ax;\n'
+                   '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_RIGHT_HAND].pos.y + t * '
+                   'ay;\n'
+                   '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_RIGHT_HAND].pos.z + t * '
+                   'az;\n'
+                   '        }\n'
+                   '        ax = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                   '        ay = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                   '        az = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                   '        t = DIMS.chestToShoulder / sqrtf(LenSq(ax, ay, az));\n'
+                   '        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * ax;\n'
+                   '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * ay;\n'
+                   '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * az;\n'
+                   '        ax = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                   '        ay = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                   '        az = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                   '        t = DIMS.chestToShoulder / sqrtf(LenSq(ax, ay, az));\n'
+                   '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * ax;\n'
+                   '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * ay;\n'
+                   '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * az;\n'
+                   '        ax = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                   '        ay = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                   '        az = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                   '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(ax, ay, az));\n'
+                   '        ax *= t;\n'
+                   '        ay *= t;\n'
+                   '        az *= t;\n')],
+ 'loop own @sz': [('    f32 sz;\n', '    f32 sz;\n    f32 ax;\n    f32 ay;\n    f32 az;\n'),
+                  ('    sy = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * slot->bones[BONE_CHEST].dir.x - '
+                   'slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.z);\n'
+                   '    sz = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.y - '
+                   'slot->bones[BONE_CHEST].up.y * slot->bones[BONE_CHEST].dir.x);\n'
+                   '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - sx;\n'
+                   '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - sy;\n'
+                   '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - sz;\n'
+                   '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + sx;\n'
+                   '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + sy;\n'
+                   '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + sz;\n'
+                   '    maxLenSq = (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + '
+                   'DIMS.upperArmLength);\n'
+                   '    for (iter = 0; iter < 3; iter++) {\n'
+                   '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_LEFT_HAND].pos.x;\n'
+                   '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_LEFT_HAND].pos.y;\n'
+                   '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_LEFT_HAND].pos.z;\n'
+                   '        if (LenSq(dx, dy, dz) > maxLenSq) {\n'
+                   '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));\n'
+                   '            slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_LEFT_HAND].pos.x + t * dx;\n'
+                   '            slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + t * dy;\n'
+                   '            slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + t * dz;\n'
+                   '        }\n'
+                   '        dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                   '        dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_HAND].pos.y;\n'
+                   '        dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_HAND].pos.z;\n'
+                   '        if (LenSq(dx, dy, dz) > maxLenSq) {\n'
+                   '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));\n'
+                   '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_RIGHT_HAND].pos.x + t * '
+                   'dx;\n'
+                   '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_RIGHT_HAND].pos.y + t * '
+                   'dy;\n'
+                   '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_RIGHT_HAND].pos.z + t * '
+                   'dz;\n'
+                   '        }\n'
+                   '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                   '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                   '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                   '        t = DIMS.chestToShoulder / sqrtf(LenSq(dx, dy, dz));\n'
+                   '        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * dx;\n'
+                   '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                   '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                   '        dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                   '        dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                   '        dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                   '        t = DIMS.chestToShoulder / sqrtf(LenSq(dx, dy, dz));\n'
+                   '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * dx;\n'
+                   '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                   '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                   '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                   '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                   '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                   '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));\n'
+                   '        dx *= t;\n'
+                   '        dy *= t;\n'
+                   '        dz *= t;\n',
+                   '    sy = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * slot->bones[BONE_CHEST].dir.x - '
+                   'slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.z);\n'
+                   '    sz = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.y - '
+                   'slot->bones[BONE_CHEST].up.y * slot->bones[BONE_CHEST].dir.x);\n'
+                   '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - sx;\n'
+                   '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - sy;\n'
+                   '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - sz;\n'
+                   '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + sx;\n'
+                   '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + sy;\n'
+                   '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + sz;\n'
+                   '    maxLenSq = (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + '
+                   'DIMS.upperArmLength);\n'
+                   '    for (iter = 0; iter < 3; iter++) {\n'
+                   '        ax = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_LEFT_HAND].pos.x;\n'
+                   '        ay = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_LEFT_HAND].pos.y;\n'
+                   '        az = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_LEFT_HAND].pos.z;\n'
+                   '        if (LenSq(ax, ay, az) > maxLenSq) {\n'
+                   '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(ax, ay, az));\n'
+                   '            slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_LEFT_HAND].pos.x + t * ax;\n'
+                   '            slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + t * ay;\n'
+                   '            slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + t * az;\n'
+                   '        }\n'
+                   '        ax = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                   '        ay = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_HAND].pos.y;\n'
+                   '        az = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_HAND].pos.z;\n'
+                   '        if (LenSq(ax, ay, az) > maxLenSq) {\n'
+                   '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(ax, ay, az));\n'
+                   '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_RIGHT_HAND].pos.x + t * '
+                   'ax;\n'
+                   '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_RIGHT_HAND].pos.y + t * '
+                   'ay;\n'
+                   '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_RIGHT_HAND].pos.z + t * '
+                   'az;\n'
+                   '        }\n'
+                   '        ax = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                   '        ay = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                   '        az = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                   '        t = DIMS.chestToShoulder / sqrtf(LenSq(ax, ay, az));\n'
+                   '        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * ax;\n'
+                   '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * ay;\n'
+                   '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * az;\n'
+                   '        ax = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                   '        ay = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                   '        az = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                   '        t = DIMS.chestToShoulder / sqrtf(LenSq(ax, ay, az));\n'
+                   '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * ax;\n'
+                   '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * ay;\n'
+                   '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * az;\n'
+                   '        ax = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                   '        ay = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                   '        az = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                   '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(ax, ay, az));\n'
+                   '        ax *= t;\n'
+                   '        ay *= t;\n'
+                   '        az *= t;\n')],
+ 'loop own @t': [('    f32 t;\n', '    f32 t;\n    f32 ax;\n    f32 ay;\n    f32 az;\n'),
+                 ('    sy = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * slot->bones[BONE_CHEST].dir.x - '
+                  'slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.z);\n'
+                  '    sz = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.y - '
+                  'slot->bones[BONE_CHEST].up.y * slot->bones[BONE_CHEST].dir.x);\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - sx;\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - sy;\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - sz;\n'
+                  '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + sx;\n'
+                  '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + sy;\n'
+                  '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + sz;\n'
+                  '    maxLenSq = (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + '
+                  'DIMS.upperArmLength);\n'
+                  '    for (iter = 0; iter < 3; iter++) {\n'
+                  '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_LEFT_HAND].pos.x;\n'
+                  '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_LEFT_HAND].pos.y;\n'
+                  '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_LEFT_HAND].pos.z;\n'
+                  '        if (LenSq(dx, dy, dz) > maxLenSq) {\n'
+                  '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));\n'
+                  '            slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_LEFT_HAND].pos.x + t * dx;\n'
+                  '            slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + t * dy;\n'
+                  '            slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + t * dz;\n'
+                  '        }\n'
+                  '        dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                  '        dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_HAND].pos.y;\n'
+                  '        dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_HAND].pos.z;\n'
+                  '        if (LenSq(dx, dy, dz) > maxLenSq) {\n'
+                  '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));\n'
+                  '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_RIGHT_HAND].pos.x + t * dx;\n'
+                  '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_RIGHT_HAND].pos.y + t * dy;\n'
+                  '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_RIGHT_HAND].pos.z + t * dz;\n'
+                  '        }\n'
+                  '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                  '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                  '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                  '        t = DIMS.chestToShoulder / sqrtf(LenSq(dx, dy, dz));\n'
+                  '        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * dx;\n'
+                  '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                  '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                  '        dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                  '        dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                  '        dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                  '        t = DIMS.chestToShoulder / sqrtf(LenSq(dx, dy, dz));\n'
+                  '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * dx;\n'
+                  '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                  '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                  '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                  '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                  '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                  '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));\n'
+                  '        dx *= t;\n'
+                  '        dy *= t;\n'
+                  '        dz *= t;\n',
+                  '    sy = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * slot->bones[BONE_CHEST].dir.x - '
+                  'slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.z);\n'
+                  '    sz = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * slot->bones[BONE_CHEST].dir.y - '
+                  'slot->bones[BONE_CHEST].up.y * slot->bones[BONE_CHEST].dir.x);\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - sx;\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - sy;\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - sz;\n'
+                  '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + sx;\n'
+                  '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + sy;\n'
+                  '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + sz;\n'
+                  '    maxLenSq = (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + '
+                  'DIMS.upperArmLength);\n'
+                  '    for (iter = 0; iter < 3; iter++) {\n'
+                  '        ax = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_LEFT_HAND].pos.x;\n'
+                  '        ay = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_LEFT_HAND].pos.y;\n'
+                  '        az = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_LEFT_HAND].pos.z;\n'
+                  '        if (LenSq(ax, ay, az) > maxLenSq) {\n'
+                  '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(ax, ay, az));\n'
+                  '            slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_LEFT_HAND].pos.x + t * ax;\n'
+                  '            slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + t * ay;\n'
+                  '            slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + t * az;\n'
+                  '        }\n'
+                  '        ax = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                  '        ay = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_HAND].pos.y;\n'
+                  '        az = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_HAND].pos.z;\n'
+                  '        if (LenSq(ax, ay, az) > maxLenSq) {\n'
+                  '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(ax, ay, az));\n'
+                  '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_RIGHT_HAND].pos.x + t * ax;\n'
+                  '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_RIGHT_HAND].pos.y + t * ay;\n'
+                  '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_RIGHT_HAND].pos.z + t * az;\n'
+                  '        }\n'
+                  '        ax = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                  '        ay = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                  '        az = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                  '        t = DIMS.chestToShoulder / sqrtf(LenSq(ax, ay, az));\n'
+                  '        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * ax;\n'
+                  '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * ay;\n'
+                  '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * az;\n'
+                  '        ax = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                  '        ay = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                  '        az = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                  '        t = DIMS.chestToShoulder / sqrtf(LenSq(ax, ay, az));\n'
+                  '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * ax;\n'
+                  '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * ay;\n'
+                  '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * az;\n'
+                  '        ax = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                  '        ay = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                  '        az = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                  '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(ax, ay, az));\n'
+                  '        ax *= t;\n'
+                  '        ay *= t;\n'
+                  '        az *= t;\n')],
+ 'loop own @savedBlend': [('    f32 savedBlend;\n', '    f32 savedBlend;\n    f32 ax;\n    f32 ay;\n    f32 az;\n'),
+                          ('    sy = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * '
+                           'slot->bones[BONE_CHEST].dir.x - slot->bones[BONE_CHEST].up.x * '
+                           'slot->bones[BONE_CHEST].dir.z);\n'
+                           '    sz = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * '
+                           'slot->bones[BONE_CHEST].dir.y - slot->bones[BONE_CHEST].up.y * '
+                           'slot->bones[BONE_CHEST].dir.x);\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - sx;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - sy;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - sz;\n'
+                           '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + sx;\n'
+                           '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + sy;\n'
+                           '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + sz;\n'
+                           '    maxLenSq = (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + '
+                           'DIMS.upperArmLength);\n'
+                           '    for (iter = 0; iter < 3; iter++) {\n'
+                           '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_LEFT_HAND].pos.x;\n'
+                           '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_LEFT_HAND].pos.y;\n'
+                           '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_LEFT_HAND].pos.z;\n'
+                           '        if (LenSq(dx, dy, dz) > maxLenSq) {\n'
+                           '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));\n'
+                           '            slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_LEFT_HAND].pos.x + t '
+                           '* dx;\n'
+                           '            slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + t '
+                           '* dy;\n'
+                           '            slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + t '
+                           '* dz;\n'
+                           '        }\n'
+                           '        dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - '
+                           'slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                           '        dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - '
+                           'slot->bones[BONE_RIGHT_HAND].pos.y;\n'
+                           '        dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - '
+                           'slot->bones[BONE_RIGHT_HAND].pos.z;\n'
+                           '        if (LenSq(dx, dy, dz) > maxLenSq) {\n'
+                           '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));\n'
+                           '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_RIGHT_HAND].pos.x + '
+                           't * dx;\n'
+                           '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_RIGHT_HAND].pos.y + '
+                           't * dy;\n'
+                           '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_RIGHT_HAND].pos.z + '
+                           't * dz;\n'
+                           '        }\n'
+                           '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                           '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                           '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                           '        t = DIMS.chestToShoulder / sqrtf(LenSq(dx, dy, dz));\n'
+                           '        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * dx;\n'
+                           '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                           '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                           '        dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                           '        dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                           '        dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                           '        t = DIMS.chestToShoulder / sqrtf(LenSq(dx, dy, dz));\n'
+                           '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * dx;\n'
+                           '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                           '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                           '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - '
+                           'slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                           '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - '
+                           'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                           '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - '
+                           'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                           '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));\n'
+                           '        dx *= t;\n'
+                           '        dy *= t;\n'
+                           '        dz *= t;\n',
+                           '    sy = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * '
+                           'slot->bones[BONE_CHEST].dir.x - slot->bones[BONE_CHEST].up.x * '
+                           'slot->bones[BONE_CHEST].dir.z);\n'
+                           '    sz = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * '
+                           'slot->bones[BONE_CHEST].dir.y - slot->bones[BONE_CHEST].up.y * '
+                           'slot->bones[BONE_CHEST].dir.x);\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - sx;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - sy;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - sz;\n'
+                           '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + sx;\n'
+                           '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + sy;\n'
+                           '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + sz;\n'
+                           '    maxLenSq = (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + '
+                           'DIMS.upperArmLength);\n'
+                           '    for (iter = 0; iter < 3; iter++) {\n'
+                           '        ax = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_LEFT_HAND].pos.x;\n'
+                           '        ay = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_LEFT_HAND].pos.y;\n'
+                           '        az = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_LEFT_HAND].pos.z;\n'
+                           '        if (LenSq(ax, ay, az) > maxLenSq) {\n'
+                           '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(ax, ay, az));\n'
+                           '            slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_LEFT_HAND].pos.x + t '
+                           '* ax;\n'
+                           '            slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + t '
+                           '* ay;\n'
+                           '            slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + t '
+                           '* az;\n'
+                           '        }\n'
+                           '        ax = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - '
+                           'slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                           '        ay = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - '
+                           'slot->bones[BONE_RIGHT_HAND].pos.y;\n'
+                           '        az = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - '
+                           'slot->bones[BONE_RIGHT_HAND].pos.z;\n'
+                           '        if (LenSq(ax, ay, az) > maxLenSq) {\n'
+                           '            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(ax, ay, az));\n'
+                           '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_RIGHT_HAND].pos.x + '
+                           't * ax;\n'
+                           '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_RIGHT_HAND].pos.y + '
+                           't * ay;\n'
+                           '            slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_RIGHT_HAND].pos.z + '
+                           't * az;\n'
+                           '        }\n'
+                           '        ax = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                           '        ay = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                           '        az = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                           '        t = DIMS.chestToShoulder / sqrtf(LenSq(ax, ay, az));\n'
+                           '        slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * ax;\n'
+                           '        slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * ay;\n'
+                           '        slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * az;\n'
+                           '        ax = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;\n'
+                           '        ay = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;\n'
+                           '        az = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;\n'
+                           '        t = DIMS.chestToShoulder / sqrtf(LenSq(ax, ay, az));\n'
+                           '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * ax;\n'
+                           '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * ay;\n'
+                           '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * az;\n'
+                           '        ax = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - '
+                           'slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                           '        ay = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - '
+                           'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                           '        az = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - '
+                           'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                           '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(ax, ay, az));\n'
+                           '        ax *= t;\n'
+                           '        ay *= t;\n'
+                           '        az *= t;\n')],
+ 'loop mid own @k': [('    f32 k;\n', '    f32 k;\n    f32 mx;\n    f32 my;\n    f32 mz;\n'),
+                     ('        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                      '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                      '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                      '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                      '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                      '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));\n'
+                      '        dx *= t;\n'
+                      '        dy *= t;\n'
+                      '        dz *= t;\n',
+                      '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                      '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                      '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                      '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                      '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                      '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));\n'
+                      '        dx *= t;\n'
+                      '        dy *= t;\n'
+                      '        dz *= t;\n')],
+ 'loop mid own @dz': [('    f32 dz;\n', '    f32 dz;\n    f32 mx;\n    f32 my;\n    f32 mz;\n'),
+                      ('        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                       '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                       '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                       '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                       '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                       '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));\n'
+                       '        dx *= t;\n'
+                       '        dy *= t;\n'
+                       '        dz *= t;\n',
+                       '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                       '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                       '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                       '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                       '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                       '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));\n'
+                       '        dx *= t;\n'
+                       '        dy *= t;\n'
+                       '        dz *= t;\n')],
+ 'loop mid own @sz': [('    f32 sz;\n', '    f32 sz;\n    f32 mx;\n    f32 my;\n    f32 mz;\n'),
+                      ('        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                       '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                       '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                       '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                       '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                       '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));\n'
+                       '        dx *= t;\n'
+                       '        dy *= t;\n'
+                       '        dz *= t;\n',
+                       '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                       '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                       '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                       '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                       '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - '
+                       'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                       '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));\n'
+                       '        dx *= t;\n'
+                       '        dy *= t;\n'
+                       '        dz *= t;\n')],
+ 'loop mid own @t': [('    f32 t;\n', '    f32 t;\n    f32 mx;\n    f32 my;\n    f32 mz;\n'),
+                     ('        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                      '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                      '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                      '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                      '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                      '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));\n'
+                      '        dx *= t;\n'
+                      '        dy *= t;\n'
+                      '        dz *= t;\n',
+                      '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;\n'
+                      '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;\n'
+                      '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                      '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                      '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                      '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));\n'
+                      '        dx *= t;\n'
+                      '        dy *= t;\n'
+                      '        dz *= t;\n')],
+ 'loop mid own @savedBlend': [('    f32 savedBlend;\n', '    f32 savedBlend;\n    f32 mx;\n    f32 my;\n    f32 mz;\n'),
+                              ('        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * '
+                               'dy;\n'
+                               '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * '
+                               'dz;\n'
+                               '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - '
+                               'slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                               '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - '
+                               'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                               '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - '
+                               'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                               '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));\n'
+                               '        dx *= t;\n'
+                               '        dy *= t;\n'
+                               '        dz *= t;\n',
+                               '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * '
+                               'dy;\n'
+                               '        slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * '
+                               'dz;\n'
+                               '        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - '
+                               'slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;\n'
+                               '        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - '
+                               'slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;\n'
+                               '        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - '
+                               'slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;\n'
+                               '        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));\n'
+                               '        dx *= t;\n'
+                               '        dy *= t;\n'
+                               '        dz *= t;\n')],
+ 'rel xyz': [('    rel.z = (prevZ + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);\n'
+              '    rel.y = (prevY + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);\n',
+              '    rel.y = (prevY + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);\n'
+              '    rel.z = (prevZ + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);\n')],
+ 'no prev pelvis += xzy': [('    f32 prevX;\n    f32 prevY;\n    f32 prevZ;\n', ''),
+                           ('    prevX = pelvis->pos.x;\n    prevY = pelvis->pos.y;\n    prevZ = pelvis->pos.z;\n', ''),
+                           ('jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;',
+                            'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - pelvis->pos.x;'),
+                           ('rel.x = (prevX + dx)', 'rel.x = (pelvis->pos.x + dx)'),
+                           ('    pelvis->pos.x = prevX + cx;\n', '    pelvis->pos.x += cx;\n'),
+                           ('jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;',
+                            'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - pelvis->pos.y;'),
+                           ('rel.y = (prevY + dy)', 'rel.y = (pelvis->pos.y + dy)'),
+                           ('    pelvis->pos.y = prevY + cy;\n', '    pelvis->pos.y += cy;\n'),
+                           ('jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;',
+                            'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - pelvis->pos.z;'),
+                           ('rel.z = (prevZ + dz)', 'rel.z = (pelvis->pos.z + dz)'),
+                           ('    pelvis->pos.z = prevZ + cz;\n', '    pelvis->pos.z += cz;\n')],
+ 'no prev pelvis += xyz': [('    f32 prevX;\n    f32 prevY;\n    f32 prevZ;\n', ''),
+                           ('    prevX = pelvis->pos.x;\n    prevY = pelvis->pos.y;\n    prevZ = pelvis->pos.z;\n', ''),
+                           ('jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;',
+                            'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - pelvis->pos.x;'),
+                           ('rel.x = (prevX + dx)', 'rel.x = (pelvis->pos.x + dx)'),
+                           ('    pelvis->pos.x = prevX + cx;\n', '    pelvis->pos.x += cx;\n'),
+                           ('jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;',
+                            'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - pelvis->pos.y;'),
+                           ('rel.y = (prevY + dy)', 'rel.y = (pelvis->pos.y + dy)'),
+                           ('    pelvis->pos.y = prevY + cy;\n', '    pelvis->pos.y += cy;\n'),
+                           ('jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;',
+                            'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - pelvis->pos.z;'),
+                           ('rel.z = (prevZ + dz)', 'rel.z = (pelvis->pos.z + dz)'),
+                           ('    pelvis->pos.z = prevZ + cz;\n', '    pelvis->pos.z += cz;\n'),
+                           ('    rel.z = (pelvis->pos.z + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);\n'
+                            '    rel.y = (pelvis->pos.y + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);\n',
+                            '    rel.y = (pelvis->pos.y + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);\n'
+                            '    rel.z = (pelvis->pos.z + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);\n')],
+ 'no prev pelvis = xzy': [('    f32 prevX;\n    f32 prevY;\n    f32 prevZ;\n', ''),
+                          ('    prevX = pelvis->pos.x;\n    prevY = pelvis->pos.y;\n    prevZ = pelvis->pos.z;\n', ''),
+                          ('jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;',
+                           'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - pelvis->pos.x;'),
+                          ('rel.x = (prevX + dx)', 'rel.x = (pelvis->pos.x + dx)'),
+                          ('    pelvis->pos.x = prevX + cx;\n', '    pelvis->pos.x = pelvis->pos.x + cx;\n'),
+                          ('jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;',
+                           'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - pelvis->pos.y;'),
+                          ('rel.y = (prevY + dy)', 'rel.y = (pelvis->pos.y + dy)'),
+                          ('    pelvis->pos.y = prevY + cy;\n', '    pelvis->pos.y = pelvis->pos.y + cy;\n'),
+                          ('jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;',
+                           'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - pelvis->pos.z;'),
+                          ('rel.z = (prevZ + dz)', 'rel.z = (pelvis->pos.z + dz)'),
+                          ('    pelvis->pos.z = prevZ + cz;\n', '    pelvis->pos.z = pelvis->pos.z + cz;\n')],
+ 'no prev pelvis = xyz': [('    f32 prevX;\n    f32 prevY;\n    f32 prevZ;\n', ''),
+                          ('    prevX = pelvis->pos.x;\n    prevY = pelvis->pos.y;\n    prevZ = pelvis->pos.z;\n', ''),
+                          ('jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;',
+                           'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - pelvis->pos.x;'),
+                          ('rel.x = (prevX + dx)', 'rel.x = (pelvis->pos.x + dx)'),
+                          ('    pelvis->pos.x = prevX + cx;\n', '    pelvis->pos.x = pelvis->pos.x + cx;\n'),
+                          ('jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;',
+                           'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - pelvis->pos.y;'),
+                          ('rel.y = (prevY + dy)', 'rel.y = (pelvis->pos.y + dy)'),
+                          ('    pelvis->pos.y = prevY + cy;\n', '    pelvis->pos.y = pelvis->pos.y + cy;\n'),
+                          ('jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;',
+                           'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - pelvis->pos.z;'),
+                          ('rel.z = (prevZ + dz)', 'rel.z = (pelvis->pos.z + dz)'),
+                          ('    pelvis->pos.z = prevZ + cz;\n', '    pelvis->pos.z = pelvis->pos.z + cz;\n'),
+                          ('    rel.z = (pelvis->pos.z + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);\n'
+                           '    rel.y = (pelvis->pos.y + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);\n',
+                           '    rel.y = (pelvis->pos.y + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);\n'
+                           '    rel.z = (pelvis->pos.z + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);\n')],
+ 'no prev slot += xzy': [('    f32 prevX;\n    f32 prevY;\n    f32 prevZ;\n', ''),
+                         ('    prevX = pelvis->pos.x;\n    prevY = pelvis->pos.y;\n    prevZ = pelvis->pos.z;\n', ''),
+                         ('jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;',
+                          'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - slot->bones[BONE_PELVIS].pos.x;'),
+                         ('rel.x = (prevX + dx)', 'rel.x = (slot->bones[BONE_PELVIS].pos.x + dx)'),
+                         ('    pelvis->pos.x = prevX + cx;\n', '    pelvis->pos.x += cx;\n'),
+                         ('jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;',
+                          'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - '
+                          'slot->bones[BONE_PELVIS].pos.y;'),
+                         ('rel.y = (prevY + dy)', 'rel.y = (slot->bones[BONE_PELVIS].pos.y + dy)'),
+                         ('    pelvis->pos.y = prevY + cy;\n', '    pelvis->pos.y += cy;\n'),
+                         ('jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;',
+                          'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - slot->bones[BONE_PELVIS].pos.z;'),
+                         ('rel.z = (prevZ + dz)', 'rel.z = (slot->bones[BONE_PELVIS].pos.z + dz)'),
+                         ('    pelvis->pos.z = prevZ + cz;\n', '    pelvis->pos.z += cz;\n')],
+ 'no prev slot += xyz': [('    f32 prevX;\n    f32 prevY;\n    f32 prevZ;\n', ''),
+                         ('    prevX = pelvis->pos.x;\n    prevY = pelvis->pos.y;\n    prevZ = pelvis->pos.z;\n', ''),
+                         ('jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;',
+                          'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - slot->bones[BONE_PELVIS].pos.x;'),
+                         ('rel.x = (prevX + dx)', 'rel.x = (slot->bones[BONE_PELVIS].pos.x + dx)'),
+                         ('    pelvis->pos.x = prevX + cx;\n', '    pelvis->pos.x += cx;\n'),
+                         ('jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;',
+                          'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - '
+                          'slot->bones[BONE_PELVIS].pos.y;'),
+                         ('rel.y = (prevY + dy)', 'rel.y = (slot->bones[BONE_PELVIS].pos.y + dy)'),
+                         ('    pelvis->pos.y = prevY + cy;\n', '    pelvis->pos.y += cy;\n'),
+                         ('jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;',
+                          'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - slot->bones[BONE_PELVIS].pos.z;'),
+                         ('rel.z = (prevZ + dz)', 'rel.z = (slot->bones[BONE_PELVIS].pos.z + dz)'),
+                         ('    pelvis->pos.z = prevZ + cz;\n', '    pelvis->pos.z += cz;\n'),
+                         ('    rel.z = (slot->bones[BONE_PELVIS].pos.z + dz) - 0.5 * (leftFoot->pos.z + '
+                          'rightFoot->pos.z);\n'
+                          '    rel.y = (slot->bones[BONE_PELVIS].pos.y + dy) - 0.5 * (leftFoot->pos.y + '
+                          'rightFoot->pos.y);\n',
+                          '    rel.y = (slot->bones[BONE_PELVIS].pos.y + dy) - 0.5 * (leftFoot->pos.y + '
+                          'rightFoot->pos.y);\n'
+                          '    rel.z = (slot->bones[BONE_PELVIS].pos.z + dz) - 0.5 * (leftFoot->pos.z + '
+                          'rightFoot->pos.z);\n')],
+ 'no prev slot = xzy': [('    f32 prevX;\n    f32 prevY;\n    f32 prevZ;\n', ''),
+                        ('    prevX = pelvis->pos.x;\n    prevY = pelvis->pos.y;\n    prevZ = pelvis->pos.z;\n', ''),
+                        ('jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;',
+                         'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - slot->bones[BONE_PELVIS].pos.x;'),
+                        ('rel.x = (prevX + dx)', 'rel.x = (slot->bones[BONE_PELVIS].pos.x + dx)'),
+                        ('    pelvis->pos.x = prevX + cx;\n',
+                         '    pelvis->pos.x = slot->bones[BONE_PELVIS].pos.x + cx;\n'),
+                        ('jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;',
+                         'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - '
+                         'slot->bones[BONE_PELVIS].pos.y;'),
+                        ('rel.y = (prevY + dy)', 'rel.y = (slot->bones[BONE_PELVIS].pos.y + dy)'),
+                        ('    pelvis->pos.y = prevY + cy;\n',
+                         '    pelvis->pos.y = slot->bones[BONE_PELVIS].pos.y + cy;\n'),
+                        ('jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;',
+                         'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - slot->bones[BONE_PELVIS].pos.z;'),
+                        ('rel.z = (prevZ + dz)', 'rel.z = (slot->bones[BONE_PELVIS].pos.z + dz)'),
+                        ('    pelvis->pos.z = prevZ + cz;\n',
+                         '    pelvis->pos.z = slot->bones[BONE_PELVIS].pos.z + cz;\n')],
+ 'no prev slot = xyz': [('    f32 prevX;\n    f32 prevY;\n    f32 prevZ;\n', ''),
+                        ('    prevX = pelvis->pos.x;\n    prevY = pelvis->pos.y;\n    prevZ = pelvis->pos.z;\n', ''),
+                        ('jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;',
+                         'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - slot->bones[BONE_PELVIS].pos.x;'),
+                        ('rel.x = (prevX + dx)', 'rel.x = (slot->bones[BONE_PELVIS].pos.x + dx)'),
+                        ('    pelvis->pos.x = prevX + cx;\n',
+                         '    pelvis->pos.x = slot->bones[BONE_PELVIS].pos.x + cx;\n'),
+                        ('jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;',
+                         'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - '
+                         'slot->bones[BONE_PELVIS].pos.y;'),
+                        ('rel.y = (prevY + dy)', 'rel.y = (slot->bones[BONE_PELVIS].pos.y + dy)'),
+                        ('    pelvis->pos.y = prevY + cy;\n',
+                         '    pelvis->pos.y = slot->bones[BONE_PELVIS].pos.y + cy;\n'),
+                        ('jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;',
+                         'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - slot->bones[BONE_PELVIS].pos.z;'),
+                        ('rel.z = (prevZ + dz)', 'rel.z = (slot->bones[BONE_PELVIS].pos.z + dz)'),
+                        ('    pelvis->pos.z = prevZ + cz;\n',
+                         '    pelvis->pos.z = slot->bones[BONE_PELVIS].pos.z + cz;\n'),
+                        ('    rel.z = (slot->bones[BONE_PELVIS].pos.z + dz) - 0.5 * (leftFoot->pos.z + '
+                         'rightFoot->pos.z);\n'
+                         '    rel.y = (slot->bones[BONE_PELVIS].pos.y + dy) - 0.5 * (leftFoot->pos.y + '
+                         'rightFoot->pos.y);\n',
+                         '    rel.y = (slot->bones[BONE_PELVIS].pos.y + dy) - 0.5 * (leftFoot->pos.y + '
+                         'rightFoot->pos.y);\n'
+                         '    rel.z = (slot->bones[BONE_PELVIS].pos.z + dz) - 0.5 * (leftFoot->pos.z + '
+                         'rightFoot->pos.z);\n')],
+ 'bobY before blend': [('    f32 blend;\n', '    f32 bobY;\n    f32 blend;\n'),
+                       ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                        '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                       ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before extraBlend': [('    f32 extraBlend;\n', '    f32 bobY;\n    f32 extraBlend;\n'),
+                            ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                             '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                            ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before savedExtraBlend': [('    f32 savedExtraBlend;\n', '    f32 bobY;\n    f32 savedExtraBlend;\n'),
+                                 ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                                  '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                                 ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before savedBlend': [('    f32 savedBlend;\n', '    f32 bobY;\n    f32 savedBlend;\n'),
+                            ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                             '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                            ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before yawBlend': [('    f32 yawBlend;\n', '    f32 bobY;\n    f32 yawBlend;\n'),
+                          ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                           '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                          ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before t': [('    f32 t;\n', '    f32 bobY;\n    f32 t;\n'),
+                   ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                   ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before stiffness': [('    f32 stiffness;\n', '    f32 bobY;\n    f32 stiffness;\n'),
+                           ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                            '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                           ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before invStiffness': [('    f32 invStiffness;\n', '    f32 bobY;\n    f32 invStiffness;\n'),
+                              ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                               '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                              ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before gain': [('    f32 gain;\n', '    f32 bobY;\n    f32 gain;\n'),
+                      ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                       '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                      ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before lookBlend': [('    f32 lookBlend;\n', '    f32 bobY;\n    f32 lookBlend;\n'),
+                           ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                            '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                           ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before keep': [('    f32 keep;\n', '    f32 bobY;\n    f32 keep;\n'),
+                      ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                       '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                      ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before prevX': [('    f32 prevX;\n', '    f32 bobY;\n    f32 prevX;\n'),
+                       ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                        '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                       ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before prevY': [('    f32 prevY;\n', '    f32 bobY;\n    f32 prevY;\n'),
+                       ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                        '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                       ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before prevZ': [('    f32 prevZ;\n', '    f32 bobY;\n    f32 prevZ;\n'),
+                       ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                        '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                       ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before dotUp': [('    f32 dotUp;\n', '    f32 bobY;\n    f32 dotUp;\n'),
+                       ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                        '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                       ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before dotFwd': [('    f32 dotFwd;\n', '    f32 bobY;\n    f32 dotFwd;\n'),
+                        ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                         '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                        ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before sx': [('    f32 sx;\n', '    f32 bobY;\n    f32 sx;\n'),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                    ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before sy': [('    f32 sy;\n', '    f32 bobY;\n    f32 sy;\n'),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                    ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before sz': [('    f32 sz;\n', '    f32 bobY;\n    f32 sz;\n'),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                    ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before rx': [('    f32 rx;\n', '    f32 bobY;\n    f32 rx;\n'),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                    ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before ry': [('    f32 ry;\n', '    f32 bobY;\n    f32 ry;\n'),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                    ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before rz': [('    f32 rz;\n', '    f32 bobY;\n    f32 rz;\n'),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                    ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before dx': [('    f32 dx;\n', '    f32 bobY;\n    f32 dx;\n'),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                    ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before dy': [('    f32 dy;\n', '    f32 bobY;\n    f32 dy;\n'),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                    ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before dz': [('    f32 dz;\n', '    f32 bobY;\n    f32 dz;\n'),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                    ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before ox': [('    f32 ox;\n', '    f32 bobY;\n    f32 ox;\n'),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                    ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before oy': [('    f32 oy;\n', '    f32 bobY;\n    f32 oy;\n'),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                    ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before oz': [('    f32 oz;\n', '    f32 bobY;\n    f32 oz;\n'),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                    ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before cx': [('    f32 cx;\n', '    f32 bobY;\n    f32 cx;\n'),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                    ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before cy': [('    f32 cy;\n', '    f32 bobY;\n    f32 cy;\n'),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                    ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before cz': [('    f32 cz;\n', '    f32 bobY;\n    f32 cz;\n'),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                    ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before lim': [('    f32 lim;\n', '    f32 bobY;\n    f32 lim;\n'),
+                     ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                     ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before restLen': [('    f32 restLen;\n', '    f32 bobY;\n    f32 restLen;\n'),
+                         ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                          '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                         ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before len': [('    f32 len;\n', '    f32 bobY;\n    f32 len;\n'),
+                     ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                     ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before spring': [('    f32 spring;\n', '    f32 bobY;\n    f32 spring;\n'),
+                        ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                         '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                        ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before follow': [('    f32 follow;\n', '    f32 bobY;\n    f32 follow;\n'),
+                        ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                         '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                        ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before lift': [('    f32 lift;\n', '    f32 bobY;\n    f32 lift;\n'),
+                      ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                       '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                      ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before baseX': [('    f32 baseX;\n', '    f32 bobY;\n    f32 baseX;\n'),
+                       ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                        '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                       ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before baseY': [('    f32 baseY;\n', '    f32 bobY;\n    f32 baseY;\n'),
+                       ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                        '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                       ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before baseZ': [('    f32 baseZ;\n', '    f32 bobY;\n    f32 baseZ;\n'),
+                       ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                        '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                       ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before maxLenSq': [('    f32 maxLenSq;\n', '    f32 bobY;\n    f32 maxLenSq;\n'),
+                          ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                           '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                          ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before upScale': [('    f32 upScale;\n', '    f32 bobY;\n    f32 upScale;\n'),
+                         ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                          '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                         ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before sinA': [('    f32 sinA;\n', '    f32 bobY;\n    f32 sinA;\n'),
+                      ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                       '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                      ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before cosA': [('    f32 cosA;\n', '    f32 bobY;\n    f32 cosA;\n'),
+                      ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                       '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                      ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before k': [('    f32 k;\n', '    f32 bobY;\n    f32 k;\n'),
+                   ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                   ('(sy * follow +', '(bobY * follow +')],
+ 'bobY before END': [('    f32 k;\n', '    f32 k;\n    f32 bobY;\n'),
+                     ('    sy = ApplyRiderBobMaybe(playerId, sy);\n', '    bobY = ApplyRiderBobMaybe(playerId, sy);\n'),
+                     ('(sy * follow +', '(bobY * follow +')],
+ 'mid2 len into blend': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                          '    blend = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into extraBlend': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                               '    extraBlend = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into savedExtraBlend': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                                    '    savedExtraBlend = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * '
+                                    'mid2.z);\n')],
+ 'mid2 len into savedBlend': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                               '    savedBlend = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into yawBlend': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                             '    yawBlend = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into stiffness': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                              '    stiffness = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into invStiffness': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                                 '    invStiffness = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into gain': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                         '    gain = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into lookBlend': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                              '    lookBlend = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into keep': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                         '    keep = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into prevX': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                          '    prevX = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into prevY': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                          '    prevY = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into prevZ': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                          '    prevZ = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into dotUp': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                          '    dotUp = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into dotFwd': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                           '    dotFwd = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into sx': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                       '    sx = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into sy': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                       '    sy = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into sz': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                       '    sz = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into rx': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                       '    rx = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into ry': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                       '    ry = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into rz': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                       '    rz = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into dx': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                       '    dx = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into dy': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                       '    dy = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into dz': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                       '    dz = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into ox': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                       '    ox = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into oy': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                       '    oy = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into oz': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                       '    oz = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into cx': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                       '    cx = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into cy': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                       '    cy = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into cz': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                       '    cz = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into lim': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                        '    lim = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into restLen': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                            '    restLen = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into len': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                        '    len = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into spring': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                           '    spring = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into follow': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                           '    follow = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into lift': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                         '    lift = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into baseX': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                          '    baseX = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into baseY': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                          '    baseY = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into baseZ': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                          '    baseZ = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into maxLenSq': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                             '    maxLenSq = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into upScale': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                            '    upScale = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into sinA': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                         '    sinA = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into cosA': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                         '    cosA = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'mid2 len into k': [('    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n',
+                      '    k = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);\n')],
+ 'scale local before k': [('    f32 k;\n', '    f32 scale;\n    f32 k;\n'),
+                          ('    k = k * k * SlipScale(jetSki, 0.4f);\n    cx *= k;\n    cy *= k;\n    cz *= k;\n',
+                           '    scale = k * k * SlipScale(jetSki, 0.4f);\n'
+                           '    cx *= scale;\n'
+                           '    cy *= scale;\n'
+                           '    cz *= scale;\n')],
+ 'scale local before t': [('    f32 t;\n', '    f32 scale;\n    f32 t;\n'),
+                          ('    k = k * k * SlipScale(jetSki, 0.4f);\n    cx *= k;\n    cy *= k;\n    cz *= k;\n',
+                           '    scale = k * k * SlipScale(jetSki, 0.4f);\n'
+                           '    cx *= scale;\n'
+                           '    cy *= scale;\n'
+                           '    cz *= scale;\n')],
+ 'scale local before spring': [('    f32 spring;\n', '    f32 scale;\n    f32 spring;\n'),
+                               ('    k = k * k * SlipScale(jetSki, 0.4f);\n    cx *= k;\n    cy *= k;\n    cz *= k;\n',
+                                '    scale = k * k * SlipScale(jetSki, 0.4f);\n'
+                                '    cx *= scale;\n'
+                                '    cy *= scale;\n'
+                                '    cz *= scale;\n')],
+ 'scale local before lim': [('    f32 lim;\n', '    f32 scale;\n    f32 lim;\n'),
+                            ('    k = k * k * SlipScale(jetSki, 0.4f);\n    cx *= k;\n    cy *= k;\n    cz *= k;\n',
+                             '    scale = k * k * SlipScale(jetSki, 0.4f);\n'
+                             '    cx *= scale;\n'
+                             '    cy *= scale;\n'
+                             '    cz *= scale;\n')],
+ 'scale local before follow': [('    f32 follow;\n', '    f32 scale;\n    f32 follow;\n'),
+                               ('    k = k * k * SlipScale(jetSki, 0.4f);\n    cx *= k;\n    cy *= k;\n    cz *= k;\n',
+                                '    scale = k * k * SlipScale(jetSki, 0.4f);\n'
+                                '    cx *= scale;\n'
+                                '    cy *= scale;\n'
+                                '    cz *= scale;\n')],
+ 'c *= k*k*slip': [('    k = k * k * SlipScale(jetSki, 0.4f);\n    cx *= k;\n    cy *= k;\n    cz *= k;\n',
+                    '    cx *= k * k * SlipScale(jetSki, 0.4f);\n'
+                    '    cy *= k * k * SlipScale(jetSki, 0.4f);\n'
+                    '    cz *= k * k * SlipScale(jetSki, 0.4f);\n')],
+ 'k *= k*slip': [('    k = k * k * SlipScale(jetSki, 0.4f);\n    cx *= k;\n    cy *= k;\n    cz *= k;\n',
+                  '    k *= k * SlipScale(jetSki, 0.4f);\n    cx *= k;\n    cy *= k;\n    cz *= k;\n')],
+ 'lim in if': [('    lim = jetSki->crouchFrames / 15.0f;\n    if (extraKey == 9) {\n        lim = 1.0f - lim;\n',
+                '    if (extraKey == 9) {\n        lim = 1.0f - jetSki->crouchFrames / 15.0f;\n')],
+ 'crouch local': [('    f32 lim;\n', '    f32 lim;\n    f32 crouch;\n'),
+                  ('    lim = jetSki->crouchFrames / 15.0f;\n    if (extraKey == 9) {\n        lim = 1.0f - lim;\n',
+                   '    crouch = jetSki->crouchFrames / 15.0f;\n'
+                   '    if (extraKey == 9) {\n'
+                   '        lim = 1.0f - crouch;\n')],
+ 'len60 t local': [('        t = KMH_TO_UNITS(60.0f) / len;\n        cx *= t;\n        cy *= t;\n        cz *= t;\n',
+                    '        cx *= KMH_TO_UNITS(60.0f) / len;\n'
+                    '        cy *= KMH_TO_UNITS(60.0f) / len;\n'
+                    '        cz *= KMH_TO_UNITS(60.0f) / len;\n')],
+ 'c len in t': [('    len = sqrtf(cx * cx + cy * cy + cz * cz);\n'
+                 '    if (len > KMH_TO_UNITS(60.0f)) {\n'
+                 '        t = KMH_TO_UNITS(60.0f) / len;\n',
+                 '    t = sqrtf(cx * cx + cy * cy + cz * cz);\n'
+                 '    if (t > KMH_TO_UNITS(60.0f)) {\n'
+                 '        t = KMH_TO_UNITS(60.0f) / t;\n')],
+ 'c len in k': [('    len = sqrtf(cx * cx + cy * cy + cz * cz);\n'
+                 '    if (len > KMH_TO_UNITS(60.0f)) {\n'
+                 '        t = KMH_TO_UNITS(60.0f) / len;\n',
+                 '    k = sqrtf(cx * cx + cy * cy + cz * cz);\n'
+                 '    if (k > KMH_TO_UNITS(60.0f)) {\n'
+                 '        t = KMH_TO_UNITS(60.0f) / k;\n')],
+ 'c len in spring': [('    len = sqrtf(cx * cx + cy * cy + cz * cz);\n'
+                      '    if (len > KMH_TO_UNITS(60.0f)) {\n'
+                      '        t = KMH_TO_UNITS(60.0f) / len;\n',
+                      '    spring = sqrtf(cx * cx + cy * cy + cz * cz);\n'
+                      '    if (spring > KMH_TO_UNITS(60.0f)) {\n'
+                      '        t = KMH_TO_UNITS(60.0f) / spring;\n')],
+ 'c len in lim': [('    len = sqrtf(cx * cx + cy * cy + cz * cz);\n'
+                   '    if (len > KMH_TO_UNITS(60.0f)) {\n'
+                   '        t = KMH_TO_UNITS(60.0f) / len;\n',
+                   '    lim = sqrtf(cx * cx + cy * cy + cz * cz);\n'
+                   '    if (lim > KMH_TO_UNITS(60.0f)) {\n'
+                   '        t = KMH_TO_UNITS(60.0f) / lim;\n')],
+ 'hips s in side': [('    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                     'DIMS.pelvisToHipLine;\n'
+                     '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                     'DIMS.pelvisToHipLine;\n'
+                     '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                     'DIMS.pelvisToHipLine;\n'
+                     '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - '
+                     'slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+                     '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - '
+                     'slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n'
+                     '    sx = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.z - '
+                     'slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.y);\n'
+                     '    slot->bones[BONE_LEFT_THIGH].pos.x = baseX + sx;\n'
+                     '    slot->bones[BONE_LEFT_THIGH].pos.y = baseY + sy;\n'
+                     '    slot->bones[BONE_LEFT_THIGH].pos.z = baseZ + sz;\n'
+                     '    slot->bones[BONE_RIGHT_THIGH].pos.x = baseX - sx;\n'
+                     '    slot->bones[BONE_RIGHT_THIGH].pos.y = baseY - sy;\n'
+                     '    slot->bones[BONE_RIGHT_THIGH].pos.z = baseZ - sz;\n',
+                     '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                     'DIMS.pelvisToHipLine;\n'
+                     '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                     'DIMS.pelvisToHipLine;\n'
+                     '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                     'DIMS.pelvisToHipLine;\n'
+                     '    side.y = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x '
+                     '- slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+                     '    side.z = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y '
+                     '- slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n'
+                     '    side.x = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.z '
+                     '- slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.y);\n'
+                     '    slot->bones[BONE_LEFT_THIGH].pos.x = baseX + side.x;\n'
+                     '    slot->bones[BONE_LEFT_THIGH].pos.y = baseY + side.y;\n'
+                     '    slot->bones[BONE_LEFT_THIGH].pos.z = baseZ + side.z;\n'
+                     '    slot->bones[BONE_RIGHT_THIGH].pos.x = baseX - side.x;\n'
+                     '    slot->bones[BONE_RIGHT_THIGH].pos.y = baseY - side.y;\n'
+                     '    slot->bones[BONE_RIGHT_THIGH].pos.z = baseZ - side.z;\n')],
+ 'shoulders s in side': [('    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                          'DIMS.chestToShoulderLine;\n'
+                          '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                          'DIMS.chestToShoulderLine;\n'
+                          '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                          'DIMS.chestToShoulderLine;\n'
+                          '    sx = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.y * '
+                          'slot->bones[BONE_CHEST].dir.z - slot->bones[BONE_CHEST].up.z * '
+                          'slot->bones[BONE_CHEST].dir.y);\n'
+                          '    sy = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * '
+                          'slot->bones[BONE_CHEST].dir.x - slot->bones[BONE_CHEST].up.x * '
+                          'slot->bones[BONE_CHEST].dir.z);\n'
+                          '    sz = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * '
+                          'slot->bones[BONE_CHEST].dir.y - slot->bones[BONE_CHEST].up.y * '
+                          'slot->bones[BONE_CHEST].dir.x);\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - sx;\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - sy;\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - sz;\n'
+                          '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + sx;\n'
+                          '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + sy;\n'
+                          '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + sz;\n',
+                          '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                          'DIMS.chestToShoulderLine;\n'
+                          '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                          'DIMS.chestToShoulderLine;\n'
+                          '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                          'DIMS.chestToShoulderLine;\n'
+                          '    side.x = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.y * '
+                          'slot->bones[BONE_CHEST].dir.z - slot->bones[BONE_CHEST].up.z * '
+                          'slot->bones[BONE_CHEST].dir.y);\n'
+                          '    side.y = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * '
+                          'slot->bones[BONE_CHEST].dir.x - slot->bones[BONE_CHEST].up.x * '
+                          'slot->bones[BONE_CHEST].dir.z);\n'
+                          '    side.z = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * '
+                          'slot->bones[BONE_CHEST].dir.y - slot->bones[BONE_CHEST].up.y * '
+                          'slot->bones[BONE_CHEST].dir.x);\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - side.x;\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - side.y;\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - side.z;\n'
+                          '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + side.x;\n'
+                          '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + side.y;\n'
+                          '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + side.z;\n')],
+ 'hips+shoulders s in side': [('    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                               'DIMS.pelvisToHipLine;\n'
+                               '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                               'DIMS.pelvisToHipLine;\n'
+                               '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                               'DIMS.pelvisToHipLine;\n'
+                               '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                               'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                               'slot->bones[BONE_PELVIS].dir.z);\n'
+                               '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                               'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                               'slot->bones[BONE_PELVIS].dir.x);\n'
+                               '    sx = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * '
+                               'slot->bones[BONE_PELVIS].dir.z - slot->bones[BONE_PELVIS].up.z * '
+                               'slot->bones[BONE_PELVIS].dir.y);\n'
+                               '    slot->bones[BONE_LEFT_THIGH].pos.x = baseX + sx;\n'
+                               '    slot->bones[BONE_LEFT_THIGH].pos.y = baseY + sy;\n'
+                               '    slot->bones[BONE_LEFT_THIGH].pos.z = baseZ + sz;\n'
+                               '    slot->bones[BONE_RIGHT_THIGH].pos.x = baseX - sx;\n'
+                               '    slot->bones[BONE_RIGHT_THIGH].pos.y = baseY - sy;\n'
+                               '    slot->bones[BONE_RIGHT_THIGH].pos.z = baseZ - sz;\n',
+                               '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                               'DIMS.pelvisToHipLine;\n'
+                               '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                               'DIMS.pelvisToHipLine;\n'
+                               '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                               'DIMS.pelvisToHipLine;\n'
+                               '    side.y = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                               'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                               'slot->bones[BONE_PELVIS].dir.z);\n'
+                               '    side.z = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                               'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                               'slot->bones[BONE_PELVIS].dir.x);\n'
+                               '    side.x = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * '
+                               'slot->bones[BONE_PELVIS].dir.z - slot->bones[BONE_PELVIS].up.z * '
+                               'slot->bones[BONE_PELVIS].dir.y);\n'
+                               '    slot->bones[BONE_LEFT_THIGH].pos.x = baseX + side.x;\n'
+                               '    slot->bones[BONE_LEFT_THIGH].pos.y = baseY + side.y;\n'
+                               '    slot->bones[BONE_LEFT_THIGH].pos.z = baseZ + side.z;\n'
+                               '    slot->bones[BONE_RIGHT_THIGH].pos.x = baseX - side.x;\n'
+                               '    slot->bones[BONE_RIGHT_THIGH].pos.y = baseY - side.y;\n'
+                               '    slot->bones[BONE_RIGHT_THIGH].pos.z = baseZ - side.z;\n'),
+                              ('    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                               'DIMS.chestToShoulderLine;\n'
+                               '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                               'DIMS.chestToShoulderLine;\n'
+                               '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                               'DIMS.chestToShoulderLine;\n'
+                               '    sx = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.y * '
+                               'slot->bones[BONE_CHEST].dir.z - slot->bones[BONE_CHEST].up.z * '
+                               'slot->bones[BONE_CHEST].dir.y);\n'
+                               '    sy = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * '
+                               'slot->bones[BONE_CHEST].dir.x - slot->bones[BONE_CHEST].up.x * '
+                               'slot->bones[BONE_CHEST].dir.z);\n'
+                               '    sz = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * '
+                               'slot->bones[BONE_CHEST].dir.y - slot->bones[BONE_CHEST].up.y * '
+                               'slot->bones[BONE_CHEST].dir.x);\n'
+                               '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - sx;\n'
+                               '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - sy;\n'
+                               '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - sz;\n'
+                               '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + sx;\n'
+                               '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + sy;\n'
+                               '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + sz;\n',
+                               '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                               'DIMS.chestToShoulderLine;\n'
+                               '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                               'DIMS.chestToShoulderLine;\n'
+                               '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                               'DIMS.chestToShoulderLine;\n'
+                               '    side.x = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.y * '
+                               'slot->bones[BONE_CHEST].dir.z - slot->bones[BONE_CHEST].up.z * '
+                               'slot->bones[BONE_CHEST].dir.y);\n'
+                               '    side.y = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * '
+                               'slot->bones[BONE_CHEST].dir.x - slot->bones[BONE_CHEST].up.x * '
+                               'slot->bones[BONE_CHEST].dir.z);\n'
+                               '    side.z = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * '
+                               'slot->bones[BONE_CHEST].dir.y - slot->bones[BONE_CHEST].up.y * '
+                               'slot->bones[BONE_CHEST].dir.x);\n'
+                               '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - side.x;\n'
+                               '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - side.y;\n'
+                               '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - side.z;\n'
+                               '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + side.x;\n'
+                               '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + side.y;\n'
+                               '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + side.z;\n')],
+ 'hips+shoulders+grip s in side': [('    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                                    'DIMS.pelvisToHipLine;\n'
+                                    '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                                    'DIMS.pelvisToHipLine;\n'
+                                    '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                                    'DIMS.pelvisToHipLine;\n'
+                                    '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                                    'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                                    'slot->bones[BONE_PELVIS].dir.z);\n'
+                                    '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                                    'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                                    'slot->bones[BONE_PELVIS].dir.x);\n'
+                                    '    sx = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * '
+                                    'slot->bones[BONE_PELVIS].dir.z - slot->bones[BONE_PELVIS].up.z * '
+                                    'slot->bones[BONE_PELVIS].dir.y);\n'
+                                    '    slot->bones[BONE_LEFT_THIGH].pos.x = baseX + sx;\n'
+                                    '    slot->bones[BONE_LEFT_THIGH].pos.y = baseY + sy;\n'
+                                    '    slot->bones[BONE_LEFT_THIGH].pos.z = baseZ + sz;\n'
+                                    '    slot->bones[BONE_RIGHT_THIGH].pos.x = baseX - sx;\n'
+                                    '    slot->bones[BONE_RIGHT_THIGH].pos.y = baseY - sy;\n'
+                                    '    slot->bones[BONE_RIGHT_THIGH].pos.z = baseZ - sz;\n',
+                                    '    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                                    'DIMS.pelvisToHipLine;\n'
+                                    '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                                    'DIMS.pelvisToHipLine;\n'
+                                    '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                                    'DIMS.pelvisToHipLine;\n'
+                                    '    side.y = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * '
+                                    'slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * '
+                                    'slot->bones[BONE_PELVIS].dir.z);\n'
+                                    '    side.z = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * '
+                                    'slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * '
+                                    'slot->bones[BONE_PELVIS].dir.x);\n'
+                                    '    side.x = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * '
+                                    'slot->bones[BONE_PELVIS].dir.z - slot->bones[BONE_PELVIS].up.z * '
+                                    'slot->bones[BONE_PELVIS].dir.y);\n'
+                                    '    slot->bones[BONE_LEFT_THIGH].pos.x = baseX + side.x;\n'
+                                    '    slot->bones[BONE_LEFT_THIGH].pos.y = baseY + side.y;\n'
+                                    '    slot->bones[BONE_LEFT_THIGH].pos.z = baseZ + side.z;\n'
+                                    '    slot->bones[BONE_RIGHT_THIGH].pos.x = baseX - side.x;\n'
+                                    '    slot->bones[BONE_RIGHT_THIGH].pos.y = baseY - side.y;\n'
+                                    '    slot->bones[BONE_RIGHT_THIGH].pos.z = baseZ - side.z;\n'),
+                                   ('    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                                    'DIMS.chestToShoulderLine;\n'
+                                    '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                                    'DIMS.chestToShoulderLine;\n'
+                                    '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                                    'DIMS.chestToShoulderLine;\n'
+                                    '    sx = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.y * '
+                                    'slot->bones[BONE_CHEST].dir.z - slot->bones[BONE_CHEST].up.z * '
+                                    'slot->bones[BONE_CHEST].dir.y);\n'
+                                    '    sy = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * '
+                                    'slot->bones[BONE_CHEST].dir.x - slot->bones[BONE_CHEST].up.x * '
+                                    'slot->bones[BONE_CHEST].dir.z);\n'
+                                    '    sz = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * '
+                                    'slot->bones[BONE_CHEST].dir.y - slot->bones[BONE_CHEST].up.y * '
+                                    'slot->bones[BONE_CHEST].dir.x);\n'
+                                    '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - sx;\n'
+                                    '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - sy;\n'
+                                    '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - sz;\n'
+                                    '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + sx;\n'
+                                    '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + sy;\n'
+                                    '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + sz;\n',
+                                    '    baseX = slot->bones[BONE_CHEST].pos.x + slot->bones[BONE_CHEST].dir.x * '
+                                    'DIMS.chestToShoulderLine;\n'
+                                    '    baseY = slot->bones[BONE_CHEST].pos.y + slot->bones[BONE_CHEST].dir.y * '
+                                    'DIMS.chestToShoulderLine;\n'
+                                    '    baseZ = slot->bones[BONE_CHEST].pos.z + slot->bones[BONE_CHEST].dir.z * '
+                                    'DIMS.chestToShoulderLine;\n'
+                                    '    side.x = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.y * '
+                                    'slot->bones[BONE_CHEST].dir.z - slot->bones[BONE_CHEST].up.z * '
+                                    'slot->bones[BONE_CHEST].dir.y);\n'
+                                    '    side.y = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.z * '
+                                    'slot->bones[BONE_CHEST].dir.x - slot->bones[BONE_CHEST].up.x * '
+                                    'slot->bones[BONE_CHEST].dir.z);\n'
+                                    '    side.z = DIMS.shoulderHalfWidth * (slot->bones[BONE_CHEST].up.x * '
+                                    'slot->bones[BONE_CHEST].dir.y - slot->bones[BONE_CHEST].up.y * '
+                                    'slot->bones[BONE_CHEST].dir.x);\n'
+                                    '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = baseX - side.x;\n'
+                                    '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = baseY - side.y;\n'
+                                    '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = baseZ - side.z;\n'
+                                    '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = baseX + side.x;\n'
+                                    '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = baseY + side.y;\n'
+                                    '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = baseZ + side.z;\n'),
+                                   ('    t = DIMS.gripOffset + DIMS.handLength;\n'
+                                    '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * '
+                                    'slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                                    '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * '
+                                    'slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                                    '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * '
+                                    'slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                                    '    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                                    '    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                                    '    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                                    '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                                    '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + sx;\n'
+                                    '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + sy;\n'
+                                    '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + sz;\n'
+                                    '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, '
+                                    'slot->bones[BONE_HANDLEBAR].up);\n'
+                                    '    } else {\n'
+                                    '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                                    '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                                    '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                                    '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                                    '    }\n'
+                                    '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.x = baseX - sx;\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.y = baseY - sy;\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.z = baseZ - sz;\n'
+                                    '        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, '
+                                    'slot->bones[BONE_HANDLEBAR].up);\n'
+                                    '    } else {\n'
+                                    '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                                    '    }\n',
+                                    '    t = DIMS.gripOffset + DIMS.handLength;\n'
+                                    '    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * '
+                                    'slot->bones[BONE_LEFT_HAND].dir.x;\n'
+                                    '    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * '
+                                    'slot->bones[BONE_LEFT_HAND].dir.y;\n'
+                                    '    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * '
+                                    'slot->bones[BONE_LEFT_HAND].dir.z;\n'
+                                    '    side.x = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;\n'
+                                    '    side.y = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;\n'
+                                    '    side.z = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;\n'
+                                    '    if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {\n'
+                                    '        slot->bones[BONE_LEFT_HAND].pos.x = baseX + side.x;\n'
+                                    '        slot->bones[BONE_LEFT_HAND].pos.y = baseY + side.y;\n'
+                                    '        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + side.z;\n'
+                                    '        VEC3_SET(slot->bones[BONE_LEFT_HAND].up, '
+                                    'slot->bones[BONE_HANDLEBAR].up);\n'
+                                    '    } else {\n'
+                                    '        BLEND_KEY_POSES(BONE_LEFT_HAND);\n'
+                                    '        slot->bones[BONE_LEFT_HAND].pos.x += cx;\n'
+                                    '        slot->bones[BONE_LEFT_HAND].pos.y += cy;\n'
+                                    '        slot->bones[BONE_LEFT_HAND].pos.z += cz;\n'
+                                    '    }\n'
+                                    '    if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.x = baseX - side.x;\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.y = baseY - side.y;\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.z = baseZ - side.z;\n'
+                                    '        VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, '
+                                    'slot->bones[BONE_HANDLEBAR].up);\n'
+                                    '    } else {\n'
+                                    '        BLEND_KEY_POSES(BONE_RIGHT_HAND);\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.x += cx;\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.y += cy;\n'
+                                    '        slot->bones[BONE_RIGHT_HAND].pos.z += cz;\n'
+                                    '    }\n')],
+ 'hips base in side': [('    baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x '
+                        '- slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+                        '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y '
+                        '- slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n'
+                        '    sx = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.z '
+                        '- slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.y);\n'
+                        '    slot->bones[BONE_LEFT_THIGH].pos.x = baseX + sx;\n'
+                        '    slot->bones[BONE_LEFT_THIGH].pos.y = baseY + sy;\n'
+                        '    slot->bones[BONE_LEFT_THIGH].pos.z = baseZ + sz;\n'
+                        '    slot->bones[BONE_RIGHT_THIGH].pos.x = baseX - sx;\n'
+                        '    slot->bones[BONE_RIGHT_THIGH].pos.y = baseY - sy;\n'
+                        '    slot->bones[BONE_RIGHT_THIGH].pos.z = baseZ - sz;\n',
+                        '    side.y = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    side.z = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    side.x = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * '
+                        'DIMS.pelvisToHipLine;\n'
+                        '    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x '
+                        '- slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);\n'
+                        '    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y '
+                        '- slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);\n'
+                        '    sx = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.z '
+                        '- slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.y);\n'
+                        '    slot->bones[BONE_LEFT_THIGH].pos.x = side.x + sx;\n'
+                        '    slot->bones[BONE_LEFT_THIGH].pos.y = side.y + sy;\n'
+                        '    slot->bones[BONE_LEFT_THIGH].pos.z = side.z + sz;\n'
+                        '    slot->bones[BONE_RIGHT_THIGH].pos.x = side.x - sx;\n'
+                        '    slot->bones[BONE_RIGHT_THIGH].pos.y = side.y - sy;\n'
+                        '    slot->bones[BONE_RIGHT_THIGH].pos.z = side.z - sz;\n')],
+ 'spring s in side': [('    sx = gain * (mid2.x - rest.x) +\n'
+                       '         (jetSki->riderJoints[JOINT_PELVIS].delta.x + invStiffness * '
+                       '((slot->bones[BONE_JETSKI].pos.x - jetSki->riderJoints[JOINT_JETSKI].pos.x) - '
+                       'jetSki->riderJoints[JOINT_JETSKI].delta.x));\n'
+                       '    sy = gain * (mid2.y - rest.y) +\n'
+                       '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * '
+                       '((slot->bones[BONE_JETSKI].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y) - '
+                       'jetSki->riderJoints[JOINT_JETSKI].delta.y));\n'
+                       '    sz = gain * (mid2.z - rest.z) +\n'
+                       '         (jetSki->riderJoints[JOINT_PELVIS].delta.z + invStiffness * '
+                       '((slot->bones[BONE_JETSKI].pos.z - jetSki->riderJoints[JOINT_JETSKI].pos.z) - '
+                       'jetSki->riderJoints[JOINT_JETSKI].delta.z));\n'
+                       '    sy = ApplyRiderBobMaybe(playerId, sy);\n'
+                       '    follow = pelvisSpring[1][jetSki->character];\n'
+                       '    prevX = pelvis->pos.x;\n'
+                       '    prevY = pelvis->pos.y;\n'
+                       '    prevZ = pelvis->pos.z;\n'
+                       '    dx = (pelvisJoint->x + (0.1f * sx + 0.9f * (slot->bones[BONE_PELVIS].pos.x - '
+                       'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;\n'
+                       '    dy = (pelvisJoint->y + (sy * follow + (slot->bones[BONE_PELVIS].pos.y - '
+                       'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;\n'
+                       '    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - '
+                       'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;\n'
+                       '    rel.x = (prevX + dx) - 0.5 * (leftFoot->pos.x + rightFoot->pos.x);\n'
+                       '    rel.z = (prevZ + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);\n'
+                       '    rel.y = (prevY + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);\n',
+                       '    side.x = gain * (mid2.x - rest.x) +\n'
+                       '         (jetSki->riderJoints[JOINT_PELVIS].delta.x + invStiffness * '
+                       '((slot->bones[BONE_JETSKI].pos.x - jetSki->riderJoints[JOINT_JETSKI].pos.x) - '
+                       'jetSki->riderJoints[JOINT_JETSKI].delta.x));\n'
+                       '    side.y = gain * (mid2.y - rest.y) +\n'
+                       '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * '
+                       '((slot->bones[BONE_JETSKI].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y) - '
+                       'jetSki->riderJoints[JOINT_JETSKI].delta.y));\n'
+                       '    side.z = gain * (mid2.z - rest.z) +\n'
+                       '         (jetSki->riderJoints[JOINT_PELVIS].delta.z + invStiffness * '
+                       '((slot->bones[BONE_JETSKI].pos.z - jetSki->riderJoints[JOINT_JETSKI].pos.z) - '
+                       'jetSki->riderJoints[JOINT_JETSKI].delta.z));\n'
+                       '    side.y = ApplyRiderBobMaybe(playerId, side.y);\n'
+                       '    follow = pelvisSpring[1][jetSki->character];\n'
+                       '    prevX = pelvis->pos.x;\n'
+                       '    prevY = pelvis->pos.y;\n'
+                       '    prevZ = pelvis->pos.z;\n'
+                       '    dx = (pelvisJoint->x + (0.1f * side.x + 0.9f * (slot->bones[BONE_PELVIS].pos.x - '
+                       'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;\n'
+                       '    dy = (pelvisJoint->y + (side.y * follow + (slot->bones[BONE_PELVIS].pos.y - '
+                       'jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;\n'
+                       '    dz = (pelvisJoint->z + (0.1f * side.z + 0.9f * (slot->bones[BONE_PELVIS].pos.z - '
+                       'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;\n'
+                       '    rel.x = (prevX + dx) - 0.5 * (leftFoot->pos.x + rightFoot->pos.x);\n'
+                       '    rel.z = (prevZ + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);\n'
+                       '    rel.y = (prevY + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);\n')]}
 
 TRIED = {'dz before savedExtraBlend': "2026-12-04: 233/52 against the source's 244/52; seeded from an earlier agent's scratch "
                               'file',
@@ -1092,7 +4685,7 @@ TRIED = {'dz before savedExtraBlend': "2026-12-04: 233/52 against the source's 2
  'pelvis pos via pelvis ptr in dx': "2026-12-06: 359/69 against the source's 244/52",
  'joint via pelvisJoint in dx': "2026-12-06: 393/58 against the source's 244/52",
  'd*=k': "2026-12-08: 244/48 against the source's 239/45",
- 'follow inline': "2026-12-08: 489/334 against the source's 239/45",
+ 'follow inline': "2026-12-08: 417/334 against the source's 166/45",
  'd*=k + follow inline': "2026-12-08: 511/337 against the source's 239/45",
  'KneeOffset hint1': "2026-12-08: 278/114 against the source's 239/45",
  'KneeOffset hint0': "2026-12-08: 563/429 against the source's 239/45",
@@ -1111,4 +4704,189 @@ TRIED = {'dz before savedExtraBlend': "2026-12-04: 233/52 against the source's 2
  'dx swap': "2026-12-08: 239/45 against the source's 239/45",
  'dz swap': "2026-12-08: 239/45 against the source's 239/45",
  'dy swap': "2026-12-08: 243/66 against the source's 239/45",
- 'dy commute': "2026-12-08: 239/45 against the source's 239/45"}
+ 'dy commute': "2026-12-08: 239/45 against the source's 239/45",
+ 'gain written out': "2026-12-08: 466/365 against the source's 166/45",
+ 'invStiffness written out': "2026-12-08: 415/334 against the source's 166/45",
+ 'lift written out': "2026-12-08: 430/345 against the source's 166/45",
+ 'damping written out': "2026-12-08: 166/45 against the source's 166/45",
+ 'maxLenSq written out': "2026-12-08: 888/415 against the source's 166/45",
+ 'grip t written out': "2026-12-08: 171/45 against the source's 166/45",
+ 'neck t written out': "2026-12-08: 209/57 against the source's 166/45",
+ 'stretch local': "2026-12-08: 166/45 against the source's 166/45",
+ 'spring inline stretch': "2026-12-08: 166/45 against the source's 166/45",
+ 'minLen/maxLen locals': "2026-12-08: 166/45 against the source's 166/45",
+ 'clen local': "2026-12-08: 415/334 against the source's 166/45",
+ 'handlebar dir own @k': "2026-12-08: 414/279 against the source's 166/45",
+ 'handlebar dir own @dz': "2026-12-08: 414/279 against the source's 166/45",
+ 'handlebar dir own @sz': "2026-12-08: 414/279 against the source's 166/45",
+ 'handlebar dir own @t': "2026-12-08: 414/279 against the source's 166/45",
+ 'handlebar dir own @savedBlend': "2026-12-08: 414/279 against the source's 166/45",
+ 'turn vec own @k': "2026-12-08: 414/279 against the source's 166/45",
+ 'turn vec own @dz': "2026-12-08: 414/279 against the source's 166/45",
+ 'turn vec own @sz': "2026-12-08: 414/279 against the source's 166/45",
+ 'turn vec own @t': "2026-12-08: 414/279 against the source's 166/45",
+ 'turn vec own @savedBlend': "2026-12-08: 414/279 against the source's 166/45",
+ 'hips offsets own @k': "2026-12-08: 665/365 against the source's 166/45",
+ 'hips offsets own @dz': "2026-12-08: 665/365 against the source's 166/45",
+ 'hips offsets own @sz': "2026-12-08: 665/365 against the source's 166/45",
+ 'hips offsets own @t': "2026-12-08: 665/365 against the source's 166/45",
+ 'hips offsets own @savedBlend': "2026-12-08: 665/365 against the source's 166/45",
+ 'hips base own @k': "2026-12-08: 767/401 against the source's 166/45",
+ 'hips base own @dz': "2026-12-08: 767/401 against the source's 166/45",
+ 'hips base own @sz': "2026-12-08: 767/401 against the source's 166/45",
+ 'hips base own @t': "2026-12-08: 767/401 against the source's 166/45",
+ 'hips base own @savedBlend': "2026-12-08: 767/401 against the source's 166/45",
+ 'grip own @k': "2026-12-08: 195/47 against the source's 166/45",
+ 'grip own @dz': "2026-12-08: 195/47 against the source's 166/45",
+ 'grip own @sz': "2026-12-08: 195/47 against the source's 166/45",
+ 'grip own @t': "2026-12-08: 195/47 against the source's 166/45",
+ 'grip own @savedBlend': "2026-12-08: 195/47 against the source's 166/45",
+ 'grip base own @k': "2026-12-08: 176/58 against the source's 166/45",
+ 'grip base own @dz': "2026-12-08: 176/58 against the source's 166/45",
+ 'grip base own @sz': "2026-12-08: 176/58 against the source's 166/45",
+ 'grip base own @t': "2026-12-08: 176/58 against the source's 166/45",
+ 'grip base own @savedBlend': "2026-12-08: 176/58 against the source's 166/45",
+ 'shoulder own @k': "2026-12-08: 414/279 against the source's 166/45",
+ 'shoulder own @dz': "2026-12-08: 414/279 against the source's 166/45",
+ 'shoulder own @sz': "2026-12-08: 414/279 against the source's 166/45",
+ 'shoulder own @t': "2026-12-08: 414/279 against the source's 166/45",
+ 'shoulder own @savedBlend': "2026-12-08: 414/279 against the source's 166/45",
+ 'shoulder base own @k': "2026-12-08: 614/317 against the source's 166/45",
+ 'shoulder base own @dz': "2026-12-08: 614/317 against the source's 166/45",
+ 'shoulder base own @sz': "2026-12-08: 614/317 against the source's 166/45",
+ 'shoulder base own @t': "2026-12-08: 614/317 against the source's 166/45",
+ 'shoulder base own @savedBlend': "2026-12-08: 614/317 against the source's 166/45",
+ 'chest dir own @k': "2026-12-08: 726/177 against the source's 166/45",
+ 'chest dir own @dz': "2026-12-08: 726/177 against the source's 166/45",
+ 'chest dir own @sz': "2026-12-08: 726/177 against the source's 166/45",
+ 'chest dir own @t': "2026-12-08: 726/177 against the source's 166/45",
+ 'chest dir own @savedBlend': "2026-12-08: 726/177 against the source's 166/45",
+ 'loop own @k': "2026-12-08: 671/463 against the source's 166/45",
+ 'loop own @dz': "2026-12-08: 671/463 against the source's 166/45",
+ 'loop own @sz': "2026-12-08: 671/463 against the source's 166/45",
+ 'loop own @t': "2026-12-08: 671/463 against the source's 166/45",
+ 'loop own @savedBlend': "2026-12-08: 671/463 against the source's 166/45",
+ 'loop mid own @k': "2026-12-08: 414/279 against the source's 166/45",
+ 'loop mid own @dz': "2026-12-08: 414/279 against the source's 166/45",
+ 'loop mid own @sz': "2026-12-08: 414/279 against the source's 166/45",
+ 'loop mid own @t': "2026-12-08: 414/279 against the source's 166/45",
+ 'loop mid own @savedBlend': "2026-12-08: 414/279 against the source's 166/45",
+ 'rel xyz': "2026-12-08: 163/52 against the source's 166/45",
+ 'no prev pelvis += xzy': "2026-12-08: 466/59 against the source's 166/45",
+ 'no prev pelvis += xyz': "2026-12-08: 466/64 against the source's 166/45",
+ 'no prev pelvis = xzy': "2026-12-08: 466/59 against the source's 166/45",
+ 'no prev pelvis = xyz': "2026-12-08: 466/64 against the source's 166/45",
+ 'no prev slot += xzy': "2026-12-08: 534/57 against the source's 166/45",
+ 'no prev slot += xyz': "2026-12-08: 534/65 against the source's 166/45",
+ 'no prev slot = xzy': "2026-12-08: 558/60 against the source's 166/45",
+ 'no prev slot = xyz': "2026-12-08: 558/68 against the source's 166/45",
+ 'bobY before blend': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before extraBlend': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before savedExtraBlend': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before savedBlend': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before yawBlend': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before t': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before stiffness': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before invStiffness': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before gain': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before lookBlend': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before keep': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before prevX': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before prevY': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before prevZ': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before dotUp': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before dotFwd': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before sx': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before sy': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before sz': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before rx': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before ry': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before rz': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before dx': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before dy': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before dz': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before ox': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before oy': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before oz': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before cx': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before cy': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before cz': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before lim': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before restLen': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before len': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before spring': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before follow': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before lift': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before baseX': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before baseY': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before baseZ': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before maxLenSq': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before upScale': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before sinA': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before cosA': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before k': "2026-12-08: 166/45 against the source's 166/45",
+ 'bobY before END': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into blend': "2026-12-08: 575/287 against the source's 166/45",
+ 'mid2 len into extraBlend': "2026-12-08: 575/287 against the source's 166/45",
+ 'mid2 len into savedExtraBlend': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into savedBlend': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into yawBlend': "2026-12-08: 589/353 against the source's 166/45",
+ 'mid2 len into stiffness': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into invStiffness': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into gain': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into lookBlend': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into keep': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into prevX': "2026-12-08: 622/294 against the source's 166/45",
+ 'mid2 len into prevY': "2026-12-08: 622/290 against the source's 166/45",
+ 'mid2 len into prevZ': "2026-12-08: 622/292 against the source's 166/45",
+ 'mid2 len into dotUp': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into dotFwd': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into sx': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into sy': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into sz': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into rx': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into ry': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into rz': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into dx': "2026-12-08: 615/309 against the source's 166/45",
+ 'mid2 len into dy': "2026-12-08: 630/302 against the source's 166/45",
+ 'mid2 len into dz': "2026-12-08: 585/308 against the source's 166/45",
+ 'mid2 len into ox': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into oy': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into oz': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into cx': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into cy': "2026-12-08: 193/45 against the source's 166/45",
+ 'mid2 len into cz': "2026-12-08: 203/45 against the source's 166/45",
+ 'mid2 len into lim': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into restLen': "2026-12-08: 254/54 against the source's 166/45",
+ 'mid2 len into len': "2026-12-08: 297/47 against the source's 166/45",
+ 'mid2 len into spring': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into follow': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into lift': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into baseX': "2026-12-08: 168/45 against the source's 166/45",
+ 'mid2 len into baseY': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into baseZ': "2026-12-08: 168/45 against the source's 166/45",
+ 'mid2 len into maxLenSq': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into upScale': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into sinA': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into cosA': "2026-12-08: 166/45 against the source's 166/45",
+ 'mid2 len into k': "2026-12-08: 166/45 against the source's 166/45",
+ 'scale local before k': "2026-12-08: 166/45 against the source's 166/45",
+ 'scale local before t': "2026-12-08: 166/45 against the source's 166/45",
+ 'scale local before spring': "2026-12-08: 166/45 against the source's 166/45",
+ 'scale local before lim': "2026-12-08: 166/45 against the source's 166/45",
+ 'scale local before follow': "2026-12-08: 166/45 against the source's 166/45",
+ 'c *= k*k*slip': "2026-12-08: 488/365 against the source's 166/45",
+ 'k *= k*slip': "2026-12-08: 173/52 against the source's 166/45",
+ 'lim in if': "2026-12-08: 200/68 against the source's 166/45",
+ 'crouch local': "2026-12-08: 166/45 against the source's 166/45",
+ 'len60 t local': "2026-12-08: 166/45 against the source's 166/45",
+ 'c len in t': "2026-12-08: 166/45 against the source's 166/45",
+ 'c len in k': "2026-12-08: 166/45 against the source's 166/45",
+ 'c len in spring': "2026-12-08: 166/45 against the source's 166/45",
+ 'c len in lim': "2026-12-08: 166/45 against the source's 166/45",
+ 'hips s in side': "2026-12-08: 184/50 against the source's 166/45",
+ 'shoulders s in side': "2026-12-08: 166/45 against the source's 166/45",
+ 'hips+shoulders s in side': "2026-12-08: 201/58 against the source's 166/45",
+ 'hips+shoulders+grip s in side': "2026-12-08: 202/58 against the source's 166/45",
+ 'hips base in side': "2026-12-08: 200/70 against the source's 166/45",
+ 'spring s in side': "2026-12-08: 195/53 against the source's 166/45"}

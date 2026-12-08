@@ -391,7 +391,7 @@ static inline f32 LenSq(f32 x, f32 y, f32 z) {
     return x * x + y * y + z * z;
 }
 
-// TODO: nonmatching, 239 wrong lines; 45 differ with registers masked, nearly all the order
+// TODO: nonmatching, 166 wrong lines; 45 differ with registers masked, nearly all the order
 // of the pelvis spring after ApplyRiderBobMaybe and of the hips of the leg IK. mwcc_sched.py: with the
 // original's registers the scheduler gives the original's order in both blocks, so the colouring is the cause.
 // rel in the order x, z, y is mwcc_sched.py's best order of the spring block (244 to 239, 52 to 45 masked);
@@ -432,6 +432,15 @@ static inline f32 LenSq(f32 x, f32 y, f32 z) {
 // After the call: mwcc_whatif.py says the original's first scheduling also issues sy * follow before 0.1f * sx (a
 // tie, so by source order); `sy *= follow;` after follow does that, 238 lines but 55 masked (224 with dz+sb).
 // GC/1.0 and 1.1 give the same.
+// 2026-12-08: the spring's correction written into cx, cy, cz (`cx = dx - spring * rel.x;`, then `cx *= k;`)
+// instead of `dx -= spring * rel.x;` and `cx = dx * k;` took 239 to 166 (45 masked): dx keeps one value, which
+// renumbers the float graph. Tried on top of it, no better: own locals for the reused dx/sx/baseX/t/len/k webs
+// (handlebar, turn vector, hips, grip, shoulders, arms loop, chest; stretch, minLen/maxLen, scale, a crouch
+// local, the bob result), gain/invStiffness/follow/lift/maxLenSq written out, maxLen as a local, prevX...
+// read from the pelvis instead, prev as a Vec swapped with another Vec, the dead mid2 length in other locals,
+// the hips as an inline helper (8 more bytes of frame) or a block, the hip offsets in `side`, the arms' hints
+// in floats, and 1500 orders of the lines from follow to restLen (see the ledger). The band search before it
+// still found no renumbering; mwcc_sched.py's verdicts are unchanged.
 void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     const f32 (*pelvisSpring)[8] = PelvisSpringParams; // the original sets its address up first
     f32 blend;
@@ -648,9 +657,9 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     } else {
         spring = t * (t * (0.2f * (1.0f - PelvisStretchSoftness[jetSki->character]))) / len;
     }
-    dx -= spring * rel.x;
-    dy -= spring * rel.y;
-    dz -= spring * rel.z;
+    cx = dx - spring * rel.x;
+    cy = dy - spring * rel.y;
+    cz = dz - spring * rel.z;
     t = PelvisMinLengthScale[jetSki->character] * sqrtf(mid1.x * mid1.x + mid1.y * mid1.y + mid1.z * mid1.z);
     if (len < t) {
         k = len / t;
@@ -663,9 +672,9 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         }
     }
     k = k * k * SlipScale(jetSki, 0.4f);
-    cx = dx * k;
-    cy = dy * k;
-    cz = dz * k;
+    cx *= k;
+    cy *= k;
+    cz *= k;
     lim = jetSki->crouchFrames / 15.0f;
     if (extraKey == 9) {
         lim = 1.0f - lim;
