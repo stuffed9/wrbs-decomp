@@ -715,26 +715,35 @@ static f32 GetJetSkiDepthAndHiddenMulti(Camera* cam, JetSki* jetSki, volatile s8
     return dist;
 }
 
+// Player 1's jetski reflected in the water under it: the view matrices of its parts.
+// fabricated: the frame puts m and t below the depth helpers' result slots, which only an
+// inline's locals can be (see the TODO of UpdateJetSkiLodsAndViewMatrices).
+static inline void UpdatePlayer1ReflectionMtxs(Vec* eye, Vec* target, f32 waterY) {
+    Mtx t;
+    Mtx m;
+    s32 i;
+
+    C_MTXLookAt(m, eye, &JetSkiReflectionCamUp, target);
+    MTXTrans(t, 0.0f, -waterY, 0.0f);
+    PSMTXConcat(m, t, m);
+    for (i = 0; i < 20; i++) {
+        PSMTXConcat(m, sJetSkiViewPosMtx[0][i], Player1JetSkiReflectionPartMtxs[i]);
+    }
+}
+
 // Chooses the lod of each jetski in the current window (-1 when it is hidden), and computes the
 // view matrices of their parts and the reflection matrices of player 1's jetski.
-// TODO: frame layout only (5 wrong lines): the original has t at r1+0x8 and m at r1+0x38, below
-// the slots of the two helpers' results, where ours puts those slots below t. Inlined locals get
-// their slots below the function's own, so m and t as locals of an inline helper that does the
-// reflection (look-at, translation and the part loop) put every slot in its place, but its loop
-// counter then gets other registers than the function's i: with `UpdatePlayer1ReflectionMtxs(Vec*
-// eye, Vec* target, f32 waterY)` declaring t, m, i in that order, every r1 offset is right and 11
-// lines are left, the loop's three registers. mwcc_explain: the original's counter is created after
-// the loop's induction values, as a later web of a reused variable is and an inline's local is not;
-// the counter as a parameter, initialised, in a while loop or in a block, and src/dst parameters
-// for the two arrays, change nothing. m and t (and eye, target, waterY) declared in the
-// reflection's block don't move them either: block-scope locals still go above inlined ones.
-// The original's counter is a range that split_variable_range makes after all optimizer passes, so a
-// helper's counter has to be the second def-use range of its variable; as a parameter (passed i or 0)
-// it is the parameter copy's only range and gets the same registers as a local. An `int` or `u32`
-// counter, a do-while or a `dst` pointer for the output array don't help either (2026-12-08).
-// No source without such a helper can give the layout: refs/mwcc runs inlining on the whole body
-// after parsing (inline_statement_list), so every declared local, block-scope ones too, is created
-// before the depth helpers' result objects.
+// TODO: registers only (11 wrong lines): the reflection loop's counter and its two array pointers
+// (ours r22, r24, r23; the original's r24, r23, r22). Every r1 offset is right.
+// Without the helper, with m and t as this function's locals, only the frame differs (5 lines):
+// the original has t at r1+0x8 and m at r1+0x38, below the two depth helpers' unused result slots,
+// and refs/mwcc runs inlining on the whole body after parsing (inline_statement_list), so every
+// declared local, block-scope ones too, is created before those result objects.
+// mwcc_explain: the original's counter is created after the loop's induction values, as a later web
+// of a reused variable (split_variable_range, after all optimizer passes) is and an inline's local
+// is not. Tried with no change: the counter as a parameter (passed i or 0), initialised, declared
+// first, in a while or do-while loop, in a block, `int` or `u32`; src/dst parameters or a dst
+// pointer for the arrays. The ledger has these as "helper tmi, ..." and "param i ...".
 void UpdateJetSkiLodsAndViewMatrices(void) {
     s32 i;
     s32 j;
@@ -746,8 +755,6 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
     Vec eye;
     Vec target;
     f32 dist;
-    Mtx m;
-    Mtx t;
     f32 waterY;
 
     memset(CloseCamCharPerWindow, -1, sizeof(CloseCamCharPerWindow));
@@ -856,12 +863,7 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
         target.x = eye.x + Cameras[0].camForward.x;
         target.y = eye.y - Cameras[0].camForward.y;
         target.z = eye.z + Cameras[0].camForward.z;
-        C_MTXLookAt(m, &eye, &JetSkiReflectionCamUp, &target);
-        MTXTrans(t, 0.0f, -waterY, 0.0f);
-        PSMTXConcat(m, t, m);
-        for (i = 0; i < 20; i++) {
-            PSMTXConcat(m, sJetSkiViewPosMtx[0][i], Player1JetSkiReflectionPartMtxs[i]);
-        }
+        UpdatePlayer1ReflectionMtxs(&eye, &target, waterY);
     }
 }
 
