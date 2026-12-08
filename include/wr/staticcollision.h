@@ -15,14 +15,14 @@ typedef struct StaticCollisionBlock {
 } StaticCollisionBlock;
 
 typedef struct CollisionGridDesc {
-    u32 headerOffset; // 0x0
-    u32 headerCount; // 0x4
-    u32 primitivesOffset; // 0x8
-    u32 numPrimitives; // 0xC
-    u32 indexListsOffset; // 0x10
-    u32 numIndices; // 0x14
-    u32 cellsOffset; // 0x18
-    u32 numCells; // 0x1C
+    s32 headerOffset; // 0x0
+    s32 headerCount; // 0x4
+    s32 primitivesOffset; // 0x8
+    s32 numPrimitives; // 0xC
+    s32 indexListsOffset; // 0x10
+    s32 numIndices; // 0x14
+    s32 cellsOffset; // 0x18
+    s32 numCells; // 0x1C
 } CollisionGridDesc;
 
 typedef struct WallGridHeader {

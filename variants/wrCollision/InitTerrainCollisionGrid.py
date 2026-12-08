@@ -10684,7 +10684,49 @@ VARIANTS = {'before look: CourseId >= 10': [('    lbl_806908B8 = lbl_802C9968[Co
                            '    TerrainGridCells = (u16*)((u8*)grid + cells);\n'
                            '    lbl_806908B8 = lbl_802C9968[CourseId];\n'
                            '    DEBUG_PRINT("terrain: %d\\n", CourseId, (s32)(lists - prims) / '
-                           '(s32)sizeof(TerrainTriangle));\n')]}
+                           '(s32)sizeof(TerrainTriangle));\n')],
+ 'wall KB print': [('    if (header == 0) {\n    }\n',
+                    '    DEBUG_PRINT("terrain %d\\n", (cells + grid->numCells * 2) / 1000);\n')],
+ 'tris+KB print': [('    if (header == 0) {\n    }\n',
+                    '    DEBUG_PRINT("terrain %d\\n", (lists - prims) / (s32)sizeof(TerrainTriangle), (cells + '
+                    'grid->numCells * 2) / 1000);\n')],
+ 'check, tris+KB print': [('    if (header == 0) {\n    }\n',
+                           '    if (header == 0) {\n'
+                           '    }\n'
+                           '    DEBUG_PRINT("terrain %d\\n", (lists - prims) / (s32)sizeof(TerrainTriangle), (cells + '
+                           'grid->numCells * 2) / 1000);\n')],
+ 'KB print, tris before lookup': [('    if (header == 0) {\n    }\n',
+                                   '    DEBUG_PRINT("terrain %d\\n", (cells + grid->numCells * 2) / 1000);\n'),
+                                  ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                                   '    DEBUG_PRINT("terrain %d\\n", (lists - prims) / (s32)sizeof(TerrainTriangle));\n'
+                                   '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'prims/1000 twice': [('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("terrain %d\\n", prims / 1000);\n'),
+                      ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                       '    DEBUG_PRINT("terrain %d\\n", prims / 1000);\n'
+                       '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'lists/1000 twice': [('    if (header == 0) {\n    }\n', '    DEBUG_PRINT("terrain %d\\n", lists / 1000);\n'),
+                      ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                       '    DEBUG_PRINT("terrain %d\\n", lists / 1000);\n'
+                       '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'KB twice': [('    if (header == 0) {\n    }\n',
+               '    DEBUG_PRINT("terrain %d\\n", (cells + grid->numCells * 2) / 1000);\n'),
+              ('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+               '    DEBUG_PRINT("terrain %d\\n", (cells + grid->numCells * 2) / 1000);\n'
+               '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'course range check': [('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                         '    if (CourseId >= 10) {\n'
+                         '        DEBUG_PRINT("bad course %d\\n", CourseId);\n'
+                         '    }\n'
+                         '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'tris count check': [('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                       '    if (grid->numPrimitives != (lists - prims) / (s32)sizeof(TerrainTriangle)) {\n'
+                       '        DEBUG_PRINT("bad counts\\n");\n'
+                       '    }\n'
+                       '    lbl_806908B8 = lbl_802C9968[CourseId];\n')],
+ 'ptr counts after stores': [('    lbl_806908B8 = lbl_802C9968[CourseId];\n',
+                              '    DEBUG_PRINT("terrain %d\\n", (TerrainTriangle*)TerrainGridIndexList - '
+                              'TerrainTriangles, TerrainGridCells - TerrainGridIndexList);\n'
+                              '    lbl_806908B8 = lbl_802C9968[CourseId];\n')]}
 
 TRIED = {'before look: CourseId >= 10': "2026-12-04: 21/12 against the source's 15/13; seeded from an earlier agent's scratch "
                                 'file',
@@ -11285,4 +11327,14 @@ TRIED = {'before look: CourseId >= 10': "2026-12-04: 21/12 against the source's 
  'course+tris @4': "2026-12-08: 19/8 against the source's 15/13",
  'course+tris @4 check': "2026-12-08: 19/8 against the source's 15/13",
  'course+tris @5': "2026-12-08: 17/9 against the source's 15/13",
- 'course+tris @5 check': "2026-12-08: 17/9 against the source's 15/13"}
+ 'course+tris @5 check': "2026-12-08: 17/9 against the source's 15/13",
+ 'wall KB print': "2026-12-08: 17/8 against the source's 15/13; 2026-12-08 data-fact prints, s32 fields",
+ 'tris+KB print': "2026-12-08: 11/6 against the source's 15/13; 2026-12-08 data-fact prints, s32 fields",
+ 'check, tris+KB print': "2026-12-08: 13/6 against the source's 15/13; 2026-12-08 data-fact prints, s32 fields",
+ 'KB print, tris before lookup': "2026-12-08: 15/6 against the source's 15/13; 2026-12-08 data-fact prints, s32 fields",
+ 'prims/1000 twice': "2026-12-08: 4/0 against the source's 15/13; 2026-12-08 data-fact prints, s32 fields",
+ 'lists/1000 twice': "2026-12-08: 6/4 against the source's 15/13; 2026-12-08 data-fact prints, s32 fields",
+ 'KB twice': "2026-12-08: 17/8 against the source's 15/13; 2026-12-08 data-fact prints, s32 fields",
+ 'course range check': "2026-12-08: 15/13 against the source's 15/13; 2026-12-08 data-fact prints, s32 fields",
+ 'tris count check': "2026-12-08: 15/13 against the source's 15/13; 2026-12-08 data-fact prints, s32 fields",
+ 'ptr counts after stores': "2026-12-08: 21/9 against the source's 15/13; 2026-12-08 data-fact prints, s32 fields"}

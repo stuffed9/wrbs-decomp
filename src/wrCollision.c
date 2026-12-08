@@ -117,14 +117,13 @@ void InitStaticCollisionFromEnvFile(void) {
 }
 
 void InitWallCollisionGrid(CollisionGridDesc* grid) {
-    u32 header = grid->headerOffset;
-    u32 prims = grid->primitivesOffset;
-    u32 lists = grid->indexListsOffset;
-    u32 cells = grid->cellsOffset;
+    s32 header = grid->headerOffset;
+    s32 prims = grid->primitivesOffset;
+    s32 lists = grid->indexListsOffset;
+    s32 cells = grid->cellsOffset;
 
-    // TODO it's weird that it needs (s32) cast, but it matches...
-    DEBUG_PRINT("wall grid %d KB\n", (s32)(cells + grid->numCells * sizeof(u16)) / 1000);
-    
+    DEBUG_PRINT("wall grid %d KB\n", (cells + grid->numCells * 2) / 1000);
+
     WallGrid = (WallGridHeader*)((u8*)grid + header);
     WallSegments = (WallSegment*)((u8*)grid + prims);
     WallGridIndexList = (u16*)((u8*)grid + lists);
@@ -149,19 +148,24 @@ void InitWallCollisionGrid(CollisionGridDesc* grid) {
 // `(s32)grid / 4` in the top print instead gives 4 (the `lis` and `slwi` registers swapped); alignment checks
 // (`% 4`, `% 32` of grid or the offsets) at the top in place of the print give 9 at best.
 // Ledger: variants/wrCollision/InitTerrainCollisionGrid.py.
-// Best candidate (2026-12-07): a triangle count computed from the offset,
-// `DEBUG_PRINT("%d triangles\n", (s32)prims / (s32)sizeof(TerrainTriangle));` in place of the header check, plus
-// `DEBUG_PRINT("%d\n", (s32)lists % 32 == 0);` (or `% 4`, `% 2`, cells) between the TerrainGridCells store and
-// the lookup: 0. An index count there (`lists / 2`, `(cells - lists) / 2`) gives 9 to 12. Rejected by the
-// user (2026-12-07): the second value has no clear meaning. Kept here in case a more plausible debug print turns up.
-// InitWallCollisionGrid's size print (`(s32)(cells + grid->numCells * sizeof(u16)) / 1000` in KB) in place of the
-// header check gives 17 (8 masked); with the header check kept and a triangle count
-// `(lists - prims) / sizeof(TerrainTriangle)` anywhere after it, 11 (8 masked, 4 left) (2026-12-08).
+// Best candidate (2026-12-07), rejected by the user the same day (the second value has no clear meaning):
+// `DEBUG_PRINT("%d\n", prims / (s32)sizeof(TerrainTriangle));` in place of the header check, plus
+// `DEBUG_PRINT("%d\n", lists % 32 == 0);` (or `% 4`, `% 2`, cells) between the TerrainGridCells store and
+// the lookup: 0. An index count there (`lists / 2`, `(cells - lists) / 2`) gives 9 to 12.
+// The game's .env files rule out the prims prints: primitivesOffset is 92 in every course (the descriptor and the
+// 60-byte header), so `prims / 68` is 1, not a triangle count, and `prims / 1000` is 0.
+// Searched on 2026-12-08 with s32 fields and locals: the wall's KB print in place of the check gives 17 (8 masked).
+// One print at the top of one or two section sizes `(X - Y) / D` (any two offsets or the data end, D 1, 2, 60, 68,
+// 1000, 1024) or their counts gives 11 at best (7 masked: the `lis` and its r3 right, the header load second).
+// No better: a second such print before the lookup (10), counts checked against the offsets, a CourseId range check
+// before the lookup, counts from the stored pointers printed after the stores, the lookup at each place.
+// A value kept in a local and printed later does nothing (the dead read is dropped); the same expression printed at
+// the top and again before the lookup stays live: `prims / 1000` twice gives 4, `lists / 1000` or `cells / 1000` 6.
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
-    u32 header = grid->headerOffset;
-    u32 prims = grid->primitivesOffset;
-    u32 lists = grid->indexListsOffset;
-    u32 cells = grid->cellsOffset;
+    s32 header = grid->headerOffset;
+    s32 prims = grid->primitivesOffset;
+    s32 lists = grid->indexListsOffset;
+    s32 cells = grid->cellsOffset;
 
     if (header == 0) {
     }

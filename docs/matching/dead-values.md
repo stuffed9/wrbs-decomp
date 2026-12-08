@@ -63,6 +63,8 @@ From refs/mwcc; each rule was checked in the source.
   Seen here: `DEBUG_PRINT("dot %f\n", dx * up->x + dy * up->y + dz * up->z);` before the test of the same dot product matched PinLeftFootToPoseAtLowSpeedMaybe (6 to 0), and `DEBUG_PRINT("animal %s\n", AnimalDefinitions[type].name);` after `type = animal->type;` matched RegisterAnimalPrisms (4 to 0).
   Why this matters for the CSE temps is in [regalloc-named-locals.md](regalloc-named-locals.md) (the first note).
 - **A value made by a CSE**: `(u8)frame[0]` in a print before `header = frame[0]` gave AdpDecodeStereo's `lbz r0; extsb r18, r0` for the left channel (7 to 5), but the same read of `frame[1]` renumbered every saved register (not solved).
+- **A dead value kept in a local doesn't reach a later print, but the same expression written again does**: the local's dead read is dropped, while the second expression is a CSE of the first, which then stays live down to it.
+  Seen here: in InitTerrainCollisionGrid, `prims / 1000` printed at the top and again before the last statement gave 4 wrong lines, where one print gives 11 and `v = prims / 1000;` printed there gives 16, the same as no print (not kept: the value means nothing).
 - **The schedule of its block**, since the scheduler runs before colouring deletes the dead instructions.
   The first scheduling run puts a `srawi` with no consumer last in its block, so the load that feeds it lives across everything scheduled before it, even a spill reload inserted later; a dead `mulhw` chain makes its load the head of the longest chain and moves an independent `lis` later.
   Seen here: `DEBUG_PRINT("P%d: lap 3 racing line\n", player + 1);` leaves an `extsh` of player that gave the original's order of the block's loads and stores (UpdatePlayerRaceProgress, 47 lines with registers masked to 40); `player` alone left nothing.
@@ -79,7 +81,9 @@ A dead value needs no carry chain when it is a computation the IR keeps: in Upda
 
 - **Search what a developer would print, not only the function's own reads.**
   `print_probe.py` and arithmetic on the function's locals find that a dead value is there, but the values they find often mean nothing; a list of useful facts about the data (counts, sizes in bytes or KB, dimensions), each tried at every place, can find one that does, from a field the function never reads.
-  Seen here: after a week of meaningless hits on InitWallCollisionGrid's offsets, its match was the size of the grid data, `cells + grid->numCells * sizeof(u16)`, in KB: `numCells` is read nowhere else in the function (2026-12-08).
+  Seen here: after a week of meaningless hits on InitWallCollisionGrid's offsets, its match was the size of the grid data, `cells + grid->numCells * 2`, in KB: `numCells` is read nowhere else in the function (2026-12-08).
+- **Check a candidate's value in the game's data**: a value that is the same in every file, or always 0, means nothing however well it matches.
+  Seen here: InitTerrainCollisionGrid's `primitivesOffset` is 92 in every course `.env` (the descriptor and the header before the triangles), so its print of `prims / sizeof(TerrainTriangle)` was 1, not a triangle count (2026-12-08).
 - `tools/print_probe.py` tries a print of every read of a function at every statement boundary; `--arith` tries dead arithmetic (carries) on each value, `--early` reads a local above its first appearance.
   A hit says that the original had a dead value there, not which one: write what a developer would print.
   Its "first appearance" is in the source text, so in an if/else chain that sets a local in each branch it also reads the local above its assignment in the later branches, which only makes the local live from the entry (WaveBGUpdateLoadingScreen's `dy / 2`, 44 to 28, not a lead).
@@ -96,9 +100,11 @@ A dead value needs no carry chain when it is a computation the IR keeps: in Upda
 
 These are recorded in each function's `TODO` too.
 
-- InitWallCollisionGrid: `DEBUG_PRINT("wall grid %d KB\n", (s32)(cells + grid->numCells * sizeof(u16)) / 1000);` before the four stores, in place of an empty `if (header == 0) {}`, matched (2 to 0); the size where the data ends, in decimal KB (`/ 1024`, `>> 10` and the unsigned forms give 5 to 10).
+- InitWallCollisionGrid: `DEBUG_PRINT("wall grid %d KB\n", (cells + grid->numCells * 2) / 1000);` before the four stores, in place of an empty `if (header == 0) {}`, matched (2 to 0); the size where the data ends, in decimal KB (`/ 1024`, `>> 10` and the unsigned forms give 5 to 10).
+  It needs a signed divide: with `s32` offsets and counts the plain spelling matches, and with `u32` ones it took a `(s32)` cast.
   Committed (2026-12-08) as a size print like InitCourseNST's.
-- InitTerrainCollisionGrid (15 to 0): an empty check and prints of `prims / 1000`, `lists % 4`; rejected, no meaning found. The wall grid's size print gives 11 at best.
+- InitTerrainCollisionGrid (15 to 0): an empty check and prints of `prims / 1000`, `lists % 4`; rejected, no meaning found, and `prims` is the same in every course.
+  Prints of sizes and counts of its data give 11 at best (2026-12-08; its `TODO` lists them).
 - InitCourseNST: `DEBUG_PRINT("course scene %d: %d KB\n", k, CourseSceneQvStruct[k].sceneSizeBytes / 1024);` at the end of the loop body put the size's load in `r0` across the spill reload of `k` and matched (4 to 0 masked); the scene size in KB is kept.
 - CourseSelectCycleCourse: a trace of each try placed one line early, which prints the previous try's `inDifficulty`; accepted (2026-12-08) with a `TODO` saying it looks sloppy and may be a fakematch, because the loop was visibly debugged (its OSReport). The dead carry with an empty range check stays rejected.
 - UpdateCameraInputAndTargets: `DEBUG_PRINT("turbo %d\n", JetSkis[0].turboFramesLeft);` before the player loop leaves the `JetSkis` address in the entry block, where value numbering reuses it for the loop's `JetSkis[PlayerWindowToRender]` (3 wrong lines with a `skis` local, 12 without, to 0); accepted (2026-12-08) as the field the function tests, read for player 0 as in one player testing. Any constant index or field works; `JetSkis[PlayerWindowToRender]` in the print doesn't (25).
