@@ -307,7 +307,63 @@ VARIANTS = {'keys before if': [('    GXColor* c1;\n\n    numLayers',
  'deg local in rot block': [('    GXColor* c1;\n', '    GXColor* c1;\n    f32 rad;\n'),
                             ("            MTXRotRad(tmp, 'z', (f32)(M_PI / 180.0) * uv->rotDeg);",
                              '            rad = (f32)(M_PI / 180.0) * uv->rotDeg;\n'
-                             "            MTXRotRad(tmp, 'z', rad);")]}
+                             "            MTXRotRad(tmp, 'z', rad);")],
+ 'print at top of if': [('            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, '
+                         'mat->keys[k1].time[i] * 16);\n',
+                         ''),
+                        ('        if (i == 0) {\n',
+                         '        if (i == 0) {\n'
+                         '            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, '
+                         'mat->keys[k1].time[i] * 16);\n')],
+ 'print before if': [('            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, mat->keys[k1].time[i] * '
+                      '16);\n',
+                      ''),
+                     ('        if (i == 0) {\n',
+                      '        DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, mat->keys[k1].time[i] * '
+                      '16);\n'
+                      '        if (i == 0) {\n')],
+ 'print after c0 c1': [('            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, mat->keys[k1].time[i] '
+                        '* 16);\n',
+                        ''),
+                       ('            color.r = ',
+                        '            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, mat->keys[k1].time[i] '
+                        '* 16);\n'
+                        '            color.r = ')],
+ 'print k0 only at top': [('            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, '
+                           'mat->keys[k1].time[i] * 16);\n',
+                           ''),
+                          ('        if (i == 0) {\n',
+                           '        if (i == 0) {\n'
+                           '            DEBUG_PRINT("time %d\\n", mat->keys[k0].time[i] * 16);\n')],
+ 'print at top and after': [('        if (i == 0) {\n',
+                             '        if (i == 0) {\n'
+                             '            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, '
+                             'mat->keys[k1].time[i] * 16);\n')],
+ 'one print at top, both': [('            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, '
+                             'mat->keys[k1].time[i] * 16);\n',
+                             ''),
+                            ('            DEBUG_PRINT("colors %d -> %d\\n", mat->keys[k0].colorIdx, '
+                             'mat->keys[k1].colorIdx);\n',
+                             '            DEBUG_PRINT("colors %d -> %d, time %d -> %d\\n", mat->keys[k0].colorIdx, '
+                             'mat->keys[k1].colorIdx,\n'
+                             '                        mat->keys[k0].time[i] * 16, mat->keys[k1].time[i] * 16);\n')],
+ 'one print at bottom, both': [('            DEBUG_PRINT("colors %d -> %d\\n", mat->keys[k0].colorIdx, '
+                                'mat->keys[k1].colorIdx);\n',
+                                ''),
+                               ('            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, '
+                                'mat->keys[k1].time[i] * 16);\n',
+                                '            DEBUG_PRINT("colors %d -> %d, time %d -> %d\\n", mat->keys[k0].colorIdx, '
+                                'mat->keys[k1].colorIdx,\n'
+                                '                        mat->keys[k0].time[i] * 16, mat->keys[k1].time[i] * 16);\n')],
+ 'top k0 only': [('            DEBUG_PRINT("colors %d -> %d\\n", mat->keys[k0].colorIdx, mat->keys[k1].colorIdx);\n',
+                  '            DEBUG_PRINT("color %d\\n", mat->keys[k0].colorIdx);\n')],
+ 'top colors and bottom colors': [('            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, '
+                                   'mat->keys[k1].time[i] * 16);\n',
+                                   '            DEBUG_PRINT("colors %d -> %d\\n", mat->keys[k0].colorIdx, '
+                                   'mat->keys[k1].colorIdx);\n')],
+ 'no colors print at top': [('            DEBUG_PRINT("colors %d -> %d\\n", mat->keys[k0].colorIdx, '
+                             'mat->keys[k1].colorIdx);\n',
+                             '')]}
 
 TRIED = {'keys before if': "2026-12-04: 84/41 against the source's 12/6; seeded from an earlier agent's scratch file",
  'keys before if, uv too': "2026-12-04: 84/42 against the source's 12/6; seeded from an earlier agent's scratch file",
@@ -351,10 +407,20 @@ TRIED = {'keys before if': "2026-12-04: 84/41 against the source's 12/6; seeded 
  'print colorIdx': "2026-12-06: 14/2 against the source's 7/2",
  'print raw times': "2026-12-06: 14/2 against the source's 7/2",
  'print times before GXSetTevColor': "2026-12-06: 24/9 against the source's 7/2",
- 'no print': "2026-12-06: 12/6 against the source's 7/2",
+ 'no print': "2026-12-08: 11/2 against the source's 3/2",
  't after k1': "2026-12-06: 18/2 against the source's 7/2",
  'u8 arrays': "2026-12-08: 7/2 against the source's 7/2",
  'deg local in loop top': "2026-12-08: 45/4 against the source's 7/2",
  'deg local before loop': "2026-12-08: 46/2 against the source's 7/2",
  'deg local init': "2026-12-08: 46/2 against the source's 7/2",
- 'deg local in rot block': "2026-12-08: 7/2 against the source's 7/2"}
+ 'deg local in rot block': "2026-12-08: 7/2 against the source's 7/2",
+ 'print at top of if': "2026-12-08: 20/12 against the source's 3/2",
+ 'print before if': "2026-12-08: 78/38 against the source's 3/2",
+ 'print after c0 c1': "2026-12-08: 20/12 against the source's 3/2",
+ 'print k0 only at top': "2026-12-08: 20/12 against the source's 3/2",
+ 'print at top and after': "2026-12-08: 15/11 against the source's 3/2",
+ 'one print at top, both': "2026-12-08: 20/12 against the source's 3/2",
+ 'one print at bottom, both': "2026-12-08: 7/2 against the source's 3/2",
+ 'top k0 only': "2026-12-08: 3/2 against the source's 3/2",
+ 'top colors and bottom colors': "2026-12-08: 11/2 against the source's 3/2",
+ 'no colors print at top': "2026-12-08: 7/2 against the source's 3/2"}

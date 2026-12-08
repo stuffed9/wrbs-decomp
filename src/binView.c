@@ -312,29 +312,30 @@ void SetStaticMaterialTextures(Material* mat) {
     }
 }
 
-// TODO: 7 wrong lines (2 with registers masked). The print of the key times after GXSetTevColor gives the
-// original's `add r16, mat, k0 * 0x26; lhz 0x34(r16)` in saved registers (its reads keep `mat + k0 * 0x26` an IR
-// common subexpression live across the call; 12 to 7, with `t` declared before k0). A print of the keys' colorIdx
-// there gives 14, of the raw times 14; without a print, key pointer locals and a color lerp inline were copy
-// propagated back to `lhzx`.
-// Left: the original loads the u8-to-float magic first of the hoisted float constants (ours loads the
-// degrees-to-radians factor first), and swaps r3/r4 on the `mulli` of k1 and the CurScenePtr load after the call;
-// mwcc_whatif.py brings the constants closer by keeping the copies of the magic constant into each u8
-// conversion, which ours removes: keeping any single one of those copies gives 4 wrong lines (0 masked).
-// It is not the order code motion hoists them in (2026-12-08): the double 1.0, hoisted from the `i == 0` block
-// before the magic, comes after the factor in the original as in ours, so no block order gives the original's.
-// The magic's lfd needs more height in the preheader's first scheduling (mwcc_whatif: the magic first at the
-// cycle-0 tie, or a kept copy of it, which code motion hoists after it and the colouring coalesces): the
-// original had a dependent of the magic there that the final code doesn't show.
-// rewrite_search (664 rewrites) found nothing.
-// Why (2026-12-08, refs/mwcc): code motion hoists in the order of the loop's block list, which LoopDetection builds
-// by prepending, so the rotation block's factor comes first; the 1.0 and the magic both come from the colour block,
-// 1.0 first, and value numbering turns every later magic load there into a copy of the first, which copy propagation
-// removes (can_propagate_copy_to_use: the use is an fsub in the same block). A copy stays only when its use is
-// itself a copy or is in another block, which straight-line conversions can't give: the original's colour code
-// had another shape (a join or a block of its own for one conversion) that the final code doesn't show.
-// Tried then: the four channels as a loop (not unrolled, 110), as u8 array indices (same code), a degrees-to-radians
-// local (45-46; the permuter's best in 5 minutes, at the loop top), all in the ledger.
+// TODO: 3 wrong lines (2 with registers masked), only the order of three hoisted float constants.
+// The two prints are kept for the count (the user hasn't ruled on them): the key times after GXSetTevColor keep
+// `mat + k0 * 0x26` an IR common subexpression live across the call (the original's r16/r15; 12 to 7), and the
+// colour indices at the top of the block create it before `CurScenePtr->colorArray`, which gives the original's
+// r4/r3 on the k0 `mulli` and the CurScenePtr load (7 to 3, found by print_probe.py). Neither alone does it, and
+// one print with all four values, at the top or the bottom, gives 20 or 7.
+// Left: the original loads the u8-to-float magic before the degrees-to-radians factor and the double 1.0 (ours:
+// factor, 1.0, magic). mwcc_whatif.py matches the function by keeping any one value-numbering copy of the magic:
+// code motion hoists the copy after the magic, so in the preheader's first scheduling the magic has a dependent
+// and issues first at the cycle-0 tie, and the colouring then coalesces the copy.
+// Ruled out by reading refs/mwcc (2026-12-08), so don't try these again:
+// - Another block order: code motion walks the loop's blocks in its list order (the then-blocks, the last in the
+//   source first, then the rest in source order), and the magic and the 1.0 both come from the colour block, so
+//   the factor's block is walked before both whatever the colour block's shape.
+// - A kept copy: value numbering always copies from the first magic load's register (copy_value_signature picks
+//   the record's own register, which nothing writes again), and the copy's only use is a conversion's fsub, so
+//   copy propagation removes it; two loads in blocks of their own are merged after code motion and removed the
+//   same way. No C spelling of the colour code keeps one.
+// - A dead conversion as the dependent: its two stores to the stack stay (SpillCode_IsDeadInstruction never
+//   deletes a store), and the original's preheader has none.
+// - An inner loop over the channels: the IR unrolls it before code motion (110 wrong lines, all from the
+//   unroller's two frame temps), and a loop that only the backend unrolls would share one set of conversion temps,
+//   where the original's four channels have their own.
+// print_probe.py (plain, --arith, --early) and rewrite_search.py (666 rewrites) find nothing more.
 void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     UVTransform lerped;
     GXColor color;
@@ -381,6 +382,7 @@ void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
         }
 
         if (i == 0) {
+            DEBUG_PRINT("colors %d -> %d\n", mat->keys[k0].colorIdx, mat->keys[k1].colorIdx);
             c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];
             c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];
             color.r = (1.0 - frac) * c0->r + frac * c1->r;

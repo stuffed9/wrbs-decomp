@@ -18,8 +18,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnimData | BuildFallenPose | 150 | struct | 2 |  | 0x2500 | 8 | 2026-12-05 | stuck |  |  | registers only: skeleton must be a codegen temp after the lookup's mulli; first lfs order (150, 2 masked) |
 | wrMainMenu | CourseSelectMultiplayerUpdate | 2 | struct | 2 |  | 0x58C | 9 | 2026-12-08 | stuck |  |  | 2 masked: needs an unpropagated 0.0f local; only a memory-object RHS survives IR propagation (extern const: 0 masked-reg), but the original reads the literal |
 | wave | UpdateWaveZones | 33 | struct | 2 |  | 0xA8C | 10 | 2026-12-08 | stuck |  |  | registers only: andc of lap loses on height (needs one more dependent); column/row loop colouring unsolved |
-| binView | SetAnimatedMaterialTextures | 7 | struct | 2 |  | 0x5A0 | 11 | 2026-12-08 | stuck |  |  | 7/2: the u8 magic must lead the hoisted constants; needs a kept copy (a join or a block of its own), no spelling found |
 | wrEffects | UpdateJetSkiNozzleJet | 104 | struct | 2 |  | 0x8A0 | 11 | 2026-12-08 | stuck |  |  | registers only; p0.x-last order is equivalent but --bands leaves 32 of 50 wrong (constants' colouring pass) |
+| binView | SetAnimatedMaterialTextures | 3 | struct | 2 |  | 0x5A0 | 12 | 2026-12-08 | stuck |  |  | 3/2: colorIdx print at the top fixes r3/r4; the magic's lead needs a kept copy, which no C gives (TODO) |
 | wrSound | InitSound | 23 | struct | 3 |  | 0x1DC | 9 | 2026-12-07 | stuck |  |  | registers only; a dead read of arenaHi gives the 3rd claim (13/2 with the ternary) but colours in the wrong order; permuter lead is a fakematch |
 | wrAudioVisualizer | FFTStereo | 66 | struct | 4 |  | 0x284 | 8 | 2026-12-06 | stuck |  |  | registers only, float regs one off; (int) print adds fctiwz |
 | wrjetski | ReseedHullIfMisoriented | 4 | struct | 4 |  | 0x454 | 8 | 2026-12-06 | stuck |  |  | scheduling tie, 4 lines: dir.x must be generated before the point's z; no plain spelling |
