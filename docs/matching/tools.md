@@ -28,6 +28,7 @@ Contents (read the first six sections in full; the last three are reference for 
 | `show_todos.py` | Prints the comment block above each function, where its `TODO` lives | see its docstring |
 | `xcalls.py` | Counts how often each TU is called by other TUs | see its docstring |
 | `setup_worktree.py` | Creates or removes a worktree (`wrbs-decomp-wtN`) for an agent working in parallel; the `decomp-parallel` skill is the workflow | see its docstring |
+| `fresh_start.py` | Prepares a worktree for writing stuck functions again from the asm: removes each body (an empty stub stays), its `TODO`, its variant ledger and, with `--helper`, a static helper only they use, clears the worktree's caches of the old source, rebuilds and commits; the agent's prompt must still rule out git history, the queue's notes and the docs' passages that name the function | `fresh_start.py wt1 UNIT:FUNCTION [--helper UNIT:HELPER]`, see its docstring |
 
 ## Diffing and scoring
 
