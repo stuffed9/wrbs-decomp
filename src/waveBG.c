@@ -1213,6 +1213,23 @@ void DrawOceanWaterMeshStrip_800156f8(void) {
     }
 }
 
+// fabricated: the vertex format of the overlays drawn on the ripple grid: s16 position, colour, s16 texture coordinate.
+static inline void SetRippleOverlayVtxFormat(void) {
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 14);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+}
+
+// TODO: the PAD_STACK(16) of this function, DrawScreenSpaceWaterTint and DrawRippledTileOverlay may be a helper for
+// their flat quad (the refraction == 0 branch, the same in all three). As a static inline with its own s32 xs, ys0,
+// ys1 and sx, without the PAD_STACK and the caller's sx, every instruction matches: its four GXPosition3s16 calls
+// keep 16 bytes of s16 argument temps. Only the slot of color's copy for GXSetTevColor differs: the original has it
+// under those 16 bytes, ours above (2026-12-09). Not it: the helper with fewer named locals (the frame or the
+// registers differ), one helper per vertex, and the branch written in place with the shifts as arguments.
 void DrawScreenSpaceWaterOverlay(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, f32 refraction) {
     GXColor color;
     s32 left;
@@ -1272,13 +1289,7 @@ void DrawScreenSpaceWaterOverlay(GXTexObj* tex, s32 x, s32 y, s32 width, s32 hei
     GXLoadTexObj(tex, GX_TEXMAP0);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 14);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    SetRippleOverlayVtxFormat();
     if (refraction == 0.0f) {
         ys0 = top << 6;
         ys1 = bottom << 6;
@@ -1396,13 +1407,7 @@ void DrawTexQuadOnWater(GXTexObj* tex, s32 alpha, GXColor tint, f32 x, f32 y, f3
     GXLoadTexObj(tex, GX_TEXMAP0);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 14);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    SetRippleOverlayVtxFormat();
     if (rippleStrength == 0.0f) {
         ys0 = top << 6;
         ys1 = bottom << 6;
@@ -1520,13 +1525,7 @@ void DrawTintedWaterEffectPanel_80016de8(GXTexObj* tex, s32 x, s32 y, s32 width,
     GXLoadTexObj(tex, GX_TEXMAP0);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 14);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    SetRippleOverlayVtxFormat();
     for (gy = top; gy < bottom; gy++) {
         row = &WaveBGRippleGrid[gy << 7];
         below = row + RIPPLE_GRID_W;
@@ -1621,13 +1620,7 @@ void DrawScreenSpaceWaterTint(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height
     GXLoadTexObj(tex, GX_TEXMAP0);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_CLEAR);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 14);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    SetRippleOverlayVtxFormat();
     if (refraction == 0.0f) {
         ys0 = top << 6;
         ys1 = bottom << 6;
@@ -1765,13 +1758,7 @@ void DrawRippledTileOverlay(GXTexObj* glyphTex, s32 x, s32 y, s32 width, s32 hei
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 14);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    SetRippleOverlayVtxFormat();
     if (rippleStrength == 0.0f) {
         ys0 = top << 6;
         ys1 = bottom << 6;
@@ -1880,6 +1867,33 @@ void WaveBG_DrawWaterMeshMaybe(void) {
     }
 }
 
+// fabricated: the camera and colour channels that every variant of the background starts with.
+static inline void SetupWaveBGDraw(void) {
+    GXSetProjection(WaveBGProjMtx, GX_PERSPECTIVE);
+    GXLoadPosMtxImm(WaveBGViewMtx, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXSetCullMode(GX_CULL_FRONT);
+    GXSetNumIndStages(0);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+}
+
+// fabricated: the matrices of the two scrolling, rotating wave textures, which every variant draws with.
+static inline void LoadWaveBGTexMtxs(Mtx scale, Mtx rot) {
+    MTXScale(scale, 2.0f, 1.0f, 1.0f);
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[0] / 16384.0f));
+    MTXConcat(rot, scale, rot);
+    rot[0][3] = WaveBGTexAngle[0] / 16384.0f;
+    rot[1][3] = WaveBGTime[0] / 16384.0f;
+    GXLoadTexMtxImm(rot, GX_TEXMTX0, GX_MTX2x4);
+    MTXScale(scale, 8.0f / 3, 2.0f, 1.0f);
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[1] / 16384.0f));
+    MTXConcat(rot, scale, rot);
+    rot[0][3] = WaveBGTexAngle[1] / 16384.0f;
+    rot[1][3] = WaveBGTime[1] / 16384.0f;
+    GXLoadTexMtxImm(rot, GX_TEXMTX1, GX_MTX2x4);
+}
+
 // The title screen: the ripple grid drawn like WaveBG_DrawWaterMeshMaybe, with the ripples of each cell scaled
 // by a 4-bit mask (two masks per byte) that fades in or out with WaveBGTitleMaskFade.
 // TODO: every instruction and stack slot matches; 11 wrong lines, registers only: r9 and r10 swap between the
@@ -1927,13 +1941,7 @@ void WaveBGDrawVariantA(void) {
     f32 t0;
     f32 t1;
 
-    GXSetProjection(WaveBGProjMtx, GX_PERSPECTIVE);
-    GXLoadPosMtxImm(WaveBGViewMtx, GX_PNMTX0);
-    GXSetCurrentMtx(GX_PNMTX0);
-    GXSetCullMode(GX_CULL_FRONT);
-    GXSetNumIndStages(0);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    SetupWaveBGDraw();
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
@@ -2010,18 +2018,7 @@ void WaveBGDrawVariantA(void) {
     GXSetNumTevStages(13);
     GXSetNumChans(1);
 
-    MTXScale(scale, 2.0f, 1.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[0] / 16384.0f));
-    MTXConcat(rot, scale, rot);
-    rot[0][3] = WaveBGTexAngle[0] / 16384.0f;
-    rot[1][3] = WaveBGTime[0] / 16384.0f;
-    GXLoadTexMtxImm(rot, GX_TEXMTX0, GX_MTX2x4);
-    MTXScale(scale, 8.0f / 3, 2.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[1] / 16384.0f));
-    MTXConcat(rot, scale, rot);
-    rot[0][3] = WaveBGTexAngle[1] / 16384.0f;
-    rot[1][3] = WaveBGTime[1] / 16384.0f;
-    GXLoadTexMtxImm(rot, GX_TEXMTX1, GX_MTX2x4);
+    LoadWaveBGTexMtxs(scale, rot);
     MTXTrans(rot, 0.0f, 0.55f - WaveBGSweepFrontPos / 4096.0f, 0.0f);
     GXLoadTexMtxImm(rot, GX_TEXMTX2, GX_MTX2x4);
     GXLoadTexObj(&WaveBGTexObjs[0], GX_TEXMAP0);
@@ -2165,13 +2162,7 @@ void WaveBGDrawVariantB(void) {
     f32 t1;
     f32 fx;
 
-    GXSetProjection(WaveBGProjMtx, GX_PERSPECTIVE);
-    GXLoadPosMtxImm(WaveBGViewMtx, GX_PNMTX0);
-    GXSetCurrentMtx(GX_PNMTX0);
-    GXSetCullMode(GX_CULL_FRONT);
-    GXSetNumIndStages(0);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    SetupWaveBGDraw();
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
@@ -2225,18 +2216,7 @@ void WaveBGDrawVariantB(void) {
     GXSetNumTevStages(7);
     GXSetNumChans(1);
 
-    MTXScale(scale, 2.0f, 1.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[0] / 16384.0f));
-    MTXConcat(rot, scale, rot);
-    rot[0][3] = WaveBGTexAngle[0] / 16384.0f;
-    rot[1][3] = WaveBGTime[0] / 16384.0f;
-    GXLoadTexMtxImm(rot, GX_TEXMTX0, GX_MTX2x4);
-    MTXScale(scale, 8.0f / 3, 2.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[1] / 16384.0f));
-    MTXConcat(rot, scale, rot);
-    rot[0][3] = WaveBGTexAngle[1] / 16384.0f;
-    rot[1][3] = WaveBGTime[1] / 16384.0f;
-    GXLoadTexMtxImm(rot, GX_TEXMTX1, GX_MTX2x4);
+    LoadWaveBGTexMtxs(scale, rot);
     GXLoadTexObj(&WaveBGTexObjs[0], GX_TEXMAP0);
     GXLoadTexObj(&WaveBGTexObjs[1], GX_TEXMAP1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX0);
@@ -2351,13 +2331,7 @@ void WaveBGDrawVariantC(void) {
     s32 size; // TODO: fakematch, see above
     PAD_STACK(4);
 
-    GXSetProjection(WaveBGProjMtx, GX_PERSPECTIVE);
-    GXLoadPosMtxImm(WaveBGViewMtx, GX_PNMTX0);
-    GXSetCurrentMtx(GX_PNMTX0);
-    GXSetCullMode(GX_CULL_FRONT);
-    GXSetNumIndStages(0);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    SetupWaveBGDraw();
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
@@ -2435,18 +2409,7 @@ void WaveBGDrawVariantC(void) {
     GXLoadTexObj(&WaveBGTexObjs[3], GX_TEXMAP2);
     GXLoadTexObj(&WaveBGTexObjs[4], GX_TEXMAP3);
 
-    MTXScale(scale, 2.0f, 1.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[0] / 16384.0f));
-    MTXConcat(rot, scale, rot);
-    rot[0][3] = WaveBGTexAngle[0] / 16384.0f;
-    rot[1][3] = WaveBGTime[0] / 16384.0f;
-    GXLoadTexMtxImm(rot, GX_TEXMTX0, GX_MTX2x4);
-    MTXScale(scale, 8.0f / 3, 2.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[1] / 16384.0f));
-    MTXConcat(rot, scale, rot);
-    rot[0][3] = WaveBGTexAngle[1] / 16384.0f;
-    rot[1][3] = WaveBGTime[1] / 16384.0f;
-    GXLoadTexMtxImm(rot, GX_TEXMTX1, GX_MTX2x4);
+    LoadWaveBGTexMtxs(scale, rot);
 
     // One texture matrix per cloud, mapping the screen onto it.
     for (j = 0; j < 4; j++) {
@@ -2539,13 +2502,7 @@ void WaveBGDrawVariantD(void) {
     s32 fade;
     s32 frame; // unused, needed for the stack frame size
 
-    GXSetProjection(WaveBGProjMtx, GX_PERSPECTIVE);
-    GXLoadPosMtxImm(WaveBGViewMtx, GX_PNMTX0);
-    GXSetCurrentMtx(GX_PNMTX0);
-    GXSetCullMode(GX_CULL_FRONT);
-    GXSetNumIndStages(0);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    SetupWaveBGDraw();
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
@@ -2598,18 +2555,7 @@ void WaveBGDrawVariantD(void) {
     GXLoadTexObj(&WaveBGTexObjs[4], GX_TEXMAP2);
 
     // Two layers of the same texture, scrolled and turned at their own speeds.
-    MTXScale(scale, 2.0f, 1.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[0] / 16384.0f));
-    MTXConcat(rot, scale, rot);
-    rot[0][3] = WaveBGTexAngle[0] / 16384.0f;
-    rot[1][3] = WaveBGTime[0] / 16384.0f;
-    GXLoadTexMtxImm(rot, GX_TEXMTX0, GX_MTX2x4);
-    MTXScale(scale, 8.0f / 3, 2.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[1] / 16384.0f));
-    MTXConcat(rot, scale, rot);
-    rot[0][3] = WaveBGTexAngle[1] / 16384.0f;
-    rot[1][3] = WaveBGTime[1] / 16384.0f;
-    GXLoadTexMtxImm(rot, GX_TEXMTX1, GX_MTX2x4);
+    LoadWaveBGTexMtxs(scale, rot);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX0);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX1);
     GXSetTexCoordGen(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
