@@ -169,7 +169,7 @@ void DrawLighthouse(void) {
 }
 
 // Texture coordinates of the glare quad
-u8 LighthouseGlareTexCoords[4][2] = { { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 0 } };
+u8 LighthouseGlareTexCoords[4][2] ATTRIBUTE_ALIGN(32) = { { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 0 } };
 
 // Draws the glare as a quad that grows sharply as the camera lines up with the beam.
 void DrawLighthouseGlare(void) {

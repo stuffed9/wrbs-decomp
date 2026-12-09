@@ -547,7 +547,7 @@ config.libs = [
             Object(Matching, "wrStatus.c"),
             Object(Matching, "wrNameEntry.c"),
             Object(Matching, "wrWeather.c"),
-            Object(NonMatching, "wrTutorial.c"),
+            Object(Matching, "wrTutorial.c"),
             Object(Matching, "wrResult.c"),
             Object(Matching, "wrjetskidraw.c"),
         ],
