@@ -4635,33 +4635,9 @@ void CourseSelectFreeRoamUpdate(void) {
     }
 }
 
-// TODO: 2 lines left: the original loads the 0.0f for lbl_806917C4 right after THPMovieUpdate, before the A test,
-// and keeps it in f0 to the store. Ours loads it at the store. The IR has a plain float constant there, so the original
-// had something else in that block: a float local is constant-propagated (7 lines), as an f64 too (9).
-// No change (2): a `const f32` or `static const f32` local, `= 0` for `= 0.0f`. mwcc_whatif finds no decision that
-// moves the load (no reversal gets closer), and no other 0.0f is used after THPMovieUpdate for a CSE to hoist.
-// A float constant is never an IR common subexpression (IroSubable), and the backend moves code only out of loops
-// (COptimizer_Level4), so the original's block had a 0.0f value of its own; a `zero` local also assigned for
-// MenuArrowTransparencyVal (two definitions) is still propagated (2). A float local keeps an 8-byte slot (7).
-// The `kind` pointer is what keeps &GameKind in a register across the joins after MenuMovieStartFadeOut (35 to 7):
-// the multiplayerStunt reads must go through it, the difficulty ones must not (their &GameKind.difficulty is a CSE).
-// `buttons` is assigned after THPMovieUpdate (where the original computes the address) and read only by the inner tests:
-// the outer A, B and LEFT/RIGHT tests read ButtonDownBitfield[0] like the other course select updates, which shares
-// one load between them (7 to 2). Both pointers are used for only some accesses: no other evidence for them.
-// A dead expression after THPMovieUpdate whose 0.0f load backend value numbering could reuse at the store, like
-// PickWeatherVariantPerCourse's dead reads, doesn't: compares or sums with 0.0f, alone or as a table index, are
-// deleted by the IR with their constant (2).
-// 2026-12-08: IRO_CopyAndConstantPropagation (IroPropagate.c) replaces every read of a register local whose
-// definition is a constant or another register local, so the original's value came from a definition it couldn't
-// propagate: `zero = <an extern const f32>;` after THPMovieUpdate, stored here, gives the original's instructions
-// (6 lines, 0 with registers masked: only f0/f1 swapped with GameStateTimer's load, in any declaration order).
-// But the original loads the unit's 0.0f literal (lbl_80693864, emitted after 0.05f in MenuItemsHighlightInit, as
-// literals are), not an object of its own, so no spelling of this is known. `register`, a block-scope local, `= 0.0`,
-// `= 0`, `= (f32)0` and an s32 zero are all propagated (7: the emptied local keeps a frame slot).
 void CourseSelectMultiplayerUpdate(void) {
-    GameKindInfo* kind = &GameKind;
-    CourseSelectDifficultyState* state = &CourseSelectStates[kind->difficulty];
-    s32* buttons;
+    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+    s32 i;
 
     if (MenuTransitionState == 0) {
         MenuFadeInUpdate();
@@ -4674,7 +4650,7 @@ void CourseSelectMultiplayerUpdate(void) {
             WentForwardBackwardInMenus = 1;
         }
     } else if (MenuTransitionState == 5) {
-        kind->course = CourseMenuOrder[state->courseSelection];
+        GameKind.course = CourseMenuOrder[state->courseSelection];
         NextGameState = RACE_STATE;
         NextMenu = -1;
     } else if (MenuTransitionState == 6) {
@@ -4687,102 +4663,88 @@ void CourseSelectMultiplayerUpdate(void) {
     } else {
         MenuArrowBlinkUpdate();
         THPMovieUpdate();
-        buttons = ButtonDownBitfield;
-        if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
-            PlaySfx(0xCC, 0x7F, 0x40);
-            if (kind->multiplayerStunt == 1) {
-                VersusStuntMode = 3;
-                GameKind.difficulty = CourseFirstDifficulty[CourseMenuOrder[state->courseSelection]];
-                CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
-                kind->course = CourseMenuOrder[state->courseSelection];
-                MenuShakeWaterPending = 1;
-                ScreenTransitionFlags = 0xC0000000;
-                GameStateAfterTransition = 9;
-                MenuTransitionState = 7;
-                NextMenu = -1;
-                MenuFadeAlpha = 255;
-                SpriteScale = 1.0f;
-                FadeOutMusic(15);
-            } else if (HasUnlockedCourseVariantForWeatherMaybe(CourseMenuOrder[state->courseSelection]) != 0) {
-                kind->course = CourseMenuOrder[state->courseSelection];
-                MenuShakeWaterPending = 1;
-                ScreenTransitionFlags = 0xC0000000;
-                GameStateAfterTransition = 9;
-                MenuTransitionState = 7;
-                NextMenu = -1;
-                MenuFadeAlpha = 255;
-                SpriteScale = 1.0f;
-                FadeOutMusic(15);
-            }
-            return;
-        }
-        if (ButtonDownBitfield[0] & PAD_BUTTON_B) {
-            PlaySfx(0x17, 0x7F, 0x40);
-            MenuTransitionState = 4;
-            WentForwardBackwardInMenus = 2;
-            if (MenuMovieState != 0 && MenuMovieState != 9) {
-                MenuMovieStartFadeOut();
-            }
-            LoadMenuTPL(&NextMenuSpritePtr, "MENUMCHR.TPL");
-            return;
-        }
-        if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
-            MenuShakeWaterPending = 1;
-            SavedGameStateTimer = GameStateTimer;
-            lbl_806917C0 = 1;
-            lbl_806917C4 = 0.0f;
-            if (*buttons & PAD_BUTTON_LEFT) {
-                if (CourseSelectCycleCourse(-1) != 0) {
+        // Only port 0 picks the course.
+        for (i = 0; i < 1; i++) {
+            if ((ButtonDownBitfield[i] & PAD_BUTTON_A) &&
+                CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
+                PlaySfx(0xCC, 0x7F, 0x40);
+                if (GameKind.multiplayerStunt == 1) {
+                    VersusStuntMode = 3;
+                    GameKind.difficulty = CourseFirstDifficulty[CourseMenuOrder[state->courseSelection]];
+                    CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
+                    GameKind.course = CourseMenuOrder[state->courseSelection];
                     MenuShakeWaterPending = 1;
-                    WeatherOrRaceIndex = 0;
-                    MenuMovieStartFadeOut();
-                    if (kind->multiplayerStunt == 1) {
-                        if (CourseMenuOrder[state->courseSelection] == 6) {
-                            GameKind.difficulty = 1;
-                            CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
-                        } else if (CourseMenuOrder[state->courseSelection] == 3) {
-                            GameKind.difficulty = 2;
-                            CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
-                        } else {
-                            GameKind.difficulty = 0;
-                            CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
-                        }
-                    }
-                }
-            } else if (*buttons & PAD_BUTTON_RIGHT) {
-                if (CourseSelectCycleCourse(1) != 0) {
+                    ScreenTransitionFlags = 0xC0000000;
+                    GameStateAfterTransition = 9;
+                    MenuTransitionState = 7;
+                    NextMenu = -1;
+                    MenuFadeAlpha = 255;
+                    SpriteScale = 1.0f;
+                    FadeOutMusic(15);
+                } else if (HasUnlockedCourseVariantForWeatherMaybe(CourseMenuOrder[state->courseSelection]) != 0) {
+                    GameKind.course = CourseMenuOrder[state->courseSelection];
                     MenuShakeWaterPending = 1;
-                    WeatherOrRaceIndex = 0;
-                    MenuMovieStartFadeOut();
-                    if (kind->multiplayerStunt == 1) {
-                        if (CourseMenuOrder[state->courseSelection] == 6) {
-                            GameKind.difficulty = 1;
-                            CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
-                        } else if (CourseMenuOrder[state->courseSelection] == 3) {
-                            GameKind.difficulty = 2;
-                            CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
-                        } else {
-                            GameKind.difficulty = 0;
-                            CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
-                        }
-                    }
+                    ScreenTransitionFlags = 0xC0000000;
+                    GameStateAfterTransition = 9;
+                    MenuTransitionState = 7;
+                    NextMenu = -1;
+                    MenuFadeAlpha = 255;
+                    SpriteScale = 1.0f;
+                    FadeOutMusic(15);
                 }
+                return;
             }
-        } else if (MenuMovieState == 9) {
-            StopTHPVideoAndFree();
-            MenuMovieState = 10;
-        } else if (MenuMovieState == 12) {
-            LoadTPHMovie(GetCourseMovieFilePath(), 1);
-            MenuMovieState = 1;
-        }
-        if (kind->multiplayerStunt == 0) {
-            if (*buttons & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
-                MenuShakeWaterPending = 1;
+            if (ButtonDownBitfield[i] & PAD_BUTTON_B) {
+                PlaySfx(0x17, 0x7F, 0x40);
+                MenuTransitionState = 4;
+                WentForwardBackwardInMenus = 2;
+                if (MenuMovieState != 0 && MenuMovieState != 9) {
+                    MenuMovieStartFadeOut();
+                }
+                LoadMenuTPL(&NextMenuSpritePtr, "MENUMCHR.TPL");
+                return;
+            }
+            if (ButtonDownBitfield[i] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
                 SavedGameStateTimer = GameStateTimer;
-                if (*buttons & PAD_BUTTON_UP) {
-                    CourseSelectCycleWeather(-1);
-                } else if (*buttons & PAD_BUTTON_DOWN) {
-                    CourseSelectCycleWeather(1);
+                MenuShakeWaterPending = 1;
+                lbl_806917C0 = 1;
+                lbl_806917C4 = 0.0f;
+                if (ButtonDownBitfield[i] & PAD_BUTTON_LEFT) {
+                    if (CourseSelectCycleCourse(-1) != 0) {
+                        MenuShakeWaterPending = 1;
+                        WeatherOrRaceIndex = 0;
+                        MenuMovieStartFadeOut();
+                        if (GameKind.multiplayerStunt == 1) {
+                            if (CourseMenuOrder[state->courseSelection] == 6) {
+                                GameKind.difficulty = 1;
+                                CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
+                            } else if (CourseMenuOrder[state->courseSelection] == 3) {
+                                GameKind.difficulty = 2;
+                                CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
+                            } else {
+                                GameKind.difficulty = 0;
+                                CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
+                            }
+                        }
+                    }
+                } else if (ButtonDownBitfield[i] & PAD_BUTTON_RIGHT) {
+                    if (CourseSelectCycleCourse(1) != 0) {
+                        MenuShakeWaterPending = 1;
+                        WeatherOrRaceIndex = 0;
+                        MenuMovieStartFadeOut();
+                        if (GameKind.multiplayerStunt == 1) {
+                            if (CourseMenuOrder[state->courseSelection] == 6) {
+                                GameKind.difficulty = 1;
+                                CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
+                            } else if (CourseMenuOrder[state->courseSelection] == 3) {
+                                GameKind.difficulty = 2;
+                                CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
+                            } else {
+                                GameKind.difficulty = 0;
+                                CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
+                            }
+                        }
+                    }
                 }
             } else if (MenuMovieState == 9) {
                 StopTHPVideoAndFree();
@@ -4791,11 +4753,29 @@ void CourseSelectMultiplayerUpdate(void) {
                 LoadTPHMovie(GetCourseMovieFilePath(), 1);
                 MenuMovieState = 1;
             }
+            if (GameKind.multiplayerStunt == 0) {
+                if (ButtonDownBitfield[i] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
+                    MenuShakeWaterPending = 1;
+                    SavedGameStateTimer = GameStateTimer;
+                    if (ButtonDownBitfield[i] & PAD_BUTTON_UP) {
+                        CourseSelectCycleWeather(-1);
+                    } else if (ButtonDownBitfield[i] & PAD_BUTTON_DOWN) {
+                        CourseSelectCycleWeather(1);
+                    }
+                } else if (MenuMovieState == 9) {
+                    StopTHPVideoAndFree();
+                    MenuMovieState = 10;
+                } else if (MenuMovieState == 12) {
+                    LoadTPHMovie(GetCourseMovieFilePath(), 1);
+                    MenuMovieState = 1;
+                }
+            }
         }
         MenuItemsHighlightUpdate(CourseIconAnims, 10, state->courseSelection, 0x1A);
         MenuItemsHighlightUpdate(WeatherIconAnims, 10, WeatherOrRaceIndex, -1);
     }
 }
+
 
 void CourseSelectExhibitionUpdate(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];

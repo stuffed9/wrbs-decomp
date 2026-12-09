@@ -58,7 +58,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A field of an array element loaded twice around a store to a global, where ours keeps the first load, is read through a pointer local to the element.**
   A store to a global can't change `Array[i].field`, but it may change `p->field`.
   Seen here: `qv = &AnimalQvStructArray[animalIdx]; scene = qv->scenePtr; CurTexPalette = qv->texPalette; CurScenePtr = qv->scenePtr;` loaded `scenePtr` again like the original (DrawAnimalModel).
-  The same goes for a global array read through a pointer: `lwz r3, 0(r31)` with `&Global` in a saved register, again after each store to a scalar global, is `s32* buttons = ButtonDownBitfield;` with `*buttons & PAD_BUTTON_LEFT` (CourseSelectMultiplayerUpdate).
+  The same goes for a global array read at a variable index: `lwz r3, 0(r31)` with `&Global` in a saved register, again after each store to a scalar global, is `ButtonDownBitfield[i] & PAD_BUTTON_LEFT` in a loop (CourseSelectMultiplayerUpdate, where the loop has one iteration; a pointer local `s32* buttons = ButtonDownBitfield;` gave the same reloads).
 - **Which earlier load the IR CSE reuses depends on the load's type, and a compare retypes it: `x != 0` on an `s32` (`long`) element loads it as an `int`.**
   `IroUtil_LinearConstantTreesSame` in `refs/mwcc` compares types exactly, so `frames = Table[i]` (a `long` load) and `Table[i] != 0` (an `int` load) are two expressions, and a later `Table[i] - 15` index reuses the `long` one.
   `mwcc_whatif.py` shows this as a CSE of the index that the original didn't make, and no single reversal helps when the original reused another load of the same value.

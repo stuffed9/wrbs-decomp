@@ -68,6 +68,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 ## Loop-invariant code
 
 - **Constant hoisting** (SMS): MWCC hoists float constant loads out of loops; if the original hoists one and we don't, the loop body or an inline in it is different, so don't try to move the load.
+- **A hoisted constant with no loop left in the code comes from a loop of one iteration**, which the back end deletes after code motion (see [loads-before-branches.md](loads-before-branches.md), CourseSelectMultiplayerUpdate).
 - **Hoisted constants come out in the order code motion visits the loop's blocks, so their order in the prologue (and the order of the spilled ones' stores) follows the shape of the branches that use them.**
   Code motion (`move_instructions_to_preheader` in `CodeMotion.c`) walks the loop's block list, which `compute_loop_block_sets` (`LoopDetection.c`) builds by a backward walk from the loop's end, newest first, so a then-block is visited before the block that its `if` joins into.
   Seen here: in UpdateJetSkiSprayParticles the original loads 3.0f between 0.8f and 0.25f, ours near the end; `t = CLAMP(800.0f * turn, 0.0f, 3.0f);` (a ternary, like the function's other clamps) instead of `if (t < 0.0f) t = 0.0f; else if (t > 3.0f) t = 3.0f;` gave the same body and the original's prologue (116 masked wrong lines to 108).
