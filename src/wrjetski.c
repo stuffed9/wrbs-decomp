@@ -1626,8 +1626,9 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
 
 // Puts the hull points back in their rest shape when one is on the wrong side of the center along one of the jet
 // ski's axes (the hull was turned inside out), or at the start of a fall.
-// TODO: the gotos are a guess at the shape. What the binary needs is the axis locals, each axis's components loaded
-// before its first test and after the fall test; the same tests nested in ifs that return when all pass match too.
+// TODO: the nesting is a guess at the shape. What the binary needs is the axis locals, each axis's components loaded
+// before its first test and after the fall test; the same tests as ifs that goto the reseed loop match too.
+// The tests must stay `!(... > ... || ... < ...)`: `<=` and `>=` add a `cror`.
 // One `||` chain reading the directions in place is 4 lines off (docs/matching/scheduling-spellings.md).
 void ReseedHullIfMisoriented(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
@@ -1641,32 +1642,27 @@ void ReseedHullIfMisoriented(s32 racer) {
     f32 az;
     s32 i;
 
-    if (jetSki->anim == ANIM_FALLEN && jetSki->animFrame < 2) {
-        goto reseed;
+    if (!(jetSki->anim == ANIM_FALLEN && jetSki->animFrame < 2)) {
+        ax = jetSki->leftDir.x;
+        ay = jetSki->leftDir.y;
+        az = jetSki->leftDir.z;
+        if (!(0.0f > AXIS_DOT(2) || 0.0f > AXIS_DOT(5) || 0.0f < AXIS_DOT(0) || 0.0f < AXIS_DOT(3))) {
+            ax = jetSki->upDir.x;
+            ay = jetSki->upDir.y;
+            az = jetSki->upDir.z;
+            if (!(0.0f > AXIS_DOT(1) || 0.0f > AXIS_DOT(4) || 0.0f < AXIS_DOT(0) || 0.0f < AXIS_DOT(2) ||
+                  0.0f < AXIS_DOT(3) || 0.0f < AXIS_DOT(5))) {
+                ax = jetSki->forwardDir.x;
+                ay = jetSki->forwardDir.y;
+                az = jetSki->forwardDir.z;
+                if (!(0.0f > AXIS_DOT(3) || 0.0f > AXIS_DOT(4) || 0.0f > AXIS_DOT(5) || 0.0f < AXIS_DOT(0) ||
+                      0.0f < AXIS_DOT(1) || 0.0f < AXIS_DOT(2))) {
+                    return;
+                }
+            }
+        }
     }
-    ax = jetSki->leftDir.x;
-    ay = jetSki->leftDir.y;
-    az = jetSki->leftDir.z;
-    if (0.0f > AXIS_DOT(2) || 0.0f > AXIS_DOT(5) || 0.0f < AXIS_DOT(0) || 0.0f < AXIS_DOT(3)) {
-        goto reseed;
-    }
-    ax = jetSki->upDir.x;
-    ay = jetSki->upDir.y;
-    az = jetSki->upDir.z;
-    if (0.0f > AXIS_DOT(1) || 0.0f > AXIS_DOT(4) || 0.0f < AXIS_DOT(0) || 0.0f < AXIS_DOT(2) || 0.0f < AXIS_DOT(3) ||
-        0.0f < AXIS_DOT(5)) {
-        goto reseed;
-    }
-    ax = jetSki->forwardDir.x;
-    ay = jetSki->forwardDir.y;
-    az = jetSki->forwardDir.z;
-    if (0.0f > AXIS_DOT(3) || 0.0f > AXIS_DOT(4) || 0.0f > AXIS_DOT(5) || 0.0f < AXIS_DOT(0) || 0.0f < AXIS_DOT(1) ||
-        0.0f < AXIS_DOT(2)) {
-        goto reseed;
-    }
-    return;
 
-reseed:
     q = jetSki->hullPoints;
     for (i = 0; i < NUM_HULL_POINTS; i++) {
         f32 ox = HullLocalOffsets[i].x;
