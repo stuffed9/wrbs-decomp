@@ -8,7 +8,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-24 functions: 2 open, 2 improved, 20 stuck, 0 data-blocked.
+23 functions: 2 open, 2 improved, 19 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -19,7 +19,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnimData | BuildFallenPose | 150 | struct | 2 |  | 0x2500 | 9 | 2026-12-09 | stuck |  |  | registers only: skeleton must start after the lookup's mulli; replays in TODO; likely shares BuildHoldOnPose's cause |
 | wrEffects | UpdateJetSkiNozzleJet | 104 | struct | 2 |  | 0x8A0 | 12 | 2026-12-09 | stuck |  |  | registers only: original colouring valid on our graph, colour order differs (spread, p0.x); colours-loop frame lead in TODO |
 | wrSound | InitSound | 23 | struct | 3 |  | 0x1DC | 10 | 2026-12-09 | stuck |  |  | registers only: needs a value deleted after colouring (compiled-out print?); 3000 print variants swept |
-| wrMemCard | DrawMemCardMessageBox | 24 | struct | 4 |  | 0x1FC | 9 | 2026-12-07 | stuck | dead-carry-instruction |  | registers plus one kept copy; matches with a print repeating the alpha line's RHS, rejected by the user (2026-12-07) |
 | wave | WaveLinearizeTexData | 354 | struct | 4 |  | 0x4B4 | 9 | 2026-12-09 | stuck |  |  | registers plus a tie: load of src[i] generated after the address; Untile8 helper (309) rejected 2026-12-09 |
 | wrMain | main | 8 | struct | 4 |  | 0x600 | 9 | 2026-12-07 | stuck |  |  | NextGameState reload in RACE/REPLAY; PAL matched by CSE off or a kill per case; only a pragma or a cast store matches (fakematches) |
 | wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 |  | 0x150 | 9 | 2026-12-07 | stuck |  |  | registers only: difficulty/course propagated; two dead prints give 0 masked (fakematch) |
