@@ -5214,7 +5214,82 @@ VARIANTS = {'dz before savedExtraBlend': [('    f32 dx;\n    f32 dy;\n    f32 dz
                                 'jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;\n'
                                 '    dy = (pelvisJoint->y + (sy * follow + oy * (1.0f - follow))) - prevY;\n'
                                 '    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - '
-                                'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;\n')]}
+                                'jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;\n')],
+ 'rel spring x z y': [('    rel.y = (prevY + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);\n'
+                       '    rel.z = (prevZ + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);\n',
+                       '    rel.z = (prevZ + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);\n'
+                       '    rel.y = (prevY + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);\n')],
+ 'rel spring y x z after d': [('    rel.x = (prevX + dx) - 0.5 * (leftFoot->pos.x + rightFoot->pos.x);\n'
+                               '    rel.y = (prevY + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);\n',
+                               '    rel.y = (prevY + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);\n'
+                               '    rel.x = (prevX + dx) - 0.5 * (leftFoot->pos.x + rightFoot->pos.x);\n')],
+ 'k in one statement': [('    k *= k;\n    k *= SlipScale(jetSki, 0.4f);\n',
+                         '    k = k * k * SlipScale(jetSki, 0.4f);\n')],
+ 'k = k * k; k = k * slip': [('    k *= k;\n    k *= SlipScale(jetSki, 0.4f);\n',
+                              '    k = k * k;\n    k = k * SlipScale(jetSki, 0.4f);\n')],
+ 'pelvis offset in ox oy oz': [('    rel.x = slot->bones[BONE_PELVIS].pos.x - '
+                                'jetSki->riderJoints[JOINT_PELVIS].pos.x;\n'
+                                '    rel.y = slot->bones[BONE_PELVIS].pos.y - '
+                                'jetSki->riderJoints[JOINT_PELVIS].pos.y;\n'
+                                '    rel.z = slot->bones[BONE_PELVIS].pos.z - '
+                                'jetSki->riderJoints[JOINT_PELVIS].pos.z;\n',
+                                '    ox = slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x;\n'
+                                '    oy = slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y;\n'
+                                '    oz = slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z;\n'),
+                               ('0.9f * rel.x)', '0.9f * ox)'),
+                               ('rel.y * (1.0f - follow)', 'oy * (1.0f - follow)'),
+                               ('0.9f * rel.z)', '0.9f * oz)')],
+ 'pelvis offset in cx cy cz': [('    rel.x = slot->bones[BONE_PELVIS].pos.x - '
+                                'jetSki->riderJoints[JOINT_PELVIS].pos.x;\n'
+                                '    rel.y = slot->bones[BONE_PELVIS].pos.y - '
+                                'jetSki->riderJoints[JOINT_PELVIS].pos.y;\n'
+                                '    rel.z = slot->bones[BONE_PELVIS].pos.z - '
+                                'jetSki->riderJoints[JOINT_PELVIS].pos.z;\n',
+                                '    cx = slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x;\n'
+                                '    cy = slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y;\n'
+                                '    cz = slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z;\n'),
+                               ('0.9f * rel.x)', '0.9f * cx)'),
+                               ('rel.y * (1.0f - follow)', 'cy * (1.0f - follow)'),
+                               ('0.9f * rel.z)', '0.9f * cz)')],
+ 'pelvis offset in rx ry rz': [('    rel.x = slot->bones[BONE_PELVIS].pos.x - '
+                                'jetSki->riderJoints[JOINT_PELVIS].pos.x;\n'
+                                '    rel.y = slot->bones[BONE_PELVIS].pos.y - '
+                                'jetSki->riderJoints[JOINT_PELVIS].pos.y;\n'
+                                '    rel.z = slot->bones[BONE_PELVIS].pos.z - '
+                                'jetSki->riderJoints[JOINT_PELVIS].pos.z;\n',
+                                '    rx = slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x;\n'
+                                '    ry = slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y;\n'
+                                '    rz = slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z;\n'),
+                               ('0.9f * rel.x)', '0.9f * rx)'),
+                               ('rel.y * (1.0f - follow)', 'ry * (1.0f - follow)'),
+                               ('0.9f * rel.z)', '0.9f * rz)')],
+ 'pelvis offset written out': [('    rel.x = slot->bones[BONE_PELVIS].pos.x - '
+                                'jetSki->riderJoints[JOINT_PELVIS].pos.x;\n'
+                                '    rel.y = slot->bones[BONE_PELVIS].pos.y - '
+                                'jetSki->riderJoints[JOINT_PELVIS].pos.y;\n'
+                                '    rel.z = slot->bones[BONE_PELVIS].pos.z - '
+                                'jetSki->riderJoints[JOINT_PELVIS].pos.z;\n',
+                                ''),
+                               ('0.9f * rel.x)',
+                                '0.9f * (slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x))'),
+                               ('rel.y * (1.0f - follow)',
+                                '(slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - '
+                                'follow)'),
+                               ('0.9f * rel.z)',
+                                '0.9f * (slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z))')],
+ 'grip side declared after grip': [('    f32 gripSideX;\n'
+                                    '    f32 gripSideY;\n'
+                                    '    f32 gripSideZ;\n'
+                                    '    f32 gripX;\n'
+                                    '    f32 gripY;\n'
+                                    '    f32 gripZ;\n',
+                                    '    f32 gripX;\n'
+                                    '    f32 gripY;\n'
+                                    '    f32 gripZ;\n'
+                                    '    f32 gripSideX;\n'
+                                    '    f32 gripSideY;\n'
+                                    '    f32 gripSideZ;\n')],
+ 'keep before prevX': [('    f32 keep;\n', ''), ('    f32 prevX;\n', '    f32 keep;\n    f32 prevX;\n')]}
 
 TRIED = {'dz before savedExtraBlend': "2026-12-04: 233/52 against the source's 244/52; seeded from an earlier agent's scratch "
                               'file',
@@ -5261,7 +5336,7 @@ TRIED = {'dz before savedExtraBlend': "2026-12-04: 233/52 against the source's 2
  'one line': "2026-12-04: 244/52 against the source's 244/52; seeded from an earlier agent's scratch file",
  'one line zxy': "2026-12-04: 233/52 against the source's 244/52; seeded from an earlier agent's scratch file",
  'restLen before rel.y': "2026-12-04: 356/88 against the source's 244/52; seeded from an earlier agent's scratch file",
- 'rest': "2026-12-04: 555/414 against the source's 244/52; seeded from an earlier agent's scratch file",
+ 'rest': "2026-12-09: 394/401 against the source's 63/42; 2026-12-09, on the 63-line source",
  'rel': "2026-12-04: 584/419 against the source's 244/52; seeded from an earlier agent's scratch file",
  'mid2': "2026-12-04: 570/415 against the source's 244/52; seeded from an earlier agent's scratch file",
  'mid1': "2026-12-04: 521/417 against the source's 244/52; seeded from an earlier agent's scratch file",
@@ -5524,4 +5599,14 @@ TRIED = {'dz before savedExtraBlend': "2026-12-04: 233/52 against the source's 2
  'legs hint1 in floats hx hy hz, declared last': "2026-12-08: 175/76 against the source's 159/48",
  "spring offsets in ox oy oz (the original's operand order of oy * (1.0f - follow))": '2026-12-08: 159/48 against the '
                                                                                       "source's 154/45",
- 'spring oy only in a local': "2026-12-08: 159/48 against the source's 154/45"}
+ 'spring oy only in a local': "2026-12-08: 159/48 against the source's 154/45",
+ 'rel spring x z y': "2026-12-09: 73/37 against the source's 63/42; 2026-12-09, on the 63-line source",
+ 'rel spring y x z after d': "2026-12-09: 68/35 against the source's 63/42; 2026-12-09, on the 63-line source",
+ 'k in one statement': "2026-12-09: 72/42 against the source's 63/42; 2026-12-09, on the 63-line source",
+ 'k = k * k; k = k * slip': "2026-12-09: 68/42 against the source's 63/42; 2026-12-09, on the 63-line source",
+ 'pelvis offset in ox oy oz': "2026-12-09: 63/42 against the source's 63/42; 2026-12-09, on the 63-line source",
+ 'pelvis offset in cx cy cz': "2026-12-09: 63/42 against the source's 63/42; 2026-12-09, on the 63-line source",
+ 'pelvis offset in rx ry rz': "2026-12-09: 63/42 against the source's 63/42; 2026-12-09, on the 63-line source",
+ 'pelvis offset written out': "2026-12-09: 65/39 against the source's 63/42; 2026-12-09, on the 63-line source",
+ 'grip side declared after grip': "2026-12-09: 75/42 against the source's 63/42; 2026-12-09, on the 63-line source",
+ 'keep before prevX': "2026-12-09: 67/42 against the source's 63/42; 2026-12-09, on the 63-line source"}

@@ -391,68 +391,35 @@ static inline f32 LenSq(f32 x, f32 y, f32 z) {
     return x * x + y * y + z * z;
 }
 
-// TODO: nonmatching, 154 wrong lines; 45 differ with registers masked, nearly all the order
-// of the pelvis spring after ApplyRiderBobMaybe and of the hips of the leg IK. mwcc_sched.py: with the
-// original's registers the scheduler gives the original's order in both blocks, so the colouring is the cause.
-// rel in the order x, z, y is mwcc_sched.py's best order of the spring block (244 to 239, 52 to 45 masked);
-// of 3000 sampled orders of the lines from follow to restLen none does better. The band search (--bands 3000)
-// finds no renumbering that gives the registers, nor a link set: a value has another kind in the original, or
-// the graph differs. Tried on top of it, all worse or the same: the spring's sx, sy, sz as velocities vx, vy, vz
-// at every declaration place (so that the hips' offsets are first webs), dx *= k with the clamps reading dx,
-// follow read twice, the hints through wrAnim.c's KneeOffset, x, z, y orders elsewhere (cx, the spring step
-// and the hints), and the operand orders of dx, dy, dz (the IR puts the commuted sums back).
-// Before the call, rest before gain and invStiffness is the best of all 11340 statement orders, and with
-// pelvisJoint read in rest that block matches but for `addi r3, r24, 0x0` where the original has `mr`: ours
-// puts the copy next to the character index's rlwinm in the first scheduling (see "addi rX, rY, 0 vs mr" in
-// docs/matching/regalloc-parameters.md). pelvisJoint read in dx, dy and dz too is worse.
-// After the call, mwcc_sched.py finds no statement order that gives the original's; sy *= follow as a
-// statement after the call is worse, and so is a struct copy of the pelvis into a Vec. dz declared before dx
-// (anywhere) gives 278, not kept: nothing but the count for it.
-// No order of the hips' bases and offsets does better than y, z, x, and the hints in any other place are worse;
-// the cross products, the bases and the scaling by hipHalfWidth as separate statements are worse too.
-// hint1 as a Vec like hint0 (with the pelvis in three floats, to keep eight Vecs) took 3 lines off, and
-// lookBlend declared before keep 6.
-// dz declared before dx, with savedBlend after sz (the declaration order search's best), gives 230, not kept:
-// nothing but the count for it. mwcc_whatif.py: the first scheduling issuing dx's sum before dz's 0.9f product
-// (a pick by height) gives 224, 37 with registers masked.
+// TODO: nonmatching, 63 wrong lines (42 with registers masked), all but one in the pelvis spring's block after
+// ApplyRiderBobMaybe: its registers, and the order that the second scheduling gives with them (mwcc_sched.py: with
+// the original's registers our first scheduling becomes the original's order). mwcc_whatif.py: the original's
+// first scheduling issues dx's sum `0.1f * sx + 0.9f * rel.x` before dz's `0.9f * rel.z` product, which ours
+// picks first by height (49, 24 masked); no source change found does that, nor any of the 90 orders of dx..rel.z.
+// The graph edits say that in the original the 0.1f constant and 0.1f * sx don't live beside follow or the
+// rest length's partial sum, and the declaration order search finds nothing.
+// The other line: `addi r3, r24, 0x0` where the original has `mr` before the call: ours puts the copy next to the
+// character index's rlwinm in the first scheduling (see "addi rX, rY, 0 vs mr" in
+// docs/matching/regalloc-parameters.md); rest before gain and invStiffness is the best of all 11340 orders there.
+// 2026-12-09, from 154: rel's pelvis-to-feet statements in x, y, z order (the CSE temps of dx, dy, dz are made at
+// their first reuse there, 154 to 151); keep declared after sz (147); both legs' IK hints in floats declared after
+// the others, like BuildRegularPoseDolphinMode's hintx, hinty, hintz, and the hips' bases and offsets in x, y, z
+// order like the shoulders' (100); `k *= k; k *= SlipScale(...)` puts k, its square and the result in one
+// register (87); the hips' offsets and the grip's centre and offsets in their own locals (65); the pelvis offset
+// from its joint in rel before rel takes the pelvis relative to the feet, which gives the original's operand order
+// of `rel.y * (1.0f - follow)` (63). Any variable that is assigned again does (ox, cx, rx too); a new local keeps a
+// stack slot. The declaration places of the new locals are what the count allows (see the ledger).
 // The frame matches. The 0x50 bytes under the inline slots that no instruction touches are the dead temporaries
 // of the value inlines (two for each AbsF, one for fabsf, a double for fabs, one for SlipScale, one for each
 // LenSq in the shoulder loop's two ifs) and MaxF's two parameters, nested in RiderYawBlend. Measured: LenSq for
-// the length of cx, cy, cz changes the code (244 to 259), and LenSq on a Vec's fields leaves a slot per field
+// the length of cx, cy, cz or of rest changes the code, and LenSq on a Vec's fields leaves a slot per field
 // among the inline slots; a ClampF for the cx and cz clamps fills 8 bytes with the same code, but not for cy (the
 // original computes -lim * spring after the first compare, a CLAMP macro or the code written out).
 // The named slots are the eight Vecs and four scalars (stiffness, upScale, restLen, len): the ternaries for
 // stiffness and upScale give the original's registers (upScale as BuildRegularPoseDolphinMode's if/else
 // doesn't), and the unused length of mid2 goes to t (an unusedLen local would be one slot too many).
 // The shoulder loop keeps the inline sqrtf's copy only with one named sum (written twice it matches), and the
-// root of the forward and left lengths needs a reused local.
-// Hips: the original colours the bases and offsets before the right leg's hint (baseX f19, sx f17, baseY f20,
-// sy f18, hint1 f21 f25 f26), ours after. The hint in dx, dy, dz (or ox, oy, oz) gives hint1 f20 f21 f25 but 55
-// masked lines; in named floats 55 too, at any declaration place; the left hint's fields are folded into the call.
-// After the call: mwcc_whatif.py says the original's first scheduling also issues sy * follow before 0.1f * sx (a
-// tie, so by source order); `sy *= follow;` after follow does that, 238 lines but 55 masked (224 with dz+sb).
-// GC/1.0 and 1.1 give the same.
-// 2026-12-08: the spring's correction written into cx, cy, cz (`cx = dx - spring * rel.x;`, then `cx *= k;`)
-// instead of `dx -= spring * rel.x;` and `cx = dx * k;` took 239 to 166 (45 masked): dx keeps one value, which
-// renumbers the float graph. Tried on top of it, no better: own locals for the reused dx/sx/baseX/t/len/k webs
-// (handlebar, turn vector, hips, grip, shoulders, arms loop, chest; stretch, minLen/maxLen, scale, a crouch
-// local, the bob result), gain/invStiffness/follow/lift/maxLenSq written out, maxLen as a local, prevX...
-// read from the pelvis instead, prev as a Vec swapped with another Vec, the dead mid2 length in other locals,
-// the hips as an inline helper (8 more bytes of frame) or a block, the hip offsets in `side`, the arms' hints
-// in floats, and 1500 orders of the lines from follow to restLen (see the ledger). The band search before it
-// still found no renumbering; mwcc_sched.py's verdicts are unchanged.
-// 2026-12-08, later: a comparison of the expression trees of each block (masked counts can't see the operands
-// of a commutative op swapped) found two differences, and no other in the function. extraBlend's division by 8
-// was written as `* 0.125f` (the original's fmuls has the constant second); fixed, 166 to 157. And the original
-// multiplies the pelvis offset by (1.0f - follow) in that order: with locals `oy = slot->bones[...].y - ...`
-// (and ox, oz) the trees match, but the count goes to 162 and 48 masked (159 with savedBlend after sz), so it is
-// not kept; written out, the front end swaps the operands (the difference costs more than 1.0f - follow).
-// savedBlend declared after sz gives it f17, the original's (157 to 154, the same masked).
-// Tried, no better (see the ledger): the legs' hint1 in fresh floats at every declaration place (at best
-// 158, 51 masked), the hips' bases and offsets in each order, RiderYawBlend's return as if/else, every swap of two of
-// the eight Vecs, 3000 more orders of the spring block, and fresh locals for the spring's offsets (they keep
-// frame slots). mwcc_explain.py: the original colours the hips' sx, sy, baseX, baseY before hint1; the 0.1f
-// constant is a degree-34 node in ours, coloured in the second pass.
+// root of the forward and left lengths needs a reused local. GC/1.0 and 1.1 give the same.
 void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     const f32 (*pelvisSpring)[8] = PelvisSpringParams; // the original sets its address up first
     f32 blend;
@@ -488,7 +455,6 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     f32 invStiffness;
     f32 gain;
     f32 lookBlend;
-    f32 keep;
     Vec side;
     f32 prevX;
     f32 prevY;
@@ -498,7 +464,11 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     f32 sx;
     f32 sy;
     f32 sz;
+    f32 keep;
     f32 savedBlend;
+    f32 hipX;
+    f32 hipY;
+    f32 hipZ;
     f32 rx;
     f32 ry;
     f32 rz;
@@ -532,6 +502,18 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     f32 sinA;
     f32 cosA;
     f32 k;
+    f32 leftHintX;
+    f32 leftHintY;
+    f32 leftHintZ;
+    f32 rightHintX;
+    f32 rightHintY;
+    f32 rightHintZ;
+    f32 gripSideX;
+    f32 gripSideY;
+    f32 gripSideZ;
+    f32 gripX;
+    f32 gripY;
+    f32 gripZ;
 
     ComputeRiderLeanPoseBlendMaybe(playerId, &keyA, &keyB, &blend, &extraKey, &extraBlend);
     UpdateLookAtNearestRacerMaybe(playerId);
@@ -654,12 +636,15 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     prevX = pelvis->pos.x;
     prevY = pelvis->pos.y;
     prevZ = pelvis->pos.z;
-    dx = (pelvisJoint->x + (0.1f * sx + 0.9f * (slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x))) - prevX;
-    dy = (pelvisJoint->y + (sy * follow + (slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y) * (1.0f - follow))) - prevY;
-    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * (slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z))) - prevZ;
+    rel.x = slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x;
+    rel.y = slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y;
+    rel.z = slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z;
+    dx = (pelvisJoint->x + (0.1f * sx + 0.9f * rel.x)) - prevX;
+    dy = (pelvisJoint->y + (sy * follow + rel.y * (1.0f - follow))) - prevY;
+    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * rel.z)) - prevZ;
     rel.x = (prevX + dx) - 0.5 * (leftFoot->pos.x + rightFoot->pos.x);
-    rel.z = (prevZ + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);
     rel.y = (prevY + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);
+    rel.z = (prevZ + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);
     restLen = sqrtf(rest.x * rest.x + rest.y * rest.y + rest.z * rest.z);
     len = sqrtf(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z);
     t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);
@@ -683,7 +668,8 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
             k = 1.0f;
         }
     }
-    k = k * k * SlipScale(jetSki, 0.4f);
+    k *= k;
+    k *= SlipScale(jetSki, 0.4f);
     cx *= k;
     cy *= k;
     cz *= k;
@@ -747,30 +733,30 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     BLEND_KEY_POSES(BONE_RIGHT_SHIN);
 
     // The legs: the hips on each side of the pelvis, then the knees from IK
-    hint1.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);
-    hint1.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);
-    hint1.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);
-    hint0.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + slot->bones[BONE_LEFT_FOOT].pos.x);
-    hint0.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + slot->bones[BONE_LEFT_FOOT].pos.y);
-    hint0.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + slot->bones[BONE_LEFT_FOOT].pos.z);
+    rightHintX = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);
+    rightHintY = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);
+    rightHintZ = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);
+    leftHintX = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + slot->bones[BONE_LEFT_FOOT].pos.x);
+    leftHintY = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + slot->bones[BONE_LEFT_FOOT].pos.y);
+    leftHintZ = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + slot->bones[BONE_LEFT_FOOT].pos.z);
+    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * DIMS.pelvisToHipLine;
     baseY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y * DIMS.pelvisToHipLine;
     baseZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z * DIMS.pelvisToHipLine;
-    baseX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x * DIMS.pelvisToHipLine;
-    sy = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);
-    sz = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);
-    sx = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.z - slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.y);
-    slot->bones[BONE_LEFT_THIGH].pos.x = baseX + sx;
-    slot->bones[BONE_LEFT_THIGH].pos.y = baseY + sy;
-    slot->bones[BONE_LEFT_THIGH].pos.z = baseZ + sz;
-    slot->bones[BONE_RIGHT_THIGH].pos.x = baseX - sx;
-    slot->bones[BONE_RIGHT_THIGH].pos.y = baseY - sy;
-    slot->bones[BONE_RIGHT_THIGH].pos.z = baseZ - sz;
+    hipX = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.z - slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.y);
+    hipY = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z);
+    hipZ = DIMS.hipHalfWidth * (slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x);
+    slot->bones[BONE_LEFT_THIGH].pos.x = baseX + hipX;
+    slot->bones[BONE_LEFT_THIGH].pos.y = baseY + hipY;
+    slot->bones[BONE_LEFT_THIGH].pos.z = baseZ + hipZ;
+    slot->bones[BONE_RIGHT_THIGH].pos.x = baseX - hipX;
+    slot->bones[BONE_RIGHT_THIGH].pos.y = baseY - hipY;
+    slot->bones[BONE_RIGHT_THIGH].pos.z = baseZ - hipZ;
     SolveTwoBoneIkMaybe(&slot->bones[BONE_LEFT_SHIN].pos.x, &slot->bones[BONE_LEFT_SHIN].pos.y, &slot->bones[BONE_LEFT_SHIN].pos.z, slot->bones[BONE_LEFT_THIGH].pos.x,
                         slot->bones[BONE_LEFT_THIGH].pos.y, slot->bones[BONE_LEFT_THIGH].pos.z, slot->bones[BONE_LEFT_FOOT].pos.x, slot->bones[BONE_LEFT_FOOT].pos.y,
-                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, hint0.x, hint0.y, hint0.z);
+                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, leftHintX, leftHintY, leftHintZ);
     SolveTwoBoneIkMaybe(&slot->bones[BONE_RIGHT_SHIN].pos.x, &slot->bones[BONE_RIGHT_SHIN].pos.y, &slot->bones[BONE_RIGHT_SHIN].pos.z, slot->bones[BONE_RIGHT_THIGH].pos.x,
                         slot->bones[BONE_RIGHT_THIGH].pos.y, slot->bones[BONE_RIGHT_THIGH].pos.z, slot->bones[BONE_RIGHT_FOOT].pos.x, slot->bones[BONE_RIGHT_FOOT].pos.y,
-                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, hint1.x, hint1.y, hint1.z);
+                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, rightHintX, rightHintY, rightHintZ);
     VEC3_SUB(slot->bones[BONE_LEFT_THIGH].dir, slot->bones[BONE_LEFT_SHIN].pos, slot->bones[BONE_LEFT_THIGH].pos);
     OrthonormalizeBoneFrame(&slot->bones[BONE_LEFT_THIGH]);
     VEC3_SUB(slot->bones[BONE_LEFT_SHIN].dir, slot->bones[BONE_LEFT_FOOT].pos, slot->bones[BONE_LEFT_SHIN].pos);
@@ -792,16 +778,16 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         slot->bones[BONE_RIGHT_HAND].dir.z = slot->bones[BONE_HANDLEBAR].up.y * slot->bones[BONE_HANDLEBAR].dir.x - slot->bones[BONE_HANDLEBAR].up.x * slot->bones[BONE_HANDLEBAR].dir.y;
     }
     t = DIMS.gripOffset + DIMS.handLength;
-    baseX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;
-    baseY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;
-    baseZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;
-    sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;
-    sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;
-    sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;
+    gripX = slot->bones[BONE_HANDLEBAR].pos.x - t * slot->bones[BONE_LEFT_HAND].dir.x;
+    gripY = slot->bones[BONE_HANDLEBAR].pos.y - t * slot->bones[BONE_LEFT_HAND].dir.y;
+    gripZ = slot->bones[BONE_HANDLEBAR].pos.z - t * slot->bones[BONE_LEFT_HAND].dir.z;
+    gripSideX = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;
+    gripSideY = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;
+    gripSideZ = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;
     if (jetSki->riderJoints[JOINT_LEFT_FINGERS].mode == 2) {
-        slot->bones[BONE_LEFT_HAND].pos.x = baseX + sx;
-        slot->bones[BONE_LEFT_HAND].pos.y = baseY + sy;
-        slot->bones[BONE_LEFT_HAND].pos.z = baseZ + sz;
+        slot->bones[BONE_LEFT_HAND].pos.x = gripX + gripSideX;
+        slot->bones[BONE_LEFT_HAND].pos.y = gripY + gripSideY;
+        slot->bones[BONE_LEFT_HAND].pos.z = gripZ + gripSideZ;
         VEC3_SET(slot->bones[BONE_LEFT_HAND].up, slot->bones[BONE_HANDLEBAR].up);
     } else {
         BLEND_KEY_POSES(BONE_LEFT_HAND);
@@ -810,9 +796,9 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         slot->bones[BONE_LEFT_HAND].pos.z += cz;
     }
     if (jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode == 3) {
-        slot->bones[BONE_RIGHT_HAND].pos.x = baseX - sx;
-        slot->bones[BONE_RIGHT_HAND].pos.y = baseY - sy;
-        slot->bones[BONE_RIGHT_HAND].pos.z = baseZ - sz;
+        slot->bones[BONE_RIGHT_HAND].pos.x = gripX - gripSideX;
+        slot->bones[BONE_RIGHT_HAND].pos.y = gripY - gripSideY;
+        slot->bones[BONE_RIGHT_HAND].pos.z = gripZ - gripSideZ;
         VEC3_SET(slot->bones[BONE_RIGHT_HAND].up, slot->bones[BONE_HANDLEBAR].up);
     } else {
         BLEND_KEY_POSES(BONE_RIGHT_HAND);
