@@ -40,6 +40,8 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c`, `IROUseDef.c` and `TOC.c`
   In 243 of our explain reports (418 colourings) every graph had its kinds in this order, each kind one contiguous run.
   So a source change that keeps every value's kind can only renumber a value inside its own band: a value needed in another band is a value of another kind (a named local where the original has an expression, or the reverse), which `mwcc_explain.py --bands` checks (see [tools.md](tools.md)).
 - **Inside an inlined helper the order flips**: its last-declared local gets the highest register.
+- **An inlined helper's locals are `@` objects numbered after the IR's CSE temps**, which the IR creates later and prepends to the local list, so they are coloured after the CSE temps and the named locals of their simplify pass.
+  Seen here: WaveLinearizeTexData's loop moved into an inline helper took `i` from the named locals (coloured fifth, `r3`) to after the CSE temps (`r10`; the original's is `r23`), 354 to 309 wrong lines, registers only (not solved; the helper was rejected as source on 2026-12-09, since the count was its only evidence).
 - **A reused variable starts a new web at each assignment, and the later webs rank like temps** (`split_variable_range` in `IROUseDef.c`).
   To lower a value's priority, give it its own variable; to raise it, reuse one, but only when both values fit the variable's name (see Fakematches in `CLAUDE.md`).
   Two webs keep the name: the one read before any assignment (from the function's entry), if there is one, and the one visited last; webs are visited from the latest assignment in the code backwards, so that is usually the first web in the code (`fn_00459420` in `IROUseDef.c`).

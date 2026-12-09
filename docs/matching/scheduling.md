@@ -91,7 +91,7 @@ From `Scheduler.c`, `MachineSimulation603.c` and `PCodeInfo.c` in refs/mwcc, che
   The exception is `emit_binary_fpr_instruction`'s: it evaluates the right operand first when that holds a call.
   An inline helper with the right operands as its arguments and the left ones in its body does generate the right ones first, but each expression argument leaves a frame slot (see [stack-frame-inlines.md](stack-frame-inlines.md)): 0x18 more frame for two dot products in SolveHandlebarPoleJointsMaybe.
 - **A store's address can't be generated before its value's load in one statement**: `generate_assignment` (`InstrSelection.c`) generates the right side of an integer store first.
-  Seen in WaveLinearizeTexData, where `tmp + i` goes 3 lines early in the unrolled body (not solved).
+  Seen in WaveLinearizeTexData, where `tmp + i` goes 3 lines early in the unrolled body, and its remainder loop colours the loaded value before every address temp, as if emitted last (not solved; its `TODO` lists what was tried).
 
 ## Blocks
 

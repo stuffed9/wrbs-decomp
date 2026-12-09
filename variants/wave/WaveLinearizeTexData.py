@@ -336,7 +336,1176 @@ VARIANTS = {'deref_tmp': [('= tmp[i];', '= *(tmp + i);')],
  'row distributed': [('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
                       '(width / 8)) * 4) * width) = tmp[i];\n',
                       '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8) * width + ((i / '
-                      '32) / (width / 8)) * 4 * width) = tmp[i];\n')]}
+                      '32) / (width / 8)) * 4 * width) = tmp[i];\n')],
+ 'xy_ptr_x_yw_xy_top_ixy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 x;\n    s32 y;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        *(dst + x + y * width) = src[i];\n')],
+ 'xy_ptr_x_yw_xy_top_xyi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 x;\n    s32 y;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        *(dst + x + y * width) = src[i];\n')],
+ 'xy_ptr_x_yw_xy_top_iyx': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 y;\n    s32 x;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        *(dst + x + y * width) = src[i];\n')],
+ 'xy_ptr_x_yw_xy_top_yxi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 y;\n    s32 x;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        *(dst + x + y * width) = src[i];\n')],
+ 'xy_ptr_x_yw_xy_block_ixy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                               '    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                              ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / '
+                               '32) / (width / 8)) * 4) * width) = src[i];\n',
+                               '        s32 x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                               '        s32 y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                               '        *(dst + x + y * width) = src[i];\n')],
+ 'xy_ptr_x_yw_yx_top_ixy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 x;\n    s32 y;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        *(dst + x + y * width) = src[i];\n')],
+ 'xy_ptr_x_yw_yx_top_xyi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 x;\n    s32 y;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        *(dst + x + y * width) = src[i];\n')],
+ 'xy_ptr_x_yw_yx_top_iyx': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 y;\n    s32 x;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        *(dst + x + y * width) = src[i];\n')],
+ 'xy_ptr_x_yw_yx_top_yxi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 y;\n    s32 x;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        *(dst + x + y * width) = src[i];\n')],
+ 'xy_ptr_x_yw_yx_block_iyx': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                               '    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                              ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / '
+                               '32) / (width / 8)) * 4) * width) = src[i];\n',
+                               '        s32 y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                               '        s32 x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                               '        *(dst + x + y * width) = src[i];\n')],
+ 'xy_idx_x_yw_xy_top_ixy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 x;\n    s32 y;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        dst[x + y * width] = src[i];\n')],
+ 'xy_idx_x_yw_xy_top_xyi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 x;\n    s32 y;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        dst[x + y * width] = src[i];\n')],
+ 'xy_idx_x_yw_xy_top_iyx': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 y;\n    s32 x;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        dst[x + y * width] = src[i];\n')],
+ 'xy_idx_x_yw_xy_top_yxi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 y;\n    s32 x;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        dst[x + y * width] = src[i];\n')],
+ 'xy_idx_x_yw_xy_block_ixy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                               '    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                              ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / '
+                               '32) / (width / 8)) * 4) * width) = src[i];\n',
+                               '        s32 x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                               '        s32 y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                               '        dst[x + y * width] = src[i];\n')],
+ 'xy_idx_x_yw_yx_top_ixy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 x;\n    s32 y;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        dst[x + y * width] = src[i];\n')],
+ 'xy_idx_x_yw_yx_top_xyi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 x;\n    s32 y;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        dst[x + y * width] = src[i];\n')],
+ 'xy_idx_x_yw_yx_top_iyx': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 y;\n    s32 x;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        dst[x + y * width] = src[i];\n')],
+ 'xy_idx_x_yw_yx_top_yxi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 y;\n    s32 x;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        dst[x + y * width] = src[i];\n')],
+ 'xy_idx_x_yw_yx_block_iyx': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                               '    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                              ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / '
+                               '32) / (width / 8)) * 4) * width) = src[i];\n',
+                               '        s32 y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                               '        s32 x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                               '        dst[x + y * width] = src[i];\n')],
+ 'xy_idx_yw_x_xy_top_ixy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 x;\n    s32 y;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        dst[y * width + x] = src[i];\n')],
+ 'xy_idx_yw_x_xy_top_xyi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 x;\n    s32 y;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        dst[y * width + x] = src[i];\n')],
+ 'xy_idx_yw_x_xy_top_iyx': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 y;\n    s32 x;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        dst[y * width + x] = src[i];\n')],
+ 'xy_idx_yw_x_xy_top_yxi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 y;\n    s32 x;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        dst[y * width + x] = src[i];\n')],
+ 'xy_idx_yw_x_xy_block_ixy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                               '    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                              ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / '
+                               '32) / (width / 8)) * 4) * width) = src[i];\n',
+                               '        s32 x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                               '        s32 y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                               '        dst[y * width + x] = src[i];\n')],
+ 'xy_idx_yw_x_yx_top_ixy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 x;\n    s32 y;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        dst[y * width + x] = src[i];\n')],
+ 'xy_idx_yw_x_yx_top_xyi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 x;\n    s32 y;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        dst[y * width + x] = src[i];\n')],
+ 'xy_idx_yw_x_yx_top_iyx': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 y;\n    s32 x;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        dst[y * width + x] = src[i];\n')],
+ 'xy_idx_yw_x_yx_top_yxi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 y;\n    s32 x;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        dst[y * width + x] = src[i];\n')],
+ 'xy_idx_yw_x_yx_block_iyx': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                               '    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                              ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / '
+                               '32) / (width / 8)) * 4) * width) = src[i];\n',
+                               '        s32 y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                               '        s32 x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                               '        dst[y * width + x] = src[i];\n')],
+ 'xy_ptr_yw_x_xy_top_ixy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 x;\n    s32 y;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        *(dst + y * width + x) = src[i];\n')],
+ 'xy_ptr_yw_x_xy_top_xyi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 x;\n    s32 y;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        *(dst + y * width + x) = src[i];\n')],
+ 'xy_ptr_yw_x_xy_top_iyx': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 y;\n    s32 x;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        *(dst + y * width + x) = src[i];\n')],
+ 'xy_ptr_yw_x_xy_top_yxi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 y;\n    s32 x;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        *(dst + y * width + x) = src[i];\n')],
+ 'xy_ptr_yw_x_xy_block_ixy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                               '    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                              ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / '
+                               '32) / (width / 8)) * 4) * width) = src[i];\n',
+                               '        s32 x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                               '        s32 y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                               '        *(dst + y * width + x) = src[i];\n')],
+ 'xy_ptr_yw_x_yx_top_ixy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 x;\n    s32 y;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        *(dst + y * width + x) = src[i];\n')],
+ 'xy_ptr_yw_x_yx_top_xyi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 x;\n    s32 y;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        *(dst + y * width + x) = src[i];\n')],
+ 'xy_ptr_yw_x_yx_top_iyx': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 y;\n    s32 x;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        *(dst + y * width + x) = src[i];\n')],
+ 'xy_ptr_yw_x_yx_top_yxi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 y;\n    s32 x;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        *(dst + y * width + x) = src[i];\n')],
+ 'xy_ptr_yw_x_yx_block_iyx': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                               '    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                              ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / '
+                               '32) / (width / 8)) * 4) * width) = src[i];\n',
+                               '        s32 y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                               '        s32 x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                               '        *(dst + y * width + x) = src[i];\n')],
+ 'xy_idx_wy_x_xy_top_ixy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 x;\n    s32 y;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        dst[width * y + x] = src[i];\n')],
+ 'xy_idx_wy_x_xy_top_xyi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 x;\n    s32 y;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        dst[width * y + x] = src[i];\n')],
+ 'xy_idx_wy_x_xy_top_iyx': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 y;\n    s32 x;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        dst[width * y + x] = src[i];\n')],
+ 'xy_idx_wy_x_xy_top_yxi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 y;\n    s32 x;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        dst[width * y + x] = src[i];\n')],
+ 'xy_idx_wy_x_xy_block_ixy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                               '    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                              ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / '
+                               '32) / (width / 8)) * 4) * width) = src[i];\n',
+                               '        s32 x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                               '        s32 y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                               '        dst[width * y + x] = src[i];\n')],
+ 'xy_idx_wy_x_yx_top_ixy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 x;\n    s32 y;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        dst[width * y + x] = src[i];\n')],
+ 'xy_idx_wy_x_yx_top_xyi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 x;\n    s32 y;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        dst[width * y + x] = src[i];\n')],
+ 'xy_idx_wy_x_yx_top_iyx': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 i;\n    s32 y;\n    s32 x;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        dst[width * y + x] = src[i];\n')],
+ 'xy_idx_wy_x_yx_top_yxi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                             '    s32 y;\n    s32 x;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                             '/ (width / 8)) * 4) * width) = src[i];\n',
+                             '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                             '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                             '        dst[width * y + x] = src[i];\n')],
+ 'xy_idx_wy_x_yx_block_iyx': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                               '    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                              ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / '
+                               '32) / (width / 8)) * 4) * width) = src[i];\n',
+                               '        s32 y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                               '        s32 x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                               '        dst[width * y + x] = src[i];\n')],
+ 'y_ptr_iy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+               '    s32 i;\n    s32 y;\n\n    for (i = 0; i < size; i++) {\n'),
+              ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + y * width) = src[i];\n')],
+ 'y_ptr_yi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+               '    s32 y;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+              ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + y * width) = src[i];\n')],
+ 'y_idx_iy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+               '    s32 i;\n    s32 y;\n\n    for (i = 0; i < size; i++) {\n'),
+              ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+               '        dst[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + y * width] = src[i];\n')],
+ 'y_idx_yi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+               '    s32 y;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+              ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+               '        dst[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + y * width] = src[i];\n')],
+ 'y_idx_yfirst_iy': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                      '    s32 i;\n    s32 y;\n\n    for (i = 0; i < size; i++) {\n'),
+                     ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                      '(width / 8)) * 4) * width) = src[i];\n',
+                      '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                      '        dst[y * width + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8] = src[i];\n')],
+ 'y_idx_yfirst_yi': [('    s32 i;\n\n    for (i = 0; i < size; i++) {\n',
+                      '    s32 y;\n    s32 i;\n\n    for (i = 0; i < size; i++) {\n'),
+                     ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                      '(width / 8)) * 4) * width) = src[i];\n',
+                      '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                      '        dst[y * width + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8] = src[i];\n')],
+ 'off_xyw_ptr': [('static inline void Untile8(',
+                  'static inline s32 TexelOffset(s32 x, s32 y, s32 width) {\n'
+                  '    return x + y * width;\n'
+                  '}\n'
+                  '\n'
+                  'static inline void Untile8('),
+                 ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                  '8)) * 4) * width) = src[i];\n',
+                  '        *(dst + TexelOffset((i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) / '
+                  '(width / 8)) * 4, width)) = src[i];\n')],
+ 'off_xyw_idx': [('static inline void Untile8(',
+                  'static inline s32 TexelOffset(s32 x, s32 y, s32 width) {\n'
+                  '    return x + y * width;\n'
+                  '}\n'
+                  '\n'
+                  'static inline void Untile8('),
+                 ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                  '8)) * 4) * width) = src[i];\n',
+                  '        dst[TexelOffset((i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) / '
+                  '(width / 8)) * 4, width)] = src[i];\n')],
+ 'off_xyw_ywx': [('static inline void Untile8(',
+                  'static inline s32 TexelOffset(s32 x, s32 y, s32 width) {\n'
+                  '    return y * width + x;\n'
+                  '}\n'
+                  '\n'
+                  'static inline void Untile8('),
+                 ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                  '8)) * 4) * width) = src[i];\n',
+                  '        dst[TexelOffset((i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) / '
+                  '(width / 8)) * 4, width)] = src[i];\n')],
+ 'ptr_fn': [('static inline void Untile8(',
+             'static inline u8* TexelPtr(u8* p, s32 x, s32 y, s32 width) {\n'
+             '    return p + x + y * width;\n'
+             '}\n'
+             '\n'
+             'static inline void Untile8('),
+            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+             '4) * width) = src[i];\n',
+             '        *TexelPtr(dst, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) / (width / '
+             '8)) * 4, width) = src[i];\n')],
+ 'ptr_fn2': [('static inline void Untile8(',
+              'static inline u8* TexelPtr(u8* p, s32 x, s32 y, s32 width) {\n'
+              '    return &p[x + y * width];\n'
+              '}\n'
+              '\n'
+              'static inline void Untile8('),
+             ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+              '* 4) * width) = src[i];\n',
+              '        *TexelPtr(dst, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) / (width / '
+              '8)) * 4, width) = src[i];\n')],
+ 'row_fn': [('static inline void Untile8(',
+             'static inline s32 RowOffset(s32 y, s32 width) {\n'
+             '    return y * width;\n'
+             '}\n'
+             '\n'
+             'static inline void Untile8('),
+            ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+             '4) * width) = src[i];\n',
+             '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + RowOffset((i % 32) / 8 + ((i / 32) / '
+             '(width / 8)) * 4, width)) = src[i];\n')],
+ 'tp_itp_tp': [('    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = src[i];\n',
+                '    s32 i;\n'
+                '    s32 tile;\n'
+                '    s32 pos;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        tile = i / 32;\n'
+                '        pos = i % 32;\n'
+                '        *(dst + pos % 8 + (tile % (width / 8)) * 8 + (pos / 8 + (tile / (width / 8)) * 4) * width) = '
+                'src[i];\n')],
+ 'tp_itp_pt': [('    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = src[i];\n',
+                '    s32 i;\n'
+                '    s32 tile;\n'
+                '    s32 pos;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        pos = i % 32;\n'
+                '        tile = i / 32;\n'
+                '        *(dst + pos % 8 + (tile % (width / 8)) * 8 + (pos / 8 + (tile / (width / 8)) * 4) * width) = '
+                'src[i];\n')],
+ 't_itp': [('    s32 i;\n'
+            '\n'
+            '    for (i = 0; i < size; i++) {\n'
+            '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+            '4) * width) = src[i];\n',
+            '    s32 i;\n'
+            '    s32 tile;\n'
+            '\n'
+            '    for (i = 0; i < size; i++) {\n'
+            '        tile = i / 32;\n'
+            '        *(dst + (i % 32) % 8 + (tile % (width / 8)) * 8 + ((i % 32) / 8 + (tile / (width / 8)) * 4) * '
+            'width) = src[i];\n')],
+ 'p_itp': [('    s32 i;\n'
+            '\n'
+            '    for (i = 0; i < size; i++) {\n'
+            '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+            '4) * width) = src[i];\n',
+            '    s32 i;\n'
+            '    s32 pos;\n'
+            '\n'
+            '    for (i = 0; i < size; i++) {\n'
+            '        pos = i % 32;\n'
+            '        *(dst + pos % 8 + ((i / 32) % (width / 8)) * 8 + (pos / 8 + ((i / 32) / (width / 8)) * 4) * '
+            'width) = src[i];\n')],
+ 'tp_ipt_tp': [('    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = src[i];\n',
+                '    s32 i;\n'
+                '    s32 pos;\n'
+                '    s32 tile;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        tile = i / 32;\n'
+                '        pos = i % 32;\n'
+                '        *(dst + pos % 8 + (tile % (width / 8)) * 8 + (pos / 8 + (tile / (width / 8)) * 4) * width) = '
+                'src[i];\n')],
+ 'tp_ipt_pt': [('    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = src[i];\n',
+                '    s32 i;\n'
+                '    s32 pos;\n'
+                '    s32 tile;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        pos = i % 32;\n'
+                '        tile = i / 32;\n'
+                '        *(dst + pos % 8 + (tile % (width / 8)) * 8 + (pos / 8 + (tile / (width / 8)) * 4) * width) = '
+                'src[i];\n')],
+ 'tp_tip_tp': [('    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = src[i];\n',
+                '    s32 tile;\n'
+                '    s32 i;\n'
+                '    s32 pos;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        tile = i / 32;\n'
+                '        pos = i % 32;\n'
+                '        *(dst + pos % 8 + (tile % (width / 8)) * 8 + (pos / 8 + (tile / (width / 8)) * 4) * width) = '
+                'src[i];\n')],
+ 'tp_tip_pt': [('    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = src[i];\n',
+                '    s32 tile;\n'
+                '    s32 i;\n'
+                '    s32 pos;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        pos = i % 32;\n'
+                '        tile = i / 32;\n'
+                '        *(dst + pos % 8 + (tile % (width / 8)) * 8 + (pos / 8 + (tile / (width / 8)) * 4) * width) = '
+                'src[i];\n')],
+ 't_tip': [('    s32 i;\n'
+            '\n'
+            '    for (i = 0; i < size; i++) {\n'
+            '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+            '4) * width) = src[i];\n',
+            '    s32 tile;\n'
+            '    s32 i;\n'
+            '\n'
+            '    for (i = 0; i < size; i++) {\n'
+            '        tile = i / 32;\n'
+            '        *(dst + (i % 32) % 8 + (tile % (width / 8)) * 8 + ((i % 32) / 8 + (tile / (width / 8)) * 4) * '
+            'width) = src[i];\n')],
+ 'tp_tpi_tp': [('    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = src[i];\n',
+                '    s32 tile;\n'
+                '    s32 pos;\n'
+                '    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        tile = i / 32;\n'
+                '        pos = i % 32;\n'
+                '        *(dst + pos % 8 + (tile % (width / 8)) * 8 + (pos / 8 + (tile / (width / 8)) * 4) * width) = '
+                'src[i];\n')],
+ 'tp_tpi_pt': [('    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = src[i];\n',
+                '    s32 tile;\n'
+                '    s32 pos;\n'
+                '    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        pos = i % 32;\n'
+                '        tile = i / 32;\n'
+                '        *(dst + pos % 8 + (tile % (width / 8)) * 8 + (pos / 8 + (tile / (width / 8)) * 4) * width) = '
+                'src[i];\n')],
+ 'p_tpi': [('    s32 i;\n'
+            '\n'
+            '    for (i = 0; i < size; i++) {\n'
+            '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+            '4) * width) = src[i];\n',
+            '    s32 pos;\n'
+            '    s32 i;\n'
+            '\n'
+            '    for (i = 0; i < size; i++) {\n'
+            '        pos = i % 32;\n'
+            '        *(dst + pos % 8 + ((i / 32) % (width / 8)) * 8 + (pos / 8 + ((i / 32) / (width / 8)) * 4) * '
+            'width) = src[i];\n')],
+ 'tp_pit_tp': [('    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = src[i];\n',
+                '    s32 pos;\n'
+                '    s32 i;\n'
+                '    s32 tile;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        tile = i / 32;\n'
+                '        pos = i % 32;\n'
+                '        *(dst + pos % 8 + (tile % (width / 8)) * 8 + (pos / 8 + (tile / (width / 8)) * 4) * width) = '
+                'src[i];\n')],
+ 'tp_pit_pt': [('    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = src[i];\n',
+                '    s32 pos;\n'
+                '    s32 i;\n'
+                '    s32 tile;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        pos = i % 32;\n'
+                '        tile = i / 32;\n'
+                '        *(dst + pos % 8 + (tile % (width / 8)) * 8 + (pos / 8 + (tile / (width / 8)) * 4) * width) = '
+                'src[i];\n')],
+ 'tp_pti_tp': [('    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = src[i];\n',
+                '    s32 pos;\n'
+                '    s32 tile;\n'
+                '    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        tile = i / 32;\n'
+                '        pos = i % 32;\n'
+                '        *(dst + pos % 8 + (tile % (width / 8)) * 8 + (pos / 8 + (tile / (width / 8)) * 4) * width) = '
+                'src[i];\n')],
+ 'tp_pti_pt': [('    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = src[i];\n',
+                '    s32 pos;\n'
+                '    s32 tile;\n'
+                '    s32 i;\n'
+                '\n'
+                '    for (i = 0; i < size; i++) {\n'
+                '        pos = i % 32;\n'
+                '        tile = i / 32;\n'
+                '        *(dst + pos % 8 + (tile % (width / 8)) * 8 + (pos / 8 + (tile / (width / 8)) * 4) * width) = '
+                'src[i];\n')],
+ 'tpq_itpq': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 i;\n'
+               '    s32 tile;\n'
+               '    s32 pos;\n'
+               '    s32 ty;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_itqp': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 i;\n'
+               '    s32 tile;\n'
+               '    s32 ty;\n'
+               '    s32 pos;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_iptq': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 i;\n'
+               '    s32 pos;\n'
+               '    s32 tile;\n'
+               '    s32 ty;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_ipqt': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 i;\n'
+               '    s32 pos;\n'
+               '    s32 ty;\n'
+               '    s32 tile;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_iqtp': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 i;\n'
+               '    s32 ty;\n'
+               '    s32 tile;\n'
+               '    s32 pos;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_iqpt': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 i;\n'
+               '    s32 ty;\n'
+               '    s32 pos;\n'
+               '    s32 tile;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_tipq': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 tile;\n'
+               '    s32 i;\n'
+               '    s32 pos;\n'
+               '    s32 ty;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_tiqp': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 tile;\n'
+               '    s32 i;\n'
+               '    s32 ty;\n'
+               '    s32 pos;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_tpiq': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 tile;\n'
+               '    s32 pos;\n'
+               '    s32 i;\n'
+               '    s32 ty;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_tpqi': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 tile;\n'
+               '    s32 pos;\n'
+               '    s32 ty;\n'
+               '    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_tqip': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 tile;\n'
+               '    s32 ty;\n'
+               '    s32 i;\n'
+               '    s32 pos;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_tqpi': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 tile;\n'
+               '    s32 ty;\n'
+               '    s32 pos;\n'
+               '    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_pitq': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 pos;\n'
+               '    s32 i;\n'
+               '    s32 tile;\n'
+               '    s32 ty;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_piqt': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 pos;\n'
+               '    s32 i;\n'
+               '    s32 ty;\n'
+               '    s32 tile;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_ptiq': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 pos;\n'
+               '    s32 tile;\n'
+               '    s32 i;\n'
+               '    s32 ty;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_ptqi': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 pos;\n'
+               '    s32 tile;\n'
+               '    s32 ty;\n'
+               '    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_pqit': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 pos;\n'
+               '    s32 ty;\n'
+               '    s32 i;\n'
+               '    s32 tile;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_pqti': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 pos;\n'
+               '    s32 ty;\n'
+               '    s32 tile;\n'
+               '    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_qitp': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 ty;\n'
+               '    s32 i;\n'
+               '    s32 tile;\n'
+               '    s32 pos;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_qipt': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 ty;\n'
+               '    s32 i;\n'
+               '    s32 pos;\n'
+               '    s32 tile;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_qtip': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 ty;\n'
+               '    s32 tile;\n'
+               '    s32 i;\n'
+               '    s32 pos;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_qtpi': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 ty;\n'
+               '    s32 tile;\n'
+               '    s32 pos;\n'
+               '    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_qpit': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 ty;\n'
+               '    s32 pos;\n'
+               '    s32 i;\n'
+               '    s32 tile;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'tpq_qpti': [('    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '    s32 ty;\n'
+               '    s32 pos;\n'
+               '    s32 tile;\n'
+               '    s32 i;\n'
+               '\n'
+               '    for (i = 0; i < size; i++) {\n'
+               '        tile = i / 32;\n'
+               '        pos = i % 32;\n'
+               '        ty = tile / (width / 8);\n'
+               '        *(dst + pos % 8 + (tile - ty * (width / 8)) * 8 + (pos / 8 + ty * 4) * width) = src[i];\n')],
+ 'memcpy1': [('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+              '* 4) * width) = src[i];\n',
+              '        memcpy(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+              '8)) * 4) * width, src + i, 1);\n')],
+ 'memcpy1b': [('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+               '* 4) * width) = src[i];\n',
+               '        memcpy(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width '
+               '/ 8)) * 4) * width, &src[i], 1);\n')],
+ 'dxywv': [('static inline void Untile8(',
+            'static inline void SetTexel(u8* p, s32 x, s32 y, s32 w, u8 v) {\n'
+            '    p[x + y * w] = v;\n'
+            '}\n'
+            '\n'
+            'static inline void Untile8('),
+           ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+            '4) * width) = src[i];\n',
+            '        SetTexel(dst, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) / (width / '
+            '8)) * 4, width, src[i]);\n')],
+ 'dvxyw': [('static inline void Untile8(',
+            'static inline void SetTexel(u8* p, u8 v, s32 x, s32 y, s32 w) {\n'
+            '    p[x + y * w] = v;\n'
+            '}\n'
+            '\n'
+            'static inline void Untile8('),
+           ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+            '4) * width) = src[i];\n',
+            '        SetTexel(dst, src[i], (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) / '
+            '(width / 8)) * 4, width);\n')],
+ 'dxywv_ptr': [('static inline void Untile8(',
+                'static inline void SetTexel(u8* p, s32 x, s32 y, s32 w, u8 v) {\n'
+                '    *(p + x + y * w) = v;\n'
+                '}\n'
+                '\n'
+                'static inline void Untile8('),
+               ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = src[i];\n',
+                '        SetTexel(dst, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) / (width '
+                '/ 8)) * 4, width, src[i]);\n')],
+ 'dvxyw_ptr': [('static inline void Untile8(',
+                'static inline void SetTexel(u8* p, u8 v, s32 x, s32 y, s32 w) {\n'
+                '    *(p + x + y * w) = v;\n'
+                '}\n'
+                '\n'
+                'static inline void Untile8('),
+               ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = src[i];\n',
+                '        SetTexel(dst, src[i], (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) / '
+                '(width / 8)) * 4, width);\n')],
+ 'pv': [('static inline void Untile8(',
+         'static inline void PutByte(u8* p, u8 v) {\n    *p = v;\n}\n\nstatic inline void Untile8('),
+        ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) '
+         '* width) = src[i];\n',
+         '        PutByte(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+         '* 4) * width, src[i]);\n')],
+ 'vp': [('static inline void Untile8(',
+         'static inline void PutByte(u8 v, u8* p) {\n    *p = v;\n}\n\nstatic inline void Untile8('),
+        ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) '
+         '* width) = src[i];\n',
+         '        PutByte(src[i], dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+         '(width / 8)) * 4) * width);\n')],
+ 'pq': [('static inline void Untile8(',
+         'static inline void CopyByte(u8* p, u8* q) {\n    *p = *q;\n}\n\nstatic inline void Untile8('),
+        ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) '
+         '* width) = src[i];\n',
+         '        CopyByte(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+         '8)) * 4) * width, src + i);\n')],
+ 'qp': [('static inline void Untile8(',
+         'static inline void CopyByte(u8* q, u8* p) {\n    *p = *q;\n}\n\nstatic inline void Untile8('),
+        ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) '
+         '* width) = src[i];\n',
+         '        CopyByte(src + i, dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+         '(width / 8)) * 4) * width);\n')],
+ 'srcpp': [('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+            '4) * width) = src[i];\n',
+            '        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+            '4) * width) = *src++;\n')],
+ 'srcpp_idx': [('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = src[i];\n',
+                '        dst[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+                '4) * width] = *src++;\n')],
+ 'tiles_local_init': [('static inline void Untile8(u8* dst, u8* src, s32 width, s32 size) {\n'
+                       '    s32 i;\n'
+                       '\n'
+                       '    for (i = 0; i < size; i++) {\n',
+                       'static inline void Untile8(u8* dst, u8* src, s32 width, s32 size) {\n'
+                       '    s32 tiles = width / 8;\n'
+                       '    s32 i;\n'
+                       '\n'
+                       '    for (i = 0; i < size; i++) {\n'),
+                      ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                       '(width / 8)) * 4) * width) = src[i];\n',
+                       '        *(dst + (i % 32) % 8 + ((i / 32) % tiles) * 8 + ((i % 32) / 8 + ((i / 32) / tiles) * '
+                       '4) * width) = src[i];\n')],
+ 'tiles_local_stmt': [('static inline void Untile8(u8* dst, u8* src, s32 width, s32 size) {\n'
+                       '    s32 i;\n'
+                       '\n'
+                       '    for (i = 0; i < size; i++) {\n',
+                       'static inline void Untile8(u8* dst, u8* src, s32 width, s32 size) {\n'
+                       '    s32 i;\n'
+                       '    s32 tiles;\n'
+                       '\n'
+                       '    tiles = width / 8;\n'
+                       '    for (i = 0; i < size; i++) {\n'),
+                      ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                       '(width / 8)) * 4) * width) = src[i];\n',
+                       '        *(dst + (i % 32) % 8 + ((i / 32) % tiles) * 8 + ((i % 32) / 8 + ((i / 32) / tiles) * '
+                       '4) * width) = src[i];\n')],
+ 'tiles_local_stmt2': [('static inline void Untile8(u8* dst, u8* src, s32 width, s32 size) {\n'
+                        '    s32 i;\n'
+                        '\n'
+                        '    for (i = 0; i < size; i++) {\n',
+                        'static inline void Untile8(u8* dst, u8* src, s32 width, s32 size) {\n'
+                        '    s32 tiles;\n'
+                        '    s32 i;\n'
+                        '\n'
+                        '    tiles = width / 8;\n'
+                        '    for (i = 0; i < size; i++) {\n'),
+                       ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                        '(width / 8)) * 4) * width) = src[i];\n',
+                        '        *(dst + (i % 32) % 8 + ((i / 32) % tiles) * 8 + ((i % 32) / 8 + ((i / 32) / tiles) * '
+                        '4) * width) = src[i];\n')],
+ 'tiles_param': [('static inline void Untile8(u8* dst, u8* src, s32 width, s32 size) {\n'
+                  '    s32 i;\n'
+                  '\n'
+                  '    for (i = 0; i < size; i++) {\n',
+                  'static inline void Untile8(u8* dst, u8* src, s32 width, s32 tiles, s32 size) {\n'
+                  '    s32 i;\n'
+                  '\n'
+                  '    for (i = 0; i < size; i++) {\n'),
+                 ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                  '8)) * 4) * width) = src[i];\n',
+                  '        *(dst + (i % 32) % 8 + ((i / 32) % tiles) * 8 + ((i % 32) / 8 + ((i / 32) / tiles) * 4) * '
+                  'width) = src[i];\n'),
+                 ('    Untile8(data, tmp, width, size);\n', '    Untile8(data, tmp, width, width / 8, size);\n')],
+ 'tiles_param2': [('static inline void Untile8(u8* dst, u8* src, s32 width, s32 size) {\n'
+                   '    s32 i;\n'
+                   '\n'
+                   '    for (i = 0; i < size; i++) {\n',
+                   'static inline void Untile8(u8* dst, u8* src, s32 tiles, s32 width, s32 size) {\n'
+                   '    s32 i;\n'
+                   '\n'
+                   '    for (i = 0; i < size; i++) {\n'),
+                  ('        *(dst + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                   '8)) * 4) * width) = src[i];\n',
+                   '        *(dst + (i % 32) % 8 + ((i / 32) % tiles) * 8 + ((i % 32) / 8 + ((i / 32) / tiles) * 4) * '
+                   'width) = src[i];\n'),
+                  ('    Untile8(data, tmp, width, size);\n', '    Untile8(data, tmp, width / 8, width, size);\n')]}
 
 TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
  'size_gt_i': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
@@ -416,4 +1585,123 @@ TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from
  'src pointer walk': "2026-12-05: 423/127 against the source's 354/4",
  'u32 width': "2026-12-05: 354/18 against the source's 354/4",
  'tiles local': "2026-12-05: 347/19 against the source's 354/4",
- 'row distributed': "2026-12-05: 413/92 against the source's 354/4"}
+ 'row distributed': "2026-12-05: 413/92 against the source's 354/4",
+ 'xy_ptr_x_yw_xy_top_ixy': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_ptr_x_yw_xy_top_xyi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_ptr_x_yw_xy_top_iyx': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_ptr_x_yw_xy_top_yxi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_ptr_x_yw_xy_block_ixy': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_ptr_x_yw_yx_top_ixy': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_ptr_x_yw_yx_top_xyi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_ptr_x_yw_yx_top_iyx': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_ptr_x_yw_yx_top_yxi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_ptr_x_yw_yx_block_iyx': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_x_yw_xy_top_ixy': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_x_yw_xy_top_xyi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_x_yw_xy_top_iyx': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_x_yw_xy_top_yxi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_x_yw_xy_block_ixy': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_x_yw_yx_top_ixy': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_x_yw_yx_top_xyi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_x_yw_yx_top_iyx': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_x_yw_yx_top_yxi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_x_yw_yx_block_iyx': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_yw_x_xy_top_ixy': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_yw_x_xy_top_xyi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_yw_x_xy_top_iyx': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_yw_x_xy_top_yxi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_yw_x_xy_block_ixy': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_yw_x_yx_top_ixy': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_yw_x_yx_top_xyi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_yw_x_yx_top_iyx': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_yw_x_yx_top_yxi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_yw_x_yx_block_iyx': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_ptr_yw_x_xy_top_ixy': "2026-12-09: 312/330 against the source's 309/4",
+ 'xy_ptr_yw_x_xy_top_xyi': "2026-12-09: 312/330 against the source's 309/4",
+ 'xy_ptr_yw_x_xy_top_iyx': "2026-12-09: 312/330 against the source's 309/4",
+ 'xy_ptr_yw_x_xy_top_yxi': "2026-12-09: 312/330 against the source's 309/4",
+ 'xy_ptr_yw_x_xy_block_ixy': "2026-12-09: 312/330 against the source's 309/4",
+ 'xy_ptr_yw_x_yx_top_ixy': "2026-12-09: 312/330 against the source's 309/4",
+ 'xy_ptr_yw_x_yx_top_xyi': "2026-12-09: 312/330 against the source's 309/4",
+ 'xy_ptr_yw_x_yx_top_iyx': "2026-12-09: 312/330 against the source's 309/4",
+ 'xy_ptr_yw_x_yx_top_yxi': "2026-12-09: 312/330 against the source's 309/4",
+ 'xy_ptr_yw_x_yx_block_iyx': "2026-12-09: 312/330 against the source's 309/4",
+ 'xy_idx_wy_x_xy_top_ixy': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_wy_x_xy_top_xyi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_wy_x_xy_top_iyx': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_wy_x_xy_top_yxi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_wy_x_xy_block_ixy': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_wy_x_yx_top_ixy': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_wy_x_yx_top_xyi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_wy_x_yx_top_iyx': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_wy_x_yx_top_yxi': "2026-12-09: 297/239 against the source's 309/4",
+ 'xy_idx_wy_x_yx_block_iyx': "2026-12-09: 297/239 against the source's 309/4",
+ 'y_ptr_iy': "2026-12-09: 314/9 against the source's 309/4",
+ 'y_ptr_yi': "2026-12-09: 314/9 against the source's 309/4",
+ 'y_idx_iy': "2026-12-09: 314/9 against the source's 309/4",
+ 'y_idx_yi': "2026-12-09: 314/9 against the source's 309/4",
+ 'y_idx_yfirst_iy': "2026-12-09: 345/98 against the source's 309/4",
+ 'y_idx_yfirst_yi': "2026-12-09: 345/98 against the source's 309/4",
+ 'off_xyw_ptr': "2026-12-09: 304/281 against the source's 309/4",
+ 'off_xyw_idx': "2026-12-09: 304/281 against the source's 309/4",
+ 'off_xyw_ywx': "2026-12-09: 304/281 against the source's 309/4",
+ 'ptr_fn': "2026-12-09: 312/255 against the source's 309/4",
+ 'ptr_fn2': "2026-12-09: 307/287 against the source's 309/4",
+ 'row_fn': "2026-12-09: 336/174 against the source's 309/4",
+ 'tp_itp_tp': "2026-12-09: 309/4 against the source's 309/4",
+ 'tp_itp_pt': "2026-12-09: 327/52 against the source's 309/4",
+ 't_itp': "2026-12-09: 329/4 against the source's 309/4",
+ 'p_itp': "2026-12-09: 312/52 against the source's 309/4",
+ 'tp_ipt_tp': "2026-12-09: 309/4 against the source's 309/4",
+ 'tp_ipt_pt': "2026-12-09: 327/52 against the source's 309/4",
+ 'tp_tip_tp': "2026-12-09: 309/4 against the source's 309/4",
+ 'tp_tip_pt': "2026-12-09: 327/52 against the source's 309/4",
+ 't_tip': "2026-12-09: 329/4 against the source's 309/4",
+ 'tp_tpi_tp': "2026-12-09: 309/4 against the source's 309/4",
+ 'tp_tpi_pt': "2026-12-09: 327/52 against the source's 309/4",
+ 'p_tpi': "2026-12-09: 312/52 against the source's 309/4",
+ 'tp_pit_tp': "2026-12-09: 309/4 against the source's 309/4",
+ 'tp_pit_pt': "2026-12-09: 327/52 against the source's 309/4",
+ 'tp_pti_tp': "2026-12-09: 309/4 against the source's 309/4",
+ 'tp_pti_pt': "2026-12-09: 327/52 against the source's 309/4",
+ 'tpq_itpq': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_itqp': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_iptq': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_ipqt': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_iqtp': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_iqpt': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_tipq': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_tiqp': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_tpiq': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_tpqi': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_tqip': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_tqpi': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_pitq': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_piqt': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_ptiq': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_ptqi': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_pqit': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_pqti': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_qitp': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_qipt': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_qtip': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_qtpi': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_qpit': "2026-12-09: 321/10 against the source's 309/4",
+ 'tpq_qpti': "2026-12-09: 321/10 against the source's 309/4",
+ 'memcpy1': "2026-12-09: 264/232 against the source's 309/4",
+ 'memcpy1b': "2026-12-09: 264/232 against the source's 309/4",
+ 'dxywv': "2026-12-09: 297/239 against the source's 309/4",
+ 'dvxyw': "2026-12-09: 297/239 against the source's 309/4",
+ 'dxywv_ptr': "2026-12-09: 297/239 against the source's 309/4",
+ 'dvxyw_ptr': "2026-12-09: 297/239 against the source's 309/4",
+ 'pv': "2026-12-09: 297/239 against the source's 309/4",
+ 'vp': "2026-12-09: 297/239 against the source's 309/4",
+ 'pq': "2026-12-09: 297/239 against the source's 309/4",
+ 'qp': "2026-12-09: 297/239 against the source's 309/4",
+ 'srcpp': "2026-12-09: 423/121 against the source's 309/4",
+ 'srcpp_idx': "2026-12-09: 423/121 against the source's 309/4",
+ 'tiles_local_init': "2026-12-09: 351/19 against the source's 309/4",
+ 'tiles_local_stmt': "2026-12-09: 351/19 against the source's 309/4",
+ 'tiles_local_stmt2': "2026-12-09: 351/19 against the source's 309/4",
+ 'tiles_param': "2026-12-09: 309/4 against the source's 309/4",
+ 'tiles_param2': "2026-12-09: 309/4 against the source's 309/4"}

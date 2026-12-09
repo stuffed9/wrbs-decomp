@@ -2663,16 +2663,23 @@ s32 PollAsyncTexPaletteLoadsMaybe_80011350(void) {
 
 // Untiles an 8-bit texture (8x4 texel tiles) into rows, so the CPU can sample it
 // TODO: same instructions apart from the address of tmp + i, which the scheduler places 3 lines early (a tie that
-// it breaks by generation order: the right side of the store is generated first), and registers differ in the
-// unrolled loop: i is in r23 in the original, r3 here (ours colours it fifth, right after width, tmp, data and size).
-// The pointer form *(data + x terms + row * width) gives the original's operand order of both adds, where data[...]
-// in any term order put the * 8 term first (327 wrong lines, 4 with registers masked, to 354 and 4). The mullw still
-// has width first where the original has the row first: the front end swaps the cheaper operand first, so only a
-// local for the row (cost 1) keeps it second, which gives every operand order of the original, but the local costs
-// a frame slot (+8) and leaves i and the tie as they are. No declaration order helps; locals for i / 32, i % 32, x
-// or width / 8, an inline helper (over 100 IR nodes, unrolled by the back end), *(tmp + i), size > i, ++i, a u8 local
-// for tmp[i], a void* tmp, a u16 width and data fetched before width were the same or worse, and so were a u32
-// width, a local for width / 8, width * row, the row term distributed and a src pointer walked with *src++.
+// it breaks by generation order), and the registers: i is in r23 in the original, r3 here.
+// The loop in a fabricated inline helper, Untile8(data, tmp, width, size), gives 309 wrong lines (4 with registers
+// masked, as here): its i is numbered after the IR's CSE temps and coloured later (r10); rejected by the user
+// (2026-12-09), as the count is its only evidence.
+// The pointer form *(data + x terms + row * width) gives the original's operand order of both adds.
+// The mullw has width first where the original has the row first: optimizecomm puts the costlier operand first, and
+// only a variable for the row is as cheap as width. But every local that the IR propagates away keeps a frame slot
+// (so do an inline's parameters given an expression), and the original's 8 bytes of locals are texObj's home and
+// the unroller's iteration count, so the original had no such variable.
+// The original generates the load of src[i] after the address: the tie, and in the remainder loop the loaded value
+// is coloured before every address temp (r4). A store always generates its right side first (generate_assignment),
+// so no plain store does that: memcpy(dst + ..., src + i, 1) is a real call; inline PutByte(p, v), CopyByte(p, q)
+// and SetTexel(p, x, y, w, v) helpers, and x and y locals, take the loop over the unroller's 100 IR nodes.
+// With the row local (mullw right), --bands finds no renumbering that gives the registers: the graph differs.
+// Also the same or worse: locals for i / 32, i % 32 (same code), x or width / 8 (also as a helper parameter), a
+// helper that also allocates and frees, size > i, ++i, a u8 local for tmp[i], a void* tmp, a u16 or u32 width, data
+// fetched before width, width * row, the row term distributed and a src pointer walked with *src++.
 void WaveLinearizeTexData(GXTexObj* texObj) {
     s32 width;
     u8* tmp;
