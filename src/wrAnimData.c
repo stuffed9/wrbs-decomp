@@ -166,6 +166,16 @@ static inline void SetJointLength(RiderJoint* joint, RiderJoint* parent, f32 len
 // (emit_binary_fpr_instruction), so the original read position.x before the subtraction; also not it: `dx -=`,
 // position read into dx, dy, dz first, sqrtf or the sum in t (variants/ has them); `register` on skeleton or jetSki
 // (no change).
+// 2026-12-09 replays: skeleton numbered anywhere from just after the lookup's mulli to before the tail loop's temps
+// gives every register; so does skeleton as an @ object with the lookup's RiderAnimSets lis, addi and mulli numbered
+// below it, or skeleton not live beside those three (`unlink`, also with the add for the mulli). So the original's
+// long-lived e00 value seems to start after the lookup has computed its address, yet in the same register as the
+// one load the lookup reads: two values that colouring gave r23 and whose copy the peephole deleted, or a value
+// created in a way we don't know. Both anim and skeleton numbered after the mulli (anim first) works too, which is
+// what BuildHoldOnPose wants for its jet ski anim.
+// Also not it: skeleton declared first (696), a `track` local for the three calls, the three calls as a loop (not
+// unrolled), the joint loop with an index, BuildHoldOnPose's `anim = RiderAnimSets[skeleton][0];` after the calls
+// (a dead store, removed), the lookup or e00 read through inline getters (62 wrong lines with registers masked).
 void BuildFallenPose(s32 playerId, PoseSlot* slot) {
     AnimData* anim;
     JetSki* jetSki;

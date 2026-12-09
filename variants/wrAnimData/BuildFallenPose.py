@@ -345,7 +345,288 @@ VARIANTS = {'after_anim': [('    skeleton = JetSkis[playerId].e00_riderOrSkeleto
                       '    RiderJoint* joint;\n'
                       '    s32 skeleton;\n'
                       '    int i;\n'
-                      '    f32 dx;')]}
+                      '    f32 dx;')],
+ 'loop': [('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, &slot->bones[BONE_JETSKI]);\n'
+           '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_STEERING_COLUMN]->frames, '
+           '&slot->bones[BONE_STEERING_COLUMN]);\n'
+           '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+           '&slot->bones[BONE_HANDLEBAR]);\n',
+           '    for (i = BONE_JETSKI; i >= BONE_HANDLEBAR; i--) {\n'
+           '        JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[i]->frames, &slot->bones[i]);\n'
+           '    }\n')],
+ 'loop_plain': [('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                 '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                 '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    anim = RiderAnimSets[skeleton][1];\n'),
+                ('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, '
+                 '&slot->bones[BONE_JETSKI]);\n'
+                 '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_STEERING_COLUMN]->frames, '
+                 '&slot->bones[BONE_STEERING_COLUMN]);\n'
+                 '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+                 '&slot->bones[BONE_HANDLEBAR]);\n',
+                 '    for (i = BONE_JETSKI; i >= BONE_HANDLEBAR; i--) {\n'
+                 '        JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[i]->frames, &slot->bones[i]);\n'
+                 '    }\n')],
+ 'loop_lookup_plain': [('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                        '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'),
+                       ('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, '
+                        '&slot->bones[BONE_JETSKI]);\n'
+                        '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_STEERING_COLUMN]->frames, '
+                        '&slot->bones[BONE_STEERING_COLUMN]);\n'
+                        '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+                        '&slot->bones[BONE_HANDLEBAR]);\n',
+                        '    for (i = BONE_JETSKI; i >= BONE_HANDLEBAR; i--) {\n'
+                        '        JetSkiLocalToWorldForAnimation(jetSki, RiderAnimSets[skeleton][1]->tracks[i]->frames, '
+                        '&slot->bones[i]);\n'
+                        '    }\n')],
+ 'loop_lookup_js': [('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                     '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                     '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'),
+                    ('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, '
+                     '&slot->bones[BONE_JETSKI]);\n'
+                     '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_STEERING_COLUMN]->frames, '
+                     '&slot->bones[BONE_STEERING_COLUMN]);\n'
+                     '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+                     '&slot->bones[BONE_HANDLEBAR]);\n',
+                     '    for (i = BONE_JETSKI; i >= BONE_HANDLEBAR; i--) {\n'
+                     '        JetSkiLocalToWorldForAnimation(jetSki, RiderAnimSets[skeleton][1]->tracks[i]->frames, '
+                     '&slot->bones[i]);\n'
+                     '    }\n')],
+ 'loop_up': [('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, '
+              '&slot->bones[BONE_JETSKI]);\n'
+              '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_STEERING_COLUMN]->frames, '
+              '&slot->bones[BONE_STEERING_COLUMN]);\n'
+              '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+              '&slot->bones[BONE_HANDLEBAR]);\n',
+              '    for (i = BONE_HANDLEBAR; i <= BONE_JETSKI; i++) {\n'
+              '        JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[i]->frames, &slot->bones[i]);\n'
+              '    }\n')],
+ 'iloop': [('    for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {\n',
+            '    for (i = JOINT_RIGHT_TOE; i >= 0; i--) {\n        joint = &jetSki->riderJoints[i];\n')],
+ 'iloop_i_lookup': [('    for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) '
+                     '{\n',
+                     '    for (i = JOINT_RIGHT_TOE; i >= 0; i--) {\n        joint = &jetSki->riderJoints[i];\n'),
+                    ('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                     '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                     '    i = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                     '    anim = RiderAnimSets[i][1];\n'
+                     '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ 'iloop_i_lookup2': [('    for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) '
+                      '{\n',
+                      '    for (i = JOINT_RIGHT_TOE; i >= 0; i--) {\n        joint = &jetSki->riderJoints[i];\n'),
+                     ('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                      '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                      '    i = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                      '    anim = RiderAnimSets[i][1];\n'
+                      '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ 'iloop_plain': [('    for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {\n',
+                  '    for (i = JOINT_RIGHT_TOE; i >= 0; i--) {\n        joint = &jetSki->riderJoints[i];\n'),
+                 ('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                  '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                  '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    anim = RiderAnimSets[skeleton][1];\n')],
+ 'track': [('    RiderJoint* joint;\n', '    RiderJoint* joint;\n    AnimTrack* track;\n'),
+           ('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, '
+            '&slot->bones[BONE_JETSKI]);\n'
+            '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_STEERING_COLUMN]->frames, '
+            '&slot->bones[BONE_STEERING_COLUMN]);\n'
+            '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+            '&slot->bones[BONE_HANDLEBAR]);\n',
+            '    track = anim->tracks[BONE_JETSKI];\n'
+            '    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_JETSKI]);\n'
+            '    track = anim->tracks[BONE_STEERING_COLUMN];\n'
+            '    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_STEERING_COLUMN]);\n'
+            '    track = anim->tracks[BONE_HANDLEBAR];\n'
+            '    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_HANDLEBAR]);\n')],
+ 'skfirst': [('    AnimData* anim;\n    JetSki* jetSki;\n    RiderJoint* joint;\n    s32 skeleton;\n',
+              '    s32 skeleton;\n    AnimData* anim;\n    JetSki* jetSki;\n    RiderJoint* joint;\n')],
+ 'skfirst_track': [('    AnimData* anim;\n    JetSki* jetSki;\n    RiderJoint* joint;\n    s32 skeleton;\n',
+                    '    s32 skeleton;\n    AnimData* anim;\n    JetSki* jetSki;\n    RiderJoint* joint;\n'),
+                   ('    RiderJoint* joint;\n', '    RiderJoint* joint;\n    AnimTrack* track;\n'),
+                   ('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, '
+                    '&slot->bones[BONE_JETSKI]);\n'
+                    '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_STEERING_COLUMN]->frames, '
+                    '&slot->bones[BONE_STEERING_COLUMN]);\n'
+                    '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+                    '&slot->bones[BONE_HANDLEBAR]);\n',
+                    '    track = anim->tracks[BONE_JETSKI];\n'
+                    '    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_JETSKI]);\n'
+                    '    track = anim->tracks[BONE_STEERING_COLUMN];\n'
+                    '    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_STEERING_COLUMN]);\n'
+                    '    track = anim->tracks[BONE_HANDLEBAR];\n'
+                    '    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_HANDLEBAR]);\n')],
+ 'skfirst_track2': [('    AnimData* anim;\n    JetSki* jetSki;\n    RiderJoint* joint;\n    s32 skeleton;\n',
+                     '    s32 skeleton;\n    AnimData* anim;\n    JetSki* jetSki;\n    RiderJoint* joint;\n'),
+                    ('    s32 skeleton;\n    AnimData* anim;\n',
+                     '    s32 skeleton;\n    AnimTrack* track;\n    AnimData* anim;\n'),
+                    ('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, '
+                     '&slot->bones[BONE_JETSKI]);\n'
+                     '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_STEERING_COLUMN]->frames, '
+                     '&slot->bones[BONE_STEERING_COLUMN]);\n'
+                     '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+                     '&slot->bones[BONE_HANDLEBAR]);\n',
+                     '    track = anim->tracks[BONE_JETSKI];\n'
+                     '    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_JETSKI]);\n'
+                     '    track = anim->tracks[BONE_STEERING_COLUMN];\n'
+                     '    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_STEERING_COLUMN]);\n'
+                     '    track = anim->tracks[BONE_HANDLEBAR];\n'
+                     '    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_HANDLEBAR]);\n')],
+ 'cur_a0': [('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+             '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+             '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+             '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n'),
+            ('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+             '&slot->bones[BONE_HANDLEBAR]);\n',
+             '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+             '&slot->bones[BONE_HANDLEBAR]);\n'
+             '    anim = RiderAnimSets[skeleton][0];\n')],
+ 'cur_a0js': [('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+               '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+               '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+               '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n'),
+              ('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+               '&slot->bones[BONE_HANDLEBAR]);\n',
+               '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+               '&slot->bones[BONE_HANDLEBAR]);\n'
+               '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][0];\n')],
+ 'js_a0': [('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+            '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+            '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+            '    anim = RiderAnimSets[skeleton][1];\n'),
+           ('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+            '&slot->bones[BONE_HANDLEBAR]);\n',
+            '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+            '&slot->bones[BONE_HANDLEBAR]);\n'
+            '    anim = RiderAnimSets[skeleton][0];\n')],
+ 'js_a0js': [('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+              '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+              '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+              '    anim = RiderAnimSets[skeleton][1];\n'),
+             ('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+              '&slot->bones[BONE_HANDLEBAR]);\n',
+              '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+              '&slot->bones[BONE_HANDLEBAR]);\n'
+              '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][0];\n')],
+ 'plain_a0': [('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+               '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+               '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    anim = RiderAnimSets[skeleton][1];\n'),
+              ('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+               '&slot->bones[BONE_HANDLEBAR]);\n',
+               '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+               '&slot->bones[BONE_HANDLEBAR]);\n'
+               '    anim = RiderAnimSets[skeleton][0];\n')],
+ 'plain_a0js': [('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                 '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                 '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    anim = RiderAnimSets[skeleton][1];\n'),
+                ('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+                 '&slot->bones[BONE_HANDLEBAR]);\n',
+                 '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+                 '&slot->bones[BONE_HANDLEBAR]);\n'
+                 '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][0];\n')],
+ 'inl1_js': [('// fabricated: puts the joint at len from its parent, in the same direction\n',
+              'static inline AnimData* GetRiderAnim(s32 skeleton, s32 i) {\n'
+              '    return RiderAnimSets[skeleton][i];\n'
+              '}\n'
+              '\n'
+              '// fabricated: puts the joint at len from its parent, in the same direction\n'),
+             ('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+              '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+              '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+              '    anim = GetRiderAnim(jetSki->e00_riderOrSkeletonIndexMaybe, 1);\n')],
+ 'inl1_sk': [('// fabricated: puts the joint at len from its parent, in the same direction\n',
+              'static inline AnimData* GetRiderAnim(s32 skeleton, s32 i) {\n'
+              '    return RiderAnimSets[skeleton][i];\n'
+              '}\n'
+              '\n'
+              '// fabricated: puts the joint at len from its parent, in the same direction\n'),
+             ('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+              '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+              '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    anim = GetRiderAnim(skeleton, 1);\n')],
+ 'inl1_skJS': [('// fabricated: puts the joint at len from its parent, in the same direction\n',
+                'static inline AnimData* GetRiderAnim(s32 skeleton, s32 i) {\n'
+                '    return RiderAnimSets[skeleton][i];\n'
+                '}\n'
+                '\n'
+                '// fabricated: puts the joint at len from its parent, in the same direction\n'),
+               ('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                '    anim = GetRiderAnim(skeleton, 1);\n')],
+ 'inl1_first': [('// fabricated: puts the joint at len from its parent, in the same direction\n',
+                 'static inline AnimData* GetRiderAnim(s32 skeleton, s32 i) {\n'
+                 '    return RiderAnimSets[skeleton][i];\n'
+                 '}\n'
+                 '\n'
+                 '// fabricated: puts the joint at len from its parent, in the same direction\n'),
+                ('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                 '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                 '    anim = GetRiderAnim(jetSki->e00_riderOrSkeletonIndexMaybe, 1);\n'
+                 '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ 'inl1_firstJS': [('// fabricated: puts the joint at len from its parent, in the same direction\n',
+                   'static inline AnimData* GetRiderAnim(s32 skeleton, s32 i) {\n'
+                   '    return RiderAnimSets[skeleton][i];\n'
+                   '}\n'
+                   '\n'
+                   '// fabricated: puts the joint at len from its parent, in the same direction\n'),
+                  ('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                   '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                   '    anim = GetRiderAnim(JetSkis[playerId].e00_riderOrSkeletonIndexMaybe, 1);\n'
+                   '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ 'inl2': [('// fabricated: puts the joint at len from its parent, in the same direction\n',
+           'static inline AnimData* GetJetSkiAnim(JetSki* jetSki, s32 i) {\n'
+           '    return RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][i];\n'
+           '}\n'
+           '\n'
+           '// fabricated: puts the joint at len from its parent, in the same direction\n'),
+          ('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+           '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+           '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n    anim = GetJetSkiAnim(jetSki, 1);\n')],
+ 'inl2_first': [('// fabricated: puts the joint at len from its parent, in the same direction\n',
+                 'static inline AnimData* GetJetSkiAnim(JetSki* jetSki, s32 i) {\n'
+                 '    return RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][i];\n'
+                 '}\n'
+                 '\n'
+                 '// fabricated: puts the joint at len from its parent, in the same direction\n'),
+                ('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                 '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                 '    anim = GetJetSkiAnim(jetSki, 1);\n    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ 'inl2_firstJS': [('// fabricated: puts the joint at len from its parent, in the same direction\n',
+                   'static inline AnimData* GetJetSkiAnim(JetSki* jetSki, s32 i) {\n'
+                   '    return RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][i];\n'
+                   '}\n'
+                   '\n'
+                   '// fabricated: puts the joint at len from its parent, in the same direction\n'),
+                  ('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                   '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                   '    anim = GetJetSkiAnim(jetSki, 1);\n'
+                   '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')],
+ 'inl3': [('// fabricated: puts the joint at len from its parent, in the same direction\n',
+           'static inline s32 GetSkeleton(JetSki* jetSki) {\n'
+           '    return jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+           '}\n'
+           '\n'
+           '// fabricated: puts the joint at len from its parent, in the same direction\n'),
+          ('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+           '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+           '    skeleton = GetSkeleton(jetSki);\n    anim = RiderAnimSets[skeleton][1];\n')],
+ 'inl3b': [('// fabricated: puts the joint at len from its parent, in the same direction\n',
+            'static inline s32 GetSkeleton(JetSki* jetSki) {\n'
+            '    return jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+            '}\n'
+            '\n'
+            '// fabricated: puts the joint at len from its parent, in the same direction\n'),
+           ('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+            '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+            '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+            '    anim = RiderAnimSets[GetSkeleton(jetSki)][1];\n')],
+ 'inl3c': [('// fabricated: puts the joint at len from its parent, in the same direction\n',
+            'static inline s32 GetSkeleton(JetSki* jetSki) {\n'
+            '    return jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+            '}\n'
+            '\n'
+            '// fabricated: puts the joint at len from its parent, in the same direction\n'),
+           ('    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+            '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+            '    anim = RiderAnimSets[GetSkeleton(jetSki)][1];\n    skeleton = GetSkeleton(jetSki);\n')]}
 
 TRIED = {'after_anim': "2026-12-04: 696/2 against the source's 150/2; seeded from an earlier agent's scratch file",
  'after_anim_js': "2026-12-04: 696/2 against the source's 150/2; seeded from an earlier agent's scratch file",
@@ -406,4 +687,34 @@ TRIED = {'after_anim': "2026-12-04: 696/2 against the source's 150/2; seeded fro
  'sqrtf': "2026-12-05: 155/7 against the source's 150/2",
  'register skeleton': "2026-12-05: 150/2 against the source's 150/2",
  'register skeleton, one read': "2026-12-05: 696/2 against the source's 150/2",
- 'register jetSki': "2026-12-05: 150/2 against the source's 150/2"}
+ 'register jetSki': "2026-12-05: 150/2 against the source's 150/2",
+ 'loop': "2026-12-09: 564/413 against the source's 150/2",
+ 'loop_plain': "2026-12-09: 422/413 against the source's 150/2",
+ 'loop_lookup_plain': "2026-12-09: 569/415 against the source's 150/2",
+ 'loop_lookup_js': "2026-12-09: 567/414 against the source's 150/2",
+ 'loop_up': "2026-12-09: 564/413 against the source's 150/2",
+ 'iloop': "2026-12-09: 479/311 against the source's 150/2",
+ 'iloop_i_lookup': "2026-12-09: 924/311 against the source's 150/2",
+ 'iloop_i_lookup2': "2026-12-09: 328/311 against the source's 150/2",
+ 'iloop_plain': "2026-12-09: 924/311 against the source's 150/2",
+ 'track': "2026-12-09: 150/2 against the source's 150/2",
+ 'skfirst': "2026-12-09: 696/2 against the source's 150/2",
+ 'skfirst_track': "2026-12-09: 696/2 against the source's 150/2",
+ 'skfirst_track2': "2026-12-09: 696/2 against the source's 150/2",
+ 'cur_a0': "2026-12-09: 150/2 against the source's 150/2",
+ 'cur_a0js': "2026-12-09: 150/2 against the source's 150/2",
+ 'js_a0': "2026-12-09: 696/2 against the source's 150/2",
+ 'js_a0js': "2026-12-09: 696/2 against the source's 150/2",
+ 'plain_a0': "2026-12-09: 696/2 against the source's 150/2",
+ 'plain_a0js': "2026-12-09: 696/2 against the source's 150/2",
+ 'inl1_js': "2026-12-09: 215/67 against the source's 150/2",
+ 'inl1_sk': "2026-12-09: 756/62 against the source's 150/2",
+ 'inl1_skJS': "2026-12-09: 756/62 against the source's 150/2",
+ 'inl1_first': "2026-12-09: 761/67 against the source's 150/2",
+ 'inl1_firstJS': "2026-12-09: 761/67 against the source's 150/2",
+ 'inl2': "2026-12-09: 210/62 against the source's 150/2",
+ 'inl2_first': "2026-12-09: 761/67 against the source's 150/2",
+ 'inl2_firstJS': "2026-12-09: 756/62 against the source's 150/2",
+ 'inl3': "2026-12-09: 696/2 against the source's 150/2",
+ 'inl3b': "2026-12-09: 210/62 against the source's 150/2",
+ 'inl3c': "2026-12-09: 761/67 against the source's 150/2"}

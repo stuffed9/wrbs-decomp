@@ -246,6 +246,9 @@ Reading it:
 - When no declaration order works, the creation order search names the one value that, numbered elsewhere, would give every register: temporaries are numbered in the order the compiler creates them, so it says which value the original created earlier or later ("created after X and before Y"), or kept in a named local, or computed as an expression instead of a named local.
   When no single value does, it tries exchanging two values' numbers; a named local and a temp exchanged mean the original had the local's value as an expression and the temp's in a local.
   It is a lead, not a prediction like the declaration order search: the rewrite that creates the values in that order can change the code too.
+- A creation order answer can also be read as a live range: a value numbered after some short temps sees them removed before it in the first simplify scan, which does the same to its degree as the value not living beside them.
+  When the order it asks for is impossible (a value numbered after the instruction that reads it), `--replay "unlink V A; unlink V B"` with those temps tests the live range instead.
+  Seen here, not solved: BuildFallenPose's `skeleton`, asked for after the anim lookup's `mulli`, gives every register just as well unlinked from the lookup's `lis`, `addi` and `mulli` (its `TODO`).
 - Force, printed before the creation order search, keeps the colouring order and puts the nodes that claim each callee-saved register of the original in it by that register, highest first.
   EXACT means the graph can give the original's registers and only the order is wrong: a renumbering (a declaration or creation order, or a degree that changes a node's simplify pass) is what to look for.
   Not exact means the graph itself probably differs; it says how many of the registers left are callee-saved, since the claims don't decide the volatile ones.
