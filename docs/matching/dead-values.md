@@ -58,9 +58,10 @@ From refs/mwcc; each rule was checked in the source.
   Where the unused register falls in the colouring tells what the dead value was: one coloured among the named locals is a local, and one coloured among the IR temps is a hoisted address, numbered by where its statement is generated.
   A dead read in a loop keeps its loop-invariant addresses hoisted into saved registers, and its index computed where it stands.
   Seen here: a local `weather = WeatherForecast[race];` read only in a print as `WeatherDebugNames[weather]`, declared between `course` and `n`, with the print after the inner loop, gave PickWeatherVariantPerCourse's two unused saved registers, `r17` from the local and `r26` from the print's hoisted base (14 to 2 with a declaration order).
-  Through a pointer: dead reads through both keys after GXSetTevColor made `mat + k0 * 0x26` an IR common subexpression live across the call (SetAnimatedMaterialTextures, 12 masked wrong lines to 7).
+  Through a pointer: dead reads through both keys after GXSetTevColor made `mat + k0 * 0x26` an IR common subexpression live across the call (SetAnimatedMaterialTextures, 12 masked wrong lines to 7; but see the warning in [Rejected and open cases](#rejected-and-open-cases): its source had no print).
 - **An earlier creation of a common subexpression**: a print at the top of a block that reads through the same address creates the CSE there, before the block's first statement evaluates its own left operand, so their values are numbered in the other order.
   Seen here: `DEBUG_PRINT("colors %d -> %d\n", mat->keys[k0].colorIdx, mat->keys[k1].colorIdx);` at the top of the `if` made the `k0 * 0x26` multiply come before the `CurScenePtr` load of `c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];`, which swapped their r3/r4 to the original's (SetAnimatedMaterialTextures, 7 masked wrong lines to 3; `print_probe.py` found it); moving the block's existing print there instead gave 20.
+  A measured effect, not a known source: that function matched with no print (the warning below).
 - **A later propagation**: a print of an expression that reads a local counts as a read in the IR's first pass, and the first pass's dead-code removal then deletes the print, so the local is propagated only in the second pass.
   Seen here: `DEBUG_PRINT("dot %f\n", dx * up->x + dy * up->y + dz * up->z);` before the test of the same dot product matched PinLeftFootToPoseAtLowSpeedMaybe (6 to 0), and `DEBUG_PRINT("animal %s\n", AnimalDefinitions[type].name);` after `type = animal->type;` matched RegisterAnimalPrisms (4 to 0).
   Why this matters for the CSE temps is in [regalloc-named-locals.md](regalloc-named-locals.md) (the first note).
@@ -103,6 +104,8 @@ The print kept there is `DEBUG_PRINT("lap %d, %d to go\n", lap + 1, NumLaps - la
 
 These are recorded in each function's `TODO` too.
 
+- A warning from SetAnimatedMaterialTextures: two prints, of the keys' colour indices (accepted 2026-12-08) and of their times, took it from 12 masked wrong lines to 3, and it matched with no print once its colour code was a loop of one iteration ([loops.md](loops.md#loop-invariant-code)).
+  Prints that fix the registers of a block can stand in for a missing structure around it: when one is left with a last difference that no print reaches, try the structure without the prints.
 - InitWallCollisionGrid: `DEBUG_PRINT("wall grid %d KB\n", (cells + grid->numCells * 2) / 1000);` before the four stores, in place of an empty `if (header == 0) {}`, matched (2 to 0); the size where the data ends, in decimal KB (`/ 1024`, `>> 10` and the unsigned forms give 5 to 10).
   It needs a signed divide: with `s32` offsets and counts the plain spelling matches, and with `u32` ones it took a `(s32)` cast.
   Committed (2026-12-08) as a size print like InitCourseNST's.

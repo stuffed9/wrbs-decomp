@@ -1,7 +1,6 @@
 #include <dolphin.h>
 #include <math.h>
 #include "placeholder.h"
-#include <wr/debugprint.h>
 #include <wr/course.h>
 #include <wr/scene.h>
 #include <wr/quickview.h>
@@ -277,9 +276,13 @@ void SetStaticMaterialTextures(Material* mat) {
     u32* texRef;
     s32 wrap;
     UVTransform* uv;
+    s32 j;
 
     numLayers = MATERIAL_NUM_LAYERS(mat->header);
-    GXSetTevColor(GX_TEVREG0, CurScenePtr->colorArray[mat->colorIdx[0]]);
+    // Only the first of the material's three colours is set.
+    for (j = 0; j < 1; j++) {
+        GXSetTevColor(GX_TEVREG0 + j, CurScenePtr->colorArray[mat->colorIdx[j]]);
+    }
     for (i = 0; i < numLayers; i++) {
         texRef = &CurScenePtr->textureRefArray[mat->layers[i].texRefIdx];
         uv = &CurScenePtr->uvTransformArray[mat->layers[i].uvTransformIdx];
@@ -312,36 +315,6 @@ void SetStaticMaterialTextures(Material* mat) {
     }
 }
 
-// TODO: 3 wrong lines (2 with registers masked), only the order of three hoisted float constants.
-// The two prints (the colour indices accepted by the user, 2026-12-08): the key times after GXSetTevColor keep
-// `mat + k0 * 0x26` an IR common subexpression live across the call (the original's r16/r15; 12 to 7), and the
-// colour indices at the top of the block create it before `CurScenePtr->colorArray`, which gives the original's
-// r4/r3 on the k0 `mulli` and the CurScenePtr load (7 to 3, found by print_probe.py). Neither alone does it, and
-// one print with all four values, at the top or the bottom, gives 20 or 7.
-// Left: the original loads the u8-to-float magic before the degrees-to-radians factor and the double 1.0 (ours:
-// factor, 1.0, magic). mwcc_whatif.py matches the function by keeping any one value-numbering copy of the magic:
-// code motion hoists the copy after the magic, so in the preheader's first scheduling the magic has a dependent
-// and issues first at the cycle-0 tie, and the colouring then coalesces the copy.
-// Ruled out by reading refs/mwcc (2026-12-08), so don't try these again:
-// - Another block order: code motion walks the loop's blocks in its list order (the then-blocks, the last in the
-//   source first, then the rest in source order), and the magic and the 1.0 both come from the colour block, so
-//   the factor's block is walked before both whatever the colour block's shape.
-// - A kept copy: value numbering always copies from the first magic load's register (copy_value_signature picks
-//   the record's own register, which nothing writes again), and the copy's only use is a conversion's fsub, so
-//   copy propagation removes it; two loads in blocks of their own are merged after code motion and removed the
-//   same way. No C spelling of the colour code keeps one.
-// - A dead conversion as the dependent: its two stores to the stack stay (SpillCode_IsDeadInstruction never
-//   deletes a store), and the original's preheader has none.
-// - An inner loop over the channels: the IR unrolls it before code motion (110 wrong lines, all from the
-//   unroller's two frame temps), and a loop that only the backend unrolls would share one set of conversion temps,
-//   where the original's four channels have their own.
-// - The colour lerp as a static inline (GXColor by value or by pointer, returned or through an out pointer, or a
-//   u8 lerp per channel), u8 locals and GXColor copies of the keys, retried with the prints (2026-12-08): 3 at best.
-// - Copy propagation's one exception (a copy into a register below gInitialObjectGPRLast) only covers C++ exception
-//   objects, and the scheduler's tie-break (dependents, height, opcode rank) has nothing else to act on.
-// Every matched function whose preheader loads the magic early (searched in the whole DOL, 2026-12-08) gets it from
-// the walk order or from a conversion before its loop, none from a dependent, so no matched code shows a spelling.
-// print_probe.py (plain, --arith, --early) and rewrite_search.py (666 rewrites) find nothing more.
 void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     UVTransform lerped;
     GXColor color;
@@ -363,6 +336,7 @@ void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     UVTransform* uv1;
     GXColor* c0;
     GXColor* c1;
+    s32 j;
 
     numLayers = MATERIAL_NUM_LAYERS(mat->header);
     for (i = 0; i < numLayers; i++) {
@@ -388,15 +362,16 @@ void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
         }
 
         if (i == 0) {
-            DEBUG_PRINT("colors %d -> %d\n", mat->keys[k0].colorIdx, mat->keys[k1].colorIdx);
-            c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];
-            c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];
-            color.r = (1.0 - frac) * c0->r + frac * c1->r;
-            color.g = (1.0 - frac) * c0->g + frac * c1->g;
-            color.b = (1.0 - frac) * c0->b + frac * c1->b;
-            color.a = (1.0 - frac) * c0->a + frac * c1->a;
-            GXSetTevColor(GX_TEVREG0, color);
-            DEBUG_PRINT("time %d -> %d\n", mat->keys[k0].time[i] * 16, mat->keys[k1].time[i] * 16);
+            // Only the first of the key's three colours is set, like in SetStaticMaterialTextures.
+            for (j = 0; j < 1; j++) {
+                c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx[j]];
+                c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx[j]];
+                color.r = (1.0 - frac) * c0->r + frac * c1->r;
+                color.g = (1.0 - frac) * c0->g + frac * c1->g;
+                color.b = (1.0 - frac) * c0->b + frac * c1->b;
+                color.a = (1.0 - frac) * c0->a + frac * c1->a;
+                GXSetTevColor(GX_TEVREG0 + j, color);
+            }
         }
 
         uv0 = &CurScenePtr->uvTransformArray[mat->keys[k0].uvTransformIdx[i]];

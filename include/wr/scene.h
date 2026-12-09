@@ -96,7 +96,7 @@ typedef struct MaterialLayer {
 // Material kind 0
 typedef struct Material {
     u16 header; // bits 0-1: kind; bits 4-7: numLayers; bits 8-15: 2-bit LOD bias values, read at bit 8 + 2 * numLayers
-    u16 colorIdx[3]; // 0x2: indices into Scene.colorArray; only [0] is read
+    u16 colorIdx[3]; // 0x2: indices into Scene.colorArray, for GX_TEVREG0 to 2; only [0] is read
     u32 flags; // 0x8: bits 0-7: TEV mode; 8-13: blend; 16: double sided; 17: no fog; 20: env map; 21: no water clip; 24-25: draw pass
     u32 wrapModes; // 0xC: 4 bits per layer: bit 0 clamp S, 1 clamp T, 2 mirror S, 3 mirror T
     u32 texGenSrcs; // 0x10: 4 bits per layer
@@ -106,8 +106,7 @@ typedef struct Material {
 // Keyframe of an AnimatedMaterial
 typedef struct AnimMaterialKey {
     u16 time[8]; // per layer, in units of 16 ticks of GeomStruct.texAnimTimer
-    u16 colorIdx; // 0x10
-    u16 unk12[2]; // 0x12: more color indices, not read
+    u16 colorIdx[3]; // 0x10: like Material.colorIdx; only [0] is read
     u16 uvTransformIdx[8]; // 0x16: per layer
 } AnimMaterialKey;
 
