@@ -40,52 +40,51 @@ static s32 CardSaveFileBackupChecksums[3];
 static s32* CardSaveFileBuffers[4];
 static s32 CardSaveFileChecksums[3];
 static u8 lbl_80656768[0x3C]; // TODO: unknown
-// TODO: global in the original, since the linked wrNameEntry.c uses both; making them global may change the .bss order.
-static Mtx44 ScreenPlaneProjMtx; // the 640x480 screen as the y = 0 plane, for 2D sprites
-static Mtx ScreenPlaneViewMtx;
-static CARDFileInfo CardCreateFileInfo;
-static CARDFileInfo CardVerifyFileInfo;
-static CARDFileInfo CardReadFileInfo;
-static CARDFileInfo CardWriteFileInfo;
-static CARDFileInfo CardSaveMenuFileInfo;
+Mtx44 ScreenPlaneProjMtx; // the 640x480 screen as the y = 0 plane, for 2D sprites
+Mtx ScreenPlaneViewMtx;
+CARDFileInfo CardCreateFileInfo;
+CARDFileInfo CardVerifyFileInfo;
+CARDFileInfo CardReadFileInfo;
+CARDFileInfo CardWriteFileInfo;
+CARDFileInfo CardSaveMenuFileInfo;
 
-s16 MemCardScreenActive;
-s16 MemCardBusy; // a card transfer is running: the quit race combo waits for it
-s32 MemCardEntryGameState; // NextGameState when the screen opened: 3 is the card check at boot
-s32 MemCardState;
-s32 MemCardNextState;
-s32 MemCardSubState;
-s32 MemCardNextSubState;
-s16 MemCardScreenFadeState;
-s16 MemCardScreenAlpha;
-s16 MemCardBoxFadeFlags; // bit 0: the message box frame fades with the text; shifted out at each fade
-s16 MemCardOverlayFadeState;
-s16 MemCardOverlayAlpha;
-s16 MemCardSubFadeState;
-s16 MemCardSubAlpha;
-s16 MemCardDimAlpha;
-s16 MemCardProbeTimeout;
-s16 MemCardChannel;
-s32 MemCardSectorSize;
-s32 MemCardMemSize;
-void* CardFileBufferBackup;
-s16 SelectedSaveSlotOnEntry;
-s16 SelectedSaveSlot;
-s16 NewlyCreatedSaveSlotsMask;
-s16 MemCardCancelLocked; // the loaded save was overwritten, so B can't go back
-s32 MemCardXferStartBytes;
-s32 MemCardXferTotalBytes;
-s32 MemCardProgress;
-s16 MemCardMenuCursor;
-s16 SaveSlotPromptCursor;
-s16 MemCardStickRepeatTimer;
-s16 MemCardHighlightPulse;
-TEXPalettePtr CardMenuPopupTexPalette;
-s16 CardMenuPopupTPLLoaded;
-s16 SaveSlotPanelBrightness[3];
-s8 CardCreateStep;
-s32 MemCardSkippedXferBytes; // writes skipped as unchanged, counted into the progress bar
 s16 SaveConfirmPopupAnswer[4];
+s32 MemCardSkippedXferBytes; // writes skipped as unchanged, counted into the progress bar
+s8 CardCreateStep;
+s16 SaveSlotPanelBrightness[3];
+s16 CardMenuPopupTPLLoaded;
+TEXPalettePtr CardMenuPopupTexPalette;
+s16 MemCardHighlightPulse;
+s16 MemCardStickRepeatTimer;
+s16 SaveSlotPromptCursor;
+s16 MemCardMenuCursor;
+s32 MemCardProgress;
+s32 MemCardXferTotalBytes;
+s32 MemCardXferStartBytes;
+s16 MemCardCancelLocked; // the loaded save was overwritten, so B can't go back
+s16 NewlyCreatedSaveSlotsMask;
+s16 SelectedSaveSlot;
+s16 SelectedSaveSlotOnEntry;
+void* CardFileBufferBackup;
+s32 MemCardMemSize;
+s32 MemCardSectorSize;
+s16 MemCardChannel;
+s16 MemCardProbeTimeout;
+s16 MemCardDimAlpha;
+s16 MemCardSubAlpha;
+s16 MemCardSubFadeState;
+s16 MemCardOverlayAlpha;
+s16 MemCardOverlayFadeState;
+s16 MemCardBoxFadeFlags; // bit 0: the message box frame fades with the text; shifted out at each fade
+s16 MemCardScreenAlpha;
+s16 MemCardScreenFadeState;
+s32 MemCardNextSubState;
+s32 MemCardSubState;
+s32 MemCardNextState;
+s32 MemCardState;
+s32 MemCardEntryGameState; // NextGameState when the screen opened: 3 is the card check at boot
+s16 MemCardBusy; // a card transfer is running: the quit race combo waits for it
+s16 MemCardScreenActive;
 
 // CRC-32, with a nonstandard initial value and with the bits fed in at the bottom
 u32 ComputeSaveChecksum(char* data, s32 size) {
