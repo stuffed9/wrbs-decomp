@@ -444,6 +444,22 @@ void SetFont(s32 font) {
     }
 }
 
+// fabricated: the text colour, from 0xRRGGBBAA, with its alpha faded with the menu.
+static inline void SetTextColor(GXColor* color, u32 rgba) {
+    color->r = (rgba >> 24) & 0xFF;
+    color->g = (rgba >> 16) & 0xFF;
+    color->b = (rgba >> 8) & 0xFF;
+    if (MenuFadeAlpha < 255) {
+        if ((rgba & 0xFF) < 255) {
+            color->a = MenuFadeAlpha * (rgba & 0xFF) / 255;
+        } else {
+            color->a = MenuFadeAlpha;
+        }
+    } else {
+        color->a = rgba;
+    }
+}
+
 void DrawText(s16 x, s16 y, u32 rgba, char* str) {
     s8 glyphs[512];
     GXColor color;
@@ -456,18 +472,7 @@ void DrawText(s16 x, s16 y, u32 rgba, char* str) {
     advances = CurFont->glyphAdvances;
     StringToGlyphs(str, g);
 
-    color.r = (rgba >> 24) & 0xFF;
-    color.g = (rgba >> 16) & 0xFF;
-    color.b = (rgba >> 8) & 0xFF;
-    if (MenuFadeAlpha < 255) {
-        if ((rgba & 0xFF) < 255) {
-            color.a = MenuFadeAlpha * (rgba & 0xFF) / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = rgba;
-    }
+    SetTextColor(&color, rgba);
 
     if (TextUseCustomTevMaybe == 0) {
         if (CurFont->flags & 1) {
@@ -595,18 +600,7 @@ void DrawTextScaled(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
     advances = CurFont->glyphAdvances;
     StringToGlyphs(str, glyphs);
 
-    color.r = (rgba >> 24) & 0xFF;
-    color.g = (rgba >> 16) & 0xFF;
-    color.b = (rgba >> 8) & 0xFF;
-    if (MenuFadeAlpha < 255) {
-        if ((rgba & 0xFF) < 255) {
-            color.a = MenuFadeAlpha * (rgba & 0xFF) / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = rgba;
-    }
+    SetTextColor(&color, rgba);
 
     if (TextUseCustomTevMaybe == 0) {
         if (CurFont->flags & 1) {
@@ -744,18 +738,7 @@ void DrawTextScaledCentered(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
     x -= halfWidth;
     y -= halfHeight;
 
-    color.r = (rgba >> 24) & 0xFF;
-    color.g = (rgba >> 16) & 0xFF;
-    color.b = (rgba >> 8) & 0xFF;
-    if (MenuFadeAlpha < 255) {
-        if ((rgba & 0xFF) < 255) {
-            color.a = MenuFadeAlpha * (rgba & 0xFF) / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = rgba;
-    }
+    SetTextColor(&color, rgba);
 
     if (TextUseCustomTevMaybe == 0) {
         if (CurFont->flags & 1) {
@@ -885,18 +868,7 @@ void DrawTextScaledRightAligned(f32 scale, s16 rightX, s16 y, u32 rgba, char* st
     StringToGlyphs(str, glyphs);
     x = rightX - GetGlyphStringWidth(glyphs);
 
-    color.r = (rgba >> 24) & 0xFF;
-    color.g = (rgba >> 16) & 0xFF;
-    color.b = (rgba >> 8) & 0xFF;
-    if (MenuFadeAlpha < 255) {
-        if ((rgba & 0xFF) < 255) {
-            color.a = MenuFadeAlpha * (rgba & 0xFF) / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = rgba;
-    }
+    SetTextColor(&color, rgba);
 
     if (TextUseCustomTevMaybe == 0) {
         if (CurFont->flags & 1) {
@@ -1024,18 +996,7 @@ void DrawTextRightAligned(s16 rightX, s16 y, u32 rgba, char* str) {
     StringToGlyphs(str, g);
     x = rightX - GetGlyphStringWidth(glyphs);
 
-    color.r = (rgba >> 24) & 0xFF;
-    color.g = (rgba >> 16) & 0xFF;
-    color.b = (rgba >> 8) & 0xFF;
-    if (MenuFadeAlpha < 255) {
-        if ((rgba & 0xFF) < 255) {
-            color.a = MenuFadeAlpha * (rgba & 0xFF) / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = rgba;
-    }
+    SetTextColor(&color, rgba);
 
     if (TextUseCustomTevMaybe == 0) {
         if (CurFont->flags & 1) {
@@ -1163,18 +1124,7 @@ void DrawTextCenteredX(s16 centerX, s16 y, u32 rgba, char* str) {
     StringToGlyphs(str, g);
     x = centerX - GetGlyphStringWidth(glyphs) * 0.5f;
 
-    color.r = (rgba >> 24) & 0xFF;
-    color.g = (rgba >> 16) & 0xFF;
-    color.b = (rgba >> 8) & 0xFF;
-    if (MenuFadeAlpha < 255) {
-        if ((rgba & 0xFF) < 255) {
-            color.a = MenuFadeAlpha * (rgba & 0xFF) / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = rgba;
-    }
+    SetTextColor(&color, rgba);
 
     if (TextUseCustomTevMaybe == 0) {
         if (CurFont->flags & 1) {
