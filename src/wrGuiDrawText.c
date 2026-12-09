@@ -511,34 +511,97 @@ static inline void SetupOneTextureTev(void) {
     GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
 }
 
-// fabricated: one glyph, a w by h quad at (x, y) with the texture rectangle uv (left, right, top, bottom), its
-// vertices sent with Position.
-#define GLYPH_QUAD(Position, x, y, w, h, uv) \
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);        \
-    Position(x, y);                          \
-    GXTexCoord2f32(uv[0], uv[2]);            \
-    Position(x + (w), y);                    \
-    GXTexCoord2f32(uv[1], uv[2]);            \
-    Position(x + (w), y + (h));              \
-    GXTexCoord2f32(uv[1], uv[3]);            \
-    Position(x, y + (h));                    \
-    GXTexCoord2f32(uv[0], uv[3])
+// fabricated: the quad of glyph *g at (x, y), with the texture rectangle uv (left, right, top, bottom).
+static inline void DrawGlyph(s16 x, s16 y, u16 height, u16* advances, s8* g, f32* uv) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition2s16(x, y);
+    GXTexCoord2f32(uv[0], uv[2]);
+    GXPosition2s16(x + advances[*g], y);
+    GXTexCoord2f32(uv[1], uv[2]);
+    GXPosition2s16(x + advances[*g], y + height);
+    GXTexCoord2f32(uv[1], uv[3]);
+    GXPosition2s16(x, y + height);
+    GXTexCoord2f32(uv[0], uv[3]);
+}
 
 // fabricated: the same for a font in two textures, which both take the same texture rectangle.
-#define GLYPH_QUAD_TWO_TEXTURES(Position, x, y, w, h, uv) \
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);                     \
-    Position(x, y);                                       \
-    GXTexCoord2f32(uv[0], uv[2]);                         \
-    GXTexCoord2f32(uv[0], uv[2]);                         \
-    Position(x + (w), y);                                 \
-    GXTexCoord2f32(uv[1], uv[2]);                         \
-    GXTexCoord2f32(uv[1], uv[2]);                         \
-    Position(x + (w), y + (h));                           \
-    GXTexCoord2f32(uv[1], uv[3]);                         \
-    GXTexCoord2f32(uv[1], uv[3]);                         \
-    Position(x, y + (h));                                 \
-    GXTexCoord2f32(uv[0], uv[3]);                         \
-    GXTexCoord2f32(uv[0], uv[3])
+static inline void DrawGlyphTwoTextures(s16 x, s16 y, u16 height, u16* advances, s8* g, f32* uv) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition2s16(x, y);
+    GXTexCoord2f32(uv[0], uv[2]);
+    GXTexCoord2f32(uv[0], uv[2]);
+    GXPosition2s16(x + advances[*g], y);
+    GXTexCoord2f32(uv[1], uv[2]);
+    GXTexCoord2f32(uv[1], uv[2]);
+    GXPosition2s16(x + advances[*g], y + height);
+    GXTexCoord2f32(uv[1], uv[3]);
+    GXTexCoord2f32(uv[1], uv[3]);
+    GXPosition2s16(x, y + height);
+    GXTexCoord2f32(uv[0], uv[3]);
+    GXTexCoord2f32(uv[0], uv[3]);
+}
+
+
+// fabricated: DrawGlyph, scaled.
+static inline void DrawGlyphScaled(f32 scale, s16 x, s16 y, int height, u16* advances, s8* g, f32* uv) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition2s16(x, y);
+    GXTexCoord2f32(uv[0], uv[2]);
+    GXPosition2s16(x + scale * advances[*g], y);
+    GXTexCoord2f32(uv[1], uv[2]);
+    GXPosition2s16(x + scale * advances[*g], y + height * scale);
+    GXTexCoord2f32(uv[1], uv[3]);
+    GXPosition2s16(x, y + height * scale);
+    GXTexCoord2f32(uv[0], uv[3]);
+}
+
+// fabricated: DrawGlyphTwoTextures, scaled.
+static inline void DrawGlyphScaledTwoTextures(f32 scale, s16 x, s16 y, int height, u16* advances, s8* g, f32* uv) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition2s16(x, y);
+    GXTexCoord2f32(uv[0], uv[2]);
+    GXTexCoord2f32(uv[0], uv[2]);
+    GXPosition2s16(x + scale * advances[*g], y);
+    GXTexCoord2f32(uv[1], uv[2]);
+    GXTexCoord2f32(uv[1], uv[2]);
+    GXPosition2s16(x + scale * advances[*g], y + height * scale);
+    GXTexCoord2f32(uv[1], uv[3]);
+    GXTexCoord2f32(uv[1], uv[3]);
+    GXPosition2s16(x, y + height * scale);
+    GXTexCoord2f32(uv[0], uv[3]);
+    GXTexCoord2f32(uv[0], uv[3]);
+}
+
+// fabricated: DrawGlyphScaled with float positions.
+static inline void DrawGlyphScaledF32(f32 scale, s16 x, s16 y, f32 height, u16* advances, s8* g, f32* uv) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition2f32(x, y);
+    GXTexCoord2f32(uv[0], uv[2]);
+    GXPosition2f32(x + scale * advances[*g], y);
+    GXTexCoord2f32(uv[1], uv[2]);
+    GXPosition2f32(x + scale * advances[*g], y + height * scale);
+    GXTexCoord2f32(uv[1], uv[3]);
+    GXPosition2f32(x, y + height * scale);
+    GXTexCoord2f32(uv[0], uv[3]);
+}
+
+// fabricated: DrawGlyphScaledTwoTextures with float positions.
+static inline void DrawGlyphScaledF32TwoTextures(f32 scale, s16 x, s16 y, f32 height, u16* advances, s8* g, f32* uv) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition2f32(x, y);
+    GXTexCoord2f32(uv[0], uv[2]);
+    GXTexCoord2f32(uv[0], uv[2]);
+    GXPosition2f32(x + scale * advances[*g], y);
+    GXTexCoord2f32(uv[1], uv[2]);
+    GXTexCoord2f32(uv[1], uv[2]);
+    GXPosition2f32(x + scale * advances[*g], y + height * scale);
+    GXTexCoord2f32(uv[1], uv[3]);
+    GXTexCoord2f32(uv[1], uv[3]);
+    GXPosition2f32(x, y + height * scale);
+    GXTexCoord2f32(uv[0], uv[3]);
+    GXTexCoord2f32(uv[0], uv[3]);
+}
+
 
 void DrawText(s16 x, s16 y, u32 rgba, char* str) {
     s8 glyphs[512];
@@ -560,7 +623,7 @@ void DrawText(s16 x, s16 y, u32 rgba, char* str) {
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GLYPH_QUAD_TWO_TEXTURES(GXPosition2s16, x, y, advances[*g], height, uv);
+                    DrawGlyphTwoTextures(x, y, height, advances, g, uv);
                 }
                 x += advances[*g++];
             }
@@ -572,7 +635,7 @@ void DrawText(s16 x, s16 y, u32 rgba, char* str) {
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GLYPH_QUAD(GXPosition2s16, x, y, advances[*g], height, uv);
+                    DrawGlyph(x, y, height, advances, g, uv);
                 }
                 x += advances[*g++];
             }
@@ -584,7 +647,7 @@ void DrawText(s16 x, s16 y, u32 rgba, char* str) {
         while (*g != -1) {
             uv = CurFont->glyphUVs[*g];
             if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                GLYPH_QUAD(GXPosition2s16, x, y, advances[*g], height, uv);
+                DrawGlyph(x, y, height, advances, g, uv);
             }
             x += advances[*g++];
         }
@@ -614,7 +677,7 @@ void DrawTextScaled(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GLYPH_QUAD_TWO_TEXTURES(GXPosition2s16, x, y, scale * advances[*g], height * scale, uv);
+                    DrawGlyphScaledTwoTextures(scale, x, y, height, advances, g, uv);
                 }
                 x += scale * advances[*g++];
             }
@@ -625,7 +688,7 @@ void DrawTextScaled(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GLYPH_QUAD(GXPosition2s16, x, y, scale * advances[*g], height * scale, uv);
+                    DrawGlyphScaled(scale, x, y, height, advances, g, uv);
                 }
                 x += scale * advances[*g++];
             }
@@ -637,7 +700,7 @@ void DrawTextScaled(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
         while (*g != -1) {
             uv = CurFont->glyphUVs[*g];
             if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                GLYPH_QUAD(GXPosition2s16, x, y, scale * advances[*g], height * scale, uv);
+                DrawGlyphScaled(scale, x, y, height, advances, g, uv);
             }
             x += scale * advances[*g++];
         }
@@ -678,7 +741,7 @@ void DrawTextScaledCentered(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GLYPH_QUAD_TWO_TEXTURES(GXPosition2f32, x, y, scale * advances[*g], height * scale, uv);
+                    DrawGlyphScaledF32TwoTextures(scale, x, y, height, advances, g, uv);
                 }
                 x += scale * advances[*g++];
             }
@@ -690,7 +753,7 @@ void DrawTextScaledCentered(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GLYPH_QUAD(GXPosition2f32, x, y, scale * advances[*g], height * scale, uv);
+                    DrawGlyphScaledF32(scale, x, y, height, advances, g, uv);
                 }
                 x += scale * advances[*g++];
             }
@@ -702,7 +765,7 @@ void DrawTextScaledCentered(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
         while (*g != -1) {
             uv = CurFont->glyphUVs[*g];
             if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                GLYPH_QUAD(GXPosition2f32, x, y, scale * advances[*g], height * scale, uv);
+                DrawGlyphScaledF32(scale, x, y, height, advances, g, uv);
             }
             x += scale * advances[*g++];
         }
@@ -734,7 +797,7 @@ void DrawTextScaledRightAligned(f32 scale, s16 rightX, s16 y, u32 rgba, char* st
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GLYPH_QUAD_TWO_TEXTURES(GXPosition2s16, x, y, scale * advances[*g], height * scale, uv);
+                    DrawGlyphScaledTwoTextures(scale, x, y, height, advances, g, uv);
                 }
                 x += scale * advances[*g++];
             }
@@ -746,7 +809,7 @@ void DrawTextScaledRightAligned(f32 scale, s16 rightX, s16 y, u32 rgba, char* st
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GLYPH_QUAD(GXPosition2s16, x, y, scale * advances[*g], height * scale, uv);
+                    DrawGlyphScaled(scale, x, y, height, advances, g, uv);
                 }
                 x += scale * advances[*g++];
             }
@@ -758,7 +821,7 @@ void DrawTextScaledRightAligned(f32 scale, s16 rightX, s16 y, u32 rgba, char* st
         while (*g != -1) {
             uv = CurFont->glyphUVs[*g];
             if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                GLYPH_QUAD(GXPosition2s16, x, y, scale * advances[*g], height * scale, uv);
+                DrawGlyphScaled(scale, x, y, height, advances, g, uv);
             }
             x += scale * advances[*g++];
         }
@@ -788,7 +851,7 @@ void DrawTextRightAligned(s16 rightX, s16 y, u32 rgba, char* str) {
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GLYPH_QUAD_TWO_TEXTURES(GXPosition2s16, x, y, advances[*g], height, uv);
+                    DrawGlyphTwoTextures(x, y, height, advances, g, uv);
                 }
                 x += advances[*g++];
             }
@@ -800,7 +863,7 @@ void DrawTextRightAligned(s16 rightX, s16 y, u32 rgba, char* str) {
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GLYPH_QUAD(GXPosition2s16, x, y, advances[*g], height, uv);
+                    DrawGlyph(x, y, height, advances, g, uv);
                 }
                 x += advances[*g++];
             }
@@ -812,7 +875,7 @@ void DrawTextRightAligned(s16 rightX, s16 y, u32 rgba, char* str) {
         while (*g != -1) {
             uv = CurFont->glyphUVs[*g];
             if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                GLYPH_QUAD(GXPosition2s16, x, y, advances[*g], height, uv);
+                DrawGlyph(x, y, height, advances, g, uv);
             }
             x += advances[*g++];
         }
@@ -842,7 +905,7 @@ void DrawTextCenteredX(s16 centerX, s16 y, u32 rgba, char* str) {
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GLYPH_QUAD_TWO_TEXTURES(GXPosition2s16, x, y, advances[*g], height, uv);
+                    DrawGlyphTwoTextures(x, y, height, advances, g, uv);
                 }
                 x += advances[*g++];
             }
@@ -854,7 +917,7 @@ void DrawTextCenteredX(s16 centerX, s16 y, u32 rgba, char* str) {
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GLYPH_QUAD(GXPosition2s16, x, y, advances[*g], height, uv);
+                    DrawGlyph(x, y, height, advances, g, uv);
                 }
                 x += advances[*g++];
             }
@@ -866,7 +929,7 @@ void DrawTextCenteredX(s16 centerX, s16 y, u32 rgba, char* str) {
         while (*g != -1) {
             uv = CurFont->glyphUVs[*g];
             if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                GLYPH_QUAD(GXPosition2s16, x, y, advances[*g], height, uv);
+                DrawGlyph(x, y, height, advances, g, uv);
             }
             x += advances[*g++];
         }

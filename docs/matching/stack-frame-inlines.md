@@ -42,6 +42,8 @@ Seen here (wrMainMenu, measured, not kept):
   Written in place, the copy is made when the statement is parsed, before any expansion, so the copies of several such calls sit together at the top, in source order.
   A macro keeps them there, since its text is parsed in place; passing the struct to the helper by value instead of by pointer adds a slot of its own.
   Seen here: wrGuiDrawText's draw functions pass a `GXColor` to `GXSetChanMatColor` in three setup blocks each, with the three copies at the top of the inline slots; inline setup helpers taking `GXColor*` moved each copy down among the `GXPosition2s16` and `GXTexCoord2f32` slots of the glyph loop before it, and `SETUP_TWO_TEXTURE_FONT`/`SETUP_ONE_TEXTURE_FONT` macros matched.
+  Putting the glyph quads in inline helpers too pushes their `GXPosition`/`GXTexCoord` slots one pass later, under the copies, and DrawText then matched with inline setup helpers; but DrawTextRightAligned and DrawTextCenteredX have the slot of an inlined `GetGlyphStringWidth` result under the three copies in the original, which only copies made at parse time give, so the setups stay macros.
+  In the same functions, measured: quad helpers taking only plain variables (`DrawGlyph(x, y, height, advances, g, uv)`) matched; one taking `advances[*g]` as an argument kept a slot for it in each expansion; a constant `BOOL twoTextures` parameter around the second `GXTexCoord2f32` broke all six functions; and a helper for the whole glyph loop, which assigns to its `x` and `g` parameters, left an `mr` from the caller's variable each time, since MWCC only merges copies between its own temporaries ("copies between two virtual registers merge only inside r39..r225" in `mwcc_explain.py`).
 
 ## A frame too small: a missing inline
 
