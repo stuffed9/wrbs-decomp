@@ -77,6 +77,8 @@ From refs/mwcc; each rule was checked in the source.
   Seen here: `DEBUG_PRINT("course %d difficulty %d\n", course, (int)inDifficulty);` before the inDifficulty load matched CourseSelectCycleCourse (2 wrong lines to 0); accepted 2026-12-08 as possibly a fakematch.
 - **A dead carry read far below its operand's last visible use keeps the operand live across the calls in between**, so the original saves one more register than its code needs.
   Seen here, not solved: InitSound's rounded `arenaHi`, read by `DEBUG_PRINT("%d", (s32)arenaHi / 2);`, claims `r30` and pushes the AuxChorus base to `r29` as in the original (28 masked wrong lines to 13), but colours in the wrong order.
+- **A dead read of a call's result after a later call leaves the copy of the result (`addi r30, r3, 0x0`)**: the read's own instructions are deleted, but not the copy out of `r3` that only they read, so such a read can't stand for a saved register that the original has with no instruction.
+  Seen here: in InitSound, `base = ARGetBaseAddress();` read by a print after SndVolume gave every register but kept the copy (2 masked wrong lines), and SndInit's result did the same.
 
 A dead value needs no carry chain to change the first scheduling, which runs before the colouring deletes it: in UpdateWaveZones a dead `-lap`, `lap * 2`, `lap & 1`, `3 - lap` or `NumLaps - lap` after the clamp gives the `andc` of lap a second dependent, which moves it ahead of a `lis` (2 masked lines to 0), while `lap + 1`, `lap - 1`, `lap + 8`, `1 << lap` and `0x100 << lap` don't (not checked why; a shift's `li` may not be issued yet, so that the `andc` is not its last input).
 The print kept there is `DEBUG_PRINT("lap %d, %d to go\n", lap + 1, NumLaps - lap);`.

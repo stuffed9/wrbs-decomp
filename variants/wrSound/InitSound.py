@@ -926,7 +926,47 @@ VARIANTS = {'ternary_call': [('    s32 outputMode;\n', ''),
  'dead hi ne P11': [('#include <wr/wrSpatialSound.h>\n',
                      '#include <wr/wrSpatialSound.h>\n#include <wr/debugprint.h>\n'),
                     ('    LoadSoundStateStack(0, 0);\n',
-                     '    LoadSoundStateStack(0, 0);\n    DEBUG_PRINT("%d", arenaHi != NULL);\n')]}
+                     '    LoadSoundStateStack(0, 0);\n    DEBUG_PRINT("%d", arenaHi != NULL);\n')],
+ 'setarenalo_plain': [('    OSSetArenaLo(arenaLo = arenaHi);\n', '    OSSetArenaLo(arenaHi);\n')],
+ 'dead argetbase after SndVolume': [('    s32 outputMode;\n', ''),
+                                    ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                                    ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                                     '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                                     '    }\n'
+                                     '    SetSoundOutputMode(outputMode);\n',
+                                     '    SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? '
+                                     'SND_OUTPUTMODE_STEREO : SND_OUTPUTMODE_MONO);\n'),
+                                    ('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n',
+                                     '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n    u32 base;\n'),
+                                    ('#include <wr/wrSpatialSound.h>\n',
+                                     '#include <wr/wrSpatialSound.h>\n#include <wr/debugprint.h>\n'),
+                                    ('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n',
+                                     '    base = ARGetBaseAddress();\n'
+                                     '    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - base);\n'),
+                                    ('    SndVolume(127, 0, 0xFF);\n',
+                                     '    DEBUG_PRINT("ARAM base %d\\n", base != 0);\n    SndVolume(127, 0, 0xFF);\n')],
+ 'dead sndinit result': [('    s32 outputMode;\n', ''),
+                         ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                         ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                          '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                          '    }\n'
+                          '    SetSoundOutputMode(outputMode);\n',
+                          '    SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : '
+                          'SND_OUTPUTMODE_MONO);\n'),
+                         ('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n',
+                          '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n    s32 result;\n'),
+                         ('#include <wr/wrSpatialSound.h>\n',
+                          '#include <wr/wrSpatialSound.h>\n#include <wr/debugprint.h>\n'),
+                         ('    SndInit(64,', '    result = SndInit(64,'),
+                         ('    SndVolume(127, 0, 0xFF);\n',
+                          '    DEBUG_PRINT("SndInit %d\\n", result != 0);\n    SndVolume(127, 0, 0xFF);\n')],
+ 'hi rounded twice by shift': [('    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                                '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                                '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                                '    OSSetArenaLo(arenaLo = arenaHi);\n',
+                                '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), '
+                                '(void*)OSRoundDown32B(arenaHi));\n'
+                                '    OSSetArenaLo((void*)(((u32)arenaHi >> 5) << 5));\n')]}
 
 TRIED = {'ternary_call': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
  'ternary_var': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
@@ -1017,4 +1057,9 @@ TRIED = {'ternary_call': "2026-12-04: 28/9 against the source's 23/3; seeded fro
  'dead hi h2 P10': "2026-12-07: 24/6 against the source's 23/3; fakematch",
  'dead hi ne P10': "2026-12-07: 24/6 against the source's 23/3; fakematch",
  'dead hi h2 P11': "2026-12-07: 16/5 against the source's 23/3; fakematch",
- 'dead hi ne P11': "2026-12-07: 16/5 against the source's 23/3; fakematch"}
+ 'dead hi ne P11': "2026-12-07: 16/5 against the source's 23/3; fakematch",
+ 'setarenalo_plain': "2026-12-09: 23/3 against the source's 23/3; 2026-12-09",
+ 'dead argetbase after SndVolume': "2026-12-09: 2/1 against the source's 23/3; 2026-12-09: diagnostic dead reads; "
+                                   'fakematch',
+ 'dead sndinit result': "2026-12-09: 29/9 against the source's 23/3; 2026-12-09: diagnostic dead reads; fakematch",
+ 'hi rounded twice by shift': "2026-12-09: 7/4 against the source's 23/3; 2026-12-09"}

@@ -125,23 +125,33 @@ void LoadSoundVolumeTables(void) {
 // parameters) shares the 0 of the stack argument with outputMode in the same way.
 // `SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : SND_OUTPUTMODE_MONO)`
 // (or the block as an inline taking the mode) gives every instruction of the body, but only two saved registers.
-// What is left is the claim order, and the graph can't give it: the arena values (r30) must claim after a value
-// in r31 that lives beside them, and the original's code has none (ARAM base, the 0 and outputMode all start after
-// OSSetArenaLo); mwcc_explain's annealing search asks for exactly those two edges.
+// What is left is the claim order, and no visible code gives it: the first value to claim r30 needs a value in r31
+// beside it, else it takes r31 (the colouring takes the lowest claimed register that is free). The only r30 values
+// are arenaLo's copy (a codegen temp, coloured before the AuxChorus base) and the rounded arenaHi (an `@` later web,
+// coloured after the base in any declaration order), and neither lives beside the ARAM base or the 0 (r31), which
+// start after OSSetArenaLo; arenaLo's copy can't live longer without overlapping the rounded arenaHi.
+// So the original probably had a value beside them that the compiler deleted after colouring (a dead read).
+// mwcc_explain's annealing search asks for exactly those edges.
+// Measured 2026-12-09, with the ternary: a dead read of a local `base = ARGetBaseAddress()` after SndVolume gives
+// every register (2 masked lines), but keeps the copy of the call result (`addi r30, r3, 0`) that the original
+// doesn't have; SndInit's result does the same, so the missing value is not a call result.
+// Backend value numbering doesn't merge two roundings of arenaHi across OSCreateHeap (it merges only `li`/`lis`),
+// so the rounded arenaHi can't be a codegen temp either.
 // With the ternary, `arenaHi = (void*)OSRoundDown32B(arenaHi); SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo),
 // arenaHi);` (1080's shape) gives three saved registers and the frame (21 lines, left 6, against 23/3), but the
 // third claim comes from arenaLo's copy living beside arenaHi's rounding, which the original doesn't have, and
 // rounding hi first puts the arena block in another order.
 // mwcc_whatif: the original keeps the copy that value numbering makes of the second SOUND_ARAM_BASE (8 lines
 // alone), which no source spelling found does; it may be a stand-in for the missing edges.
-// Lead: a value that the peephole deletes after colouring (register-allocation.md) would leave no trace; a dead
-// `long long` high word beside the arena values (diagnostic) didn't do it.
+// A dead `long long` high word beside the arena values (diagnostic) didn't do it.
 // With the ternary, a dead carry read of the rounded arenaHi after the 0 is set (diagnostic: `DEBUG_PRINT("%d",
 // (s32)arenaHi / 2);` or `arenaHi != NULL`, after AuxReverbStd.tempDisableFX = FALSE or later) gives the third claim
 // and AuxChorus in r29 with nothing visible (28/9 to 20/4; 13/2 after InitSpatialSoundData or later): arenaHi living
 // beside the 0 is the missing edge. What is left is the colouring order: arenaHi must colour after the 0 and before
 // arenaLo's copy (mwcc_explain: number arenaHi's later web after the copy, which is a backend temp); late in the
 // function arenaHi is a spill candidate instead and colours first. Not kept: no meaning found for the read.
+// In 1080's shape, the same read of the unrounded arenaLo gives 4 masked lines (4 left), but its copy then lives
+// beside the rounded arenaHi, which takes r31.
 // The permuter's lead (OSGetSoundMode() into a local before SndInit, `outputMode = 64` for SndInit's first argument)
 // gives every register (4 masked) but moves the OSGetSoundMode call and reuses outputMode for a voice count.
 // Tried (see variants/wrSound/InitSound.py): outputMode = MONO in many places, other types, if/else, inlines for
@@ -158,7 +168,7 @@ void InitSound(void) {
     arenaLo = (void*)OSRoundUp32B(arenaLo);
     arenaHi = (void*)OSRoundDown32B(arenaHi);
     SoundHeap = OSCreateHeap(arenaLo, arenaHi);
-    OSSetArenaLo(arenaHi);
+    OSSetArenaLo(arenaLo = arenaHi);
     OSCheckHeap(0);
     ARInit(AramMemArray, 1);
     ARQInit();
