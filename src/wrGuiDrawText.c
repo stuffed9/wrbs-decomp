@@ -460,6 +460,86 @@ static inline void SetTextColor(GXColor* color, u32 rgba) {
     }
 }
 
+// fabricated: the GX state for a font in two textures: the colour from the first, the alpha from the second faded by
+// the colour's alpha.
+#define SETUP_TWO_TEXTURE_FONT(posType, color)                                                           \
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);                                  \
+    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR0A0);                                  \
+    GXSetNumChans(1);                                                                                    \
+    GXSetNumTexGens(2);                                                                                  \
+    GXSetNumTevStages(2);                                                                                \
+    GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);                                                                \
+    GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);                      \
+    GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);                       \
+    GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);           \
+    GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);           \
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);                               \
+    GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);                               \
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE); \
+    GXSetChanMatColor(GX_COLOR0A0, color);                                                               \
+    GXClearVtxDesc();                                                                                    \
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);                                                                  \
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);                                                                 \
+    GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);                                                                 \
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, posType, 0);                                       \
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);                                       \
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);                                       \
+    GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);                                                      \
+    GXLoadTexObj(&CurFont->texObjs[1], GX_TEXMAP1);                                                      \
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);                          \
+    GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE)
+
+// fabricated: the GX state for a font in one texture, after its TEV setup or the caller's.
+#define SETUP_ONE_TEXTURE_FONT(posType, color)                                                           \
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE); \
+    GXSetChanMatColor(GX_COLOR0A0, color);                                                               \
+    GXClearVtxDesc();                                                                                    \
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);                                                                  \
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);                                                                 \
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, posType, 0);                                       \
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);                                       \
+    GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);                                                      \
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);                          \
+    GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE)
+
+// fabricated: the TEV for a font in one texture: the texture modulated by the colour.
+static inline void SetupOneTextureTev(void) {
+    GXSetNumTexGens(1);
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+}
+
+// fabricated: one glyph, a w by h quad at (x, y) with the texture rectangle uv (left, right, top, bottom), its
+// vertices sent with Position.
+#define GLYPH_QUAD(Position, x, y, w, h, uv) \
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);        \
+    Position(x, y);                          \
+    GXTexCoord2f32(uv[0], uv[2]);            \
+    Position(x + (w), y);                    \
+    GXTexCoord2f32(uv[1], uv[2]);            \
+    Position(x + (w), y + (h));              \
+    GXTexCoord2f32(uv[1], uv[3]);            \
+    Position(x, y + (h));                    \
+    GXTexCoord2f32(uv[0], uv[3])
+
+// fabricated: the same for a font in two textures, which both take the same texture rectangle.
+#define GLYPH_QUAD_TWO_TEXTURES(Position, x, y, w, h, uv) \
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);                     \
+    Position(x, y);                                       \
+    GXTexCoord2f32(uv[0], uv[2]);                         \
+    GXTexCoord2f32(uv[0], uv[2]);                         \
+    Position(x + (w), y);                                 \
+    GXTexCoord2f32(uv[1], uv[2]);                         \
+    GXTexCoord2f32(uv[1], uv[2]);                         \
+    Position(x + (w), y + (h));                           \
+    GXTexCoord2f32(uv[1], uv[3]);                         \
+    GXTexCoord2f32(uv[1], uv[3]);                         \
+    Position(x, y + (h));                                 \
+    GXTexCoord2f32(uv[0], uv[3]);                         \
+    GXTexCoord2f32(uv[0], uv[3])
+
 void DrawText(s16 x, s16 y, u32 rgba, char* str) {
     s8 glyphs[512];
     GXColor color;
@@ -476,80 +556,23 @@ void DrawText(s16 x, s16 y, u32 rgba, char* str) {
 
     if (TextUseCustomTevMaybe == 0) {
         if (CurFont->flags & 1) {
-            GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-            GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR0A0);
-            GXSetNumChans(1);
-            GXSetNumTexGens(2);
-            GXSetNumTevStages(2);
-            GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
-            GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
-            GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
-            GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-            GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);
-            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-            GXSetChanMatColor(GX_COLOR0A0, color);
-            GXClearVtxDesc();
-            GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
-            GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-            GXLoadTexObj(&CurFont->texObjs[1], GX_TEXMAP1);
-            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-            GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+            SETUP_TWO_TEXTURE_FONT(GX_S16, color);
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                    GXPosition2s16(x, y);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXPosition2s16(x + advances[*g], y);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXPosition2s16(x + advances[*g], y + height);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXPosition2s16(x, y + height);
-                    GXTexCoord2f32(uv[0], uv[3]);
-                    GXTexCoord2f32(uv[0], uv[3]);
+                    GLYPH_QUAD_TWO_TEXTURES(GXPosition2s16, x, y, advances[*g], height, uv);
                 }
                 x += advances[*g++];
             }
             GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
         } else {
-            GXSetNumTexGens(1);
-            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-            GXSetNumTevStages(1);
-            GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-            GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+            SetupOneTextureTev();
             GXSetNumChans(1);
-            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-            GXSetChanMatColor(GX_COLOR0A0, color);
-            GXClearVtxDesc();
-            GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-            GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-            GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+            SETUP_ONE_TEXTURE_FONT(GX_S16, color);
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                    GXPosition2s16(x, y);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXPosition2s16(x + advances[*g], y);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXPosition2s16(x + advances[*g], y + height);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXPosition2s16(x, y + height);
-                    GXTexCoord2f32(uv[0], uv[3]);
+                    GLYPH_QUAD(GXPosition2s16, x, y, advances[*g], height, uv);
                 }
                 x += advances[*g++];
             }
@@ -557,28 +580,11 @@ void DrawText(s16 x, s16 y, u32 rgba, char* str) {
         }
     } else {
         GXSetNumChans(1);
-        GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-        GXSetChanMatColor(GX_COLOR0A0, color);
-        GXClearVtxDesc();
-        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-        GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-        GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-        GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+        SETUP_ONE_TEXTURE_FONT(GX_S16, color);
         while (*g != -1) {
             uv = CurFont->glyphUVs[*g];
             if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                GXPosition2s16(x, y);
-                GXTexCoord2f32(uv[0], uv[2]);
-                GXPosition2s16(x + advances[*g], y);
-                GXTexCoord2f32(uv[1], uv[2]);
-                GXPosition2s16(x + advances[*g], y + height);
-                GXTexCoord2f32(uv[1], uv[3]);
-                GXPosition2s16(x, y + height);
-                GXTexCoord2f32(uv[0], uv[3]);
+                GLYPH_QUAD(GXPosition2s16, x, y, advances[*g], height, uv);
             }
             x += advances[*g++];
         }
@@ -604,79 +610,22 @@ void DrawTextScaled(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
 
     if (TextUseCustomTevMaybe == 0) {
         if (CurFont->flags & 1) {
-            GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-            GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR0A0);
-            GXSetNumChans(1);
-            GXSetNumTexGens(2);
-            GXSetNumTevStages(2);
-            GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
-            GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
-            GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
-            GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-            GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);
-            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-            GXSetChanMatColor(GX_COLOR0A0, color);
-            GXClearVtxDesc();
-            GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
-            GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-            GXLoadTexObj(&CurFont->texObjs[1], GX_TEXMAP1);
-            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-            GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+            SETUP_TWO_TEXTURE_FONT(GX_S16, color);
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                    GXPosition2s16(x, y);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXPosition2s16(x + scale * advances[*g], y);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXPosition2s16(x + scale * advances[*g], y + height * scale);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXPosition2s16(x, y + height * scale);
-                    GXTexCoord2f32(uv[0], uv[3]);
-                    GXTexCoord2f32(uv[0], uv[3]);
+                    GLYPH_QUAD_TWO_TEXTURES(GXPosition2s16, x, y, scale * advances[*g], height * scale, uv);
                 }
                 x += scale * advances[*g++];
             }
             GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
         } else {
-            GXSetNumTexGens(1);
-            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-            GXSetNumTevStages(1);
-            GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-            GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-            GXSetChanMatColor(GX_COLOR0A0, color);
-            GXClearVtxDesc();
-            GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-            GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-            GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+            SetupOneTextureTev();
+            SETUP_ONE_TEXTURE_FONT(GX_S16, color);
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                    GXPosition2s16(x, y);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXPosition2s16(x + scale * advances[*g], y);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXPosition2s16(x + scale * advances[*g], y + height * scale);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXPosition2s16(x, y + height * scale);
-                    GXTexCoord2f32(uv[0], uv[3]);
+                    GLYPH_QUAD(GXPosition2s16, x, y, scale * advances[*g], height * scale, uv);
                 }
                 x += scale * advances[*g++];
             }
@@ -684,28 +633,11 @@ void DrawTextScaled(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
         }
     } else {
         GXSetNumChans(1);
-        GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-        GXSetChanMatColor(GX_COLOR0A0, color);
-        GXClearVtxDesc();
-        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-        GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-        GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-        GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+        SETUP_ONE_TEXTURE_FONT(GX_S16, color);
         while (*g != -1) {
             uv = CurFont->glyphUVs[*g];
             if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                GXPosition2s16(x, y);
-                GXTexCoord2f32(uv[0], uv[2]);
-                GXPosition2s16(x + scale * advances[*g], y);
-                GXTexCoord2f32(uv[1], uv[2]);
-                GXPosition2s16(x + scale * advances[*g], y + height * scale);
-                GXTexCoord2f32(uv[1], uv[3]);
-                GXPosition2s16(x, y + height * scale);
-                GXTexCoord2f32(uv[0], uv[3]);
+                GLYPH_QUAD(GXPosition2s16, x, y, scale * advances[*g], height * scale, uv);
             }
             x += scale * advances[*g++];
         }
@@ -742,80 +674,23 @@ void DrawTextScaledCentered(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
 
     if (TextUseCustomTevMaybe == 0) {
         if (CurFont->flags & 1) {
-            GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-            GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR0A0);
-            GXSetNumChans(1);
-            GXSetNumTexGens(2);
-            GXSetNumTevStages(2);
-            GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
-            GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
-            GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
-            GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-            GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);
-            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-            GXSetChanMatColor(GX_COLOR0A0, color);
-            GXClearVtxDesc();
-            GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
-            GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-            GXLoadTexObj(&CurFont->texObjs[1], GX_TEXMAP1);
-            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-            GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+            SETUP_TWO_TEXTURE_FONT(GX_F32, color);
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                    GXPosition2f32(x, y);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXPosition2f32(x + scale * advances[*g], y);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXPosition2f32(x + scale * advances[*g], y + height * scale);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXPosition2f32(x, y + height * scale);
-                    GXTexCoord2f32(uv[0], uv[3]);
-                    GXTexCoord2f32(uv[0], uv[3]);
+                    GLYPH_QUAD_TWO_TEXTURES(GXPosition2f32, x, y, scale * advances[*g], height * scale, uv);
                 }
                 x += scale * advances[*g++];
             }
             GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
         } else {
-            GXSetNumTexGens(1);
-            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-            GXSetNumTevStages(1);
-            GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-            GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+            SetupOneTextureTev();
             GXSetNumChans(1);
-            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-            GXSetChanMatColor(GX_COLOR0A0, color);
-            GXClearVtxDesc();
-            GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-            GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-            GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+            SETUP_ONE_TEXTURE_FONT(GX_F32, color);
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                    GXPosition2f32(x, y);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXPosition2f32(x + scale * advances[*g], y);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXPosition2f32(x + scale * advances[*g], y + height * scale);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXPosition2f32(x, y + height * scale);
-                    GXTexCoord2f32(uv[0], uv[3]);
+                    GLYPH_QUAD(GXPosition2f32, x, y, scale * advances[*g], height * scale, uv);
                 }
                 x += scale * advances[*g++];
             }
@@ -823,28 +698,11 @@ void DrawTextScaledCentered(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
         }
     } else {
         GXSetNumChans(1);
-        GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-        GXSetChanMatColor(GX_COLOR0A0, color);
-        GXClearVtxDesc();
-        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-        GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-        GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-        GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+        SETUP_ONE_TEXTURE_FONT(GX_F32, color);
         while (*g != -1) {
             uv = CurFont->glyphUVs[*g];
             if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                GXPosition2f32(x, y);
-                GXTexCoord2f32(uv[0], uv[2]);
-                GXPosition2f32(x + scale * advances[*g], y);
-                GXTexCoord2f32(uv[1], uv[2]);
-                GXPosition2f32(x + scale * advances[*g], y + height * scale);
-                GXTexCoord2f32(uv[1], uv[3]);
-                GXPosition2f32(x, y + height * scale);
-                GXTexCoord2f32(uv[0], uv[3]);
+                GLYPH_QUAD(GXPosition2f32, x, y, scale * advances[*g], height * scale, uv);
             }
             x += scale * advances[*g++];
         }
@@ -872,80 +730,23 @@ void DrawTextScaledRightAligned(f32 scale, s16 rightX, s16 y, u32 rgba, char* st
 
     if (TextUseCustomTevMaybe == 0) {
         if (CurFont->flags & 1) {
-            GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-            GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR0A0);
-            GXSetNumChans(1);
-            GXSetNumTexGens(2);
-            GXSetNumTevStages(2);
-            GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
-            GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
-            GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
-            GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-            GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);
-            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-            GXSetChanMatColor(GX_COLOR0A0, color);
-            GXClearVtxDesc();
-            GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
-            GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-            GXLoadTexObj(&CurFont->texObjs[1], GX_TEXMAP1);
-            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-            GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+            SETUP_TWO_TEXTURE_FONT(GX_S16, color);
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                    GXPosition2s16(x, y);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXPosition2s16(x + scale * advances[*g], y);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXPosition2s16(x + scale * advances[*g], y + height * scale);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXPosition2s16(x, y + height * scale);
-                    GXTexCoord2f32(uv[0], uv[3]);
-                    GXTexCoord2f32(uv[0], uv[3]);
+                    GLYPH_QUAD_TWO_TEXTURES(GXPosition2s16, x, y, scale * advances[*g], height * scale, uv);
                 }
                 x += scale * advances[*g++];
             }
             GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
         } else {
-            GXSetNumTexGens(1);
-            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-            GXSetNumTevStages(1);
-            GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-            GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+            SetupOneTextureTev();
             GXSetNumChans(1);
-            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-            GXSetChanMatColor(GX_COLOR0A0, color);
-            GXClearVtxDesc();
-            GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-            GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-            GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+            SETUP_ONE_TEXTURE_FONT(GX_S16, color);
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                    GXPosition2s16(x, y);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXPosition2s16(x + scale * advances[*g], y);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXPosition2s16(x + scale * advances[*g], y + height * scale);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXPosition2s16(x, y + height * scale);
-                    GXTexCoord2f32(uv[0], uv[3]);
+                    GLYPH_QUAD(GXPosition2s16, x, y, scale * advances[*g], height * scale, uv);
                 }
                 x += scale * advances[*g++];
             }
@@ -953,28 +754,11 @@ void DrawTextScaledRightAligned(f32 scale, s16 rightX, s16 y, u32 rgba, char* st
         }
     } else {
         GXSetNumChans(1);
-        GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-        GXSetChanMatColor(GX_COLOR0A0, color);
-        GXClearVtxDesc();
-        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-        GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-        GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-        GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+        SETUP_ONE_TEXTURE_FONT(GX_S16, color);
         while (*g != -1) {
             uv = CurFont->glyphUVs[*g];
             if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                GXPosition2s16(x, y);
-                GXTexCoord2f32(uv[0], uv[2]);
-                GXPosition2s16(x + scale * advances[*g], y);
-                GXTexCoord2f32(uv[1], uv[2]);
-                GXPosition2s16(x + scale * advances[*g], y + height * scale);
-                GXTexCoord2f32(uv[1], uv[3]);
-                GXPosition2s16(x, y + height * scale);
-                GXTexCoord2f32(uv[0], uv[3]);
+                GLYPH_QUAD(GXPosition2s16, x, y, scale * advances[*g], height * scale, uv);
             }
             x += scale * advances[*g++];
         }
@@ -1000,80 +784,23 @@ void DrawTextRightAligned(s16 rightX, s16 y, u32 rgba, char* str) {
 
     if (TextUseCustomTevMaybe == 0) {
         if (CurFont->flags & 1) {
-            GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-            GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR0A0);
-            GXSetNumChans(1);
-            GXSetNumTexGens(2);
-            GXSetNumTevStages(2);
-            GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
-            GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
-            GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
-            GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-            GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);
-            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-            GXSetChanMatColor(GX_COLOR0A0, color);
-            GXClearVtxDesc();
-            GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
-            GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-            GXLoadTexObj(&CurFont->texObjs[1], GX_TEXMAP1);
-            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-            GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+            SETUP_TWO_TEXTURE_FONT(GX_S16, color);
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                    GXPosition2s16(x, y);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXPosition2s16(x + advances[*g], y);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXPosition2s16(x + advances[*g], y + height);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXPosition2s16(x, y + height);
-                    GXTexCoord2f32(uv[0], uv[3]);
-                    GXTexCoord2f32(uv[0], uv[3]);
+                    GLYPH_QUAD_TWO_TEXTURES(GXPosition2s16, x, y, advances[*g], height, uv);
                 }
                 x += advances[*g++];
             }
             GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
         } else {
-            GXSetNumTexGens(1);
-            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-            GXSetNumTevStages(1);
-            GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-            GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+            SetupOneTextureTev();
             GXSetNumChans(1);
-            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-            GXSetChanMatColor(GX_COLOR0A0, color);
-            GXClearVtxDesc();
-            GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-            GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-            GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+            SETUP_ONE_TEXTURE_FONT(GX_S16, color);
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                    GXPosition2s16(x, y);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXPosition2s16(x + advances[*g], y);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXPosition2s16(x + advances[*g], y + height);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXPosition2s16(x, y + height);
-                    GXTexCoord2f32(uv[0], uv[3]);
+                    GLYPH_QUAD(GXPosition2s16, x, y, advances[*g], height, uv);
                 }
                 x += advances[*g++];
             }
@@ -1081,28 +808,11 @@ void DrawTextRightAligned(s16 rightX, s16 y, u32 rgba, char* str) {
         }
     } else {
         GXSetNumChans(1);
-        GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-        GXSetChanMatColor(GX_COLOR0A0, color);
-        GXClearVtxDesc();
-        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-        GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-        GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-        GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+        SETUP_ONE_TEXTURE_FONT(GX_S16, color);
         while (*g != -1) {
             uv = CurFont->glyphUVs[*g];
             if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                GXPosition2s16(x, y);
-                GXTexCoord2f32(uv[0], uv[2]);
-                GXPosition2s16(x + advances[*g], y);
-                GXTexCoord2f32(uv[1], uv[2]);
-                GXPosition2s16(x + advances[*g], y + height);
-                GXTexCoord2f32(uv[1], uv[3]);
-                GXPosition2s16(x, y + height);
-                GXTexCoord2f32(uv[0], uv[3]);
+                GLYPH_QUAD(GXPosition2s16, x, y, advances[*g], height, uv);
             }
             x += advances[*g++];
         }
@@ -1128,80 +838,23 @@ void DrawTextCenteredX(s16 centerX, s16 y, u32 rgba, char* str) {
 
     if (TextUseCustomTevMaybe == 0) {
         if (CurFont->flags & 1) {
-            GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-            GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR0A0);
-            GXSetNumChans(1);
-            GXSetNumTexGens(2);
-            GXSetNumTevStages(2);
-            GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
-            GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
-            GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
-            GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-            GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);
-            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-            GXSetChanMatColor(GX_COLOR0A0, color);
-            GXClearVtxDesc();
-            GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
-            GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-            GXLoadTexObj(&CurFont->texObjs[1], GX_TEXMAP1);
-            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-            GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+            SETUP_TWO_TEXTURE_FONT(GX_S16, color);
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                    GXPosition2s16(x, y);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXPosition2s16(x + advances[*g], y);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXPosition2s16(x + advances[*g], y + height);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXPosition2s16(x, y + height);
-                    GXTexCoord2f32(uv[0], uv[3]);
-                    GXTexCoord2f32(uv[0], uv[3]);
+                    GLYPH_QUAD_TWO_TEXTURES(GXPosition2s16, x, y, advances[*g], height, uv);
                 }
                 x += advances[*g++];
             }
             GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
         } else {
-            GXSetNumTexGens(1);
-            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-            GXSetNumTevStages(1);
-            GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-            GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+            SetupOneTextureTev();
             GXSetNumChans(1);
-            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-            GXSetChanMatColor(GX_COLOR0A0, color);
-            GXClearVtxDesc();
-            GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-            GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-            GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-            GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+            SETUP_ONE_TEXTURE_FONT(GX_S16, color);
             while (*g != -1) {
                 uv = CurFont->glyphUVs[*g];
                 if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                    GXPosition2s16(x, y);
-                    GXTexCoord2f32(uv[0], uv[2]);
-                    GXPosition2s16(x + advances[*g], y);
-                    GXTexCoord2f32(uv[1], uv[2]);
-                    GXPosition2s16(x + advances[*g], y + height);
-                    GXTexCoord2f32(uv[1], uv[3]);
-                    GXPosition2s16(x, y + height);
-                    GXTexCoord2f32(uv[0], uv[3]);
+                    GLYPH_QUAD(GXPosition2s16, x, y, advances[*g], height, uv);
                 }
                 x += advances[*g++];
             }
@@ -1209,28 +862,11 @@ void DrawTextCenteredX(s16 centerX, s16 y, u32 rgba, char* str) {
         }
     } else {
         GXSetNumChans(1);
-        GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-        GXSetChanMatColor(GX_COLOR0A0, color);
-        GXClearVtxDesc();
-        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-        GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-        GXLoadTexObj(&CurFont->texObjs[0], GX_TEXMAP0);
-        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-        GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+        SETUP_ONE_TEXTURE_FONT(GX_S16, color);
         while (*g != -1) {
             uv = CurFont->glyphUVs[*g];
             if (x < pRenderMode->fbWidth && x + advances[*g] >= 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                GXPosition2s16(x, y);
-                GXTexCoord2f32(uv[0], uv[2]);
-                GXPosition2s16(x + advances[*g], y);
-                GXTexCoord2f32(uv[1], uv[2]);
-                GXPosition2s16(x + advances[*g], y + height);
-                GXTexCoord2f32(uv[1], uv[3]);
-                GXPosition2s16(x, y + height);
-                GXTexCoord2f32(uv[0], uv[3]);
+                GLYPH_QUAD(GXPosition2s16, x, y, advances[*g], height, uv);
             }
             x += advances[*g++];
         }

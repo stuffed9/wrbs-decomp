@@ -38,6 +38,10 @@ Seen here (wrMainMenu, measured, not kept):
   The helper is expanded with the other calls written in the function, and the calls in its body one pass later (the pass ladder in [inlining.md](inlining.md)), so their objects are made last and get the lowest addresses.
   So one inline's slots below all the others', out of source order, can mean that its call was in a helper.
   Seen here: in BuildRegularPose the speed's `sqrtf` and `AbsF` slots are the lowest of the 22 inline slots in the original, and the highest written in place; a fabricated `static inline f32 RiderYawBlend(JetSki* jetSki)` around the speed put them at the bottom, and its result slot at the top, where the original has an unaccessed slot too.
+- **A struct passed by value in the function's own body gets its copy's slot over every inline slot; moved into an inline helper, the copy is made at the expansion, among the slots of the inlined calls around it.**
+  Written in place, the copy is made when the statement is parsed, before any expansion, so the copies of several such calls sit together at the top, in source order.
+  A macro keeps them there, since its text is parsed in place; passing the struct to the helper by value instead of by pointer adds a slot of its own.
+  Seen here: wrGuiDrawText's draw functions pass a `GXColor` to `GXSetChanMatColor` in three setup blocks each, with the three copies at the top of the inline slots; inline setup helpers taking `GXColor*` moved each copy down among the `GXPosition2s16` and `GXTexCoord2f32` slots of the glyph loop before it, and `SETUP_TWO_TEXTURE_FONT`/`SETUP_ONE_TEXTURE_FONT` macros matched.
 
 ## A frame too small: a missing inline
 
