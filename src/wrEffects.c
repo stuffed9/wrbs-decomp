@@ -1153,6 +1153,14 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 // `MoveVertex` inlines; worse: nine f32 locals (226), a `Widen(a, b, c)` inline (287), vertex 0's statement
 // reading verts itself (139), a copy loop (323). rewrite_search and print_probe find nothing.
 // mwcc_explain: no renumbering of the values alone gives the colouring (the best leaves 25 wrong).
+// 2026-12-09: the original's registers are a valid colouring of our graph (no edge joins two values that it puts in one
+// register), so the simplify order differs: spread must leave the simplifier in its first or second scan (it is in the
+// third), and p0.x after the other copies. Nine f32 locals declared after speed, x0 x1 x2 y0 ... (98/2), put spread in
+// the second scan (f8) but drop the 9 dead frame words; an annealing over their declaration order leaves 35 wrong.
+// Computing the nine widenings from verts first (ledger delta_vecs) gives the original's load order (p1.x first) and
+// most of the block's registers, but spills six of them and computes the last one above the block cut, unlike the original.
+// The colours written as a loop over the 3 vertices give the same code and take 1 to 3 of the 5 dead words (v reused
+// as its counter: 1, a new s16 k: 2, an s32 k: 3); the vertex update as a loop too changes the GPR spills (143/4).
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
 // back along the tube with its velocity, and a new segment starts at the nozzle.
 void UpdateJetSkiNozzleJet(void) {
