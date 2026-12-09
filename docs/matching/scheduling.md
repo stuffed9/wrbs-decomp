@@ -133,7 +133,6 @@ From `Scheduler.c`, `MachineSimulation603.c` and `PCodeInfo.c` in refs/mwcc, che
 Each function's `TODO` lists what was tried.
 
 - SolveHandlebarPoleJointsMaybe: the products of a vector propagated into an `if` tie with the subtractions of `dx`/`dy`/`dz` from earlier statements, and the original generated the products first; ours issues the subtractions earlier, which shortens the life of the loads they read, so every float register moves.
-- DrawMemCardMessageBox: the `.g` product can't beat the `.r` line's truncation, because its sum waits on the `highlight0.g` load, which waits on the `.r` store (an `rgb` local per channel, a lerp helper and a separate base color are all far worse).
 - SetMaterialTevStages: the original's graph needs the `env` chain one longer; for a 32-bit value there is no conversion that the peephole removes, only a copy that coalesces.
 - DrawChampionshipDayWeatherTableFadeIn and FadeOut: the address of the three `DayTableFirst*Y` entries needs one more neighbour after the spill round; `mwcc_whatif.py --greedy` gives every register with two first-pass picks reversed, one over the 9-cycle `GameKind` chain of the merged preheader, so the original's first pass had a node or edge that the final code doesn't show.
 - WaveLinearizeTexData: a store's address before its value's load (above).

@@ -12,7 +12,7 @@ How to apply it:
 
 - `DEBUG_PRINT(...)` (`include/wr/debugprint.h`, fabricated after pikmin's release `PRINT`) is the way to write a dead read, from the reads the function needs, also when it only brings a function closer to a match.
   Keep it if no more plausible spelling replaces it.
-- Rejected so far (2026-12-06, 2026-12-07): InitWallCollisionGrid's `prims / 1000` (replaced by a size print, below), InitTerrainCollisionGrid's two values, and DrawMemCardMessageBox.
+- Rejected so far (2026-12-06, 2026-12-07): InitWallCollisionGrid's `prims / 1000` (replaced by a size print, below), InitTerrainCollisionGrid's two values, and DrawMemCardMessageBox (accepted later, below).
 - Prints with a slip in their value (an offset where a size belongs, a stale or doubly applied value) are listed in their functions' `TODO`s and have not been ruled on.
 - Don't write `DEBUG_PRINT` inside an otherwise empty `if`: `if (cond) { DEBUG_PRINT(...); }` changed the code of OnMusicStreamStatusFetched, GetWeatherIndexForDifficulty and AppendRecPipesToWorldOBBs (0 to 9, 2 and 1), so those keep `if (cond) {}`.
 
@@ -115,6 +115,8 @@ These are recorded in each function's `TODO` too.
   Prints of sizes and counts of its data give 11 at best (2026-12-08; its `TODO` lists them).
 - InitCourseNST: `DEBUG_PRINT("course scene %d: %d KB\n", k, CourseSceneQvStruct[k].sceneSizeBytes / 1024);` at the end of the loop body put the size's load in `r0` across the spill reload of `k` and matched (4 to 0 masked); the scene size in KB is kept.
 - CourseSelectCycleCourse: a trace of each try placed one line early, which prints the previous try's `inDifficulty`; accepted (2026-12-08) with a `TODO` saying it looks sloppy and may be a fakematch, because the loop was visibly debugged (its OSReport). The dead carry with an empty range check stays rejected.
+- DrawMemCardMessageBox: `DEBUG_PRINT("alpha %d\n", (textColor.a * alpha) >> 8);` after the `textColor.a` line, a copy of that line's right-hand side, matched (24 to 0 masked); rejected 2026-12-07, accepted 2026-12-09 with a `TODO` saying it may be a fakematch.
+  Only a dead value that sets the carry and reads a colour channel works there (`255 - x`, `x / 2`, a signed shift); a dead compare, an empty `if` or a self-assignment of a channel is deleted too early (24), and a print of `alpha` or `pulse` keeps them live and is far worse (68 to 134).
 - UpdateCameraInputAndTargets: `DEBUG_PRINT("turbo %d\n", JetSkis[0].turboFramesLeft);` before the player loop leaves the `JetSkis` address in the entry block, where value numbering reuses it for the loop's `JetSkis[PlayerWindowToRender]` (3 wrong lines with a `skis` local, 12 without, to 0); accepted (2026-12-08) as the field the function tests, read for player 0 as in one player testing. Any constant index or field works; `JetSkis[PlayerWindowToRender]` in the print doesn't (25).
 - AddCourseOutBuoys_ByDifficulty: two dead values give every instruction but rotate three registers (51 to 9, 0 masked); neither means anything.
 - WavePatchInit: a print of `(int)numVerts` together with the span loop counted with `i` (77 to 70), each worse alone.

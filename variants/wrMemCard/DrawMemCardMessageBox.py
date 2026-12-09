@@ -872,7 +872,683 @@ VARIANTS = {'swap all': [('    highlight0.r = ((10 - pulse) * highlight0.r + pul
                                      '#include <wr/wrMemCard.h>\n#include <wr/debugprint.h>\n'),
                                     ('    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
                                      '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n'
-                                     '    DEBUG_PRINT("%d", (color1.a * alpha) >> 8);\n')]}
+                                     '    DEBUG_PRINT("%d", (color1.a * alpha) >> 8);\n')],
+ 'fade_ptr': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+               'static inline void FadeColor(GXColor* c, s32 alpha) {\n'
+               '    c->a = (c->a * alpha) >> 8;\n'
+               '}\n'
+               '\n'
+               'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+              ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+               '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+               '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+               '    FadeColor(&textColor, alpha);\n'
+               '    FadeColor(&highlight0, alpha);\n'
+               '    FadeColor(&highlight1, alpha);\n')],
+ 'fade_ptr_c1': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+                  'static inline void FadeColor(GXColor* c, s32 alpha) {\n'
+                  '    c->a = (c->a * alpha) >> 8;\n'
+                  '}\n'
+                  '\n'
+                  'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+                 ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+                  '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+                  '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                  '    FadeColor(&textColor, alpha);\n'
+                  '    FadeColor(&highlight0, alpha);\n'
+                  '    FadeColor(&highlight1, alpha);\n'),
+                 ('        color1.a = (color1.a * alpha) >> 8;\n', '        FadeColor(&color1, alpha);\n')],
+ 'fade_u8': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+              'static inline u8 FadeAlpha(u8 a, s32 alpha) {\n'
+              '    return (a * alpha) >> 8;\n'
+              '}\n'
+              '\n'
+              'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+             ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+              '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+              '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+              '    textColor.a = FadeAlpha(textColor.a, alpha);\n'
+              '    highlight0.a = FadeAlpha(highlight0.a, alpha);\n'
+              '    highlight1.a = FadeAlpha(highlight1.a, alpha);\n')],
+ 'fade_u8_c1': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+                 'static inline u8 FadeAlpha(u8 a, s32 alpha) {\n'
+                 '    return (a * alpha) >> 8;\n'
+                 '}\n'
+                 '\n'
+                 'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+                ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+                 '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+                 '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                 '    textColor.a = FadeAlpha(textColor.a, alpha);\n'
+                 '    highlight0.a = FadeAlpha(highlight0.a, alpha);\n'
+                 '    highlight1.a = FadeAlpha(highlight1.a, alpha);\n'),
+                ('        color1.a = (color1.a * alpha) >> 8;\n', '        color1.a = FadeAlpha(color1.a, alpha);\n')],
+ 'fade_s32': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+               'static inline s32 FadeAlpha(s32 a, s32 alpha) {\n'
+               '    return (a * alpha) >> 8;\n'
+               '}\n'
+               '\n'
+               'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+              ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+               '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+               '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+               '    textColor.a = FadeAlpha(textColor.a, alpha);\n'
+               '    highlight0.a = FadeAlpha(highlight0.a, alpha);\n'
+               '    highlight1.a = FadeAlpha(highlight1.a, alpha);\n')],
+ 'fade_s32_c1': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+                  'static inline s32 FadeAlpha(s32 a, s32 alpha) {\n'
+                  '    return (a * alpha) >> 8;\n'
+                  '}\n'
+                  '\n'
+                  'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+                 ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+                  '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+                  '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                  '    textColor.a = FadeAlpha(textColor.a, alpha);\n'
+                  '    highlight0.a = FadeAlpha(highlight0.a, alpha);\n'
+                  '    highlight1.a = FadeAlpha(highlight1.a, alpha);\n'),
+                 ('        color1.a = (color1.a * alpha) >> 8;\n', '        color1.a = FadeAlpha(color1.a, alpha);\n')],
+ 'lerp_ptr': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+               'static inline void LerpColor(GXColor* c, GXColor* to, s32 t) {\n'
+               '    c->r = ((10 - t) * c->r + t * to->r) / 10;\n'
+               '    c->g = ((10 - t) * c->g + t * to->g) / 10;\n'
+               '    c->b = ((10 - t) * c->b + t * to->b) / 10;\n'
+               '}\n'
+               '\n'
+               'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+              ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+               '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+               '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+               '    LerpColor(&highlight0, &highlight1, pulse);\n')],
+ 'lerp_ptr_fade_ptr': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+                        'static inline void LerpColor(GXColor* c, GXColor* to, s32 t) {\n'
+                        '    c->r = ((10 - t) * c->r + t * to->r) / 10;\n'
+                        '    c->g = ((10 - t) * c->g + t * to->g) / 10;\n'
+                        '    c->b = ((10 - t) * c->b + t * to->b) / 10;\n'
+                        '}\n'
+                        '\n'
+                        'static inline void FadeColor(GXColor* c, s32 alpha) {\n'
+                        '    c->a = (c->a * alpha) >> 8;\n'
+                        '}\n'
+                        '\n'
+                        'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+                       ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+                        '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+                        '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+                        '    LerpColor(&highlight0, &highlight1, pulse);\n'),
+                       ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+                        '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+                        '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                        '    FadeColor(&textColor, alpha);\n'
+                        '    FadeColor(&highlight0, alpha);\n'
+                        '    FadeColor(&highlight1, alpha);\n')],
+ 'draw_line': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+                'static inline void DrawMessageLine(s32 tex, s32 line, GXColor color0, GXColor color) {\n'
+                '    DrawTintedTextureAt(tex, 100, line * 20 + 160, color0, color);\n'
+                '}\n'
+                '\n'
+                'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+               ('            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n',
+                '            DrawMessageLine(lines[i], i, color0, *c);\n')],
+ 'static_all': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+                 'static const GXColor MsgTextColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                 'static const GXColor MsgHighlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+                 'static const GXColor MsgHighlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+                 'static const GXColor MsgColor0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                 'static const GXColor MsgColor1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                 '\n'
+                 'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+                ('    GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                 '    GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+                 '    GXColor highlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+                 '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                 '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n',
+                 '    GXColor textColor = MsgTextColor;\n'
+                 '    GXColor highlight0 = MsgHighlight0;\n'
+                 '    GXColor highlight1 = MsgHighlight1;\n'
+                 '    GXColor color0 = MsgColor0;\n'
+                 '    GXColor color1 = MsgColor1;\n')],
+ 'static_hl': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+                'static const GXColor MsgTextColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                'static const GXColor MsgHighlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+                'static const GXColor MsgHighlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+                'static const GXColor MsgColor0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                'static const GXColor MsgColor1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                '\n'
+                'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+               ('    GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                '    GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+                '    GXColor highlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+                '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n',
+                '    GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                '    GXColor highlight0 = MsgHighlight0;\n'
+                '    GXColor highlight1 = MsgHighlight1;\n'
+                '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n')],
+ 'static_all_lerp_from_static': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+                                  'static const GXColor MsgTextColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                                  'static const GXColor MsgHighlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+                                  'static const GXColor MsgHighlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+                                  'static const GXColor MsgColor0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                                  'static const GXColor MsgColor1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                                  '\n'
+                                  'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+                                 ('    GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                                  '    GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+                                  '    GXColor highlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+                                  '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                                  '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n',
+                                  '    GXColor textColor = MsgTextColor;\n'
+                                  '    GXColor highlight0 = MsgHighlight0;\n'
+                                  '    GXColor highlight1 = MsgHighlight1;\n'
+                                  '    GXColor color0 = MsgColor0;\n'
+                                  '    GXColor color1 = MsgColor1;\n'),
+                                 ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+                                  '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+                                  '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+                                  '    highlight0.r = ((10 - pulse) * MsgHighlight0.r + pulse * MsgHighlight1.r) / '
+                                  '10;\n'
+                                  '    highlight0.g = ((10 - pulse) * MsgHighlight0.g + pulse * MsgHighlight1.g) / '
+                                  '10;\n'
+                                  '    highlight0.b = ((10 - pulse) * MsgHighlight0.b + pulse * MsgHighlight1.b) / '
+                                  '10;\n')],
+ 'static_hl_lerp_from_static': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+                                 'static const GXColor MsgTextColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                                 'static const GXColor MsgHighlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+                                 'static const GXColor MsgHighlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+                                 'static const GXColor MsgColor0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                                 'static const GXColor MsgColor1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                                 '\n'
+                                 'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+                                ('    GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                                 '    GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+                                 '    GXColor highlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+                                 '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                                 '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n',
+                                 '    GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                                 '    GXColor highlight0 = MsgHighlight0;\n'
+                                 '    GXColor highlight1 = MsgHighlight1;\n'
+                                 '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                                 '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n'),
+                                ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+                                 '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+                                 '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+                                 '    highlight0.r = ((10 - pulse) * MsgHighlight0.r + pulse * MsgHighlight1.r) / 10;\n'
+                                 '    highlight0.g = ((10 - pulse) * MsgHighlight0.g + pulse * MsgHighlight1.g) / 10;\n'
+                                 '    highlight0.b = ((10 - pulse) * MsgHighlight0.b + pulse * MsgHighlight1.b) / '
+                                 '10;\n')],
+ 'fade_pct': [('    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+               '    highlight1.a = (highlight1.a * alpha) >> 8;\n'
+               '    DEBUG_PRINT("fade %d%%\\n", alpha * 100 / 255);\n')],
+ 'fadeArg_pct': [('    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                  '    highlight1.a = (highlight1.a * alpha) >> 8;\n'
+                  '    DEBUG_PRINT("fade %d%%\\n", fadeAlpha * 100 / 255);\n')],
+ 'pulse_pct': [('    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                '    highlight1.a = (highlight1.a * alpha) >> 8;\n'
+                '    DEBUG_PRINT("pulse %d%%\\n", pulse * 100 / 10);\n')],
+ 'alpha_shift': [('    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                  '    highlight1.a = (highlight1.a * alpha) >> 8;\n    DEBUG_PRINT("alpha %d\\n", alpha >> 8);\n')],
+ 'p_fade_pct': [('    pulse = ABS(MemCardHighlightPulse);\n',
+                 '    pulse = ABS(MemCardHighlightPulse);\n    DEBUG_PRINT("fade %d%%\\n", alpha * 100 / 255);\n')],
+ 'arr_ptr': [('    GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+              '    GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+              '    GXColor highlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+              '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+              '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n',
+              '    GXColor colors[3] = {\n'
+              '        { 0x80, 0x80, 0x80, 0xFF },\n'
+              '        { 0xFF, 0xDC, 0x00, 0xFF },\n'
+              '        { 0xFF, 0xFF, 0xFF, 0xFF },\n'
+              '    };\n'
+              '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+              '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n'),
+             ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+              '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+              '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+              '    colors[1].r = ((10 - pulse) * colors[1].r + pulse * colors[0].r) / 10;\n'
+              '    colors[1].g = ((10 - pulse) * colors[1].g + pulse * colors[0].g) / 10;\n'
+              '    colors[1].b = ((10 - pulse) * colors[1].b + pulse * colors[0].b) / 10;\n'),
+             ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+              '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+              '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+              '    colors[2].a = (colors[2].a * alpha) >> 8;\n'
+              '    colors[1].a = (colors[1].a * alpha) >> 8;\n'
+              '    colors[0].a = (colors[0].a * alpha) >> 8;\n'),
+             ('            GXColor* c;\n'
+              '\n'
+              '            if (i < 2) {\n'
+              '                c = &textColor;\n'
+              '            } else if (highlighted == i) {\n'
+              '                c = &highlight0;\n'
+              '            } else {\n'
+              '                c = &highlight1;\n'
+              '            }\n'
+              '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n',
+              '            GXColor* c;\n'
+              '\n'
+              '            if (i < 2) {\n'
+              '                c = &colors[2];\n'
+              '            } else if (highlighted == i) {\n'
+              '                c = &colors[1];\n'
+              '            } else {\n'
+              '                c = &colors[0];\n'
+              '            }\n'
+              '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n')],
+ 'arr_idx': [('    GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+              '    GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+              '    GXColor highlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+              '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+              '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n',
+              '    GXColor colors[3] = {\n'
+              '        { 0x80, 0x80, 0x80, 0xFF },\n'
+              '        { 0xFF, 0xDC, 0x00, 0xFF },\n'
+              '        { 0xFF, 0xFF, 0xFF, 0xFF },\n'
+              '    };\n'
+              '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+              '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n'),
+             ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+              '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+              '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+              '    colors[1].r = ((10 - pulse) * colors[1].r + pulse * colors[0].r) / 10;\n'
+              '    colors[1].g = ((10 - pulse) * colors[1].g + pulse * colors[0].g) / 10;\n'
+              '    colors[1].b = ((10 - pulse) * colors[1].b + pulse * colors[0].b) / 10;\n'),
+             ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+              '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+              '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+              '    colors[2].a = (colors[2].a * alpha) >> 8;\n'
+              '    colors[1].a = (colors[1].a * alpha) >> 8;\n'
+              '    colors[0].a = (colors[0].a * alpha) >> 8;\n'),
+             ('            GXColor* c;\n'
+              '\n'
+              '            if (i < 2) {\n'
+              '                c = &textColor;\n'
+              '            } else if (highlighted == i) {\n'
+              '                c = &highlight0;\n'
+              '            } else {\n'
+              '                c = &highlight1;\n'
+              '            }\n'
+              '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n',
+              '            s32 c;\n'
+              '\n'
+              '            if (i < 2) {\n'
+              '                c = 2;\n'
+              '            } else if (highlighted == i) {\n'
+              '                c = 1;\n'
+              '            } else {\n'
+              '                c = 0;\n'
+              '            }\n'
+              '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, colors[c]);\n')],
+ 'arr_tern': [('    GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+               '    GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+               '    GXColor highlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+               '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+               '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n',
+               '    GXColor colors[3] = {\n'
+               '        { 0x80, 0x80, 0x80, 0xFF },\n'
+               '        { 0xFF, 0xDC, 0x00, 0xFF },\n'
+               '        { 0xFF, 0xFF, 0xFF, 0xFF },\n'
+               '    };\n'
+               '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+               '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n'),
+              ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+               '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+               '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+               '    colors[1].r = ((10 - pulse) * colors[1].r + pulse * colors[0].r) / 10;\n'
+               '    colors[1].g = ((10 - pulse) * colors[1].g + pulse * colors[0].g) / 10;\n'
+               '    colors[1].b = ((10 - pulse) * colors[1].b + pulse * colors[0].b) / 10;\n'),
+              ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+               '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+               '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+               '    colors[2].a = (colors[2].a * alpha) >> 8;\n'
+               '    colors[1].a = (colors[1].a * alpha) >> 8;\n'
+               '    colors[0].a = (colors[0].a * alpha) >> 8;\n'),
+              ('            GXColor* c;\n'
+               '\n'
+               '            if (i < 2) {\n'
+               '                c = &textColor;\n'
+               '            } else if (highlighted == i) {\n'
+               '                c = &highlight0;\n'
+               '            } else {\n'
+               '                c = &highlight1;\n'
+               '            }\n'
+               '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n',
+               '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0,\n'
+               '                                colors[i < 2 ? 2 : highlighted == i ? 1 : 0]);\n')],
+ 'arr_loop_ptr': [('    GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                   '    GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+                   '    GXColor highlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+                   '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                   '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n',
+                   '    GXColor colors[3] = {\n'
+                   '        { 0x80, 0x80, 0x80, 0xFF },\n'
+                   '        { 0xFF, 0xDC, 0x00, 0xFF },\n'
+                   '        { 0xFF, 0xFF, 0xFF, 0xFF },\n'
+                   '    };\n'
+                   '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                   '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                   '    s32 j;\n'),
+                  ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+                   '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+                   '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+                   '    colors[1].r = ((10 - pulse) * colors[1].r + pulse * colors[0].r) / 10;\n'
+                   '    colors[1].g = ((10 - pulse) * colors[1].g + pulse * colors[0].g) / 10;\n'
+                   '    colors[1].b = ((10 - pulse) * colors[1].b + pulse * colors[0].b) / 10;\n'),
+                  ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+                   '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+                   '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                   '    for (j = 0; j < 3; j++) {\n        colors[j].a = (colors[j].a * alpha) >> 8;\n    }\n'),
+                  ('            GXColor* c;\n'
+                   '\n'
+                   '            if (i < 2) {\n'
+                   '                c = &textColor;\n'
+                   '            } else if (highlighted == i) {\n'
+                   '                c = &highlight0;\n'
+                   '            } else {\n'
+                   '                c = &highlight1;\n'
+                   '            }\n'
+                   '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n',
+                   '            GXColor* c;\n'
+                   '\n'
+                   '            if (i < 2) {\n'
+                   '                c = &colors[2];\n'
+                   '            } else if (highlighted == i) {\n'
+                   '                c = &colors[1];\n'
+                   '            } else {\n'
+                   '                c = &colors[0];\n'
+                   '            }\n'
+                   '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n')],
+ 'arr_loop_idx': [('    GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                   '    GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+                   '    GXColor highlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+                   '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                   '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n',
+                   '    GXColor colors[3] = {\n'
+                   '        { 0x80, 0x80, 0x80, 0xFF },\n'
+                   '        { 0xFF, 0xDC, 0x00, 0xFF },\n'
+                   '        { 0xFF, 0xFF, 0xFF, 0xFF },\n'
+                   '    };\n'
+                   '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                   '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                   '    s32 j;\n'),
+                  ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+                   '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+                   '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+                   '    colors[1].r = ((10 - pulse) * colors[1].r + pulse * colors[0].r) / 10;\n'
+                   '    colors[1].g = ((10 - pulse) * colors[1].g + pulse * colors[0].g) / 10;\n'
+                   '    colors[1].b = ((10 - pulse) * colors[1].b + pulse * colors[0].b) / 10;\n'),
+                  ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+                   '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+                   '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                   '    for (j = 0; j < 3; j++) {\n        colors[j].a = (colors[j].a * alpha) >> 8;\n    }\n'),
+                  ('            GXColor* c;\n'
+                   '\n'
+                   '            if (i < 2) {\n'
+                   '                c = &textColor;\n'
+                   '            } else if (highlighted == i) {\n'
+                   '                c = &highlight0;\n'
+                   '            } else {\n'
+                   '                c = &highlight1;\n'
+                   '            }\n'
+                   '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n',
+                   '            s32 c;\n'
+                   '\n'
+                   '            if (i < 2) {\n'
+                   '                c = 2;\n'
+                   '            } else if (highlighted == i) {\n'
+                   '                c = 1;\n'
+                   '            } else {\n'
+                   '                c = 0;\n'
+                   '            }\n'
+                   '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, colors[c]);\n')],
+ 'struct': [('    GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+             '    GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+             '    GXColor highlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+             '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+             '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n',
+             '    struct {\n'
+             '        GXColor dim;\n'
+             '        GXColor highlight;\n'
+             '        GXColor text;\n'
+             '    } colors = {\n'
+             '        { 0x80, 0x80, 0x80, 0xFF },\n'
+             '        { 0xFF, 0xDC, 0x00, 0xFF },\n'
+             '        { 0xFF, 0xFF, 0xFF, 0xFF },\n'
+             '    };\n'
+             '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+             '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n'),
+            ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+             '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+             '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+             '    colors.highlight.r = ((10 - pulse) * colors.highlight.r + pulse * colors.dim.r) / 10;\n'
+             '    colors.highlight.g = ((10 - pulse) * colors.highlight.g + pulse * colors.dim.g) / 10;\n'
+             '    colors.highlight.b = ((10 - pulse) * colors.highlight.b + pulse * colors.dim.b) / 10;\n'),
+            ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+             '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+             '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+             '    colors.text.a = (colors.text.a * alpha) >> 8;\n'
+             '    colors.highlight.a = (colors.highlight.a * alpha) >> 8;\n'
+             '    colors.dim.a = (colors.dim.a * alpha) >> 8;\n'),
+            ('            GXColor* c;\n'
+             '\n'
+             '            if (i < 2) {\n'
+             '                c = &textColor;\n'
+             '            } else if (highlighted == i) {\n'
+             '                c = &highlight0;\n'
+             '            } else {\n'
+             '                c = &highlight1;\n'
+             '            }\n'
+             '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n',
+             '            GXColor* c;\n'
+             '\n'
+             '            if (i < 2) {\n'
+             '                c = &colors.text;\n'
+             '            } else if (highlighted == i) {\n'
+             '                c = &colors.highlight;\n'
+             '            } else {\n'
+             '                c = &colors.dim;\n'
+             '            }\n'
+             '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n')],
+ 'self_copy_text': [('    textColor.a = (textColor.a * alpha) >> 8;\n'
+                     '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+                     '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                     '    textColor.a = (textColor.a * alpha) >> 8;\n'
+                     '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+                     '    highlight1.a = (highlight1.a * alpha) >> 8;\n'
+                     '    textColor = textColor;\n')],
+ 'self_store_a': [('    textColor.a = (textColor.a * alpha) >> 8;\n'
+                   '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+                   '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                   '    textColor.a = (textColor.a * alpha) >> 8;\n'
+                   '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+                   '    highlight1.a = (highlight1.a * alpha) >> 8;\n'
+                   '    highlight1.a = highlight1.a;\n')],
+ 'color0_a': [('    textColor.a = (textColor.a * alpha) >> 8;\n'
+               '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+               '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+               '    textColor.a = (textColor.a * alpha) >> 8;\n'
+               '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+               '    highlight1.a = (highlight1.a * alpha) >> 8;\n'
+               '    color0.a = (color0.a * alpha) >> 8;\n')],
+ 'color1_a_always': [('    textColor.a = (textColor.a * alpha) >> 8;\n'
+                      '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+                      '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                      '    textColor.a = (textColor.a * alpha) >> 8;\n'
+                      '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+                      '    highlight1.a = (highlight1.a * alpha) >> 8;\n'
+                      '    color1.a = (color1.a * alpha) >> 8;\n')],
+ 'if0_override': [('    textColor.a = (textColor.a * alpha) >> 8;\n'
+                   '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+                   '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                   '    textColor.a = (textColor.a * alpha) >> 8;\n'
+                   '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+                   '    highlight1.a = (highlight1.a * alpha) >> 8;\n'
+                   '    if (0) {\n'
+                   '        highlight0 = textColor;\n'
+                   '    }\n')],
+ 'sarr_ptr': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+               'static const GXColor MsgTextColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+               'static const GXColor MsgHighlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+               'static const GXColor MsgHighlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+               '\n'
+               'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+              ('    GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+               '    GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+               '    GXColor highlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+               '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+               '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n',
+               '    GXColor colors[3];\n'
+               '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+               '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n'),
+              ('    if (MemCardBoxFadeFlags & 1) {\n',
+               '    colors[2] = MsgTextColor;\n'
+               '    colors[1] = MsgHighlight0;\n'
+               '    colors[0] = MsgHighlight1;\n'
+               '    if (MemCardBoxFadeFlags & 1) {\n'),
+              ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+               '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+               '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+               '    colors[1].r = ((10 - pulse) * colors[1].r + pulse * colors[0].r) / 10;\n'
+               '    colors[1].g = ((10 - pulse) * colors[1].g + pulse * colors[0].g) / 10;\n'
+               '    colors[1].b = ((10 - pulse) * colors[1].b + pulse * colors[0].b) / 10;\n'),
+              ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+               '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+               '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+               '    colors[2].a = (colors[2].a * alpha) >> 8;\n'
+               '    colors[1].a = (colors[1].a * alpha) >> 8;\n'
+               '    colors[0].a = (colors[0].a * alpha) >> 8;\n'),
+              ('            GXColor* c;\n'
+               '\n'
+               '            if (i < 2) {\n'
+               '                c = &textColor;\n'
+               '            } else if (highlighted == i) {\n'
+               '                c = &highlight0;\n'
+               '            } else {\n'
+               '                c = &highlight1;\n'
+               '            }\n'
+               '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n',
+               '            GXColor* c;\n'
+               '\n'
+               '            if (i < 2) {\n'
+               '                c = &colors[2];\n'
+               '            } else if (highlighted == i) {\n'
+               '                c = &colors[1];\n'
+               '            } else {\n'
+               '                c = &colors[0];\n'
+               '            }\n'
+               '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n')],
+ 'sarr_idx': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+               'static const GXColor MsgTextColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+               'static const GXColor MsgHighlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+               'static const GXColor MsgHighlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+               '\n'
+               'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+              ('    GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+               '    GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+               '    GXColor highlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+               '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+               '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n',
+               '    GXColor colors[3];\n'
+               '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+               '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n'),
+              ('    if (MemCardBoxFadeFlags & 1) {\n',
+               '    colors[2] = MsgTextColor;\n'
+               '    colors[1] = MsgHighlight0;\n'
+               '    colors[0] = MsgHighlight1;\n'
+               '    if (MemCardBoxFadeFlags & 1) {\n'),
+              ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+               '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+               '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+               '    colors[1].r = ((10 - pulse) * colors[1].r + pulse * colors[0].r) / 10;\n'
+               '    colors[1].g = ((10 - pulse) * colors[1].g + pulse * colors[0].g) / 10;\n'
+               '    colors[1].b = ((10 - pulse) * colors[1].b + pulse * colors[0].b) / 10;\n'),
+              ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+               '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+               '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+               '    colors[2].a = (colors[2].a * alpha) >> 8;\n'
+               '    colors[1].a = (colors[1].a * alpha) >> 8;\n'
+               '    colors[0].a = (colors[0].a * alpha) >> 8;\n'),
+              ('            GXColor* c;\n'
+               '\n'
+               '            if (i < 2) {\n'
+               '                c = &textColor;\n'
+               '            } else if (highlighted == i) {\n'
+               '                c = &highlight0;\n'
+               '            } else {\n'
+               '                c = &highlight1;\n'
+               '            }\n'
+               '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n',
+               '            s32 c;\n'
+               '\n'
+               '            if (i < 2) {\n'
+               '                c = 2;\n'
+               '            } else if (highlighted == i) {\n'
+               '                c = 1;\n'
+               '            } else {\n'
+               '                c = 0;\n'
+               '            }\n'
+               '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, colors[c]);\n')],
+ 'sarr_tern': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+                'static const GXColor MsgTextColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                'static const GXColor MsgHighlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+                'static const GXColor MsgHighlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+                '\n'
+                'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+               ('    GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };\n'
+                '    GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n'
+                '    GXColor highlight1 = { 0x80, 0x80, 0x80, 0xFF };\n'
+                '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n',
+                '    GXColor colors[3];\n'
+                '    GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };\n'
+                '    GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };\n'),
+               ('    if (MemCardBoxFadeFlags & 1) {\n',
+                '    colors[2] = MsgTextColor;\n'
+                '    colors[1] = MsgHighlight0;\n'
+                '    colors[0] = MsgHighlight1;\n'
+                '    if (MemCardBoxFadeFlags & 1) {\n'),
+               ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+                '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+                '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+                '    colors[1].r = ((10 - pulse) * colors[1].r + pulse * colors[0].r) / 10;\n'
+                '    colors[1].g = ((10 - pulse) * colors[1].g + pulse * colors[0].g) / 10;\n'
+                '    colors[1].b = ((10 - pulse) * colors[1].b + pulse * colors[0].b) / 10;\n'),
+               ('    textColor.a = (textColor.a * alpha) >> 8;\n'
+                '    highlight0.a = (highlight0.a * alpha) >> 8;\n'
+                '    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                '    colors[2].a = (colors[2].a * alpha) >> 8;\n'
+                '    colors[1].a = (colors[1].a * alpha) >> 8;\n'
+                '    colors[0].a = (colors[0].a * alpha) >> 8;\n'),
+               ('            GXColor* c;\n'
+                '\n'
+                '            if (i < 2) {\n'
+                '                c = &textColor;\n'
+                '            } else if (highlighted == i) {\n'
+                '                c = &highlight0;\n'
+                '            } else {\n'
+                '                c = &highlight1;\n'
+                '            }\n'
+                '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0, *c);\n',
+                '            DrawTintedTextureAt(lines[i], 100, i * 20 + 160, color0,\n'
+                '                                colors[i < 2 ? 2 : highlighted == i ? 1 : 0]);\n')],
+ 'if_text_a0': [('    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                 '    highlight1.a = (highlight1.a * alpha) >> 8;\n    if (textColor.a == 0) {\n    }\n')],
+ 'if_text_a0_ret': [('    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                     '    highlight1.a = (highlight1.a * alpha) >> 8;\n'
+                     '    if (textColor.a == 0) {\n'
+                     '        return;\n'
+                     '    }\n')],
+ 'if_h0_a0': [('    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+               '    highlight1.a = (highlight1.a * alpha) >> 8;\n    if (highlight0.a == 0) {\n    }\n')],
+ 'print_text_a0': [('    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                    '    highlight1.a = (highlight1.a * alpha) >> 8;\n'
+                    '    if (textColor.a == 0) {\n'
+                    '        DEBUG_PRINT("message box invisible\\n");\n'
+                    '    }\n')],
+ 'print_cmp': [('    highlight1.a = (highlight1.a * alpha) >> 8;\n',
+                '    highlight1.a = (highlight1.a * alpha) >> 8;\n    DEBUG_PRINT("%d\\n", textColor.a == 0);\n')],
+ 'T_if_text_a0': [('    textColor.a = (textColor.a * alpha) >> 8;\n',
+                   '    textColor.a = (textColor.a * alpha) >> 8;\n    if (textColor.a == 0) {\n    }\n')]}
 
 TRIED = {'swap all': "2026-12-04: 36/8 against the source's 24/4; seeded from an earlier agent's scratch file",
  'rev all': "2026-12-04: 30/4 against the source's 24/4; seeded from an earlier agent's scratch file",
@@ -1076,4 +1752,42 @@ TRIED = {'swap all': "2026-12-04: 36/8 against the source's 24/4; seeded from an
  'afterA (color1.a * alpha) >> 8': "2026-12-07: 0/0 against the source's 24/4; fakematch",
  'afterTA (color1.a * alpha) >> 8': "2026-12-07: 0/0 against the source's 24/4; fakematch",
  'afterH0A (color1.a * alpha) >> 8': "2026-12-07: 0/0 against the source's 24/4; fakematch",
- 'afterB (color1.a * alpha) >> 8': "2026-12-07: 24/4 against the source's 24/4; fakematch"}
+ 'afterB (color1.a * alpha) >> 8': "2026-12-07: 24/4 against the source's 24/4; fakematch",
+ 'fade_ptr': "2026-12-10: 24/4 against the source's 24/4; 2026-12-09 session",
+ 'fade_ptr_c1': "2026-12-10: 24/4 against the source's 24/4; 2026-12-09 session",
+ 'fade_u8': "2026-12-10: 71/52 against the source's 24/4; 2026-12-09 session",
+ 'fade_u8_c1': "2026-12-10: 71/52 against the source's 24/4; 2026-12-09 session",
+ 'fade_s32': "2026-12-10: 63/43 against the source's 24/4; 2026-12-09 session",
+ 'fade_s32_c1': "2026-12-10: 63/43 against the source's 24/4; 2026-12-09 session",
+ 'lerp_ptr': "2026-12-10: 24/4 against the source's 24/4; 2026-12-09 session",
+ 'lerp_ptr_fade_ptr': "2026-12-10: 24/4 against the source's 24/4; 2026-12-09 session",
+ 'draw_line': "2026-12-10: 72/57 against the source's 24/4; 2026-12-09 session",
+ 'static_all': "2026-12-10: 24/4 against the source's 24/4; 2026-12-09 session",
+ 'static_hl': "2026-12-10: 24/4 against the source's 24/4; 2026-12-09 session",
+ 'static_all_lerp_from_static': "2026-12-10: 41/19 against the source's 24/4; 2026-12-09 session",
+ 'static_hl_lerp_from_static': "2026-12-10: 41/19 against the source's 24/4; 2026-12-09 session",
+ 'fade_pct': "2026-12-10: 130/24 against the source's 24/4; 2026-12-09 session",
+ 'fadeArg_pct': "2026-12-10: 134/31 against the source's 24/4; 2026-12-09 session",
+ 'pulse_pct': "2026-12-10: 84/24 against the source's 24/4; 2026-12-09 session",
+ 'alpha_shift': "2026-12-10: 71/22 against the source's 24/4; 2026-12-09 session",
+ 'p_fade_pct': "2026-12-10: 68/32 against the source's 24/4; 2026-12-09 session",
+ 'arr_ptr': "2026-12-10: 72/35 against the source's 24/4; 2026-12-09 session",
+ 'arr_idx': "2026-12-10: 67/55 against the source's 24/4; 2026-12-09 session",
+ 'arr_tern': "2026-12-10: 67/55 against the source's 24/4; 2026-12-09 session",
+ 'arr_loop_ptr': "2026-12-10: 94/72 against the source's 24/4; 2026-12-09 session",
+ 'arr_loop_idx': "2026-12-10: 90/72 against the source's 24/4; 2026-12-09 session",
+ 'struct': "2026-12-10: 72/35 against the source's 24/4; 2026-12-09 session",
+ 'self_copy_text': "2026-12-10: 24/4 against the source's 24/4; 2026-12-09 session",
+ 'self_store_a': "2026-12-10: 24/4 against the source's 24/4; 2026-12-09 session",
+ 'color0_a': "2026-12-10: 26/4 against the source's 24/4; 2026-12-09 session",
+ 'color1_a_always': "2026-12-10: 24/4 against the source's 24/4; 2026-12-09 session",
+ 'if0_override': "2026-12-10: 24/4 against the source's 24/4; 2026-12-09 session",
+ 'sarr_ptr': "2026-12-10: 89/55 against the source's 24/4; 2026-12-09 session",
+ 'sarr_idx': "2026-12-10: 79/64 against the source's 24/4; 2026-12-09 session",
+ 'sarr_tern': "2026-12-10: 79/64 against the source's 24/4; 2026-12-09 session",
+ 'if_text_a0': "2026-12-10: 24/4 against the source's 24/4; 2026-12-09 session",
+ 'if_text_a0_ret': "2026-12-10: 82/36 against the source's 24/4; 2026-12-09 session",
+ 'if_h0_a0': "2026-12-10: 24/4 against the source's 24/4; 2026-12-09 session",
+ 'print_text_a0': "2026-12-10: 84/38 against the source's 24/4; 2026-12-09 session",
+ 'print_cmp': "2026-12-10: 70/24 against the source's 24/4; 2026-12-09 session",
+ 'T_if_text_a0': "2026-12-10: 24/4 against the source's 24/4; 2026-12-09 session"}

@@ -7,6 +7,7 @@
 #include <wr/wave.h>
 #include <wr/waveBG.h>
 #include <wr/wrMainMenu.h>
+#include <wr/debugprint.h>
 #include <wr/wrMemCard.h>
 #include <wr/wrMusic.h>
 #include <wr/wrSaveData.h>
@@ -1466,34 +1467,11 @@ void DrawTexturedPanelWithOverlayMaybe_800d5574(s32 x, s32 y, s32 width, s32 hei
     GXTexCoord2s16(0x100, 0);
 }
 
-// TODO: nonmatching, registers only: the original copies lines into a new register for the loop pointer and reuses
-// lines' register for the y step. Tried: decl orders, c at the top, a ternary, a y local, rewrite_search.
-// mwcc_whatif: with the scheduler issuing the .g line's pulse * highlight1.g before the .r store's truncation,
-// every saved register matches (only the volatile ones of the lerp move): the loop's invariant addresses and y step
-// then get one more neighbour and are coloured first. Also tried: the lerp operands in each order, the .a lines
-// moved or reordered, an inv = 10 - pulse local, fadeAlpha clamped in place, 160 + 20 * i, a line local, the permuter.
-// The tie: before colouring, the .r line's truncation wins because it is the last input of the .r store, while the
-// .g product's add still waits for the highlight0.g load, which waits on that store; no source order changes that.
-// mwcc_sched: the final order already matches, so it has no order to propose. Also tried: if (...) continue,
-// i == highlighted, i <= 1, lines[i] != -1, pulse as s16, alpha as u8, pulse read into a local then ABS, __abs.
-// That pick can't happen in our dependence graph, whatever is issued before it: the .g product is never critical
-// before the truncation, has no dependent until the highlight0.g load (after the .r store) is issued, and the 603's
-// one integer unit always has a ready .r instruction. So the original's graph differs (a node or edge more or
-// less in this block), not the order of a tie. DrawSaveSlotPanel has the same lerp code and it matches.
-// Not only registers: the original keeps one copy more (the loop pointer), and that pick still leaves 19 wrong lines.
-// No-op `(u8)(s32)`/`(s16)(s32)` probes on each lerp operand and on pulse (extra nodes before colouring) don't help.
-// The scheduler orders accesses to a local struct per object, not per field, so the .g load could go first only if
-// generated before the .r store or from another object: per-channel locals, a lerp helper (s32 or u8 operands) and
-// a separate base colour are much worse (63 to 94 lines).
-// Before colouring, the .g and .b loads go through the CSE'd &highlight0 + 1 / + 2 (read and written) as pointer
-// ops, which wait on every earlier store to a struct local, so the .r store blocks them by either rule. Also tried:
-// walking lines++ (23 wrong but 6 left), a channel loop, a GXColor* to highlight0, a lerp result struct, a colour
-// temp for *c (65 to 102), print_probe (nothing), and GC/1.0, 1.1, 1.2.5n (same scores).
-// Best candidate (2026-12-07): `DEBUG_PRINT("alpha %d\n", (textColor.a * alpha) >> 8);` after the textColor.a
-// line (or after either highlight .a line) matches (0): a print that copies the line's right-hand side, so it
-// would show the alpha scaled twice. Any dead carry there works (`highlight0.r / 2`, `255 - textColor.a`); before
-// the .a lines it does nothing (24), and so do plain or cast reads of the channels. Rejected by the
-// user (2026-12-07), kept here in case a more plausible debug print turns up.
+// TODO: may be a fakematch, kept to match (accepted by the user 2026-12-09); don't cite it as a precedent.
+// The print copies the line's right-hand side, so it would show the alpha scaled twice. Any dead value that sets
+// the carry (a signed shift or divide, 255 - x) of a colour channel after this line matches, so the match only
+// shows that something dead was here. Without it: 24 wrong lines, registers only (the loop pointer, the y step);
+// every plain spelling tried (orders, helpers, an array or struct of the colours, static colours) is in the ledger.
 void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {
     GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };
@@ -1513,6 +1491,7 @@ void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {
     highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;
     highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;
     textColor.a = (textColor.a * alpha) >> 8;
+    DEBUG_PRINT("alpha %d\n", (textColor.a * alpha) >> 8);
     highlight0.a = (highlight0.a * alpha) >> 8;
     highlight1.a = (highlight1.a * alpha) >> 8;
     for (i = 0; i < 8; i++) {
