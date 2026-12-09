@@ -12,7 +12,15 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    Find the ranges from the `lbl_` constants the TU's `build/GWRE01/asm/<unit>.s` references, and compare with `objdump -h` of our `.o`.
 4. Put data in the right section (`const`, size) and in the right order: see "Which section" and "Order of objects in a section" in [data-and-sections.md](data-and-sections.md).
    objdiff pairs data by name, so a data section can score 100% before the link with its objects in the wrong order, and only the DOL hash shows it.
-   Seen here: wrMemCard's `.sbss` globals were declared in address order and came out reversed (`.sbss` globals go in reverse declaration order); and making `ScreenPlaneProjMtx` and `ScreenPlaneViewMtx` global (wrNameEntry.c uses them) moved them after the `static` `CARDFileInfo`s that follow them, so those became global too.
+   So before the link, compare the offsets in `powerpc-eabi-nm -n` of our `.o` with the addresses in symbols.txt, section by section.
+   The order rules that trip us up most:
+   - **`.sbss` globals come out in reverse declaration order, used or not.**
+     Declare them from the highest address to the lowest, as wrNameEntry.c and wrMemCard.c do.
+     A list declared in address order comes out exactly reversed (wrMemCard: all 37 `.sbss` globals).
+   - **`.bss` puts every `static` before every global.**
+     Making one object global (because another unit uses it) moves it after the statics; the statics declared after it then have to become global too, or move.
+     Seen here: wrMemCard's `ScreenPlaneProjMtx` and `ScreenPlaneViewMtx`, used by wrNameEntry.c, and the five `CARDFileInfo`s after them.
+   - `.bss` globals go in order of first use, not of declaration.
 5. If `.data` comes out short by the padding before the next file, the next file's first object is aligned: add `align:32` (or whatever fits) to it in symbols.txt (wrLoader: `lbl_8033F5E0`).
    Seen here also: `align:16` on wrBuoy's `BuoySizesPerCourse` after wrRiderReward's `.data`, and `align:8` on `lbl_80693308` after its `.sdata2`.
    When the next file is already linked, the alignment goes in its source: a vertex array passed to `GXSetArray` is `ATTRIBUTE_ALIGN(32)` for the GPU, as in wrWeather's `FishSplashTexCoords` (wrTutorial's `.sdata` ended 12 bytes before wrLighthouse's `LighthouseGlareTexCoords`, which then needed it).
