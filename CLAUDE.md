@@ -107,6 +107,8 @@ This section is the project's policy on which spellings we accept, including the
     A print of a value that the function itself uses, read at a constant index such as player 0 where the function loops over players, is allowed: a developer testing alone in one player mode would write that (UpdateCameraInputAndTargets' `JetSkis[0].turboFramesLeft`, accepted 2026-12-08).
     A trace placed one line early, which prints a variable before it is set, was accepted once where the function was visibly debugged (CourseSelectCycleCourse, next to its OSReport, 2026-12-08); its `TODO` says it may be a fakematch, so don't cite it as a precedent.
     Record a rejected find in the function's `TODO` as "matches with <spelling>; rejected by the user (<date>)", never as "awaiting ruling".
+- **A loop that runs once, `for (i = 0; i < 1; i++)`, is fine when its index is used and it reads as a loop over several things cut down to the first** (accepted 2026-12-09): CourseSelectMultiplayerUpdate's loop over the pads (`ButtonDownBitfield[i]`) and SetAnimatedMaterialTextures's over a material's three colours (`colorIdx[j]`, `GX_TEVREG0 + j`), each with a comment that says why it stops at one.
+  The compiler moves the loop's invariants out of it and then deletes the loop, so the sign is a value computed early with no loop left in the code (see `docs/matching/loops.md`).
 - **Permuter output is a hint, not source.** Take the idea and write it the way a person would (see `docs/matching/permuter.md`).
 - Temporary tricks (`volatile` pads, marker calls, `#pragma dont_inline`) are fine for diagnosis, but remove them before you finish.
 
