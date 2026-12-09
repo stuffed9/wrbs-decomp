@@ -77,7 +77,8 @@ From refs/mwcc; each rule was checked in the source.
 - **A dead carry read far below its operand's last visible use keeps the operand live across the calls in between**, so the original saves one more register than its code needs.
   Seen here, not solved: InitSound's rounded `arenaHi`, read by `DEBUG_PRINT("%d", (s32)arenaHi / 2);`, claims `r30` and pushes the AuxChorus base to `r29` as in the original (28 masked wrong lines to 13), but colours in the wrong order.
 
-A dead value needs no carry chain when it is a computation the IR keeps: in UpdateWaveZones a dead `-lap`, `lap * 3`, `lap >> 1` or `lap == 0` after the clamp moves the `andc` of lap ahead of a `lis` (2 masked lines to 0) like `lap / 2`, while `lap + 1`, `lap + 8` and `1 << (lap + 8)`, which fold into the existing `lap + 8`, don't.
+A dead value needs no carry chain to change the first scheduling, which runs before the colouring deletes it: in UpdateWaveZones a dead `-lap`, `lap * 2`, `lap & 1`, `3 - lap` or `NumLaps - lap` after the clamp gives the `andc` of lap a second dependent, which moves it ahead of a `lis` (2 masked lines to 0), while `lap + 1`, `lap - 1`, `lap + 8`, `1 << lap` and `0x100 << lap` don't (not checked why; a shift's `li` may not be issued yet, so that the `andc` is not its last input).
+The print kept there is `DEBUG_PRINT("lap %d, %d to go\n", lap + 1, NumLaps - lap);`.
 
 ## Finding them
 

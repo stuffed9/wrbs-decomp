@@ -131,6 +131,7 @@ extern s32 NumCharactersInRace;
 extern s16 NumHumanPlayers;
 extern s16 CurrentWaterLevel;
 extern s32 NumWaveZones;
+extern s16 NumLaps;
 extern s32 LastWaveZoneIndex;
 extern s32 WaveZoneAndWakeHeightMaybe;
 extern s32 JetSkiWakeHeightMaybe;
@@ -1239,34 +1240,15 @@ void WaveGenInit(s32 course, s32 weather) {
     }
 }
 
-// TODO: registers differ (33 lines, 2 with registers masked) in the zone loop's preheader and the column and row
-// loops. Before colouring, the original schedules the `andc` of lap before the `lis` of JetSkis (maxLap - 1 then
-// stays in its own register): reversing that pick alone leaves 28 lines, all registers of the column and row loops
-// (cell/cur/col's induction value in the column loop, cur and diff in the row loop). mwcc_sched can't tell, as the
-// preheader holds code hoisted out of the zone loop; `lap = maxLap - 1; lap = MAX_ZERO(lap);`, `maxLap--`, an `if`
-// clamp and other declaration orders of lap and maxLap don't move it.
-// A dead read of lap after the clamp does move it (hoisted out of the zone loop, so any statement of it works):
-// DEBUG_PRINT of `lap / 2`, `-lap`, `lap * 3`, `lap >> 1` or `lap == 0` gives 28 lines, 0 with registers masked, but
-// `lap`, `lap + 1`, `lap + 8`, `1 << (lap + 8)` or `0x100 << lap` don't (left out as a fakematch: no meaning found).
-// The column and row loops' registers stay the same with it; no print_probe read (plain, --arith, --early), no ledger
-// entry and no declaration order fixes them on top of it, nor a static inline for the coupling (39 to 61 lines), nor
-// UpdateOceanRippleSim's names (prev/cur for columns, left/right for rows: 45 lines or worse).
-// Why: the lis of JetSkis is one step higher (lis, addi, then the mr into the j loop's strength-reduced base), and the
-// andc would win the tie. lap computed in the zone loop, maxLap clamped in place, or the clamp written inline in both
-// shifts change much more (144 to 238 lines); `x & ~(x >> 31)` and `lap &= ~(lap >> 31)` change nothing.
-// Not the order code motion hoists in (2026-12-08): the andc is generated before every hoisted instruction, so it
-// wins any tie; it loses on height (2, its only dependent the hoisted lap + 8, against 3 for both lis).
-// mwcc_explain: no declaration order gives the loops' registers, the graph differs; rewrite_search finds nothing.
-// Tried in the column and row loops: every pair of cell/cur/prev and of row/col/i/j, the pattern loop's pointer as
-// cur or prev, cur set in the loop, cur from cells, both stepped, the steps in the for header (all the same or worse).
-// Also the same or worse: here/next as in UpdateJetSkiWake, declared at the top, in the if or in the for (block scope
-// changes nothing); diff and sum as function locals; the coupling written without locals, with height locals, sum
-// first, `sum + diff`, or `v = v + diff - sum`. mwcc_explain's annealing wants cell and cur numbered later than now.
-// The damping loop's pointer is cur, the variable of the loops before it (cell there: 45 lines instead of 33).
-// `lap + 8` is written in both shifts: a lapBit local scheduled its `addi` elsewhere (163 lines instead of 83).
-// The 4 bytes of PAD_STACK are below vel (83 to 70, r1 offsets only).
-// A fabricated inline for the coupling loops (taking zone) fills the frame without PAD_STACK, but its loops'
-// registers are worse (50 lines with col before row, 56 without; with the damping loop in it the frame is off).
+// The 0-based index of a lap count, never below 0
+// fabricated
+static inline s32 LapIndex(s32 lap) {
+    return MAX_ZERO(lap - 1);
+}
+
+// TODO: the print and LapIndex are kept for the compiler's sake alone. The print's NumLaps - lap gives the andc of
+// the lap clamp a second dependent, so that it is scheduled before the lis of JetSkis (lap + 1 alone doesn't), and
+// LapIndex's parameter is the 4 bytes of frame that a PAD_STACK(4) held before.
 // A wave zone with flag 0x800 waits for a player to cross its trigger line, then runs one wave from it.
 // Bit 8 + lap of the flags turns a zone off in that lap.
 void UpdateWaveZones(void) {
@@ -1291,17 +1273,21 @@ void UpdateWaveZones(void) {
     f32 target;
     s32* amp;
     s32* ph;
+    s32 diff;
+    s32 sum;
+    WaveCell* left;
+    WaveCell* right;
     WaveCell* prev;
     WaveCell* cur;
     s32 p;
     s32 lap;
-    PAD_STACK(4);
 
     maxLap = -1;
     for (i = 0; i < NumHumanPlayers; i++) {
         maxLap = BRANCHLESS_MAX(maxLap, RaceContexts[i].currentLap);
     }
-    lap = MAX_ZERO(maxLap - 1);
+    lap = LapIndex(maxLap);
+    DEBUG_PRINT("lap %d, %d to go\n", lap + 1, NumLaps - lap);
     for (i = 0; i < NumWaveZones; i++) {
         zone = &WaveZones[i];
         if (zone->flags & 0x800) {
@@ -1407,23 +1393,29 @@ void UpdateWaveZones(void) {
             }
             if (NumHumanPlayers < 4 || !(FrameCounterMaybe & 1)) {
                 for (col = 0; col < zone->paddedGridWidth; col++) {
-                    cell = (WaveCell*)zone->cells + col;
-                    cur = cell + zone->paddedGridWidth;
+                    prev = (WaveCell*)zone->cells + col;
+                    cur = prev + zone->paddedGridWidth;
                     for (row = 1; row < zone->paddedGridHeight; row++) {
-                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);
-                        cell = cur;
+                        diff = (cur->height - prev->height) >> 5;
+                        sum = (cur->height + prev->height) >> 9;
+                        prev->velocity += diff - sum;
+                        cur->velocity -= diff + sum;
+                        prev = cur;
                         cur += zone->paddedGridWidth;
                     }
                 }
             }
             if (NumHumanPlayers < 4 || (FrameCounterMaybe & 1) == 1) {
                 for (row = 0; row < zone->paddedGridHeight; row++) {
-                    prev = (WaveCell*)zone->cells + row * zone->paddedGridWidth;
-                    cur = prev + 1;
+                    left = (WaveCell*)zone->cells + row * zone->paddedGridWidth;
+                    right = left + 1;
                     for (col = 1; col < zone->paddedGridWidth; col++) {
-                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);
-                        prev = cur;
-                        cur++;
+                        diff = (right->height - left->height) >> 5;
+                        sum = (right->height + left->height) >> 9;
+                        left->velocity += diff - sum;
+                        right->velocity -= diff + sum;
+                        left = right;
+                        right++;
                     }
                 }
             }
