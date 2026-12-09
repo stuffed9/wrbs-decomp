@@ -57,31 +57,11 @@ static f32 JetSkiShadowIndTexMtxPerCourse[10][2][3] = {
 
 // Draws the jetski reflection texture on a 16x16 piece of the wave patch, around the point halfway
 // between pos and where the segment from top to pos crosses the water.
-// TODO: the parameter names are guesses, and height is never read.
-// TODO: only the sqrtf slot is left (2 wrong lines): it is at 0x34 in the original, 0x38 in ours, with every other
-// offset right, so the original has one dead object fewer under it and one more between it and dist.
-// The four under it are the inner loop's two unrolling temps (iteration count, bound offset) and two temps of
-// the j loop, which hoists the unroller's constant count ((16 + 1) - 1) and bound (16 - 8) as loop invariants;
-// all four are dead after constant folding (without the j loop both hoisted temps go).
-// A dead object above it can be any block-scope local read once (it is created before the inline's objects),
-// but nothing found removes one hoist with the same code: inner and outer loop forms (while, do, <= 15, ++i,
-// a bound or start in a variable, which pass 0 propagates before unrolling), a named u = i / 15.0f, or v0/v1
-// for the j terms; an unnamed height keeps its slot.
-// Moving dist's declaration, an unused f32 next to target or dist, an int distSq, sqrtf((s32)(...)) without
-// distSq, and other forms or counter types of the inner loop made it worse.
-// A copy local or block local for the result changed nothing, and inline helpers for the length or the squared
-// length (with distSq in or out of them) made it worse.
-// The frame is the only evidence for hit and d as Vec (the 0x18 bytes between view and up) and for px and
-// pz (the 8 bytes above m, which they keep because they are propagated away).
-// The j loop hoists the two top-level constant trees of the inner loop's preheader, (16 + 1) + -1 and 16 - 8
-// (IroLoop.c's invariant pass); it would share one temp only for two structurally identical trees, so no
-// spelling of the same inner loop drops one. mwcc_whatif.py found no single decision whose reversal gets closer.
-// Every object made before the optimizer (inline slots, a `return expr;` inline's lowering temps) goes over the
-// four, so the original has one of them fewer; s16, u16 or u8 counters (two 2-byte unroll temps in one word)
-// change the code, with or without a word added over the slot.
-// The inner loop in an inline (row, nextRow and j or v0/v1 or a count; or patch and j with the GXBegin) is no
-// longer unrolled the same way (about 300 wrong lines); mwcc_whatif.py again found no closer reversal (2026-12-06).
-void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, f32 height) {
+// TODO: the parameter names are guesses.
+// The frame is the only evidence for hit and d as Vec (the 0x18 bytes between view and up), for px and pz (the
+// 8 bytes above m) and for patchDist (the word between dist and sqrtf's y): locals that are propagated away keep
+// their slot. Which local the original had there is a guess; others read once and declared after target match too.
+void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full) {
     WavePatch* patch;
     f32 t;
     s32 distSq;
@@ -111,6 +91,7 @@ void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, 
     Vec eye;
     Vec target;
     f32 dist;
+    f32 patchDist;
 
     if (pos->y > top->y || top->y < CurrentWaterLevel) {
         return;
@@ -140,7 +121,8 @@ void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, 
             break;
         }
     }
-    scale = 0.5f * (hi + lo) / dist;
+    patchDist = 0.5f * (hi + lo);
+    scale = patchDist / dist;
 
     // The patch cell at the projected point, less 8 to center the 16x16 piece, clamped to the grid
     px = patch->projCenterX + scale * d.x;

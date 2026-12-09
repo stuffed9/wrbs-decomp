@@ -14,7 +14,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | wrRiderPose | BuildRegularPose | 154 | struct | 45 |  | 0x319C | 10 | 2026-12-08 | improved |  |  | 166/45: order of the spring and hip blocks from the colouring |
 | wrTutorial | ShowTutorialControlHints | 11 | struct | 2 |  | 0xFC | 8 | 2026-12-06 | stuck |  |  | registers plus lbzu: print keeps alpha but same code; sprite/x-load numbering left |
-| waveJetSkiShadow | DrawJetSkiShadow | 2 | frame |  | differs | 0x84C | 8 | 2026-12-06 | stuck |  |  | frame only: sqrtf slot, one hoisted unroll temp too many; inner-loop inline ~301 |
 | wrAnimData | BuildFallenPose | 150 | struct | 2 |  | 0x2500 | 8 | 2026-12-05 | stuck |  |  | registers only: skeleton must be a codegen temp after the lookup's mulli; first lfs order (150, 2 masked) |
 | wrMainMenu | CourseSelectMultiplayerUpdate | 2 | struct | 2 |  | 0x58C | 9 | 2026-12-08 | stuck |  |  | 2 masked: needs an unpropagated 0.0f local; only a memory-object RHS survives IR propagation (extern const: 0 masked-reg), but the original reads the literal |
 | wave | UpdateWaveZones | 33 | struct | 2 |  | 0xA8C | 10 | 2026-12-08 | stuck |  |  | registers only: andc of lap loses on height (needs one more dependent); column/row loop colouring unsolved |

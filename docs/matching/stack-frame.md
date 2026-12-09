@@ -122,6 +122,10 @@ Used scalars of 4 bytes or less get a register and no slot; unused locals, struc
 - **Unused parameters get a slot**, like unused locals.
   Seen here: SalInitDsp was 8 bytes short as `u32 SalInitDsp(void)` and matched with a `PAD_STACK(8)`; its caller HwInit passes it `flags` in `r3`, and `u32 SalInitDsp(u32 flags)` with the parameter unused matched without the pad.
   So before a `PAD_STACK` in a function with no parameters, check the callers' `r3`..`r10` for an argument it ignores.
+- **The parameters' slots are the lowest of the locals, under the optimizer's dead temps, so a parameter too many pushes those temps and every slot over them up a word.**
+  The caller's argument registers can hold a value by chance: a constant that the caller loaded into `f1` for its own arithmetic is still there at the `bl`, and passing it as an argument gives the caller the same code.
+  So a parameter that the callee never reads is a guess even when the caller sets its register.
+  Seen here: DrawJetSkiShadow's `f32 height`, which DrawWater "passed" the `50.0f` left in `f1` from `top.y = 50.0f + pos.y`, had put its `sqrtf` slot a word too high (with the declared locals over it right); without it, and with one more local propagated away over the `sqrtf`'s slot, the function matched, with DrawWater unchanged.
 - **Parameter types change the frame of a function that only passes its parameters on.**
   `int T(MB* b, int c, int r) { A(b, c, r); return S(b); }` gets a 0x20 frame on GC/1.0 to 1.2.5, and 0x18 with two parameters, or with `c` and `r` both `u8` or both `s16` (one `int` and one `u8` is still 0x20).
   The 8 bytes are a slot that the register colouring gives a spilled node (`InterferenceGraph.c` in refs/mwcc), with no spill code left.
@@ -151,6 +155,5 @@ Functions that match only with a pad, or not at all; each one's `TODO` lists wha
 The pads that fit recurring gaps are in "Padding and unexplained gaps" in [stack-layout.md](stack-layout.md).
 
 - NameEntryUpdate's last 0x14 bytes (`PAD_STACK(0x14)`): `static inline` helpers for its two character conversions inlined with no change to the frame.
-- DrawJetSkiShadow: frame-only, one hoisted slot fewer in the original ([stack-frame-floats-loops.md](stack-frame-floats-loops.md)).
 
-Solved since they were listed here (2026-12-07 audit): PasswordEntryUpdate (the `DecodePassword` inline, in [stack-frame-inlines.md](stack-frame-inlines.md)), VerifyAndRepairCardSaveFile and UpdateRaceSfx ([stack-frame-floats-loops.md](stack-frame-floats-loops.md)).
+Solved since they were listed here (2026-12-07 audit): PasswordEntryUpdate (the `DecodePassword` inline, in [stack-frame-inlines.md](stack-frame-inlines.md)), VerifyAndRepairCardSaveFile and UpdateRaceSfx ([stack-frame-floats-loops.md](stack-frame-floats-loops.md)); later DrawJetSkiShadow (a parameter too many, in [Parameters](#parameters)).

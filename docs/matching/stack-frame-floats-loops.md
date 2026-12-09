@@ -40,7 +40,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   `mwcc_explain.py` labels them "IR common subexpression", under the two "loop unrolling" slots.
   Seen here: DrawJetSkiShadow's `for (i = 0; i < 16; i++)` inside `for (j = 0; ...)` has four such slots; with the j loop removed (a probe), only the two unrolling slots were left.
   A start or bound in a variable doesn't change it: pass 0 propagates the variable before the unroller runs.
-  Not solved: the original seems to have one hoisted slot fewer there, see DrawJetSkiShadow's `TODO`.
+  The original has all four too: the slot that once looked like one too many was a parameter too many (see Parameters in [stack-frame.md](stack-frame.md)).
 - **A frame 8 bytes too big can be a fully unrolled loop's own counter**: only a counter that is used elsewhere (and so lives in a register) leaves no slot.
   An inline's unrolled loop costs its counter too (see [stack-frame-inlines.md](stack-frame-inlines.md)).
   Seen here: VerifyAndRepairCardSaveFile's icon loop on its own `i` gave 0x180 against 0x178; one `s32 i` for the save slot index and the icon loop gave 0x178 (46 to 41 wrong lines), and with a block-scope `s32* header` it matched (its `TODO` marks the reused variable).

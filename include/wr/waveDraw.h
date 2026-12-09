@@ -26,7 +26,7 @@ void ClearEFBRightStripToBlack_OCH(void);
 void RenderWaterHeightmapToTexture(void);
 void UpdateWaterTexGenMatrices(void);
 void DrawWaterReflectionToTexture(void);
-void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, f32 height);
+void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full);
 void SetupJetSkiShadowDraw(void);
 void WavePatch_ApplyFoamAndSprayColorsMaybe_80023734(WavePatch* patch);
 

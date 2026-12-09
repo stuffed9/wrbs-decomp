@@ -57,7 +57,7 @@ Check our order with `powerpc-eabi-nm -n` on the `.o`, and the original's with `
 - **A gap before an object in `.data` can be a TU boundary**: 4 zero bytes put the `EditMeshInit` string on an 8-byte boundary, so `editMesh.c` starts there, and the `auto_inline off` pragma that had seemed necessary was not: check whether callers are in another TU before adding one.
 - **The same float constant twice in one `.sdata2` range suggests a TU boundary**, since MWCC merges equal constants within a TU.
   Seen here: wrRainDroplets.c split off from wrEffects.c at `0x8002EF00`, with the `.sbss` and `.rodata` agreeing; wrAnim split at OrthonormalizeBoneFrame.
-  Not split yet: waveDraw's first two functions (DrawJetSkiShadow, SetupJetSkiShadowDraw) use only 0x80692630-0x8069267F, and their constants come again right after.
+  waveJetSkiShadow.c split off from waveDraw.c the same way: its two functions (DrawJetSkiShadow, SetupJetSkiShadowDraw) use only 0x80692630-0x8069267F, and their constants come again right after.
 - **A pooled base that is not at the start of the TU's section means a TU boundary**: wrLighthouse's viewport functions address their statics from `WindowViewportTables`, so they are wrViewport.c.
   With all of wrSound, wrSongBank and wrSndArchive in one TU, every static came out pooled from one base; split, their functions matched at once.
 - **A helper inlined in some callers and called with `bl` in later ones means a TU boundary between them** (`StopSfxLoopGroup`, split at `StartRainSfxLoop`).

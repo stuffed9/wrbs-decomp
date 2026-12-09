@@ -1936,7 +1936,7 @@ void DrawWater(s32 index) {
     top.y = 50.0f + pos.y;
     top.z = pos.z;
     DrawJetSkiShadow(window, &JetSkiShadowTexObj[PlayerWindowToRender], &top, &pos,
-                     JetSkiLodPerWindow[PlayerWindowToRender][PlayerWindowToRender] % 4 != 2, 50.0f);
+                     JetSkiLodPerWindow[PlayerWindowToRender][PlayerWindowToRender] % 4 != 2);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX2, GX_TEXMTX2, GX_FALSE, GX_PTIDENTITY);
