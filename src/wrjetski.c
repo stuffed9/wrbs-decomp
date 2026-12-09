@@ -1621,33 +1621,14 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
     jetSki->numFramesInAir = (jetSki->isWet && !jetSki->wasWet) ? 0 : jetSki->numFramesInAir;
 }
 
-// The offset of hull point i from the center, along a basis vector
-#define HULL_DOT(dir, i)                                                                                                                 \
-    (jetSki->dir.x * (p[i].pos.x - x) + jetSki->dir.y * (p[i].pos.y - y) +                            \
-     jetSki->dir.z * (p[i].pos.z - z))
+// The offset of hull point i from the center, along the axis (ax, ay, az)
+#define AXIS_DOT(i) (ax * (p[i].pos.x - x) + ay * (p[i].pos.y - y) + az * (p[i].pos.z - z))
 
-// Puts the hull points back in their rest shape when one is on the wrong side of the center (the hull was turned
-// inside out), or at the start of a fall.
-// TODO: in the first leftDir and upDir tests, the point's z is loaded before the direction's x, where the original
-// loads it after (4 lines, scheduling only). Tried: rewrite_search, the multiplies swapped, the terms or the
-// parentheses in another order, `Vec*` locals for the directions or the position, the position read in place,
-// `jetSki->hullPoints` for `p`, `q = p`, the declarations reordered, a `HullPointDot` inline, other MWCC versions,
-// other -proc models. After the first `fsubs`, the scheduler sees the two loads as equal (height, successors) and
-// keeps the one generated first, so the original generated the direction's x before the point's z.
-// The frontend turns `x + y + z` into `z + (x + y)`, so the z term (direction, then point) is generated first;
-// all six term orders, both groupings and both factor orders give either that tree or 60 to 86 lines, and
-// `HULL_DOT(...) < 0.0f` (68), negated subtractions (56 to 62) and a dot minus a dot (515) are worse.
-// mwcc_sched and mwcc_whatif agree: a pure tie, no CSE or other decision differs. The final `fadds` takes the z term
-// as its left operand, as ours, and emit_binary_fpr_instruction generates the left operand first, so the original's
-// dir.x was generated before the z term by something outside this tree. Also tried: a `Vec pos` copy (216), `+ 0.0f`
-// and a cast on the z term (no change), one term subtracted (26, 98).
-// The swap is optimizecomm (refs/mwcc CExpr.c), which puts the cheaper operand of a float `+` or `*` on the left
-// by Sethi-Ullman cost, so no term or factor order changes the tree; `(&p[i].pos)->x`, `(&jetSki->dir)->x` and
-// `(p + i)->pos.x` give the same code.
-// 2026-12-06: inlines taking the components by value (`Dot3(dir.x, dir.y, dir.z, dx, dy, dz)`, also diffs first,
-// `Vec*` and diff args, both `Vec*`) give 271 to 318; `(lx = dir.x, lx * ...)` is copy-propagated back (order
-// unchanged); print_probe finds no read that helps. The only IR step that moves a CSE's load ahead of its tree is
-// move_common_sub (IroCSE.c), and it needs two occurrences in one statement, which no plain dot product has.
+// Puts the hull points back in their rest shape when one is on the wrong side of the center along one of the jet
+// ski's axes (the hull was turned inside out), or at the start of a fall.
+// TODO: the gotos are a guess at the shape. What the binary needs is the axis locals, each axis's components loaded
+// before its first test and after the fall test; the same tests nested in ifs that return when all pass match too.
+// One `||` chain reading the directions in place is 4 lines off (docs/matching/scheduling-spellings.md).
 void ReseedHullIfMisoriented(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     HullPoint* p = jetSki->hullPoints;
@@ -1655,23 +1636,46 @@ void ReseedHullIfMisoriented(s32 racer) {
     f32 x = jetSki->position.x;
     f32 y = jetSki->position.y;
     f32 z = jetSki->position.z;
+    f32 ax;
+    f32 ay;
+    f32 az;
     s32 i;
 
-    if ((jetSki->anim == ANIM_FALLEN && jetSki->animFrame < 2) || 0.0f > HULL_DOT(leftDir, 2) || 0.0f > HULL_DOT(leftDir, 5) ||
-        0.0f < HULL_DOT(leftDir, 0) || 0.0f < HULL_DOT(leftDir, 3) || 0.0f > HULL_DOT(upDir, 1) || 0.0f > HULL_DOT(upDir, 4) ||
-        0.0f < HULL_DOT(upDir, 0) || 0.0f < HULL_DOT(upDir, 2) || 0.0f < HULL_DOT(upDir, 3) || 0.0f < HULL_DOT(upDir, 5) ||
-        0.0f > HULL_DOT(forwardDir, 3) || 0.0f > HULL_DOT(forwardDir, 4) || 0.0f > HULL_DOT(forwardDir, 5) ||
-        0.0f < HULL_DOT(forwardDir, 0) || 0.0f < HULL_DOT(forwardDir, 1) || 0.0f < HULL_DOT(forwardDir, 2)) {
-        q = jetSki->hullPoints;
-        for (i = 0; i < NUM_HULL_POINTS; i++) {
-            f32 ox = HullLocalOffsets[i].x;
-            f32 oy = HullLocalOffsets[i].y;
-            f32 oz = HullLocalOffsets[i].z;
+    if (jetSki->anim == ANIM_FALLEN && jetSki->animFrame < 2) {
+        goto reseed;
+    }
+    ax = jetSki->leftDir.x;
+    ay = jetSki->leftDir.y;
+    az = jetSki->leftDir.z;
+    if (0.0f > AXIS_DOT(2) || 0.0f > AXIS_DOT(5) || 0.0f < AXIS_DOT(0) || 0.0f < AXIS_DOT(3)) {
+        goto reseed;
+    }
+    ax = jetSki->upDir.x;
+    ay = jetSki->upDir.y;
+    az = jetSki->upDir.z;
+    if (0.0f > AXIS_DOT(1) || 0.0f > AXIS_DOT(4) || 0.0f < AXIS_DOT(0) || 0.0f < AXIS_DOT(2) || 0.0f < AXIS_DOT(3) ||
+        0.0f < AXIS_DOT(5)) {
+        goto reseed;
+    }
+    ax = jetSki->forwardDir.x;
+    ay = jetSki->forwardDir.y;
+    az = jetSki->forwardDir.z;
+    if (0.0f > AXIS_DOT(3) || 0.0f > AXIS_DOT(4) || 0.0f > AXIS_DOT(5) || 0.0f < AXIS_DOT(0) || 0.0f < AXIS_DOT(1) ||
+        0.0f < AXIS_DOT(2)) {
+        goto reseed;
+    }
+    return;
 
-            q[i].pos.x = x + (jetSki->leftDir.x * ox + jetSki->upDir.x * oy + jetSki->forwardDir.x * oz);
-            q[i].pos.y = y + (jetSki->leftDir.y * ox + jetSki->upDir.y * oy + jetSki->forwardDir.y * oz);
-            q[i].pos.z = z + (jetSki->leftDir.z * ox + jetSki->upDir.z * oy + jetSki->forwardDir.z * oz);
-        }
+reseed:
+    q = jetSki->hullPoints;
+    for (i = 0; i < NUM_HULL_POINTS; i++) {
+        f32 ox = HullLocalOffsets[i].x;
+        f32 oy = HullLocalOffsets[i].y;
+        f32 oz = HullLocalOffsets[i].z;
+
+        q[i].pos.x = x + (jetSki->leftDir.x * ox + jetSki->upDir.x * oy + jetSki->forwardDir.x * oz);
+        q[i].pos.y = y + (jetSki->leftDir.y * ox + jetSki->upDir.y * oy + jetSki->forwardDir.y * oz);
+        q[i].pos.z = z + (jetSki->leftDir.z * ox + jetSki->upDir.z * oy + jetSki->forwardDir.z * oz);
     }
 }
 
