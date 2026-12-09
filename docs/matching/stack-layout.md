@@ -101,6 +101,7 @@ What each expansion reserves is in [stack-frame-inlines.md](stack-frame-inlines.
 - **Unused slots under every inline temp, where the inline temps above them line up with the original's, can be the temps of an inline nested in another one**, which are made after those of every call at the outer level.
   A nested inline's parameter gets an object when its argument is a local of the outer inline (a parameter of the outer one is substituted), and copy propagation then empties it, so it keeps a slot; the same argument written as an expression keeps the parameter in a register.
   Seen here: SolveKneesMaybe has 6 unused words under its two legs' `AbsF` and `sqrtf` slots; `PoseKneeOffset(&hint, jetSki, thigh, shin, foot)`, with `Vec* hip`, `knee` and `ankle` locals passed to `KneeOffset(out, hip, knee, ankle)`, put them there (both fabricated, 47 masked wrong lines to 33).
+  The same goes for used temps: FFTStereo's two struct swap temps sit under the objects of `FFTButterfly`, an inline called later in the function; `FFTSwapStereo(data, table, i)` calling `FFTSwap(data, table, i, 0)` and `(..., 1)`, each with a `FFTComplex temp`, put them there, newest lowest, where the swaps written out or as one level of inline put them above (both fabricated, frame and structure 4 wrong lines to 0).
 
 ## Conversion slots
 

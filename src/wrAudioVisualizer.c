@@ -182,38 +182,52 @@ static void FFTComplexMul(FFTComplex* a, FFTComplex* b) {
     a->im = im;
 }
 
-// TODO: registers only: the float registers are one off, the original gives toSinIdx f1 and w.im f0 where ours
-// gives toSinIdx f0 and every other value the register below the original's. mwcc_explain's annealing gets them by
-// numbering w.re after step.re and w.im just after toSinIdx; the orders of the w and step initializations and
-// declarations don't do it.
-// The first swap's temp is also at 0x1C in the original, right above the second swap's (a later web, 0x14), where
-// ours has the butterfly's wIm/wRe: so the original's first web is also made after parsing. temp declared in the
-// if or after le, the swaps or the whole loop as an inline, the butterfly in place with temp, or w by pointer
-// (which puts t at 0x1C but the frame 8 short) don't do it. Swap helpers inlined put their temps under FFTButterfly's
-// objects (inlines are laid out newest first), block-local temps per swap and w or step declared at the top change
-// nothing or worse, and the FFTComplexMul written in place with temp is worse (87 to 103).
-// The newest @ object gets the lowest number, so w.im just after toSinIdx is numbered like a later web, and w.re
-// above step.re like something made before the struct splits, such as FFTButterfly's wRe (an inline variable,
-// since a member read is not substituted). Tried with no gain: FFTComplexMul through a `re` local, both locals or
-// a struct temp, angle reused as its temp, temp reused as w or step, FFTButterfly taking w by value or pointer.
-// GC/1.0 and 1.1 compile it the same.
-// DEBUG_PRINT: `(int)toSinIdx` after the m loop gives 66 -> 28 masked (4 -> 6 regs-masked), but only because the
-// conversion is real code (an fctiwz and a stfd that the original doesn't have); prints of w, step, angle, le,
-// toSinIdx or data in the le loop give 66 or worse (reads of w.im or step change the struct splitting: 86, 105).
+// fabricated; nested in FFTSwapStereo, its two temps are made after every outer-level inline's objects, which puts
+// them at the bottom of the frame (0x14 and 0x1C) under FFTButterfly's, as in the original. Its parameters are the
+// caller's variables, so `table[i]` is substituted and read again after each store, as in the original.
+static void FFTSwap(FFTStereoSample* data, s32* table, int i, int c) {
+    FFTComplex temp = data[i][c];
+
+    data[i][c] = data[table[i]][c];
+    data[table[i]][c] = temp;
+}
+
+// fabricated
+static void FFTSwapStereo(FFTStereoSample* data, s32* table, int i) {
+    FFTSwap(data, table, i, 0);
+    FFTSwap(data, table, i, 1);
+}
+
+// TODO: registers only (every instruction and the frame match): the float registers are one off, the original
+// gives toSinIdx f1 and w.im f0 where ours gives toSinIdx f0 and every other value the register below the original's.
+// Two things are wrong in the colouring (mwcc_explain --replay):
+// - w.re must be numbered above step's members. Struct members are split into temps in the order of their first
+//   appearance in the code, so `w.re = 1.0f;` above the two step lines does it, but alone it changes no count.
+// - w.im must be coloured first: numbered as the newest temp ("move w.im before the first CSE"), like a later web, or
+//   with 5 more neighbours. `w.im = 0.0f;` moved after the m loop (uninitialized in the first pass, a permuter find)
+//   gives it degree 37 and every loop register, but then w.im is live at the entry and the toSinIdx temps move.
+//   The original's w.im has no other neighbours than ours (the entry temps and the le loop's Pi load share f0 with
+//   it), so the extra degree would have to come from copies that coalesced away.
+// With named scalars instead of w and step (`f32 ur, sr, si, t, ui, toSinIdx` at the top, in that order, and the
+// rotation as `t = ur * sr - ui * si; ui = ...; ur = t;`) every loop register matches, because ui is then a named
+// local numbered right above toSinIdx; but the copy of t into ur stays an fmr (named locals don't coalesce) and the
+// frame is 0x18 short (w, step and FFTButterfly's wRe/wIm slots), so the structs look right.
+// Tried with no gain (on the nested-swap source, 2026-12-09): every order of the four step/w initializations, w at
+// the top, FFTComplexMul as by-value or pointer returning a struct, with an out pointer, with re/im/product locals
+// (product locals add slots), FFTButterfly taking w by pointer (with locals) or by value or wIm first, the rotation in
+// the m loop's increment, pointer locals to w or step (they stay in memory), angle or toSinIdx reused for the
+// rotation temp (also a fakematch). GC/1.0 and 1.1 compile it the same.
+// DEBUG_PRINT: `(int)toSinIdx` after the m loop gave 66 -> 28 masked (4 -> 6 regs-masked) before the nested swap,
+// only because the conversion is real code; prints of w, step, angle, le, toSinIdx or data in the le loop give
+// the same or worse (reads of w.im or step change the struct splitting).
 void FFTStereo(FFTStereoSample* data, s32* table, s32 n) {
-    FFTComplex temp;
     f32 toSinIdx = 4096.0f / (2.0f * Pi);
     int i;
     s32 le;
 
     for (i = 0; i < n; i++) {
         if (table[i]) {
-            temp = data[i][0];
-            data[i][0] = data[table[i]][0];
-            data[table[i]][0] = temp;
-            temp = data[i][1];
-            data[i][1] = data[table[i]][1];
-            data[table[i]][1] = temp;
+            FFTSwapStereo(data, table, i);
         }
     }
 

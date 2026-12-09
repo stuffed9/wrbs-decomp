@@ -56,6 +56,8 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c`, `IROUseDef.c` and `TOC.c`
 - **A small local array or a `Vec` local is scalarized into temps numbered after the IR common subexpressions** ("struct member split into a variable" in `mwcc_explain.py`), apart from the named locals.
   Seen here: `u8 pan[2];` in place of `pan` and `rearPan` locals, as in the game's `NearestRivalSfxPan[2]` (UpdateSoundSpatialization, 16 wrong lines to 0).
   The other way round: the pelvis offset in the function's `dx`, `dy`, `dz` instead of `Vec off` (SolveKneesMaybe, 13 wrong lines to 0).
+  The members are split in the order of their first appearance in the code, member by member, not struct by struct, and the first split gets the highest number (`IRO_ScalarizeClassDataMembers` walks the parts in the order `record_var_part_use` found them, `IroVars.c`).
+  Seen here: in FFTStereo, `w.re = 1.0f;` above `step.re = ...; step.im = ...;` and `w.im = 0.0f;` below them numbered `w.re` above both of step's members and `w.im` below them (`mwcc_explain.py`).
 - **Spill slots are allocated by ascending virtual register, round by round** (`InterferenceGraph_SpillRegisters` walks the nodes from 32 up), so the frame offsets of spilled values say how the original numbered them (see [stack-layout.md](stack-layout.md)).
 
 ### Simplify and select
