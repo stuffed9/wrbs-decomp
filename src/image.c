@@ -295,6 +295,83 @@ static inline BOOL GetSpriteDescriptor(Sprite* sprite, s16* descriptor) {
     return TRUE;
 }
 
+// fabricated: the sprite's alpha, faded with the menu.
+static inline void SetSpriteFadeAlpha(GXColor* color, Sprite* sprite) {
+    if (MenuFadeAlpha < 255) {
+        if (sprite->alpha < 255) {
+            color->a = MenuFadeAlpha * sprite->alpha / 255;
+        } else {
+            color->a = MenuFadeAlpha;
+        }
+    } else {
+        color->a = sprite->alpha;
+    }
+}
+
+// fabricated: the sprite's texture, tinted by color, blended over the screen.
+static inline void SetupSpriteDraw(Sprite* sprite, GXColor* color) {
+    GXSetNumTexGens(1);
+    GXInitTexObjLOD(&sprite->texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXLoadTexObj(&sprite->texObj, GX_TEXMAP0);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanMatColor(GX_COLOR0A0, *color);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+    GXSetNumTevStages(1);
+    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+}
+
+// fabricated: the vertex format of a sprite quad: 2D positions of posType and f32 texture coordinates.
+static inline void SetSpriteVtxFormat(GXCompType posType) {
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, posType, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+}
+
+// fabricated: the sprite's texture, from its offset to offset + (u, v), on the screen rectangle (x, y) to (right, bottom).
+static inline void DrawSpriteQuad(Sprite* sprite, f32 x, f32 y, f32 right, f32 bottom, f32 u, f32 v) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition2f32(x, y);
+    GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
+    GXPosition2f32(right, y);
+    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
+    GXPosition2f32(right, bottom);
+    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
+    GXPosition2f32(x, bottom);
+    GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
+    GXEnd();
+}
+
+// fabricated: DrawSpriteQuad mirrored left to right.
+static inline void DrawSpriteQuadMirrored(Sprite* sprite, f32 x, f32 y, f32 right, f32 bottom, f32 u, f32 v) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition2f32(x, y);
+    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
+    GXPosition2f32(right, y);
+    GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
+    GXPosition2f32(right, bottom);
+    GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
+    GXPosition2f32(x, bottom);
+    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
+    GXEnd();
+}
+
+// fabricated: DrawSpriteQuad for integer screen coordinates.
+static inline void DrawSpriteQuadS16(Sprite* sprite, s32 x, s32 y, s32 right, s32 bottom, f32 u, f32 v) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition2s16(x, y);
+    GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
+    GXPosition2s16(right, y);
+    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
+    GXPosition2s16(right, bottom);
+    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
+    GXPosition2s16(x, bottom);
+    GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
+    GXEnd();
+}
+
 s32 DrawSpriteUntintedCenteredX(Sprite* sprite, f32 x, f32 y) {
     s16 descriptor;
     TEXHeaderPtr header;
@@ -347,39 +424,10 @@ s32 DrawSpriteUntintedCenteredX(Sprite* sprite, f32 x, f32 y) {
     }
 
     color.r = color.g = color.b = 255;
-    if (MenuFadeAlpha < 255) {
-        if (sprite->alpha < 255) {
-            color.a = MenuFadeAlpha * sprite->alpha / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = sprite->alpha;
-    }
-    GXSetNumTexGens(1);
-    GXInitTexObjLOD(&sprite->texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    GXLoadTexObj(&sprite->texObj, GX_TEXMAP0);
-    GXSetNumChans(1);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanMatColor(GX_COLOR0A0, color);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-    GXSetNumTevStages(1);
-    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition2f32(x, y);
-    GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
-    GXPosition2f32(right, y);
-    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
-    GXPosition2f32(right, bottom);
-    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
-    GXPosition2f32(x, bottom);
-    GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
-    GXEnd();
+    SetSpriteFadeAlpha(&color, sprite);
+    SetupSpriteDraw(sprite, &color);
+    SetSpriteVtxFormat(GX_F32);
+    DrawSpriteQuad(sprite, x, y, right, bottom, u, v);
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     return 1;
 }
@@ -438,39 +486,10 @@ s32 DrawSpriteTintedCenteredX(Sprite* sprite, f32 x, f32 y) {
     color.r = (sprite->color1 >> 24) & 0xFF;
     color.g = (sprite->color1 >> 16) & 0xFF;
     color.b = (sprite->color1 >> 8) & 0xFF;
-    if (MenuFadeAlpha < 255) {
-        if (sprite->alpha < 255) {
-            color.a = MenuFadeAlpha * sprite->alpha / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = sprite->alpha;
-    }
-    GXSetNumTexGens(1);
-    GXInitTexObjLOD(&sprite->texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    GXLoadTexObj(&sprite->texObj, GX_TEXMAP0);
-    GXSetNumChans(1);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanMatColor(GX_COLOR0A0, color);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-    GXSetNumTevStages(1);
-    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition2f32(x, y);
-    GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
-    GXPosition2f32(right, y);
-    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
-    GXPosition2f32(right, bottom);
-    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
-    GXPosition2f32(x, bottom);
-    GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
-    GXEnd();
+    SetSpriteFadeAlpha(&color, sprite);
+    SetupSpriteDraw(sprite, &color);
+    SetSpriteVtxFormat(GX_F32);
+    DrawSpriteQuad(sprite, x, y, right, bottom, u, v);
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     return 1;
 }
@@ -529,39 +548,10 @@ s32 DrawSpriteScaledCenteredX(Sprite* sprite, s32 x, s32 y, f32 scaleX, f32 scal
     }
 
     color.r = color.g = color.b = 255;
-    if (MenuFadeAlpha < 255) {
-        if (sprite->alpha < 255) {
-            color.a = MenuFadeAlpha * sprite->alpha / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = sprite->alpha;
-    }
-    GXSetNumTexGens(1);
-    GXInitTexObjLOD(&sprite->texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    GXLoadTexObj(&sprite->texObj, GX_TEXMAP0);
-    GXSetNumChans(1);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanMatColor(GX_COLOR0A0, color);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-    GXSetNumTevStages(1);
-    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition2s16(x, y);
-    GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
-    GXPosition2s16(right, y);
-    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
-    GXPosition2s16(right, bottom);
-    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
-    GXPosition2s16(x, bottom);
-    GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
-    GXEnd();
+    SetSpriteFadeAlpha(&color, sprite);
+    SetupSpriteDraw(sprite, &color);
+    SetSpriteVtxFormat(GX_S16);
+    DrawSpriteQuadS16(sprite, x, y, right, bottom, u, v);
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     return 1;
 }
@@ -630,51 +620,13 @@ s32 DrawSpriteUntinted(Sprite* sprite, f32 x, f32 y) {
     }
 
     color.r = color.g = color.b = 255;
-    if (MenuFadeAlpha < 255) {
-        if (sprite->alpha < 255) {
-            color.a = MenuFadeAlpha * sprite->alpha / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = sprite->alpha;
-    }
-    GXSetNumTexGens(1);
-    GXInitTexObjLOD(&sprite->texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    GXLoadTexObj(&sprite->texObj, GX_TEXMAP0);
-    GXSetNumChans(1);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanMatColor(GX_COLOR0A0, color);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-    GXSetNumTevStages(1);
-    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+    SetSpriteFadeAlpha(&color, sprite);
+    SetupSpriteDraw(sprite, &color);
+    SetSpriteVtxFormat(GX_F32);
     if (sprite->flags & 8) {
-        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-        GXPosition2f32(x, y);
-        GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
-        GXPosition2f32(right, y);
-        GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
-        GXPosition2f32(right, bottom);
-        GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
-        GXPosition2f32(x, bottom);
-        GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
-        GXEnd();
+        DrawSpriteQuadMirrored(sprite, x, y, right, bottom, u, v);
     } else {
-        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-        GXPosition2f32(x, y);
-        GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
-        GXPosition2f32(right, y);
-        GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
-        GXPosition2f32(right, bottom);
-        GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
-        GXPosition2f32(x, bottom);
-        GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
-        GXEnd();
+        DrawSpriteQuad(sprite, x, y, right, bottom, u, v);
     }
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     return 1;
@@ -746,15 +698,7 @@ s32 DrawSpriteDuotone(Sprite* sprite, f32 x, f32 y) {
     }
 
     color.r = color.g = color.b = 255;
-    if (MenuFadeAlpha < 255) {
-        if (sprite->alpha < 255) {
-            color.a = MenuFadeAlpha * sprite->alpha / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = sprite->alpha;
-    }
+    SetSpriteFadeAlpha(&color, sprite);
     GXSetNumTexGens(1);
     GXInitTexObjLOD(&sprite->texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&sprite->texObj, GX_TEXMAP0);
@@ -778,33 +722,11 @@ s32 DrawSpriteDuotone(Sprite* sprite, f32 x, f32 y) {
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+    SetSpriteVtxFormat(GX_F32);
     if (sprite->flags & 8) {
-        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-        GXPosition2f32(x, y);
-        GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
-        GXPosition2f32(right, y);
-        GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
-        GXPosition2f32(right, bottom);
-        GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
-        GXPosition2f32(x, bottom);
-        GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
-        GXEnd();
+        DrawSpriteQuadMirrored(sprite, x, y, right, bottom, u, v);
     } else {
-        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-        GXPosition2f32(x, y);
-        GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
-        GXPosition2f32(right, y);
-        GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
-        GXPosition2f32(right, bottom);
-        GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
-        GXPosition2f32(x, bottom);
-        GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
-        GXEnd();
+        DrawSpriteQuad(sprite, x, y, right, bottom, u, v);
     }
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
@@ -1038,15 +960,7 @@ s32 DrawSpriteTinted(Sprite* sprite, int x, int y) {
     color.r = (sprite->color1 >> 24) & 0xFF;
     color.g = (sprite->color1 >> 16) & 0xFF;
     color.b = (sprite->color1 >> 8) & 0xFF;
-    if (MenuFadeAlpha < 255) {
-        if (sprite->alpha < 255) {
-            color.a = MenuFadeAlpha * sprite->alpha / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = sprite->alpha;
-    }
+    SetSpriteFadeAlpha(&color, sprite);
     GXSetNumTexGens(1);
     GXInitTexObjLOD(&sprite->texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&sprite->texObj, GX_TEXMAP0);
@@ -1056,11 +970,7 @@ s32 DrawSpriteTinted(Sprite* sprite, int x, int y) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
     GXSetNumTevStages(1);
     GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+    SetSpriteVtxFormat(GX_S16);
     if (sprite->flags & 8) {
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         GXPosition2s16(right, y);
@@ -1073,16 +983,7 @@ s32 DrawSpriteTinted(Sprite* sprite, int x, int y) {
         GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
         GXEnd();
     } else {
-        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-        GXPosition2s16(x, y);
-        GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
-        GXPosition2s16(right, y);
-        GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
-        GXPosition2s16(right, bottom);
-        GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
-        GXPosition2s16(x, bottom);
-        GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
-        GXEnd();
+        DrawSpriteQuadS16(sprite, x, y, right, bottom, u, v);
     }
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     return 1;
@@ -1170,39 +1071,10 @@ s32 DrawSpriteScaledCenteredTinted(Sprite* sprite, f32 x, f32 y, f32 scaleX, f32
     color.r = (sprite->color1 >> 24) & 0xFF;
     color.g = (sprite->color1 >> 16) & 0xFF;
     color.b = (sprite->color1 >> 8) & 0xFF;
-    if (MenuFadeAlpha < 255) {
-        if (sprite->alpha < 255) {
-            color.a = MenuFadeAlpha * sprite->alpha / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = sprite->alpha;
-    }
-    GXSetNumTexGens(1);
-    GXInitTexObjLOD(&sprite->texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    GXLoadTexObj(&sprite->texObj, GX_TEXMAP0);
-    GXSetNumChans(1);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanMatColor(GX_COLOR0A0, color);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-    GXSetNumTevStages(1);
-    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition2f32(x, y);
-    GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
-    GXPosition2f32(right, y);
-    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
-    GXPosition2f32(right, bottom);
-    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
-    GXPosition2f32(x, bottom);
-    GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
-    GXEnd();
+    SetSpriteFadeAlpha(&color, sprite);
+    SetupSpriteDraw(sprite, &color);
+    SetSpriteVtxFormat(GX_F32);
+    DrawSpriteQuad(sprite, x, y, right, bottom, u, v);
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     return 1;
 }
@@ -1271,39 +1143,10 @@ s32 DrawSpriteResizedCentered(Sprite* sprite, f32 x, f32 y, f32 width, f32 heigh
     }
 
     color.r = color.g = color.b = 255;
-    if (MenuFadeAlpha < 255) {
-        if (sprite->alpha < 255) {
-            color.a = MenuFadeAlpha * sprite->alpha / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = sprite->alpha;
-    }
-    GXSetNumTexGens(1);
-    GXInitTexObjLOD(&sprite->texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    GXLoadTexObj(&sprite->texObj, GX_TEXMAP0);
-    GXSetNumChans(1);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanMatColor(GX_COLOR0A0, color);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-    GXSetNumTevStages(1);
-    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition2f32(x, y);
-    GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
-    GXPosition2f32(right, y);
-    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
-    GXPosition2f32(right, bottom);
-    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
-    GXPosition2f32(x, bottom);
-    GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
-    GXEnd();
+    SetSpriteFadeAlpha(&color, sprite);
+    SetupSpriteDraw(sprite, &color);
+    SetSpriteVtxFormat(GX_F32);
+    DrawSpriteQuad(sprite, x, y, right, bottom, u, v);
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     return 1;
 }
@@ -1370,39 +1213,10 @@ s32 DrawSpriteResized(Sprite* sprite, f32 x, f32 y, f32 width, f32 height) {
     }
 
     color.r = color.g = color.b = 255;
-    if (MenuFadeAlpha < 255) {
-        if (sprite->alpha < 255) {
-            color.a = MenuFadeAlpha * sprite->alpha / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = sprite->alpha;
-    }
-    GXSetNumTexGens(1);
-    GXInitTexObjLOD(&sprite->texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    GXLoadTexObj(&sprite->texObj, GX_TEXMAP0);
-    GXSetNumChans(1);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanMatColor(GX_COLOR0A0, color);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-    GXSetNumTevStages(1);
-    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition2f32(x, y);
-    GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
-    GXPosition2f32(right, y);
-    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
-    GXPosition2f32(right, bottom);
-    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
-    GXPosition2f32(x, bottom);
-    GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
-    GXEnd();
+    SetSpriteFadeAlpha(&color, sprite);
+    SetupSpriteDraw(sprite, &color);
+    SetSpriteVtxFormat(GX_F32);
+    DrawSpriteQuad(sprite, x, y, right, bottom, u, v);
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     return 1;
 }
@@ -1487,39 +1301,10 @@ s32 DrawSpriteScaledCentered(Sprite* sprite, f32 x, f32 y, f32 scaleX, f32 scale
     }
 
     color.r = color.g = color.b = 255;
-    if (MenuFadeAlpha < 255) {
-        if (sprite->alpha < 255) {
-            color.a = MenuFadeAlpha * sprite->alpha / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = sprite->alpha;
-    }
-    GXSetNumTexGens(1);
-    GXInitTexObjLOD(&sprite->texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    GXLoadTexObj(&sprite->texObj, GX_TEXMAP0);
-    GXSetNumChans(1);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanMatColor(GX_COLOR0A0, color);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-    GXSetNumTevStages(1);
-    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition2f32(x, y);
-    GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
-    GXPosition2f32(right, y);
-    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
-    GXPosition2f32(right, bottom);
-    GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
-    GXPosition2f32(x, bottom);
-    GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
-    GXEnd();
+    SetSpriteFadeAlpha(&color, sprite);
+    SetupSpriteDraw(sprite, &color);
+    SetSpriteVtxFormat(GX_F32);
+    DrawSpriteQuad(sprite, x, y, right, bottom, u, v);
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     return 1;
 }
@@ -1619,15 +1404,7 @@ s32 DrawSpriteWithBlendMode(Sprite* sprite, s32 x, s32 y, GXBlendMode type, GXBl
     color.r = (sprite->color1 >> 24) & 0xFF;
     color.g = (sprite->color1 >> 16) & 0xFF;
     color.b = (sprite->color1 >> 8) & 0xFF;
-    if (MenuFadeAlpha < 255) {
-        if (sprite->alpha < 255) {
-            color.a = MenuFadeAlpha * sprite->alpha / 255;
-        } else {
-            color.a = MenuFadeAlpha;
-        }
-    } else {
-        color.a = sprite->alpha;
-    }
+    SetSpriteFadeAlpha(&color, sprite);
     GXSetNumTexGens(1);
     GXInitTexObjLOD(&sprite->texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&sprite->texObj, GX_TEXMAP0);
@@ -1638,11 +1415,7 @@ s32 DrawSpriteWithBlendMode(Sprite* sprite, s32 x, s32 y, GXBlendMode type, GXBl
     GXSetBlendMode(type, srcFactor, dstFactor, op);
     GXSetNumTevStages(1);
     GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+    SetSpriteVtxFormat(GX_S16);
     if (sprite->flags & 8) {
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         GXPosition2s16(x, y);
@@ -1655,16 +1428,7 @@ s32 DrawSpriteWithBlendMode(Sprite* sprite, s32 x, s32 y, GXBlendMode type, GXBl
         GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
         GXEnd();
     } else {
-        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-        GXPosition2s16(x, y);
-        GXTexCoord2f32(sprite->offsetX, sprite->offsetY);
-        GXPosition2s16(right, y);
-        GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY);
-        GXPosition2s16(right, bottom);
-        GXTexCoord2f32(sprite->offsetX + u, sprite->offsetY + v);
-        GXPosition2s16(x, bottom);
-        GXTexCoord2f32(sprite->offsetX, sprite->offsetY + v);
-        GXEnd();
+        DrawSpriteQuadS16(sprite, x, y, right, bottom, u, v);
     }
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
