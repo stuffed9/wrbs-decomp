@@ -877,47 +877,24 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
     }
 }
 
-// TODO: 44 wrong lines, 0 with registers masked.
-// The original keeps the ring's x in a saved register (r24, its conversion slot 0x38 above the height's 0x28),
-// where ours folds x into the index without the ring loop's DEBUG_PRINT of `centerX + x` (104 wrong lines, 22
-// masked, without it); `(void)x` or `(s32)x` as the argument work too, and plain `x`, `y` or `index` don't;
-// `x;`, `if (x) {}`, an `if (0)` OSReport, an empty inline stub taking x, `dx = x;` or a dead local don't, and
-// neither does reading y or index too. Spelling the velocity store's index in another shape than `index` also
-// keeps x, but no one writes the same cell two ways on adjacent lines. Tried without effect (all 104 or worse): a
-// height local, a cell pointer, the dome loop's index shape in either store, dx/dy for the ring, index as the row
-// only, `x += centerX`, the velocity store first.
-// What is left are the registers of the clamps' temps and dy, from the first scheduling pass, whose
-// order the second pass hides. mwcc_whatif --greedy stops at 32 (2 masked) after two scheduler picks; no CSE,
-// propagation or declaration order helps, nor TitleScreen's ternaries for dx and dy, a ternary for dy alone, the
-// other orders of the clamps, or the ring step split in two (30 but an extra store).
-// The `index` local is read once, but its slot is in the frame.
-// Also tried: the index's other groupings (104 or 127), block-scoped ring locals, x and y in the other order,
-// angle written into the SinTable indices; rewrite_search finds nothing.
-// mwcc_explain's annealing gives every register when the ring's angle and dy are numbered after the clamps'
-// common subexpressions and the ring phase's three values just after the brush loads, as if angle and dy were
-// temporaries; no statement order of the brush updates (MAX_ZERO taken as pure), `i * 4096` or `i * 8` for the
-// angle, y before x, dy negated or stored later, a local or `%` for the phase does it (44 or worse).
-// print_probe --arith's best (28, 3 left) is a dead division of dy above `dy = 1` or `dy = 0`: a read of dy
-// before it is set, which makes dy live from the function's entry (ours then puts dy in r31), so it says only
-// that dy should be coloured later, not that the original read it there. Setting dy early is dropped as a dead
-// store (`s32 dy = 0;`, `dy = 0;` at the top or before the dx block: 44); `dy = 0;` above a two-way if is 62;
-// dx reused for dy 109; dy reused for, or as, angle, interval, i, x, y or index 44 or worse; ternaries or a
-// SIGN macro for dx and dy, with or without angle written into the indices, 67 or worse.
-// mwcc_explain (2026-12-07): its annealing now numbers dy just after the CSE of WaveBGBrushHalfWidth + 1 and
-// angle just after the CSE of WaveBGBrushHalfHeight + 1, among the IR's common subexpressions (not as later webs,
-// which come after them), and the ring phase's three values just after the brush loads; giving HalfHeight's
-// load one more neighbour alone leaves 11 of 23 wrong. Tried without effect: dy and angle as later webs of
-// dx, interval, index or each other (44 or worse), the other MAX_ZERO spelling, the clamps' sums swapped, the
-// upper clamps without inner parentheses (44), `HalfWidth + 1` written without parentheses (77).
+// -1, 0 or 1 for the sign of a stick axis.
+// fabricated
+static inline s32 StickSign(s8 axis) {
+    if (axis < 0) {
+        return -1;
+    } else if (axis > 0) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+
 void WaveBGUpdateLoadingScreen(void) {
     s32 x;
     s32 y;
     s32 i;
-    s32 dx;
-    s32 dy;
     s32 interval;
     s32 angle;
-    s32 index;
     s32 centerX;
     s32 centerY;
     f32 fx;
@@ -982,27 +959,13 @@ void WaveBGUpdateLoadingScreen(void) {
         return;
     }
 
-    if (PadStatus[0].stickX < 0) {
-        dx = -1;
-    } else if (PadStatus[0].stickX > 0) {
-        dx = 1;
-    } else {
-        dx = 0;
-    }
-    WaveBGBrushXOrProgScanChoice += dx;
-    if (PadStatus[0].stickY < 0) {
-        dy = -1;
-    } else if (PadStatus[0].stickY > 0) {
-        dy = 1;
-    } else {
-        dy = 0;
-    }
-    WaveBGBrushY -= dy;
+    WaveBGBrushXOrProgScanChoice += StickSign(PadStatus[0].stickX);
+    WaveBGBrushY -= StickSign(PadStatus[0].stickY);
+    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;
     WaveBGBrushXOrProgScanChoice =
         (WaveBGBrushHalfWidth + 1) + MAX_ZERO(WaveBGBrushXOrProgScanChoice - (WaveBGBrushHalfWidth + 1));
     WaveBGBrushXOrProgScanChoice = (RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) -
                                    MAX_ZERO((RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) - WaveBGBrushXOrProgScanChoice);
-    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;
     WaveBGBrushY = (WaveBGBrushHalfHeight + 1) + MAX_ZERO(WaveBGBrushY - (WaveBGBrushHalfHeight + 1));
     WaveBGBrushY = (RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) -
                    MAX_ZERO((RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) - WaveBGBrushY);
@@ -1011,13 +974,10 @@ void WaveBGUpdateLoadingScreen(void) {
     centerX = WaveBGBrushXOrProgScanChoice;
     centerY = WaveBGBrushY;
     for (i = 0; i < 512; i++) {
-        angle = (i << 12) / 512;
-        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);
-        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);
-        index = centerX + ((centerY + y) << 7) + x;
-        WaveBGRippleGrid[index].height = 2048.0f * SinTable[WaveBGBrushRingPhase & 0xFFF];
-        WaveBGRippleGrid[index].velocity = 0;
-        DEBUG_PRINT("ring column %d\n", centerX + x);
+        x = (s32)(WaveBGBrushHalfWidth * SinTable[((i << 12) / 512) & 0xFFF]);
+        y = (s32)(WaveBGBrushHalfHeight * SinTable[(((i << 12) / 512) + 0x400) & 0xFFF]);
+        WaveBGRippleGrid[centerX + ((centerY + y) << 7) + x].height = 2048.0f * SinTable[WaveBGBrushRingPhase & 0xFFF];
+        WaveBGRippleGrid[centerX + ((centerY + y) << 7) + x].velocity = 0;
     }
 
     // A dip inside it.
