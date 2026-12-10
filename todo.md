@@ -221,7 +221,7 @@ Linked (`Matching`) TUs have no entry.
   Whether `lbl_80691338` belongs here is unknown: its `.sbss` could be split at 0x80691338, and for now `binView.c` defines it.
 - **wrSetCourse.c** (course layout from the .env file, course-out buoys and their grid, area checks):
   `#pragma auto_inline off` is a deduction: it matches the `bl`s in `FreeJumps` and `LoadStuntLayoutFromBlock`, but nothing else shows that it existed.
-  `.sdata2` and the `.data` lists match the DOL; `.data` still needs the pointer tables checked at link time.
+  `CourseHasBreakables` is `static`: only this TU uses it, and the original's `.sbss` has it before the static floats, where a global would come after them.
   `lbl_802E21A0` is one stray terminator before a list, unreferenced in the original; our table points at `lbl_802E21A0 + 1` to keep it (fabricated).
   `lbl_80171770` and the jump/OBB tables at 0x8033C1CC stay `extern`: their addresses are outside this TU's data.
   The four OBBs after the jump table (`lbl_8033C3B8` to `lbl_8033C478`) are separate objects, not one array: the original builds each address on its own.

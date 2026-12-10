@@ -13,6 +13,7 @@
 #include <wr/wrBuoy.h>
 #include <wr/wrMain.h>
 #include <wr/wrSetCourse.h>
+#include <wr/debugprint.h>
 
 // Builds the course layout from the .env file: buoys, jumps, stunt rings, objects and the buoys that
 // delimit the course. Also holds the per-course tables of areas that the race logic checks.
@@ -160,6 +161,7 @@ QvStruct BreakableGeometryQvStruct;
 QvStruct ObjectGeometryQvStruct;
 QvStruct JumpGeometryQvStruct;
 
+static s16 CourseHasBreakables; // 1 if the course has breakables
 static f32 AllCourseOutBuoysMinX;
 static f32 AllCourseOutBuoysMinZ;
 static f32 AllCourseOutBuoysMaxX;
@@ -171,7 +173,6 @@ AABB2* CircuitInsideAreaAABBListPtr;
 AABB2* SectionAABBListPtr;
 AABB2* MaybeIndoorAreaAABBListPtr;
 AABB2* SlowdownDeformableObjectAABBListPtr;
-s16 CourseHasBreakables; // 1 if the course has breakables
 
 s16 GetBuoyTypeFromSubtype(s16 subtype) {
     switch (subtype) {
@@ -579,22 +580,14 @@ void InitCourseOutBuoyArray(void) {
     BuildCourseOutBuoyGrid();
 }
 
-// TODO: fakematch, kept to match (user's decision, 2026-12-10): the nested assignments in `def`'s index. 6 lines, 5
-// masked by symbol names, 0 with registers masked: only the `CourseOutBuoys` base and the count swap r5/r6.
-// The nested assignments keep `difficulty` and `course` as named locals, as in the original (separate statements
-// propagate them into the index, and their CSE temps are coloured after the loop's: 51 lines). The plain spelling
-// would be `s16 difficulty = CourseDifficulty; s16 course = CourseId;` and `def = ...[course][difficulty];`.
-// The two-step `buoy` has no self-copy, so `def`'s add is scheduled before `buoy`'s mulli as in the original, but
-// the base's lis/addi are created before the count's lha/mulli, the reverse of the original (mwcc_explain: moving
-// the lis after the mulli gives every register). `&CourseOutBuoys[NumCourseOutBuoys]` (as in ByType5 and
-// OuterRed) creates them in the original's order and gives every register (9 lines, 5 masked), but code generation
-// adds `mr buoy, buoy` after the address add (generate_assignment), which makes the mulli's chain taller than def's
-// add (height 5 against 4), so the first scheduling run issues the mulli first (mwcc_whatif: reversing that one pick
-// matches). For the original's order, def's chain must be as tall: a load gets no such copy, and casts,
-// `&def[0]`, `&*`, int/s32 locals, a def initializer, every statement and declaration order don't help;
-// `buoy = CourseOutBuoys + NumCourseOutBuoys`, `NumCourseOutBuoys + buoy`, `&buoy[n]` and `(int)` casts compile
-// the same as one of the two forms. The earlier attempts (dead prints, pragmas, helpers, loop forms) are in the
-// ledger, variants/wrSetCourse/AddCourseOutBuoys_ByDifficulty.py.
+// TODO: fakematch, kept to match (user's decision, 2026-12-10): the nested assignments in `def`'s index. They keep
+// `difficulty` and `course` as named locals, as in the original; the plain `s16 difficulty = CourseDifficulty;
+// s16 course = CourseId;` lets the optimizer propagate them into the index, and their CSE temps are coloured after
+// the loop's (51 lines, also with the print below).
+// The print may be a fakematch too: `def->type` is read with `(int)`, and the plain `def->type` doesn't match.
+// It gives `def`'s load a dependent until the first scheduling run, which then issues `def`'s address before
+// `buoy`'s mulli; without it, `buoy`'s self-copy `mr buoy, buoy` makes its chain taller (9 lines). `def == NULL`
+// and `def->type + 1` match as well.
 void AddCourseOutBuoys_ByDifficulty(void) {
     CourseOutBuoyDef* def;
     CourseOutBuoy* buoy;
@@ -603,8 +596,8 @@ void AddCourseOutBuoys_ByDifficulty(void) {
     s16 course;
 
     def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];
-    buoy = CourseOutBuoys;
-    buoy += NumCourseOutBuoys;
+    DEBUG_PRINT("course %d difficulty %d: first buoy type %d\n", course, difficulty, (int)def->type);
+    buoy = &CourseOutBuoys[NumCourseOutBuoys];
     reversed = UnusedReverseDirectionFlagMaybe;
 
     PAD_STACK(8);
