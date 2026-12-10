@@ -31,7 +31,7 @@ extern StuntScoreNotification StuntScoreNotifications[MAX_HUMAN_PLAYERS][4];
 extern s32 StartCountdownFramesLeftMaybe;
 extern s32 StartCountdownPhase;
 extern s16 TimeExtendBannerFrames;
-extern u8 lbl_806919EE;
+extern u8 TimeTrialLapRecordSet;
 extern f32 GameStateTimer;
 extern u32 StartCountdownFramesPerStep;
 extern s32 SplitDeltaMs;

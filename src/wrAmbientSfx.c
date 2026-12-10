@@ -54,9 +54,9 @@ static AramSndFile CourseSrmFileTable[11] = {
     { NULL, 0, 0 },
 };
 
-extern f32 lbl_806912DC;
-extern f32 lbl_806912E0;
-extern f32 lbl_806912E4;
+extern f32 RainSfxSurroundPan;
+extern f32 RainSfxVolume;
+extern f32 BackgroundLoopSfxParam;
 extern f32 lbl_806912E8;
 extern u8 RainSfxKeepPlayingMaybe;
 
@@ -67,8 +67,8 @@ void StartRainSfxLoop(void) {
     if (ActiveRainSfxLoopGroup == NULL) {
         ActiveRainSfxLoopGroup = RainSfxLoopGroupData;
         ResumeSfxLoopGroup(ActiveRainSfxLoopGroup, 0xFFFFFFFF);
-        lbl_806912DC = 0.0f;
-        lbl_806912E0 = 127.0f;
+        RainSfxSurroundPan = 0.0f;
+        RainSfxVolume = 127.0f;
     }
     RainSfxKeepPlayingMaybe = NextGameState != 9;
 }
@@ -80,7 +80,7 @@ void UpdateBackgroundLoopSfxMaybe_8003cd84(f32 input) {
     f32 level;
     s32 i;
 
-    lbl_806912E4 = input;
+    BackgroundLoopSfxParam = input;
     if (ActiveRainSfxLoopGroup != NULL) {
         UpdateSfxLoopGroup(ActiveRainSfxLoopGroup, 65535.0f * input);
         maxLevel = 0.0f;
@@ -92,10 +92,10 @@ void UpdateBackgroundLoopSfxMaybe_8003cd84(f32 input) {
         }
         vol = 63.0f + 63.0f * maxLevel;
         pan = 127.0f - 127.0f * maxLevel;
-        lbl_806912DC += 0.25f * (pan - lbl_806912DC);
-        lbl_806912E0 += 0.25f * (vol - lbl_806912E0);
-        ActiveRainSfxLoopGroup->volume = lbl_806912E0;
-        ActiveRainSfxLoopGroup->surroundPan = lbl_806912DC;
+        RainSfxSurroundPan += 0.25f * (pan - RainSfxSurroundPan);
+        RainSfxVolume += 0.25f * (vol - RainSfxVolume);
+        ActiveRainSfxLoopGroup->volume = RainSfxVolume;
+        ActiveRainSfxLoopGroup->surroundPan = RainSfxSurroundPan;
     }
 }
 
@@ -177,7 +177,7 @@ void LoadCourseSrmData(s32 course) {
     u8* base;
     PAD_STACK(0x8);
 
-    lbl_806912E4 = 0.0f;
+    BackgroundLoopSfxParam = 0.0f;
     lbl_806912E8 = 0.0f;
     if (CourseSrmData == NULL) {
         if (course == 2 && GameKind.difficulty == 1) {
@@ -297,7 +297,7 @@ void UpdateAmbientZoneCrossfadeMaybe_8003d584(s32 zone) {
             if (CourseSrmData->zones[i].level < 1.0f) {
                 StopSfxLoopGroup(CourseSrmData->zones[i].sfx.group);
             } else {
-                ResumeSfxLoopGroup(CourseSrmData->zones[i].sfx.group, 65535.0f * lbl_806912E4);
+                ResumeSfxLoopGroup(CourseSrmData->zones[i].sfx.group, 65535.0f * BackgroundLoopSfxParam);
             }
         }
     }

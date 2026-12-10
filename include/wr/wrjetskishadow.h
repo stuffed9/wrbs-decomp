@@ -13,7 +13,7 @@ extern GXTexObj JetSkiShadowTplTexObjs[2];
 extern GXTexObj JetSkiShadowTexObj;
 extern Mtx44 FullscreenProjMtxMaybe;
 extern Mtx Player1JetSkiReflectionPartMtxs[20];
-extern f32 lbl_80691DD0; // scroll of the indirect texture in SetupJetSkiShadowDraw
+extern f32 JetSkiShadowIndTexScroll; // scroll of the indirect texture in SetupJetSkiShadowDraw
 extern GXColor WeatherClearColor; // the copy clear color, set by wrWeather
 
 #endif // WR_WRJETSKISHADOW_H

@@ -41,7 +41,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: wrJetSkiCpu reads `lbl_80171E08+0x40` (now `RampRollTrickTorque`), and as `lbl_80171E08[2][c]` CpuFullDrive went from 0 wrong lines to 9; wrjetski.c now defines `FlipTrickTorque` there, and splits its other combined tables the same way (`TipOverMinUpY`, `StandingFallMinUpY`, `BackwardsFallMinUpY`, `CrouchStickLimit`, `ThrottleStickLimit`).
   The owner's own code reaches them all from its pool base, so it can't tell; only the other TUs' references show the boundaries.
 - **Another TU's object can sit inside a pool.**
-  Seen here: wrJetSkiCpu addresses its `.rodata` tables from one base up to `base + 0x1274`, and wrReward's announcer table `lbl_8016E870` lies in the middle of that range, so it is defined in wrJetSkiCpu.c and wrReward.c has an `extern`.
+  Seen here: wrJetSkiCpu addresses its `.rodata` tables from one base up to `base + 0x1274`, and wrReward's announcer table `RewardVoiceLineTimes` lies in the middle of that range, so it is defined in wrJetSkiCpu.c and wrReward.c has an `extern`.
   dtk had named the whole rest of the pool after it (size 0xAC8).
 - **Pooling counts references.**
   The count is taken after the IR optimizer (`add_toc_reference` in `refs/mwcc` `TOC.c` pools an object on its third reference), so references that CSE or loop hoisting merged count once.

@@ -119,8 +119,9 @@ static u32 lbl_802E3704[36] = {
     0,          0,          0x1400168,  0,          0,          0xA00168,   0,          0,          0,          0,
     0,          0,          0,          0,          0,          0x1E00168,
 };
-// TODO: placeholder types and extents (dtk's objects), used by later functions.
-u16 lbl_802E3794[20][2] = {
+// The buoy miss message bouncing in, width and height per frame.
+// TODO: placeholder extents (dtk's object); the second half may be another table.
+u16 BuoyMissMessageSizes[20][2] = {
     256, 96, 276, 116, 296, 136, 316, 156, 306, 146, 296, 136, 286, 126, 276, 116, 266, 106, 261, 101,
     0,   150, 0,  135, 0,   120, 0,   110, 0,   100, 0,   90,  0,   80,  0,   90,  0,   100, 0,   110,
 };
@@ -162,7 +163,7 @@ static s16 BuoyMissSlideTargetX[8]; // 0x1C0, TODO: the size is a guess
 static f32 BuoyMissSlideProgress[8]; // 0x1D0, TODO: the size is a guess
 static s16 ShownBuoyMisses[8]; // 0x1F0, updated when the marker's slide ends
 static s32 lbl_80633190[20]; // 0x200, TODO: placeholder
-static s16 lbl_806331E0[MAX_HUMAN_PLAYERS][5]; // 0x250
+static s16 BuoyMissMarkerGrowFrames[MAX_HUMAN_PLAYERS][5]; // 0x250
 static s32 lbl_80633208[10]; // 0x278, TODO: placeholder
 static int BuoyMissSlideFrames[MAX_HUMAN_PLAYERS]; // 0x2A0
 static s32 TurboPipsShown[MAX_HUMAN_PLAYERS]; // 0x2B0, up to 5
@@ -242,7 +243,7 @@ s16 SplitPopupRivalCharacter;
 s32 SplitDeltaMs;
 u32 StartCountdownFramesPerStep;
 f32 GameStateTimer;
-u8 lbl_806919EE; // TODO: a placeholder name; only wrRaceLogic.c uses it
+u8 TimeTrialLapRecordSet; // set on a lap record before the last lap, never read
 s16 TimeExtendBannerFrames;
 s32 StartCountdownPhase;
 s32 StartCountdownFramesLeftMaybe;
@@ -1689,8 +1690,8 @@ void DrawChampionshipRaceHUD(s32 window) {
             if (frames > 15) {
                 markerX = 192.0f;
                 markerY = 120.0f;
-                markerW = lbl_802E3794[*slideFrames - 15][0];
-                markerH = lbl_802E3794[*slideFrames - 15][1];
+                markerW = BuoyMissMessageSizes[*slideFrames - 15][0];
+                markerH = BuoyMissMessageSizes[*slideFrames - 15][1];
                 MessageSpritePtr->descriptor = 8;
                 DrawSpriteResizedCentered(MessageSpritePtr, markerX, markerY, markerW, markerH);
             } else {
@@ -1708,7 +1709,7 @@ void DrawChampionshipRaceHUD(s32 window) {
             if (t >= 0.95f && BuoyMissMarkerState[window][MaxBuoyMisses - ctx->totalMisses] == 0) {
                 ShownBuoyMisses[window] = ctx->totalMisses;
                 BuoyMissMarkerScale[window][MaxBuoyMisses - ctx->totalMisses] = 0.1f;
-                lbl_806331E0[window][MaxBuoyMisses - ctx->totalMisses] = 1;
+                BuoyMissMarkerGrowFrames[window][MaxBuoyMisses - ctx->totalMisses] = 1;
                 BuoyMissMarkerState[window][MaxBuoyMisses - ctx->totalMisses] = 1;
             }
             if (BuoyMissSlideProgress[window] >= 1.0f) {
@@ -1827,8 +1828,8 @@ void DrawTimeAttackRaceHUD(s32 window) {
             if (frames > 15) {
                 markerX = 192;
                 markerY = 120;
-                markerW = lbl_802E3794[*slideFrames - 15][0];
-                markerH = lbl_802E3794[*slideFrames - 15][1];
+                markerW = BuoyMissMessageSizes[*slideFrames - 15][0];
+                markerH = BuoyMissMessageSizes[*slideFrames - 15][1];
                 MessageSpritePtr->descriptor = 8;
                 DrawSpriteResizedCentered(MessageSpritePtr, markerX, markerY, markerW, markerH);
             } else {
@@ -1846,7 +1847,7 @@ void DrawTimeAttackRaceHUD(s32 window) {
             if (t >= 0.95f && BuoyMissMarkerState[window][MaxBuoyMisses - ctx->totalMisses] == 0) {
                 ShownBuoyMisses[window] = ctx->totalMisses;
                 BuoyMissMarkerScale[window][MaxBuoyMisses - ctx->totalMisses] = 0.1f;
-                lbl_806331E0[window][MaxBuoyMisses - ctx->totalMisses] = 1;
+                BuoyMissMarkerGrowFrames[window][MaxBuoyMisses - ctx->totalMisses] = 1;
                 BuoyMissMarkerState[window][MaxBuoyMisses - ctx->totalMisses] = 1;
             }
             if (BuoyMissSlideProgress[window] >= 1.0f) {
@@ -2506,7 +2507,7 @@ void DrawBuoyMissMarkersHUD(s32 player) {
                 if (BuoyMissMarkerScale[player][i] == 1.4f) {
                     BuoyMissMarkerState[player][i] = 2;
                 }
-                lbl_806331E0[player][i]++;
+                BuoyMissMarkerGrowFrames[player][i]++;
             }
         }
     }
@@ -2641,7 +2642,7 @@ void DrawBuoyMissMarkersMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
                 if (BuoyMissMarkerScale[player][i] == 1.4f) {
                     BuoyMissMarkerState[player][i] = 2;
                 }
-                lbl_806331E0[player][i]++;
+                BuoyMissMarkerGrowFrames[player][i]++;
             }
         }
     }
@@ -2828,7 +2829,7 @@ void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
             if (t >= 0.95f && BuoyMissMarkerState[player][MaxBuoyMisses - ctx->totalMisses] == 0) {
                 ShownBuoyMisses[player] = ctx->totalMisses;
                 BuoyMissMarkerScale[player][MaxBuoyMisses - ctx->totalMisses] = 0.1f;
-                lbl_806331E0[player][MaxBuoyMisses - ctx->totalMisses] = 1;
+                BuoyMissMarkerGrowFrames[player][MaxBuoyMisses - ctx->totalMisses] = 1;
                 BuoyMissMarkerState[player][MaxBuoyMisses - ctx->totalMisses] = 1;
             }
             if (BuoyMissSlideProgress[player] >= 1.0f) {

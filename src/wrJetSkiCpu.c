@@ -52,7 +52,7 @@ CpuRacerState CpuRacerStates[8];
 // .sbss globals come out in reverse declaration order
 f32 CpuStartDelay;
 s32 CpuProfile0Character; // the character of the racer with profile 0, read by wrResult
-s16 lbl_80691358; // counts 0 to 3, for mashing A while fallen
+s16 FallenMashCounter; // counts 0 to 3
 CpuRacerState* CpuRaceStruct;
 Buoy* CpuBuoyArray;
 JetSki* CpuJetSki;
@@ -62,7 +62,7 @@ void InitCpuRacerStates(void) {
     s16 i;
     s16 character;
 
-    lbl_80691358 = 0;
+    FallenMashCounter = 0;
     for (i = 0; i < 8; i++) {
         CpuJetSki = &JetSkis[i];
         CpuRaceStruct = &CpuRacerStates[i];
@@ -122,7 +122,7 @@ void UpdateCpuRacingLineNodes(void) {
     s16 kind;
 
     if (GameKind_80690fe6 == 0 || RaceContexts[0].raceFinished != 0) {
-        lbl_80691358 = (lbl_80691358 + 1) & 3;
+        FallenMashCounter = (FallenMashCounter + 1) & 3;
         for (i = 0; i < NumCharactersInRace; i++) {
             CpuJetSki = &JetSkis[i];
             CpuRaceStruct = &CpuRacerStates[i];
@@ -238,7 +238,7 @@ void CpuFullDrive(void) {
                 JetSkis[id].skipCpuUpdate = 1;
                 if (id - 1 >= 0) {
                     JetSkis[id - 1].skipCpuUpdate = 0;
-                    CpuStartDelay = id - 1 == 0 ? 30.0f * lbl_8016E848[CourseId] : 0.0f;
+                    CpuStartDelay = id - 1 == 0 ? 30.0f * CpuStartDelaySecs[CourseId] : 0.0f;
                 }
             }
         }
@@ -687,7 +687,7 @@ void CpuUpdateRecoveryButtons(void) {
     }
     if (CpuJetSki->anim == ANIM_FALLEN || CpuJetSki->anim == ANIM_GET_UP_FAST) {
         if (RaceContexts[CpuRaceStruct->racerIdx].retireStatus == 0) {
-            if (lbl_80691358 == 0) {
+            if (FallenMashCounter == 0) {
                 CpuJetSki->input.held |= PAD_BUTTON_A;
             } else {
                 CpuJetSki->input.held &= ~PAD_BUTTON_A;
@@ -736,7 +736,7 @@ void CpuUpdatePostFinishThrottle(void) {
         } else if (CpuLateBoostCountdown > 0) {
             CpuLateBoostCountdown--;
         } else {
-            CpuJetSki->throttleForceScale += lbl_8016E83C[CourseDifficulty];
+            CpuJetSki->throttleForceScale += LateBoostThrottleBonus[CourseDifficulty];
         }
     }
     CpuJetSki->throttleForceScale = CpuJetSki->throttleForceScale < 0.2f ? 0.2f : CpuJetSki->throttleForceScale;
@@ -1188,7 +1188,7 @@ f32 GetCpuRubberBandSpeedFactor(JetSki* jetSki, s32 racer) {
         } else if (CpuLateBoostCountdown > 0) {
             CpuLateBoostCountdown--;
         } else {
-            factor += lbl_8016E83C[CourseDifficulty];
+            factor += LateBoostThrottleBonus[CourseDifficulty];
         }
     }
     if (factor == 0.0f) {

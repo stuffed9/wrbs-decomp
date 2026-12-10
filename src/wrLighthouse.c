@@ -90,12 +90,12 @@ void InitLighthouseEnabled(void) {
     }
 }
 
-extern Vec lbl_801736B0;
+extern Vec LighthouseBeamStartDir;
 
 // Turns the beam 2 degrees per frame and stores, per player, how much the camera faces the lighthouse.
 void UpdateLighthouseBeam(void) {
     Vec camDir;
-    Vec beamDir = lbl_801736B0;
+    Vec beamDir = LighthouseBeamStartDir;
     Mtx rot;
     int i;
 

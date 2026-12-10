@@ -70,7 +70,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0] = ...` reloads `PlayerWindowToRender` and rebuilds `Cameras[...]` like the original; the same store to an `f32` member of an anonymous union didn't (UpdateCameraMode12).
   So two types at one offset, written like this, is not evidence for a union.
 - **One index load and one `mulli` for several fields of `Table[p->idx]`, after stores through `p`, is a pointer local to the element.**
-  Seen here: `def = &BreakableDefinitions[b->type]; b->sphereRadius = def->unk0; ...` where `BreakableDefinitions[b->type].unk0` reloaded `b->type` after each store to `b` (InitBreakables); the jump table `lbl_8033C1CC[b->type]` is reloaded each time in the original too.
+  Seen here: `def = &BreakableDefinitions[b->type]; b->sphereRadius = def->unk0; ...` where `BreakableDefinitions[b->type].unk0` reloaded `b->type` after each store to `b` (InitBreakables); the jump table `JumpDefinitions[b->type]` is reloaded each time in the original too.
 - **`slot->bones` loaded once for a run of stores into several of its elements, where ours loads it again after each store, is a pointer local per element (`bone8 = &slot->bones[8];`), with offsets from one base in the asm.**
   MWCC folds a pointer local that is only used for loads and stores into `0xNN(rBase)` addressing, so the asm shows no `addi` for it, and it keeps the base across the stores.
   Seen here: `bone9->pos.x = bone8->pos.x + t * bone8->dir.x; bone10->pos.x = bone9->pos.x + bone9->dir.x * DIMS.unk4;` (BuildRegularPoseDolphinMode, BuildRegularPose); only `bone10` survives as a register, since it is used later.

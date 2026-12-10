@@ -108,7 +108,7 @@ static Vec CameraMode4Dir = { -50.0f, 100.0f, -200.0f };
 static Vec CameraMode5Dir = { 0.0f, 50.0f, 100.0f };
 static Vec CameraMode6Dir = { 0.0f, 50.0f, -100.0f };
 static Vec CameraMode7Dir = { 0.0f, 200.0f, 0.0f };
-static Vec lbl_8025AD18 = { -100.0f, 50.0f, 0.0f };
+static Vec CameraMode8Dir = { -100.0f, 50.0f, 0.0f };
 
 // .bss, from 0x8039E260
 
@@ -607,11 +607,11 @@ void InitReplayCameraShotsMaybe_800253d4(void) {
         CameraMode7Dir.x *= scale;
         CameraMode7Dir.y *= scale;
         CameraMode7Dir.z *= scale;
-        scale = 1.0f / sqrt(lbl_8025AD18.x * lbl_8025AD18.x + lbl_8025AD18.y * lbl_8025AD18.y +
-                             lbl_8025AD18.z * lbl_8025AD18.z);
-        lbl_8025AD18.x *= scale;
-        lbl_8025AD18.y *= scale;
-        lbl_8025AD18.z *= scale;
+        scale = 1.0f / sqrt(CameraMode8Dir.x * CameraMode8Dir.x + CameraMode8Dir.y * CameraMode8Dir.y +
+                             CameraMode8Dir.z * CameraMode8Dir.z);
+        CameraMode8Dir.x *= scale;
+        CameraMode8Dir.y *= scale;
+        CameraMode8Dir.z *= scale;
     }
 }
 

@@ -200,7 +200,7 @@ s16 HideBuoyArrowsPerPlayer[4];
 s16 BuoyArrowBlink; // toggles every frame
 GXTexObj* BuoyArrowTexObjs;
 TEXPalettePtr BuoyArrowTpl;
-s16 lbl_806914A0; // course-out buoy LOD, from the camera direction
+s16 CourseOutBuoyLod; // from the camera direction
 s16* StuntRingBasePointsMaybe;
 s16 StuntRingChainLength[4];
 s16 StuntRingNextChainIdx[4];
@@ -874,10 +874,10 @@ void UpdateCourseOutBuoys(void) {
     if (camX * refZ - camZ * refX > 0.0f) {
         angle = 360.0f - angle;
     }
-    lbl_806914A0 = 18.0f * (angle / 360.0f);
-    lbl_806914A0 = lbl_806914A0 < 0 ? 0 : (lbl_806914A0 > 17 ? 17 : lbl_806914A0);
-    if (lbl_806914A0 > 9) {
-        lbl_806914A0 = 18 - lbl_806914A0;
+    CourseOutBuoyLod = 18.0f * (angle / 360.0f);
+    CourseOutBuoyLod = CourseOutBuoyLod < 0 ? 0 : (CourseOutBuoyLod > 17 ? 17 : CourseOutBuoyLod);
+    if (CourseOutBuoyLod > 9) {
+        CourseOutBuoyLod = 18 - CourseOutBuoyLod;
     }
 }
 

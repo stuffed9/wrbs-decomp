@@ -1,12 +1,12 @@
 // Course layout tables of wrSetCourse.c, generated from the DOL.
 
 // Declared without a size first: these are 8 bytes or less, and would go to .sdata otherwise.
-extern OuterRedBuoyDef lbl_802E12F0[];
-extern CourseOutBuoyDef lbl_802E2B78[];
-extern Type5BuoyDef lbl_802E2BF8[];
-extern OuterRedBuoyDef lbl_802E2C28[];
+extern OuterRedBuoyDef OuterRedBuoysLaRazza[];
+extern CourseOutBuoyDef EmptyCourseOutBuoyList[];
+extern Type5BuoyDef EmptyType5BuoyList[];
+extern OuterRedBuoyDef OuterRedBuoysAspenLake[];
 
-static OuterRedBuoyDef lbl_802DFFD8[] = {
+static OuterRedBuoyDef OuterRedBuoysDolphinParkNormalExpert[] = {
     { -31, 8016 },
     { 512, 8081 },
     { 1163, 8102 },
@@ -89,7 +89,7 @@ static OuterRedBuoyDef lbl_802DFFD8[] = {
     { -1, -1 },
 };
 
-static AABB2 lbl_802E0118[] = {
+static AABB2 CircuitInsideAreasDolphinParkRace[] = {
     { -7538.32f, 8766.73f, -2400.06f, -1071.07f },
     { -7165.82f, 8386.36f, -3192.34f, 1485.67f },
     { -7538.32f, 8766.73f, -1090.96f, 238.03f },
@@ -119,7 +119,7 @@ static AABB2 lbl_802E0118[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E02C8[] = {
+static AABB2 SectionsDolphinParkNormal[] = {
     { -9711.76f, 1962.58f, -11297.0f, -2430.91f },
     { 1952.58f, 13626.92f, -11297.21f, -2430.91f },
     { 1952.58f, 13626.92f, -2430.91f, 8933.56f },
@@ -127,7 +127,7 @@ static AABB2 lbl_802E02C8[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static OuterRedBuoyDef lbl_802E0318[] = {
+static OuterRedBuoyDef OuterRedBuoysDolphinParkHard[] = {
     { 386, 9507 },
     { 1216, 9435 },
     { 2036, 9290 },
@@ -232,7 +232,7 @@ static OuterRedBuoyDef lbl_802E0318[] = {
     { -1, -1 },
 };
 
-static AABB2 lbl_802E04B0[] = {
+static AABB2 CircuitInsideAreasDolphinParkFreeRoam[] = {
     { -22829.83f, -19770.23f, -9404.48f, -3127.69f },
     { -24121.91f, -18489.89f, -9031.09f, -3597.85f },
     { -24363.1f, -18209.28f, -8654.88f, -4067.0f },
@@ -240,12 +240,12 @@ static AABB2 lbl_802E04B0[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E0500[] = {
+static AABB2 SectionsDolphinParkHardExpert[] = {
     { -10361.76f, 10480.26f, -9827.21f, 10046.14f },
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static OuterRedBuoyDef lbl_802E0520[] = {
+static OuterRedBuoyDef OuterRedBuoysLostTempleNormal[] = {
     { 6352, 9298 },
     { 6136, 9781 },
     { 5041, 10135 },
@@ -283,7 +283,7 @@ static OuterRedBuoyDef lbl_802E0520[] = {
     { -1, -1 },
 };
 
-static AABB2 lbl_802E05AC[] = {
+static AABB2 CircuitInsideAreasLostTempleNormal[] = {
     { -5255.96f, 4459.1f, 5437.01f, 10135.5f },
     { 1550.77f, 5421.41f, 4334.98f, 10135.5f },
     { 1803.4f, 6319.11f, 4066.5f, 9549.93f },
@@ -301,13 +301,13 @@ static AABB2 lbl_802E05AC[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E069C[] = {
+static AABB2 SectionsLostTempleNormal[] = {
     { -15477.16f, 17130.0f, 7890.33f, 23204.71f },
     { -13347.16f, 13930.0f, -22230.0f, 7890.34f },
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static OuterRedBuoyDef lbl_802E06CC[] = {
+static OuterRedBuoyDef OuterRedBuoysLostTempleHard[] = {
     { 6271, 9545 },
     { 6146, 9772 },
     { 5500, 10126 },
@@ -372,7 +372,7 @@ static OuterRedBuoyDef lbl_802E06CC[] = {
     { -1, -1 },
 };
 
-static AABB2 lbl_802E07C4[] = {
+static AABB2 CircuitInsideAreasLostTempleHard[] = {
     { -9094.05f, 6326.24f, 134.7f, 9467.72f },
     { -7601.76f, 6112.02f, 9603.64f, 9933.42f },
     { -8321.46f, 6233.4f, -1410.87f, 9603.65f },
@@ -401,7 +401,7 @@ static AABB2 lbl_802E07C4[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E0964[] = {
+static AABB2 SectionsLostTempleHard[] = {
     { -2030.0f, 14365.0f, 8182.2f, 22812.29f },
     { -17943.33f, -2030.0f, 8182.6f, 22812.28f },
     { -2030.0f, 14365.0f, -12292.78f, 8182.61f },
@@ -409,7 +409,7 @@ static AABB2 lbl_802E0964[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static OuterRedBuoyDef lbl_802E09B4[] = {
+static OuterRedBuoyDef OuterRedBuoysLostTempleExpert[] = {
     { 6299, 9490 },
     { 6165, 9754 },
     { 5347, 10139 },
@@ -464,7 +464,7 @@ static OuterRedBuoyDef lbl_802E09B4[] = {
     { -1, -1 },
 };
 
-static AABB2 lbl_802E0A84[] = {
+static AABB2 CircuitInsideAreasLostTempleExpert[] = {
     { -7626.98f, 5635.23f, 3110.33f, 9914.62f },
     { -94.56f, 5816.6f, 9591.37f, 10144.03f },
     { 4459.1f, 6337.09f, 3569.96f, 9205.8f },
@@ -491,7 +491,7 @@ static AABB2 lbl_802E0A84[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E0C04[] = {
+static AABB2 SectionsLostTempleExpert[] = {
     { -2031.69f, 14365.0f, 7669.25f, 22812.29f },
     { -17943.33f, -2030.0f, 7262.6f, 21892.28f },
     { -1240.0f, 15175.0f, -20619.76f, 7669.27f },
@@ -499,7 +499,7 @@ static AABB2 lbl_802E0C04[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static OuterRedBuoyDef lbl_802E0C54[] = {
+static OuterRedBuoyDef OuterRedBuoysOceanCity[] = {
     { 1280, 9223 },
     { 1207, 9556 },
     { 420, 10022 },
@@ -559,7 +559,7 @@ static OuterRedBuoyDef lbl_802E0C54[] = {
     { -1, -1 },
 };
 
-static AABB2 lbl_802E0D38[] = {
+static AABB2 CircuitInsideAreasOceanCity[] = {
     { -7131.79f, 7484.04f, -9649.37f, 9083.49f },
     { -6432.27f, 5017.28f, -9837.54f, -9649.37f },
     { -6432.27f, 3256.04f, -10025.71f, -9837.54f },
@@ -575,7 +575,7 @@ static AABB2 lbl_802E0D38[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E0E08[] = {
+static AABB2 SectionsOceanCity[] = {
     { -26890.0f, 310.0f, -30580.01f, -830.0f },
     { 290.0f, 33090.0f, -30590.01f, -840.0f },
     { 1235.68f, 33850.0f, -830.0f, 29420.0f },
@@ -584,7 +584,7 @@ static AABB2 lbl_802E0E08[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static OuterRedBuoyDef lbl_802E0E68[] = {
+static OuterRedBuoyDef OuterRedBuoysStrongwater[] = {
     { 975, 8079 },
     { 821, 8461 },
     { 505, 8726 },
@@ -627,7 +627,7 @@ static OuterRedBuoyDef lbl_802E0E68[] = {
     { -1, -1 },
 };
 
-static AABB2 lbl_802E0F08[] = {
+static AABB2 CircuitInsideAreasStrongwater[] = {
     { -3622.27f, 5938.88f, -5759.94f, 7942.79f },
     { -3070.43f, -191.02f, 7942.79f, 9029.31f },
     { -3800.85f, 567.76f, 7942.79f, 8889.7f },
@@ -641,7 +641,7 @@ static AABB2 lbl_802E0F08[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E0FB8[] = {
+static AABB2 SectionsStrongwater[] = {
     { -29580.0f, -2380.0f, -30000.01f, -250.0f },
     { -2380.0f, 30420.0f, -27500.0f, 3190.0f },
     { 132.42f, 32950.0f, 3180.0f, 32490.01f },
@@ -649,14 +649,14 @@ static AABB2 lbl_802E0FB8[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E1008[] = {
+static AABB2 SlowdownObjectsStrongwaterHard[] = {
     { 93.58f, 409.89f, 6142.59f, 6421.55f },
     { -917.93f, -576.25f, 7514.46f, 7761.74f },
     { -3557.69f, -2975.77f, 4634.66f, 4901.39f },
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E1048[] = {
+static AABB2 SlowdownObjectsStrongwaterExpert[] = {
     { -1358.48f, -1013.53f, 7383.77f, 7548.04f },
     { -3557.69f, -2975.77f, 4634.66f, 4901.39f },
     { -1148.47f, -686.62f, 6666.5f, 7040.82f },
@@ -664,12 +664,12 @@ static AABB2 lbl_802E1048[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E1098[] = {
+static AABB2 CircuitInsideAreasAspenLake[] = {
     { -6037.99f, 12003.55f, -6215.25f, 6726.82f },
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E10B8[] = {
+static AABB2 SectionsAspenLake[] = {
     { -14000.0f, -1000.0f, -1000.0f, 29000.01f },
     { 1000.0f, 14000.0f, -29270.0f, 730.0f },
     { -12000.0f, 1000.0f, -29270.01f, 730.0f },
@@ -677,7 +677,7 @@ static AABB2 lbl_802E10B8[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E1108[] = {
+static AABB2 SlowdownObjectsAspenLake[] = {
     { -1667.82f, -526.54f, 5992.96f, 6275.37f },
     { -1076.02f, -590.78f, 5837.63f, 5992.96f },
     { 5061.24f, 5546.49f, 3607.53f, 3932.14f },
@@ -701,7 +701,7 @@ static AABB2 lbl_802E1108[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static OuterRedBuoyDef lbl_802E1258[] = {
+static OuterRedBuoyDef OuterRedBuoysStadium[] = {
     { -4613, 8020 },
     { -4791, 7694 },
     { -4961, 7509 },
@@ -710,12 +710,12 @@ static OuterRedBuoyDef lbl_802E1258[] = {
     { -1, -1 },
 };
 
-static AABB2 lbl_802E1270[] = {
+static AABB2 CircuitInsideAreasStadium[] = {
     { -8682.09f, 8622.9f, -8555.13f, 8579.64f },
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E1290[] = {
+static AABB2 SectionsStadium[] = {
     { -30000.0f, -2800.0f, -30000.0f, -250.0f },
     { -2800.0f, 30000.0f, -30000.0f, -250.0f },
     { -2607.16f, 30000.0f, -250.0f, 30000.0f },
@@ -724,17 +724,17 @@ static AABB2 lbl_802E1290[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-OuterRedBuoyDef lbl_802E12F0[] = {
+OuterRedBuoyDef OuterRedBuoysLaRazza[] = {
     { 19560, -13421 },
     { -1, -1 },
 };
 
-static AABB2 lbl_802E12F8[] = {
+static AABB2 CircuitInsideAreasLaRazza[] = {
     { -10491.62f, 9123.87f, -9821.54f, 10490.41f },
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E1318[] = {
+static AABB2 SectionsLaRazza[] = {
     { -31130.0f, 120.0f, -30310.0f, 11.01f },
     { 2970.0f, 32270.0f, -26650.0f, 3550.0f },
     { -31130.0f, 120.0f, 3440.0f, 35240.0f },
@@ -745,7 +745,7 @@ static AABB2 lbl_802E1318[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static OuterRedBuoyDef lbl_802E1398[] = {
+static OuterRedBuoyDef OuterRedBuoysSouthernIslandNormalHard[] = {
     { 5012, -5500 },
     { 5048, -6000 },
     { 5003, -6500 },
@@ -832,7 +832,7 @@ static OuterRedBuoyDef lbl_802E1398[] = {
     { -1, -1 },
 };
 
-static AABB2 lbl_802E14E8[] = {
+static AABB2 CircuitInsideAreasSouthernIslandNormalHard[] = {
     { 1000.0f, 4500.0f, 7500.0f, 7750.0f },
     { 500.0f, 4650.0f, 7250.0f, 7500.0f },
     { -188.21f, 4750.0f, 7000.0f, 7250.0f },
@@ -861,7 +861,7 @@ static AABB2 lbl_802E14E8[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E1688[] = {
+static AABB2 SectionsSouthernIsland[] = {
     { 2420.0f, 30000.0f, -1000.0f, 30000.0f },
     { -30000.0f, 2580.0f, -30000.0f, 1000.0f },
     { -30000.0f, 2580.0f, 500.0f, 30000.0f },
@@ -869,7 +869,7 @@ static AABB2 lbl_802E1688[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static OuterRedBuoyDef lbl_802E16D8[] = {
+static OuterRedBuoyDef OuterRedBuoysSouthernIslandExpert[] = {
     { 5012, -5500 },
     { 4994, -6000 },
     { 4960, -6500 },
@@ -964,7 +964,7 @@ static OuterRedBuoyDef lbl_802E16D8[] = {
     { -1, -1 },
 };
 
-static AABB2 lbl_802E1848[] = {
+static AABB2 CircuitInsideAreasSouthernIslandExpert[] = {
     { 1000.0f, 4500.0f, 7500.0f, 7750.0f },
     { 500.0f, 4650.0f, 7250.0f, 7500.0f },
     { -188.21f, 4750.0f, 7000.0f, 7250.0f },
@@ -1003,7 +1003,7 @@ static AABB2 lbl_802E1848[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static OuterRedBuoyDef lbl_802E1A88[] = {
+static OuterRedBuoyDef OuterRedBuoysArcticBay[] = {
     { -951, 12677 },
     { -1194, 12475 },
     { -2928, 11477 },
@@ -1082,7 +1082,7 @@ static OuterRedBuoyDef lbl_802E1A88[] = {
     { -1, -1 },
 };
 
-static AABB2 lbl_802E1BB8[] = {
+static AABB2 CircuitInsideAreasArcticBay[] = {
     { -3702.96f, 13752.24f, -6058.33f, 9753.19f },
     { -5868.46f, 13178.37f, -8417.94f, 6137.01f },
     { -4462.27f, 14030.11f, -5745.5f, 8505.05f },
@@ -1111,7 +1111,7 @@ static AABB2 lbl_802E1BB8[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E1D58[] = {
+static AABB2 SectionsArcticBay[] = {
     { -28830.0f, -630.0f, -28480.0f, 520.0f },
     { -630.0f, 31170.0f, -22480.0f, 520.0f },
     { 17930.0f, 49730.0f, -3220.0f, 2780.0f },
@@ -1120,7 +1120,7 @@ static AABB2 lbl_802E1D58[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static OuterRedBuoyDef lbl_802E1DB8[] = {
+static OuterRedBuoyDef OuterRedBuoysBigWave[] = {
     { 23684, 9985 },
     { 24184, 10241 },
     { 24684, 10523 },
@@ -1345,12 +1345,12 @@ static OuterRedBuoyDef lbl_802E1DB8[] = {
     { -1, -1 },
 };
 
-static AABB2 lbl_802E2130[] = {
+static AABB2 CircuitInsideAreasBigWave[] = {
     { -19971.6f, 32949.9f, -8939.55f, 12332.02f },
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E2150[] = {
+static AABB2 SectionsBigWave[] = {
     { -22140.97f, 1000.0f, -1000.0f, 29000.0f },
     { -1000.0f, 33989.1f, -29000.0f, 1000.0f },
     { -22140.97f, 1000.0f, -29000.0f, 1000.0f },
@@ -1358,8 +1358,8 @@ static AABB2 lbl_802E2150[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-// fabricated: the first entry is a stray terminator that nothing points to, the tables use lbl_802E21A0 + 1
-static CourseOutBuoyDef lbl_802E21A0[] = {
+// fabricated: the first entry is a stray terminator that nothing points to, the tables use CourseOutBuoysDolphinPark + 1
+static CourseOutBuoyDef CourseOutBuoysDolphinPark[] = {
     { -1, -1, -1, 0 },
     { -886, 95, -266, 4 },
     { -919, 95, -210, 4 },
@@ -1447,7 +1447,7 @@ static CourseOutBuoyDef lbl_802E21A0[] = {
     { -1, -1, -1, -1 },
 };
 
-static CourseOutBuoyDef lbl_802E2448[] = {
+static CourseOutBuoyDef CourseOutBuoysLostTemple[] = {
     { 2591, 131, 10480, 4 },
     { 2622, 131, 10335, 4 },
     { 2929, 131, 10400, 4 },
@@ -1482,7 +1482,7 @@ static CourseOutBuoyDef lbl_802E2448[] = {
     { -1, -1, -1, -1 },
 };
 
-static CourseOutBuoyDef lbl_802E2548[] = {
+static CourseOutBuoyDef CourseOutBuoysOceanCity[] = {
     { -57, 183, 1378, 4 },
     { -364, 183, 1378, 4 },
     { -671, 183, 1378, 4 },
@@ -1547,7 +1547,7 @@ static CourseOutBuoyDef lbl_802E2548[] = {
     { -1, -1, -1, 0 },
 };
 
-static CourseOutBuoyDef lbl_802E2738[] = {
+static CourseOutBuoyDef CourseOutBuoysStrongwater[] = {
     { -1, -1, -1, 0 },
     { -740, 52, 4701, 4 },
     { 1709, 52, 4596, 4 },
@@ -1556,12 +1556,12 @@ static CourseOutBuoyDef lbl_802E2738[] = {
     { -1, -1, -1, 0 },
 };
 
-static CourseOutBuoyDef lbl_802E2768[] = {
+static CourseOutBuoyDef CourseOutBuoysLaRazza[] = {
     { -1, -1, -1, 0 },
     { -1, -1, -1, 0 },
 };
 
-static CourseOutBuoyDef lbl_802E2778[] = {
+static CourseOutBuoyDef CourseOutBuoysSouthernIslandHardExpert[] = {
     { -441, 27, 4962, 4 },
     { -441, 27, 5038, 4 },
     { 39, 27, 5038, 4 },
@@ -1625,7 +1625,7 @@ static CourseOutBuoyDef lbl_802E2778[] = {
     { -1, -1, -1, -1 },
 };
 
-static CourseOutBuoyDef lbl_802E2960[] = {
+static CourseOutBuoyDef CourseOutBuoysSouthernIslandNormal[] = {
     { -441, 27, 4962, 4 },
     { -441, 27, 5038, 4 },
     { 39, 27, 5038, 4 },
@@ -1692,100 +1692,100 @@ static CourseOutBuoyDef lbl_802E2960[] = {
     { -1, -1, -1, 0 },
 };
 
-static CourseOutBuoyDef lbl_802E2B60[] = {
+static CourseOutBuoyDef CourseOutBuoysArcticBay[] = {
     { -1, -1, -1, 0 },
     { -1, -1, -1, 0 },
     { -1, -1, -1, 0 },
 };
 
-CourseOutBuoyDef lbl_802E2B78[] = {
+CourseOutBuoyDef EmptyCourseOutBuoyList[] = {
     { -1, -1, -1, -1 },
 };
 
 static CourseOutBuoyDef* CourseOutBuoysByDifficulty[10][3] = {
-    { lbl_802E21A0 + 1, lbl_802E21A0 + 1, lbl_802E21A0 + 1 },
-    { lbl_802E2448, lbl_802E2448, lbl_802E2448 },
-    { lbl_802E2548, lbl_802E2548, lbl_802E2548 },
-    { lbl_802E2738, lbl_802E2738, lbl_802E2738 },
-    { lbl_802E2B78, lbl_802E2B78, lbl_802E2B78 },
-    { lbl_802E2B78, lbl_802E2B78, lbl_802E2B78 },
-    { lbl_802E2768, lbl_802E2768, lbl_802E2768 },
-    { lbl_802E2960, lbl_802E2778, lbl_802E2778 },
-    { lbl_802E2B60, lbl_802E2B60, lbl_802E2B60 },
-    { lbl_802E2B78, lbl_802E2B78, lbl_802E2B78 },
+    { CourseOutBuoysDolphinPark + 1, CourseOutBuoysDolphinPark + 1, CourseOutBuoysDolphinPark + 1 },
+    { CourseOutBuoysLostTemple, CourseOutBuoysLostTemple, CourseOutBuoysLostTemple },
+    { CourseOutBuoysOceanCity, CourseOutBuoysOceanCity, CourseOutBuoysOceanCity },
+    { CourseOutBuoysStrongwater, CourseOutBuoysStrongwater, CourseOutBuoysStrongwater },
+    { EmptyCourseOutBuoyList, EmptyCourseOutBuoyList, EmptyCourseOutBuoyList },
+    { EmptyCourseOutBuoyList, EmptyCourseOutBuoyList, EmptyCourseOutBuoyList },
+    { CourseOutBuoysLaRazza, CourseOutBuoysLaRazza, CourseOutBuoysLaRazza },
+    { CourseOutBuoysSouthernIslandNormal, CourseOutBuoysSouthernIslandHardExpert, CourseOutBuoysSouthernIslandHardExpert },
+    { CourseOutBuoysArcticBay, CourseOutBuoysArcticBay, CourseOutBuoysArcticBay },
+    { EmptyCourseOutBuoyList, EmptyCourseOutBuoyList, EmptyCourseOutBuoyList },
 };
 
-Type5BuoyDef lbl_802E2BF8[] = {
+Type5BuoyDef EmptyType5BuoyList[] = {
     { -1, -1, -1 },
 };
 
 static Type5BuoyDef* CourseOutBuoysType5[10] = {
-    lbl_802E2BF8,
-    lbl_802E2BF8,
-    lbl_802E2BF8,
-    lbl_802E2BF8,
-    lbl_802E2BF8,
-    lbl_802E2BF8,
-    lbl_802E2BF8,
-    lbl_802E2BF8,
-    lbl_802E2BF8,
-    lbl_802E2BF8,
+    EmptyType5BuoyList,
+    EmptyType5BuoyList,
+    EmptyType5BuoyList,
+    EmptyType5BuoyList,
+    EmptyType5BuoyList,
+    EmptyType5BuoyList,
+    EmptyType5BuoyList,
+    EmptyType5BuoyList,
+    EmptyType5BuoyList,
+    EmptyType5BuoyList,
 };
 
-OuterRedBuoyDef lbl_802E2C28[] = {
+OuterRedBuoyDef OuterRedBuoysAspenLake[] = {
     { -1, -1 },
 };
 
 static OuterRedBuoyDef* OuterRedBuoys[10][4] = {
-    { lbl_802DFFD8, lbl_802E0318, lbl_802DFFD8, lbl_802E0318 },
-    { lbl_802E0520, lbl_802E06CC, lbl_802E09B4, lbl_802E06CC },
-    { lbl_802E0C54, lbl_802E0C54, lbl_802E0C54, lbl_802E0C54 },
-    { lbl_802E0E68, lbl_802E0E68, lbl_802E0E68, lbl_802E0E68 },
-    { lbl_802E2C28, lbl_802E2C28, lbl_802E2C28, lbl_802E2C28 },
-    { lbl_802E1258, lbl_802E1258, lbl_802E1258, lbl_802E1258 },
-    { lbl_802E12F0, lbl_802E12F0, lbl_802E12F0, lbl_802E12F0 },
-    { lbl_802E1398, lbl_802E1398, lbl_802E16D8, lbl_802E16D8 },
-    { lbl_802E1A88, lbl_802E1A88, lbl_802E1A88, lbl_802E1A88 },
-    { lbl_802E1DB8, lbl_802E1DB8, lbl_802E1DB8, lbl_802E1DB8 },
+    { OuterRedBuoysDolphinParkNormalExpert, OuterRedBuoysDolphinParkHard, OuterRedBuoysDolphinParkNormalExpert, OuterRedBuoysDolphinParkHard },
+    { OuterRedBuoysLostTempleNormal, OuterRedBuoysLostTempleHard, OuterRedBuoysLostTempleExpert, OuterRedBuoysLostTempleHard },
+    { OuterRedBuoysOceanCity, OuterRedBuoysOceanCity, OuterRedBuoysOceanCity, OuterRedBuoysOceanCity },
+    { OuterRedBuoysStrongwater, OuterRedBuoysStrongwater, OuterRedBuoysStrongwater, OuterRedBuoysStrongwater },
+    { OuterRedBuoysAspenLake, OuterRedBuoysAspenLake, OuterRedBuoysAspenLake, OuterRedBuoysAspenLake },
+    { OuterRedBuoysStadium, OuterRedBuoysStadium, OuterRedBuoysStadium, OuterRedBuoysStadium },
+    { OuterRedBuoysLaRazza, OuterRedBuoysLaRazza, OuterRedBuoysLaRazza, OuterRedBuoysLaRazza },
+    { OuterRedBuoysSouthernIslandNormalHard, OuterRedBuoysSouthernIslandNormalHard, OuterRedBuoysSouthernIslandExpert, OuterRedBuoysSouthernIslandExpert },
+    { OuterRedBuoysArcticBay, OuterRedBuoysArcticBay, OuterRedBuoysArcticBay, OuterRedBuoysArcticBay },
+    { OuterRedBuoysBigWave, OuterRedBuoysBigWave, OuterRedBuoysBigWave, OuterRedBuoysBigWave },
 };
 
 static AABB2* CircuitInsideAreaAABBs[10][4] = {
-    { lbl_802E0118, lbl_802E0118, lbl_802E0118, lbl_802E04B0 },
-    { lbl_802E05AC, lbl_802E07C4, lbl_802E0A84, lbl_802E07C4 },
-    { lbl_802E0D38, lbl_802E0D38, lbl_802E0D38, lbl_802E0D38 },
-    { lbl_802E0F08, lbl_802E0F08, lbl_802E0F08, lbl_802E0F08 },
-    { lbl_802E1098, lbl_802E1098, lbl_802E1098, lbl_802E1098 },
-    { lbl_802E1270, lbl_802E1270, lbl_802E1270, lbl_802E1270 },
-    { lbl_802E12F8, lbl_802E12F8, lbl_802E12F8, lbl_802E12F8 },
-    { lbl_802E14E8, lbl_802E14E8, lbl_802E1848, lbl_802E1848 },
-    { lbl_802E1BB8, lbl_802E1BB8, lbl_802E1BB8, lbl_802E1BB8 },
-    { lbl_802E2130, lbl_802E2130, lbl_802E2130, lbl_802E2130 },
+    { CircuitInsideAreasDolphinParkRace, CircuitInsideAreasDolphinParkRace, CircuitInsideAreasDolphinParkRace, CircuitInsideAreasDolphinParkFreeRoam },
+    { CircuitInsideAreasLostTempleNormal, CircuitInsideAreasLostTempleHard, CircuitInsideAreasLostTempleExpert, CircuitInsideAreasLostTempleHard },
+    { CircuitInsideAreasOceanCity, CircuitInsideAreasOceanCity, CircuitInsideAreasOceanCity, CircuitInsideAreasOceanCity },
+    { CircuitInsideAreasStrongwater, CircuitInsideAreasStrongwater, CircuitInsideAreasStrongwater, CircuitInsideAreasStrongwater },
+    { CircuitInsideAreasAspenLake, CircuitInsideAreasAspenLake, CircuitInsideAreasAspenLake, CircuitInsideAreasAspenLake },
+    { CircuitInsideAreasStadium, CircuitInsideAreasStadium, CircuitInsideAreasStadium, CircuitInsideAreasStadium },
+    { CircuitInsideAreasLaRazza, CircuitInsideAreasLaRazza, CircuitInsideAreasLaRazza, CircuitInsideAreasLaRazza },
+    { CircuitInsideAreasSouthernIslandNormalHard, CircuitInsideAreasSouthernIslandNormalHard, CircuitInsideAreasSouthernIslandExpert, CircuitInsideAreasSouthernIslandExpert },
+    { CircuitInsideAreasArcticBay, CircuitInsideAreasArcticBay, CircuitInsideAreasArcticBay, CircuitInsideAreasArcticBay },
+    { CircuitInsideAreasBigWave, CircuitInsideAreasBigWave, CircuitInsideAreasBigWave, CircuitInsideAreasBigWave },
 };
 
 static AABB2* SectionAABBs[10][4] = {
-    { lbl_802E02C8, lbl_802E0500, lbl_802E0500, lbl_802E0500 },
-    { lbl_802E069C, lbl_802E0964, lbl_802E0C04, lbl_802E0C04 },
-    { lbl_802E0E08, lbl_802E0E08, lbl_802E0E08, lbl_802E0E08 },
-    { lbl_802E0FB8, lbl_802E0FB8, lbl_802E0FB8, lbl_802E0FB8 },
-    { lbl_802E10B8, lbl_802E10B8, lbl_802E10B8, lbl_802E10B8 },
-    { lbl_802E1290, lbl_802E1290, lbl_802E1290, lbl_802E1290 },
-    { lbl_802E1318, lbl_802E1318, lbl_802E1318, lbl_802E1318 },
-    { lbl_802E1688, lbl_802E1688, lbl_802E1688, lbl_802E1688 },
-    { lbl_802E1D58, lbl_802E1D58, lbl_802E1D58, lbl_802E1D58 },
-    { lbl_802E2150, lbl_802E2150, lbl_802E2150, lbl_802E2150 },
+    { SectionsDolphinParkNormal, SectionsDolphinParkHardExpert, SectionsDolphinParkHardExpert, SectionsDolphinParkHardExpert },
+    { SectionsLostTempleNormal, SectionsLostTempleHard, SectionsLostTempleExpert, SectionsLostTempleExpert },
+    { SectionsOceanCity, SectionsOceanCity, SectionsOceanCity, SectionsOceanCity },
+    { SectionsStrongwater, SectionsStrongwater, SectionsStrongwater, SectionsStrongwater },
+    { SectionsAspenLake, SectionsAspenLake, SectionsAspenLake, SectionsAspenLake },
+    { SectionsStadium, SectionsStadium, SectionsStadium, SectionsStadium },
+    { SectionsLaRazza, SectionsLaRazza, SectionsLaRazza, SectionsLaRazza },
+    { SectionsSouthernIsland, SectionsSouthernIsland, SectionsSouthernIsland, SectionsSouthernIsland },
+    { SectionsArcticBay, SectionsArcticBay, SectionsArcticBay, SectionsArcticBay },
+    { SectionsBigWave, SectionsBigWave, SectionsBigWave, SectionsBigWave },
 };
 
-static AABB2 lbl_802E2E0C[] = {
+static AABB2 EmptyIndoorAreaList[] = {
     { 0.0f, 0.0f, 0.0f, 0.0f },
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E2E2C[] = {
+static AABB2 IndoorAreasStrongwater[] = {
     { -1983.0f, 2226.0f, -897.0f, 5000.0f },
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
-static AABB2 lbl_802E2E4C[] = {
+static AABB2 IndoorAreasArcticBay[] = {
     { 7952.0f, 10894.0f, -3318.0f, 5830.0f },
     { 10885.0f, 11499.0f, -278.0f, 4447.0f },
     { 10879.0f, 1094.0f, -1903.0f, -285.0f },
@@ -1793,33 +1793,33 @@ static AABB2 lbl_802E2E4C[] = {
 };
 
 static AABB2* IndoorAreaAABBs[10] = {
-    lbl_802E2E0C,
-    lbl_802E2E0C,
-    lbl_802E2E0C,
-    lbl_802E2E2C,
-    lbl_802E2E0C,
-    lbl_802E2E0C,
-    lbl_802E2E0C,
-    lbl_802E2E0C,
-    lbl_802E2E4C,
-    lbl_802E2E0C,
+    EmptyIndoorAreaList,
+    EmptyIndoorAreaList,
+    EmptyIndoorAreaList,
+    IndoorAreasStrongwater,
+    EmptyIndoorAreaList,
+    EmptyIndoorAreaList,
+    EmptyIndoorAreaList,
+    EmptyIndoorAreaList,
+    IndoorAreasArcticBay,
+    EmptyIndoorAreaList,
 };
 
-static AABB2 lbl_802E2EB4[] = {
+static AABB2 EmptyAABBList[] = {
     { -1.0f, -1.0f, -1.0f, -1.0f },
 };
 
 static AABB2* SlowdownDeformableObjectAABBs[10][4] = {
-    { lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4 },
-    { lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4 },
-    { lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4 },
-    { lbl_802E2EB4, lbl_802E1008, lbl_802E1048, lbl_802E1048 },
-    { lbl_802E1108, lbl_802E1108, lbl_802E1108, lbl_802E1108 },
-    { lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4 },
-    { lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4 },
-    { lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4 },
-    { lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4 },
-    { lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4, lbl_802E2EB4 },
+    { EmptyAABBList, EmptyAABBList, EmptyAABBList, EmptyAABBList },
+    { EmptyAABBList, EmptyAABBList, EmptyAABBList, EmptyAABBList },
+    { EmptyAABBList, EmptyAABBList, EmptyAABBList, EmptyAABBList },
+    { EmptyAABBList, SlowdownObjectsStrongwaterHard, SlowdownObjectsStrongwaterExpert, SlowdownObjectsStrongwaterExpert },
+    { SlowdownObjectsAspenLake, SlowdownObjectsAspenLake, SlowdownObjectsAspenLake, SlowdownObjectsAspenLake },
+    { EmptyAABBList, EmptyAABBList, EmptyAABBList, EmptyAABBList },
+    { EmptyAABBList, EmptyAABBList, EmptyAABBList, EmptyAABBList },
+    { EmptyAABBList, EmptyAABBList, EmptyAABBList, EmptyAABBList },
+    { EmptyAABBList, EmptyAABBList, EmptyAABBList, EmptyAABBList },
+    { EmptyAABBList, EmptyAABBList, EmptyAABBList, EmptyAABBList },
 };
 
 // Does the start grid start on the other side? By course and difficulty.

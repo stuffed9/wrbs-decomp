@@ -42,9 +42,9 @@ static SND_AUX_REVERBSTD AuxReverbStd;
 s32 SoundMode = SND_OUTPUTMODE_SURROUND;
 s32 MusicVolSetting = 127;
 s32 SfxVolSetting = 127;
-u8 lbl_806906EC[8] = { 0, 0, 0, 0, 3, 0, 6, 0 };
-s32 lbl_806906F4 = -1;
-s32 lbl_806906F8 = -1;
+u8 WeatherSoundParams[8] = { 0, 0, 0, 0, 3, 0, 6, 0 };
+s32 CurRaceSongTrack = -1;
+s32 RaceSongLap = -1;
 u32 SndAramAllocPtr = SOUND_ARAM_BASE;
 SND_PARAMETER SfxStartParam = { 7 };
 SND_PARAMETER_INFO SfxStartParaInfo = { 1, &SfxStartParam };
@@ -58,15 +58,15 @@ s32 lbl_80691250;
 s32 SfxNumGroupNames;
 u32* GroupOffsets;
 SfxGroup* RainSfxLoopGroupData;
-u8 lbl_80691241;
-u8 lbl_80691240;
-s32 lbl_8069123C;
+u8 PrevNumRetired;
+u8 PrevNumFinished;
+s32 ResultMusicStarted;
 s32 lbl_80691238;
 s32 lbl_80691234;
 void* SfxVolFileData;
 void* BgmVolFileData;
 u32 AramMemArray[1];
-s32 lbl_80691224;
+s32 RaceMusicFinished;
 s32 RaceMusicActive;
 
 void* AXFXAllocFunction(u32 size) {
@@ -104,7 +104,7 @@ void LoadSoundVolumeTables(void) {
     for (i = 0; i < file->numNames; i++) {
         SfxGroupNames[i] = (char*)SfxVolFileData + (u32)SfxGroupNames[i];
     }
-    lbl_80691294 = (u8*)BgmVolFileData + 8;
+    BgmVolumeTables = (u8*)BgmVolFileData + 8;
     SfxNumFx = file->numFx;
     lbl_80691250 = file->unk4;
     SfxNumGroupNames = file->numNames;
@@ -235,7 +235,7 @@ void UpdateAudio(void) {
     }
 
     if (RaceMusicActive != 0 && TransitionStateMaybe != 12) {
-        lbl_806906F4 = 0;
+        CurRaceSongTrack = 0;
         if (NumHumanPlayers > 1) {
             numFinished = 0;
             numRetired = 0;
@@ -246,54 +246,54 @@ void UpdateAudio(void) {
                     numRetired++;
                 }
             }
-            if (lbl_80691240 == 0 && numFinished != 0) {
+            if (PrevNumFinished == 0 && numFinished != 0) {
                 SndFXAssignVolGroup2FXId(0, 4);
                 PlaySfx(0, 127, 64);
                 SndFXAssignVolGroup2FXId(0, 0xFE);
             }
             if (numFinished + numRetired < NumHumanPlayers) {
-                lbl_80691224 = 0;
-                PlayMusicStream(lbl_806906EC[0] + 31, -1, 0, 1);
+                RaceMusicFinished = 0;
+                PlayMusicStream(WeatherSoundParams[0] + 31, -1, 0, 1);
             } else {
-                if (lbl_80691224 == 0) {
+                if (RaceMusicFinished == 0) {
                     FadeOutMusic(0);
                     if (numRetired == NumHumanPlayers) {
-                        PlayMusicStream(lbl_806906EC[0] + 34, -1, 0, 0);
+                        PlayMusicStream(WeatherSoundParams[0] + 34, -1, 0, 0);
                     } else {
                         PlayMusicStream(37, -1, 0, 0);
                     }
                 }
-                lbl_80691224 = 1;
+                RaceMusicFinished = 1;
             }
-            lbl_80691240 = numFinished;
-            lbl_80691241 = numRetired;
+            PrevNumFinished = numFinished;
+            PrevNumRetired = numRetired;
         } else {
-            if (lbl_80691224 == 0) {
+            if (RaceMusicFinished == 0) {
                 if (GameKind_80690fe6 == 2) {
                     PlayMusicStream(43, -1, 0, 1);
                 } else {
-                    PlayMusicStream(lbl_806906EC[0] + 31, -1, 0, 1);
+                    PlayMusicStream(WeatherSoundParams[0] + 31, -1, 0, 1);
                 }
                 finished = RaceContexts[0].raceFinished;
             }
-            if (track != lbl_806906F4 || RaceContexts[0].currentLap != lbl_806906F8 || finished != lbl_80691224) {
-                if (lbl_80691224 == 0) {
-                    lbl_80691224 = finished;
+            if (track != CurRaceSongTrack || RaceContexts[0].currentLap != RaceSongLap || finished != RaceMusicFinished) {
+                if (RaceMusicFinished == 0) {
+                    RaceMusicFinished = finished;
                 }
-                if (lbl_80691224 == 0) {
-                    lbl_8069123C = 0;
+                if (RaceMusicFinished == 0) {
+                    ResultMusicStarted = 0;
                     if (lbl_80691238 >= 0) {
-                        if (lbl_806906F4 != -1 && track / 3 != lbl_806906F4 / 3 && track % 3 != lbl_806906F4 % 3) {
-                            track = track / 3 * 3 + lbl_806906F4 % 3;
+                        if (CurRaceSongTrack != -1 && track / 3 != CurRaceSongTrack / 3 && track % 3 != CurRaceSongTrack % 3) {
+                            track = track / 3 * 3 + CurRaceSongTrack % 3;
                         }
                         if (IsSongSeqActiveMaybe() == TRUE) {
-                            track = lbl_806906F4;
+                            track = CurRaceSongTrack;
                         }
-                        lbl_806906F4 = track;
+                        CurRaceSongTrack = track;
                         lbl_80691238 = 0;
                     }
-                } else if (lbl_8069123C == 0) {
-                    lbl_8069123C = 1;
+                } else if (ResultMusicStarted == 0) {
+                    ResultMusicStarted = 1;
                     FadeOutMusic(0);
                     if (RaceContexts[0].rank == 0) {
                         PlaySfx(0, 127, 64);
@@ -317,9 +317,9 @@ void UpdateAudio(void) {
                 }
             }
         }
-    } else if (lbl_806906F4 != -1) {
-        lbl_806906F4 = lbl_80691234 = -1;
-        lbl_80691224 = 0;
+    } else if (CurRaceSongTrack != -1) {
+        CurRaceSongTrack = lbl_80691234 = -1;
+        RaceMusicFinished = 0;
     }
 
     UpdateSoundQueue();
@@ -352,7 +352,7 @@ void PlayRetireMusic(void) {
     if (NumHumanPlayers < 2) {
         RaceMusicActive = 0;
         if (GameKind_80690fe6 != 2) {
-            PlayMusicStream(lbl_806906EC[0] + 34, -1, 0, 0);
+            PlayMusicStream(WeatherSoundParams[0] + 34, -1, 0, 0);
         } else {
             PlayMusicStream(44, -1, 0, 0);
         }

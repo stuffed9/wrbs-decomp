@@ -196,14 +196,14 @@ s8 CullCellOffsets[16][75][2] = {
     },
 };
 
-static CullWallSegment lbl_802CE510[] = {
+static CullWallSegment CullWallsDolphinPark[] = {
     { 2169.0f, 1517.589966f, 2048.290039f, -959.849976f },
     { 2048.290039f, -959.849976f, -494.950012f, -3656.669922f },
     { -494.950012f, -3656.669922f, -3005.469971f, -3396.060059f },
     { 0.0f, 0.0f, 0.0f, 0.0f },
 };
 
-static CullGrid lbl_802CE550 ATTRIBUTE_ALIGN(4) = {
+static CullGrid CullGridDolphinPark ATTRIBUTE_ALIGN(4) = {
     6,
     {
         0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62,
@@ -241,45 +241,45 @@ static CullGrid lbl_802CE550 ATTRIBUTE_ALIGN(4) = {
     },
 };
 
-CULL_CELLS(lbl_802CE954) = {
+CULL_CELLS(CullCellsDolphinParkFreeRoam_3_10) = {
     { 12, 12 }, { 12, 13 }, { 12, 14 }, { 12, 15 }, { 13, 15 }, { 14, 12 }, { 14, 13 }, { 14, 14 },
     { 14, 15 }, { 15, 12 }, { 15, 13 }, { 15, 14 }, { 15, 15 }, { 15, 16 }, { 15, 17 }, { 15, 18 },
     { 16, 15 }, { 16, 16 },
 };
 
-static CullPortal lbl_802CE978[] = {
-    { 3, 10, 18, lbl_802CE954 },
-    { 3, 11, 18, lbl_802CE954 },
-    { 3, 12, 18, lbl_802CE954 },
-    { 3, 13, 18, lbl_802CE954 },
-    { 3, 14, 18, lbl_802CE954 },
-    { 4, 10, 18, lbl_802CE954 },
-    { 4, 11, 18, lbl_802CE954 },
-    { 4, 12, 18, lbl_802CE954 },
-    { 4, 13, 18, lbl_802CE954 },
-    { 4, 14, 18, lbl_802CE954 },
-    { 5, 10, 18, lbl_802CE954 },
-    { 5, 11, 18, lbl_802CE954 },
-    { 5, 12, 18, lbl_802CE954 },
-    { 5, 13, 18, lbl_802CE954 },
-    { 5, 14, 18, lbl_802CE954 },
-    { 6, 10, 18, lbl_802CE954 },
-    { 6, 11, 18, lbl_802CE954 },
-    { 6, 12, 18, lbl_802CE954 },
-    { 6, 13, 18, lbl_802CE954 },
-    { 6, 14, 18, lbl_802CE954 },
-    { 6, 15, 18, lbl_802CE954 },
-    { 7, 10, 18, lbl_802CE954 },
-    { 7, 11, 18, lbl_802CE954 },
-    { 7, 12, 18, lbl_802CE954 },
-    { 7, 13, 18, lbl_802CE954 },
-    { 7, 14, 18, lbl_802CE954 },
-    { 7, 15, 18, lbl_802CE954 },
-    { 8, 15, 17, lbl_802CE954 },
+static CullPortal CullPortalsDolphinParkFreeRoam[] = {
+    { 3, 10, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 3, 11, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 3, 12, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 3, 13, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 3, 14, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 4, 10, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 4, 11, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 4, 12, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 4, 13, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 4, 14, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 5, 10, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 5, 11, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 5, 12, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 5, 13, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 5, 14, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 6, 10, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 6, 11, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 6, 12, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 6, 13, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 6, 14, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 6, 15, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 7, 10, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 7, 11, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 7, 12, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 7, 13, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 7, 14, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 7, 15, 18, CullCellsDolphinParkFreeRoam_3_10 },
+    { 8, 15, 17, CullCellsDolphinParkFreeRoam_3_10 },
     { 0, 0, 0, NULL },
 };
 
-static CullWallSegment lbl_802CEA60[] = {
+static CullWallSegment CullWallsLostTemple[] = {
     { -4606.870117f, 8000.0f, 3066.5f, 8000.0f },
     { 3214.570068f, 5404.709961f, 5479.27002f, 5757.870117f },
     { -1659.939941f, 2700.560059f, 903.830017f, 4991.77002f },
@@ -293,7 +293,7 @@ static CullWallSegment lbl_802CEA60[] = {
     { 0.0f, 0.0f, 0.0f, 0.0f },
 };
 
-static CullGrid lbl_802CEB10 ATTRIBUTE_ALIGN(4) = {
+static CullGrid CullGridLostTempleNormal ATTRIBUTE_ALIGN(4) = {
     8,
     {
         0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62,
@@ -331,7 +331,7 @@ static CullGrid lbl_802CEB10 ATTRIBUTE_ALIGN(4) = {
     },
 };
 
-static CullGrid lbl_802CEF14 ATTRIBUTE_ALIGN(4) = {
+static CullGrid CullGridLostTempleExpert ATTRIBUTE_ALIGN(4) = {
     8,
     {
         0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62,
@@ -369,7 +369,7 @@ static CullGrid lbl_802CEF14 ATTRIBUTE_ALIGN(4) = {
     },
 };
 
-static CullGrid lbl_802CF318 ATTRIBUTE_ALIGN(4) = {
+static CullGrid CullGridLostTempleHard ATTRIBUTE_ALIGN(4) = {
     8,
     {
         0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62,
@@ -407,150 +407,150 @@ static CullGrid lbl_802CF318 ATTRIBUTE_ALIGN(4) = {
     },
 };
 
-CULL_CELLS(lbl_802CF71C) = {
+CULL_CELLS(CullCellsLostTempleNormal_15_20) = {
     { 16, 18 }, { 17, 18 }, { 18, 18 },
 };
 
-CULL_CELLS(lbl_802CF724) = {
+CULL_CELLS(CullCellsLostTempleNormal_14_20) = {
     { 16, 18 }, { 17, 18 },
 };
 
-CULL_CELLS(lbl_802CF728) = {
+CULL_CELLS(CullCellsLostTempleNormal_17_17) = {
     { 16, 20 },
 };
 
-CULL_CELLS(lbl_802CF72C) = {
+CULL_CELLS(CullCellsLostTempleNormal_17_20) = {
     { 19, 17 },
 };
 
-CULL_CELLS(lbl_802CF730) = {
+CULL_CELLS(CullCellsLostTempleNormal_12_20) = {
     { 15, 15 }, { 15, 16 }, { 19, 17 },
 };
 
-CULL_CELLS(lbl_802CF738) = {
+CULL_CELLS(CullCellsLostTempleNormal_12_19) = {
     { 19, 17 }, { 20, 18 },
 };
 
-static CullPortal lbl_802CF73C[] = {
-    { 15, 20, 3, lbl_802CF71C },
-    { 14, 20, 2, lbl_802CF724 },
-    { 17, 17, 1, lbl_802CF728 },
-    { 12, 20, 3, lbl_802CF730 },
-    { 12, 19, 2, lbl_802CF738 },
-    { 17, 20, 1, lbl_802CF72C },
+static CullPortal CullPortalsLostTempleNormal[] = {
+    { 15, 20, 3, CullCellsLostTempleNormal_15_20 },
+    { 14, 20, 2, CullCellsLostTempleNormal_14_20 },
+    { 17, 17, 1, CullCellsLostTempleNormal_17_17 },
+    { 12, 20, 3, CullCellsLostTempleNormal_12_20 },
+    { 12, 19, 2, CullCellsLostTempleNormal_12_19 },
+    { 17, 20, 1, CullCellsLostTempleNormal_17_20 },
     { 0, 0, 0, NULL },
 };
 
-CULL_CELLS(lbl_802CF774) = {
+CULL_CELLS(CullCellsLostTempleHard_11_18) = {
     { 19, 19 }, { 13, 15 },
 };
 
-CULL_CELLS(lbl_802CF778) = {
+CULL_CELLS(CullCellsLostTempleHard_11_19) = {
     { 19, 19 }, { 19, 18 },
 };
 
-CULL_CELLS(lbl_802CF77C) = {
+CULL_CELLS(CullCellsLostTempleHard_11_20) = {
     { 19, 19 }, { 19, 18 }, { 19, 17 },
 };
 
-CULL_CELLS(lbl_802CF784) = {
+CULL_CELLS(CullCellsLostTempleHard_13_14) = {
     { 15, 17 }, { 17, 17 }, { 17, 18 },
 };
 
-CULL_CELLS(lbl_802CF78C) = {
+CULL_CELLS(CullCellsLostTempleHard_10_18) = {
     { 19, 19 },
 };
 
-CULL_CELLS(lbl_802CF790) = {
+CULL_CELLS(CullCellsLostTempleHard_14_17) = {
     { 14, 21 }, { 15, 21 },
 };
 
-CULL_CELLS(lbl_802CF794) = {
+CULL_CELLS(CullCellsLostTempleHard_15_14) = {
     { 13, 21 }, { 12, 21 }, { 13, 21 }, { 12, 21 },
 };
 
-CULL_CELLS(lbl_802CF79C) = {
+CULL_CELLS(CullCellsLostTempleHard_12_17) = {
     { 13, 18 },
 };
 
-CULL_CELLS(lbl_802CF7A0) = {
+CULL_CELLS(CullCellsLostTempleHard_11_17) = {
     { 13, 18 },
 };
 
-static CullPortal lbl_802CF7A4[] = {
-    { 11, 18, 2, lbl_802CF774 },
-    { 11, 19, 2, lbl_802CF778 },
-    { 11, 20, 3, lbl_802CF77C },
-    { 13, 14, 3, lbl_802CF784 },
-    { 10, 18, 1, lbl_802CF78C },
-    { 14, 17, 2, lbl_802CF790 },
-    { 15, 14, 2, lbl_802CF794 },
-    { 14, 14, 2, lbl_802CF794 },
-    { 12, 17, 1, lbl_802CF79C },
-    { 11, 17, 1, lbl_802CF7A0 },
+static CullPortal CullPortalsLostTempleHard[] = {
+    { 11, 18, 2, CullCellsLostTempleHard_11_18 },
+    { 11, 19, 2, CullCellsLostTempleHard_11_19 },
+    { 11, 20, 3, CullCellsLostTempleHard_11_20 },
+    { 13, 14, 3, CullCellsLostTempleHard_13_14 },
+    { 10, 18, 1, CullCellsLostTempleHard_10_18 },
+    { 14, 17, 2, CullCellsLostTempleHard_14_17 },
+    { 15, 14, 2, CullCellsLostTempleHard_15_14 },
+    { 14, 14, 2, CullCellsLostTempleHard_15_14 },
+    { 12, 17, 1, CullCellsLostTempleHard_12_17 },
+    { 11, 17, 1, CullCellsLostTempleHard_11_17 },
     { 0, 0, 0, NULL },
 };
 
-CULL_CELLS(lbl_802CF7FC) = {
+CULL_CELLS(CullCellsLostTempleExpert_11_18) = {
     { 19, 19 },
 };
 
-CULL_CELLS(lbl_802CF800) = {
+CULL_CELLS(CullCellsLostTempleExpert_13_19) = {
     { 15, 15 },
 };
 
-CULL_CELLS(lbl_802CF804) = {
+CULL_CELLS(CullCellsLostTempleExpert_13_20) = {
     { 15, 15 },
 };
 
-CULL_CELLS(lbl_802CF808) = {
+CULL_CELLS(CullCellsLostTempleExpert_12_20) = {
     { 15, 15 },
 };
 
-CULL_CELLS(lbl_802CF80C) = {
+CULL_CELLS(CullCellsLostTempleExpert_15_20) = {
     { 16, 18 }, { 17, 18 }, { 18, 18 },
 };
 
-CULL_CELLS(lbl_802CF814) = {
+CULL_CELLS(CullCellsLostTempleExpert_14_20) = {
     { 16, 18 }, { 17, 18 },
 };
 
-CULL_CELLS(lbl_802CF818) = {
+CULL_CELLS(CullCellsLostTempleExpert_16_14) = {
     { 17, 19 }, { 17, 21 }, { 18, 21 },
 };
 
-CULL_CELLS(lbl_802CF820) = {
+CULL_CELLS(CullCellsLostTempleExpert_15_14) = {
     { 17, 19 }, { 17, 21 }, { 18, 21 }, { 13, 19 }, { 14, 21 }, { 13, 21 }, { 12, 21 },
 };
 
-CULL_CELLS(lbl_802CF830) = {
+CULL_CELLS(CullCellsLostTempleExpert_14_14) = {
     { 13, 19 }, { 15, 21 }, { 14, 21 }, { 13, 21 }, { 12, 21 },
 };
 
-CULL_CELLS(lbl_802CF83C) = {
+CULL_CELLS(CullCellsLostTempleExpert_14_15) = {
     { 13, 19 },
 };
 
-CULL_CELLS(lbl_802CF840) = {
+CULL_CELLS(CullCellsLostTempleExpert_15_15) = {
     { 13, 19 },
 };
 
-static CullPortal lbl_802CF844[] = {
-    { 11, 18, 1, lbl_802CF7FC },
-    { 13, 19, 1, lbl_802CF800 },
-    { 13, 20, 1, lbl_802CF804 },
-    { 12, 20, 1, lbl_802CF808 },
-    { 15, 20, 3, lbl_802CF80C },
-    { 14, 20, 2, lbl_802CF814 },
-    { 16, 14, 3, lbl_802CF818 },
-    { 15, 14, 7, lbl_802CF820 },
-    { 14, 14, 5, lbl_802CF830 },
-    { 14, 15, 1, lbl_802CF83C },
-    { 15, 15, 1, lbl_802CF840 },
+static CullPortal CullPortalsLostTempleExpert[] = {
+    { 11, 18, 1, CullCellsLostTempleExpert_11_18 },
+    { 13, 19, 1, CullCellsLostTempleExpert_13_19 },
+    { 13, 20, 1, CullCellsLostTempleExpert_13_20 },
+    { 12, 20, 1, CullCellsLostTempleExpert_12_20 },
+    { 15, 20, 3, CullCellsLostTempleExpert_15_20 },
+    { 14, 20, 2, CullCellsLostTempleExpert_14_20 },
+    { 16, 14, 3, CullCellsLostTempleExpert_16_14 },
+    { 15, 14, 7, CullCellsLostTempleExpert_15_14 },
+    { 14, 14, 5, CullCellsLostTempleExpert_14_14 },
+    { 14, 15, 1, CullCellsLostTempleExpert_14_15 },
+    { 15, 15, 1, CullCellsLostTempleExpert_15_15 },
     { 0, 0, 0, NULL },
 };
 
-static CullGrid lbl_802CF8A4 ATTRIBUTE_ALIGN(4) = {
+static CullGrid CullGridOceanCity ATTRIBUTE_ALIGN(4) = {
     8,
     {
         0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62,
@@ -588,262 +588,262 @@ static CullGrid lbl_802CF8A4 ATTRIBUTE_ALIGN(4) = {
     },
 };
 
-CULL_CELLS(lbl_802CFCA8) = {
+CULL_CELLS(CullCellsOceanCity_9_10) = {
     { 20, 11 },
 };
 
-CULL_CELLS(lbl_802CFCAC) = {
+CULL_CELLS(CullCellsOceanCity_10_10) = {
     { 20, 11 }, { 20, 12 },
 };
 
-CULL_CELLS(lbl_802CFCB0) = {
+CULL_CELLS(CullCellsOceanCity_10_12) = {
     { 12, 20 },
 };
 
-CULL_CELLS(lbl_802CFCB4) = {
+CULL_CELLS(CullCellsOceanCity_10_13) = {
     { 12, 20 },
 };
 
-CULL_CELLS(lbl_802CFCB8) = {
+CULL_CELLS(CullCellsOceanCity_11_10) = {
     { 20, 11 }, { 20, 12 },
 };
 
-CULL_CELLS(lbl_802CFCBC) = {
+CULL_CELLS(CullCellsOceanCity_11_12) = {
     { 12, 20 },
 };
 
-CULL_CELLS(lbl_802CFCC0) = {
+CULL_CELLS(CullCellsOceanCity_12_9) = {
     { 20, 11 }, { 20, 12 },
 };
 
-CULL_CELLS(lbl_802CFCC4) = {
+CULL_CELLS(CullCellsOceanCity_12_10) = {
     { 14, 17 }, { 15, 17 }, { 20, 11 }, { 20, 12 },
 };
 
-CULL_CELLS(lbl_802CFCCC) = {
+CULL_CELLS(CullCellsOceanCity_12_11) = {
     { 20, 11 }, { 20, 12 },
 };
 
-CULL_CELLS(lbl_802CFCD0) = {
+CULL_CELLS(CullCellsOceanCity_12_13) = {
     { 16, 14 }, { 16, 15 }, { 16, 17 },
 };
 
-CULL_CELLS(lbl_802CFCD8) = {
+CULL_CELLS(CullCellsOceanCity_12_14) = {
     { 16, 14 }, { 16, 15 }, { 16, 17 },
 };
 
-CULL_CELLS(lbl_802CFCE0) = {
+CULL_CELLS(CullCellsOceanCity_12_15) = {
     { 16, 14 }, { 16, 15 },
 };
 
-CULL_CELLS(lbl_802CFCE4) = {
+CULL_CELLS(CullCellsOceanCity_13_10) = {
     { 14, 17 }, { 15, 17 }, { 19, 10 }, { 19, 11 }, { 20, 10 }, { 20, 14 }, { 20, 15 },
 };
 
-CULL_CELLS(lbl_802CFCF4) = {
+CULL_CELLS(CullCellsOceanCity_13_11) = {
     { 19, 13 }, { 20, 13 },
 };
 
-CULL_CELLS(lbl_802CFCF8) = {
+CULL_CELLS(CullCellsOceanCity_13_12) = {
     { 15, 20 },
 };
 
-CULL_CELLS(lbl_802CFCFC) = {
+CULL_CELLS(CullCellsOceanCity_13_13) = {
     { 16, 14 }, { 16, 15 }, { 16, 17 },
 };
 
-CULL_CELLS(lbl_802CFD04) = {
+CULL_CELLS(CullCellsOceanCity_13_14) = {
     { 16, 14 }, { 16, 15 }, { 19, 18 }, { 20, 17 },
 };
 
-CULL_CELLS(lbl_802CFD0C) = {
+CULL_CELLS(CullCellsOceanCity_13_15) = {
     { 16, 14 }, { 16, 15 }, { 17, 15 }, { 17, 16 }, { 19, 16 }, { 19, 17 }, { 19, 18 }, { 20, 16 },
     { 20, 17 },
 };
 
-CULL_CELLS(lbl_802CFD20) = {
+CULL_CELLS(CullCellsOceanCity_13_16) = {
     { 16, 14 }, { 16, 15 }, { 17, 15 }, { 17, 16 }, { 19, 16 }, { 19, 17 }, { 19, 18 }, { 20, 16 },
     { 20, 17 },
 };
 
-CULL_CELLS(lbl_802CFD34) = {
+CULL_CELLS(CullCellsOceanCity_13_20) = {
     { 20, 14 }, { 20, 15 }, { 19, 15 },
 };
 
-CULL_CELLS(lbl_802CFD3C) = {
+CULL_CELLS(CullCellsOceanCity_14_9) = {
     { 20, 15 }, { 20, 16 }, { 19, 16 },
 };
 
-CULL_CELLS(lbl_802CFD44) = {
+CULL_CELLS(CullCellsOceanCity_14_10) = {
     { 14, 17 }, { 19, 16 }, { 20, 15 }, { 20, 16 },
 };
 
-CULL_CELLS(lbl_802CFD4C) = {
+CULL_CELLS(CullCellsOceanCity_14_11) = {
     { 14, 17 },
 };
 
-CULL_CELLS(lbl_802CFD50) = {
+CULL_CELLS(CullCellsOceanCity_14_13) = {
     { 16, 14 }, { 16, 15 },
 };
 
-CULL_CELLS(lbl_802CFD54) = {
+CULL_CELLS(CullCellsOceanCity_14_14) = {
     { 16, 14 }, { 16, 15 },
 };
 
-CULL_CELLS(lbl_802CFD58) = {
+CULL_CELLS(CullCellsOceanCity_14_15) = {
     { 16, 14 }, { 16, 15 }, { 17, 15 }, { 17, 16 }, { 19, 16 }, { 19, 17 }, { 19, 18 }, { 20, 16 },
     { 20, 17 },
 };
 
-CULL_CELLS(lbl_802CFD6C) = {
+CULL_CELLS(CullCellsOceanCity_14_16) = {
     { 16, 14 }, { 16, 15 }, { 17, 15 }, { 17, 16 }, { 18, 16 }, { 18, 17 }, { 19, 16 }, { 19, 17 },
     { 19, 18 }, { 20, 16 }, { 20, 17 },
 };
 
-CULL_CELLS(lbl_802CFD84) = {
+CULL_CELLS(CullCellsOceanCity_14_20) = {
     { 20, 14 }, { 20, 15 }, { 19, 15 },
 };
 
-CULL_CELLS(lbl_802CFD8C) = {
+CULL_CELLS(CullCellsOceanCity_15_9) = {
     { 11, 15 }, { 12, 15 }, { 19, 16 }, { 20, 11 }, { 20, 15 }, { 20, 16 },
 };
 
-CULL_CELLS(lbl_802CFD98) = {
+CULL_CELLS(CullCellsOceanCity_15_10) = {
     { 11, 15 }, { 12, 15 }, { 19, 16 }, { 20, 15 }, { 20, 16 },
 };
 
-CULL_CELLS(lbl_802CFDA4) = {
+CULL_CELLS(CullCellsOceanCity_15_11) = {
     { 20, 11 }, { 0, 0 },
 };
 
-CULL_CELLS(lbl_802CFDA8) = {
+CULL_CELLS(CullCellsOceanCity_15_16) = {
     { 19, 18 }, { 20, 17 },
 };
 
-CULL_CELLS(lbl_802CFDAC) = {
+CULL_CELLS(CullCellsOceanCity_15_19) = {
     { 11, 12 }, { 12, 11 }, { 12, 12 }, { 13, 11 },
 };
 
-CULL_CELLS(lbl_802CFDB4) = {
+CULL_CELLS(CullCellsOceanCity_15_20) = {
     { 11, 12 }, { 12, 11 }, { 12, 12 }, { 13, 11 }, { 13, 12 },
 };
 
-CULL_CELLS(lbl_802CFDC0) = {
+CULL_CELLS(CullCellsOceanCity_15_21) = {
     { 11, 13 }, { 11, 14 }, { 11, 15 },
 };
 
-CULL_CELLS(lbl_802CFDC8) = {
+CULL_CELLS(CullCellsOceanCity_16_8) = {
     { 19, 16 }, { 20, 15 }, { 20, 16 },
 };
 
-CULL_CELLS(lbl_802CFDD0) = {
+CULL_CELLS(CullCellsOceanCity_16_9) = {
     { 19, 16 }, { 20, 15 }, { 20, 16 },
 };
 
-CULL_CELLS(lbl_802CFDD8) = {
+CULL_CELLS(CullCellsOceanCity_16_10) = {
     { 19, 16 }, { 20, 15 }, { 20, 16 },
 };
 
-CULL_CELLS(lbl_802CFDE0) = {
+CULL_CELLS(CullCellsOceanCity_16_16) = {
     { 11, 12 }, { 11, 13 }, { 11, 14 }, { 12, 12 }, { 12, 13 },
 };
 
-CULL_CELLS(lbl_802CFDEC) = {
+CULL_CELLS(CullCellsOceanCity_16_17) = {
     { 11, 12 }, { 11, 13 }, { 11, 14 }, { 12, 12 }, { 12, 13 },
 };
 
-CULL_CELLS(lbl_802CFDF8) = {
+CULL_CELLS(CullCellsOceanCity_16_18) = {
     { 11, 12 }, { 19, 13 }, { 19, 14 }, { 19, 15 }, { 20, 13 }, { 20, 14 }, { 20, 15 },
 };
 
-CULL_CELLS(lbl_802CFE08) = {
+CULL_CELLS(CullCellsOceanCity_16_19) = {
     { 11, 12 }, { 11, 13 }, { 11, 14 }, { 11, 15 }, { 12, 11 }, { 12, 12 }, { 12, 13 }, { 13, 11 },
     { 13, 12 }, { 19, 13 }, { 19, 14 }, { 19, 15 }, { 20, 13 }, { 20, 14 }, { 20, 15 },
 };
 
-CULL_CELLS(lbl_802CFE28) = {
+CULL_CELLS(CullCellsOceanCity_16_20) = {
     { 11, 12 }, { 11, 13 }, { 11, 14 }, { 11, 15 }, { 12, 11 }, { 12, 12 }, { 12, 13 }, { 13, 11 },
     { 13, 12 },
 };
 
-CULL_CELLS(lbl_802CFE3C) = {
+CULL_CELLS(CullCellsOceanCity_16_21) = {
     { 11, 13 }, { 11, 14 }, { 11, 15 }, { 12, 13 },
 };
 
-CULL_CELLS(lbl_802CFE44) = {
+CULL_CELLS(CullCellsOceanCity_17_17) = {
     { 16, 14 }, { 20, 12 },
 };
 
-CULL_CELLS(lbl_802CFE48) = {
+CULL_CELLS(CullCellsOceanCity_17_18) = {
     { 16, 14 }, { 20, 12 },
 };
 
-CULL_CELLS(lbl_802CFE4C) = {
+CULL_CELLS(CullCellsOceanCity_18_17) = {
     { 15, 15 },
 };
 
-CULL_CELLS(lbl_802CFE50) = {
+CULL_CELLS(CullCellsOceanCity_18_18) = {
     { 15, 15 },
 };
 
-CULL_CELLS(lbl_802CFE54) = {
+CULL_CELLS(CullCellsOceanCity_19_17) = {
     { 15, 15 },
 };
 
-static CullPortal lbl_802CFE58[] = {
-    { 9, 10, 1, lbl_802CFCA8 },
-    { 10, 10, 2, lbl_802CFCAC },
-    { 10, 12, 1, lbl_802CFCB0 },
-    { 10, 13, 1, lbl_802CFCB4 },
-    { 11, 10, 2, lbl_802CFCB8 },
-    { 11, 12, 1, lbl_802CFCBC },
-    { 12, 9, 2, lbl_802CFCC0 },
-    { 12, 10, 4, lbl_802CFCC4 },
-    { 12, 11, 2, lbl_802CFCCC },
-    { 12, 13, 3, lbl_802CFCD0 },
-    { 12, 14, 3, lbl_802CFCD8 },
-    { 12, 15, 2, lbl_802CFCE0 },
-    { 13, 10, 7, lbl_802CFCE4 },
-    { 13, 11, 2, lbl_802CFCF4 },
-    { 13, 12, 1, lbl_802CFCF8 },
-    { 13, 13, 3, lbl_802CFCFC },
-    { 13, 14, 4, lbl_802CFD04 },
-    { 13, 15, 9, lbl_802CFD0C },
-    { 13, 16, 9, lbl_802CFD20 },
-    { 13, 20, 3, lbl_802CFD34 },
-    { 14, 9, 3, lbl_802CFD3C },
-    { 14, 10, 4, lbl_802CFD44 },
-    { 14, 11, 1, lbl_802CFD4C },
-    { 14, 13, 2, lbl_802CFD50 },
-    { 14, 14, 2, lbl_802CFD54 },
-    { 14, 15, 9, lbl_802CFD58 },
-    { 14, 16, 11, lbl_802CFD6C },
-    { 14, 20, 3, lbl_802CFD84 },
-    { 15, 9, 6, lbl_802CFD8C },
-    { 15, 10, 5, lbl_802CFD98 },
-    { 15, 11, 5, lbl_802CFDA4 },
-    { 15, 16, 2, lbl_802CFDA8 },
-    { 15, 19, 4, lbl_802CFDAC },
-    { 15, 20, 5, lbl_802CFDB4 },
-    { 15, 21, 3, lbl_802CFDC0 },
-    { 16, 8, 3, lbl_802CFDC8 },
-    { 16, 9, 3, lbl_802CFDD0 },
-    { 16, 10, 3, lbl_802CFDD8 },
-    { 16, 16, 5, lbl_802CFDE0 },
-    { 16, 17, 5, lbl_802CFDEC },
-    { 16, 18, 7, lbl_802CFDF8 },
-    { 16, 19, 15, lbl_802CFE08 },
-    { 16, 20, 9, lbl_802CFE28 },
-    { 16, 21, 4, lbl_802CFE3C },
-    { 17, 17, 2, lbl_802CFE44 },
-    { 17, 18, 2, lbl_802CFE48 },
-    { 18, 17, 1, lbl_802CFE4C },
-    { 18, 18, 1, lbl_802CFE50 },
-    { 19, 17, 1, lbl_802CFE54 },
+static CullPortal CullPortalsOceanCity[] = {
+    { 9, 10, 1, CullCellsOceanCity_9_10 },
+    { 10, 10, 2, CullCellsOceanCity_10_10 },
+    { 10, 12, 1, CullCellsOceanCity_10_12 },
+    { 10, 13, 1, CullCellsOceanCity_10_13 },
+    { 11, 10, 2, CullCellsOceanCity_11_10 },
+    { 11, 12, 1, CullCellsOceanCity_11_12 },
+    { 12, 9, 2, CullCellsOceanCity_12_9 },
+    { 12, 10, 4, CullCellsOceanCity_12_10 },
+    { 12, 11, 2, CullCellsOceanCity_12_11 },
+    { 12, 13, 3, CullCellsOceanCity_12_13 },
+    { 12, 14, 3, CullCellsOceanCity_12_14 },
+    { 12, 15, 2, CullCellsOceanCity_12_15 },
+    { 13, 10, 7, CullCellsOceanCity_13_10 },
+    { 13, 11, 2, CullCellsOceanCity_13_11 },
+    { 13, 12, 1, CullCellsOceanCity_13_12 },
+    { 13, 13, 3, CullCellsOceanCity_13_13 },
+    { 13, 14, 4, CullCellsOceanCity_13_14 },
+    { 13, 15, 9, CullCellsOceanCity_13_15 },
+    { 13, 16, 9, CullCellsOceanCity_13_16 },
+    { 13, 20, 3, CullCellsOceanCity_13_20 },
+    { 14, 9, 3, CullCellsOceanCity_14_9 },
+    { 14, 10, 4, CullCellsOceanCity_14_10 },
+    { 14, 11, 1, CullCellsOceanCity_14_11 },
+    { 14, 13, 2, CullCellsOceanCity_14_13 },
+    { 14, 14, 2, CullCellsOceanCity_14_14 },
+    { 14, 15, 9, CullCellsOceanCity_14_15 },
+    { 14, 16, 11, CullCellsOceanCity_14_16 },
+    { 14, 20, 3, CullCellsOceanCity_14_20 },
+    { 15, 9, 6, CullCellsOceanCity_15_9 },
+    { 15, 10, 5, CullCellsOceanCity_15_10 },
+    { 15, 11, 5, CullCellsOceanCity_15_11 },
+    { 15, 16, 2, CullCellsOceanCity_15_16 },
+    { 15, 19, 4, CullCellsOceanCity_15_19 },
+    { 15, 20, 5, CullCellsOceanCity_15_20 },
+    { 15, 21, 3, CullCellsOceanCity_15_21 },
+    { 16, 8, 3, CullCellsOceanCity_16_8 },
+    { 16, 9, 3, CullCellsOceanCity_16_9 },
+    { 16, 10, 3, CullCellsOceanCity_16_10 },
+    { 16, 16, 5, CullCellsOceanCity_16_16 },
+    { 16, 17, 5, CullCellsOceanCity_16_17 },
+    { 16, 18, 7, CullCellsOceanCity_16_18 },
+    { 16, 19, 15, CullCellsOceanCity_16_19 },
+    { 16, 20, 9, CullCellsOceanCity_16_20 },
+    { 16, 21, 4, CullCellsOceanCity_16_21 },
+    { 17, 17, 2, CullCellsOceanCity_17_17 },
+    { 17, 18, 2, CullCellsOceanCity_17_18 },
+    { 18, 17, 1, CullCellsOceanCity_18_17 },
+    { 18, 18, 1, CullCellsOceanCity_18_18 },
+    { 19, 17, 1, CullCellsOceanCity_19_17 },
     { 0, 0, 0, NULL },
 };
 
-static CullWallSegment lbl_802CFFE8[] = {
+static CullWallSegment CullWallsStrongwater[] = {
     { -2782.699951f, -3825.0f, -1196.02002f, 3527.939941f },
     { 378.190002f, -900.0f, 3012.399902f, -900.0f },
     { -110.75f, -899.51001f, -2717.620117f, -899.51001f },
@@ -855,7 +855,7 @@ static CullWallSegment lbl_802CFFE8[] = {
     { 0.0f, 0.0f, 0.0f, 0.0f },
 };
 
-static CullGrid lbl_802D0078 ATTRIBUTE_ALIGN(4) = {
+static CullGrid CullGridStrongwater ATTRIBUTE_ALIGN(4) = {
     8,
     {
         0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62,
@@ -893,21 +893,21 @@ static CullGrid lbl_802D0078 ATTRIBUTE_ALIGN(4) = {
     },
 };
 
-CULL_CELLS(lbl_802D047C) = {
+CULL_CELLS(CullCellsStrongwater_13_19) = {
     { 18, 16 }, { 19, 16 },
 };
 
-CULL_CELLS(lbl_802D0480) = {
+CULL_CELLS(CullCellsStrongwater_14_19) = {
     { 18, 16 }, { 19, 16 },
 };
 
-static CullPortal lbl_802D0484[] = {
-    { 13, 19, 2, lbl_802D047C },
-    { 14, 19, 2, lbl_802D0480 },
+static CullPortal CullPortalsStrongwater[] = {
+    { 13, 19, 2, CullCellsStrongwater_13_19 },
+    { 14, 19, 2, CullCellsStrongwater_14_19 },
     { 0, 0, 0, NULL },
 };
 
-static CullWallSegment lbl_802D049C[] = {
+static CullWallSegment CullWallsAspenLake[] = {
     { 4622.52002f, 3586.959961f, -2956.199951f, 3262.929932f },
     { -2956.199951f, 3280.929932f, -2700.429932f, -2638.080078f },
     { -2698.77002f, -2416.100098f, 2976.25f, -1994.51001f },
@@ -916,7 +916,7 @@ static CullWallSegment lbl_802D049C[] = {
     { 0.0f, 0.0f, 0.0f, 0.0f },
 };
 
-static CullGrid lbl_802D04FC ATTRIBUTE_ALIGN(4) = {
+static CullGrid CullGridAspenLake ATTRIBUTE_ALIGN(4) = {
     7,
     {
         0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62,
@@ -954,51 +954,51 @@ static CullGrid lbl_802D04FC ATTRIBUTE_ALIGN(4) = {
     },
 };
 
-CULL_CELLS(lbl_802D0900) = {
+CULL_CELLS(CullCellsAspenLake_13_13) = {
     { 21, 13 }, { 21, 14 },
 };
 
-CULL_CELLS(lbl_802D0904) = {
+CULL_CELLS(CullCellsAspenLake_13_14) = {
     { 21, 13 }, { 21, 14 },
 };
 
-CULL_CELLS(lbl_802D0908) = {
+CULL_CELLS(CullCellsAspenLake_13_15) = {
     { 16, 19 }, { 17, 20 },
 };
 
-CULL_CELLS(lbl_802D090C) = {
+CULL_CELLS(CullCellsAspenLake_14_15) = {
     { 16, 19 },
 };
 
-CULL_CELLS(lbl_802D0910) = {
+CULL_CELLS(CullCellsAspenLake_13_17) = {
     { 21, 19 }, { 20, 17 },
 };
 
-CULL_CELLS(lbl_802D0914) = {
+CULL_CELLS(CullCellsAspenLake_13_18) = {
     { 21, 19 }, { 20, 17 },
 };
 
-CULL_CELLS(lbl_802D0918) = {
+CULL_CELLS(CullCellsAspenLake_16_13) = {
     { 20, 17 }, { 21, 19 },
 };
 
-CULL_CELLS(lbl_802D091C) = {
+CULL_CELLS(CullCellsAspenLake_16_14) = {
     { 20, 17 },
 };
 
-static CullPortal lbl_802D0920[] = {
-    { 13, 13, 2, lbl_802D0900 },
-    { 13, 14, 2, lbl_802D0904 },
-    { 13, 15, 2, lbl_802D0908 },
-    { 14, 15, 1, lbl_802D090C },
-    { 13, 17, 2, lbl_802D0910 },
-    { 13, 18, 2, lbl_802D0914 },
-    { 16, 13, 2, lbl_802D0918 },
-    { 16, 14, 1, lbl_802D091C },
+static CullPortal CullPortalsAspenLake[] = {
+    { 13, 13, 2, CullCellsAspenLake_13_13 },
+    { 13, 14, 2, CullCellsAspenLake_13_14 },
+    { 13, 15, 2, CullCellsAspenLake_13_15 },
+    { 14, 15, 1, CullCellsAspenLake_14_15 },
+    { 13, 17, 2, CullCellsAspenLake_13_17 },
+    { 13, 18, 2, CullCellsAspenLake_13_18 },
+    { 16, 13, 2, CullCellsAspenLake_16_13 },
+    { 16, 14, 1, CullCellsAspenLake_16_14 },
     { 0, 0, 0, NULL },
 };
 
-static CullGrid lbl_802D0968 ATTRIBUTE_ALIGN(4) = {
+static CullGrid CullGridStadium ATTRIBUTE_ALIGN(4) = {
     0,
     {
         0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62,
@@ -1036,7 +1036,7 @@ static CullGrid lbl_802D0968 ATTRIBUTE_ALIGN(4) = {
     },
 };
 
-static CullGrid lbl_802D0D6C ATTRIBUTE_ALIGN(4) = {
+static CullGrid CullGridLaRazzaNormalHard ATTRIBUTE_ALIGN(4) = {
     14,
     {
         0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62,
@@ -1074,7 +1074,7 @@ static CullGrid lbl_802D0D6C ATTRIBUTE_ALIGN(4) = {
     },
 };
 
-static CullGrid lbl_802D1170 ATTRIBUTE_ALIGN(4) = {
+static CullGrid CullGridLaRazzaExpert ATTRIBUTE_ALIGN(4) = {
     14,
     {
         0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62,
@@ -1112,7 +1112,7 @@ static CullGrid lbl_802D1170 ATTRIBUTE_ALIGN(4) = {
     },
 };
 
-static CullGrid lbl_802D1574 ATTRIBUTE_ALIGN(4) = {
+static CullGrid CullGridLaRazzaFreeRoam ATTRIBUTE_ALIGN(4) = {
     14,
     {
         0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62,
@@ -1150,103 +1150,103 @@ static CullGrid lbl_802D1574 ATTRIBUTE_ALIGN(4) = {
     },
 };
 
-CULL_CELLS(lbl_802D1978) = {
+CULL_CELLS(CullCellsLaRazzaRace_14_17) = {
     { 17, 20 }, { 18, 20 },
 };
 
-CULL_CELLS(lbl_802D197C) = {
+CULL_CELLS(CullCellsLaRazzaRace_14_18) = {
     { 19, 20 },
 };
 
-CULL_CELLS(lbl_802D1980) = {
+CULL_CELLS(CullCellsLaRazzaRace_16_20) = {
     { 14, 17 },
 };
 
-CULL_CELLS(lbl_802D1984) = {
+CULL_CELLS(CullCellsLaRazzaRace_17_20) = {
     { 14, 17 },
 };
 
-CULL_CELLS(lbl_802D1988) = {
+CULL_CELLS(CullCellsLaRazzaRace_18_14) = {
     { 18, 18 },
 };
 
-CULL_CELLS(lbl_802D198C) = {
+CULL_CELLS(CullCellsLaRazzaRace_18_18) = {
     { 19, 15 },
 };
 
-CULL_CELLS(lbl_802D1990) = {
+CULL_CELLS(CullCellsLaRazzaRace_18_20) = {
     { 14, 17 },
 };
 
-CULL_CELLS(lbl_802D1994) = {
+CULL_CELLS(CullCellsLaRazzaRace_19_17) = {
     { 18, 20 },
 };
 
-CULL_CELLS(lbl_802D1998) = {
+CULL_CELLS(CullCellsLaRazzaRace_19_18) = {
     { 19, 15 },
 };
 
-CULL_CELLS(lbl_802D199C) = {
+CULL_CELLS(CullCellsLaRazzaRace_20_17) = {
     { 18, 20 },
 };
 
-static CullPortal lbl_802D19A0[] = {
-    { 14, 17, 2, lbl_802D1978 },
-    { 14, 18, 1, lbl_802D197C },
-    { 16, 20, 1, lbl_802D1980 },
-    { 17, 20, 1, lbl_802D1984 },
-    { 18, 14, 1, lbl_802D1988 },
-    { 18, 18, 1, lbl_802D198C },
-    { 18, 20, 1, lbl_802D1990 },
-    { 19, 17, 1, lbl_802D1994 },
-    { 19, 18, 1, lbl_802D1998 },
-    { 20, 17, 1, lbl_802D199C },
+static CullPortal CullPortalsLaRazzaRace[] = {
+    { 14, 17, 2, CullCellsLaRazzaRace_14_17 },
+    { 14, 18, 1, CullCellsLaRazzaRace_14_18 },
+    { 16, 20, 1, CullCellsLaRazzaRace_16_20 },
+    { 17, 20, 1, CullCellsLaRazzaRace_17_20 },
+    { 18, 14, 1, CullCellsLaRazzaRace_18_14 },
+    { 18, 18, 1, CullCellsLaRazzaRace_18_18 },
+    { 18, 20, 1, CullCellsLaRazzaRace_18_20 },
+    { 19, 17, 1, CullCellsLaRazzaRace_19_17 },
+    { 19, 18, 1, CullCellsLaRazzaRace_19_18 },
+    { 20, 17, 1, CullCellsLaRazzaRace_20_17 },
     { 0, 0, 0, NULL },
 };
 
-CULL_CELLS(lbl_802D19F8) = {
+CULL_CELLS(CullCellsLaRazzaFreeRoam_17_12) = {
     { 18, 14 },
 };
 
-CULL_CELLS(lbl_802D19FC) = {
+CULL_CELLS(CullCellsLaRazzaFreeRoam_17_13) = {
     { 18, 14 },
 };
 
-CULL_CELLS(lbl_802D1A00) = {
+CULL_CELLS(CullCellsLaRazzaFreeRoam_18_12) = {
     { 18, 14 },
 };
 
-CULL_CELLS(lbl_802D1A04) = {
+CULL_CELLS(CullCellsLaRazzaFreeRoam_18_13) = {
     { 18, 14 }, { 19, 15 }, { 20, 15 },
 };
 
-CULL_CELLS(lbl_802D1A0C) = {
+CULL_CELLS(CullCellsLaRazzaFreeRoam_18_14) = {
     { 18, 13 },
 };
 
-static CullPortal lbl_802D1A10[] = {
-    { 14, 17, 2, lbl_802D1978 },
-    { 14, 18, 1, lbl_802D197C },
-    { 16, 20, 1, lbl_802D1980 },
-    { 17, 20, 1, lbl_802D1984 },
-    { 18, 18, 1, lbl_802D198C },
-    { 18, 20, 1, lbl_802D1990 },
-    { 17, 12, 1, lbl_802D19F8 },
-    { 17, 13, 1, lbl_802D19FC },
-    { 18, 12, 1, lbl_802D1A00 },
-    { 18, 13, 3, lbl_802D1A04 },
-    { 18, 14, 1, lbl_802D1A0C },
+static CullPortal CullPortalsLaRazzaFreeRoam[] = {
+    { 14, 17, 2, CullCellsLaRazzaRace_14_17 },
+    { 14, 18, 1, CullCellsLaRazzaRace_14_18 },
+    { 16, 20, 1, CullCellsLaRazzaRace_16_20 },
+    { 17, 20, 1, CullCellsLaRazzaRace_17_20 },
+    { 18, 18, 1, CullCellsLaRazzaRace_18_18 },
+    { 18, 20, 1, CullCellsLaRazzaRace_18_20 },
+    { 17, 12, 1, CullCellsLaRazzaFreeRoam_17_12 },
+    { 17, 13, 1, CullCellsLaRazzaFreeRoam_17_13 },
+    { 18, 12, 1, CullCellsLaRazzaFreeRoam_18_12 },
+    { 18, 13, 3, CullCellsLaRazzaFreeRoam_18_13 },
+    { 18, 14, 1, CullCellsLaRazzaFreeRoam_18_14 },
     { 0, 0, 0, NULL },
 };
 
-static CullWallSegment lbl_802D1A70[] = {
+static CullWallSegment CullWallsSouthernIsland[] = {
     { 2484.0f, -5515.0f, 2518.0f, 4979.0f },
     { 2512.0f, 842.0f, -93.0f, -118.0f },
     { -489.0f, -270.0f, -2522.0f, -1016.0f },
     { 0.0f, 0.0f, 0.0f, 0.0f },
 };
 
-static CullGrid lbl_802D1AB0 ATTRIBUTE_ALIGN(4) = {
+static CullGrid CullGridSouthernIsland ATTRIBUTE_ALIGN(4) = {
     6,
     {
         0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62,
@@ -1284,51 +1284,51 @@ static CullGrid lbl_802D1AB0 ATTRIBUTE_ALIGN(4) = {
     },
 };
 
-CULL_CELLS(lbl_802D1EB4) = {
+CULL_CELLS(CullCellsSouthernIsland_17_16) = {
     { 15, 13 },
 };
 
-CULL_CELLS(lbl_802D1EB8) = {
+CULL_CELLS(CullCellsSouthernIsland_17_17) = {
     { 15, 13 },
 };
 
-CULL_CELLS(lbl_802D1EBC) = {
+CULL_CELLS(CullCellsSouthernIsland_18_16) = {
     { 15, 13 },
 };
 
-CULL_CELLS(lbl_802D1EC0) = {
+CULL_CELLS(CullCellsSouthernIsland_18_17) = {
     { 15, 13 },
 };
 
-CULL_CELLS(lbl_802D1EC4) = {
+CULL_CELLS(CullCellsSouthernIsland_13_15) = {
     { 17, 13 }, { 17, 14 },
 };
 
-CULL_CELLS(lbl_802D1EC8) = {
+CULL_CELLS(CullCellsSouthernIsland_12_15) = {
     { 17, 13 }, { 17, 14 },
 };
 
-CULL_CELLS(lbl_802D1ECC) = {
+CULL_CELLS(CullCellsSouthernIsland_15_15) = {
     { 17, 17 }, { 17, 18 },
 };
 
-CULL_CELLS(lbl_802D1ED0) = {
+CULL_CELLS(CullCellsSouthernIsland_14_15) = {
     { 17, 17 }, { 17, 18 },
 };
 
-static CullPortal lbl_802D1ED4[] = {
-    { 17, 16, 1, lbl_802D1EB4 },
-    { 17, 17, 1, lbl_802D1EB8 },
-    { 18, 16, 1, lbl_802D1EBC },
-    { 18, 17, 1, lbl_802D1EC0 },
-    { 13, 15, 2, lbl_802D1EC4 },
-    { 12, 15, 3, lbl_802D1EC8 },
-    { 15, 15, 2, lbl_802D1ECC },
-    { 14, 15, 2, lbl_802D1ED0 },
+static CullPortal CullPortalsSouthernIsland[] = {
+    { 17, 16, 1, CullCellsSouthernIsland_17_16 },
+    { 17, 17, 1, CullCellsSouthernIsland_17_17 },
+    { 18, 16, 1, CullCellsSouthernIsland_18_16 },
+    { 18, 17, 1, CullCellsSouthernIsland_18_17 },
+    { 13, 15, 2, CullCellsSouthernIsland_13_15 },
+    { 12, 15, 3, CullCellsSouthernIsland_12_15 },
+    { 15, 15, 2, CullCellsSouthernIsland_15_15 },
+    { 14, 15, 2, CullCellsSouthernIsland_14_15 },
     { 0, 0, 0, NULL },
 };
 
-static CullWallSegment lbl_802D1F1C[] = {
+static CullWallSegment CullWallsArcticBay[] = {
     { -2854.540039f, -3675.090088f, -1035.920044f, 7385.080078f },
     { -2817.419922f, -3526.629883f, 8873.69043f, -1522.439941f },
     { 7723.140137f, -2932.800049f, 9281.959961f, 7459.299805f },
@@ -1337,7 +1337,7 @@ static CullWallSegment lbl_802D1F1C[] = {
     { 0.0f, 0.0f, 0.0f, 0.0f },
 };
 
-static CullGrid lbl_802D1F7C ATTRIBUTE_ALIGN(4) = {
+static CullGrid CullGridArcticBay ATTRIBUTE_ALIGN(4) = {
     8,
     {
         0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62,
@@ -1375,86 +1375,86 @@ static CullGrid lbl_802D1F7C ATTRIBUTE_ALIGN(4) = {
     },
 };
 
-CULL_CELLS(lbl_802D2380) = {
+CULL_CELLS(CullCellsArcticBay_13_14) = {
     { 21, 12 }, { 14, 22 },
 };
 
-CULL_CELLS(lbl_802D2384) = {
+CULL_CELLS(CullCellsArcticBay_19_12) = {
     { 24, 18 },
 };
 
-CULL_CELLS(lbl_802D2388) = {
+CULL_CELLS(CullCellsArcticBay_22_12) = {
     { 22, 20 }, { 21, 20 },
 };
 
-CULL_CELLS(lbl_802D238C) = {
+CULL_CELLS(CullCellsArcticBay_23_13) = {
     { 15, 13 }, { 15, 14 },
 };
 
-CULL_CELLS(lbl_802D2390) = {
+CULL_CELLS(CullCellsArcticBay_23_14) = {
     { 15, 13 }, { 15, 14 },
 };
 
-CULL_CELLS(lbl_802D2394) = {
+CULL_CELLS(CullCellsArcticBay_15_22) = {
     { 23, 19 }, { 12, 14 }, { 13, 14 }, { 13, 13 }, { 12, 15 }, { 11, 15 },
 };
 
-CULL_CELLS(lbl_802D23A0) = {
+CULL_CELLS(CullCellsArcticBay_15_21) = {
     { 23, 19 }, { 13, 13 },
 };
 
-CULL_CELLS(lbl_802D23A4) = {
+CULL_CELLS(CullCellsArcticBay_15_20) = {
     { 13, 13 },
 };
 
-CULL_CELLS(lbl_802D23A8) = {
+CULL_CELLS(CullCellsArcticBay_14_21) = {
     { 13, 13 }, { 14, 13 },
 };
 
-CULL_CELLS(lbl_802D23AC) = {
+CULL_CELLS(CullCellsArcticBay_14_14) = {
     { 14, 22 },
 };
 
-CULL_CELLS(lbl_802D23B0) = {
+CULL_CELLS(CullCellsArcticBay_21_20) = {
     { 22, 12 }, { 23, 12 }, { 24, 12 }, { 25, 12 },
 };
 
-CULL_CELLS(lbl_802D23B8) = {
+CULL_CELLS(CullCellsArcticBay_22_20) = {
     { 21, 12 }, { 22, 12 }, { 23, 12 }, { 24, 12 }, { 25, 12 },
 };
 
-CULL_CELLS(lbl_802D23C4) = {
+CULL_CELLS(CullCellsArcticBay_17_22) = {
     { 24, 17 },
 };
 
-CULL_CELLS(lbl_802D23C8) = {
+CULL_CELLS(CullCellsArcticBay_17_23) = {
     { 24, 17 },
 };
 
-CULL_CELLS(lbl_802D23CC) = {
+CULL_CELLS(CullCellsArcticBay_18_22) = {
     { 24, 17 },
 };
 
-static CullPortal lbl_802D23D0[] = {
-    { 13, 14, 2, lbl_802D2380 },
-    { 19, 12, 1, lbl_802D2384 },
-    { 22, 12, 2, lbl_802D2388 },
-    { 23, 13, 2, lbl_802D238C },
-    { 23, 14, 2, lbl_802D2390 },
-    { 15, 22, 6, lbl_802D2394 },
-    { 15, 21, 2, lbl_802D23A0 },
-    { 15, 20, 1, lbl_802D23A4 },
-    { 14, 21, 2, lbl_802D23A8 },
-    { 14, 14, 1, lbl_802D23AC },
-    { 21, 20, 4, lbl_802D23B0 },
-    { 22, 20, 5, lbl_802D23B8 },
-    { 17, 22, 1, lbl_802D23C4 },
-    { 17, 23, 1, lbl_802D23C8 },
-    { 18, 22, 1, lbl_802D23CC },
+static CullPortal CullPortalsArcticBay[] = {
+    { 13, 14, 2, CullCellsArcticBay_13_14 },
+    { 19, 12, 1, CullCellsArcticBay_19_12 },
+    { 22, 12, 2, CullCellsArcticBay_22_12 },
+    { 23, 13, 2, CullCellsArcticBay_23_13 },
+    { 23, 14, 2, CullCellsArcticBay_23_14 },
+    { 15, 22, 6, CullCellsArcticBay_15_22 },
+    { 15, 21, 2, CullCellsArcticBay_15_21 },
+    { 15, 20, 1, CullCellsArcticBay_15_20 },
+    { 14, 21, 2, CullCellsArcticBay_14_21 },
+    { 14, 14, 1, CullCellsArcticBay_14_14 },
+    { 21, 20, 4, CullCellsArcticBay_21_20 },
+    { 22, 20, 5, CullCellsArcticBay_22_20 },
+    { 17, 22, 1, CullCellsArcticBay_17_22 },
+    { 17, 23, 1, CullCellsArcticBay_17_23 },
+    { 18, 22, 1, CullCellsArcticBay_18_22 },
     { 0, 0, 0, NULL },
 };
 
-static CullGrid lbl_802D2450 ATTRIBUTE_ALIGN(4) = {
+static CullGrid CullGridBigWave ATTRIBUTE_ALIGN(4) = {
     0,
     {
         0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62, 0x62,
@@ -1493,28 +1493,28 @@ static CullGrid lbl_802D2450 ATTRIBUTE_ALIGN(4) = {
 };
 
 CullGrid* CullGridsPerCourse[10][4] = {
-    { &lbl_802CE550, &lbl_802CE550, &lbl_802CE550, &lbl_802CE550 },
-    { &lbl_802CEB10, &lbl_802CF318, &lbl_802CEF14, &lbl_802CF318 },
-    { &lbl_802CF8A4, &lbl_802CF8A4, &lbl_802CF8A4, &lbl_802CF8A4 },
-    { &lbl_802D0078, &lbl_802D0078, &lbl_802D0078, &lbl_802D0078 },
-    { &lbl_802D04FC, &lbl_802D04FC, &lbl_802D04FC, &lbl_802D04FC },
-    { &lbl_802D0968, &lbl_802D0968, &lbl_802D0968, &lbl_802D0968 },
-    { &lbl_802D0D6C, &lbl_802D0D6C, &lbl_802D1170, &lbl_802D1574 },
-    { &lbl_802D1AB0, &lbl_802D1AB0, &lbl_802D1AB0, &lbl_802D1AB0 },
-    { &lbl_802D1F7C, &lbl_802D1F7C, &lbl_802D1F7C, &lbl_802D1F7C },
-    { &lbl_802D2450, &lbl_802D2450, &lbl_802D2450, &lbl_802D2450 },
+    { &CullGridDolphinPark, &CullGridDolphinPark, &CullGridDolphinPark, &CullGridDolphinPark },
+    { &CullGridLostTempleNormal, &CullGridLostTempleHard, &CullGridLostTempleExpert, &CullGridLostTempleHard },
+    { &CullGridOceanCity, &CullGridOceanCity, &CullGridOceanCity, &CullGridOceanCity },
+    { &CullGridStrongwater, &CullGridStrongwater, &CullGridStrongwater, &CullGridStrongwater },
+    { &CullGridAspenLake, &CullGridAspenLake, &CullGridAspenLake, &CullGridAspenLake },
+    { &CullGridStadium, &CullGridStadium, &CullGridStadium, &CullGridStadium },
+    { &CullGridLaRazzaNormalHard, &CullGridLaRazzaNormalHard, &CullGridLaRazzaExpert, &CullGridLaRazzaFreeRoam },
+    { &CullGridSouthernIsland, &CullGridSouthernIsland, &CullGridSouthernIsland, &CullGridSouthernIsland },
+    { &CullGridArcticBay, &CullGridArcticBay, &CullGridArcticBay, &CullGridArcticBay },
+    { &CullGridBigWave, &CullGridBigWave, &CullGridBigWave, &CullGridBigWave },
 };
 
 CullWallSegment* CullWallsPerCourse[10] = {
-    lbl_802CE510,
-    lbl_802CEA60,
+    CullWallsDolphinPark,
+    CullWallsLostTemple,
     NULL,
-    lbl_802CFFE8,
-    lbl_802D049C,
+    CullWallsStrongwater,
+    CullWallsAspenLake,
     NULL,
     NULL,
-    lbl_802D1A70,
-    lbl_802D1F1C,
+    CullWallsSouthernIsland,
+    CullWallsArcticBay,
     NULL,
 };
 
@@ -1523,14 +1523,14 @@ f32 CullWallMaxCamYPerCourse[10] = {
 };
 
 CullPortal* CullPortalsPerCourse[10][4] = {
-    { NULL, NULL, NULL, lbl_802CE978 },
-    { lbl_802CF73C, lbl_802CF7A4, lbl_802CF844, lbl_802CF844 },
-    { lbl_802CFE58, lbl_802CFE58, lbl_802CFE58, lbl_802CFE58 },
-    { lbl_802D0484, lbl_802D0484, lbl_802D0484, lbl_802D0484 },
-    { lbl_802D0920, lbl_802D0920, lbl_802D0920, lbl_802D0920 },
+    { NULL, NULL, NULL, CullPortalsDolphinParkFreeRoam },
+    { CullPortalsLostTempleNormal, CullPortalsLostTempleHard, CullPortalsLostTempleExpert, CullPortalsLostTempleExpert },
+    { CullPortalsOceanCity, CullPortalsOceanCity, CullPortalsOceanCity, CullPortalsOceanCity },
+    { CullPortalsStrongwater, CullPortalsStrongwater, CullPortalsStrongwater, CullPortalsStrongwater },
+    { CullPortalsAspenLake, CullPortalsAspenLake, CullPortalsAspenLake, CullPortalsAspenLake },
     { NULL, NULL, NULL, NULL },
-    { lbl_802D19A0, lbl_802D19A0, lbl_802D19A0, lbl_802D1A10 },
-    { lbl_802D1ED4, lbl_802D1ED4, lbl_802D1ED4, lbl_802D1ED4 },
-    { lbl_802D23D0, lbl_802D23D0, lbl_802D23D0, lbl_802D23D0 },
+    { CullPortalsLaRazzaRace, CullPortalsLaRazzaRace, CullPortalsLaRazzaRace, CullPortalsLaRazzaFreeRoam },
+    { CullPortalsSouthernIsland, CullPortalsSouthernIsland, CullPortalsSouthernIsland, CullPortalsSouthernIsland },
+    { CullPortalsArcticBay, CullPortalsArcticBay, CullPortalsArcticBay, CullPortalsArcticBay },
     { NULL, NULL, NULL, NULL },
 };

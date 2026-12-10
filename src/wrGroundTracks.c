@@ -28,12 +28,12 @@
 #define NUM_UV_COLUMNS 11 // columns of the track texture coordinate table
 
 // Per surface type: the track texture on normal skies and on skies 1, 3, 8 and 9. 5 = no track.
-const u8 lbl_8016DA20[17][2] = {
+const u8 GroundTrackTexPerSurface[17][2] = {
     {5, 5}, {5, 5}, {0, 0}, {5, 5}, {1, 1}, {5, 5}, {5, 5}, {5, 5}, {0, 0},
     {5, 5}, {5, 5}, {5, 5}, {2, 4}, {3, 3}, {5, 5}, {5, 5}, {5, 5},
 };
 // Texture coordinates of the track texture: per column, the (s, t) of the left and of the right vertex
-const f32 lbl_8016DA44[NUM_UV_COLUMNS][2][2] = {
+const f32 GroundTrackUvColumns[NUM_UV_COLUMNS][2][2] = {
     {{0.0f, 0.0f}, {2.0f, 0.0f}}, {{0.0f, 0.1f}, {2.0f, 0.1f}}, {{0.0f, 0.2f}, {2.0f, 0.2f}},
     {{0.0f, 0.3f}, {2.0f, 0.3f}}, {{0.0f, 0.4f}, {2.0f, 0.4f}}, {{0.0f, 0.5f}, {2.0f, 0.5f}},
     {{0.0f, 0.6f}, {2.0f, 0.6f}}, {{0.0f, 0.7f}, {2.0f, 0.7f}}, {{0.0f, 0.8f}, {2.0f, 0.8f}},
@@ -49,7 +49,7 @@ u16 GroundTrackHullPointIdxMaybe2[4] = {3, 6, 9, 0};
 static GXTexObj JetSkiGroundTracksTexObj;
 static Vec JetSkiGroundTracksVerts[2][MAX_PLAYERS][MAX_POINTS * 2];
 static u8 JetSkiGroundTracksFade[MAX_PLAYERS][MAX_POINTS];     // 0x7F when added, counts down to 0
-static u8 JetSkiGroundTracksUvColumn[MAX_PLAYERS][MAX_POINTS]; // random column of lbl_8016DA44
+static u8 JetSkiGroundTracksUvColumn[MAX_PLAYERS][MAX_POINTS]; // random column of GroundTrackUvColumns
 static GXColor JetSkiGroundTracksAlphaRamp[128];                // white, alpha = 2 * index
 // The ribbon is split in runs of points that share one texture, stored in a ring buffer from RunHead
 // on. Runs are numbered from the newest, which is the head.
@@ -101,7 +101,7 @@ static BOOL HullPointLeavesTrack(HullPoint* points, u16* idx) {
     if (touching && points[*idx].groundSurfaceType >= 0) {
         validType = TRUE;
     }
-    if (validType && lbl_8016DA20[points[*idx].groundSurfaceType][0] != 5) {
+    if (validType && GroundTrackTexPerSurface[points[*idx].groundSurfaceType][0] != 5) {
         result = TRUE;
     }
     return result;
@@ -124,7 +124,7 @@ static s32 HullPointTrackBit(HullPoint* points, u16* idx, s32 bit) {
     if (touching && points[*idx].groundSurfaceType >= 0) {
         validType = TRUE;
     }
-    if (validType && lbl_8016DA20[points[*idx].groundSurfaceType][0] != 5) {
+    if (validType && GroundTrackTexPerSurface[points[*idx].groundSurfaceType][0] != 5) {
         result = TRUE;
     }
     if (result) {
@@ -261,9 +261,9 @@ void UpdateJetSkiGroundTracks(void) {
 
                 if (CurWeatherParams->skyId != 1 && CurWeatherParams->skyId != 3 &&
                     CurWeatherParams->skyId != 8 && CurWeatherParams->skyId != 9) {
-                    tex = lbl_8016DA20[type][0];
+                    tex = GroundTrackTexPerSurface[type][0];
                 } else {
-                    tex = lbl_8016DA20[type][1];
+                    tex = GroundTrackTexPerSurface[type][1];
                 }
 
                 if (tex != JetSkiGroundTracksRunTex[i][JetSkiGroundTracksRunHead[i]] &&
@@ -360,7 +360,7 @@ void DrawJetSkiGroundTracks(void) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
     GXSetArray(GX_VA_POS, JetSkiGroundTracksVerts[GameStateFrameCounter & 1], sizeof(Vec));
     GXSetArray(GX_VA_CLR0, JetSkiGroundTracksAlphaRamp, sizeof(GXColor));
-    GXSetArray(GX_VA_TEX0, lbl_8016DA44, 2 * sizeof(f32));
+    GXSetArray(GX_VA_TEX0, GroundTrackUvColumns, 2 * sizeof(f32));
     GXSetNumChans(1);
     GXSetChanCtrl(GX_COLOR0, GX_DISABLE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetChanCtrl(GX_ALPHA0, GX_DISABLE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);

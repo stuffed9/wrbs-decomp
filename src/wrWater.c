@@ -29,18 +29,18 @@ typedef struct HullBuoyancyParams {
     s32 waveBounceDuration;     // 0x28
 } HullBuoyancyParams;
 
-extern HullBuoyancyParams lbl_8016B1D4[NUM_COURSES][NUM_WEATHERS];
+extern HullBuoyancyParams HullBuoyancyParamsTable[NUM_COURSES][NUM_WEATHERS];
 
 HullBuoyancyParams RewardStateHullBuoyancyParams = {1, 64, 24, 8, 0, 16, 5, 5, 15, 15, 5};
 
 // Vertical push from the wave zone: strength, speed range, zone range with its ramps
-s32 lbl_80690AC0 = 10;
-s32 lbl_80690AC4 = 3;
-s32 lbl_80690AC8 = 8;
-s32 lbl_80690ACC = 1;
-s32 lbl_80690AD0 = 3;
-s32 lbl_80690AD4 = 7;
-s32 lbl_80690AD8 = 9;
+s32 WaveLiftStrength = 10;
+s32 WaveLiftMinSpeed = 3;
+s32 WaveLiftFullSpeed = 8;
+s32 WaveLiftMinHeight = 1;
+s32 WaveLiftFullHeightLo = 3;
+s32 WaveLiftFullHeightHi = 7;
+s32 WaveLiftMaxHeight = 9;
 
 static s32 WaveBouncePhase[8];
 f32 HullBuoyancyForceTotal[8];
@@ -72,7 +72,7 @@ void InitWaterAndWaves(void) {
     if (CourseId >= NUM_COURSES || WeatherIndex >= NUM_WEATHERS) {
         CurrentHullBuoyancyParams = NULL;
     } else {
-        CurrentHullBuoyancyParams = &lbl_8016B1D4[CourseId][WeatherIndex];
+        CurrentHullBuoyancyParams = &HullBuoyancyParamsTable[CourseId][WeatherIndex];
     }
     if (NextGameState == 10) {
         CurrentHullBuoyancyParams = &RewardStateHullBuoyancyParams;
@@ -329,16 +329,16 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
                 p->vel.z += force * nz;
             }
             if (isCpuControlled == 0 && jetSki->buoyancyForceScale > 0.01f) {
-                if (lbl_80690ACC < zone && zone < lbl_80690AD8) {
-                    k = lbl_80690AC0 / 32.0f;
-                    if (zone < lbl_80690AD0) {
-                        k = k * (zone - lbl_80690ACC) / (lbl_80690AD0 - lbl_80690ACC);
-                    } else if (lbl_80690AD4 < zone) {
-                        k = k * (lbl_80690AD8 - zone) / (lbl_80690AD8 - lbl_80690AD4);
+                if (WaveLiftMinHeight < zone && zone < WaveLiftMaxHeight) {
+                    k = WaveLiftStrength / 32.0f;
+                    if (zone < WaveLiftFullHeightLo) {
+                        k = k * (zone - WaveLiftMinHeight) / (WaveLiftFullHeightLo - WaveLiftMinHeight);
+                    } else if (WaveLiftFullHeightHi < zone) {
+                        k = k * (WaveLiftMaxHeight - zone) / (WaveLiftMaxHeight - WaveLiftFullHeightHi);
                     }
-                    if (jetSki->hullSubstepSpeed > lbl_80690AC4) {
-                        if (jetSki->hullSubstepSpeed < lbl_80690AC8) {
-                            k = k * (jetSki->hullSubstepSpeed - lbl_80690AC4) / (lbl_80690AC8 - lbl_80690AC4);
+                    if (jetSki->hullSubstepSpeed > WaveLiftMinSpeed) {
+                        if (jetSki->hullSubstepSpeed < WaveLiftFullSpeed) {
+                            k = k * (jetSki->hullSubstepSpeed - WaveLiftMinSpeed) / (WaveLiftFullSpeed - WaveLiftMinSpeed);
                         }
                         p->vel.y += k;
                     }

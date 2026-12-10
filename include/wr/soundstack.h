@@ -16,7 +16,7 @@ typedef struct SndDataTable {
     SndDataEntry entries[1];
 } SndDataTable;
 
-extern SndDataTable* lbl_806912C0;
+extern SndDataTable* IntroVoicesTable;
 extern const u8 PitCrewFileLetters[9];
 
 void LoadSoundBanksToAram(void);
@@ -26,6 +26,6 @@ void SetWeatherSoundParams(u8* params);
 extern u8* MusicFileDefaultVolumes;
 extern s32 RaceMusicTrack; // the music stream of the race, or -1
 extern u8 MenuMusicTrackIdMaybe;
-extern u8* lbl_80691294;
+extern u8* BgmVolumeTables;
 
 #endif // WR_SOUNDSTACK_H

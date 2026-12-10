@@ -34,9 +34,9 @@ typedef struct FreeRoamMapBounds {
 } FreeRoamMapBounds;
 
 // Textures: pulsing icon colors, then the texcoords for the indexed quads
-static GXColor lbl_80690C08 = { 0x50, 0x50, 0x50, 0xFF };
-static GXColor lbl_80690C0C = { 0xFF, 0xC8, 0x00, 0xFF };
-static u8 lbl_80690C10[8] = { 0, 0, 0, 1, 1, 1, 1, 0 };
+static GXColor FreeRoamIconColorDim = { 0x50, 0x50, 0x50, 0xFF };
+static GXColor FreeRoamIconColorLit = { 0xFF, 0xC8, 0x00, 0xFF };
+static u8 FreeRoamQuadTexCoords[8] = { 0, 0, 0, 1, 1, 1, 1, 0 };
 
 static char* FreeRoamMapTplArray[9] = {
     "misc/map00.tpl", "misc/map01.tpl", "misc/map02.tpl", "misc/map03.tpl", "misc/map04.tpl",
@@ -62,12 +62,12 @@ static GXTexObj FreeRoamMapTexObjs[MAP_TEX_COUNT];
 
 // Globals are laid out in reverse declaration order.
 f32 PulseAnimStep;
-f32 lbl_80691C08;     // icon pulse, 0 to 1
-GXColor lbl_80691C04; // icon color
+f32 FreeRoamIconPulse; // 0 to 1
+GXColor FreeRoamIconColor;
 f32 FreeRoamMapIconRotDegrees;
-f32 lbl_80691BFC; // compass scroll
-s32 lbl_80691BF8; // overlay alpha step
-s32 lbl_80691BF4; // overlay alpha
+f32 FreeRoamCompassScroll;
+s32 FreeRoamOverlayAlphaStep;
+s32 FreeRoamOverlayAlpha;
 TEXPalettePtr FreeRoamMapTEXPalettePtr;
 FileContents FreeRoamMapTplFileContents;
 
@@ -88,10 +88,10 @@ void InitFreeRoamMap(void) {
     GXInitTexObjWrapMode(&FreeRoamMapTexObjs[MAP_TEX_ICON], GX_CLAMP, GX_CLAMP);
     GXInitTexObjWrapMode(&FreeRoamMapTexObjs[MAP_TEX_COMPASS1], GX_REPEAT, GX_CLAMP);
     GXInitTexObjWrapMode(&FreeRoamMapTexObjs[MAP_TEX_COMPASS2], GX_REPEAT, GX_CLAMP);
-    lbl_80691BF8 = 0;
-    lbl_80691BF4 = 0;
-    lbl_80691C04 = lbl_80690C08;
-    lbl_80691C08 = 0.0f;
+    FreeRoamOverlayAlphaStep = 0;
+    FreeRoamOverlayAlpha = 0;
+    FreeRoamIconColor = FreeRoamIconColorDim;
+    FreeRoamIconPulse = 0.0f;
     PulseAnimStep = 1.0f / 16;
 }
 
@@ -113,22 +113,22 @@ void UpdateFreeRoamMapIconRotation(void) {
 
     // Any d-pad direction toggles the overlay
     dpad = ButtonDownBitfield[0] & 0xF;
-    if (dpad != 0 && lbl_80691BF4 == 0) {
-        lbl_80691BF8 = 0x20;
+    if (dpad != 0 && FreeRoamOverlayAlpha == 0) {
+        FreeRoamOverlayAlphaStep = 0x20;
     }
-    if (dpad != 0 && lbl_80691BF4 == 0xFF) {
-        lbl_80691BF8 = -0x20;
+    if (dpad != 0 && FreeRoamOverlayAlpha == 0xFF) {
+        FreeRoamOverlayAlphaStep = -0x20;
     }
-    if (lbl_80691BF8 > 0) {
-        if (lbl_80691BF4 + lbl_80691BF8 < 0xFF) {
-            lbl_80691BF4 += lbl_80691BF8;
+    if (FreeRoamOverlayAlphaStep > 0) {
+        if (FreeRoamOverlayAlpha + FreeRoamOverlayAlphaStep < 0xFF) {
+            FreeRoamOverlayAlpha += FreeRoamOverlayAlphaStep;
         } else {
-            lbl_80691BF4 = 0xFF;
+            FreeRoamOverlayAlpha = 0xFF;
         }
-    } else if (lbl_80691BF4 + lbl_80691BF8 > 0) {
-        lbl_80691BF4 += lbl_80691BF8;
+    } else if (FreeRoamOverlayAlpha + FreeRoamOverlayAlphaStep > 0) {
+        FreeRoamOverlayAlpha += FreeRoamOverlayAlphaStep;
     } else {
-        lbl_80691BF4 = 0;
+        FreeRoamOverlayAlpha = 0;
     }
 
     forward.x = JetSkis[0].forwardDir.x;
@@ -142,15 +142,15 @@ void UpdateFreeRoamMapIconRotation(void) {
         }
         deg -= FreeRoamMapRotAdjusts[CourseId];
         FreeRoamMapIconRotDegrees = -deg;
-        lbl_80691BFC = 1.0f / 32 + deg / 360.0f;
+        FreeRoamCompassScroll = 1.0f / 32 + deg / 360.0f;
     }
 
-    inv = 1.0f - lbl_80691C08;
-    lbl_80691C04.r = lbl_80690C08.r * inv + lbl_80690C0C.r * lbl_80691C08;
-    lbl_80691C04.g = lbl_80690C08.g * inv + lbl_80690C0C.g * lbl_80691C08;
-    lbl_80691C04.b = lbl_80690C08.b * inv + lbl_80690C0C.b * lbl_80691C08;
-    lbl_80691C08 += PulseAnimStep;
-    if (lbl_80691C08 >= 1.0f || lbl_80691C08 <= 0.0f) {
+    inv = 1.0f - FreeRoamIconPulse;
+    FreeRoamIconColor.r = FreeRoamIconColorDim.r * inv + FreeRoamIconColorLit.r * FreeRoamIconPulse;
+    FreeRoamIconColor.g = FreeRoamIconColorDim.g * inv + FreeRoamIconColorLit.g * FreeRoamIconPulse;
+    FreeRoamIconColor.b = FreeRoamIconColorDim.b * inv + FreeRoamIconColorLit.b * FreeRoamIconPulse;
+    FreeRoamIconPulse += PulseAnimStep;
+    if (FreeRoamIconPulse >= 1.0f || FreeRoamIconPulse <= 0.0f) {
         PulseAnimStep = -PulseAnimStep;
     }
 }
@@ -193,7 +193,7 @@ void DrawFreeRoamMap(s32 y) {
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
-    color.a = lbl_80691BF4;
+    color.a = FreeRoamOverlayAlpha;
     GXSetNumChans(1);
     GXSetChanMatColor(GX_COLOR0A0, color);
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
@@ -207,7 +207,7 @@ void DrawFreeRoamMap(s32 y) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
     GXSetVtxDesc(GX_VA_TEX0, GX_INDEX8);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 0);
-    GXSetArray(GX_VA_TEX0, lbl_80690C10, 2);
+    GXSetArray(GX_VA_TEX0, FreeRoamQuadTexCoords, 2);
 
     // Background
     GXLoadTexObj(&FreeRoamMapTexObjs[MAP_TEX_BG], GX_TEXMAP0);
@@ -283,8 +283,8 @@ void DrawFreeRoamMap(s32 y) {
         iconY1 = bottom;
     }
 
-    color = lbl_80691C04;
-    color.a = lbl_80691BF4;
+    color = FreeRoamIconColor;
+    color.a = FreeRoamOverlayAlpha;
     GXSetChanMatColor(GX_COLOR0A0, color);
     GXLoadTexObj(&FreeRoamMapTexObjs[MAP_TEX_ICON], GX_TEXMAP0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -325,7 +325,7 @@ void DrawFreeRoamCompass(s32 y) {
     GXSetNumChans(0);
     GXSetNumTexGens(1);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
-    MTXTrans(texMtx, lbl_80691BFC, 0.0f, 0.0f);
+    MTXTrans(texMtx, FreeRoamCompassScroll, 0.0f, 0.0f);
     GXLoadTexMtxImm(texMtx, GX_TEXMTX0, GX_MTX2x4);
     GXSetNumTevStages(1);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);

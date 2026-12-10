@@ -33,7 +33,7 @@ typedef struct VoiceLineRange {
     s8 count;
 } VoiceLineRange;
 
-extern s32 lbl_8069072C;
+extern s32 OpeningVoiceVolume;
 
 // First voice line for each course; the line is picked from two
 static const u8 OpeningCourseLines[10] = { 0, 2, 4, 14, 6, 0, 10, 8, 12 };
@@ -80,7 +80,7 @@ void OpeningStateInit(void) {
 
     RaceStateInit();
     OpeningFadeOut = 0;
-    StreamAlloc(VoiceVolSetting * lbl_8069072C / 127);
+    StreamAlloc(VoiceVolSetting * OpeningVoiceVolume / 127);
     GetCourseSfxEnvIdsMaybe_8009b9e0(WeatherOrRaceIndex, &waves, &weather);
     OpeningVoiceLines[0] = -1;
     OpeningVoiceLines[1] = -1;
@@ -196,7 +196,7 @@ void OpeningStateUpdate(void) {
         } else {
             OpeningFadeOut = 255;
         }
-        SetStreamVolume((255 - OpeningFadeOut) * -(VoiceVolSetting * lbl_8069072C / 127) / 255);
+        SetStreamVolume((255 - OpeningFadeOut) * -(VoiceVolSetting * OpeningVoiceVolume / 127) / 255);
     }
     OpeningSkipTimer++;
     if (OpeningLineIdx <= 5 && OpeningLineTimer >= OpeningLineStartFrames[OpeningLineIdx] && IsStreamFinished() == 1) {
@@ -204,7 +204,7 @@ void OpeningStateUpdate(void) {
             line = OpeningVoiceLines[OpeningLineIdx];
             StreamDeactivate();
             if (line >= 0) {
-                entry = &lbl_806912C0->entries[line];
+                entry = &IntroVoicesTable->entries[line];
                 StreamOpen("sound/snddata.obj", entry->offset, entry->length, 0, 0x7F, 22050);
                 if (OpeningLineIdx == 4) {
                     SetStreamVolume(VoiceVolSetting * -104 / 127);

@@ -30,7 +30,7 @@ Mtx Player1JetSkiReflectionPartMtxs[20]; // set by wrjetskidraw
 void* JetSkiShadowTexData;
 GXColor WeatherClearColor; // copy clear color, set by wrWeather
 f32 lbl_80691DD4;
-f32 lbl_80691DD0; // scroll of the indirect texture in SetupJetSkiShadowDraw
+f32 JetSkiShadowIndTexScroll;
 TEXPalettePtr JetSkiShadowTpl;
 u16 JetSkiShadowTexSize;
 
@@ -44,7 +44,7 @@ void InitJetSkiShadow(void) {
         TEXGetGXTexObjFromPalette(JetSkiShadowTpl, &JetSkiShadowTplTexObjs[0], 0);
         TEXGetGXTexObjFromPalette(JetSkiShadowTpl, &JetSkiShadowTplTexObjs[1], 1);
         GXInitTexObjWrapMode(&JetSkiShadowTplTexObjs[0], GX_CLAMP, GX_CLAMP);
-        lbl_80691DD0 = 0.0f;
+        JetSkiShadowIndTexScroll = 0.0f;
         lbl_80691DD4 = 0.0f;
         if (CourseId == 4) { // Aspen Lake
             JetSkiShadowTexSize = 256;
@@ -221,5 +221,5 @@ void RenderP1JetSkiShadowTexture(void) {
                   savedViewport[5]);
     GXSetScissor(savedViewport[0], savedViewport[1], savedViewport[2], savedViewport[3]);
     GXSetProjectionv(savedProj);
-    lbl_80691DD0 += 0.005f;
+    JetSkiShadowIndTexScroll += 0.005f;
 }

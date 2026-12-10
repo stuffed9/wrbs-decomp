@@ -114,13 +114,13 @@ typedef struct JumpsObjectsBlockHeader {
 } JumpsObjectsBlockHeader;
 
 extern s16 NumJumpTypes;
-extern const s16 lbl_80171770[]; // nonzero if the course has jumps
-extern JumpDefinition lbl_8033C1CC[];
+extern const s16 CourseHasJumps[];
+extern JumpDefinition JumpDefinitions[];
 // The OBBs of breakable kinds 7, 6 and 2, and the extra one of course 3 on hard: separate objects (separate addresses)
-extern WorldOBB lbl_8033C3B8;
-extern WorldOBB lbl_8033C3F8;
-extern WorldOBB lbl_8033C438;
-extern WorldOBB lbl_8033C478;
+extern WorldOBB ObjectMesh1OBB;
+extern WorldOBB ObjectMesh17OBB;
+extern WorldOBB ObjectMesh3OBB;
+extern WorldOBB StrongwaterHardExtraOBB;
 extern StartLineCollisionInfo StartLineCollisionInfoPerCourse[][2];
 
 #include "wrSetCourseData.h"
@@ -644,7 +644,7 @@ void AddCourseOutBuoys_OuterRed(void) {
     if (GameKind_80690fe6 == 4) {
         def = OuterRedBuoys[CourseId][3];
     } else if (GameKind_80690fe6 == 5) {
-        def = lbl_802E0318;
+        def = OuterRedBuoysDolphinParkHard;
     } else {
         def = OuterRedBuoys[CourseId][CourseDifficulty];
     }
@@ -670,7 +670,7 @@ void InitCourseAABBListsAndStartGridSide(void) {
         CircuitInsideAreaAABBListPtr = CircuitInsideAreaAABBs[CourseId][CourseDifficulty];
         SectionAABBListPtr = SectionAABBs[CourseId][CourseDifficulty];
         if (GameKind_80690fe6 == 3) {
-            SlowdownDeformableObjectAABBListPtr = lbl_802E2EB4;
+            SlowdownDeformableObjectAABBListPtr = EmptyAABBList;
         } else {
             SlowdownDeformableObjectAABBListPtr = SlowdownDeformableObjectAABBs[CourseId][CourseDifficulty];
         }
@@ -1156,9 +1156,9 @@ void InitBreakables(void) {
             b->counter_0x56 = NumWorldOBBs;
             b->qv = &JumpGeometryQvStruct;
             if (b->type < NumJumpTypes) {
-                b->sizeOf0x60 = lbl_8033C1CC[b->type].numOBBs;
-                b->arr_0x60 = lbl_8033C1CC[b->type].obbs;
-                b->objIdx = lbl_8033C1CC[b->type].objIdx;
+                b->sizeOf0x60 = JumpDefinitions[b->type].numOBBs;
+                b->arr_0x60 = JumpDefinitions[b->type].obbs;
+                b->objIdx = JumpDefinitions[b->type].objIdx;
             } else {
                 b->sizeOf0x60 = 0;
                 b->arr_0x60 = NULL;
@@ -1167,7 +1167,7 @@ void InitBreakables(void) {
         } else if (b->kind == 2) {
             b->counter_0x56 = NumWorldOBBs;
             b->sizeOf0x60 = 1;
-            b->arr_0x60 = &lbl_8033C438;
+            b->arr_0x60 = &ObjectMesh3OBB;
             b->qv = &ObjectGeometryQvStruct;
             b->objIdx = 3;
         } else if (b->kind == 5) {
@@ -1177,13 +1177,13 @@ void InitBreakables(void) {
         } else if (b->kind == 6) {
             b->counter_0x56 = NumWorldOBBs;
             b->sizeOf0x60 = 1;
-            b->arr_0x60 = &lbl_8033C3F8;
+            b->arr_0x60 = &ObjectMesh17OBB;
             b->qv = &ObjectGeometryQvStruct;
             b->objIdx = 17;
         } else if (b->kind == 7) {
             b->counter_0x56 = NumWorldOBBs;
             b->sizeOf0x60 = 1;
-            b->arr_0x60 = &lbl_8033C3B8;
+            b->arr_0x60 = &ObjectMesh1OBB;
             b->qv = &ObjectGeometryQvStruct;
             b->objIdx = 1;
         } else if (b->kind == 9) {
@@ -1273,7 +1273,7 @@ void InitBreakables(void) {
     }
 
     if (CourseId == 3 && CourseDifficulty == 1) {
-        WorldOBBs[NumWorldOBBs] = lbl_8033C478;
+        WorldOBBs[NumWorldOBBs] = StrongwaterHardExtraOBB;
         NumWorldOBBs++;
     }
 }
@@ -1332,7 +1332,7 @@ void DecodeObjectCode(Breakable* b) {
 void LoadJumpsOldFile(void) {
     char filename[] = "Misc/JumpsOld.all";
 
-    if (IsStuntMode != 0 || (GameKind_80690fe6 != 4 && lbl_80171770[CourseId] == 0)) {
+    if (IsStuntMode != 0 || (GameKind_80690fe6 != 4 && CourseHasJumps[CourseId] == 0)) {
         return;
     }
     LoadFileAsync(filename, &courseEnvFileContents[9], &courseEnvFileInfo[9], LoadFileCallback);
@@ -1345,7 +1345,7 @@ void InitJumpQv(void) {
 
     PAD_STACK(0x10);
 
-    if (IsStuntMode != 0 || (GameKind_80690fe6 != 4 && lbl_80171770[CourseId] == 0)) {
+    if (IsStuntMode != 0 || (GameKind_80690fe6 != 4 && CourseHasJumps[CourseId] == 0)) {
         return;
     }
     offsets = (u32*)courseEnvFileContents[9].addr + 1;
@@ -1372,7 +1372,7 @@ void FreeJumpQv(void) {
         OSFreeToHeap(__OSCurrHeap, courseEnvFileContents[9].addr);
     }
     courseEnvFileContents[9].addr = NULL;
-    if (IsStuntMode != 0 || (GameKind_80690fe6 != 4 && lbl_80171770[CourseId] == 0)) {
+    if (IsStuntMode != 0 || (GameKind_80690fe6 != 4 && CourseHasJumps[CourseId] == 0)) {
         return;
     }
     if (JumpGeometryQvStruct.setupDLListP != NULL) {

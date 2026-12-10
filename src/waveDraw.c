@@ -135,14 +135,14 @@ extern s32 lbl_80691150;
 void InitWaterRadialGradientTex(void);
 void UpdateWaterRadialGradientTexIncremental(void);
 
-// The .bss of the water, from CurWaterGradient to lbl_8039E200 in the original's order: with all of it defined
+// The .bss of the water, from CurWaterGradient to EnvMapTexMtx in the original's order: with all of it defined
 // here the functions reach it from one pooled base.
 static WaterGradientParams CurWaterGradient;
 static u8 OverlayTexPatchSave[0x640];          // fabricated name: SaveOrRestoreStrongwaterKeepOverlayTexPatch's buffer
 static f32 WaterGradientDistTable[65][65];     // fabricated name: distance from the center
 GXTexObj ProjectedOverlayTexObj;
 Mtx WorldToCourseMapTexMtx;
-GXTexObj lbl_8039E034;
+GXTexObj WeatherWaterTexObj;
 GXTexObj EnvMapTexObj;
 GXTexObj ScreenCopyTexObj;
 GXTexObj WaterReflectionTexObj;
@@ -153,7 +153,7 @@ Mtx WaterReflectionViewMtx;
 Mtx WorldYToHeightRampTexMtx;
 Mtx WorldYToHeightRampTexMtx_Bias5;
 Mtx WorldXZToWavePatchUVTexMtx;
-Mtx lbl_8039E200 ATTRIBUTE_ALIGN(32);
+Mtx EnvMapTexMtx ATTRIBUTE_ALIGN(32);
 GXTexObj WaterGradientTexObj; // fabricated name
 
 // An RGBA8 texture laid over the course, sampled by world position
@@ -271,8 +271,8 @@ void InitWaterRendering(void) {
         if (WaterGradientTexBuffers[1] == NULL) {
             WaterGradientTexBuffers[1] = OSAllocFromHeap(__OSCurrHeap, 0x10000);
         }
-        TEXGetGXTexObjFromPalette(WeatherWaterTexPalette, &lbl_8039E034, 0);
-        GXInitTexObjWrapMode(&lbl_8039E034, GX_CLAMP, GX_CLAMP);
+        TEXGetGXTexObjFromPalette(WeatherWaterTexPalette, &WeatherWaterTexObj, 0);
+        GXInitTexObjWrapMode(&WeatherWaterTexObj, GX_CLAMP, GX_CLAMP);
         TEXGetGXTexObjFromPalette(WaterTexPalette, &EnvMapTexObj, 10);
         GXInitTexObjWrapMode(&EnvMapTexObj, GX_MIRROR, GX_MIRROR);
         GXInitTexObj(&ScreenCopyTexObj, XfbB, pRenderMode->fbWidth, pRenderMode->efbHeight, GX_TF_RGB565, GX_CLAMP,
@@ -527,15 +527,15 @@ void UpdateWaterTexGenMatrices(void) {
     WorldXZToWavePatchUVTexMtx[1][3] = sz * -WavePatchArray[PlayerWindowToRender].minZ;
     WorldXZToWavePatchUVTexMtx[2][0] = WorldXZToWavePatchUVTexMtx[2][1] = WorldXZToWavePatchUVTexMtx[2][2] = WorldXZToWavePatchUVTexMtx[2][3] = 0.0f;
 
-    lbl_8039E200[0][0] = 0.5f * CurViewMtx[0][0];
-    lbl_8039E200[0][1] = 0.5f * CurViewMtx[0][1] + 0.2f * CurViewMtx[2][0];
-    lbl_8039E200[0][2] = 0.5f * CurViewMtx[0][2];
-    lbl_8039E200[0][3] = 0.5f + JetSkis[0].position.x / 10000.0f;
-    lbl_8039E200[1][0] = 0.5f * CurViewMtx[1][0];
-    lbl_8039E200[1][1] = 0.5f * CurViewMtx[1][1] + 0.2f * CurViewMtx[2][2];
-    lbl_8039E200[1][2] = 0.5f * CurViewMtx[1][2];
-    lbl_8039E200[1][3] = 0.5f + JetSkis[0].position.z / 10000.0f;
-    lbl_8039E200[2][0] = lbl_8039E200[2][1] = lbl_8039E200[2][2] = lbl_8039E200[2][3] = 0.0f;
+    EnvMapTexMtx[0][0] = 0.5f * CurViewMtx[0][0];
+    EnvMapTexMtx[0][1] = 0.5f * CurViewMtx[0][1] + 0.2f * CurViewMtx[2][0];
+    EnvMapTexMtx[0][2] = 0.5f * CurViewMtx[0][2];
+    EnvMapTexMtx[0][3] = 0.5f + JetSkis[0].position.x / 10000.0f;
+    EnvMapTexMtx[1][0] = 0.5f * CurViewMtx[1][0];
+    EnvMapTexMtx[1][1] = 0.5f * CurViewMtx[1][1] + 0.2f * CurViewMtx[2][2];
+    EnvMapTexMtx[1][2] = 0.5f * CurViewMtx[1][2];
+    EnvMapTexMtx[1][3] = 0.5f + JetSkis[0].position.z / 10000.0f;
+    EnvMapTexMtx[2][0] = EnvMapTexMtx[2][1] = EnvMapTexMtx[2][2] = EnvMapTexMtx[2][3] = 0.0f;
 
     SetXZTexMtx(WorldToCourseMapTexMtx, CourseBounds[CourseId].minX, CourseBounds[CourseId].maxX, CourseBounds[CourseId].minZ,
                 CourseBounds[CourseId].maxZ);
@@ -1459,7 +1459,7 @@ void SetupWaterSurfaceDraw(void) {
         GXLoadTexObj(&flatTex, GX_TEXMAP2);
     }
     GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP4);
-    GXLoadTexObj(&lbl_8039E034, GX_TEXMAP5);
+    GXLoadTexObj(&WeatherWaterTexObj, GX_TEXMAP5);
     if (useAltOverlay) {
         GXLoadTexObj(&flatTex, GX_TEXMAP6);
     } else {

@@ -187,10 +187,10 @@ static const f32 SideSlipGainMax[8] = {0.1015f, 0.1015f, 0.1015f, 0.1015f, 0.101
 
 static const f32 CpuSideSlipGain[8] = {0.2022f, 0.11f, 0.2022f, 0.17f, 0.2022f, 0.2022f, 0.15f, 0.17f};
 
-// Times lbl_801722E8, the stun frames per unit of a hit by another jet ski
-static const f32 lbl_801722C8[8] = {0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f};
+// Times HitStunFramesPerImpact, the stun frames per unit of a hit by another jet ski
+static const f32 HitStunScale[8] = {0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f};
 
-static const f32 lbl_801722E8[8] = {5.0f, 5.0f, 5.0f, 5.0f, 5.0f, 5.0f, 5.0f, 5.0f};
+static const f32 HitStunFramesPerImpact[8] = {5.0f, 5.0f, 5.0f, 5.0f, 5.0f, 5.0f, 5.0f, 5.0f};
 
 static const s32 lbl_80172308[8] = {40, 40, 40, 40, 40, 40, 40, 40};
 

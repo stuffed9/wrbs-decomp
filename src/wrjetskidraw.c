@@ -79,7 +79,7 @@ u32 GXPosMtxIds[10] = {
     GX_PNMTX0, GX_PNMTX1, GX_PNMTX2, GX_PNMTX3, GX_PNMTX4, GX_PNMTX5, GX_PNMTX6, GX_PNMTX7, GX_PNMTX8, GX_PNMTX9,
 };
 
-Mtx lbl_8033C968 = {
+Mtx JetSkiMapIdentityMtx = {
     { 1.0f, 0.0f, 0.0f, 0.0f },
     { 0.0f, 1.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 1.0f, 0.0f },
@@ -938,7 +938,7 @@ void initJetDolphin(void) {
                 continue;
             }
             // lod 3 and the night races
-            lbl_80691324 = (lod == 3 || (CourseId == 2 || (CourseId == 6 && WeatherIndex == 16) ||
+            JetSkiNoProjectedOverlay = (lod == 3 || (CourseId == 2 || (CourseId == 6 && WeatherIndex == 16) ||
                                          (CourseId == 3 && WeatherIndex == 19)))
                                ? 1
                                : 0;
@@ -985,7 +985,7 @@ void InitJetSkiModelsMultiOrReward(void) {
         JetSkis[i].riderVertViewPos = NULL;
         JetSkis[i].numRiderVerts = 0;
     }
-    lbl_80691324 = 1;
+    JetSkiNoProjectedOverlay = 1;
     QvLoadMode = QV_MODE_JETSKI;
     firstLod = (NumHumanPlayers == 2 || NextGameState == 10) ? 0 : 1;
     for (i = 0; i < NumCharactersInRace; i++) {
@@ -1396,7 +1396,7 @@ void LoadMenuJetSkiModel(void) {
     u16 idx;
 
     QvLoadMode = QV_MODE_JETSKI;
-    lbl_80691324 = 1;
+    JetSkiNoProjectedOverlay = 1;
     qv = JetSkis[0].qvStructs;
     idx = JetSkis[0].character * 4;
     memset(qv, 0, 3 * sizeof(QvStruct));
@@ -1552,7 +1552,7 @@ void DrawJetSkiLod0(void) {
         } else {
             GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
             GXLoadNrmMtxImm3x3(ViewNrmMtxPerWindow[DrawJetSkiCharIdx], GX_PNMTX0);
-            PSMTXConcat(WorldToCourseMapTexMtx, lbl_8033C968, JetSkiPartMapTexMtxs[i]);
+            PSMTXConcat(WorldToCourseMapTexMtx, JetSkiMapIdentityMtx, JetSkiPartMapTexMtxs[i]);
             MTXMul(JetSkiSpecTexMtx, ViewNrmMtxPerWindow[DrawJetSkiCharIdx], JetSkiPartSpecTexMtxs[i]);
         }
     }
@@ -2529,7 +2529,7 @@ void DrawRiderOnDolphin(void) {
         } else {
             GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
             GXLoadNrmMtxImm3x3(ViewNrmMtxPerWindow[DrawJetSkiCharIdx], GX_PNMTX0);
-            PSMTXConcat(WorldToCourseMapTexMtx, lbl_8033C968, JetSkiPartMapTexMtxs[j]);
+            PSMTXConcat(WorldToCourseMapTexMtx, JetSkiMapIdentityMtx, JetSkiPartMapTexMtxs[j]);
             MTXMul(JetSkiSpecTexMtx, ViewNrmMtxPerWindow[DrawJetSkiCharIdx], JetSkiPartSpecTexMtxs[j]);
         }
     }

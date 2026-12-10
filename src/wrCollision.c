@@ -32,10 +32,10 @@ extern StartLineCollisionInfo StartLineCollisionInfoPerCourse[][2];
 
 s8 WallHitPredictedAhead[8];
 
-// TODO: name these two. The first is set per course from lbl_802C9968 and read by wrjetski.c; the second is the
-// share of a push that goes to the jet ski when it hits a buoy or a breakable (the rest moves the object)
-f32 lbl_806908B8 = 1.0f;
-f32 lbl_806908BC = 0.3f;
+// The speed factor on the course ground, set per course from CourseGroundSpeedFactors, read by wrjetski.c.
+// The share of a push that goes to the jet ski when it hits a buoy or a breakable (the rest moves the object).
+f32 CourseGroundSpeedFactor = 1.0f;
+f32 ObjectPushJetSkiShare = 0.3f;
 
 s8 StrongwaterKeepWindowBroken;
 WallGridHeader* WallGrid;
@@ -54,7 +54,7 @@ f32 StartLinePoleRadius;
 f32 JetSkiStartLinePoleCollisionDistSqr;
 f32 JetSkiBuoyCollisionDistSqr;
 
-static f32 lbl_802C9968[10] = {
+static f32 CourseGroundSpeedFactors[10] = {
     0.05f, 0.1f, 0.25f, 0.08f, 0.08f, 0.25f, 0.15f, 0.18f, 0.8f, 0.25f,
 };
 
@@ -133,7 +133,7 @@ void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
     TerrainTriangles = (TerrainTriangle*)((u8*)grid + prims);
     TerrainGridIndexList = (u16*)((u8*)grid + lists);
     TerrainGridCells = (u16*)((u8*)grid + cells);
-    lbl_806908B8 = lbl_802C9968[CourseId];
+    CourseGroundSpeedFactor = CourseGroundSpeedFactors[CourseId];
 }
 
 void AppendRecPipesToWorldOBBs(RecPipesHeader* block, WorldOBB* obbs, s16* numObbs, s16 maxObbs) {
@@ -753,7 +753,7 @@ void CollideProbeWithBuoys(JetSki* jetSki, JetSkiCollisionProbes* probe) {
             dy = 0.0f;
             dz *= inv;
             pen = (JETSKI_SPHERE_RADIUS + BuoyRadius) - dist;
-            share = pen * lbl_806908BC;
+            share = pen * ObjectPushJetSkiShare;
             pen -= share;
             px = share * dx;
             py = share * dy;
@@ -1424,7 +1424,7 @@ void CollideProbeWithBreakableSpheres(s16 playerId, JetSki* jetSki, JetSkiCollis
             t = pen;
         } else {
             jetSki->impactSfxMaybe = breakable->kind == 9 ? 0xA6 : 0xD;
-            t = pen * lbl_806908BC;
+            t = pen * ObjectPushJetSkiShare;
             pen -= t;
             vx = pen * dx;
             vy = pen * dy;

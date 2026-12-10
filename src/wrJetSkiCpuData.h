@@ -101,13 +101,13 @@ static const f32 CpuFinishThrottleByDifficultyAndCharacterMaybe[3][8] = {
 };
 
 // Added to the throttle once the late boost countdown ends, for [difficulty]
-static const f32 lbl_8016E83C[3] = {0.02f, 0.04f, 0.01f};
+static const f32 LateBoostThrottleBonus[3] = {0.02f, 0.04f, 0.01f};
 
 // Seconds to the next racer's turn when state 10 hands over, for [course]
-static const f32 lbl_8016E848[10] = {12.0f, 12.0f, 12.0f, 13.5f, 12.0f, 12.0f, 15.5f, 12.0f, 13.5f, 12.0f};
+static const f32 CpuStartDelaySecs[10] = {12.0f, 12.0f, 12.0f, 13.5f, 12.0f, 12.0f, 15.5f, 12.0f, 13.5f, 12.0f};
 
 // Announcer timings, in seconds, for [course]; used by wrReward.c
-const f32 lbl_8016E870[10][9] = {
+const f32 RewardVoiceLineTimes[10][9] = {
     {6.6f, 8.572f, 12.587f, 15.568f, 20.047f, 23.045f, 26.418f, 29.419f, 35.036f},
     {6.6f, 8.572f, 12.587f, 15.568f, 20.047f, 23.045f, 26.418f, 29.419f, 35.036f},
     {6.6f, 8.572f, 12.587f, 15.568f, 20.047f, 23.045f, 26.418f, 29.419f, 35.036f},

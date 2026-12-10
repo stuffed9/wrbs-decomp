@@ -42,13 +42,13 @@
 
 #include "wrjetskiData.h"
 
-// TODO: name these two. Frames of grace left after surfacing from a dive, and the frames spent diving
-static s16 lbl_80620278[MAX_RACERS];
-static s16 lbl_80620288[MAX_RACERS];
+// Frames of grace left after surfacing from a dive, and the frames spent diving
+static s16 SubmergedDiveGraceFrames[MAX_RACERS];
+static s16 SubmergedDiveFrames[MAX_RACERS];
 static Vec HullPrevPosScratch[NUM_HULL_POINTS];
 JetSki JetSkis[MAX_RACERS];
 s16 IsMeterTurboActive[MAX_RACERS];
-s16 lbl_80629018[MAX_RACERS]; // TODO: name. The last air trick (dive state 3, 4 or 5), for the landing bonus
+s16 LastDiveTrick[MAX_RACERS]; // The last air trick (dive state 3, 4 or 5), for the landing bonus
 
 // Crash thresholds for [racer], copied from DefaultImpactThresholds
 f32 ImpactThresholdsYellowRedBuoysAndBreakables[MAX_RACERS] = {5.0f, 6.0f, 5.9f, 5.5f, 5.0f, 6.0f, 5.9f, 5.5f};
@@ -265,7 +265,7 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     if (jetSki->numFramesAccelOnGround >= 40) {
         t = jetSki->baseSpeedFactor;
     } else if (0.0f != jetSki->impactMagWithCourseGround) {
-        t = lbl_806908B8 * jetSki->baseSpeedFactor;
+        t = CourseGroundSpeedFactor * jetSki->baseSpeedFactor;
     } else {
         if (jetSki->hullSubstepSpeed >= KMH(100.0f)) {
             t = jetSki->turboEffectModifier * jetSki->maxSpeedModifier;
@@ -1119,10 +1119,10 @@ void CollideRacersWithEachOther(void) {
                                     push = 0.3f * (24.0f - dist);
                                 }
                                 if (a->impactStunFramesMaybe == 0) {
-                                    a->impactStunFramesMaybe = a->impactMagWithOtherJetSki * (lbl_801722C8[a->committedCharacter] * lbl_801722E8[a->character]);
+                                    a->impactStunFramesMaybe = a->impactMagWithOtherJetSki * (HitStunScale[a->committedCharacter] * HitStunFramesPerImpact[a->character]);
                                 }
                                 if (b->impactStunFramesMaybe == 0) {
-                                    b->impactStunFramesMaybe = b->impactMagWithOtherJetSki * (lbl_801722C8[b->committedCharacter] * lbl_801722E8[b->character]);
+                                    b->impactStunFramesMaybe = b->impactMagWithOtherJetSki * (HitStunScale[b->committedCharacter] * HitStunFramesPerImpact[b->character]);
                                 }
                                 if (a->isCpuControlled || b->isCpuControlled) {
                                     push *= 0.25f;
@@ -1747,28 +1747,28 @@ void UpdateJetSkiAfterMove(s32 racer) {
             if ((fell = ((jetSki->anim == ANIM_GET_UP_FAST || jetSki->anim == ANIM_GET_UP_STRUGGLE) && jetSki->getUpStruggleFlagMaybe == 0) ||
                    jetSki->anim == ANIM_FALLEN || jetSki->capsizeTimerMaybe != 0 || jetSki->trickLandCelebrateStateMaybe != 2)) {
                 jetSki->trickState = 8;
-                lbl_80629018[racer] = 0;
+                LastDiveTrick[racer] = 0;
             } else {
                 if ((fell = ((jetSki->anim == ANIM_GET_UP_FAST || jetSki->anim == ANIM_GET_UP_STRUGGLE) && jetSki->getUpStruggleFlagMaybe == 1) ||
                        jetSki->anim == ANIM_HOLD_ON || jetSki->crashPendingMaybe != 0)) {
                     jetSki->trickState = 7;
-                    lbl_80629018[racer] = 0;
+                    LastDiveTrick[racer] = 0;
                 } else {
                     jetSki->trickState = 6;
                     jetSki->airSpinAmountMaybe *= jetSki->upDir.y;
-                    if (lbl_80629018[racer] == 3) {
+                    if (LastDiveTrick[racer] == 3) {
                         if (jetSki->airSpinAmountMaybe > 150.0f) {
                             bonus = 105;
                         } else {
                             bonus = 30;
                         }
-                    } else if (lbl_80629018[racer] == 4) {
+                    } else if (LastDiveTrick[racer] == 4) {
                         if (jetSki->airSpinAmountMaybe > 150.0f) {
                             bonus = 105;
                         } else {
                             bonus = 30;
                         }
-                    } else if (lbl_80629018[racer] == 5) {
+                    } else if (LastDiveTrick[racer] == 5) {
                         if (jetSki->airSpinAmountMaybe > 150.0f) {
                             bonus = 105;
                         } else {
@@ -1776,7 +1776,7 @@ void UpdateJetSkiAfterMove(s32 racer) {
                         }
                     }
                     AddTurboMeter(racer, bonus);
-                    lbl_80629018[racer] = 0;
+                    LastDiveTrick[racer] = 0;
                     if (racer == 0 && GameKind_80690fe6 == 2 && bonus != 0) {
                         QueueVoiceSfx(0x12, 0, 7, 0, 0, 0);
                     }
@@ -1804,35 +1804,35 @@ void UpdateJetSkiAfterMove(s32 racer) {
             } else {
                 if (jetSki->diveState == 2) {
                     jetSki->trickState = 3;
-                    lbl_80629018[racer] = 3;
+                    LastDiveTrick[racer] = 3;
                 } else if (jetSki->diveState == 1) {
                     jetSki->trickState = 4;
-                    lbl_80629018[racer] = 4;
+                    LastDiveTrick[racer] = 4;
                 } else if (jetSki->diveState == 4) {
                     jetSki->trickState = 5;
-                    lbl_80629018[racer] = 5;
+                    LastDiveTrick[racer] = 5;
                 } else if (jetSki->diveState == 3 && jetSki->numSubmergedHullPoints == NUM_HULL_POINTS) {
                     jetSki->trickState = 11;
-                    lbl_80620278[racer] = 6;
-                    if (lbl_80620288[racer] % 15 == 0) {
+                    SubmergedDiveGraceFrames[racer] = 6;
+                    if (SubmergedDiveFrames[racer] % 15 == 0) {
                         AddTurboMeter(racer, 15);
                     }
-                    lbl_80620288[racer]++;
-                } else if (jetSki->diveState == 3 && lbl_80620278[racer] != 0) {
+                    SubmergedDiveFrames[racer]++;
+                } else if (jetSki->diveState == 3 && SubmergedDiveGraceFrames[racer] != 0) {
                     jetSki->trickState = 11;
-                    lbl_80620278[racer]--;
-                    if (lbl_80620288[racer] % 15 == 0) {
+                    SubmergedDiveGraceFrames[racer]--;
+                    if (SubmergedDiveFrames[racer] % 15 == 0) {
                         AddTurboMeter(racer, 15);
                     }
-                    lbl_80620288[racer]++;
+                    SubmergedDiveFrames[racer]++;
                 } else if (jetSki->numSubmergedHullPoints == NUM_HULL_POINTS && jetSki->diveFrameCounter > 5 &&
                            (jetSki->input.held & PAD_TRIGGER_L) && (jetSki->input.held & PAD_TRIGGER_R)) {
                     jetSki->trickState = 26;
                 } else if (jetSki->anim != ANIM_HEEL_CLICKER && !(jetSki->anim == ANIM_LEFT_CANCAN || jetSki->anim == ANIM_RIGHT_CANCAN || jetSki->anim == ANIM_NACNAC || jetSki->anim == ANIM_COWBOY ||
                                               jetSki->anim == ANIM_BULLET || jetSki->anim == ANIM_SUPERMAN || jetSki->anim == ANIM_FLIP_SUB)) {
                     jetSki->trickState = 0;
-                    lbl_80620278[racer] = 0;
-                    lbl_80620288[racer] = 0;
+                    SubmergedDiveGraceFrames[racer] = 0;
+                    SubmergedDiveFrames[racer] = 0;
                 }
             }
         }
@@ -1860,7 +1860,7 @@ void InitJetSkis(void) {
     }
     for (i = 0; i < MAX_RACERS; i++) {
         IsMeterTurboActive[i] = 0;
-        lbl_80629018[i] = 0;
+        LastDiveTrick[i] = 0;
     }
     for (i = NumCharactersInRace - 1; i >= 0; i--) {
         GetJetSkiStartMatrix(i, m);
@@ -1878,8 +1878,8 @@ void InitJetSkis(void) {
         Cameras[i].jetSkiForward.z = JetSkis[i].forwardDir.z;
     }
     for (i = 0; i < MAX_RACERS; i++) {
-        lbl_80620278[i] = 0;
-        lbl_80620288[i] = 0;
+        SubmergedDiveGraceFrames[i] = 0;
+        SubmergedDiveFrames[i] = 0;
     }
 }
 

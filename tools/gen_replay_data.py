@@ -64,6 +64,19 @@ def shots(dol, addr, n, indent=""):
     return [indent + shot(dol.read(addr + k * SHOT, SHOT)) for k in range(n)]
 
 
+# IntroCamShotLists[course][group]: the group is the racer's starting rank (first, 2nd to 7th, last).
+# Row 9 is Lost Temple Lagoon on Hard and Expert.
+INTRO_ROWS = [
+    "DolphinPark", "LostTemple", "OceanCity", "Strongwater", "AspenLake",
+    "Stadium", "LaRazza", "SouthernIsland", "ArcticBay", "LostTempleHardExpert",
+]
+INTRO_GROUPS = ["First", "Middle", "Last"]
+
+
+def intro_list_name(i):
+    return "IntroCamShots%s_%s" % (INTRO_ROWS[i // 3], INTRO_GROUPS[i % 3])
+
+
 def main():
     dol = Dol(DOL)
     out = []
@@ -105,7 +118,7 @@ def main():
     assert nonzero == LISTS, "pointer table differs from LISTS"
     for i, addr in enumerate(LISTS):
         n = counts[i]
-        header(addr, "static CameraShot lbl_%08X[%d]" % (addr, n))
+        header(addr, "static CameraShot %s[%d]" % (intro_list_name(i), n))
         out += shots(dol, addr, n)
         out += ["};", ""]
         pos += n * SHOT
@@ -118,7 +131,7 @@ def main():
 
     header(LISTS_ADDR, "static CameraShot* IntroCamShotLists[11][3]")
     for c in range(11):
-        out.append("    { %s }," % ", ".join(("lbl_%08X" % p) if p else "NULL" for p in ptrs[c * 3 : c * 3 + 3]))
+        out.append("    { %s }," % ", ".join(intro_list_name(LISTS.index(p)) if p else "NULL" for p in ptrs[c * 3 : c * 3 + 3]))
     out += ["};", ""]
     pos += 33 * 4
     assert pos == END, "ends at 0x%X, expected 0x%X" % (pos, END)

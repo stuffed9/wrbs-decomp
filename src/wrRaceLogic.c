@@ -1486,7 +1486,7 @@ void UpdatePlayerRaceProgress(s16 player) {
                         CurrentLapRecordMs = ctx->bestLapTimeMs;
                         NewLapRecordThisFrame = 1;
                         if (GameKind_80690fe6 == 1 && ctx->currentLap < NumLaps) {
-                            lbl_806919EE = 1;
+                            TimeTrialLapRecordSet = 1;
                         }
                         if (ctx->currentLap < NumLaps) {
                             if (GameKind_80690fe6 == 1) {

@@ -46,7 +46,7 @@ static Vec RainPrevCamPos;
 static Vec RainPrevCamRight;
 static Vec RainPrevCamUp;
 
-extern TEXPalettePtr lbl_806911D0; // warp textures of the droplets
+extern TEXPalettePtr RainDropletWarpTexPalette;
 extern f32 RainSpawnRateMaybe;
 extern f32 RainSpawnAccumulatorMaybe;
 extern s8 UnusedRainFlagMaybe;
@@ -71,16 +71,16 @@ void InitRainDroplets(void) {
         RainDropletSlots[i].active = 0;
     }
     if (KeepCourseDataLoadedMaybe != 1) {
-        lbl_806911D0 = CopyARAMToSRAM(TextureBinAramFiles[6].aramAddr, TextureBinAramFiles[6].length);
-        UnpackTexPalette(lbl_806911D0);
+        RainDropletWarpTexPalette = CopyARAMToSRAM(TextureBinAramFiles[6].aramAddr, TextureBinAramFiles[6].length);
+        UnpackTexPalette(RainDropletWarpTexPalette);
     }
 }
 
 void FreeRainDroplets(void) {
-    if (lbl_806911D0 != NULL) {
-        TEXReleasePalette(&lbl_806911D0);
+    if (RainDropletWarpTexPalette != NULL) {
+        TEXReleasePalette(&RainDropletWarpTexPalette);
     }
-    lbl_806911D0 = NULL;
+    RainDropletWarpTexPalette = NULL;
 }
 
 void ClearRainDroplets(void) {
@@ -283,7 +283,7 @@ void DrawRainDropletDistortion(void) {
     for (i = 0; i < NUM_RAIN_DROPLETS; i++) {
         droplet = &RainDropletSlots[i];
         if (droplet->active) {
-            TEXGetGXTexObjFromPalette(lbl_806911D0, &RainDropletWarpTexObj, droplet->warpTexIndex);
+            TEXGetGXTexObjFromPalette(RainDropletWarpTexPalette, &RainDropletWarpTexObj, droplet->warpTexIndex);
             GXLoadTexObj(&droplet->screenTex, GX_TEXMAP0);
             GXLoadTexObj(&RainDropletWarpTexObj, GX_TEXMAP1);
             RainDropletIndTexMtx[0][0] = RainDropletIndTexMtx[1][1] = 0.5f * droplet->framesLeft / droplet->lifetime;

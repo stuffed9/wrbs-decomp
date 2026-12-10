@@ -417,7 +417,7 @@ void DrawCourseGeometry(void) {
     CurScenePtr = scene;
     CurTexPalette = CourseSceneQvStruct[sceneIdx].texPalette;
     GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
-    GXLoadTexMtxImm(lbl_8039E200, GX_TEXMTX5, GX_MTX2x4);
+    GXLoadTexMtxImm(EnvMapTexMtx, GX_TEXMTX5, GX_MTX2x4);
     GXLoadTexMtxImm(WorldYToHeightRampTexMtx_Bias5, GX_TEXMTX6, GX_MTX2x4);
     GXLoadTexMtxImm(WorldXZToWavePatchUVTexMtx, GX_TEXMTX7, GX_MTX2x4);
     GXSetChanAmbColor(GX_COLOR0A0, WhiteColor);

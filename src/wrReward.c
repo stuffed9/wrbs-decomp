@@ -24,12 +24,12 @@
 // announcer voice lines, or the "championship lost" screen. The overlay draws the texts from a TPL.
 
 // Frame at which each reward step starts, by difficulty (5 steps), and when the lost screen ends
-u32 lbl_802E4CA8[3][5] = {
+u32 RewardStepFrames[3][5] = {
     { 0x1C2, 0x276, 0x384, 0x4BF, 0x564 },
     { 0x1C2, 0x276, 0x384, 0x4BF, 0x564 },
     { 0x1C2, 0x276, 0x384, 0x4BF, 0x564 },
 };
-u32 lbl_802E4CE4[3][2] = {
+u32 RewardLostStepFrames[3][2] = {
     { 0x96, 0x258 },
     { 0x96, 0x258 },
     { 0x96, 0x258 },
@@ -46,10 +46,10 @@ u8 NewBestChampRank;
 u32* RewardStepFrameTable;
 s32 RewardStepCount;
 s8 PodiumCharacters[3];
-s32 lbl_80691A4C;
-s32 lbl_80691A48;
-s32 lbl_80691A44;
-s32 lbl_80691A40;
+s32 SavedPlayerAccelSpeed;
+s32 SavedPlayerLooseTight;
+s32 SavedPlayerColorIdx;
+s32 SavedPlayerCharacter;
 
 static void RewardOverlayFree(void);
 static void RewardOverlayUpdate(void);
@@ -67,20 +67,20 @@ void RewardStateInit(void) {
             PodiumCharacters[ChampionshipStandings[GameKind.difficulty][i]] = JetSkis[i].character;
         }
     }
-    lbl_80691A40 = JetSkis[0].character;
-    lbl_80691A44 = JetSkis[0].customColorIdx;
-    lbl_80691A48 = JetSkis[0].looseTight;
-    lbl_80691A4C = JetSkis[0].accelSpeed;
+    SavedPlayerCharacter = JetSkis[0].character;
+    SavedPlayerColorIdx = JetSkis[0].customColorIdx;
+    SavedPlayerLooseTight = JetSkis[0].looseTight;
+    SavedPlayerAccelSpeed = JetSkis[0].accelSpeed;
     RaceStateInit();
     RaceControlModeMaybe = 0;
     if (ChampionshipLost != 0) {
         PlayMusicStream(0x1E, -1, 0, 1);
-        RewardStepFrameTable = lbl_802E4CE4[CourseDifficulty];
+        RewardStepFrameTable = RewardLostStepFrames[CourseDifficulty];
         RewardStepCount = 1;
     } else {
         PlayMusicStream(0x18, -1, 0, 0);
-        QueueVoiceSfx(0x2C, GameKind.difficulty, 0xFFFF, 30.0f * lbl_8016E870[CourseId][0], 0, 0x14);
-        RewardStepFrameTable = lbl_802E4CA8[CourseDifficulty];
+        QueueVoiceSfx(0x2C, GameKind.difficulty, 0xFFFF, 30.0f * RewardVoiceLineTimes[CourseId][0], 0, 0x14);
+        RewardStepFrameTable = RewardStepFrames[CourseDifficulty];
         RewardStepCount = 4;
         for (j = 2; j >= 0; j--) {
             PAD_STACK(8);
@@ -90,10 +90,10 @@ void RewardStateInit(void) {
             if ((u32)c >= 8) {
                 character = 7;
             }
-            QueueVoiceSfx(0x2D, j, 0xFFFE - k * 2, 30.0f * lbl_8016E870[CourseId][k * 2 + 2], 0, 0x14);
-            QueueVoiceSfx(CharacterNameVoices[character], 0, 0xFFFD - k * 2, 30.0f * lbl_8016E870[CourseId][k * 2 + 3], 0, 0x14);
+            QueueVoiceSfx(0x2D, j, 0xFFFE - k * 2, 30.0f * RewardVoiceLineTimes[CourseId][k * 2 + 2], 0, 0x14);
+            QueueVoiceSfx(CharacterNameVoices[character], 0, 0xFFFD - k * 2, 30.0f * RewardVoiceLineTimes[CourseId][k * 2 + 3], 0, 0x14);
         }
-        QueueVoiceSfx(0x2E, 0, 0xFFF7, 30.0f * lbl_8016E870[CourseId][8], 0, 0x14);
+        QueueVoiceSfx(0x2E, 0, 0xFFF7, 30.0f * RewardVoiceLineTimes[CourseId][8], 0, 0x14);
     }
     SndVolume(0, 0, 4);
 }
@@ -102,10 +102,10 @@ void RewardStateEnd(void) {
     WeatherOrRaceIndex = 0;
     DefaultStateEnd();
     RewardOverlayFree();
-    JetSkis[0].character = lbl_80691A40;
-    JetSkis[0].customColorIdx = lbl_80691A44;
-    JetSkis[0].looseTight = lbl_80691A48;
-    JetSkis[0].accelSpeed = lbl_80691A4C;
+    JetSkis[0].character = SavedPlayerCharacter;
+    JetSkis[0].customColorIdx = SavedPlayerColorIdx;
+    JetSkis[0].looseTight = SavedPlayerLooseTight;
+    JetSkis[0].accelSpeed = SavedPlayerAccelSpeed;
     SndSilence();
     MenuMusicTrackIdMaybe = 0;
 }

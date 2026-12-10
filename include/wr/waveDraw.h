@@ -40,7 +40,7 @@ extern Mtx WorldToCourseMapTexMtx;
 extern Mtx WaterReflectionViewMtx; // the view matrix of the reflection
 extern Mtx WorldYToHeightRampTexMtx_Bias5;
 extern Mtx WorldXZToWavePatchUVTexMtx;
-extern Mtx lbl_8039E200;
+extern Mtx EnvMapTexMtx;
 extern s8 WaterBumpMappingEnabled;
 extern s8 WaterReflectionEnabled;
 extern s8 IsDrawingWaterHeightmap;

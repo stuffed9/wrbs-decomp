@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 # Generates src/wrCourseData.h and src/wrCourseCullData.h from the DOL, following the cull tables' pointers to
 # find each grid, wall list, portal list and cell list. Run from wrbs-decomp.
-#   usage: gen_course_data.py
+#   usage: gen_course_data.py [--names]
+#   --names prints the lbl_XXXXXXXX=name pairs of the cull data, to rename them in symbols.txt, instead of writing wrCourseCullData.h.
 import struct
+import sys
 
 d = open("orig/GWRE01/sys/main.dol", "rb").read()
 off = struct.unpack(">18I", d[:72])
@@ -60,8 +62,8 @@ for i in range(10):
     o.append('    "%s",' % cstr(u32(COURSE_NAMES + i * 4)))
 o.append("};\n")
 
-o.append("// One movie per course and weather.")
-o.append("char* MovieFilePathList[10][15] = {")
+o.append("// One movie per course, weather and difficulty.")
+o.append("char* MovieFilePathList[10][5][3] = {")
 for c in range(10):
     o.append("    {")
     row = ['"%s"' % cstr(u32(MOVIES + (c * 15 + i) * 4)) for i in range(15)]
@@ -161,8 +163,66 @@ for dir in range(16):
 o.append("};\n")
 
 
+# Names from where each object is used: course (by final name), then the difficulties that use it, unless all do.
+# Column 3 of the per-course tables is free roam and the tutorial; it is left out of a name shared with a difficulty.
+COURSE_IDS = [
+    "DolphinPark", "LostTemple", "OceanCity", "Strongwater", "AspenLake",
+    "Stadium", "LaRazza", "SouthernIsland", "ArcticBay", "BigWave",
+]
+DIFFICULTIES = ["Normal", "Hard", "Expert", "FreeRoam"]
+
+
+def course_name(prefix, course, diffs):
+    diffs = sorted(set(diffs))
+    if len(diffs) == 4:
+        return prefix + COURSE_IDS[course]
+    if diffs != [3]:
+        diffs = [i for i in diffs if i != 3]
+    if diffs == [0, 1, 2]:
+        return prefix + COURSE_IDS[course] + "Race"
+    return prefix + COURSE_IDS[course] + "".join(DIFFICULTIES[i] for i in diffs)
+
+
+names = {}
+for prefix, table in (("CullGrid", GRIDS), ("CullPortals", PORTALS)):
+    uses = {}
+    for c in range(10):
+        for i in range(4):
+            p = u32(table + c * 16 + i * 4)
+            if p:
+                uses.setdefault(p, []).append((c, i))
+    for p, us in uses.items():
+        assert len(set(c for c, i in us)) == 1, hex(p)
+        names[p] = course_name(prefix, us[0][0], [i for c, i in us])
+for c in range(10):
+    w = u32(WALLS + c * 4)
+    if w:
+        names[w] = "CullWalls" + COURSE_IDS[c]
+# A cell list is named after the first portal list that uses it and the cell of its portal
+for p in sorted(k for k, v in ob.items() if v == "portals"):
+    course = names[p][len("CullPortals"):]
+    a = p
+    while True:
+        x, z = rd(a, 2)
+        cnt = struct.unpack(">h", rd(a + 2, 2))[0]
+        ptr = u32(a + 4)
+        if x == 0 or z == 0 or cnt == 0 or ptr == 0:
+            break
+        names.setdefault(ptr, "CullCells%s_%d_%d" % (course, x, z))
+        a += 8
+import collections
+dups = [n for n, k in collections.Counter(names.values()).items() if k > 1]
+assert not dups, dups
+
+
 def name(a):
-    return "lbl_%08X" % a
+    return names.get(a, "lbl_%08X" % a)
+
+
+if sys.argv[1:] == ["--names"]:
+    for a, n in sorted(names.items()):
+        print("lbl_%08X=%s" % (a, n))
+    raise SystemExit
 
 
 for a, b in zip(keys, keys[1:]):

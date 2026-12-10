@@ -138,14 +138,14 @@ extern u32 WaterPatchDisplayList;
 extern s32* WaveZoneCellPhaseOffsetsBuf;
 extern s32* WaveZoneCellAmplitudesBuf;
 extern WaveCell* WaveZoneCellsBuf;
-extern s32 lbl_8069103C; // fraction of the cell in WaveZone_SampleStaticGrid, along Z
-extern s32 lbl_80691040; // along X
-extern s32 lbl_80691044; // cell index
+extern s32 WaveGridFracZ; // fraction of the cell in WaveZone_SampleStaticGrid, along Z
+extern s32 WaveGridFracX; // along X
+extern s32 WaveGridCellIdx; // cell index
 // The scale of the wave patch vertices, from the center (near) to the edge (far)
 extern f32 WavePatchScaleFar;
-extern f32 lbl_80690684;
-extern f32 lbl_80691030;
-extern f32 lbl_80691034;
+extern f32 WavePatchFarDistSq;
+extern f32 WavePatchNearDist;
+extern f32 WavePatchNearDistSq;
 
 // The parameters and state of the ocean ripple sim
 // TODO: the name is fabricated; these fields are in the .bss, so they can't be separate scalars
@@ -223,8 +223,8 @@ JetSkiWakeBuffer JetSkiWakeArray;              // 0xA9BC
 WaveZone WaveZones[12];                        // 0x4AA50
 WavePatch WavePatchArray[4];                   // 0x4B0E0
 WavePatchRowSpan WavePatchRowSpans[48];        // 0x4B290
-WavePatchEdgeRing lbl_803917D8[5];             // 0x4B410
-f32 lbl_803935EC[64 * 64];                     // 0x4D224
+WavePatchEdgeRing WavePatchEdgeRings[5];             // 0x4B410
+f32 NormalInvLengthTable[64 * 64];                     // 0x4D224
 WavePatchFunc WavePatchRefractionTexCoordsFunPtr[2]; // 0x51224
 u8 lbl_803975F4[0x10];                         // 0x5122C
 void* lbl_80397604[6];                         // 0x5123C
@@ -239,8 +239,8 @@ static void PoolOrderPlaceholder(void) {
     WaveZones[0].flags = 0;
     WavePatchArray[0].gridDim = 0;
     WavePatchRowSpans[0].start = 0;
-    lbl_803917D8[0].count = 0;
-    *(s32*)lbl_803935EC = 0; // not a float store, which would put 0.0f first in .sdata2
+    WavePatchEdgeRings[0].count = 0;
+    *(s32*)NormalInvLengthTable = 0; // not a float store, which would put 0.0f first in .sdata2
     WavePatchRefractionTexCoordsFunPtr[0] = NULL;
     lbl_803975F4[0] = 0;
     lbl_80397604[0] = NULL;
@@ -1437,24 +1437,24 @@ s32 WaveZone_SampleStaticGrid(WaveZone* zone, s32* grid, s32 x, s32 z, s32 reuse
         }
         gx = (x - zone->originX) << 6;
         gz = (z - zone->originZ) << 6;
-        lbl_80691040 = zone->worldToGridX_X * gx + zone->worldToGridX_Z * gz;
-        cellX = lbl_80691040 >> 6;
-        lbl_8069103C = zone->worldToGridZ_X * gx + zone->worldToGridZ_Z * gz;
-        cellZ = lbl_8069103C >> 6;
+        WaveGridFracX = zone->worldToGridX_X * gx + zone->worldToGridX_Z * gz;
+        cellX = WaveGridFracX >> 6;
+        WaveGridFracZ = zone->worldToGridZ_X * gx + zone->worldToGridZ_Z * gz;
+        cellZ = WaveGridFracZ >> 6;
         if (cellX < 0 || cellX > zone->gridWidth - 2) {
             return 0;
         }
         if (cellZ < 0 || cellZ > zone->gridHeight - 2) {
             return 0;
         }
-        lbl_80691044 = cellX + zone->gridWidth * cellZ;
-        lbl_80691040 &= 0x3F;
-        lbl_8069103C &= 0x3F;
+        WaveGridCellIdx = cellX + zone->gridWidth * cellZ;
+        WaveGridFracX &= 0x3F;
+        WaveGridFracZ &= 0x3F;
     }
-    cell = &grid[lbl_80691044];
-    return ((64 - lbl_8069103C) * (cell[0] * (64 - lbl_80691040) + cell[1] * lbl_80691040) +
-            lbl_8069103C * ((64 - lbl_80691040) * cell[zone->gridWidth]) +
-            lbl_8069103C * (lbl_80691040 * cell[zone->gridWidth + 1])) >>
+    cell = &grid[WaveGridCellIdx];
+    return ((64 - WaveGridFracZ) * (cell[0] * (64 - WaveGridFracX) + cell[1] * WaveGridFracX) +
+            WaveGridFracZ * ((64 - WaveGridFracX) * cell[zone->gridWidth]) +
+            WaveGridFracZ * (WaveGridFracX * cell[zone->gridWidth + 1])) >>
            12;
 }
 
@@ -1697,18 +1697,18 @@ void WavePatchInit(s32 player, s32 numPatches) {
             }
         }
     }
-    memset(lbl_803917D8, -1, sizeof(lbl_803917D8));
-    lbl_803917D8[0].count = 0;
-    lbl_803917D8[1].count = 0;
-    lbl_803917D8[2].count = 0;
-    lbl_803917D8[3].count = 0;
-    lbl_803917D8[4].count = 0;
+    memset(WavePatchEdgeRings, -1, sizeof(WavePatchEdgeRings));
+    WavePatchEdgeRings[0].count = 0;
+    WavePatchEdgeRings[1].count = 0;
+    WavePatchEdgeRings[2].count = 0;
+    WavePatchEdgeRings[3].count = 0;
+    WavePatchEdgeRings[4].count = 0;
     for (row = 0; row < dim; row++) {
         for (col = 0; col < dim; col++) {
             ring = rings[row][col] - 1;
             if (ring >= 0) {
-                lbl_803917D8[ring].verts[lbl_803917D8[ring].count] = row * dim + col;
-                lbl_803917D8[ring].count++;
+                WavePatchEdgeRings[ring].verts[WavePatchEdgeRings[ring].count] = row * dim + col;
+                WavePatchEdgeRings[ring].count++;
             }
         }
     }
@@ -1716,7 +1716,7 @@ void WavePatchInit(s32 player, s32 numPatches) {
     // 1 / the length of the normal (dx, 1, dz), with dx and dz in steps of 1/31
     for (row = 0; row < 64; row++) {
         for (col = 0; col < 64; col++) {
-            lbl_803935EC[row * 64 + col] = InvSqrtf(1.0f + (col * col) / 961.0f + (row * row) / 961.0f);
+            NormalInvLengthTable[row * 64 + col] = InvSqrtf(1.0f + (col * col) / 961.0f + (row * row) / 961.0f);
         }
     }
     WavePatchRefractionTexCoordsFunPtr[0] = NULL;
@@ -2009,8 +2009,8 @@ static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch) {
 
     for (ring = 0; ring < 5; ring++) {
         scale = 1.0f + 0.25f * (5 - ring);
-        for (i = 0; i < lbl_803917D8[ring].count; i++) {
-            v = lbl_803917D8[ring].verts[i];
+        for (i = 0; i < WavePatchEdgeRings[ring].count; i++) {
+            v = WavePatchEdgeRings[ring].verts[i];
             if (ring < 2) {
                 if (ring == 0) {
                     verts[v].x = patch->projCenterX + 4.0f * (verts[v].x - patch->projCenterX);
@@ -2065,7 +2065,7 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
             iz = ABS(iz);
             ix = CLAMP_MAX(ix, 63);
             iz = CLAMP_MAX(iz, 63);
-            scale = lbl_803935EC[(iz << 6) + ix];
+            scale = NormalInvLengthTable[(iz << 6) + ix];
             nrm->x = scale * dx;
             nrm->y = scale;
             nrm->z = scale * dz;
@@ -2206,15 +2206,15 @@ static void BuildWavePatchGrid(WavePatch* patch) {
     }
     WavePatchScaleNear = dist * tanHalfFov / 0.75f;
     WavePatchScaleFar = 2.0f * dist * tanHalfFov / 0.75f;
-    lbl_80691030 = 0.0f;
-    lbl_80690680 = 1000.0f;
+    WavePatchNearDist = 0.0f;
+    WavePatchFarDist = 1000.0f;
     if (CurWavePatchCamera->camForward.y < -farStart) {
         t = (-CurWavePatchCamera->camForward.y - farStart) / (straightDown - farStart);
         t = t > 1.0f ? 1.0 : t * t;
         WavePatchScaleFar += t * (WavePatchScaleNear - WavePatchScaleFar);
     }
-    lbl_80690684 = 1000000.0f;
-    lbl_80691034 = 0.0f;
+    WavePatchFarDistSq = 1000000.0f;
+    WavePatchNearDistSq = 0.0f;
     WavePatchScaleSlope = (WavePatchScaleFar - WavePatchScaleNear) / 1000000.0f;
     half = (patch->gridDim / 2) << 6;
     startX = patch->gridCenterX - half;

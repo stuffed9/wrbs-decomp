@@ -39,7 +39,7 @@ s16 SegmentsIntersect2D(Vec2* a0, Vec2* a1, Vec2* b0, Vec2* b1);
 void PredictWallHitAhead(s32 playerId, s32 steps);
 
 extern s8 WallHitPredictedAhead[];
-extern f32 lbl_806908B8;
+extern f32 CourseGroundSpeedFactor;
 extern s16 NumEnvFileOBBs;
 extern s8 StrongwaterKeepWindowBroken;
 

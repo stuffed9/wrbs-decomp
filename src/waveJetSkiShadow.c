@@ -101,7 +101,7 @@ void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full) 
 
     // Find the distance in the patch whose projection is dist (see the patch scale in wave.c)
     lo = 0.0f;
-    hi = 8.0f * lbl_80690680;
+    hi = 8.0f * WavePatchFarDist;
     for (;;) {
         mid = 0.5f * (hi + lo);
         if (mid * (WavePatchScaleNear + mid * (WavePatchScaleSlope * mid)) < dist) {
@@ -222,7 +222,7 @@ void SetupJetSkiShadowDraw(void) {
     MTXLightPerspective(m, Cameras[PlayerWindowToRender].currentFov, 4.0f / 3, -0.5f, -0.5f, 0.5f, 0.5f);
     PSMTXConcat(m, view, m);
     GXLoadTexMtxImm(m, GX_TEXMTX0, GX_MTX3x4);
-    MTXTrans(m, 0.0f, lbl_80691DD0, 0.0f);
+    MTXTrans(m, 0.0f, JetSkiShadowIndTexScroll, 0.0f);
     GXLoadTexMtxImm(m, GX_TEXMTX1, GX_MTX2x4);
     GXLoadTexObj(&JetSkiShadowTplTexObjs[1], GX_TEXMAP1);
     GXLoadTexObj(&JetSkiShadowTplTexObjs[0], GX_TEXMAP2);

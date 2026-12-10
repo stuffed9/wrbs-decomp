@@ -136,8 +136,8 @@ typedef struct WaveBGLoadScreenParams {
     s16 lightDir[3]; // 0x22
 } WaveBGLoadScreenParams;
 
-extern WaveBGLoadScreenParams lbl_80251E78[10][21];
-extern WaveBGLoadScreenParams lbl_80253F48[4];
+extern WaveBGLoadScreenParams LoadScreenWaveParams[10][21];
+extern WaveBGLoadScreenParams SpecialLoadScreenWaveParams[4];
 extern char LoadingScreenTplPerCourse[10][21][0x18];
 // The ripple grid reuses the race's wake buffer, with a row of margin before it.
 extern u8 JetSkiWakeArray[];
@@ -174,22 +174,22 @@ void WaveBGInit(void) {
     case OPENING_STATE:
     case REWARD_STATE:
     case TUTORIAL_STATE_MAYBE:
-        params = &lbl_80251E78[CourseId][WeatherIndex];
+        params = &LoadScreenWaveParams[CourseId][WeatherIndex];
         if (WaveBGGameState == TUTORIAL_STATE_MAYBE) {
             sprintf(path, "LoadScr/Crs/Crs00_02.TPL");
-            params = &lbl_80253F48[3];
+            params = &SpecialLoadScreenWaveParams[3];
         } else if (WaveBGGameState != REWARD_STATE) {
             sprintf(path, "LoadScr/Crs/%s", LoadingScreenTplPerCourse[CourseId][WeatherIndex]);
         } else {
             if (CourseDifficulty == 0) {
                 sprintf(path, "LoadScr/Crs/CrsWin01.TPL");
-                params = &lbl_80253F48[0];
+                params = &SpecialLoadScreenWaveParams[0];
             } else if (CourseDifficulty == 1) {
                 sprintf(path, "LoadScr/Crs/CrsWin02.TPL");
-                params = &lbl_80253F48[1];
+                params = &SpecialLoadScreenWaveParams[1];
             } else if (CourseDifficulty == 2) {
                 sprintf(path, "LoadScr/Crs/CrsWin03.TPL");
-                params = &lbl_80253F48[2];
+                params = &SpecialLoadScreenWaveParams[2];
             }
         }
         WaveLoadTPL(&WaveBGTexPalette, path);

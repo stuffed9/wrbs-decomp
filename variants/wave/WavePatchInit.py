@@ -1650,11 +1650,11 @@ VARIANTS = {'halfSq before dim': [('    s32 dim;\n'
                   '    WavePatchRowSpan* span;\n    WavePatchEdgeRing* list;\n'),
                  ('            ring = rings[row][col] - 1;\n'
                   '            if (ring >= 0) {\n'
-                  '                lbl_803917D8[ring].verts[lbl_803917D8[ring].count] = row * dim + col;\n'
-                  '                lbl_803917D8[ring].count++;\n',
+                  '                WavePatchEdgeRings[ring].verts[WavePatchEdgeRings[ring].count] = row * dim + col;\n'
+                  '                WavePatchEdgeRings[ring].count++;\n',
                   '            ring = rings[row][col] - 1;\n'
                   '            if (ring >= 0) {\n'
-                  '                list = &lbl_803917D8[ring];\n'
+                  '                list = &WavePatchEdgeRings[ring];\n'
                   '                list->verts[list->count] = row * dim + col;\n'
                   '                list->count++;\n'),
                  ('        WavePatchRowSpans[i].start = WavePatchRowSpans[dim - 1 - i].start = half - w;\n'

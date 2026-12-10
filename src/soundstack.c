@@ -81,8 +81,8 @@ extern s32 CurSoundStateStackIdx;
 extern volatile s32 NumPendingSoundGroupLoads;
 extern volatile s32 SoundGroupLoadsInFlight;
 extern s32 SoundStackDepth;
-extern s32 lbl_80691288;
-extern u8* lbl_8069128C;
+extern s32 RandomCourseSoundState;
+extern u8* CurBgmVolumeTable;
 
 static SoundStackSlot SoundStackSlots[10];
 static SoundStackSlot* SoundStack[10];
@@ -170,16 +170,16 @@ void LoadSoundBanksToAram(void) {
         DgnFilesAramAddr = UploadToAram(dgnFile, DgnFilesSize);
         OSFreeToHeap(__OSCurrHeap, dgnFile);
     }
-    if (lbl_806912C0 == NULL) {
+    if (IntroVoicesTable == NULL) {
         header = (u32*)((u32)&buf[0x1F] & 0xFFFFFFE0);
         offset = FindSndFileOffset("introvoicesEng.dat", NULL);
         if (offset >= 0) {
             SndDVDReadSync(&SoundEffectsDVDFileInfo, header, 0x20, offset);
             size = (*header * 8 + 0x23) & 0xFFFFFFE0;
-            lbl_806912C0 = OSAllocFromHeap(SoundHeap, size);
-            SndDVDReadSync(&SoundEffectsDVDFileInfo, lbl_806912C0, size, offset);
-            for (j = 0; j < lbl_806912C0->count; j++) {
-                lbl_806912C0->entries[j].offset += offset;
+            IntroVoicesTable = OSAllocFromHeap(SoundHeap, size);
+            SndDVDReadSync(&SoundEffectsDVDFileInfo, IntroVoicesTable, size, offset);
+            for (j = 0; j < IntroVoicesTable->count; j++) {
+                IntroVoicesTable->entries[j].offset += offset;
             }
         }
     }
@@ -332,10 +332,10 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
                 kind += CourseStateOffsets[course];
             } else {
                 if (NextGameState != 8 && KeepCourseDataLoadedMaybe == 0) {
-                    lbl_80691288 = rand();
-                    lbl_80691288 &= 7;
+                    RandomCourseSoundState = rand();
+                    RandomCourseSoundState &= 7;
                 }
-                kind += lbl_80691288;
+                kind += RandomCourseSoundState;
             }
         } else {
             courseId = arg >> 0x11;
@@ -345,7 +345,7 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
     } else if (kind < 4 && kind != 0) {
         kind = 3;
     } else if (kind == 0) {
-        memcpy(MusicFileDefaultVolumes, lbl_80691294 + 0xB4, 0x3C);
+        memcpy(MusicFileDefaultVolumes, BgmVolumeTables + 0xB4, 0x3C);
     }
     while (SoundGroupLoadsInFlight > 0) {
     }
@@ -358,9 +358,9 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
     if (SoundStateTable[kind].stkName == NULL) {
         return;
     }
-    lbl_8069128C = lbl_80691294 + kind * 0x3C;
+    CurBgmVolumeTable = BgmVolumeTables + kind * 0x3C;
     if (kind == 0) {
-        lbl_8069128C = lbl_80691294 + 0xB4;
+        CurBgmVolumeTable = BgmVolumeTables + 0xB4;
     }
     strcpy(name, SoundStateTable[kind].stkName);
     if (state == 1) {
@@ -404,7 +404,7 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
             SoundTestCheatEnabled = 0;
         }
         async = 1;
-        lbl_8069128C = lbl_80691294 + 0xB4;
+        CurBgmVolumeTable = BgmVolumeTables + 0xB4;
     }
     if (kind != CurSoundStateStackIdx) {
         CurSoundStateStackIdx = kind;
@@ -421,7 +421,7 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
         for (i = count; i < stack->count; i++) {
             track = i - count;
             if (stack->entries[i].name[0] != '.' || stack->entries[i].name[1] != '-' || stack->entries[i].name[2] != '1') {
-                MusicFileDefaultVolumes[track] = lbl_8069128C[j];
+                MusicFileDefaultVolumes[track] = CurBgmVolumeTable[j];
                 j++;
                 RegisterMusicTrack(stack->entries[i].name, track);
             }
@@ -561,7 +561,7 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
         }
     }
     if (state == 7 && (NextGameState == 9 || GameKind.kind == 7 || (u16)(GameKind.kind - 4) <= 1)) {
-        RaceMusicTrack = lbl_806906EC[2] + 0x30;
+        RaceMusicTrack = WeatherSoundParams[2] + 0x30;
     }
     RaceMusicActive = 0;
     if (state == 7) {
@@ -595,12 +595,12 @@ void SetWeatherSoundParams(u8* params) {
     s32 i;
 
     for (i = 0; i < 8; i += 2) {
-        lbl_806906EC[i] = params[0];
-        lbl_806906EC[i + 1] = params[1];
-        if (lbl_806906EC[i] >= 3) {
-            lbl_806906EC[i] = 2;
+        WeatherSoundParams[i] = params[0];
+        WeatherSoundParams[i + 1] = params[1];
+        if (WeatherSoundParams[i] >= 3) {
+            WeatherSoundParams[i] = 2;
         }
         params += 2;
     }
-    lbl_806906EC[1] = 0;
+    WeatherSoundParams[1] = 0;
 }

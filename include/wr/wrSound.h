@@ -29,7 +29,7 @@ extern SND_AUX_REVERBSTD AuxReverbStd;
 extern s32 SoundMode;
 extern s32 MusicVolSetting;
 extern s32 SfxVolSetting;
-extern u8 lbl_806906EC[8];
+extern u8 WeatherSoundParams[8];
 extern s32 RaceMusicActive;
 extern SfxGroup* RainSfxLoopGroupData;
 extern u32* GroupOffsets;

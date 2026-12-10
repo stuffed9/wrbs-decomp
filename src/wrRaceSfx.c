@@ -70,22 +70,22 @@ const u8 CourseOutHitSfxGroup[12] = {0xE, 0xE, 0x13, 0xE, 0xE, 0xE, 7, 0xE, 0x13
 u16 ImpactSfxIds[16] = {0xC, 0x8, 0x67, 0x68, 0x69, -1, 0xA, 0x33, 0xB, 0xD, 0xD, 0x5B, 0xA, 0x36, 0x6A, 0};
 #include "wrRaceSfxSine.h"
 
-static u32 lbl_805A2F40[2][15];
+static u32 ImpactSfxVoices[2][15];
 static SfxGroup* CourseSfxGroups[2][44];
-static s32 lbl_805A3118[8];
+static s32 FinishedFramesOnLeaderboard[8];
 RacerSfxState RacerSfxStates[5];
 
-extern s8 lbl_806912A8;
-extern u8 lbl_806912A9;
-extern s32 lbl_806912AC;
-extern f32 lbl_806912CC;
+extern s8 RaceIntroVoicePlayed;
+extern u8 RaceIntroVoiceAlternate;
+extern s32 RaceStartRevSfxTimer;
+extern f32 RaceSfxReverb;
 extern f32 NearestRivalSfxPitchFactor;
 extern f32 NearestRivalSfxVolumeFactor;
 extern f32 NearestRivalSfxPan[2];
-extern u8 lbl_806912B0;
-extern u8 lbl_806912B4[8];
-extern s32 lbl_806912BC;
-extern u8 lbl_80690720[8];
+extern u8 NumJetSkiHitRacers;
+extern u8 JetSkiHitRacers[8];
+extern s32 PrevLeaderboardCameraActive;
+extern u8 WaveConditionVoices[8];
 
 void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer);
 void UpdateRacerSfxLayersMaybe_8003c168(RacerSfxState* s, s8 racer);
@@ -97,10 +97,10 @@ void InitRaceSoundGroups(void) {
     s32 i;
     s32 character;
 
-    lbl_806912CC = 0.0f;
+    RaceSfxReverb = 0.0f;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 15; j++) {
-            lbl_805A2F40[i][j] = -1;
+            ImpactSfxVoices[i][j] = -1;
         }
     }
     if (KeepCourseDataLoadedMaybe == 0) {
@@ -154,16 +154,16 @@ void InitRaceSoundGroups(void) {
         RacerSfxStates[j].countdownRevVoice = -1;
     }
     for (i = 0; i < 8; i++) {
-        lbl_805A3118[i] = 0;
+        FinishedFramesOnLeaderboard[i] = 0;
     }
     LoadCourseSrmData(CourseId);
     SetupPitCrewSoundQueue();
     ResetNearestRivalSfxParams();
     if (KeepCourseDataLoadedMaybe == 0) {
-        lbl_806912A8 = 0;
-        lbl_806912A9 ^= 1;
+        RaceIntroVoicePlayed = 0;
+        RaceIntroVoiceAlternate ^= 1;
     }
-    lbl_806912AC = 0;
+    RaceStartRevSfxTimer = 0;
 }
 
 void SetupPitCrewSoundQueue(void) {
@@ -367,10 +367,10 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
     restart = 0;
     volume = 0.0f;
     if (racer < NumHumanPlayers) {
-        voices = lbl_805A2F40[0];
+        voices = ImpactSfxVoices[0];
         groups = CourseSfxGroups[0];
     } else {
-        voices = lbl_805A2F40[1];
+        voices = ImpactSfxVoices[1];
         groups = CourseSfxGroups[1];
     }
 
@@ -440,11 +440,11 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
         if (s->engineInput > 1.0f) {
             s->engineInput = 1.0f;
         }
-        if (lbl_806912AC != 0 && racer == 0) {
-            lbl_806912AC--;
+        if (RaceStartRevSfxTimer != 0 && racer == 0) {
+            RaceStartRevSfxTimer--;
             if (ski->input.held & 0x100) {
                 PlaySfx(0xC9, 0x7F, 0x40);
-                lbl_806912AC = 0;
+                RaceStartRevSfxTimer = 0;
             }
         }
     } else {
@@ -466,7 +466,7 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
             }
         }
         if (NumHumanPlayers == 1 && racer == 0) {
-            lbl_806912AC = 100;
+            RaceStartRevSfxTimer = 100;
         }
         s->engineInput = 0.0f;
         s->target_0x98 = 0.0f;
@@ -552,7 +552,7 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
             group = 0x27;
             volume = 127.0f * ski->impactMagWithOtherJetSki / ski->crashThresholdOtherJetSki;
             if ((s->prevUnk_0xee6 != 0 || ski->capsizeTimerMaybe == 0) && (s->prevUnk_0x10a0 != 0 || ski->crashPendingMaybe == 0)) {
-                lbl_806912B4[lbl_806912B0++] = racer;
+                JetSkiHitRacers[NumJetSkiHitRacers++] = racer;
             }
         }
     } else if (ski->impactMagWithBuoys) {
@@ -724,7 +724,7 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
                 if (SoundMode >= 2) {
                     SndFXCtrl(voices[kind], 0x83, surroundPan);
                 }
-                SndFXCtrl(voices[kind], 0x5B, lbl_806912CC);
+                SndFXCtrl(voices[kind], 0x5B, RaceSfxReverb);
             } else if (SndFXCheck(voices[kind]) != -1) {
                 SndFXCtrl14(voices[kind], 0x84, pitch);
                 if (kind == 7) {
@@ -734,7 +734,7 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
                 if (SoundMode >= 2) {
                     SndFXCtrl(voices[kind], 0x83, surroundPan);
                 }
-                SndFXCtrl(voices[kind], 0x5B, lbl_806912CC);
+                SndFXCtrl(voices[kind], 0x5B, RaceSfxReverb);
             }
         }
     } else if (group >= 0 && volume >= 0.0f && groups[group] != NULL) {
@@ -743,7 +743,7 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
         } else {
             groups[group]->volume = 0x7F;
         }
-        groups[group]->reverb = lbl_806912CC;
+        groups[group]->reverb = RaceSfxReverb;
         groups[group]->pitchScale = pitch;
         groups[group]->pan = pan;
         groups[group]->surroundPan = surroundPan;
@@ -872,8 +872,8 @@ void UpdateRaceSfx(void) {
     if (NextGameState == 9) {
         return;
     }
-    lbl_806912B0 = 0;
-    if (lbl_806912A8 == 0 && IntroCameraActive != 0 && PitCrewVoiceEnabledMaybe != 0 && GameKind.kind == 0) {
+    NumJetSkiHitRacers = 0;
+    if (RaceIntroVoicePlayed == 0 && IntroCameraActive != 0 && PitCrewVoiceEnabledMaybe != 0 && GameKind.kind == 0) {
         announceConditions = 0;
         voice = 0;
         if (WeatherOrRaceIndex < NumChampionshipRaces - 1) {
@@ -905,18 +905,18 @@ void UpdateRaceSfx(void) {
             if (waves < 0 || waves >= 6) {
                 waves = 0;
             }
-            voice = lbl_80690720[waves];
+            voice = WaveConditionVoices[waves];
             if (voice == 1 && (CourseId == 2 || CourseId == 8 || weather > 0)) {
                 voice = 2;
             }
-            if (announceConditions > 0 && GameKind.difficulty == 0 && (lbl_806912A9 & 1)) {
+            if (announceConditions > 0 && GameKind.difficulty == 0 && (RaceIntroVoiceAlternate & 1)) {
                 voice = 0;
             }
         }
         QueueVoiceSfx(0, voice, 1, 0, 0, 0);
     }
     if (NextGameState != 9 && GameKind.kind != 7) {
-        lbl_806912A8 = 1;
+        RaceIntroVoicePlayed = 1;
     }
 
     for (i = 0; i < 2; i++) {
@@ -945,9 +945,9 @@ void UpdateRaceSfx(void) {
         } else {
             reverb = 0.0f;
         }
-        lbl_806912CC += 0.5f * (reverb - lbl_806912CC);
+        RaceSfxReverb += 0.5f * (reverb - RaceSfxReverb);
         for (j = 0; j < 7; j++) {
-            (&RacerSfxStates[0].engineGroup)[j]->reverb = lbl_806912CC;
+            (&RacerSfxStates[0].engineGroup)[j]->reverb = RaceSfxReverb;
         }
     }
 
@@ -959,7 +959,7 @@ void UpdateRaceSfx(void) {
         listenerZ = player->position.z;
         nearest = -1;
         RacerSfxStates[0].unk_0x10 = 0;
-        if (IsRaceEndLeaderboardCameraActive != 0 && lbl_806912BC == 0) {
+        if (IsRaceEndLeaderboardCameraActive != 0 && PrevLeaderboardCameraActive == 0) {
             RestartSfxLoopGroup(RacerSfxStates[4].engineGroup);
             RestartSfxLoopGroup(RacerSfxStates[4].engineGroupAlt);
             RestartSfxLoopGroup(RacerSfxStates[4].loopGroup_0x90);
@@ -973,11 +973,11 @@ void UpdateRaceSfx(void) {
             dx = listenerX - JetSkis[i].position.x;
             dz = listenerZ - JetSkis[i].position.z;
             if (IsRaceEndLeaderboardCameraActive != 0) {
-                if (lbl_805A3118[i] >= 30) {
+                if (FinishedFramesOnLeaderboard[i] >= 30) {
                     continue;
                 }
                 if (RaceContexts[i].raceFinished != 0) {
-                    lbl_805A3118[i]++;
+                    FinishedFramesOnLeaderboard[i]++;
                 }
             }
             distSq = dx * dx + dz * dz;
@@ -1042,20 +1042,20 @@ void UpdateRaceSfx(void) {
             (&RacerSfxStates[4].engineGroup)[j]->volume = 127.0f * NearestRivalSfxVolumeFactor;
             (&RacerSfxStates[4].engineGroup)[j]->pan = NearestRivalSfxPan[0];
             (&RacerSfxStates[4].engineGroup)[j]->surroundPan = NearestRivalSfxPan[1];
-            (&RacerSfxStates[4].engineGroup)[j]->reverb = lbl_806912CC;
+            (&RacerSfxStates[4].engineGroup)[j]->reverb = RaceSfxReverb;
         }
         UpdateRacerSfxLayersMaybe_8003c168(&RacerSfxStates[4], nearest);
     }
 
-    if (lbl_806912B0 != 0 && (NumHumanPlayers > 1 || (lbl_806912B4[0] == 0 && lbl_806912B0 > 1))) {
+    if (NumJetSkiHitRacers != 0 && (NumHumanPlayers > 1 || (JetSkiHitRacers[0] == 0 && NumJetSkiHitRacers > 1))) {
         if (NumHumanPlayers > 1) {
-            i = rand() % lbl_806912B0;
+            i = rand() % NumJetSkiHitRacers;
         } else {
-            i = rand() % (lbl_806912B0 - 1) + 1;
+            i = rand() % (NumJetSkiHitRacers - 1) + 1;
         }
-        QueueVoiceSfx(CharacterVoiceSfx[JetSkis[lbl_806912B4[i]].character].unk0[0], 0, 8, 0, 1, 4);
+        QueueVoiceSfx(CharacterVoiceSfx[JetSkis[JetSkiHitRacers[i]].character].unk0[0], 0, 8, 0, 1, 4);
     }
-    lbl_806912BC = IsRaceEndLeaderboardCameraActive;
+    PrevLeaderboardCameraActive = IsRaceEndLeaderboardCameraActive;
 }
 
 void UpdateRacerSfxLayersMaybe_8003c168(RacerSfxState* s, s8 racer) {

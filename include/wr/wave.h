@@ -32,7 +32,7 @@ extern WavePatch WavePatchArray[4];
 extern WavePatchRowSpan WavePatchRowSpans[48];
 extern WavePatchFunc WavePatchRefractionTexCoordsFunPtr[];
 extern f32 WavePatchScaleNear;
-extern f32 lbl_80690680; // the far distance of the wave patch scale
+extern f32 WavePatchFarDist; // the far distance of the wave patch scale
 extern f32 WavePatchScaleSlope; // per squared distance
 // Set by GetWaveHeightAt, next to the height that it returns
 extern s32 WaveZoneAndWakeHeightMaybe;
