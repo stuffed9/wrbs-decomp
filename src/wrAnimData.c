@@ -176,6 +176,17 @@ static inline void SetJointLength(RiderJoint* joint, RiderJoint* parent, f32 len
 // Also not it: skeleton declared first (696), a `track` local for the three calls, the three calls as a loop (not
 // unrolled), the joint loop with an index, BuildHoldOnPose's `anim = RiderAnimSets[skeleton][0];` after the calls
 // (a dead store, removed), the lookup or e00 read through inline getters (62 wrong lines with registers masked).
+// 2026-12-10, why the copy route fails: skeleton has 33 neighbours (12 machine registers, slot, joint, jetSki, anim,
+// the lookup's and the calls' temps, the joint loop's), and a node leaves the first simplify scan only below 29.
+// Replays also give every register with skeleton numbered just above anim (declared before it) and 5 neighbours
+// fewer: the joint loop's 5 values or the lookup's 4 temps and the first slot->bones load. A second value for the
+// lookup alone (a temp or local that dies at the mulli) gets a volatile register (r0, as `skeleton` re-read after the
+// first call shows: 10 wrong lines, 3 masked, skeleton r24 and anim r23), so the original's mulli reads the long-lived
+// value itself, from its one load at the top. Only a number after the mulli gives that, and named locals and @
+// objects are all numbered before the codegen temps.
+// Also not it (2026-12-10): `int`, `u32`, `long`, `unsigned` skeleton in the plain form (696) or the current one
+// (150); the lookup as `*(RiderAnimSets[x] + 1)` or `RiderAnimSets[0][x * 26 + 1]`; `anim = ...` inside the first
+// call's argument; `jetSki = JetSkis + playerId` (variants/ has them).
 void BuildFallenPose(s32 playerId, PoseSlot* slot) {
     AnimData* anim;
     JetSki* jetSki;
