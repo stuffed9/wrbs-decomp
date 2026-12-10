@@ -270,7 +270,108 @@ VARIANTS = {'sep_stmts': [('            d->height = c->height = b->height = a->h
                                                       'JetSkiWakeArray.state.gridSizeLog2];\n'
                                                       '                COUPLE_WAVE_CELLS(prev, cur, '
                                                       'JetSkiWakeArray.state.diffShift, '
-                                                      'JetSkiWakeArray.state.sumShift);\n')]}
+                                                      'JetSkiWakeArray.state.sumShift);\n')],
+ 'row loop with the block locals instead of the column loop': [('                COUPLE_WAVE_CELLS(prev, cur, '
+                                                                'JetSkiWakeArray.state.diffShift, '
+                                                                'JetSkiWakeArray.state.sumShift);\n',
+                                                                '                diff = (cur->height - prev->height) '
+                                                                '>> JetSkiWakeArray.state.diffShift;\n'
+                                                                '                sum = (cur->height + prev->height) >> '
+                                                                'JetSkiWakeArray.state.sumShift;\n'
+                                                                '                prev->velocity += diff - sum;\n'
+                                                                '                cur->velocity -= diff + sum;\n'),
+                                                               ('                prev = cur;\n'
+                                                                '                cur = '
+                                                                '&JetSkiWakeArray.cells[WAKE_CELL(x0 + i, z0 + j)];\n'
+                                                                '                diff = (cur->height - prev->height) '
+                                                                '>> JetSkiWakeArray.state.diffShift;\n'
+                                                                '                sum = (cur->height + prev->height) >> '
+                                                                'JetSkiWakeArray.state.sumShift;\n'
+                                                                '                prev->velocity += diff - sum;\n'
+                                                                '                cur->velocity -= diff + sum;\n',
+                                                                '                prev = cur;\n'
+                                                                '                cur = '
+                                                                '&JetSkiWakeArray.cells[WAKE_CELL(x0 + i, z0 + j)];\n'
+                                                                '                COUPLE_WAVE_CELLS(prev, cur, '
+                                                                'JetSkiWakeArray.state.diffShift, '
+                                                                'JetSkiWakeArray.state.sumShift);\n')],
+ "all six couplings with the function's diff and sum": [('                COUPLE_WAVE_CELLS(prev, cur, '
+                                                         'JetSkiWakeArray.state.diffShift, '
+                                                         'JetSkiWakeArray.state.sumShift);\n',
+                                                         '                diff = (cur->height - prev->height) >> '
+                                                         'JetSkiWakeArray.state.diffShift;\n'
+                                                         '                sum = (cur->height + prev->height) >> '
+                                                         'JetSkiWakeArray.state.sumShift;\n'
+                                                         '                prev->velocity += diff - sum;\n'
+                                                         '                cur->velocity -= diff + sum;\n')],
+ '4-player column loop counts with j, not n': [('for (n = 1; n < JetSkiWakeArray.state.gridSize; n++)',
+                                                'for (j = 1; j < JetSkiWakeArray.state.gridSize; j++)'),
+                                               ('    s32 n;\n', '')],
+ 'turn as a dot local, converted before the stores': [('            turnF = 999.0f - 1000.0f * '
+                                                       '(JetSkiWakeArray.state.prevForward[i].x * '
+                                                       'JetSkis[i].forwardDir.x +\n'
+                                                       '                                        '
+                                                       'JetSkiWakeArray.state.prevForward[i].y * '
+                                                       'JetSkis[i].forwardDir.y +\n'
+                                                       '                                        '
+                                                       'JetSkiWakeArray.state.prevForward[i].z * '
+                                                       'JetSkis[i].forwardDir.z);\n'
+                                                       '            JetSkiWakeArray.state.prevForward[i].x = '
+                                                       'JetSkis[i].forwardDir.x;\n'
+                                                       '            JetSkiWakeArray.state.prevForward[i].y = '
+                                                       'JetSkis[i].forwardDir.y;\n'
+                                                       '            JetSkiWakeArray.state.prevForward[i].z = '
+                                                       'JetSkis[i].forwardDir.z;\n'
+                                                       '            turn = turnF;\n',
+                                                       '            turnF = JetSkiWakeArray.state.prevForward[i].x * '
+                                                       'JetSkis[i].forwardDir.x +\n'
+                                                       '                    JetSkiWakeArray.state.prevForward[i].y * '
+                                                       'JetSkis[i].forwardDir.y +\n'
+                                                       '                    JetSkiWakeArray.state.prevForward[i].z * '
+                                                       'JetSkis[i].forwardDir.z;\n'
+                                                       '            JetSkiWakeArray.state.prevForward[i].x = '
+                                                       'JetSkis[i].forwardDir.x;\n'
+                                                       '            JetSkiWakeArray.state.prevForward[i].y = '
+                                                       'JetSkis[i].forwardDir.y;\n'
+                                                       '            JetSkiWakeArray.state.prevForward[i].z = '
+                                                       'JetSkis[i].forwardDir.z;\n'
+                                                       '            turn = 999.0f - 1000.0f * turnF;\n')],
+ 'clamp in one statement': [('            turn = MAX_ZERO(turn);\n            turn = CLAMP_MAX(turn, 8);\n',
+                             '            turn = CLAMP_MAX(MAX_ZERO(turn), 8);\n')],
+ 'intensity = intensity + ...': [('        intensity += 256.0f', '        intensity = intensity + 256.0f')],
+ 'three wake cells through a pointer': [('            if (grid[cell0].height < 0x1800) {\n'
+                                         '                grid[cell0].height += amount;\n'
+                                         '                grid[cell0].velocity = 0;\n'
+                                         '            }\n'
+                                         '            if (grid[cell1].height < 0x1800) {\n'
+                                         '                grid[cell1].height += amount;\n'
+                                         '                grid[cell1].velocity = 0;\n'
+                                         '            }\n'
+                                         '            if (grid[cell2].height < 0x1800) {\n'
+                                         '                grid[cell2].height += amount;\n'
+                                         '                grid[cell2].velocity = 0;\n'
+                                         '            }\n',
+                                         '            prev = &grid[cell0];\n'
+                                         '            if (prev->height < 0x1800) {\n'
+                                         '                prev->height += amount;\n'
+                                         '                prev->velocity = 0;\n'
+                                         '            }\n'
+                                         '            prev = &grid[cell1];\n'
+                                         '            if (prev->height < 0x1800) {\n'
+                                         '                prev->height += amount;\n'
+                                         '                prev->velocity = 0;\n'
+                                         '            }\n'
+                                         '            prev = &grid[cell2];\n'
+                                         '            if (prev->height < 0x1800) {\n'
+                                         '                prev->height += amount;\n'
+                                         '                prev->velocity = 0;\n'
+                                         '            }\n')],
+ 'z <<= 1 before the or': [('            x |= z << 1;\n', '            z <<= 1;\n            x |= z;\n')],
+ 'grid set first in the else': [('            grid = JetSkiWakeArray.state.grid[i];\n        }\n', '        }\n'),
+                                ('        } else {\n            if (FrameCounterMaybe == 0) {\n',
+                                 '        } else {\n'
+                                 '            grid = JetSkiWakeArray.state.grid[i];\n'
+                                 '            if (FrameCounterMaybe == 0) {\n')]}
 
 TRIED = {'sep_stmts': "2026-12-04: 245/44 against the source's 245/44; seeded from an earlier agent's scratch file",
  'chain_one': "2026-12-04: 245/44 against the source's 245/44; seeded from an earlier agent's scratch file",
@@ -293,4 +394,38 @@ TRIED = {'sep_stmts': "2026-12-04: 245/44 against the source's 245/44; seeded fr
  'second border loop with its own pair': "2026-12-05: 120/0 against the source's 119/0",
  '4-player column loop counters by axis': "2026-12-05: 119/0 against the source's 119/0",
  'here/next declared at the top': "2026-12-05: 142/0 against the source's 119/0",
- "4-player loops share the border loops' prev/cur": "2026-12-05: 143/0 against the source's 119/0"}
+ "4-player loops share the border loops' prev/cur": "2026-12-05: 143/0 against the source's 119/0",
+ 'row loop with the block locals instead of the column loop': "2026-12-10: 86/0 against the source's 86/0; 2026-12-10 "
+                                                              'session (inline helpers, JetSki*/state pointers, '
+                                                              'col/row and x/z counters, block-scoped declarations in '
+                                                              'the jetski loop, case statement orders, split into '
+                                                              'static inlines: all worse or tied)',
+ "all six couplings with the function's diff and sum": "2026-12-10: 102/0 against the source's 86/0; 2026-12-10 "
+                                                       'session (inline helpers, JetSki*/state pointers, col/row and '
+                                                       'x/z counters, block-scoped declarations in the jetski loop, '
+                                                       'case statement orders, split into static inlines: all worse or '
+                                                       'tied)',
+ '4-player column loop counts with j, not n': "2026-12-10: 100/0 against the source's 86/0; 2026-12-10 session (inline "
+                                              'helpers, JetSki*/state pointers, col/row and x/z counters, block-scoped '
+                                              'declarations in the jetski loop, case statement orders, split into '
+                                              'static inlines: all worse or tied)',
+ 'turn as a dot local, converted before the stores': "2026-12-10: 91/0 against the source's 86/0; 2026-12-10 session "
+                                                     '(inline helpers, JetSki*/state pointers, col/row and x/z '
+                                                     'counters, block-scoped declarations in the jetski loop, case '
+                                                     'statement orders, split into static inlines: all worse or tied)',
+ 'clamp in one statement': "2026-12-10: 88/0 against the source's 86/0; 2026-12-10 session (inline helpers, "
+                           'JetSki*/state pointers, col/row and x/z counters, block-scoped declarations in the jetski '
+                           'loop, case statement orders, split into static inlines: all worse or tied)',
+ 'intensity = intensity + ...': "2026-12-10: 89/0 against the source's 86/0; 2026-12-10 session (inline helpers, "
+                                'JetSki*/state pointers, col/row and x/z counters, block-scoped declarations in the '
+                                'jetski loop, case statement orders, split into static inlines: all worse or tied)',
+ 'three wake cells through a pointer': "2026-12-10: 86/0 against the source's 86/0; 2026-12-10 session (inline "
+                                       'helpers, JetSki*/state pointers, col/row and x/z counters, block-scoped '
+                                       'declarations in the jetski loop, case statement orders, split into static '
+                                       'inlines: all worse or tied)',
+ 'z <<= 1 before the or': "2026-12-10: 88/0 against the source's 86/0; 2026-12-10 session (inline helpers, "
+                          'JetSki*/state pointers, col/row and x/z counters, block-scoped declarations in the jetski '
+                          'loop, case statement orders, split into static inlines: all worse or tied)',
+ 'grid set first in the else': "2026-12-10: 93/5 against the source's 86/0; 2026-12-10 session (inline helpers, "
+                               'JetSki*/state pointers, col/row and x/z counters, block-scoped declarations in the '
+                               'jetski loop, case statement orders, split into static inlines: all worse or tied)'}

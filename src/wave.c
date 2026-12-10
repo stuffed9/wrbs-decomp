@@ -606,24 +606,31 @@ static void InitJetSkiWake(void) {
 // A cell of the 256x256 jetski wake grid of single player, wrapping around
 #define WAKE_CELL(x, z) ((((z) & 0xFF) << 8) + ((x) & 0xFF))
 
-// TODO: registers only (128 lines, 0 with registers masked), spread over the whole function: the switch's
-// CSE temps and grid, cellZ, the border coupling loops' cur and diff, the 4-player loop's line, j and next.
-// The 4-player loops have a pointer pair of their own (143 to 119 masked lines with the border loops' prev/cur);
-// every other sharing of pairs among the four coupling loops and of counters among the 1-player loops is worse.
+// TODO: registers only (95 lines, 86 with symbol names masked, 0 with registers masked too). Left: the switch's
+// CSE temps, grid and cellZ (r28 in the original: coloured after case 0's gridSizeLog2 load, which takes r24), and
+// the 1-player column coupling loop's i, cur and diff webs (the original colours its i web after r24 is claimed).
+// Two spellings rest on the count alone (both: 109 to 86; n alone 95, diff and sum alone 100):
+// - n, the 4-player column loop's own counter declared after line, where j (a later web) has line and j's r9 and
+//   r10 swapped; k (with the second border loop counting with i or j), x, z, col and row were worse.
+// - diff and sum declared in the function, as UpdateWaveZones does, for every coupling but the 1-player column
+//   loop's, which keeps COUPLE_WAVE_CELLS's block locals (the 1-player row loop instead ties). The 4-player row
+//   loop's diff must be a later web of a function local and exactly one 1-player loop must have its own: all six
+//   from the function's diff and sum give 102, the macro everywhere 109.
+// The float turnF converted after the prevForward stores gives the original's FPRs (turn = 999.0f - 1000.0f * dot
+// there: 91); the clamp in two statements and `intensity +=` give the turn web and intensity their registers.
 // The structure came from three changes: the first border loop indexes the cells (the second keeps its pointers,
-// both loops alike were worse), parity inside the player loop, and the loop counters (a search over which loops
-// share a counter: the first border loop's own, the second border loop's not shared with the 4-player loops).
-// No declaration order gets all the registers and no single value created elsewhere does (mwcc_explain).
-// `turn = ...` between the y and z stores of prevForward gives dot the original's f6 (119 to 114 masked lines),
-// but reads oddly: left out. `dot * 1000.0f` changed nothing; turn before the three stores,
-// `-(1000.0f * dot - 999.0f)`, grid set after the isWet test or in the shared branch were worse.
-// operand_flow.py's "other" reads of cellZ in the switch's cases are its linear scan crossing case labels (ours
-// writes cellZ's r24 in case 0's slw), not a second copy: cellZ is one value in r28 in the original. mwcc_explain's
-// best graph edit (24 wrong registers to 22) unlinks cellZ from case 0's gridSizeLog2 load: a hypothesis only.
+// both loops alike were worse), parity inside the player loop, and the loop counters.
+// No declaration order, statement order before the switch, counter sharing or pointer pairing among the coupling
+// loops gets more (try_variants over each; mwcc_explain --anneal moves the column loop's cur webs among i's and j's).
+// operand_flow.py's "other" reads of cellZ in the switch's cases are its linear scan crossing case labels, not a
+// second copy: cellZ is one value in r28 in the original.
 void UpdateJetSkiWake(void) {
     s32 i;
     s32 j;
     s32 line;
+    s32 n;
+    s32 diff;
+    s32 sum;
     WaveCell* prev;
     WaveCell* cur;
     WaveCell* here;
@@ -634,7 +641,7 @@ void UpdateJetSkiWake(void) {
     WaveCell* d;
     s32 dx;
     s32 dz;
-    f32 dot;
+    f32 turnF;
     s32 turn;
     s32 intensity;
     f32 scale;
@@ -670,13 +677,15 @@ void UpdateJetSkiWake(void) {
                 JetSkiWakeArray.state.prevForward[i].y = JetSkis[i].forwardDir.y;
                 JetSkiWakeArray.state.prevForward[i].z = JetSkis[i].forwardDir.z;
             }
-            dot = JetSkiWakeArray.state.prevForward[i].x * JetSkis[i].forwardDir.x + JetSkiWakeArray.state.prevForward[i].y * JetSkis[i].forwardDir.y +
-                  JetSkiWakeArray.state.prevForward[i].z * JetSkis[i].forwardDir.z;
+            turnF = 999.0f - 1000.0f * (JetSkiWakeArray.state.prevForward[i].x * JetSkis[i].forwardDir.x +
+                                        JetSkiWakeArray.state.prevForward[i].y * JetSkis[i].forwardDir.y +
+                                        JetSkiWakeArray.state.prevForward[i].z * JetSkis[i].forwardDir.z);
             JetSkiWakeArray.state.prevForward[i].x = JetSkis[i].forwardDir.x;
             JetSkiWakeArray.state.prevForward[i].y = JetSkis[i].forwardDir.y;
             JetSkiWakeArray.state.prevForward[i].z = JetSkis[i].forwardDir.z;
-            turn = 999.0f - 1000.0f * dot;
-            turn = CLAMP_MAX(MAX_ZERO(turn), 8);
+            turn = turnF;
+            turn = MAX_ZERO(turn);
+            turn = CLAMP_MAX(turn, 8);
             intensity = ((turn << 8) * 10) / JetSkiWakeArray.state.intensityScale;
             scale = 1.0f - (1.0f / 16) * turn;
             JetSkiWakeArray.state.wakeX[i] = JetSkis[i].position.x + scale * (JetSkiWakeArray.state.forwardOffset * JetSkis[i].forwardDir.x);
@@ -686,7 +695,7 @@ void UpdateJetSkiWake(void) {
             grid = JetSkiWakeArray.state.grid[i];
         }
         // TODO: in the shared grid mode, scale is left over from the previous jetski
-        intensity = intensity + 256.0f * (JetSkis[i].hullSubstepSpeed - 2.0f);
+        intensity += 256.0f * (JetSkis[i].hullSubstepSpeed - 2.0f);
         if (intensity > 0) {
             amount = intensity * JetSkiWakeArray.state.intensityScale / 10;
             x = JetSkis[i].position.x + scale * (JetSkiWakeArray.state.forwardOffset * JetSkis[i].forwardDir.x);
@@ -761,7 +770,10 @@ void UpdateJetSkiWake(void) {
             for (i = 0; i <= 128; i++) {
                 prev = cur;
                 cur = &JetSkiWakeArray.cells[WAKE_CELL(x0 + i, z0 + j)];
-                COUPLE_WAVE_CELLS(prev, cur, JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);
+                diff = (cur->height - prev->height) >> JetSkiWakeArray.state.diffShift;
+                sum = (cur->height + prev->height) >> JetSkiWakeArray.state.sumShift;
+                prev->velocity += diff - sum;
+                cur->velocity -= diff + sum;
             }
         }
         for (k = -1; k < 129; k++) {
@@ -788,14 +800,20 @@ void UpdateJetSkiWake(void) {
             for (line = 0; line < JetSkiWakeArray.state.gridSize; line++) {
                 here = &JetSkiWakeArray.state.grid[i][line];
                 next = here + JetSkiWakeArray.state.gridSize;
-                for (j = 1; j < JetSkiWakeArray.state.gridSize; j++) {
-                    COUPLE_WAVE_CELLS(here, next, JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);
+                for (n = 1; n < JetSkiWakeArray.state.gridSize; n++) {
+                    diff = (next->height - here->height) >> JetSkiWakeArray.state.diffShift;
+                    sum = (next->height + here->height) >> JetSkiWakeArray.state.sumShift;
+                    here->velocity += diff - sum;
+                    next->velocity -= diff + sum;
                     here = next;
                     next += JetSkiWakeArray.state.gridSize;
                 }
                 // TODO: this wraps to the grid of player 1 for every player, maybe a bug
                 next = &JetSkiWakeArray.cells[line];
-                COUPLE_WAVE_CELLS(here, next, JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);
+                diff = (next->height - here->height) >> JetSkiWakeArray.state.diffShift;
+                sum = (next->height + here->height) >> JetSkiWakeArray.state.sumShift;
+                here->velocity += diff - sum;
+                next->velocity -= diff + sum;
             }
         }
         if (NumHumanPlayers < 4 || parity == 1) {
@@ -803,12 +821,18 @@ void UpdateJetSkiWake(void) {
                 here = &JetSkiWakeArray.state.grid[i][line << JetSkiWakeArray.state.gridSizeLog2];
                 next = here + 1;
                 for (j = 1; j < JetSkiWakeArray.state.gridSize; j++) {
-                    COUPLE_WAVE_CELLS(here, next, JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);
+                    diff = (next->height - here->height) >> JetSkiWakeArray.state.diffShift;
+                    sum = (next->height + here->height) >> JetSkiWakeArray.state.sumShift;
+                    here->velocity += diff - sum;
+                    next->velocity -= diff + sum;
                     here = next;
                     next++;
                 }
                 next = &JetSkiWakeArray.state.grid[i][line << JetSkiWakeArray.state.gridSizeLog2];
-                COUPLE_WAVE_CELLS(here, next, JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);
+                diff = (next->height - here->height) >> JetSkiWakeArray.state.diffShift;
+                sum = (next->height + here->height) >> JetSkiWakeArray.state.sumShift;
+                here->velocity += diff - sum;
+                next->velocity -= diff + sum;
             }
         }
         for (cur = JetSkiWakeArray.state.grid[i] + JetSkiWakeArray.state.gridSize * JetSkiWakeArray.state.gridSize - 1; cur >= JetSkiWakeArray.state.grid[i]; cur--) {

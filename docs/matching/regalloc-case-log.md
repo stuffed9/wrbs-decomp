@@ -26,6 +26,9 @@ Sections, in the order to try them:
 - **Loads for the next value scheduled above a store in the original: compute that value before the store.**
   Seen here: `cx = jetSki->position.x + ...; dx = ... - cx; slot->bones[18].pos.x = cx;` loaded `upDir.x` once for both (BuildHoldOnPose).
 - **Values computed before the statements that store them**: a `mulli` for `% 60` and `% 1000` ahead of the first `stb` means `min = ...; sec = ...; frac = ...;` come first, then the stores (DrawHudTotalTime, DrawOpeningRecordTime).
+- **An FPR temp of a float-to-int expression created before unrelated stores in the original, its `fctiwz` after them: keep the float in a local of its own and convert it after the stores.**
+  `mwcc_explain.py`'s creation order search asks for the product to be numbered before the reload that the stores need; the conversion stays after the stores, as ours had it.
+  Seen here: `turnF = 999.0f - 1000.0f * (prev.x * fwd.x + ...); prev = fwd (three stores); turn = turnF;` where `dot = ...; prev = fwd; turn = 999.0f - 1000.0f * dot;` had two FPRs swapped and `turn = ...` above the stores changed the code (UpdateJetSkiWake, 91 masked wrong lines to 86).
 - **A pointer local whose address is computed before the first store in the original is an initializer.**
   Seen here: `CourseSelectDifficultyState* state = &CourseSelectStates[RecordsDifficulty];` (RecordsDrawCourseTitle).
 - **The pool base in a lower register than the original's `r31` in a loop body: compute the pointer from it first.**
