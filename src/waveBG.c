@@ -126,10 +126,6 @@ extern GXRenderModeObj GXNtsc480IntDf;
 extern GXRenderModeObj GXNtsc480Prog;
 extern u8 MenuMusicTrackIdMaybe;
 
-u32 OSGetProgressiveMode(void);
-void OSSetProgressiveMode(u32 mode);
-u32 VIGetDTVStatus(void);
-
 // The water of a race loading screen, per course and weather.
 typedef struct WaveBGLoadScreenParams {
     s16 intervalStart; // 0x0, negated

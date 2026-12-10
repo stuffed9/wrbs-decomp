@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <placeholder.h>
+#include <stdlib.h>
 #include <wr/gamekind.h>
 #include <wr/jetski.h>
 #include <wr/racecontext.h>
@@ -7,12 +8,10 @@
 #include <wr/wrAnim.h>
 #include <wr/wrRaceLogic.h>
 #include <wr/wrRider.h>
+#include <wr/wrRiderReward.h>
 
 // The rider state machine of the reward scene (the podium after a championship): the sibling of
 // wrRiderPlayer.c and wrRiderCpu.c.
-
-extern void srand(u32 seed);
-extern s32 rand(void);
 
 extern s16 RaceControlModeMaybe;
 extern s16 ChampionshipLost;

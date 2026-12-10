@@ -33,8 +33,6 @@ void LoadPlayer1JsrtplusVariants(void);
 void SplitPlayer1JsrtplusVariants(void);
 void LoadJsrtplusVariant0AllCharacters(void);
 void FreeJsrtplusAllCharacters(BOOL copyToARAM);
-
-// Not decompiled yet: these signatures come from their callers.
 void DrawJetSkis(void);
 void UpdateJetSkiLodsAndViewMatrices(void);
 

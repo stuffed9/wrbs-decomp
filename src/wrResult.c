@@ -10,6 +10,7 @@
 #include <wr/gamekind.h>
 #include <wr/guitext.h>
 #include <wr/jetski.h>
+#include <wr/quickview.h>
 #include <wr/racecontext.h>
 #include <wr/soundstack.h>
 #include <wr/sprite.h>
@@ -19,7 +20,9 @@
 #include <wr/wrMain.h>
 #include <wr/wrMemCard.h>
 #include <wr/wrMusic.h>
+#include <wr/wrNameEntry.h>
 #include <wr/wrReset.h>
+#include <wr/wrResult.h>
 #include <wr/wrSaveData.h>
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
@@ -28,22 +31,6 @@
 
 // The result screens after a race: race results, championship results and standings, stunt results,
 // multiplayer results, new record, game over, and the screens of wrNameEntry and wrMemCard that they lead to.
-
-// wrNameEntry.c
-void NameEntryInit(void);
-void NameEntryEnd(void);
-void EndOfChallengeScreenUpdate(void);
-void NameEntryUpdate(void);
-void GenerateResultPasswordCode(void);
-void PrepareEndOfChallengeStrings(void);
-void NameEntryDraw(void);
-void DrawEndOfChallengeScreen(void);
-
-void TEXGetGXTexObjFromPalette(TEXPalettePtr pal, GXTexObj* to, u32 id);
-void TEXReleasePalette(TEXPalettePtr* pal);
-void UnpackTexPalette(TEXPalettePtr pal);
-void WaveBGUpdate(void);
-void WaveBGDraw(void);
 
 void FormatAndDrawRaceTime(s16 x, s16 y, s32 timeMs, u32 rgba, s32 rightAligned);
 void SortIntsDescending(s32* values, s32 count);

@@ -7,6 +7,7 @@
 #include <wr/wrAnim.h>
 #include <wr/wrRaceLogic.h>
 #include <wr/wrRider.h>
+#include <wr/wrRiderCpu.h>
 
 // The rider state machine of the computer-controlled riders: the sibling of wrRiderPlayer.c.
 

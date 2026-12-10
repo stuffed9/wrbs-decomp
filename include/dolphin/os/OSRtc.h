@@ -50,6 +50,9 @@ unsigned long OSGetVideoMode();
 void OSSetVideoMode(unsigned long mode);
 unsigned char OSGetLanguage();
 void OSSetLanguage(unsigned char language);
+// Not in the 2001-05 SDK headers
+u32 OSGetProgressiveMode(void);
+void OSSetProgressiveMode(u32 mode);
 
 #ifdef __cplusplus
 }

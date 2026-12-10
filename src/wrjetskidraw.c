@@ -15,6 +15,7 @@
 #include <wr/rideranim.h>
 #include <wr/waveDraw.h>
 #include <wr/weatherparams.h>
+#include <wr/wrAnimData.h>
 #include <wr/wrMain.h>
 #include <wr/wrViewport.h>
 #include <wr/wrjetskidraw.h>
@@ -55,7 +56,6 @@ extern GXColor JetSkiMatColor;
 
 void SkinRiderVertsToViewSpace(s32 playerIdx);
 void DrawJetSkiLod3Unlit(void);
-void LoadRiderAnimsFromARAM(void);
 void DrawJetSkiLod0(void);
 void DrawJetSkiCloseCam(void);
 void DrawCloseCamRiderTranslucentParts(void);

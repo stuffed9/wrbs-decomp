@@ -24,6 +24,8 @@ u32 VIGetRetraceCount(void);
 u32 VIGetNextField(void);
 u32 VIGetCurrentLine(void);
 u32 VIGetTvFormat(void);
+// Not in the 2001-05 SDK headers
+u32 VIGetDTVStatus(void);
 
 #ifdef __cplusplus
 }

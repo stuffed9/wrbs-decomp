@@ -7,9 +7,12 @@
 #include <wr/racecontext.h>
 #include <wr/rideranim.h>
 #include <wr/wrAnim.h>
+#include <wr/wrAnimData.h>
 #include <wr/wrRiderSkeleton.h>
 #include <wr/wrRider.h>
 #include <wr/wrRiderAnim.h>
+#include <wr/wrRiderPose.h>
+#include <wr/wrRiderStuntPose.h>
 
 // The rider's joints: the springs and links between them, the pose sampled for the current animation,
 // and the per-frame update that blends the pose and solves the joints against the jetski.
@@ -37,7 +40,6 @@ extern s16 GameKind_80690fe6;
 extern s32 NumCharactersInRace;
 extern s32 RacePhaseMaybe;
 extern s16 NumHumanPlayers;
-extern f64 pow(f64 x, f64 y);
 
 // The tables below are [character] unless noted.
 // Several are used by the other rider TUs (wrRiderPose, wrRiderPlayer, wrRiderCpu, wrRiderStuntPose).
@@ -111,25 +113,6 @@ const f32 CelebrateMaxSideSlip = 0.5f; // wrRiderPlayer: a sideSlipMaybe limit
 const f32 OvertakeWaveMaxSideSlip = 0.8f; // wrRiderPlayer, wrRiderCpu: a sideSlipMaybe limit
 const f32 DodgeMaxSideSlip = 0.5f; // wrRiderPlayer, wrRiderCpu: a sideSlipMaybe limit
 const u16 DebugHeadTurnEnabled = 0; // wrRiderPose: the debug buttons that force the head turn are off
-
-
-// Not decompiled yet: these signatures come from the calls in this file.
-void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32* outBlendA, s32* outBlendB);
-void BuildRegularPose(s32 playerId, PoseSlot* slot);
-void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot);
-void BuildHoldOnPose(s32 playerId, PoseSlot* slot);
-void BuildFallenPose(s32 playerId, PoseSlot* slot);
-s32 SampleYawOnlyAnimToPoseSlot(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame);
-s32 BuildIdlePose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame, s32 blendA, s32 blendB);
-s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame, s32 blendA, s32 blendB, s32 levelArms);
-s32 BuildUnusedAnimPoseStub(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame);
-s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame);
-s32 BuildBackwardsPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame);
-s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame);
-s32 BuildHeelClickerPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame);
-s32 BuildCowboyPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame);
-s32 BuildBulletPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame);
-s32 BuildFlipSubPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame);
 
 void InitHullConstraintRestLengths(JetSki* jetSki) {
     f32* restLen;

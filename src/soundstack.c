@@ -1,9 +1,11 @@
 #include <string.h>
 #include <dolphin.h>
 #include <musyx.h>
+#include <stdlib.h>
 #include "placeholder.h"
 #include <wr/gamekind.h>
 #include <wr/soundstack.h>
+#include <wr/wrAmbientSfx.h>
 #include <wr/wrMusic.h>
 #include <wr/wrRaceSfx.h>
 #include <wr/wrSndArchive.h>
@@ -99,9 +101,6 @@ extern u8 SoundTestCheatEnabled;
 extern s32 lbl_80691288;
 extern u8* lbl_8069128C;
 extern u8 MultiPitCrewLoaded; // the shared voice bank (multiplayer, tutorial): some voices come from CharacterVoices
-extern char* strchr(const char*, int);
-extern s32 rand(void);
-void LoadCourseSrmFilesToAram(void);
 
 static SoundStackSlot SoundStackSlots[10];
 static SoundStackSlot* SoundStack[10];

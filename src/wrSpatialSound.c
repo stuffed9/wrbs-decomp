@@ -95,9 +95,6 @@ extern s16 NumHumanPlayers;
 extern s32 NextGameState;
 extern RaceContext RaceContexts[];
 
-extern f32 log10f(f32 x);
-extern f64 pow(f64 x, f64 y);
-
 void InitSpatialSoundData(void) {
     CourseSslEntry* entry;
     s32 i;

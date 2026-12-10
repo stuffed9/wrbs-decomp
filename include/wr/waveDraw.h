@@ -29,10 +29,9 @@ void DrawWaterReflectionToTexture(void);
 void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full);
 void SetupJetSkiShadowDraw(void);
 void WavePatch_ApplyFoamAndSprayColorsMaybe_80023734(WavePatch* patch);
-
-// Not decompiled yet: these signatures come from their callers.
 void InitWaterRendering(void);
 void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch);
 void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch);
+void SetupWaterSurfaceDraw(void);
 
 #endif // WR_WAVEDRAW_H

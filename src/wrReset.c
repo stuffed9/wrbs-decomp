@@ -10,9 +10,6 @@
 // Reset button and the "quit race" button combo: shut down sound and graphics, then reset the console
 // or go back to the menu.
 
-// Not in the 2001-05 SDK headers
-BOOL DVDCheckDisk(void);
-
 extern u32 ResetComboStartRetrace;
 extern u32 QuitComboStartRetrace;
 extern s16 TransitionStateMaybe;

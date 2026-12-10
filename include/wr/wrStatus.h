@@ -7,7 +7,6 @@
 
 typedef struct FileContents FileContents;
 
-// Not decompiled yet: these signatures come from their callers.
 void LoadHudSprites(void);
 void LoadStartSignalFile(void);
 void InitStartSignal(void);
@@ -23,5 +22,7 @@ void AddStuntScoreNotification(s16 player, s32 kind, s32 points, s32 raised);
 void UpdateStartCountdown(void);
 void UpdateCourseOutCountdown(void);
 void UpdateWrongWayArrow(void);
+void InitArrow(FileContents* file);
+void InitRaceTutorialHudState(void);
 
 #endif // WR_WRSTATUS_H

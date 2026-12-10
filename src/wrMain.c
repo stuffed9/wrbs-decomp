@@ -14,6 +14,8 @@
 #include <wr/quickview.h>
 #include <wr/soundstack.h>
 #include <wr/waveBG.h>
+#include <wr/wrAnimal.h>
+#include <wr/wrAnimData.h>
 #include <wr/wrBuoy.h>
 #include <wr/wrCamera.h>
 #include <wr/wrCredits.h>
@@ -25,43 +27,23 @@
 #include <wr/wrMainMenu.h>
 #include <wr/wrMemCard.h>
 #include <wr/wrMusic.h>
+#include <wr/wrNameEntry.h>
 #include <wr/wrOpening.h>
 #include <wr/wrPad.h>
 #include <wr/wrRace.h>
 #include <wr/wrReplay.h>
 #include <wr/wrReset.h>
+#include <wr/wrResult.h>
 #include <wr/wrReward.h>
 #include <wr/wrRumble.h>
 #include <wr/wrSound.h>
+#include <wr/wrStatus.h>
 #include <wr/wrTransition.h>
 #include <wr/wrViewport.h>
 #include <wr/wrWeather.h>
 
 // The main loop and the game state table, system and graphics init, the boot loading screen,
 // frame begin/end, file loading helpers (DVD to main memory, main memory to ARAM) and the disc error screen.
-
-// Not in the 2001-05 SDK headers
-BOOL DVDCheckDisk(void);
-u32 OSGetProgressiveMode(void);
-u32 VIGetDTVStatus(void);
-
-// Not decompiled yet: these signatures come from the calls.
-void InitCourseMenu(void);
-void CourseMenuEnd(void);
-void ResultStateInit(void);
-void ResultStateUpdate(void);
-void ResultStateDraw(void);
-void ResultStateEnd(void);
-void PasswordEntryInit(void);
-void PasswordEntryUpdate(void);
-void PasswordEntryDraw(void);
-void PasswordEntryEnd(void);
-void RecordOrPlaybackReplayInput(s8 afterInput);
-void CountAnimalTypes(void);
-void CopyJsranimToARAM(FileContents* file, s32 part);
-void CopyMenuanimToARAM(FileContents* file);
-void ParseAnimalsAllHeader(FileContents* file);
-void InitArrow(FileContents* arrowBin);
 
 extern void (*GameStateInitFunc)(void);
 extern void (*GameStateUpdateFunc)(void);

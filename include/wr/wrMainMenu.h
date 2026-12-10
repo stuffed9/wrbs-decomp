@@ -78,8 +78,7 @@ void MainMenuDraw(void);
 void AssignCpuCharacters(s32 numHumans);
 void GoToMainMenu(void);
 void GoToCourseSelectMenu(void);
-
-// Not decompiled yet: these signatures come from their callers.
 void UpdateButtonBitmasks(void);
+void CourseMenuEnd(void);
 
 #endif // WR_WRMAINMENU_H

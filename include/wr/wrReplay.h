@@ -5,7 +5,6 @@
 
 #include <dolphin.h>
 
-// Not decompiled yet: these signatures come from their callers.
 void SetEndOfRacePhase(s8 phase);
 void SetEndOfRaceCameraShot(s16 shot, s16 player);
 void InitReplayCameraShotsMaybe_800253d4(void);
@@ -14,5 +13,6 @@ void GetCubicBezier(Vec* ctrl, Vec* out, f32 t);
 void DrawFadeOverlay(void);
 f32 CosSmoothstep(f32 x);
 void LoadDemoData(void);
+void RecordOrPlaybackReplayInput(s8 afterInput);
 
 #endif // WR_WRREPLAY_H

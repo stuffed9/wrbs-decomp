@@ -29,6 +29,7 @@
 #include <wr/wrStream.h>
 #include <wr/wrTransition.h>
 #include <wr/debugprint.h>
+#include <wr/wrNameEntry.h>
 #include <musyx.h>
 
 #include "wrMainMenuData.h"
@@ -36,11 +37,7 @@
 // The front-end menus: the main menu, character select and customize, the multiplayer menus, course select, the
 // audio settings, the records, the options, the memory card, rumble and password screens.
 
-void PasswordEntryInit(void);
-void PasswordEntryUpdate(void);
-void PasswordEntryDraw(void);
-
-// Defined later in the file, or not decompiled yet.
+// Defined later in the file.
 void ExitPasswordMenu(void);
 void CourseSelectExhibitionUpdate(void);
 void CourseSelectChampionshipUpdate(void);
@@ -216,7 +213,6 @@ extern s16 PasswordWeather;
 extern s16 PasswordCourse;
 extern s16 PasswordDifficultyBits;
 extern s16 PasswordGameKindBits;
-void PasswordEntryEnd(void);
 // Not wrRace.h's s32: ExitPasswordMenu stores the result with no extsh, so this file's own prototype was probably
 // s16, while the definition in wrRace.c only matches as s32. Don't include wrRace.h here, it would conflict.
 s16 GetWeatherIndexForDifficulty(s16 difficulty, s32 weather);

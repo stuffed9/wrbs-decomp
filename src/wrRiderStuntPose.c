@@ -7,6 +7,7 @@
 #include <wr/vecmacros.h>
 #include <wr/wrAnim.h>
 #include <wr/debugprint.h>
+#include <wr/wrRiderStuntPose.h>
 
 // The rider's stunt poses: the animation sampled into the pose slot, then bent by the jetski's side slip
 // around an event frame of the animation.

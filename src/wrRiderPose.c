@@ -7,6 +7,9 @@
 #include <wr/rideranim.h>
 #include <wr/vecmacros.h>
 #include <wr/wrAnim.h>
+#include <wr/wrAnimData.h>
+#include <wr/wrMath.h>
+#include <wr/wrRiderPose.h>
 #include <wr/wrSoundQueue.h>
 
 // The regular riding pose: the lean and crouch blended from the key poses of ANIM_JANKY,
@@ -39,9 +42,6 @@ extern const f32 LookAtRacerHeadTwist[8];
 extern const u16 LookAtRacerTurnFrames[8]; // the frames to turn the head towards a racer
 extern const u16 LookAtRacerHoldFrames[8]; // the frames to hold the head turned
 extern const f32 PelvisSpringParams[3][8];
-
-void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32* outBlendA, s32* outBlendB);
-int roundToInt(f32 x);
 
 // TODO: names. The rider's bob, for [playerId].
 // The original addresses them 0x2D0 bytes into the TU's bss, and nothing uses the bytes before them.

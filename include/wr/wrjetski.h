@@ -7,7 +7,6 @@
 
 typedef struct JetSki JetSki;
 
-// Not decompiled yet: these signatures come from their callers.
 void UpdateRaceJetSkis(void);
 void TranslateHullPoints(f32 x, f32 y, f32 z, JetSki* jetSki);
 void InitJetSkis(void);

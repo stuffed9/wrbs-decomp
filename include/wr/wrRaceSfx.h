@@ -65,5 +65,6 @@ void PlaySfxGroupOneShot(SfxGroup* group, u32 input);
 void StopSfxLoopGroup(SfxGroup* group);
 void RestartSfxLoopGroup(SfxGroup* group);
 void FreeDgnGroup(SfxGroup* group);
+void UpdateRaceSfx(void);
 
 #endif // WR_WRRACESFX_H

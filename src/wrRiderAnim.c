@@ -8,6 +8,10 @@
 #include <wr/wrAnim.h>
 #include <wr/wrRider.h>
 #include <wr/wrRiderAnim.h>
+#include <wr/wrRiderCpu.h>
+#include <wr/wrRiderPlayer.h>
+#include <wr/wrRiderPose.h>
+#include <wr/wrRiderReward.h>
 
 // The rider's animation state: the reset when a race starts, the per-frame sampling and blending of the
 // current and next animations, the crash checks and the animation picked when the race ends.
@@ -39,12 +43,6 @@ extern s32 LeftCancanEndHoldFrames;
 extern s32 RightCancanEndHoldFrames;
 extern s32 NacnacEndHoldFrames;
 extern s32 SupermanEndHoldFrames;
-
-// Not decompiled yet: these signatures come from the calls in this file.
-void InitRiderStateCpu(JetSki* jetSki, s32 playerId);
-void InitRiderStateReward(JetSki* jetSki, s32 playerId);
-void InitRiderStatePlayer(JetSki* jetSki, s32 playerId);
-void InitRiderBobMaybe(s32 playerId);
 
 // The jetski touches neither the water, the ground nor a ramp
 #define IS_AIRBORNE(jetSki)                                                                                            \

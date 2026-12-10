@@ -12,12 +12,14 @@ extern "C" {
 double fabs(double x);
 double sin(double x);
 double cos(double x);
+double pow(double x, double y);
 
 float sinf(float x);
 float cosf(float x);
 float tanf(float x);
 float acosf(float x);
 float powf(float base, float exponent);
+float log10f(float x);
 
 double ldexp(double x, int exp);
 

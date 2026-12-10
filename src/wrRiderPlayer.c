@@ -8,6 +8,7 @@
 #include <wr/wrRaceLogic.h>
 #include <wr/wrRainDroplets.h>
 #include <wr/wrRider.h>
+#include <wr/wrRiderPlayer.h>
 
 // The rider state machine of the human players: riding, the start pose, falling off, crashing, getting
 // back on, and the animations played in each state.

@@ -10,7 +10,9 @@
 #include <wr/wrMath.h>
 #include <wr/racecontext.h>
 #include <wr/rideranim.h>
+#include <wr/waveDraw.h>
 #include <wr/wrAnimal.h>
+#include <wr/wrAnimData.h>
 #include <wr/wrCollision.h>
 #include <wr/wrJetSkiCpu.h>
 #include <wr/wrRaceLogic.h>
@@ -20,6 +22,8 @@
 #include <wr/wrSoundQueue.h>
 #include <wr/wrWater.h>
 #include <wr/wrjetski.h>
+#include <wr/wrjetskidraw.h>
+#include <wr/wrRider.h>
 
 // The jet skis: input, the hull's point-and-constraint physics, tricks, and the setup of a race.
 
@@ -73,16 +77,6 @@ extern const s16 GetUpStruggleHoldActionFrames[];
 extern s16 GetUpMinFrames;
 extern s16 TrickStickWindowFrames;
 extern f32 ImpactThresholdAnimScaleMaybe[];
-
-// Not decompiled yet: these signatures come from the calls in this file.
-u8 SampleOverlayTexAlphaAt(s32 x, s32 z);
-void UpdateRaceSfx(void);
-void InitJetSkiMemory(void);
-void LoadRiderAnimsFromARAM(void);
-void InitJetSkiModels(void);
-void BuildHullPairConstraints(JetSki* jetSki, s32 first, s32 last);
-void InitHullConstraintRestLengths(JetSki* jetSki);
-void UpdateRiderPoseAndJoints(s32 racer);
 
 #include "wrjetskiData.h"
 

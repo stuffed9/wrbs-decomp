@@ -4,8 +4,10 @@
 #include <string.h>
 #include <placeholder.h>
 #include <wr/jetski.h>
+#include <wr/quickview.h>
 #include <wr/waveBG.h>
 #include <wr/wrMemCard.h>
+#include <wr/wrNameEntry.h>
 #include <wr/wrSaveData.h>
 #include <wr/wrSound.h>
 
@@ -73,7 +75,6 @@ TEXPalettePtr NameEntryTexPalette;
 extern f32 SinTable[];
 extern u32 ButtonDownBitfield[];
 extern s16 ChampionshipCleared[4];
-void UnpackTexPalette(TEXPalettePtr pal);
 extern Mtx44 ScreenPlaneProjMtx;
 extern Mtx ScreenPlaneViewMtx;
 extern u32 ButtonPressedBitfield[];

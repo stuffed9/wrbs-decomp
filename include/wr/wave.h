@@ -6,7 +6,6 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
 
-// The signatures of the functions not decompiled yet come from their callers.
 void InitOceanWaves(void);
 void UpdateOceanRippleSim(void);
 void WaveGenInit(s32 course, s32 weather);
@@ -21,5 +20,6 @@ void WaveLoadTPL(TEXPalettePtr* pal, char* path);
 void WaveLoadTPLAdd(TEXPalettePtr* pal, const char* path);
 void CancelDVDReadByFilename(const char* path);
 s32 PollAsyncTexPaletteLoadsMaybe_80011350(void);
+void CreateWake(s32 x, s32 z, s32 radius, s32 radiusSpeed, s32 frames, s32 waveHeight, s32 waveLength);
 
 #endif // WR_WAVE_H

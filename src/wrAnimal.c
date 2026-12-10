@@ -30,6 +30,7 @@
 #include <wr/wrSoundQueue.h>
 #include <wr/wrSpatialSound.h>
 #include <wr/debugprint.h>
+#include <wr/wave.h>
 
 #define MAX_ANIMAL_TYPES 80
 #define MAX_ANIMALS 75
@@ -106,7 +107,6 @@ extern s16 NumOrcaFollowers; // the number of orcas that follow each leader; nev
 extern CourseFiles CourseVariantFiles[10][21];
 extern s16 CurrentWaterLevel;
 extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
-void CreateWake(s32 x, s32 z, s32 radius, s32 radiusSpeed, s32 frames, s32 waveHeight, s32 waveLength);
 
 // A circle on the XZ plane, with its radius squared
 typedef struct CircleXZ {

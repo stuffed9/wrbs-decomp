@@ -2,6 +2,7 @@
 #include <math.h>
 #include <dolphin.h>
 #include <musyx.h>
+#include <stdlib.h>
 #include "placeholder.h"
 #include <wr/camera.h>
 #include <wr/gamekind.h>
@@ -51,7 +52,6 @@ extern s16 KeepCourseDataLoadedMaybe;
 extern u32 DgnFilesAramAddr;
 extern u32 DgnFilesSize;
 extern u8 SoundTestCheatEnabled;
-extern s32 rand(void);
 extern u32 StartCountdownFramesLeftMaybe;
 extern u32 StartCountdownFramesPerStep;
 extern const f32 PlayerTriggerTipOverMinUpY[8];

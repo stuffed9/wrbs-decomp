@@ -144,7 +144,6 @@ extern RaceContext RaceContexts[];
 extern s32 WavePatternMasks[]; // TODO: defined in the .rodata of this file
 extern s8 JetSkiLodPerWindow[4][8];
 extern GXTexObj JetSkiShadowTexObj[];
-void SetupWaterSurfaceDraw(void);
 extern s32 SmthWaveCourseMinX;
 extern s32 SmthWaveCourseMinY;
 extern s32 SmthWave_K_texW__worldSizeX;

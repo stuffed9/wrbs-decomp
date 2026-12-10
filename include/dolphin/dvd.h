@@ -127,6 +127,8 @@ long DVDCancel(struct DVDCommandBlock * block);
 int DVDCancelAllAsync(void (* callback)(long, struct DVDCommandBlock *));
 long DVDCancelAll();
 struct DVDDiskID * DVDGetCurrentDiskID();
+// Not in the 2001-05 SDK headers
+BOOL DVDCheckDisk(void);
 
 // dvdfs.c
 s32 DVDConvertPathToEntrynum(char* pathPtr);

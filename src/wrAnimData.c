@@ -9,6 +9,7 @@
 #include <wr/rideranim.h>
 #include <wr/vecmacros.h>
 #include <wr/wrAnim.h>
+#include <wr/wrAnimData.h>
 #include <wr/wrRider.h>
 
 // The rider's poses built from the animations, and the copies of the animations between ARAM and main memory.

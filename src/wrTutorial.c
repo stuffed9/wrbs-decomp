@@ -16,8 +16,10 @@
 #include <wr/wrMemCard.h>
 #include <wr/wrMusic.h>
 #include <wr/wrRaceLogic.h>
+#include <wr/wrRainDroplets.h>
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
+#include <wr/wrStatus.h>
 #include <wr/wrTransition.h>
 #include <wr/wrTutorial.h>
 
@@ -35,10 +37,6 @@ typedef struct TutorialControlHint {
 #define NUM_TUTOR_TEXTURES 103
 #define NUM_CONTROL_TEXTURES 23
 #define NUM_LESSONS 23
-
-// Not decompiled yet
-void ClearRainDroplets(void);
-void InitRaceTutorialHudState(void);
 
 extern s32 MovieFinished;
 extern s16 MemCardScreenActive;

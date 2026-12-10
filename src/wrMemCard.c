@@ -31,8 +31,6 @@ extern u32 ButtonDownBitfield[PAD_MAX_CONTROLLERS];
 extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
 extern s16 SmthDvdCheckDiskFailed;
 
-s32 CARDFormatAsync(s32 chan, void (*callback)(s32, s32));
-
 char* CardFileName = "WAVERACE BLUESTORM";
 
 static u8 CardFileBuffer[0x22000] ATTRIBUTE_ALIGN(32);

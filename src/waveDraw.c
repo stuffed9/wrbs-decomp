@@ -21,6 +21,7 @@
 #include <wr/wrGhost.h>
 #include <wr/wrWeather.h>
 #include <wr/filecontents.h>
+#include <wr/wrAnimal.h>
 #include <placeholder.h>
 
 // Drawing the water surface: the textures that it samples (heightmap, height ramp, radial gradient,
@@ -130,7 +131,6 @@ extern s8 WaterReflectionEnabled;
 extern s8 IsDrawingWaterHeightmap;
 extern s16 IsDrawingReflection;
 extern VisibleCells VisibleCellGrid_Reflection[5];
-void DrawAnimalReflections(void);
 extern WavePatch WavePatchArray[];
 extern MtxPtr WavePatchViewMtx;
 extern Mtx44Ptr WavePatchProjMtx;

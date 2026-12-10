@@ -20,5 +20,6 @@ void UpdateAnimals(void);
 void InitAnimals(void);
 void InitAndLoadAnimals(void);
 void FreeAnimals(void);
+void DrawAnimalReflections(void);
 
 #endif // WR_WRANIMAL_H
