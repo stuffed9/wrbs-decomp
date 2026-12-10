@@ -601,7 +601,7 @@ s32 BuildBulletPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
 
 // Swings the knee (mid) of a leg sideways by bend, and moves the foot (end) with it as long as the leg doesn't
 // get longer.
-// TODO: may be a fakematch: the foot print matches (5 wrong lines to 0, registers only), but it spells the offset
+// TODO: may be a fakematch (accepted by the user, 2026-12-10): the foot print matches (5 wrong lines to 0, registers only), but it spells the offset
 // `k * dx` where `e.x` was just set (`end->pos.x + e.x` gives 9), and it prints x alone (y or z too give 9 to 20).
 // It must read dx inside a larger expression right after `e.x = k * dx;`: `-(k * dx)`, `(double)(k * dx)` or
 // `(k * dx) * (k * dx)` match too, a bare `k * dx` gives 20, and before the e.x line 67.
