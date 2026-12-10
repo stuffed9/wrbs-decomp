@@ -17,7 +17,6 @@
 #include <wr/wrSetCourse.h>
 #include <wr/wrSpatialSound.h>
 #include <wr/wrjetski.h>
-#include <wr/debugprint.h>
 
 // Collision of the jet skis with the course: the static walls and terrain of the .env file (looked up in a grid
 // of cells), the oriented boxes of ramps and posts, buoys, animals, course-out buoys and breakables.
@@ -116,59 +115,44 @@ void InitStaticCollisionFromEnvFile(void) {
         (JETSKI_SPHERE_RADIUS + StartLinePoleRadius) * (JETSKI_SPHERE_RADIUS + StartLinePoleRadius);
 }
 
+// The descriptor holds an offset and a count for each section; like InitStaticCollisionFromEnvFile, these walk the
+// offsets with a pointer, skipping the counts.
 void InitWallCollisionGrid(CollisionGridDesc* grid) {
-    s32 header = grid->headerOffset;
-    s32 prims = grid->primitivesOffset;
-    s32 lists = grid->indexListsOffset;
-    s32 cells = grid->cellsOffset;
+    s32* offset;
+    s32 header;
+    s32 prims;
+    s32 lists;
+    s32 cells;
 
-    DEBUG_PRINT("wall grid %d KB\n", (cells + grid->numCells * 2) / 1000);
-
+    offset = &grid->headerOffset;
+    header = *offset;
+    offset++;
+    prims = *++offset;
+    offset++;
+    lists = *++offset;
+    offset++;
+    cells = *++offset;
     WallGrid = (WallGridHeader*)((u8*)grid + header);
     WallSegments = (WallSegment*)((u8*)grid + prims);
     WallGridIndexList = (u16*)((u8*)grid + lists);
     WallGridCells = (u16*)((u8*)grid + cells);
 }
 
-// TODO: the dead check on `header` is a guess (16 wrong lines without it, 15 with it):
-// the header load now comes first like the original's, but ours builds the lbl_802C9968 address at cycle 0,
-// the only integer instruction ready there, while the original's `lis` comes after the last use of grid and
-// takes its r3. mwcc_whatif finds no single decision. `if (grid == NULL || header == 0) {}` moves the `lis`
-// late (13) but leaves its `cmplwi`. Also no better: checks on grid or CourseId, the lookup at each place among
-// the stores, in a static inline helper, through a local static/const table, `*(table + CourseId)`, a CourseId
-// or table pointer local (at the top too), an `if (header == 0) return;` (13 masked), the 25 subsets of locals
-// written as `grid->...` in place (13), `#pragma scheduling once` (19, so the original's first run did schedule).
-// Two dead carry-writing values match (0), the way InitWallCollisionGrid matches with its size print: s32 locals,
-// `DEBUG_PRINT("%d", prims / 1000);` in place of the header check (or `prims / 68`, `prims % 1000`,
-// `(s32)grid / 1000`, `if (prims / 3 == 0) {}`), which lengthens the loads' chains so the first run puts the
-// `lis` late and every instruction in the original's order (raw 11, 6 masked alone), and an empty
-// `if (lists % 4 != 0) {}` (or `cells`, `== 0`, `% 2`, `/ 2`, `>> 1`) between the TerrainGridCells store and the
-// lookup, which frees r3 for the `lis`. Not kept: no meaning found for the printed value, and an alignment check
-// placed after the stores is odd. Alone, or as a DEBUG_PRINT at that place, the second value does nothing;
-// `(s32)grid / 4` in the top print instead gives 4 (the `lis` and `slwi` registers swapped); alignment checks
-// (`% 4`, `% 32` of grid or the offsets) at the top in place of the print give 9 at best.
-// Ledger: variants/wrCollision/InitTerrainCollisionGrid.py.
-// Best candidate (2026-12-07), rejected by the user the same day (the second value has no clear meaning):
-// `DEBUG_PRINT("%d\n", prims / (s32)sizeof(TerrainTriangle));` in place of the header check, plus
-// `DEBUG_PRINT("%d\n", lists % 32 == 0);` (or `% 4`, `% 2`, cells) between the TerrainGridCells store and
-// the lookup: 0. An index count there (`lists / 2`, `(cells - lists) / 2`) gives 9 to 12.
-// The game's .env files rule out the prims prints: primitivesOffset is 92 in every course (the descriptor and the
-// 60-byte header), so `prims / 68` is 1, not a triangle count, and `prims / 1000` is 0.
-// Searched on 2026-12-08 with s32 fields and locals: the wall's KB print in place of the check gives 17 (8 masked).
-// One print at the top of one or two section sizes `(X - Y) / D` (any two offsets or the data end, D 1, 2, 60, 68,
-// 1000, 1024) or their counts gives 11 at best (7 masked: the `lis` and its r3 right, the header load second).
-// No better: a second such print before the lookup (10), counts checked against the offsets, a CourseId range check
-// before the lookup, counts from the stored pointers printed after the stores, the lookup at each place.
-// A value kept in a local and printed later does nothing (the dead read is dropped); the same expression printed at
-// the top and again before the lookup stays live: `prims / 1000` twice gives 4, `lists / 1000` or `cells / 1000` 6.
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
-    s32 header = grid->headerOffset;
-    s32 prims = grid->primitivesOffset;
-    s32 lists = grid->indexListsOffset;
-    s32 cells = grid->cellsOffset;
+    s32* offset;
+    s32 header;
+    s32 prims;
+    s32 lists;
+    s32 cells;
 
-    if (header == 0) {
-    }
+    offset = &grid->headerOffset;
+    header = *offset;
+    offset++;
+    prims = *++offset;
+    offset++;
+    lists = *++offset;
+    offset++;
+    cells = *++offset;
     TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);
     TerrainTriangles = (TerrainTriangle*)((u8*)grid + prims);
     TerrainGridIndexList = (u16*)((u8*)grid + lists);

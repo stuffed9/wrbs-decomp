@@ -8,7 +8,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-23 functions: 2 open, 3 improved, 18 stuck, 0 data-blocked.
+22 functions: 2 open, 3 improved, 17 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -24,7 +24,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMain | main | 8 | struct | 4 |  | 0x600 | 9 | 2026-12-07 | stuck |  |  | NextGameState reload in RACE/REPLAY; PAL matched by CSE off or a kill per case; only a pragma or a cast store matches (fakematches) |
 | wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 |  | 0x150 | 9 | 2026-12-07 | stuck |  |  | registers only: difficulty/course propagated; two dead prints give 0 masked (fakematch) |
 | wrRaceLogic | UpdateRaceLogic | 232 | struct | 7 |  | 0x13C8 | 8 | 2026-12-07 | stuck |  |  | registers only: pool base r28 (orig r31); permuter lead, startTime print, records reread tried |
-| wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 |  | 0x50 | 11 | 2026-12-08 | stuck | dead-carry-instruction |  | 15; prints of the data's sizes and counts give 11 at best; prims is 92 in every course, so the rejected prims prints mean nothing (2026-12-08) |
 | image | LoadMenuSprite | 65 | struct | 16 |  | 0x2BC | 9 | 2026-12-08 | stuck |  |  | fresh rewrite converged on the same body and helper (86/22 with a sizes local); colouring of the helper's values |
 | wrEffects | UpdateJetSkiSprayParticles | 61 | struct | 24 |  | 0x1D10 | 10 | 2026-12-08 | stuck |  |  | 61/24: literal order and hoist order can't both come from a statement order; screen box has no renumbering fix |
 | wrRiderStuntPose | BuildStandingPose | 84 | struct | 28 |  | 0x86C | 12 | 2026-12-08 | stuck |  |  | registers only (84, 28): no forwarding in the pelvis block; decision reversals find nothing |

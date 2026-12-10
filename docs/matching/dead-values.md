@@ -12,7 +12,7 @@ How to apply it:
 
 - `DEBUG_PRINT(...)` (`include/wr/debugprint.h`, fabricated after pikmin's release `PRINT`) is the way to write a dead read, from the reads the function needs, also when it only brings a function closer to a match.
   Keep it if no more plausible spelling replaces it.
-- Rejected so far (2026-12-06, 2026-12-07): InitWallCollisionGrid's `prims / 1000` (replaced by a size print, below), InitTerrainCollisionGrid's two values, and DrawMemCardMessageBox (accepted later, below).
+- Rejected so far (2026-12-06, 2026-12-07): InitWallCollisionGrid's `prims / 1000`, InitTerrainCollisionGrid's two values (both functions matched later with no print, below), and DrawMemCardMessageBox (accepted later, below).
 - Prints with a slip in their value (an offset where a size belongs, a stale or doubly applied value) are listed in their functions' `TODO`s and have not been ruled on.
 - Don't write `DEBUG_PRINT` inside an otherwise empty `if`: `if (cond) { DEBUG_PRINT(...); }` changed the code of OnMusicStreamStatusFetched, GetWeatherIndexForDifficulty and AppendRecPipesToWorldOBBs (0 to 9, 2 and 1), so those keep `if (cond) {}`.
 
@@ -72,7 +72,7 @@ From refs/mwcc; each rule was checked in the source.
   Why this matters for the CSE temps is in [regalloc-named-locals.md](regalloc-named-locals.md) (the first note).
 - **A value made by a CSE**: `(u8)frame[0]` in a print before `header = frame[0]` gave AdpDecodeStereo's `lbz r0; extsb r18, r0` for the left channel (7 to 5), but the same read of `frame[1]` renumbered every saved register (not solved).
 - **A dead value kept in a local doesn't reach a later print, but the same expression written again does**: the local's dead read is dropped, while the second expression is a CSE of the first, which then stays live down to it.
-  Seen here: in InitTerrainCollisionGrid, `prims / 1000` printed at the top and again before the last statement gave 4 wrong lines, where one print gives 11 and `v = prims / 1000;` printed there gives 16, the same as no print (not kept: the value means nothing).
+  Seen here: in InitTerrainCollisionGrid, `prims / 1000` printed at the top and again before the last statement gave 4 wrong lines, where one print gives 11 and `v = prims / 1000;` printed there gives 16, the same as no print (not kept: the value means nothing, and the function matched later with no print).
 - **The schedule of its block**, since the scheduler runs before colouring deletes the dead instructions.
   The first scheduling run puts a `srawi` with no consumer last in its block, so the load that feeds it lives across everything scheduled before it, even a spill reload inserted later; a dead `mulhw` chain makes its load the head of the longest chain and moves an independent `lis` later.
   Seen here: `DEBUG_PRINT("P%d: lap 3 racing line\n", player + 1);` leaves an `extsh` of player that gave the original's order of the block's loads and stores (UpdatePlayerRaceProgress, 47 lines with registers masked to 40); `player` alone left nothing.
@@ -90,9 +90,14 @@ The print kept there is `DEBUG_PRINT("lap %d, %d to go\n", lap + 1, NumLaps - la
 
 ## Finding them
 
+- **Before looking for a dead value, try the file's own idioms for the code that is there: a dead chain that matches can stand in for instructions that a later pass folded away.**
+  A dead `mulhw` chain at the top of a block keeps the integer unit busy in the first scheduling the way the `addi`s of a stepped pointer do, and the peephole deletes both after colouring.
+  Seen here: InitWallCollisionGrid matched with a print of its data's size in KB, and InitTerrainCollisionGrid with two prints, after a week of searching; any `x / C` of a loaded offset or count at the top matched the wall.
+  Both matched with no print once their offsets were read through a pointer stepped with `*++offset`, as their caller InitStaticCollisionFromEnvFile reads its own (2026-12-10; see the pointer-step note in [scheduling-spellings.md](scheduling-spellings.md)).
 - **Search what a developer would print, not only the function's own reads.**
   `print_probe.py` and arithmetic on the function's locals find that a dead value is there, but the values they find often mean nothing; a list of useful facts about the data (counts, sizes in bytes or KB, dimensions), each tried at every place, can find one that does, from a field the function never reads.
-  Seen here: after a week of meaningless hits on InitWallCollisionGrid's offsets, its match was the size of the grid data, `cells + grid->numCells * 2`, in KB: `numCells` is read nowhere else in the function (2026-12-08).
+  Seen here: InitCourseNST's scene size in KB (below).
+  InitWallCollisionGrid's size in KB, from a `numCells` that the function reads nowhere else, matched too (2026-12-08), but it was not the source (the note above).
 - **Check a candidate's value in the game's data**: a value that is the same in every file, or always 0, means nothing however well it matches.
   Seen here: InitTerrainCollisionGrid's `primitivesOffset` is 92 in every course `.env` (the descriptor and the header before the triangles), so its print of `prims / sizeof(TerrainTriangle)` was 1, not a triangle count (2026-12-08).
 - `tools/print_probe.py` tries a print of every read of a function at every statement boundary; `--arith` tries dead arithmetic (carries) on each value, `--early` reads a local above its first appearance.
@@ -113,11 +118,10 @@ These are recorded in each function's `TODO` too.
 
 - A warning from SetAnimatedMaterialTextures: two prints, of the keys' colour indices (accepted 2026-12-08) and of their times, took it from 12 masked wrong lines to 3, and it matched with no print once its colour code was a loop of one iteration ([loops.md](loops.md#loop-invariant-code)).
   Prints that fix the registers of a block can stand in for a missing structure around it: when one is left with a last difference that no print reaches, try the structure without the prints.
-- InitWallCollisionGrid: `DEBUG_PRINT("wall grid %d KB\n", (cells + grid->numCells * 2) / 1000);` before the four stores, in place of an empty `if (header == 0) {}`, matched (2 to 0); the size where the data ends, in decimal KB (`/ 1024`, `>> 10` and the unsigned forms give 5 to 10).
-  It needs a signed divide: with `s32` offsets and counts the plain spelling matches, and with `u32` ones it took a `(s32)` cast.
-  Committed (2026-12-08) as a size print like InitCourseNST's.
+- InitWallCollisionGrid: `DEBUG_PRINT("wall grid %d KB\n", (cells + grid->numCells * 2) / 1000);` before the four stores, in place of an empty `if (header == 0) {}`, matched (2 to 0), committed 2026-12-08 as a size print like InitCourseNST's.
+  Replaced 2026-12-10: the function matches with no print, its offsets read through a stepped pointer (see "Finding them").
 - InitTerrainCollisionGrid (15 to 0): an empty check and prints of `prims / 1000`, `lists % 4`; rejected, no meaning found, and `prims` is the same in every course.
-  Prints of sizes and counts of its data give 11 at best (2026-12-08; its `TODO` lists them).
+  Matched 2026-12-10 with no print, like InitWallCollisionGrid.
 - InitCourseNST: `DEBUG_PRINT("course scene %d: %d KB\n", k, CourseSceneQvStruct[k].sceneSizeBytes / 1024);` at the end of the loop body put the size's load in `r0` across the spill reload of `k` and matched (4 to 0 masked); the scene size in KB is kept.
 - CourseSelectCycleCourse: a trace of each try placed one line early, which prints the previous try's `inDifficulty`; accepted (2026-12-08) with a `TODO` saying it looks sloppy and may be a fakematch, because the loop was visibly debugged (its OSReport). The dead carry with an empty range check stays rejected.
 - DrawMemCardMessageBox: `DEBUG_PRINT("alpha %d\n", (textColor.a * alpha) >> 8);` after the `textColor.a` line, a copy of that line's right-hand side, matched (24 to 0 masked); rejected 2026-12-07, accepted 2026-12-09 with a `TODO` saying it may be a fakematch.

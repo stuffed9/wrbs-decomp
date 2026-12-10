@@ -13,7 +13,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   `-lang=c++` had no effect on `.c` files (no mangled names), so C++ mode is untested.
   Per-function pragmas are no lead either (sweep of 2026-12-07): each of the 48 queue functions wrapped in `#pragma push`/`pop` with one of 29 optimizer and scheduling pragmas (`optimization_level 0`–`3`, `optimize_for_size`, every `opt_*`, `peephole`, `global_optimizer`, `scheduling off`/`once`/`twice`/601/603/`PPC603e`/604/`PPC604e`/750/7400, the `ppc_unroll_*` limits) matched none.
   The 18 pairs with at most 7 declarations whose code kept its masked-register count were also searched in every declaration order under the pragma, against the bias of our source being tuned to the current settings: none matched.
-  Best: InitTerrainCollisionGrid 15/13 to 13/8 (`optimization_level 1`) or 15/7 (`scheduling 604`), but InitWallCollisionGrid, the same code, gets worse under them (2 to 8).
+  Best: InitTerrainCollisionGrid 15/13 to 13/8 (`optimization_level 1`) or 15/7 (`scheduling 604`), but InitWallCollisionGrid, the same code, gets worse under them (2 to 8); both matched later under the default settings, from a source change (2026-12-10).
   Not searched: 8 large functions whose candidates (`opt_lifetimes off`, `opt_propagation off`, `opt_dead_assignments off`, `optimization_level 3`) reshuffle every register; these pragmas only make code slower, so the original would have one only to work around an optimizer bug.
 - Game code is built with `-inline auto` and without `-inline deferred`.
   So MWCC can inline a `static` helper only into functions defined **after** it in the file (SMS), and functions come out in source order.

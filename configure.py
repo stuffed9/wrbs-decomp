@@ -520,7 +520,7 @@ config.libs = [
             Object(Matching, "wrRace.c"),
             Object(Matching, "wrCourse.c"),
             Object(Matching, "wrCourseCull.c"),
-            Object(NonMatching, "wrCollision.c"),
+            Object(Matching, "wrCollision.c"),
             Object(NonMatching, "image.c"),
             Object(Matching, "wrGuiDrawText.c"),
             Object(NonMatching, "wave.c"),
