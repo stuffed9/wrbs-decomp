@@ -186,41 +186,41 @@ static inline void TEXGetPalette_image(TEXPalettePtr* pal, char* name) {
 static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
     int i;
     u32 offset = HudDataHeaderSize;
+    u32* file = HudDataFile;
+    u32 size;
 
     for (i = 0; i < index; i++) {
-        offset += OSRoundUp32B(HudDataFile[i + 1]);
+        size = file[i + 1];
+        size = OSRoundUp32B(size);
+        offset += size;
     }
-    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);
+    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);
     UnpackTexPalette_image(*pal);
 }
 
 // hudIndex >= 0 takes the TPL from the HudData file, otherwise it is read from Menus/path
-// TODO: the original loads HudDataFile once before the loop guard into r29 and walks the sizes from a copy of it
-// (`addi r11, r29, 0`), which a local `u32* sizes = HudDataFile;` gives, but ours then colours the local first, in
-// r0, and the long-lived values (offset, pal, the walker) in r3-r5 where the original has r12, r10, r11 after the
-// loop temps; the post-colouring schedule of the unrolled body follows (65 masked/16 left without the local,
-// 86/22 with it). The local as a parameter, a `u8*`, or declared or assigned in any order gives the same code.
-// mwcc_explain finds no declaration order or single renumbering; its annealing needs several renumberings and
-// unlinks around pal. `int i` (against the `s32` bound) fixed the guard (`cmpw r31, r30`, see loops.md).
-// Also tried: the loop from i = 1, a u8* walking pointer, offset += (u32)HudDataFile, a local pal, the inline
-// returning the palette (all worse), GC/1.0, 1.1, 1.2.5n (same). With the local, mwcc_whatif's greedy schedule
-// reversals reach only 68/20, and the colouring has offset, sizes, pal and the walker in the second simplify
-// pass (degree 31-42), where the original's registers need them coloured after the loop temps.
-// Also tried (ledger): the inline returning the offset with HudDataFile added in the caller (not hoisted, 71/21),
-// a Sprite** parameter (pal is then computed after the loop, unlike the original's early `addi r10, r3, 0x60`),
-// the sizes local in the caller, a common tail or an inverted if, and loop-body spellings (sizes[1 + i],
-// (sizes + 1)[i], offset = offset + ..., s32 offset: identical code). The local assigned before strcpy leaves only
-// 2 lines with registers masked (HudDataFile is then loaded before the call, the original loads it after), but the
-// loop colouring is the same as ours: offset, pal and the walker still take r3-r5, so the colouring is the problem
-// on its own, not where the local lives.
-// The colouring needs offset, pal, the walker and sizes removed in the first simplify scan, before the body temps:
-// `mwcc_explain.py --replay "degree r45 -15; degree r46 -15; degree r43 -15; degree r40 -5"` on the sizes-local
-// version leaves 5 of 38 registers wrong. Each is live beside the unrolled body's 24 temps plus sprite, hudIndex
-// and i (30 or more neighbours), so at their IR-object numbers, below every temp, they can't leave in the first
-// scan; the annealing's best (5 wrong) numbers them among the body temps instead, as codegen values that no
-// spelling found makes. A named `size` local in the loop body (raw or rounded) is propagated away (same code).
-// A fresh rewrite from the asm alone (2026-12-08) wrote this same body and helper (with the sizes local, 86/22) and
-// found no colouring fix either (in the ledger).
+// TODO: registers left (51 masked, 10 left; was 65/16), with the post-colouring schedule they move; the frame
+// (stmw r27) and the prologue match.
+// The original's colouring needs the loop's values in variables: `size` read, then rounded in place (as
+// loadBinScene does), so the IR keeps it and splits it into one later web per value; these low-numbered webs
+// leave the simplifier first and drop the degree of offset, file, pal and the walker under the 29 colours, so
+// those four are coloured after the addi temps (offset, file, pal, walker in r10, r9, r11, r12; the original
+// has r12, r29, r10, r11). Without the variable they were coloured first, in r3-r5 (every spelling before
+// 2026-12-10). `size += 31; size &= ~31;` gives 45/11 (each copy one web), but OSRoundUp32B is this file's idiom.
+// What is left, from mwcc_explain's annealing on the 44/10 version below (1 register wrong with both changes):
+// - file and offset numbered with the IR common subexpressions (just after the CSE temp of `file`). The final
+//   address written with `(u8*)HudDataFile` instead of `file` makes file a CSE temp (44/10), but the local then
+//   holds the global that the next statement reads again (Fakematches), so it is not kept; no spelling found
+//   makes offset's initial value a CSE or loop invariant temp (a dead print of HudDataHeaderSize does nothing).
+// - the last unrolled copy's load and the remainder loop's load as codegen temps instead of size webs, which
+//   is what the IR's expression propagation would do after unrolling for a `size = file[i + 1];
+//   offset += OSRoundUp32B(size);` body (each block's last read, `uses == 1` in IroPropagate.c), but that body is
+//   propagated before the unrolling too (same code as no variable); i++ between the read and the add, a pre-
+//   increment, a while, or the add in the for's increment break the unrolling (119 to 139 masked), and dead
+//   prints of size don't count as uses.
+// Older attempts without the size variable (the ledger has them): a sizes local in the helper or the caller,
+// assigned anywhere, a u8* walking pointer, the loop from i = 1, the helper returning the offset or the palette,
+// a Sprite** parameter, a common tail or an inverted if; `int i` (against the s32 bound) fixed the guard.
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {

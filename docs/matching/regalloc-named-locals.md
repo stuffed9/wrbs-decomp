@@ -100,6 +100,11 @@ A named local ranks below every temp, so adding or removing one moves a value's 
 - **A pointer kept in a callee-saved register through several calls, where ours reloads it each time, is a named local.**
   Seen here: `anims = RiderAnimSets[skeleton]; anim = anims[1];` before three calls that read `anim->tracks[...]` (BuildHoldOnPose).
 - **A dead read, a print or a dead carry that changes the registers and leaves no instruction**: see [dead-values.md](dead-values.md).
+- **An unrolled loop whose loop-long values (the sum, the walker, the base) take the lowest volatile registers in ours (`r3`-`r5`) and the highest in the original (`r10`-`r12`, then a saved register), past the body's temps: the body's values went through a variable reused in place.**
+  A plain body (`offset += OSRoundUp32B(p[i])`) leaves each loop-long value beside the 24 temps of the 8 copies, a degree over the 29 colours, so it leaves the simplifier in the second scan and is coloured first.
+  `size = p[i]; size = OSRoundUp32B(size); offset += size;` is never propagated (the rounding reads `size` itself), and after unrolling each copy's values are later webs, numbered lowest, which leave the first scan before the loop-long values and bring their degree under 29: they are then coloured after the codegen temps.
+  `size = p[i]; offset += OSRoundUp32B(size);` does nothing: the read is propagated before the unrolling.
+  Seen here, partly: LoadMenuSprite (65 to 51 masked wrong lines, the frame matched; not solved, its `TODO` says what is left).
 - **A loop inside a small `static inline` helper with its own local, against the same loop in the caller**: the helper's local gets its own rank and the caller's registers rotate.
   Seen here: SeqStop and SeqPause matched with the two note-killing loops in `static inline void KillNotes(SEQ_INSTANCE* seq)`, as in the reference decomp.
 - **Three identical integer computations (one per color channel) that the original schedules one after the other, each result in a register of its own loads, where ours interleaves them: a small inline helper with byte parameters and a byte result.**

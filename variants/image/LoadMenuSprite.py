@@ -438,7 +438,83 @@ VARIANTS = {'i=0 at top': [('void LoadMenuSprite(Sprite** sprite, char* path, s3
                                                     '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
                                                     '    UnpackTexPalette_image(*pal);\n'
                                                     '}\n'
-                                                    '\n')]}
+                                                    '\n')],
+ 'size += 31; size &= ~31 (one web per copy)': [('        size = file[i + 1];\n'
+                                                 '        size = OSRoundUp32B(size);\n'
+                                                 '        offset += size;\n',
+                                                 '        size = file[i + 1];\n'
+                                                 '        size += 31;\n'
+                                                 '        size &= ~31;\n'
+                                                 '        offset += size;\n')],
+ 'final address from HudDataFile (file becomes a CSE temp)': [('OSRoundUp32B((u8*)file + offset)',
+                                                               'OSRoundUp32B((u8*)HudDataFile + offset)')],
+ 'no file local': [('    u32* file = HudDataFile;\n', ''),
+                   ('size = file[i + 1];', 'size = HudDataFile[i + 1];'),
+                   ('(u8*)file + offset', '(u8*)HudDataFile + offset')],
+ 'file = HudDataFile + 1': [('    u32* file = HudDataFile;\n', '    u32* file = HudDataFile + 1;\n'),
+                            ('size = file[i + 1];', 'size = file[i];'),
+                            ('(u8*)file + offset', '(u8*)HudDataFile + offset')],
+ 'raw size, rounded in the add (propagated before unrolling)': [('        size = file[i + 1];\n'
+                                                                 '        size = OSRoundUp32B(size);\n'
+                                                                 '        offset += size;\n',
+                                                                 '        size = file[i + 1];\n'
+                                                                 '        offset += OSRoundUp32B(size);\n')],
+ 'size = file[i + 1] + 31; size &= ~31': [('        size = file[i + 1];\n'
+                                           '        size = OSRoundUp32B(size);\n'
+                                           '        offset += size;\n',
+                                           '        size = file[i + 1] + 31;\n'
+                                           '        size &= ~31;\n'
+                                           '        offset += size;\n')],
+ 'size += 31; offset += size & ~31': [('        size = file[i + 1];\n'
+                                       '        size = OSRoundUp32B(size);\n'
+                                       '        offset += size;\n',
+                                       '        size = file[i + 1];\n'
+                                       '        size += 31;\n'
+                                       '        offset += size & ~31;\n')],
+ 'offset += size = OSRoundUp32B(size)': [('        size = file[i + 1];\n'
+                                          '        size = OSRoundUp32B(size);\n'
+                                          '        offset += size;\n',
+                                          '        size = file[i + 1];\n'
+                                          '        offset += size = OSRoundUp32B(size);\n')],
+ 'i++ between read and add': [('    for (i = 0; i < index; i++) {\n'
+                               '        size = file[i + 1];\n'
+                               '        size = OSRoundUp32B(size);\n'
+                               '        offset += size;\n'
+                               '    }\n',
+                               '    for (i = 0; i < index;) {\n'
+                               '        size = file[i + 1];\n'
+                               '        i++;\n'
+                               '        offset += OSRoundUp32B(size);\n'
+                               '    }\n')],
+ 'pre-increment read': [('    for (i = 0; i < index; i++) {\n'
+                         '        size = file[i + 1];\n'
+                         '        size = OSRoundUp32B(size);\n'
+                         '        offset += size;\n'
+                         '    }\n',
+                         '    for (i = 0; i < index;) {\n'
+                         '        size = file[++i];\n'
+                         '        offset += OSRoundUp32B(size);\n'
+                         '    }\n')],
+ 'add in the for increment': [('    for (i = 0; i < index; i++) {\n'
+                               '        size = file[i + 1];\n'
+                               '        size = OSRoundUp32B(size);\n'
+                               '        offset += size;\n'
+                               '    }\n',
+                               '    for (i = 0; i < index; i++, offset += OSRoundUp32B(size)) {\n'
+                               '        size = file[i + 1];\n'
+                               '    }\n')],
+ 'dead print of size and HudDataNumFiles': [('#include <wr/wrStatus.h>\n',
+                                             '#include <wr/wrStatus.h>\n#include <wr/debugprint.h>\n'),
+                                            ('        size = file[i + 1];\n'
+                                             '        size = OSRoundUp32B(size);\n'
+                                             '        offset += size;\n',
+                                             '        size = file[i + 1];\n'
+                                             '        DEBUG_PRINT("%d/%d %d\\n", i, HudDataNumFiles, size);\n'
+                                             '        offset += OSRoundUp32B(size);\n')],
+ 'dead print of HudDataHeaderSize': [('#include <wr/wrStatus.h>\n',
+                                      '#include <wr/wrStatus.h>\n#include <wr/debugprint.h>\n'),
+                                     ('    u32 size;\n\n    for',
+                                      '    u32 size;\n\n    DEBUG_PRINT("%d\\n", HudDataHeaderSize);\n    for')]}
 
 TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
  'i=0 at top, file local': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
@@ -461,4 +537,24 @@ TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded fr
  'block-scoped size, sizes local': "2026-12-07: 86/22 against the source's 65/16",
  'sizes local': "2026-12-07: 86/22 against the source's 65/16",
  'fresh rewrite (u32* file local in the helper)': "2026-12-08: 86/22 against the source's 65/16; fresh rewrite from "
-                                                  'the asm (2026-12-08)'}
+                                                  'the asm (2026-12-08)',
+ 'size += 31; size &= ~31 (one web per copy)': "2026-12-10: 45/11 against the source's 51/10; 2026-12-10 size-variable "
+                                               'session',
+ 'final address from HudDataFile (file becomes a CSE temp)': "2026-12-10: 44/10 against the source's 51/10; the file "
+                                                             'local then holds the global that the final statement '
+                                                             'reads again (Fakematches); fakematch',
+ 'no file local': "2026-12-10: 64/26 against the source's 51/10; 2026-12-10 size-variable session",
+ 'file = HudDataFile + 1': "2026-12-10: 56/34 against the source's 51/10; 2026-12-10 size-variable session",
+ 'raw size, rounded in the add (propagated before unrolling)': "2026-12-10: 86/22 against the source's 51/10; "
+                                                               '2026-12-10 size-variable session',
+ 'size = file[i + 1] + 31; size &= ~31': "2026-12-10: 64/23 against the source's 51/10; 2026-12-10 size-variable "
+                                         'session',
+ 'size += 31; offset += size & ~31': "2026-12-10: 78/22 against the source's 51/10; 2026-12-10 size-variable session",
+ 'offset += size = OSRoundUp32B(size)': "2026-12-10: 78/22 against the source's 51/10; 2026-12-10 size-variable "
+                                        'session',
+ 'i++ between read and add': "2026-12-10: 139/76 against the source's 51/10; 2026-12-10 size-variable session",
+ 'pre-increment read': "2026-12-10: 119/82 against the source's 51/10; 2026-12-10 size-variable session",
+ 'add in the for increment': "2026-12-10: 139/76 against the source's 51/10; 2026-12-10 size-variable session",
+ 'dead print of size and HudDataNumFiles': "2026-12-10: 86/22 against the source's 51/10; 2026-12-10 size-variable "
+                                           'session',
+ 'dead print of HudDataHeaderSize': "2026-12-10: 51/10 against the source's 51/10; 2026-12-10 size-variable session"}
