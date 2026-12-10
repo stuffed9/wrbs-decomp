@@ -636,6 +636,13 @@ void DrawJetSkiWakes(void) {
 // and --bands 2000 finds no renumbering for the screen box (10 of 10 left); `x`, `y` not reused (371, 716) are worse.
 // A call after `climb *= speed / 10.0f;` makes the `if` body two blocks, visited before the `if`'s own block,
 // whose 10.0f the division shares, so /10 waits for the second pass and lands after the /40s (29, 6).
+// 2026-12-10: so the first hoisted /15 must sit in a block visited before the `if` body: above its test (then its
+// 15.0f is pooled before 10.0f), in a branch of two or more blocks below it (then the clamp, which dominates that
+// branch, reuses it by IR CSE or value numbering), or in a loop of one iteration, whose preheader leads the hoists:
+// `for (k = 0; k < 1; k++)` around the clamp hoists /15 first, but a body the IR doesn't unroll stays a loop in the
+// code (266 to 776), and one it unrolls changes nothing. Else /10 and both /40s must all wait for the second pass.
+// Dead reads of 10.0f before `widen` in the 20/0 spelling (`speed / 10.0f`, `speed < 10.0f`, `speed * 10.0f`) give
+// 368, 74 and 64; print_probe on it finds nothing, and so do the screen box spellings in the ledger.
 // The screen box block has only registers left (`p->pos.z`, `halfH` and the projected `x`, swapped pairs); no
 // declaration or statement order of `halfW`, `x`, `halfH`, `y`, `half`, `scaleX` and `scaleY` changes them.
 // The three 4-byte slots under `corners`, `v` and `right` hold locals with no code: `scaleX` and `scaleY` (read

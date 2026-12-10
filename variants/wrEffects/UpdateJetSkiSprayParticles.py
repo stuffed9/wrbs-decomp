@@ -3613,7 +3613,126 @@ VARIANTS = {'grow_before_climb': [('                grow = speed / 30.0f;\n', ''
                 '                        vp = &CurWindowViewports[PlayerWindowToRender];\n')],
  'sb_half_late': [('                        half = radius / 2;\n', ''),
                   ('                        scaleX = halfW / -z;\n',
-                   '                        half = radius / 2;\n                        scaleX = halfW / -z;\n')]}
+                   '                        half = radius / 2;\n                        scaleX = halfW / -z;\n')],
+ 'once_loop_clamp': [('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                      '                for (k = 0; k < 1; k++) {\n'
+                      '                    t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                      '                }\n')],
+ 'once_loop_grow_clamp': [('                grow = speed / 30.0f;\n'
+                           '                p->player = n;\n'
+                           '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                           '                for (k = 0; k < 1; k++) {\n'
+                           '                    grow = speed / 30.0f;\n'
+                           '                    p->player = n;\n'
+                           '                    t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                           '                }\n')],
+ 'once_loop_clamp_v': [('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                        '                for (k = 0; k < 1; k++) {\n'
+                        '                    t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'),
+                       ('                v.z = SprayEmitterPos[n].z + (rand() % 16 - 8.0f);\n',
+                        '                    v.z = SprayEmitterPos[n].z + (rand() % 16 - 8.0f);\n                }\n')],
+ 'once_loop_clamp_vx': [('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                         '                for (k = 0; k < 1; k++) {\n'
+                         '                    t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'),
+                        ('                v.x = t * SprayEmitterPos[n].x;\n',
+                         '                    v.x = t * SprayEmitterPos[n].x;\n                }\n')],
+ 'once_loop_clamp_g_after': [('                grow = speed / 30.0f;\n', ''),
+                             ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                              '                for (k = 0; k < 1; k++) {\n'
+                              '                    t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                              '                }\n'
+                              '                grow = speed / 30.0f;\n')],
+ 'once_loop_clamp_g_in': [('                grow = speed / 30.0f;\n', ''),
+                          ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                           '                for (k = 0; k < 1; k++) {\n'
+                           '                    t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                           '                    grow = speed / 30.0f;\n'
+                           '                }\n')],
+ 'once_w_widen_grow_nopad': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                             ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                              '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                             ('    PAD_STACK(4);\n', ''),
+                             ('                grow = speed / 30.0f;\n', ''),
+                             ('                t = CLAMP(widen',
+                              '                for (w = 0; w < 1; w++) {\n'
+                              '                    widen = speed / 15.0f;\n'
+                              '                    grow = speed / 30.0f;\n'
+                              '                }\n'
+                              '                t = CLAMP(widen')],
+ 'once_w_clamp_nopad': [('    PAD_STACK(4);\n', ''),
+                        ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                         '                for (w = 0; w < 1; w++) {\n'
+                         '                    t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                         '                }\n')],
+ 'sb_hw': [('                        halfW = CurWindowViewports[0].width / 2;\n', ''),
+           ('scaleX = halfW / -z;', 'scaleX = CurWindowViewports[0].width / 2 / -z;'),
+           ('(halfW + (x * scaleX', '(CurWindowViewports[0].width / 2 + (x * scaleX')],
+ 'sb_hh': [('                        halfH = CurWindowViewports[0].height / 2;\n', ''),
+           ('scaleY = halfH / z;', 'scaleY = CurWindowViewports[0].height / 2 / z;'),
+           ('(halfH + (y * scaleY', '(CurWindowViewports[0].height / 2 + (y * scaleY')],
+ 'sb_hwhh': [('                        halfW = CurWindowViewports[0].width / 2;\n', ''),
+             ('scaleX = halfW / -z;', 'scaleX = CurWindowViewports[0].width / 2 / -z;'),
+             ('(halfW + (x * scaleX', '(CurWindowViewports[0].width / 2 + (x * scaleX'),
+             ('                        halfH = CurWindowViewports[0].height / 2;\n', ''),
+             ('scaleY = halfH / z;', 'scaleY = CurWindowViewports[0].height / 2 / z;'),
+             ('(halfH + (y * scaleY', '(CurWindowViewports[0].height / 2 + (y * scaleY')],
+ 'sb_vp': [('                        vp = &CurWindowViewports[PlayerWindowToRender];\n', ''),
+           ('if (sx < vp->left + vp->width - 33.0f && sx2 > 33.0f + vp->left &&\n'
+            '                            sy < vp->top + vp->height - 63.0f && sy2 > 33.0f + vp->top',
+            'if (sx < CurWindowViewports[PlayerWindowToRender].left + CurWindowViewports[PlayerWindowToRender].width - '
+            '33.0f && sx2 > 33.0f + CurWindowViewports[PlayerWindowToRender].left &&\n'
+            '                            sy < CurWindowViewports[PlayerWindowToRender].top + '
+            'CurWindowViewports[PlayerWindowToRender].height - 63.0f && sy2 > 33.0f + '
+            'CurWindowViewports[PlayerWindowToRender].top')],
+ 'sb_sc': [('                        scaleX = halfW / -z;\n', ''),
+           ('(x * scaleX - half)', '(x * (halfW / -z) - half)'),
+           ('                        scaleY = halfH / z;\n', ''),
+           ('(y * scaleY - half)', '(y * (halfH / z) - half)')],
+ 'sb_half_first': [('                        half = radius / 2;\n', ''),
+                   ('                        halfW = CurWindowViewports[0].width / 2;\n',
+                    '                        half = radius / 2;\n'
+                    '                        halfW = CurWindowViewports[0].width / 2;\n')],
+ 'sb_sx2_late': [('                        sx2 = sx + radius;\n                        sy2 = sy + radius;\n', ''),
+                 ('                        if (sx < vp->left',
+                  '                        sx2 = sx + radius;\n'
+                  '                        sy2 = sy + radius;\n'
+                  '                        if (sx < vp->left')],
+ 'wg_print_div10': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                    ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                     '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                    ('                grow = speed / 30.0f;\n', ''),
+                    ('                state = 0;\n',
+                     '                state = 0;\n'
+                     '                DEBUG_PRINT("%f", speed / 10.0f);\n'
+                     '                widen = speed / 15.0f;\n'
+                     '                grow = speed / 30.0f;\n')],
+ 'wg_print_lt10': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                   ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                    '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                   ('                grow = speed / 30.0f;\n', ''),
+                   ('                state = 0;\n',
+                    '                state = 0;\n'
+                    '                DEBUG_PRINT("%d", speed < 10.0f);\n'
+                    '                widen = speed / 15.0f;\n'
+                    '                grow = speed / 30.0f;\n')],
+ 'wg_print_mul10': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                    ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                     '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                    ('                grow = speed / 30.0f;\n', ''),
+                    ('                state = 0;\n',
+                     '                state = 0;\n'
+                     '                DEBUG_PRINT("%f", speed * 10.0f);\n'
+                     '                widen = speed / 15.0f;\n'
+                     '                grow = speed / 30.0f;\n')],
+ 'wg_print_cast': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                   ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                    '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                   ('                grow = speed / 30.0f;\n', ''),
+                   ('                state = 0;\n',
+                    '                state = 0;\n'
+                    '                DEBUG_PRINT("%d", (int)(speed * 10.0f));\n'
+                    '                widen = speed / 15.0f;\n'
+                    '                grow = speed / 30.0f;\n')]}
 
 TRIED = {'grow_before_climb': "2026-12-04: 62/33 against the source's 64/27; seeded from an earlier agent's scratch file",
  'grow_between': "2026-12-04: 62/33 against the source's 64/27; seeded from an earlier agent's scratch file",
@@ -4433,4 +4552,42 @@ TRIED = {'grow_before_climb': "2026-12-04: 62/33 against the source's 64/27; see
  'sb_vp_top': "2026-12-08: 61/24 against the source's 61/24; 2026-12-08 wt3: screen box spellings, scored alone on "
               "today's source; on top of w_state_g_climb: vp_top and half_late 20/0, px/py inline 371/716",
  'sb_half_late': "2026-12-08: 61/24 against the source's 61/24; 2026-12-08 wt3: screen box spellings, scored alone on "
-                 "today's source; on top of w_state_g_climb: vp_top and half_late 20/0, px/py inline 371/716"}
+                 "today's source; on top of w_state_g_climb: vp_top and half_late 20/0, px/py inline 371/716",
+ 'once_loop_clamp': "2026-12-10: 762/591 against the source's 61/24; 2026-12-10: a loop of one iteration, so that its "
+                    'preheader leads the hoists',
+ 'once_loop_grow_clamp': "2026-12-10: 804/634 against the source's 61/24; 2026-12-10: a loop of one iteration, so that "
+                         'its preheader leads the hoists',
+ 'once_loop_clamp_v': "2026-12-10: 918/625 against the source's 61/24; 2026-12-10: a loop of one iteration, so that "
+                      'its preheader leads the hoists',
+ 'once_loop_clamp_vx': "2026-12-10: 420/266 against the source's 61/24; 2026-12-10: a loop of one iteration, so that "
+                       'its preheader leads the hoists',
+ 'once_loop_clamp_g_after': "2026-12-10: 762/591 against the source's 61/24; 2026-12-10: a loop of one iteration, so "
+                            'that its preheader leads the hoists',
+ 'once_loop_clamp_g_in': "2026-12-10: 803/634 against the source's 61/24; 2026-12-10: a loop of one iteration, so that "
+                         'its preheader leads the hoists',
+ 'once_w_widen_grow_nopad': "2026-12-10: 53/30 against the source's 61/24; 2026-12-10: a loop of one iteration, so "
+                            'that its preheader leads the hoists',
+ 'once_w_clamp_nopad': "2026-12-10: 778/614 against the source's 61/24; 2026-12-10: a loop of one iteration, so that "
+                       'its preheader leads the hoists',
+ 'sb_hw': "2026-12-10: 206/186 against the source's 61/24; 2026-12-10: screen box spellings; on top of wg_state too: "
+          'sc, half_first, sx2_late no change, the others 176+',
+ 'sb_hh': "2026-12-10: 206/186 against the source's 61/24; 2026-12-10: screen box spellings; on top of wg_state too: "
+          'sc, half_first, sx2_late no change, the others 176+',
+ 'sb_hwhh': "2026-12-10: 537/492 against the source's 61/24; 2026-12-10: screen box spellings; on top of wg_state too: "
+            'sc, half_first, sx2_late no change, the others 176+',
+ 'sb_vp': "2026-12-10: 206/186 against the source's 61/24; 2026-12-10: screen box spellings; on top of wg_state too: "
+          'sc, half_first, sx2_late no change, the others 176+',
+ 'sb_sc': "2026-12-10: 61/24 against the source's 61/24; 2026-12-10: screen box spellings; on top of wg_state too: sc, "
+          'half_first, sx2_late no change, the others 176+',
+ 'sb_half_first': "2026-12-10: 61/24 against the source's 61/24; 2026-12-10: screen box spellings; on top of wg_state "
+                  'too: sc, half_first, sx2_late no change, the others 176+',
+ 'sb_sx2_late': "2026-12-10: 61/24 against the source's 61/24; 2026-12-10: screen box spellings; on top of wg_state "
+                'too: sc, half_first, sx2_late no change, the others 176+',
+ 'wg_print_div10': "2026-12-10: 368/315 against the source's 61/24; 2026-12-10: dead reads of 10.0f before widen, so "
+                   'that 10.0f is pooled before 15.0f; fakematch',
+ 'wg_print_lt10': "2026-12-10: 74/11 against the source's 61/24; 2026-12-10: dead reads of 10.0f before widen, so that "
+                  '10.0f is pooled before 15.0f; fakematch',
+ 'wg_print_mul10': "2026-12-10: 64/23 against the source's 61/24; 2026-12-10: dead reads of 10.0f before widen, so "
+                   'that 10.0f is pooled before 15.0f; fakematch',
+ 'wg_print_cast': "2026-12-10: 371/308 against the source's 61/24; 2026-12-10: dead reads of 10.0f before widen, so "
+                  'that 10.0f is pooled before 15.0f; fakematch'}
