@@ -681,7 +681,995 @@ VARIANTS = {'track_inner': [('    s32 track;\n    s32 skeleton', '    s32 skelet
                 ('        LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full, &yawOnly, weight);\n',
                  '        LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full, &yawOnly, 0.75f * (1.0f - t));\n'),
                 ('    weight = 0.75f * (1.0f - t);\n    if (t <= 1.0f && animData', '    if (t <= 1.0f && animData'),
-                ('&full2, &yawOnly2, 0.5f * weight);', '&full2, &yawOnly2, 0.375f * (1.0f - t));')]}
+                ('&full2, &yawOnly2, 0.5f * weight);', '&full2, &yawOnly2, 0.375f * (1.0f - t));')],
+ 'X_xm': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+           '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+           '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+           '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+           '    moveX = pelvis.x - oldX;\n'
+           '    moveY = pelvis.y - oldY;\n'
+           '    moveZ = pelvis.z - oldZ;\n'
+           '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+           '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+           '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+           '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+           '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+           '    moveY = pelvis.y - oldY;\n'
+           '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+           '    moveZ = pelvis.z - oldZ;\n'
+           '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+           '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+           '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+          ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+          ('    dx = oldX - jetSki->position.x;', '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+          ('    f32 oldX;\n', '')],
+ 'X_xm_s': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+             '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+             '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+             '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+             '    moveX = pelvis.x - oldX;\n'
+             '    moveY = pelvis.y - oldY;\n'
+             '    moveZ = pelvis.z - oldZ;\n'
+             '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+             '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+             '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+             '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+             '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+             '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+             '    moveY = pelvis.y - oldY;\n'
+             '    moveZ = pelvis.z - oldZ;\n'
+             '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+             '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+             '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+            ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+            ('    dx = oldX - jetSki->position.x;', '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+            ('    f32 oldX;\n', '')],
+ 'X_allm_s': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+               '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+               '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+               '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+               '    moveX = pelvis.x - oldX;\n'
+               '    moveY = pelvis.y - oldY;\n'
+               '    moveZ = pelvis.z - oldZ;\n'
+               '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+               '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+               '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+               '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+               '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+               '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+               '    moveY = pelvis.y - oldY;\n'
+               '    moveZ = pelvis.z - oldZ;\n'
+               '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+               '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+               '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+              ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+              ('    dx = oldX - jetSki->position.x;', '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+              ('    f32 oldX;\n', '')],
+ 'XYZ_xm': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+             '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+             '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+             '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+             '    moveX = pelvis.x - oldX;\n'
+             '    moveY = pelvis.y - oldY;\n'
+             '    moveZ = pelvis.z - oldZ;\n'
+             '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+             '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+             '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+             '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+             '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+             '    moveY = pelvis.y - slot->bones[BONE_PELVIS].pos.y;\n'
+             '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+             '    moveZ = pelvis.z - slot->bones[BONE_PELVIS].pos.z;\n'
+             '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+             '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+             '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+            ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+            ('    dx = oldX - jetSki->position.x;', '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+            ('    f32 oldX;\n', ''),
+            ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+            ('    dy = oldY - jetSki->position.y;', '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+            ('    f32 oldY;\n', ''),
+            ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+            ('    dz = oldZ - jetSki->position.z;', '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+            ('    f32 oldZ;\n', '')],
+ 'XYZ_xm_s': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+               '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+               '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+               '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+               '    moveX = pelvis.x - oldX;\n'
+               '    moveY = pelvis.y - oldY;\n'
+               '    moveZ = pelvis.z - oldZ;\n'
+               '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+               '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+               '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+               '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+               '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+               '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+               '    moveY = pelvis.y - slot->bones[BONE_PELVIS].pos.y;\n'
+               '    moveZ = pelvis.z - slot->bones[BONE_PELVIS].pos.z;\n'
+               '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+               '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+               '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+              ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+              ('    dx = oldX - jetSki->position.x;', '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+              ('    f32 oldX;\n', ''),
+              ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+              ('    dy = oldY - jetSki->position.y;', '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+              ('    f32 oldY;\n', ''),
+              ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+              ('    dz = oldZ - jetSki->position.z;', '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+              ('    f32 oldZ;\n', '')],
+ 'XYZ_allm_s': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                 '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                 '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                 '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                 '    moveX = pelvis.x - oldX;\n'
+                 '    moveY = pelvis.y - oldY;\n'
+                 '    moveZ = pelvis.z - oldZ;\n'
+                 '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                 '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+                 '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                 '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                 '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                 '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+                 '    moveY = pelvis.y - slot->bones[BONE_PELVIS].pos.y;\n'
+                 '    moveZ = pelvis.z - slot->bones[BONE_PELVIS].pos.z;\n'
+                 '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                 '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                 '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+                ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                ('    dx = oldX - jetSki->position.x;',
+                 '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                ('    f32 oldX;\n', ''),
+                ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+                ('    dy = oldY - jetSki->position.y;',
+                 '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+                ('    f32 oldY;\n', ''),
+                ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+                ('    dz = oldZ - jetSki->position.z;',
+                 '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+                ('    f32 oldZ;\n', '')],
+ 'XY_xm': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+            '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+            '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+            '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+            '    moveX = pelvis.x - oldX;\n'
+            '    moveY = pelvis.y - oldY;\n'
+            '    moveZ = pelvis.z - oldZ;\n'
+            '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+            '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+            '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+            '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+            '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+            '    moveY = pelvis.y - slot->bones[BONE_PELVIS].pos.y;\n'
+            '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+            '    moveZ = pelvis.z - oldZ;\n'
+            '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+            '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+            '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+           ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+           ('    dx = oldX - jetSki->position.x;', '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+           ('    f32 oldX;\n', ''),
+           ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+           ('    dy = oldY - jetSki->position.y;', '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+           ('    f32 oldY;\n', '')],
+ 'XY_xm_s': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+              '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+              '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+              '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+              '    moveX = pelvis.x - oldX;\n'
+              '    moveY = pelvis.y - oldY;\n'
+              '    moveZ = pelvis.z - oldZ;\n'
+              '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+              '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+              '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+              '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+              '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+              '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+              '    moveY = pelvis.y - slot->bones[BONE_PELVIS].pos.y;\n'
+              '    moveZ = pelvis.z - oldZ;\n'
+              '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+              '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+              '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+             ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+             ('    dx = oldX - jetSki->position.x;', '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+             ('    f32 oldX;\n', ''),
+             ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+             ('    dy = oldY - jetSki->position.y;', '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+             ('    f32 oldY;\n', '')],
+ 'XY_allm_s': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                '    moveX = pelvis.x - oldX;\n'
+                '    moveY = pelvis.y - oldY;\n'
+                '    moveZ = pelvis.z - oldZ;\n'
+                '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+                '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+                '    moveY = pelvis.y - slot->bones[BONE_PELVIS].pos.y;\n'
+                '    moveZ = pelvis.z - oldZ;\n'
+                '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+               ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+               ('    dx = oldX - jetSki->position.x;', '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+               ('    f32 oldX;\n', ''),
+               ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+               ('    dy = oldY - jetSki->position.y;', '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+               ('    f32 oldY;\n', '')],
+ 'XZ_xm': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+            '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+            '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+            '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+            '    moveX = pelvis.x - oldX;\n'
+            '    moveY = pelvis.y - oldY;\n'
+            '    moveZ = pelvis.z - oldZ;\n'
+            '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+            '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+            '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+            '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+            '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+            '    moveY = pelvis.y - oldY;\n'
+            '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+            '    moveZ = pelvis.z - slot->bones[BONE_PELVIS].pos.z;\n'
+            '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+            '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+            '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+           ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+           ('    dx = oldX - jetSki->position.x;', '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+           ('    f32 oldX;\n', ''),
+           ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+           ('    dz = oldZ - jetSki->position.z;', '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+           ('    f32 oldZ;\n', '')],
+ 'XZ_xm_s': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+              '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+              '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+              '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+              '    moveX = pelvis.x - oldX;\n'
+              '    moveY = pelvis.y - oldY;\n'
+              '    moveZ = pelvis.z - oldZ;\n'
+              '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+              '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+              '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+              '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+              '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+              '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+              '    moveY = pelvis.y - oldY;\n'
+              '    moveZ = pelvis.z - slot->bones[BONE_PELVIS].pos.z;\n'
+              '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+              '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+              '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+             ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+             ('    dx = oldX - jetSki->position.x;', '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+             ('    f32 oldX;\n', ''),
+             ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+             ('    dz = oldZ - jetSki->position.z;', '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+             ('    f32 oldZ;\n', '')],
+ 'XZ_allm_s': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                '    moveX = pelvis.x - oldX;\n'
+                '    moveY = pelvis.y - oldY;\n'
+                '    moveZ = pelvis.z - oldZ;\n'
+                '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+                '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+                '    moveY = pelvis.y - oldY;\n'
+                '    moveZ = pelvis.z - slot->bones[BONE_PELVIS].pos.z;\n'
+                '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+               ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+               ('    dx = oldX - jetSki->position.x;', '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+               ('    f32 oldX;\n', ''),
+               ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+               ('    dz = oldZ - jetSki->position.z;', '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+               ('    f32 oldZ;\n', '')],
+ 'none_xm': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+              '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+              '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+              '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+              '    moveX = pelvis.x - oldX;\n'
+              '    moveY = pelvis.y - oldY;\n'
+              '    moveZ = pelvis.z - oldZ;\n'
+              '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+              '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+              '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+              '    moveX = pelvis.x - oldX;\n'
+              '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+              '    moveY = pelvis.y - oldY;\n'
+              '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+              '    moveZ = pelvis.z - oldZ;\n'
+              '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+              '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+              '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n')],
+ 'none_xm_s': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                '    moveX = pelvis.x - oldX;\n'
+                '    moveY = pelvis.y - oldY;\n'
+                '    moveZ = pelvis.z - oldZ;\n'
+                '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+                '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                '    moveX = pelvis.x - oldX;\n'
+                '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                '    moveY = pelvis.y - oldY;\n'
+                '    moveZ = pelvis.z - oldZ;\n'
+                '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n')],
+ 'none_xms': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+               '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+               '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+               '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+               '    moveX = pelvis.x - oldX;\n'
+               '    moveY = pelvis.y - oldY;\n'
+               '    moveZ = pelvis.z - oldZ;\n'
+               '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+               '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+               '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+               '    moveX = pelvis.x - oldX;\n'
+               '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+               '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+               '    moveY = pelvis.y - oldY;\n'
+               '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+               '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+               '    moveZ = pelvis.z - oldZ;\n'
+               '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n')],
+ 'XYZ_xm arr kl': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                    '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                    '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                    '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                    '    moveX = pelvis.x - oldX;\n'
+                    '    moveY = pelvis.y - oldY;\n'
+                    '    moveZ = pelvis.z - oldZ;\n'
+                    '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                    '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+                    '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                    '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+                    '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                    '    moveY = pelvis.y - slot->bones[BONE_PELVIS].pos.y;\n'
+                    '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                    '    moveZ = pelvis.z - slot->bones[BONE_PELVIS].pos.z;\n'
+                    '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                    '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                    '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+                   ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                   ('    dx = oldX - jetSki->position.x;',
+                    '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                   ('    f32 oldX;\n', ''),
+                   ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+                   ('    dy = oldY - jetSki->position.y;',
+                    '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+                   ('    f32 oldY;\n', ''),
+                   ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+                   ('    dz = oldZ - jetSki->position.z;',
+                    '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+                   ('    f32 oldZ;\n', ''),
+                   ('    f32 k;\n    f32 lean;\n', '    f32 kl[2];\n'),
+                   ('    k = (0.9f', '    kl[0] = (0.9f'),
+                   ('    lean = jetSki', '    kl[1] = jetSki'),
+                   (' k * jetSki->upDir', ' kl[0] * jetSki->upDir'),
+                   (' k * jetSki->upDir', ' kl[0] * jetSki->upDir'),
+                   (' k * jetSki->upDir', ' kl[0] * jetSki->upDir'),
+                   ('lean * jetSki->leftDir', 'kl[1] * jetSki->leftDir'),
+                   ('lean * jetSki->leftDir', 'kl[1] * jetSki->leftDir'),
+                   ('lean * jetSki->leftDir', 'kl[1] * jetSki->leftDir')],
+ 'XYZ_xm arr lk': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                    '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                    '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                    '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                    '    moveX = pelvis.x - oldX;\n'
+                    '    moveY = pelvis.y - oldY;\n'
+                    '    moveZ = pelvis.z - oldZ;\n'
+                    '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                    '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+                    '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                    '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+                    '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                    '    moveY = pelvis.y - slot->bones[BONE_PELVIS].pos.y;\n'
+                    '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                    '    moveZ = pelvis.z - slot->bones[BONE_PELVIS].pos.z;\n'
+                    '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                    '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                    '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+                   ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                   ('    dx = oldX - jetSki->position.x;',
+                    '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                   ('    f32 oldX;\n', ''),
+                   ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+                   ('    dy = oldY - jetSki->position.y;',
+                    '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+                   ('    f32 oldY;\n', ''),
+                   ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+                   ('    dz = oldZ - jetSki->position.z;',
+                    '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+                   ('    f32 oldZ;\n', ''),
+                   ('    f32 k;\n    f32 lean;\n', '    f32 kl[2];\n'),
+                   ('    k = (0.9f', '    kl[1] = (0.9f'),
+                   ('    lean = jetSki', '    kl[0] = jetSki'),
+                   (' k * jetSki->upDir', ' kl[1] * jetSki->upDir'),
+                   (' k * jetSki->upDir', ' kl[1] * jetSki->upDir'),
+                   (' k * jetSki->upDir', ' kl[1] * jetSki->upDir'),
+                   ('lean * jetSki->leftDir', 'kl[0] * jetSki->leftDir'),
+                   ('lean * jetSki->leftDir', 'kl[0] * jetSki->leftDir'),
+                   ('lean * jetSki->leftDir', 'kl[0] * jetSki->leftDir')],
+ 'XYZ_xm vec': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                 '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                 '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                 '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                 '    moveX = pelvis.x - oldX;\n'
+                 '    moveY = pelvis.y - oldY;\n'
+                 '    moveZ = pelvis.z - oldZ;\n'
+                 '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                 '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+                 '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                 '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+                 '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                 '    moveY = pelvis.y - slot->bones[BONE_PELVIS].pos.y;\n'
+                 '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                 '    moveZ = pelvis.z - slot->bones[BONE_PELVIS].pos.z;\n'
+                 '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                 '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                 '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+                ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                ('    dx = oldX - jetSki->position.x;',
+                 '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                ('    f32 oldX;\n', ''),
+                ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+                ('    dy = oldY - jetSki->position.y;',
+                 '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+                ('    f32 oldY;\n', ''),
+                ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+                ('    dz = oldZ - jetSki->position.z;',
+                 '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+                ('    f32 oldZ;\n', ''),
+                ('    f32 k;\n    f32 lean;\n', '    Vec s;\n'),
+                ('    k = (0.9f', '    s.x = (0.9f'),
+                ('    lean = jetSki', '    s.y = jetSki'),
+                (' k * jetSki->upDir', ' s.x * jetSki->upDir'),
+                (' k * jetSki->upDir', ' s.x * jetSki->upDir'),
+                (' k * jetSki->upDir', ' s.x * jetSki->upDir'),
+                ('lean * jetSki->leftDir', 's.y * jetSki->leftDir'),
+                ('lean * jetSki->leftDir', 's.y * jetSki->leftDir'),
+                ('lean * jetSki->leftDir', 's.y * jetSki->leftDir')],
+ 'XYZ_xm vec2': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                  '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                  '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                  '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                  '    moveX = pelvis.x - oldX;\n'
+                  '    moveY = pelvis.y - oldY;\n'
+                  '    moveZ = pelvis.z - oldZ;\n'
+                  '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                  '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+                  '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                  '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+                  '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                  '    moveY = pelvis.y - slot->bones[BONE_PELVIS].pos.y;\n'
+                  '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                  '    moveZ = pelvis.z - slot->bones[BONE_PELVIS].pos.z;\n'
+                  '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                  '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                  '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+                 ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                 ('    dx = oldX - jetSki->position.x;',
+                  '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                 ('    f32 oldX;\n', ''),
+                 ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+                 ('    dy = oldY - jetSki->position.y;',
+                  '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+                 ('    f32 oldY;\n', ''),
+                 ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+                 ('    dz = oldZ - jetSki->position.z;',
+                  '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+                 ('    f32 oldZ;\n', ''),
+                 ('    f32 k;\n    f32 lean;\n', '    Vec s;\n'),
+                 ('    k = (0.9f', '    s.y = (0.9f'),
+                 ('    lean = jetSki', '    s.x = jetSki'),
+                 (' k * jetSki->upDir', ' s.y * jetSki->upDir'),
+                 (' k * jetSki->upDir', ' s.y * jetSki->upDir'),
+                 (' k * jetSki->upDir', ' s.y * jetSki->upDir'),
+                 ('lean * jetSki->leftDir', 's.x * jetSki->leftDir'),
+                 ('lean * jetSki->leftDir', 's.x * jetSki->leftDir'),
+                 ('lean * jetSki->leftDir', 's.x * jetSki->leftDir')],
+ 'none_xm arr kl': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                     '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                     '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                     '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                     '    moveX = pelvis.x - oldX;\n'
+                     '    moveY = pelvis.y - oldY;\n'
+                     '    moveZ = pelvis.z - oldZ;\n'
+                     '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                     '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+                     '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                     '    moveX = pelvis.x - oldX;\n'
+                     '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                     '    moveY = pelvis.y - oldY;\n'
+                     '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                     '    moveZ = pelvis.z - oldZ;\n'
+                     '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                     '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                     '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'),
+                    ('    f32 k;\n    f32 lean;\n', '    f32 kl[2];\n'),
+                    ('    k = (0.9f', '    kl[0] = (0.9f'),
+                    ('    lean = jetSki', '    kl[1] = jetSki'),
+                    (' k * jetSki->upDir', ' kl[0] * jetSki->upDir'),
+                    (' k * jetSki->upDir', ' kl[0] * jetSki->upDir'),
+                    (' k * jetSki->upDir', ' kl[0] * jetSki->upDir'),
+                    ('lean * jetSki->leftDir', 'kl[1] * jetSki->leftDir'),
+                    ('lean * jetSki->leftDir', 'kl[1] * jetSki->leftDir'),
+                    ('lean * jetSki->leftDir', 'kl[1] * jetSki->leftDir')],
+ 'chain': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+            '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+            '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+            '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+            '    moveX = pelvis.x - oldX;\n'
+            '    moveY = pelvis.y - oldY;\n'
+            '    moveZ = pelvis.z - oldZ;\n'
+            '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+            '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+            '    pelvis.x = slot->bones[BONE_PELVIS].pos.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k '
+            '* jetSki->upDir.x));\n'
+            '    moveX = pelvis.x - oldX;\n'
+            '    pelvis.y = slot->bones[BONE_PELVIS].pos.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k '
+            '* jetSki->upDir.y));\n'
+            '    moveY = pelvis.y - oldY;\n'
+            '    pelvis.z = slot->bones[BONE_PELVIS].pos.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k '
+            '* jetSki->upDir.z));\n'
+            '    moveZ = pelvis.z - oldZ;\n')],
+ 'chain_movesafter': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                       '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                       '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n'
+                       '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                       '    moveX = pelvis.x - oldX;\n'
+                       '    moveY = pelvis.y - oldY;\n'
+                       '    moveZ = pelvis.z - oldZ;\n'
+                       '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                       '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+                       '    pelvis.x = slot->bones[BONE_PELVIS].pos.x = dx + (lean * jetSki->leftDir.x + '
+                       '(jetSki->position.x + k * jetSki->upDir.x));\n'
+                       '    pelvis.y = slot->bones[BONE_PELVIS].pos.y = dy + (lean * jetSki->leftDir.y + '
+                       '(jetSki->position.y + k * jetSki->upDir.y));\n'
+                       '    pelvis.z = slot->bones[BONE_PELVIS].pos.z = dz + (lean * jetSki->leftDir.z + '
+                       '(jetSki->position.z + k * jetSki->upDir.z));\n'
+                       '    moveX = pelvis.x - oldX;\n'
+                       '    moveY = pelvis.y - oldY;\n'
+                       '    moveZ = pelvis.z - oldZ;\n')],
+ 'lean_a': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+             'static inline f32 SlipLean(JetSki* jetSki, f32* table) {\n'
+             '    return jetSki->sideSlipMaybe * table[jetSki->character];\n'
+             '}\n'
+             '\n'
+             's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+            ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+             '    lean = SlipLean(jetSki, StandingSlipLean);\n')],
+ 'lean_b': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+             'static inline f32 SlipLean(JetSki* jetSki, f32 scale) {\n'
+             '    return jetSki->sideSlipMaybe * scale;\n'
+             '}\n'
+             '\n'
+             's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+            ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+             '    lean = SlipLean(jetSki, StandingSlipLean[jetSki->character]);\n')],
+ 'dot': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+          'static inline f32 DotUp(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+          '    return x * jetSki->upDir.x + y * jetSki->upDir.y + z * jetSki->upDir.z;\n'
+          '}\n'
+          '\n'
+          's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+         ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+          '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+          '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * DotUp(jetSki, dx, dy, dz);\n')],
+ 'kh': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+         'static inline f32 SwayDrop(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+         '    return (0.9f * jetSki->riderVertSwayRatio - 0.9f) * (x * jetSki->upDir.x + y * jetSki->upDir.y + z * '
+         'jetSki->upDir.z);\n'
+         '}\n'
+         '\n'
+         's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+        ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+         '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+         '    k = SwayDrop(jetSki, dx, dy, dz);\n')],
+ 'kh2': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+          'static inline f32 SwayDrop(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+          '    f32 k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * (x * jetSki->upDir.x + y * jetSki->upDir.y + z * '
+          'jetSki->upDir.z);\n'
+          '    return k;\n'
+          '}\n'
+          '\n'
+          's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+         ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+          '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+          '    k = SwayDrop(jetSki, dx, dy, dz);\n')],
+ 'lean_a+dot': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+                 'static inline f32 SlipLean(JetSki* jetSki, f32* table) {\n'
+                 '    return jetSki->sideSlipMaybe * table[jetSki->character];\n'
+                 '}\n'
+                 '\n'
+                 'static inline f32 DotUp(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+                 '    return x * jetSki->upDir.x + y * jetSki->upDir.y + z * jetSki->upDir.z;\n'
+                 '}\n'
+                 '\n'
+                 's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+                ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+                 '    lean = SlipLean(jetSki, StandingSlipLean);\n'),
+                ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                 '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                 '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * DotUp(jetSki, dx, dy, dz);\n')],
+ 'lean_a+kh': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+                'static inline f32 SlipLean(JetSki* jetSki, f32* table) {\n'
+                '    return jetSki->sideSlipMaybe * table[jetSki->character];\n'
+                '}\n'
+                '\n'
+                'static inline f32 SwayDrop(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+                '    return (0.9f * jetSki->riderVertSwayRatio - 0.9f) * (x * jetSki->upDir.x + y * jetSki->upDir.y + '
+                'z * jetSki->upDir.z);\n'
+                '}\n'
+                '\n'
+                's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+               ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+                '    lean = SlipLean(jetSki, StandingSlipLean);\n'),
+               ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                '    k = SwayDrop(jetSki, dx, dy, dz);\n')],
+ 'lean_a+kh2': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+                 'static inline f32 SlipLean(JetSki* jetSki, f32* table) {\n'
+                 '    return jetSki->sideSlipMaybe * table[jetSki->character];\n'
+                 '}\n'
+                 '\n'
+                 'static inline f32 SwayDrop(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+                 '    f32 k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * (x * jetSki->upDir.x + y * jetSki->upDir.y '
+                 '+ z * jetSki->upDir.z);\n'
+                 '    return k;\n'
+                 '}\n'
+                 '\n'
+                 's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+                ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+                 '    lean = SlipLean(jetSki, StandingSlipLean);\n'),
+                ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                 '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                 '    k = SwayDrop(jetSki, dx, dy, dz);\n')],
+ 'lean_b+dot': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+                 'static inline f32 SlipLean(JetSki* jetSki, f32 scale) {\n'
+                 '    return jetSki->sideSlipMaybe * scale;\n'
+                 '}\n'
+                 '\n'
+                 'static inline f32 DotUp(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+                 '    return x * jetSki->upDir.x + y * jetSki->upDir.y + z * jetSki->upDir.z;\n'
+                 '}\n'
+                 '\n'
+                 's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+                ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+                 '    lean = SlipLean(jetSki, StandingSlipLean[jetSki->character]);\n'),
+                ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                 '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                 '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * DotUp(jetSki, dx, dy, dz);\n')],
+ 'lean_b+kh': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+                'static inline f32 SlipLean(JetSki* jetSki, f32 scale) {\n'
+                '    return jetSki->sideSlipMaybe * scale;\n'
+                '}\n'
+                '\n'
+                'static inline f32 SwayDrop(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+                '    return (0.9f * jetSki->riderVertSwayRatio - 0.9f) * (x * jetSki->upDir.x + y * jetSki->upDir.y + '
+                'z * jetSki->upDir.z);\n'
+                '}\n'
+                '\n'
+                's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+               ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+                '    lean = SlipLean(jetSki, StandingSlipLean[jetSki->character]);\n'),
+               ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                '    k = SwayDrop(jetSki, dx, dy, dz);\n')],
+ 'lean_b+kh2': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+                 'static inline f32 SlipLean(JetSki* jetSki, f32 scale) {\n'
+                 '    return jetSki->sideSlipMaybe * scale;\n'
+                 '}\n'
+                 '\n'
+                 'static inline f32 SwayDrop(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+                 '    f32 k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * (x * jetSki->upDir.x + y * jetSki->upDir.y '
+                 '+ z * jetSki->upDir.z);\n'
+                 '    return k;\n'
+                 '}\n'
+                 '\n'
+                 's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+                ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+                 '    lean = SlipLean(jetSki, StandingSlipLean[jetSki->character]);\n'),
+                ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                 '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                 '    k = SwayDrop(jetSki, dx, dy, dz);\n')],
+ 'lean_a nonum': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+                   'static inline f32 SlipLean(JetSki* jetSki, f32* table) {\n'
+                   '    return jetSki->sideSlipMaybe * table[jetSki->character];\n'
+                   '}\n'
+                   '\n'
+                   's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+                  ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+                   '    lean = SlipLean(jetSki, StandingSlipLean);\n'),
+                  ('    s32 numTracks;\n', ''),
+                  ('    numTracks = 5;\n', ''),
+                  ('i < numTracks;', 'i < 5;')],
+ 'lean_b nonum': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+                   'static inline f32 SlipLean(JetSki* jetSki, f32 scale) {\n'
+                   '    return jetSki->sideSlipMaybe * scale;\n'
+                   '}\n'
+                   '\n'
+                   's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+                  ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+                   '    lean = SlipLean(jetSki, StandingSlipLean[jetSki->character]);\n'),
+                  ('    s32 numTracks;\n', ''),
+                  ('    numTracks = 5;\n', ''),
+                  ('i < numTracks;', 'i < 5;')],
+ 'dot nonum': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+                'static inline f32 DotUp(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+                '    return x * jetSki->upDir.x + y * jetSki->upDir.y + z * jetSki->upDir.z;\n'
+                '}\n'
+                '\n'
+                's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+               ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * DotUp(jetSki, dx, dy, dz);\n'),
+               ('    s32 numTracks;\n', ''),
+               ('    numTracks = 5;\n', ''),
+               ('i < numTracks;', 'i < 5;')],
+ 'kh nonum': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+               'static inline f32 SwayDrop(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+               '    return (0.9f * jetSki->riderVertSwayRatio - 0.9f) * (x * jetSki->upDir.x + y * jetSki->upDir.y + z '
+               '* jetSki->upDir.z);\n'
+               '}\n'
+               '\n'
+               's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+              ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+               '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+               '    k = SwayDrop(jetSki, dx, dy, dz);\n'),
+              ('    s32 numTracks;\n', ''),
+              ('    numTracks = 5;\n', ''),
+              ('i < numTracks;', 'i < 5;')],
+ 'kh2 nonum': [('s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {',
+                'static inline f32 SwayDrop(JetSki* jetSki, f32 x, f32 y, f32 z) {\n'
+                '    f32 k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * (x * jetSki->upDir.x + y * jetSki->upDir.y + '
+                'z * jetSki->upDir.z);\n'
+                '    return k;\n'
+                '}\n'
+                '\n'
+                's32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {'),
+               ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                '    k = SwayDrop(jetSki, dx, dy, dz);\n'),
+               ('    s32 numTracks;\n', ''),
+               ('    numTracks = 5;\n', ''),
+               ('i < numTracks;', 'i < 5;')],
+ 'moves_inline': [('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                   '    moveX = pelvis.x - oldX;\n'
+                   '    moveY = pelvis.y - oldY;\n'
+                   '    moveZ = pelvis.z - oldZ;\n'
+                   '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                   '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'
+                   '    slot->bones[BONE_ABDOMEN].pos.x = pelvis.x;\n'
+                   '    slot->bones[BONE_ABDOMEN].pos.y = pelvis.y;\n'
+                   '    slot->bones[BONE_ABDOMEN].pos.z = pelvis.z;\n'
+                   '    slot->bones[BONE_LEFT_THIGH].pos.x += moveX;\n'
+                   '    slot->bones[BONE_LEFT_THIGH].pos.y += moveY;\n'
+                   '    slot->bones[BONE_LEFT_THIGH].pos.z += moveZ;\n'
+                   '    slot->bones[BONE_RIGHT_THIGH].pos.x += moveX;\n'
+                   '    slot->bones[BONE_RIGHT_THIGH].pos.y += moveY;\n'
+                   '    slot->bones[BONE_RIGHT_THIGH].pos.z += moveZ;\n',
+                   '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                   '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                   '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'
+                   '    slot->bones[BONE_ABDOMEN].pos.x = pelvis.x;\n'
+                   '    slot->bones[BONE_ABDOMEN].pos.y = pelvis.y;\n'
+                   '    slot->bones[BONE_ABDOMEN].pos.z = pelvis.z;\n'
+                   '    slot->bones[BONE_LEFT_THIGH].pos.x += pelvis.x - oldX;\n'
+                   '    slot->bones[BONE_LEFT_THIGH].pos.y += pelvis.y - oldY;\n'
+                   '    slot->bones[BONE_LEFT_THIGH].pos.z += pelvis.z - oldZ;\n'
+                   '    slot->bones[BONE_RIGHT_THIGH].pos.x += pelvis.x - oldX;\n'
+                   '    slot->bones[BONE_RIGHT_THIGH].pos.y += pelvis.y - oldY;\n'
+                   '    slot->bones[BONE_RIGHT_THIGH].pos.z += pelvis.z - oldZ;\n')],
+ 'no_d': [('    dx = oldX - jetSki->position.x;\n'
+           '    dy = oldY - jetSki->position.y;\n'
+           '    dz = oldZ - jetSki->position.z;\n',
+           ''),
+          ('(dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z)',
+           '((oldX - jetSki->position.x) * jetSki->upDir.x + (oldY - jetSki->position.y) * jetSki->upDir.y + (oldZ - '
+           'jetSki->position.z) * jetSki->upDir.z)'),
+          ('    pelvis.x = dx + (', '    pelvis.x = (oldX - jetSki->position.x) + ('),
+          ('    pelvis.y = dy + (', '    pelvis.y = (oldY - jetSki->position.y) + ('),
+          ('    pelvis.z = dz + (', '    pelvis.z = (oldZ - jetSki->position.z) + (')],
+ 'plain': [("    Vec pelvis; // the pelvis's new position\n", '    f32 pelvisX;\n    f32 pelvisY;\n    f32 pelvisZ;\n'),
+           ('pelvis.x', 'pelvisX'),
+           ('pelvis.x', 'pelvisX'),
+           ('pelvis.x', 'pelvisX'),
+           ('pelvis.x', 'pelvisX'),
+           ('pelvis.y', 'pelvisY'),
+           ('pelvis.y', 'pelvisY'),
+           ('pelvis.y', 'pelvisY'),
+           ('pelvis.y', 'pelvisY'),
+           ('pelvis.z', 'pelvisZ'),
+           ('pelvis.z', 'pelvisZ'),
+           ('pelvis.z', 'pelvisZ'),
+           ('pelvis.z', 'pelvisZ')],
+ 'plain+moves_inline': [("    Vec pelvis; // the pelvis's new position\n",
+                         '    f32 pelvisX;\n    f32 pelvisY;\n    f32 pelvisZ;\n'),
+                        ('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                         '    moveX = pelvis.x - oldX;\n'
+                         '    moveY = pelvis.y - oldY;\n'
+                         '    moveZ = pelvis.z - oldZ;\n'
+                         '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                         '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'
+                         '    slot->bones[BONE_ABDOMEN].pos.x = pelvis.x;\n'
+                         '    slot->bones[BONE_ABDOMEN].pos.y = pelvis.y;\n'
+                         '    slot->bones[BONE_ABDOMEN].pos.z = pelvis.z;\n'
+                         '    slot->bones[BONE_LEFT_THIGH].pos.x += moveX;\n'
+                         '    slot->bones[BONE_LEFT_THIGH].pos.y += moveY;\n'
+                         '    slot->bones[BONE_LEFT_THIGH].pos.z += moveZ;\n'
+                         '    slot->bones[BONE_RIGHT_THIGH].pos.x += moveX;\n'
+                         '    slot->bones[BONE_RIGHT_THIGH].pos.y += moveY;\n'
+                         '    slot->bones[BONE_RIGHT_THIGH].pos.z += moveZ;\n',
+                         '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                         '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                         '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'
+                         '    slot->bones[BONE_ABDOMEN].pos.x = pelvis.x;\n'
+                         '    slot->bones[BONE_ABDOMEN].pos.y = pelvis.y;\n'
+                         '    slot->bones[BONE_ABDOMEN].pos.z = pelvis.z;\n'
+                         '    slot->bones[BONE_LEFT_THIGH].pos.x += pelvis.x - oldX;\n'
+                         '    slot->bones[BONE_LEFT_THIGH].pos.y += pelvis.y - oldY;\n'
+                         '    slot->bones[BONE_LEFT_THIGH].pos.z += pelvis.z - oldZ;\n'
+                         '    slot->bones[BONE_RIGHT_THIGH].pos.x += pelvis.x - oldX;\n'
+                         '    slot->bones[BONE_RIGHT_THIGH].pos.y += pelvis.y - oldY;\n'
+                         '    slot->bones[BONE_RIGHT_THIGH].pos.z += pelvis.z - oldZ;\n'),
+                        ('pelvis.x', 'pelvisX'),
+                        ('pelvis.x', 'pelvisX'),
+                        ('pelvis.x', 'pelvisX'),
+                        ('pelvis.x', 'pelvisX'),
+                        ('pelvis.x', 'pelvisX'),
+                        ('pelvis.y', 'pelvisY'),
+                        ('pelvis.y', 'pelvisY'),
+                        ('pelvis.y', 'pelvisY'),
+                        ('pelvis.y', 'pelvisY'),
+                        ('pelvis.y', 'pelvisY'),
+                        ('pelvis.z', 'pelvisZ'),
+                        ('pelvis.z', 'pelvisZ'),
+                        ('pelvis.z', 'pelvisZ'),
+                        ('pelvis.z', 'pelvisZ'),
+                        ('pelvis.z', 'pelvisZ')],
+ 'X_afterd': [('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+              ('    dx = oldX - jetSki->position.x;', '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+              ('    k = (0.9f', '    oldX = slot->bones[BONE_PELVIS].pos.x;\n    k = (0.9f')],
+ 'X_afterk': [('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+              ('    dx = oldX - jetSki->position.x;', '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+              ('    lean = jetSki->sideSlipMaybe',
+               '    oldX = slot->bones[BONE_PELVIS].pos.x;\n    lean = jetSki->sideSlipMaybe')],
+ 'X_afterlean': [('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                 ('    dx = oldX - jetSki->position.x;',
+                  '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                 ('    pelvis.x = dx +', '    oldX = slot->bones[BONE_PELVIS].pos.x;\n    pelvis.x = dx +')],
+ 'X_beforestore': [('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                   ('    dx = oldX - jetSki->position.x;',
+                    '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                   ('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n',
+                    '    oldX = slot->bones[BONE_PELVIS].pos.x;\n    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n')],
+ 'XYZ_afterd': [('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                ('    dx = oldX - jetSki->position.x;',
+                 '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+                ('    dy = oldY - jetSki->position.y;',
+                 '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+                ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+                ('    dz = oldZ - jetSki->position.z;',
+                 '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+                ('    k = (0.9f',
+                 '    oldX = slot->bones[BONE_PELVIS].pos.x;\n'
+                 '    oldY = slot->bones[BONE_PELVIS].pos.y;\n'
+                 '    oldZ = slot->bones[BONE_PELVIS].pos.z;\n'
+                 '    k = (0.9f')],
+ 'XYZ_afterk': [('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                ('    dx = oldX - jetSki->position.x;',
+                 '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+                ('    dy = oldY - jetSki->position.y;',
+                 '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+                ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+                ('    dz = oldZ - jetSki->position.z;',
+                 '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+                ('    lean = jetSki->sideSlipMaybe',
+                 '    oldX = slot->bones[BONE_PELVIS].pos.x;\n'
+                 '    oldY = slot->bones[BONE_PELVIS].pos.y;\n'
+                 '    oldZ = slot->bones[BONE_PELVIS].pos.z;\n'
+                 '    lean = jetSki->sideSlipMaybe')],
+ 'XYZ_afterlean': [('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                   ('    dx = oldX - jetSki->position.x;',
+                    '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                   ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+                   ('    dy = oldY - jetSki->position.y;',
+                    '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+                   ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+                   ('    dz = oldZ - jetSki->position.z;',
+                    '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+                   ('    pelvis.x = dx +',
+                    '    oldX = slot->bones[BONE_PELVIS].pos.x;\n'
+                    '    oldY = slot->bones[BONE_PELVIS].pos.y;\n'
+                    '    oldZ = slot->bones[BONE_PELVIS].pos.z;\n'
+                    '    pelvis.x = dx +')],
+ 'XYZ_beforestore': [('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                     ('    dx = oldX - jetSki->position.x;',
+                      '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                     ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+                     ('    dy = oldY - jetSki->position.y;',
+                      '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+                     ('    oldZ = slot->bones[BONE_PELVIS].pos.z;\n', ''),
+                     ('    dz = oldZ - jetSki->position.z;',
+                      '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+                     ('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n',
+                      '    oldX = slot->bones[BONE_PELVIS].pos.x;\n'
+                      '    oldY = slot->bones[BONE_PELVIS].pos.y;\n'
+                      '    oldZ = slot->bones[BONE_PELVIS].pos.z;\n'
+                      '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n')],
+ 'XY_afterd': [('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+               ('    dx = oldX - jetSki->position.x;', '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+               ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+               ('    dy = oldY - jetSki->position.y;', '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+               ('    k = (0.9f',
+                '    oldX = slot->bones[BONE_PELVIS].pos.x;\n'
+                '    oldY = slot->bones[BONE_PELVIS].pos.y;\n'
+                '    k = (0.9f')],
+ 'XY_afterk': [('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+               ('    dx = oldX - jetSki->position.x;', '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+               ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+               ('    dy = oldY - jetSki->position.y;', '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+               ('    lean = jetSki->sideSlipMaybe',
+                '    oldX = slot->bones[BONE_PELVIS].pos.x;\n'
+                '    oldY = slot->bones[BONE_PELVIS].pos.y;\n'
+                '    lean = jetSki->sideSlipMaybe')],
+ 'XY_afterlean': [('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                  ('    dx = oldX - jetSki->position.x;',
+                   '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                  ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+                  ('    dy = oldY - jetSki->position.y;',
+                   '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+                  ('    pelvis.x = dx +',
+                   '    oldX = slot->bones[BONE_PELVIS].pos.x;\n'
+                   '    oldY = slot->bones[BONE_PELVIS].pos.y;\n'
+                   '    pelvis.x = dx +')],
+ 'XY_beforestore': [('    oldX = slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                    ('    dx = oldX - jetSki->position.x;',
+                     '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                    ('    oldY = slot->bones[BONE_PELVIS].pos.y;\n', ''),
+                    ('    dy = oldY - jetSki->position.y;',
+                     '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+                    ('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n',
+                     '    oldX = slot->bones[BONE_PELVIS].pos.x;\n'
+                     '    oldY = slot->bones[BONE_PELVIS].pos.y;\n'
+                     '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n')],
+ 'all_reread': [('    oldX = slot->bones[BONE_PELVIS].pos.x;\n'
+                 '    oldY = slot->bones[BONE_PELVIS].pos.y;\n'
+                 '    oldZ = slot->bones[BONE_PELVIS].pos.z;\n',
+                 ''),
+                ('    dx = oldX - jetSki->position.x;',
+                 '    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;'),
+                ('    dy = oldY - jetSki->position.y;',
+                 '    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;'),
+                ('    dz = oldZ - jetSki->position.z;',
+                 '    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;'),
+                ('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                 '    moveX = pelvis.x - oldX;\n'
+                 '    moveY = pelvis.y - oldY;\n'
+                 '    moveZ = pelvis.z - oldZ;\n',
+                 '    moveX = pelvis.x - slot->bones[BONE_PELVIS].pos.x;\n'
+                 '    moveY = pelvis.y - slot->bones[BONE_PELVIS].pos.y;\n'
+                 '    moveZ = pelvis.z - slot->bones[BONE_PELVIS].pos.z;\n'
+                 '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'),
+                ('    f32 oldX;\n', '')]}
 
 TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded from an earlier agent's scratch file",
  'i_first': "2026-12-04: 157/33 against the source's 152/33; seeded from an earlier agent's scratch file",
@@ -760,4 +1748,59 @@ TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded 
  'lean_inline_rev': "2026-12-07: 104/48 against the source's 84/28",
  'lean_reg': "2026-12-07: 84/28 against the source's 84/28",
  'loop_inline': "2026-12-08: 114/44 against the source's 84/28",
- 'all_inline': "2026-12-08: 142/69 against the source's 84/28"}
+ 'all_inline': "2026-12-08: 142/69 against the source's 84/28",
+ 'X_xm': "2026-12-10: 89/38 against the source's 84/28",
+ 'X_xm_s': "2026-12-10: 89/38 against the source's 84/28",
+ 'X_allm_s': "2026-12-10: 90/38 against the source's 84/28",
+ 'XYZ_xm': "2026-12-10: 91/28 against the source's 84/28",
+ 'XYZ_xm_s': "2026-12-10: 90/28 against the source's 84/28",
+ 'XYZ_allm_s': "2026-12-10: 91/32 against the source's 84/28",
+ 'XY_xm': "2026-12-10: 91/28 against the source's 84/28",
+ 'XY_xm_s': "2026-12-10: 90/28 against the source's 84/28",
+ 'XY_allm_s': "2026-12-10: 91/32 against the source's 84/28",
+ 'XZ_xm': "2026-12-10: 89/38 against the source's 84/28",
+ 'XZ_xm_s': "2026-12-10: 89/38 against the source's 84/28",
+ 'XZ_allm_s': "2026-12-10: 90/38 against the source's 84/28",
+ 'none_xm': "2026-12-10: 84/28 against the source's 84/28",
+ 'none_xm_s': "2026-12-10: 84/28 against the source's 84/28",
+ 'none_xms': "2026-12-10: 119/43 against the source's 84/28",
+ 'XYZ_xm arr kl': "2026-12-10: 129/71 against the source's 84/28",
+ 'XYZ_xm arr lk': "2026-12-10: 129/71 against the source's 84/28",
+ 'XYZ_xm vec': "2026-12-10: 129/71 against the source's 84/28",
+ 'XYZ_xm vec2': "2026-12-10: 129/71 against the source's 84/28",
+ 'none_xm arr kl': "2026-12-10: 127/71 against the source's 84/28",
+ 'chain': "2026-12-10: 119/43 against the source's 84/28",
+ 'chain_movesafter': "2026-12-10: 119/43 against the source's 84/28",
+ 'lean_a': "2026-12-10: 104/48 against the source's 84/28",
+ 'lean_b': "2026-12-10: 124/66 against the source's 84/28",
+ 'dot': "2026-12-10: 104/48 against the source's 84/28",
+ 'kh': "2026-12-10: 104/48 against the source's 84/28",
+ 'kh2': "2026-12-10: 124/66 against the source's 84/28",
+ 'lean_a+dot': "2026-12-10: 124/66 against the source's 84/28",
+ 'lean_a+kh': "2026-12-10: 127/71 against the source's 84/28",
+ 'lean_a+kh2': "2026-12-10: 127/74 against the source's 84/28",
+ 'lean_b+dot': "2026-12-10: 124/69 against the source's 84/28",
+ 'lean_b+kh': "2026-12-10: 127/74 against the source's 84/28",
+ 'lean_b+kh2': "2026-12-10: 127/78 against the source's 84/28",
+ 'lean_a nonum': "2026-12-10: 104/48 against the source's 84/28",
+ 'lean_b nonum': "2026-12-10: 124/66 against the source's 84/28",
+ 'dot nonum': "2026-12-10: 104/48 against the source's 84/28",
+ 'kh nonum': "2026-12-10: 104/48 against the source's 84/28",
+ 'kh2 nonum': "2026-12-10: 124/66 against the source's 84/28",
+ 'moves_inline': "2026-12-10: 84/28 against the source's 84/28",
+ 'no_d': "2026-12-10: 132/67 against the source's 84/28",
+ 'plain': "2026-12-10: 104/48 against the source's 84/28",
+ 'plain+moves_inline': "2026-12-10: 106/53 against the source's 84/28",
+ 'X_afterd': "2026-12-10: 109/58 against the source's 84/28",
+ 'X_afterk': "2026-12-10: 109/58 against the source's 84/28",
+ 'X_afterlean': "2026-12-10: 109/58 against the source's 84/28",
+ 'X_beforestore': "2026-12-10: 110/58 against the source's 84/28",
+ 'XYZ_afterd': "2026-12-10: 128/66 against the source's 84/28",
+ 'XYZ_afterk': "2026-12-10: 128/66 against the source's 84/28",
+ 'XYZ_afterlean': "2026-12-10: 128/66 against the source's 84/28",
+ 'XYZ_beforestore': "2026-12-10: 131/70 against the source's 84/28",
+ 'XY_afterd': "2026-12-10: 131/66 against the source's 84/28",
+ 'XY_afterk': "2026-12-10: 131/66 against the source's 84/28",
+ 'XY_afterlean': "2026-12-10: 131/66 against the source's 84/28",
+ 'XY_beforestore': "2026-12-10: 131/70 against the source's 84/28",
+ 'all_reread': "2026-12-10: 131/70 against the source's 84/28"}

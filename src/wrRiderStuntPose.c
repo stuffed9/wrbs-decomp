@@ -71,6 +71,17 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // (98 to 124); statement orders (3000 sampled) and Vecs for the old position, dx/dy/dz or the moves don't fix it there.
 // 2026-12-08: the pelvis block has no expression propagation to undo (lean and k are read three times, dx/dy/dz
 // twice), and `mwcc_whatif.py` finds no propagation, CSE, value numbering or kept copy that brings it closer.
+// 2026-12-10: the original's colouring order, read from the saved FPRs it claims for the pelvis loads (position.x,
+// old x, upDir.y, position.y, upDir.z, in both builds) and from its first-coloured volatiles (old y f0, position.z
+// f1, old z f2, dx f3, dy f4, dz f5), is the numbering that the old position re-read from the slot gives, with each
+// move right after its pelvis component (ledger entry XYZ_xm: the IR makes the old coordinates common subexpressions
+// between the jetski loads of each component). It scores 91 (28 masked) only because the old x lives through the
+// whole block (42 neighbours), so it leaves the simplifier in the second scan and takes f0: the colouring replayed
+// with six fewer neighbours for it gives the original's whole early group. lean and k (f10 and f6 in the original)
+// must then be coloured before upDir.x (f13) and position.x, numbered above the common subexpressions, which none of
+// a Vec or array for them, value helpers for k, the dot product or lean, or chained stores does. The old x can't
+// live shorter in any statement order: the moves have a low height, so the scheduler before colouring issues them
+// after the y and z chains (the original's final order as that order changes the model's colouring by one register).
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
