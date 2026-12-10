@@ -440,44 +440,34 @@ static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) 
     return out;
 }
 
-// TODO: registers only (5 lines): the right channel's header byte loads straight into header (lbz r23;
-// extsb r23, r23) where the original loads into r0 and sign-extends into header (lbz r0; extsb r23, r0), which
-// also swaps r0 and r3 on the high nibble's load. The print of both headers gives the left channel that shape
-// (7 to 5): its `(u8)frame[0]` makes the load an IR common subexpression with header's, so the load is a value
-// of its own. The same read of frame[1] after the left call (a print before or after `header = frame[1]`), an s8
-// local for it read by a print, or one s8 local for both bytes, makes the right one right but renumbers every
-// saved register (52); so does any second byte local (two s8 locals each read by a print).
-// Before the print: an s8 local b for the left byte, `b = frame[0]; header = b;`, read again by `(void)b` or a
-// print of `(u8)b`, gave the same 5 (the IR propagates the load into header when b is read once in its block).
-// Tried for it: s8/u8/s16/u32 header, s8/char/s16 parameter, u8 frame with (s8) casts, (char), (s16) casts,
-// every declaration order, rewrite_search. Not found: an s8 helper param read twice (CSE makes a temp coloured
-// too early, 24 lines), an inline s8 getter, a pointer param, shift and pred as params, header passed directly,
-// s32/long/u32 header.
-// Earlier: s16/s32/s8 pred, the orders of shift and pred, the argument
-// order, an out pointer, a two-level helper per data byte, h1/h2 locals, writing the helper out in the loop.
-// Also propagated (no type keeps b: only an s32 read in int arithmetic is retyped): s32/int/s16/u32 b, and s8/u8/
-// char b read as (s8)b, (char)b or (int)b. `header = b = frame[0]` keeps b and gives the lbz r0 shape, but every
-// register moves (52 masked, 45 at the best declaration order).
-// Why the 52: with the right load a value of its own, header's later web starts at the extsb, which the
-// scheduler puts after the data byte's extsb, so it loses that byte's two values as neighbours (degree 28 < 29
-// colours) and goes in the first simplify scan; that leaves hist, src and size at degree 28, coloured with the
-// rest instead of first (r18-r20 for r29-r31). mwcc_explain --edits on the print-right source: one more
-// neighbour for header's later web, with the right load numbered after the data byte's extsb (created later in
-// code generation), gives every register. So the original's right load is a temp created after the data byte's,
-// or its header lives beside one more value. Not found: the header passed directly (21), an s8/char/u8/s16 helper
-// header param (24 at best), a data byte local of s8/int/u8/s16 before or after the right header (10 at best),
-// prints at other places, print_probe (nothing lower).
-// 2026-12-06: on the 52 variant (a print of (u8)frame[1] before `header = frame[1]`), the replay needs only
-// `degree r47 +1` (header's later web, from 58 degree edits reduced one at a time) and the right load numbered
-// after the data byte's extsb. A dead read of header gives the degree: `DEBUG_PRINT("right %02x %d\n",
-// (u8)frame[1], header >> 4);` after `header = frame[1]` (alone, without the 52 variant's print) gets every saved
-// register, and leaves the same 5 as the r0/r3 swap of the two loads, since the right load is then an IR CSE temp,
-// numbered before the codegen temps; (u8)header, header * 2, / 16, % 16 or / 2 do the same. Not found for the
-// numbering: the header passed directly (21; with a print of frame[1] >> 4 before it 10), the inline's parameters
-// in the order (hist, nibble, header, volume) (5 or 21), a print inside AdpDecodeNibble (10).
 // Decodes size bytes (32-byte frames of 28 stereo sample pairs) and returns the number of samples
-// Also no change (2026-12-07): nested empty checks on header after either header load
-// (`if ((header >> 4) > 12) { if (StreamState != NULL) {} }`), which the IR drops here.
+// TODO: registers only (5 lines): the right channel's header byte loads straight into header (lbz r23;
+// extsb r23, r23) where the original loads into r0 and sign-extends into another register (lbz r0; extsb r23, r0),
+// which also swaps r0 and r3 on the high nibble's load. The print of both headers gives the left channel that shape
+// (7 to 5): its `(u8)frame[0]` makes the load an IR common subexpression, extended into header, the named int, as in
+// the original. The original's `lbz r0; extsb rN, r0` into a saved register is in no other function of the game.
+// What the original needs, from mwcc_explain replays (2026-12-06 and 2026-12-10):
+// 1. The shape: the byte already in a register when it is extended. Three ways give it (see types-and-arguments.md):
+//    an IR CSE of the load (the print); an s8 local that the IR doesn't propagate, `b = frame[0]; header = b;` with b
+//    read again in the block or a volatile frame (left channel exact, 5 without the print); an s16 step that the
+//    post-colouring peephole folds, an s16 helper parameter or `header = (s16)frame[n]` (both channels, 50).
+//    For the right channel each of them moves every saved register (47 to 52), and so did a second byte local.
+// 2. The right load numbered after the right data byte's extsb, i.e. created later in code generation: `(s16)frame[1]`
+//    passed straight to the helper's int header does it (an inline's argument temps are set last parameter first, so
+//    after the nibble), and gives the r0/r3 order. A load into a variable (b, an IR CSE) is numbered too early.
+// 3. One more neighbour for the right channel's extended header. With 1 (b, volatile) and 2 together, every
+//    instruction matches and the replay needs only the left header live until the right one is extended, with no use
+//    of it in the asm; a dead carry of header after the right call kept it live through the whole channel (degree 31
+//    to 64, no change). On the print source, `DEBUG_PRINT("right %02x %d\n", (u8)frame[1], header >> 4);` after
+//    `header = frame[1]` gives the degree and every saved register, but leaves the r0/r3 swap (5).
+// Tried, no better (spellings in variants/wrStream/AdpDecodeStereo.py): s8/u8/s16/s32/u32/long header and casts on
+// the loads (s8, char, s16, int, u8 frame), every declaration order, rewrite_search, print_probe; helper header as
+// s8/char/u8/s16, read twice or through a local, a pointer to the header byte, shift and pred as parameters, either
+// parameter order, a 4-bit bitfield header struct (by pointer, by value or as fields), header passed directly; s8 b
+// with every type and place and read through casts (the IR propagates it when read once in its block); `header = b =
+// frame[0]` (keeps b, 52); a data byte local; prints at other places and inside the helper; empty checks on header
+// (`if ((header >> 4) > 12) { if (StreamState != NULL) {} }`, dropped by the IR). Earlier: s16/s32/s8 pred, the orders
+// of shift and pred, an out pointer, a two-level helper per data byte, h1/h2 locals, the helper written out in the loop.
 int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u8 volume) {
     int off;
     int count;

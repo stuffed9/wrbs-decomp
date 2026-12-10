@@ -82,6 +82,8 @@ The original authors also copied code by hand, so don't assume every repeated bl
   The reason is in `setup_inline_locals_and_arguments` (`CInline.c`): an argument with no side effects is substituted at each use of a parameter that the helper never assigns, but a parameter that it assigns gets a temp, set from the argument at the call.
   So an argument computed before a call inside the helper, where ours computes it after, points to a helper that assigns that parameter.
   Seen here: `nibble = (s16)(nibble << 12) >> shift;` in AdpDecodeNibble moved `data & 0xF` above the `bl AdpPredict` as in AdpDecodeStereo's original.
+  An argument that reads memory gets a temp too, and the temps' assignments are chained last argument first (each one is put in front of the comma expression), so the last parameter's argument is evaluated first.
+  Seen here: in AdpDecodeStereo's `AdpDecodeNibble(&hist[1], (s16)frame[1], frame[i + 4] >> 4, volume)` the data byte is loaded before the header (`--section "STATEMENTS BEFORE IR"` of `mwcc_explain.py`), which gave the original's r0/r3 order of the two loads.
   The same holds for the conversions of float arguments to `s32` parameters: SampleOverlayTexAlphaAt with its parameters reused for the texel coordinates, `x = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12; x = MAX_ZERO(x); ...` (like `ScaleByWaveAmp` in wave.c), gave SampleOverlayTexAlphaAtCameras the original's `fctiwz` order and registers (42 wrong lines to 14, frame only), where `u`, `v`, `tx`, `ty` locals did not; the function itself matches either way.
 
 - **A value loaded before an `if` but used only inside it, in a block repeated many times, is an argument of an inline helper.**

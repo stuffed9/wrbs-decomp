@@ -1158,7 +1158,34 @@ VARIANTS = {'u8 frame, (s8) casts': [('    s8* frame;\n', '    u8* frame;\n'),
                  '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
                  '            header = frame[1];\n'
                  '            DEBUG_PRINT("right %02x %d\\n", (u8)frame[1], header >> 4);\n'
-                 '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n')]}
+                 '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n')],
+ 'header = (s16)frame[n], no print': [('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n',
+                                       ''),
+                                      ('header = frame[0];', 'header = (s16)frame[0];'),
+                                      ('header = frame[1];', 'header = (s16)frame[1];')],
+ 'volatile frame, s8 b for the left, no print': [('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], '
+                                                  '(u8)frame[1]);\n',
+                                                  ''),
+                                                 ('    s8* frame;\n', '    volatile s8* frame;\n'),
+                                                 ('frame = (s8*)(src + off);', 'frame = (volatile s8*)(src + off);'),
+                                                 ('            header = frame[0];\n',
+                                                  '            b = frame[0];\n            header = b;\n'),
+                                                 ('    int header;\n', '    int header;\n    s8 b;\n')],
+ 'volatile frame, s8 b left, (s16)frame[1] arg right, no print': [('            DEBUG_PRINT("headers %02x %02x\\n", '
+                                                                   '(u8)frame[0], (u8)frame[1]);\n',
+                                                                   ''),
+                                                                  ('    s8* frame;\n', '    volatile s8* frame;\n'),
+                                                                  ('frame = (s8*)(src + off);',
+                                                                   'frame = (volatile s8*)(src + off);'),
+                                                                  ('            header = frame[0];\n',
+                                                                   '            b = frame[0];\n'
+                                                                   '            header = b;\n'),
+                                                                  ('    int header;\n', '    int header;\n    s8 b;\n'),
+                                                                  ('            header = frame[1];\n'
+                                                                   '            outR[count] = '
+                                                                   'AdpDecodeNibble(&hist[1], header,',
+                                                                   '            outR[count] = '
+                                                                   'AdpDecodeNibble(&hist[1], (s16)frame[1],')]}
 
 TRIED = {'u8 frame, (s8) casts': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
  '(s8) casts': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
@@ -1398,4 +1425,7 @@ TRIED = {'u8 frame, (s8) casts': "2026-12-04: 7/0 against the source's 7/0; seed
  'swap direct + prf before': "2026-12-06: 10/5 against the source's 5/0",
  'swap direct + prf after': "2026-12-06: 24/2 against the source's 5/0",
  'direct + prf before': "2026-12-06: 10/5 against the source's 5/0",
- 'local + pr': "2026-12-06: 5/0 against the source's 5/0"}
+ 'local + pr': "2026-12-06: 5/0 against the source's 5/0",
+ 'header = (s16)frame[n], no print': "2026-12-10: 50/0 against the source's 5/0",
+ 'volatile frame, s8 b for the left, no print': "2026-12-10: 5/0 against the source's 5/0",
+ 'volatile frame, s8 b left, (s16)frame[1] arg right, no print': "2026-12-10: 50/0 against the source's 5/0"}
