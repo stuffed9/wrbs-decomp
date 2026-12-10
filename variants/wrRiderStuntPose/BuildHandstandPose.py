@@ -1133,7 +1133,163 @@ VARIANTS = {'dist0': [('    if (anim >= 26) {\n', '    dist = 0.0f;\n    if (ani
                                         '    dy = slot->bones[BONE_LEFT_UPPER_ARM]'),
                                        ('    dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - jetSki->position.y;\n'
                                         '    dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z',
-                                        '    dy = shoulder->pos.y - jetSki->position.y;\n    dz = shoulder->pos.z')]}
+                                        '    dy = shoulder->pos.y - jetSki->position.y;\n    dz = shoulder->pos.z')],
+ 'chains store first': [('    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                         'jetSki->upDir.x);\n',
+                         '    slot->bones[BONE_LEFT_FOREARM].pos.x = x = offX + (jetSki->position.x + dx + k * '
+                         'jetSki->upDir.x);\n'),
+                        ('    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * '
+                         'jetSki->upDir.y);\n',
+                         '    slot->bones[BONE_LEFT_FOREARM].pos.y = y = offY + (jetSki->position.y + dy + k * '
+                         'jetSki->upDir.y);\n'),
+                        ('    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * '
+                         'jetSki->upDir.z);\n',
+                         '    slot->bones[BONE_LEFT_FOREARM].pos.z = z = offZ + (jetSki->position.z + dz + k * '
+                         'jetSki->upDir.z);\n'),
+                        ('    x = slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                         'jetSki->upDir.x);\n',
+                         '    slot->bones[BONE_RIGHT_FOREARM].pos.x = x = offX + (jetSki->position.x + dx + k * '
+                         'jetSki->upDir.x);\n'),
+                        ('    y = slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * '
+                         'jetSki->upDir.y);\n',
+                         '    slot->bones[BONE_RIGHT_FOREARM].pos.y = y = offY + (jetSki->position.y + dy + k * '
+                         'jetSki->upDir.y);\n'),
+                        ('    z = slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * '
+                         'jetSki->upDir.z);\n',
+                         '    slot->bones[BONE_RIGHT_FOREARM].pos.z = z = offZ + (jetSki->position.z + dz + k * '
+                         'jetSki->upDir.z);\n')],
+ 'chains store first + hand direct in hint0': [('    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + '
+                                                '(jetSki->position.x + dx + k * jetSki->upDir.x);\n',
+                                                '    slot->bones[BONE_LEFT_FOREARM].pos.x = x = offX + '
+                                                '(jetSki->position.x + dx + k * jetSki->upDir.x);\n'),
+                                               ('    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + '
+                                                '(jetSki->position.y + dy + k * jetSki->upDir.y);\n',
+                                                '    slot->bones[BONE_LEFT_FOREARM].pos.y = y = offY + '
+                                                '(jetSki->position.y + dy + k * jetSki->upDir.y);\n'),
+                                               ('    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + '
+                                                '(jetSki->position.z + dz + k * jetSki->upDir.z);\n',
+                                                '    slot->bones[BONE_LEFT_FOREARM].pos.z = z = offZ + '
+                                                '(jetSki->position.z + dz + k * jetSki->upDir.z);\n'),
+                                               ('    x = slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + '
+                                                '(jetSki->position.x + dx + k * jetSki->upDir.x);\n',
+                                                '    slot->bones[BONE_RIGHT_FOREARM].pos.x = x = offX + '
+                                                '(jetSki->position.x + dx + k * jetSki->upDir.x);\n'),
+                                               ('    y = slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + '
+                                                '(jetSki->position.y + dy + k * jetSki->upDir.y);\n',
+                                                '    slot->bones[BONE_RIGHT_FOREARM].pos.y = y = offY + '
+                                                '(jetSki->position.y + dy + k * jetSki->upDir.y);\n'),
+                                               ('    z = slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + '
+                                                '(jetSki->position.z + dz + k * jetSki->upDir.z);\n',
+                                                '    slot->bones[BONE_RIGHT_FOREARM].pos.z = z = offZ + '
+                                                '(jetSki->position.z + dz + k * jetSki->upDir.z);\n'),
+                                               ('    hand = &slot->bones[BONE_LEFT_HAND];\n', ''),
+                                               ('    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n'
+                                                '    hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);\n'
+                                                '    hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);\n',
+                                                '    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + '
+                                                'slot->bones[BONE_LEFT_HAND].pos.x);\n'
+                                                '    hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + '
+                                                'slot->bones[BONE_LEFT_HAND].pos.y);\n'
+                                                '    hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + '
+                                                'slot->bones[BONE_LEFT_HAND].pos.z);\n')],
+ 'extent: dx via shoulder + k holds lean + hint0 direct + chains store first': [('    dx = '
+                                                                                 'slot->bones[BONE_LEFT_UPPER_ARM].pos.x '
+                                                                                 '- jetSki->position.x;\n',
+                                                                                 '    shoulder = '
+                                                                                 '&slot->bones[BONE_LEFT_UPPER_ARM];\n'
+                                                                                 '    dx = shoulder->pos.x - '
+                                                                                 'jetSki->position.x;\n'),
+                                                                                ('    dz = '
+                                                                                 'slot->bones[BONE_LEFT_UPPER_ARM].pos.z '
+                                                                                 '- jetSki->position.z;\n',
+                                                                                 '    dz = '
+                                                                                 'slot->bones[BONE_LEFT_UPPER_ARM].pos.z '
+                                                                                 '- jetSki->position.z;\n'
+                                                                                 '    k = jetSki->sideSlipMaybe * '
+                                                                                 'HandstandSlipLean[jetSki->character];\n'
+                                                                                 '    offX = k * jetSki->leftDir.x;\n'
+                                                                                 '    offY = k * jetSki->leftDir.y;\n'
+                                                                                 '    offZ = k * jetSki->leftDir.z;\n'),
+                                                                                ('    shoulder = '
+                                                                                 '&slot->bones[BONE_LEFT_UPPER_ARM];\n'
+                                                                                 '    elbow = '
+                                                                                 '&slot->bones[BONE_LEFT_FOREARM];\n'
+                                                                                 '    hand = '
+                                                                                 '&slot->bones[BONE_LEFT_HAND];\n'
+                                                                                 '    hint0x = elbow->pos.x - 0.5 * '
+                                                                                 '(shoulder->pos.x + hand->pos.x);\n'
+                                                                                 '    hint0y = elbow->pos.y - 0.5 * '
+                                                                                 '(shoulder->pos.y + hand->pos.y);\n'
+                                                                                 '    hint0z = elbow->pos.z - 0.5 * '
+                                                                                 '(shoulder->pos.z + hand->pos.z);\n'
+                                                                                 '    lean = jetSki->sideSlipMaybe * '
+                                                                                 'HandstandSlipLean[jetSki->character];\n'
+                                                                                 '    offX = lean * '
+                                                                                 'jetSki->leftDir.x;\n'
+                                                                                 '    offY = lean * '
+                                                                                 'jetSki->leftDir.y;\n'
+                                                                                 '    offZ = lean * '
+                                                                                 'jetSki->leftDir.z;\n',
+                                                                                 '    hint0x = '
+                                                                                 'slot->bones[BONE_LEFT_FOREARM].pos.x '
+                                                                                 '- 0.5 * (shoulder->pos.x + '
+                                                                                 'slot->bones[BONE_LEFT_HAND].pos.x);\n'
+                                                                                 '    hint0y = '
+                                                                                 'slot->bones[BONE_LEFT_FOREARM].pos.y '
+                                                                                 '- 0.5 * (shoulder->pos.y + '
+                                                                                 'slot->bones[BONE_LEFT_HAND].pos.y);\n'
+                                                                                 '    hint0z = '
+                                                                                 'slot->bones[BONE_LEFT_FOREARM].pos.z '
+                                                                                 '- 0.5 * (shoulder->pos.z + '
+                                                                                 'slot->bones[BONE_LEFT_HAND].pos.z);\n'),
+                                                                                ('    x = '
+                                                                                 'slot->bones[BONE_LEFT_FOREARM].pos.x '
+                                                                                 '= offX + (jetSki->position.x + dx + '
+                                                                                 'k * jetSki->upDir.x);\n',
+                                                                                 '    '
+                                                                                 'slot->bones[BONE_LEFT_FOREARM].pos.x '
+                                                                                 '= x = offX + (jetSki->position.x + '
+                                                                                 'dx + k * jetSki->upDir.x);\n'),
+                                                                                ('    y = '
+                                                                                 'slot->bones[BONE_LEFT_FOREARM].pos.y '
+                                                                                 '= offY + (jetSki->position.y + dy + '
+                                                                                 'k * jetSki->upDir.y);\n',
+                                                                                 '    '
+                                                                                 'slot->bones[BONE_LEFT_FOREARM].pos.y '
+                                                                                 '= y = offY + (jetSki->position.y + '
+                                                                                 'dy + k * jetSki->upDir.y);\n'),
+                                                                                ('    z = '
+                                                                                 'slot->bones[BONE_LEFT_FOREARM].pos.z '
+                                                                                 '= offZ + (jetSki->position.z + dz + '
+                                                                                 'k * jetSki->upDir.z);\n',
+                                                                                 '    '
+                                                                                 'slot->bones[BONE_LEFT_FOREARM].pos.z '
+                                                                                 '= z = offZ + (jetSki->position.z + '
+                                                                                 'dz + k * jetSki->upDir.z);\n'),
+                                                                                ('    x = '
+                                                                                 'slot->bones[BONE_RIGHT_FOREARM].pos.x '
+                                                                                 '= offX + (jetSki->position.x + dx + '
+                                                                                 'k * jetSki->upDir.x);\n',
+                                                                                 '    '
+                                                                                 'slot->bones[BONE_RIGHT_FOREARM].pos.x '
+                                                                                 '= x = offX + (jetSki->position.x + '
+                                                                                 'dx + k * jetSki->upDir.x);\n'),
+                                                                                ('    y = '
+                                                                                 'slot->bones[BONE_RIGHT_FOREARM].pos.y '
+                                                                                 '= offY + (jetSki->position.y + dy + '
+                                                                                 'k * jetSki->upDir.y);\n',
+                                                                                 '    '
+                                                                                 'slot->bones[BONE_RIGHT_FOREARM].pos.y '
+                                                                                 '= y = offY + (jetSki->position.y + '
+                                                                                 'dy + k * jetSki->upDir.y);\n'),
+                                                                                ('    z = '
+                                                                                 'slot->bones[BONE_RIGHT_FOREARM].pos.z '
+                                                                                 '= offZ + (jetSki->position.z + dz + '
+                                                                                 'k * jetSki->upDir.z);\n',
+                                                                                 '    '
+                                                                                 'slot->bones[BONE_RIGHT_FOREARM].pos.z '
+                                                                                 '= z = offZ + (jetSki->position.z + '
+                                                                                 'dz + k * jetSki->upDir.z);\n')]}
 
 TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seeded from an earlier agent's scratch file",
  'jetSki last': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's scratch file",
@@ -1259,4 +1415,12 @@ TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seed
  'ptrs before comment': "2026-12-08: 358/113 against the source's 296/67",
  'ptrs before k': "2026-12-08: 296/67 against the source's 296/67",
  'ptrs before dx, dx via shoulder': "2026-12-08: 358/113 against the source's 296/67",
- 'ptrs before dx, dxyz via shoulder': "2026-12-08: 380/128 against the source's 296/67"}
+ 'ptrs before dx, dxyz via shoulder': "2026-12-08: 380/128 against the source's 296/67",
+ 'chains store first': "2026-12-10: 325/72 against the source's 296/67; 2026-12-10",
+ 'chains store first + hand direct in hint0': "2026-12-10: 291/96 against the source's 296/67; 2026-12-10",
+ 'extent: dx via shoulder + k holds lean + hint0 direct + chains store first': '2026-12-10: 264/107 against the '
+                                                                               "source's 296/67; 2026-12-10: gives the "
+                                                                               "original's first elbow block extent "
+                                                                               '(ey in it, next block from z); k '
+                                                                               'reused for the lean, dx alone via the '
+                                                                               'pointer; fakematch'}

@@ -254,9 +254,9 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // TODO: nonmatching, 296 wrong lines (67 with registers masked): the scheduling of the left elbow block
 // (lines from dx to the store of y) and the registers of jetSki (r22 in the original), handstand, animData and
 // nextFrame. The elbow positions are stored in the statements that compute them: the original's first elbow block
-// ends after the store of y (its fsubs for ex comes after that store), and the compiler cuts a block only at a
-// statement start once it holds 100 instructions; as separate statements the cut fell before the store (334 and 96
-// masked with this declaration order). The f32 declaration order was found by search (346 to 301 masked).
+// runs past the store of y (its fsubs for ex comes after that store; it holds ey too, see 2026-12-10), and the
+// compiler cuts a block only at a statement start once it holds 100 instructions; as separate statements the cut
+// fell before the store (334 and 96 masked with this declaration order). The f32 declaration order was found by search (346 to 301 masked).
 // The current statement order beat 2000 sampled orders of the block. `mwcc_whatif.py` still names a copy that the
 // original keeps, the hint's reuse of the shoulder's x loaded for dx (to 256 masked, structure unchanged), with no
 // spelling found. jetSki declared after animData and assigned first gives every GPR (284) but 80 masked: the
@@ -294,6 +294,17 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // LeanRiderPoseBySlipMaybe has the same `offX = lean * jetSki->leftDir.x;` read once before any store, and there
 // the original does forward it (reversing that propagation moves instructions, 68/2 to 76/8), so offX's
 // propagation here is likely the original's too, and f6/f7/f8 are not evidence against it.
+// 2026-12-10: the second scheduling run replayed on the original's final order (`mwcc_sched.py --orig-input`)
+// follows it through the first elbow block except the last pick, the store of y before ex's fsubs, which only a
+// later load that waits on that store explains: the original's block also holds ey (its load of the hand's y), and
+// its next block starts at z. Joining ey to the y statement gives that next block (z and the reach check) the
+// original's order exactly, at 308/97. So the original generated at most 100 instructions from dx to the start of
+// ey, where ours generates 106 (93 kept; the 13 removed later are the address adds of the three pointers, the
+// hint's reload of the shoulder's x, five duplicate loads of 0.5 and the copies of offX, x and y), and no natural
+// spelling found generates under 8 removed ones. Reaching that extent took dx alone through the shoulder pointer,
+// k holding the lean, the hint's elbow and hand direct and the stores first in the chains (264/107, a fakematch,
+// in the ledger). Also no gain: the stores first in the chains (325/72), with the hand direct (291/96), and 1536
+// combinations of the pointer, chain, lean and hint spellings (best 296/67).
 s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;

@@ -429,6 +429,7 @@ If yours is older, the tool says so: run `tools/mwcc_explain.py --build`.
 | `--no-search` | The explanations only (under a second) |
 | `--check` | The fidelity check only: exit 1 if the model doesn't reproduce the compiler on some block or graph |
 | `--src FILE` | A scratch copy of the unit's source instead (its includes still resolve) |
+| `--orig-input` | Replays the second run on the original's final order instead of our first run's: a pick where it leaves that order says the original's block holds an instruction that ours doesn't (a block cut elsewhere, see [scheduling.md](scheduling.md)) |
 | `--picks N`, `--search N`, `-j N` | Picks explained per block (6), orders tried per block before a local search (5000), parallel compiles (8) |
 
 Reading the output, in its order:

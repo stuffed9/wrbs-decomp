@@ -49,7 +49,7 @@ those again when a later pass changed them (the peephole, spill code) and on the
 the order of the first, and real registers add dependences (a register written after an earlier read of it).
 
 usage: mwcc_sched.py <unit> <function> [--src FILE] [--block N] [--search N] [--compile K] [--no-search] [--picks N]
-                     [--check] [--verify K]
+                     [--check] [--verify K] [--orig-input]
   --src FILE    a copy of the unit's source to read instead (a scratch version; its includes still resolve)
   --block N     only block N (as the output numbers them, B<N>), also when its order is already the original's:
                 where only registers differ, the search then scores statement orders by the registers they give
@@ -63,6 +63,9 @@ usage: mwcc_sched.py <unit> <function> [--src FILE] [--block N] [--search N] [--
                 graph, and report the ones that disagree (exit 1 if any)
   --verify K    compile K random statement orders of each block searched with registers, with the explain
                 compiler, and check that the model predicts the compiler's block (instructions and registers)
+  --orig-input  replay the second run on the original's final order as its input, instead of our first run's:
+                when the replay then follows the original except where a later instruction must depend on one
+                that ours doesn't have in the block, the original cut its blocks elsewhere (see scheduling.md)
   -j N          parallel compiles for --compile (default 8)
 Run from wrbs-decomp. It runs the explain compiler of mwcc_explain.py (build/tools/mwcc_explain), which must have the
 scheduler log (refs/mwcc-stuffed9 from 96723fc on): if it is older, run `tools/mwcc_explain.py --build`.
@@ -1873,7 +1876,7 @@ def main():
         i = argv.index("--src")
         opts["--src"] = argv[i + 1]
         del argv[i:i + 2]
-    flags = {a for a in argv if a in ("--no-search", "--check")}
+    flags = {a for a in argv if a in ("--no-search", "--check", "--orig-input")}
     argv = [a for a in argv if a not in flags]
     if len(argv) != 2:
         sys.exit(__doc__)
@@ -1983,9 +1986,19 @@ def main():
                                           {final[k][0]: orig_i[paired[final[k][0]]] for k in range(a, b)
                                            if final[k][0] in paired})
             tgt1 = {s1.by_ptr[p]: pos for p, pos in target.items() if p in s1.by_ptr}
-            go = sm.build_graph(ob1, why=True)
+            if "--orig-input" in flags:
+                # the original's final order as the input order, the nodes it doesn't have last
+                order = sorted(tgt1, key=tgt1.get) + [i for i in range(len(ob1.nodes)) if i not in tgt1]
+                go = sm.build_graph(ob1, order=order, why=True)
+                P(f"  (--orig-input: the second run's input is the original's final order, {len(tgt1)} of"
+                  f" {len(ob1.nodes)} instructions paired)")
+            else:
+                go = sm.build_graph(ob1, why=True)
             divs, complete = replay_against(ob1, go, tgt1, opts.get("--picks", 6))
-            if not divs:
+            if not divs and "--orig-input" in flags:
+                P(f"  {s1.name}, the second run, with the original's registers, keeps the original's final order:"
+                  " the block's instructions and their dependences are consistent with the original's")
+            elif not divs:
                 regs_only = True
                 P(f"  {s1.name}, the second run, with the original's registers: it turns our first run's order into"
                   " the original's, so the difference is in the REGISTERS (the colouring), not in the order before it."
@@ -1995,7 +2008,7 @@ def main():
                 for d in divs:
                     explain_divergence(s1, g, d, src_lines, P)
             else:
-                P(f"  {s1.name}, the second run, with the original's registers, on our first run's order, against"
+                P(f"  {s1.name}, the second run, with the original's registers, on " + ("the original's final order" if "--orig-input" in flags else "our first run's order") + ", against"
                   " the original's order:")
                 for d in divs:
                     explain_divergence(ob1, go, d, src_lines, P, orderable=orderable)
