@@ -460,12 +460,21 @@ static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) 
 //    of it in the asm; a dead carry of header after the right call kept it live through the whole channel (degree 31
 //    to 64, no change). On the print source, `DEBUG_PRINT("right %02x %d\n", (u8)frame[1], header >> 4);` after
 //    `header = frame[1]` gives the degree and every saved register, but leaves the r0/r3 swap (5).
+// 4. (2026-12-10) 2 can also come from the data byte: a named local is numbered below an IR CSE temp. With
+//    `data = frame[i + 4]; DEBUG_PRINT("right %02x %02x\n", (u8)data, (u8)frame[1]); header = frame[1];` and
+//    `data >> 4` passed, every volatile register matches and only the saved registers rotate (50), which 3 fixes.
+//    On that source mwcc_whatif finds one decision that gives a match: keeping the copy that the right nibble's
+//    `(s32)nibble` after AdpPredict becomes (the backend's constant propagation turns an extsh of an extsh'd value
+//    into a mr, which copy propagation then removes). A nested inline taking the nibble as an assigned int parameter
+//    keeps the copy and gives every saved register with an `s8 data`, but `data >> 4` (no memory read) then moves
+//    below the call into its one read (11). Also no better: the s16 route (constant propagation replaces the header
+//    variable with the extsb's temp), `p = frame + 1; header = *p++;` (an addi stays), a print inside the helper.
 // Tried, no better (spellings in variants/wrStream/AdpDecodeStereo.py): s8/u8/s16/s32/u32/long header and casts on
 // the loads (s8, char, s16, int, u8 frame), every declaration order, rewrite_search, print_probe; helper header as
 // s8/char/u8/s16, read twice or through a local, a pointer to the header byte, shift and pred as parameters, either
 // parameter order, a 4-bit bitfield header struct (by pointer, by value or as fields), header passed directly; s8 b
 // with every type and place and read through casts (the IR propagates it when read once in its block); `header = b =
-// frame[0]` (keeps b, 52); a data byte local; prints at other places and inside the helper; empty checks on header
+// frame[0]` (keeps b, 52); a data byte local alone; prints at other places and inside the helper; empty checks on header
 // (`if ((header >> 4) > 12) { if (StreamState != NULL) {} }`, dropped by the IR). Earlier: s16/s32/s8 pred, the orders
 // of shift and pred, an out pointer, a two-level helper per data byte, h1/h2 locals, the helper written out in the loop.
 int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u8 volume) {

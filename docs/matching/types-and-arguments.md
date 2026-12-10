@@ -38,8 +38,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Three ways leave the byte in a register of its own:
   a register variable (an `s8` local, which the IR replaces with its load when the block reads it once, so `b = frame[0]; x = b;` keeps `b` only if `b` is read again in the block or the load is `volatile`);
   an IR common subexpression of the load, from a second read with another conversion (`(u8)frame[0]`);
-  and a conversion through an `s16` (an `s16` parameter or local, or an `(s16)` cast inside a larger expression), whose `extsb rL, rL; extsh rX, rL` the peephole after colouring folds into `extsb rX, rL` (`fold_reaching_lha_or_extsb` in `Peephole.c`).
-  They number the load differently, which moves registers: a variable or an IR temp is numbered before every codegen temp, while the `s16` route's load is a codegen temp, numbered where its expression is generated.
+  and a conversion through an `s16` (an `s16` parameter or local, or an `(s16)` cast inside a larger expression), which generates `lbz rL; extsb rT, rL; extsh rX, rT`.
+  The `extsh` goes before colouring, and the variable with it: the backend's constant propagation turns an `extsh` of an `extsb` or `extsh` result into `mr rX, rT` (`GetKind` in refs/mwcc `ConstantPropagation.c`), and copy propagation then reads `rT` in place of `rX`, so the value lives in the codegen temp, not in the variable (seen here in `mwcc_explain.py`'s `PCODE AFTER CONSTANT PROPAGATION` for AdpDecodeStereo's `header = (s16)frame[1];`).
+  They number the load differently, which moves registers: a variable or an IR temp is numbered before every codegen temp, while the `s16` route's load and value are codegen temps, numbered where the expression is generated.
   Seen here: all three give AdpDecodeStereo's shape, which is in no other function of the game; not solved, its `TODO` says what each one changes.
 - **`lhz r0; cmpwi r0, N; mr rX, r0; ble L; li rX, N` is a `u16` read into an `s32` local, then a clamp into another local.**
   Seen here: `len = table[c]; n = len; if (len > 30) { n = 30; }` (ComputeRiderLeanPoseBlendMaybe, 11 wrong lines to 6, frame-only); the clamp on the `u16` itself, as a ternary or an `if`, compared it with `cmplwi`, and `(s32)` casts in a ternary gave `cmpwi` with no copy.
