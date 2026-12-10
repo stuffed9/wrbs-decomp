@@ -606,6 +606,22 @@ void InitCourseOutBuoyArray(void) {
 // `(s32)NumCourseOutBuoys / 2`) at the top of the loop, give 9 lines, 0 masked: left is reversed/difficulty/course
 // rotated (r4/r0/r3 for r0/r3/r4); no declaration order fixes it, and mwcc_explain wants `reversed` numbered after
 // the difficulty CSE. Not kept: neither value means anything.
+// 2026-12-10: the def/buoy order comes from a self-copy: `&CourseOutBuoys[NumCourseOutBuoys]` leaves `mr buoy, buoy`
+// in the first scheduling run, which makes buoy's chain one taller than def's, so its `mulli` goes first.
+// `buoy = CourseOutBuoys; buoy += NumCourseOutBuoys;` has no copy and gives the original's order (50, 0 masked; with
+// the nested assignments 5, only the CourseOutBuoys base and the count's registers swapped, as the original computes
+// the count first), but ByType5 and OuterRed match only with the index form, so here the original more likely has a
+// taller def chain. `#pragma opt_propagation off` (or opt_common_subs off) on this function gives the same 9 as the
+// nested assignments; on the whole file it leaves 18 (13) of its 30 functions matching.
+// Replaying the colouring, difficulty and course must be coloured right after `reversed`: named locals declared
+// after it, or values numbered after every other one (`--replay "move r38 after r70; move r39 after r38"` gives all
+// but the 4 of the schedule); no numbering in between works.
+// The 8 frame bytes need not be a pad: a local that propagation empties keeps its slot. `s16 n = NumCourseOutBuoys;`
+// or a row pointer in PAD_STACK's place give 51 too (ByType5 matches with `s16 course = CourseId;` in place of its
+// PAD_STACK(8)), as do the params of an inline GetCourseOutBuoyDefs(course, difficulty), or course and difficulty
+// used only by def with the switch testing the globals (whose loads value numbering takes from def's).
+// Also 51 or worse: a flat `[course * 3 + difficulty]` index, prints of the table entry with int/s32 locals; an
+// inline with s16 params called with int locals keeps the locals named (21 with the def->type print) but adds two extsh.
 void AddCourseOutBuoys_ByDifficulty(void) {
     s16 difficulty = CourseDifficulty;
     s16 course = CourseId;

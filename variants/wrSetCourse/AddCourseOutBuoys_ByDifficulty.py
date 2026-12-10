@@ -2000,7 +2000,131 @@ VARIANTS = {'locals for def, globals in loop': [('            if (difficulty < 1
                                          '    PAD_STACK(8);\n    DEBUG_PRINT("%d", def->type);\n'),
                                         ('        s16 type;\n',
                                          '        s16 type;\n'
-                                         '        DEBUG_PRINT("%d", (s32)NumCourseOutBuoys / 2);\n')]}
+                                         '        DEBUG_PRINT("%d", (s32)NumCourseOutBuoys / 2);\n')],
+ 'nat two': [('    s16 difficulty = CourseDifficulty;\n'
+              '    s16 course = CourseId;\n'
+              '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+              '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+              '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n',
+              '    s16 difficulty = CourseDifficulty;\n'
+              '    s16 course = CourseId;\n'
+              '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+              '    CourseOutBuoy* buoy;\n'
+              '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+              '\n'
+              '    buoy = CourseOutBuoys;\n'
+              '    buoy += NumCourseOutBuoys;\n')],
+ 'nat plus': [('    s16 difficulty = CourseDifficulty;\n'
+               '    s16 course = CourseId;\n'
+               '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+               '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+               '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n',
+               '    s16 difficulty = CourseDifficulty;\n'
+               '    s16 course = CourseId;\n'
+               '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+               '    CourseOutBuoy* buoy;\n'
+               '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+               '\n'
+               '    buoy = CourseOutBuoys + NumCourseOutBuoys;\n')],
+ 'nat2 two': [('    s16 difficulty = CourseDifficulty;\n'
+               '    s16 course = CourseId;\n'
+               '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+               '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+               '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n',
+               '    CourseOutBuoyDef* def;\n'
+               '    CourseOutBuoy* buoy;\n'
+               '    s16 reversed;\n'
+               '    s16 difficulty;\n'
+               '    s16 course;\n'
+               '\n'
+               '    difficulty = CourseDifficulty;\n'
+               '    course = CourseId;\n'
+               '    def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+               '    buoy = CourseOutBuoys;\n'
+               '    buoy += NumCourseOutBuoys;\n'
+               '    reversed = UnusedReverseDirectionFlagMaybe;\n')],
+ 'pragma idx': [('    s16 difficulty = CourseDifficulty;\n'
+                 '    s16 course = CourseId;\n'
+                 '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                 '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                 '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n',
+                 '    CourseOutBuoyDef* def;\n'
+                 '    CourseOutBuoy* buoy;\n'
+                 '    s16 reversed;\n'
+                 '    s16 difficulty;\n'
+                 '    s16 course;\n'
+                 '\n'
+                 '    difficulty = CourseDifficulty;\n'
+                 '    course = CourseId;\n'
+                 '    def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                 '    buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                 '    reversed = UnusedReverseDirectionFlagMaybe;\n'),
+                ('void AddCourseOutBuoys_ByDifficulty(void) {\n',
+                 '#pragma opt_propagation off\nvoid AddCourseOutBuoys_ByDifficulty(void) {\n'),
+                ('void AddCourseOutBuoys_ByType5(void) {\n',
+                 '#pragma opt_propagation reset\nvoid AddCourseOutBuoys_ByType5(void) {\n')],
+ 'pragma two': [('    s16 difficulty = CourseDifficulty;\n'
+                 '    s16 course = CourseId;\n'
+                 '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                 '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+                 '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n',
+                 '    CourseOutBuoyDef* def;\n'
+                 '    CourseOutBuoy* buoy;\n'
+                 '    s16 reversed;\n'
+                 '    s16 difficulty;\n'
+                 '    s16 course;\n'
+                 '\n'
+                 '    difficulty = CourseDifficulty;\n'
+                 '    course = CourseId;\n'
+                 '    def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+                 '    buoy = CourseOutBuoys;\n'
+                 '    buoy += NumCourseOutBuoys;\n'
+                 '    reversed = UnusedReverseDirectionFlagMaybe;\n'),
+                ('void AddCourseOutBuoys_ByDifficulty(void) {\n',
+                 '#pragma opt_propagation off\nvoid AddCourseOutBuoys_ByDifficulty(void) {\n'),
+                ('void AddCourseOutBuoys_ByType5(void) {\n',
+                 '#pragma opt_propagation reset\nvoid AddCourseOutBuoys_ByType5(void) {\n')],
+ 'fm two': [('    s16 difficulty = CourseDifficulty;\n'
+             '    s16 course = CourseId;\n'
+             '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+             '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+             '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n',
+             '    CourseOutBuoyDef* def;\n'
+             '    CourseOutBuoy* buoy;\n'
+             '    s16 reversed;\n'
+             '    s16 difficulty;\n'
+             '    s16 course;\n'
+             '\n'
+             '    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];\n'
+             '    buoy = CourseOutBuoys;\n'
+             '    buoy += NumCourseOutBuoys;\n'
+             '    reversed = UnusedReverseDirectionFlagMaybe;\n')],
+ 'n local': [('    s16 difficulty = CourseDifficulty;\n'
+              '    s16 course = CourseId;\n'
+              '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+              '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+              '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+              '\n'
+              '    PAD_STACK(8);\n',
+              '    s16 difficulty = CourseDifficulty;\n'
+              '    s16 course = CourseId;\n'
+              '    s16 n = NumCourseOutBuoys;\n'
+              '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+              '    CourseOutBuoy* buoy = &CourseOutBuoys[n];\n'
+              '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n')],
+ 'row': [('    s16 difficulty = CourseDifficulty;\n'
+          '    s16 course = CourseId;\n'
+          '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];\n'
+          '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+          '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+          '\n'
+          '    PAD_STACK(8);\n',
+          '    s16 difficulty = CourseDifficulty;\n'
+          '    s16 course = CourseId;\n'
+          '    CourseOutBuoyDef** row = CourseOutBuoysByDifficulty[course];\n'
+          '    CourseOutBuoyDef* def = row[difficulty];\n'
+          '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
+          '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n')]}
 
 TRIED = {'locals for def, globals in loop': "2026-12-04: 56/16 against the source's 51/5; seeded from an earlier agent's "
                                     'scratch file',
@@ -2087,4 +2211,12 @@ TRIED = {'locals for def, globals in loop': "2026-12-04: 56/16 against the sourc
  'top (s32)def->x / 2': "2026-12-07: 17/5 against the source's 51/5; fakematch",
  'top+pad (s32)def->x / 2': "2026-12-07: 9/0 against the source's 51/5; fakematch",
  'top+pad def->x != 0': "2026-12-07: 22/0 against the source's 51/5; fakematch",
- 'top+pad (s32)NumCourseOutBuoys / 2': "2026-12-07: 9/0 against the source's 51/5; fakematch"}
+ 'top+pad (s32)NumCourseOutBuoys / 2': "2026-12-07: 9/0 against the source's 51/5; fakematch",
+ 'nat two': "2026-12-10: 50/0 against the source's 51/5",
+ 'nat plus': "2026-12-10: 51/5 against the source's 51/5",
+ 'nat2 two': "2026-12-10: 50/0 against the source's 51/5",
+ 'pragma idx': "2026-12-10: 9/5 against the source's 51/5; fakematch",
+ 'pragma two': "2026-12-10: 5/0 against the source's 51/5; fakematch",
+ 'fm two': "2026-12-10: 5/0 against the source's 51/5; fakematch",
+ 'n local': "2026-12-10: 51/5 against the source's 51/5",
+ 'row': "2026-12-10: 51/5 against the source's 51/5"}
