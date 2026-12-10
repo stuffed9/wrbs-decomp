@@ -8,29 +8,25 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-22 functions: 2 open, 3 improved, 17 stuck, 0 data-blocked.
+18 functions: 1 open, 6 improved, 11 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| wrRider | SolveHandlebarPoleJointsMaybe | 66 | regs |  | differs | 0x534 | 11 | 2026-12-08 | open |  | ReseedHullIfMisoriented fix: per-component locals loaded before the test chain, read in several blocks (scheduling-spellings.md) | fresh rewrite converged (72/7); perp split =/-= is EQUIVALENT 65/0 but a fakematch: perp not propagated into the test |
-| wrAnimData | BuildHoldOnPose | 99 | regs |  | equiv | 0x2048 | 11 | 2026-12-08 | open |  | BuildFallenPose replays (2026-12-09): anim and skeleton numbered after the lookup's mulli give every register; same lookup cause | registers only, 99 masked; --bands: anim needs a temp's live range, floats 16 of 51 wrong at best |
+| wrStream | AdpDecodeStereo | 5 | regs |  | equiv | 0x178 | 12 | 2026-12-10 | open |  | find a natural source that keeps the right nibble's (s32) copy (mwcc_whatif: the one decision left on the named-data-local source, 2026-12-10) | registers only (5): named data local gives volatile regs; needs the right nibble's (s32) copy kept before AdpPredict |
+| wrRaceLogic | UpdateRaceLogic | 135 | struct | 7 |  | 0x13C8 | 9 | 2026-12-10 | improved |  |  | 232 to 135 (7 masked): own counters for three loops; pool base r28 (orig r31) left; see TODO |
+| image | LoadMenuSprite | 51 | struct | 10 |  | 0x2BC | 10 | 2026-12-10 | improved |  |  | 65 to 51 (16 to 10 masked), frame matches: size read then rounded in place; offset/file numbering left |
 | wrRiderPose | BuildRegularPose | 53 | struct | 22 |  | 0x319C | 12 | 2026-12-10 | improved |  |  | 63 to 53 (22 masked): x and z blends written back into sx, sz; spring block's registers left; see TODO |
 | wave | WavePatchInit | 10 | regs |  | equiv | 0x948 | 11 | 2026-12-10 | improved |  |  | registers only (10, 0 masked): span loop's half * half is an IR-hoisted temp where the original's backend hoists it; no spelling |
-| wrAudioVisualizer | FFTStereo | 62 | regs |  | equiv | 0x284 | 9 | 2026-12-09 | improved |  |  | 66 to 62: frame and instructions match (nested swap inline); float colouring order of w.re/w.im left |
-| wrAnimData | BuildFallenPose | 150 | struct | 2 |  | 0x2500 | 9 | 2026-12-09 | stuck |  |  | registers only: skeleton must start after the lookup's mulli; replays in TODO; likely shares BuildHoldOnPose's cause |
-| wrEffects | UpdateJetSkiNozzleJet | 104 | struct | 2 |  | 0x8A0 | 12 | 2026-12-09 | stuck |  |  | registers only: original colouring valid on our graph, colour order differs (spread, p0.x); colours-loop frame lead in TODO |
-| wrSound | InitSound | 23 | struct | 3 |  | 0x1DC | 10 | 2026-12-09 | stuck |  |  | registers only: needs a value deleted after colouring (compiled-out print?); 3000 print variants swept |
-| wave | WaveLinearizeTexData | 354 | struct | 4 |  | 0x4B4 | 9 | 2026-12-09 | stuck |  |  | registers plus a tie: load of src[i] generated after the address; Untile8 helper (309) rejected 2026-12-09 |
-| wrMain | main | 8 | struct | 4 |  | 0x600 | 9 | 2026-12-07 | stuck |  |  | NextGameState reload in RACE/REPLAY; PAL matched by CSE off or a kill per case; only a pragma or a cast store matches (fakematches) |
-| wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 |  | 0x150 | 9 | 2026-12-07 | stuck |  |  | registers only: difficulty/course propagated; two dead prints give 0 masked (fakematch) |
-| wrRaceLogic | UpdateRaceLogic | 232 | struct | 7 |  | 0x13C8 | 8 | 2026-12-07 | stuck |  |  | registers only: pool base r28 (orig r31); permuter lead, startTime print, records reread tried |
-| image | LoadMenuSprite | 65 | struct | 16 |  | 0x2BC | 9 | 2026-12-08 | stuck |  |  | fresh rewrite converged on the same body and helper (86/22 with a sizes local); colouring of the helper's values |
-| wrEffects | UpdateJetSkiSprayParticles | 61 | struct | 24 |  | 0x1D10 | 10 | 2026-12-08 | stuck |  |  | 61/24: literal order and hoist order can't both come from a statement order; screen box has no renumbering fix |
-| wrRiderStuntPose | BuildStandingPose | 84 | struct | 28 |  | 0x86C | 12 | 2026-12-08 | stuck |  |  | registers only (84, 28): no forwarding in the pelvis block; decision reversals find nothing |
-| wrReplay | UpdateCameraMode13 | 183 | struct | 44 |  | 0x92C | 11 | 2026-12-08 | stuck |  |  | fresh rewrite converged (183/44): cur's weight CSE; helper match rejected by the user |
-| wrRiderStuntPose | BuildHandstandPose | 296 | struct | 67 |  | 0xFCC | 12 | 2026-12-08 | stuck |  |  | 296 (67 masked): elbow block scheduling; offX forwarding is probably the original's too |
-| wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | equiv | 0x2A0 | 8 | 2026-12-05 | stuck |  |  | registers only: the CSE temps of dx and e.x swap f28/f31; k * dx for x alone matches (fakematch) |
-| wrStream | AdpDecodeStereo | 5 | regs |  | equiv | 0x178 | 11 | 2026-12-10 | stuck |  |  | registers only (5): with a named data local for the right byte every volatile register matches; then mwcc_whatif finds one decision that matches (keep the right nibble's (s32) copy after AdpPredict), no plain source found for it; see TODO |
+| wrAnimData | BuildHoldOnPose | 19 | regs |  | equiv | 0x2048 | 12 | 2026-12-10 | improved |  |  | 99 to 19, registers only: nested steering store (accepted), bone counter, right arm in v; shoulder CSE order left |
+| wave | UpdateJetSkiWake | 86 | regs |  | equiv | 0x1254 | 10 | 2026-12-10 | improved |  |  | 119 to 86, registers only: turnF local, n counter, mixed diff/sum (count); wake switch and 1P coupling loop left |
+| wrAnimData | BuildFallenPose | 150 | struct | 2 |  | 0x2500 | 10 | 2026-12-10 | stuck |  |  | registers only: skeleton must be numbered after the lookup's mulli or have 5 fewer neighbours; no C variable can (see TODO) |
+| wrEffects | UpdateJetSkiNozzleJet | 104 | struct | 2 |  | 0x8A0 | 13 | 2026-12-10 | stuck |  |  | registers only: original's load order is a first-run codegen tie; --bands leaves 49, graph or kinds differ |
+| wrSound | InitSound | 23 | struct | 3 |  | 0x1DC | 11 | 2026-12-10 | stuck |  |  | registers only: rounded arenaHi is a codegen temp in the original; only a 3-spelling + dead print fakematch matches |
+| wave | WaveLinearizeTexData | 354 | struct | 4 |  | 0x4B4 | 10 | 2026-12-10 | stuck |  |  | registers plus a tie: patched compiler (address first) matches instructions but i still has 2 extra neighbours |
+| wrMain | main | 8 | struct | 4 |  | 0x600 | 10 | 2026-12-10 | stuck |  |  | NextGameState reload in RACE/REPLAY: no CSE kill in the asm; only pragma global_optimizer off + odd local matches (fakematch) |
+| wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 |  | 0x150 | 10 | 2026-12-10 | stuck |  |  | 51/5: &array[i] self-copy makes buoy's chain taller (p += i fixes it, but siblings need &); difficulty/course propagated |
+| wrEffects | UpdateJetSkiSprayParticles | 61 | struct | 24 |  | 0x1D10 | 11 | 2026-12-10 | stuck |  |  | 61/24: /15 hoist first needs 15.0f pooled before 10.0f; every route ruled out; screen box colouring |
+| wrRiderStuntPose | BuildStandingPose | 84 | struct | 28 |  | 0x86C | 13 | 2026-12-10 | stuck |  |  | registers only (84, 28): old pelvis re-read gives the numbering but old x overlaps 42 values; graph differs |
+| wrReplay | UpdateCameraMode13 | 183 | struct | 44 |  | 0x92C | 12 | 2026-12-10 | stuck |  |  | 183/44: frame says cur went through an inline; only the rejected u-factor helper gives the weight CSE |
+| wrRiderStuntPose | BuildHandstandPose | 296 | struct | 67 |  | 0xFCC | 13 | 2026-12-10 | stuck |  |  | 296/67: original's first elbow block holds ey (<=100 generated instrs, ours 106); mwcc_sched --orig-input |
 | waveBG | WaveBGDrawVariantA | 11 | regs |  | equiv | 0x1244 | 11 | 2026-12-10 | stuck |  |  | registers only, 11; dyA's value needs 4 fewer neighbours, which no first-pass input order of our graph gives: the original's block had another node before colouring |
-| waveBG | WaveBGUpdateLoadingScreen | 44 | regs |  | equiv | 0x72C | 9 | 2026-12-07 | stuck |  |  | registers only (44, 0): clamp temps, dy, ring angle; HalfHeight degree edit alone leaves 11 of 23 |
-| wave | UpdateJetSkiWake | 119 | regs |  | equiv | 0x1254 | 9 | 2026-12-07 | stuck |  |  | registers only; operand_flow lead was a scan artifact |
