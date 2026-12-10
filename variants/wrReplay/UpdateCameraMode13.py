@@ -1443,7 +1443,814 @@ VARIANTS = {'swap prev cur': [('        GetCubicBezier(CurrentShots[PlayerWindow
                                        'CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
                                        '        if (next > 1.0f) {\n',
                                        '        if ((next = t + 1.0f / (30.0f * '
-                                       'CurrentShots[PlayerWindowToRender].segDurationSecs0)) > 1.0f) {\n')]}
+                                       'CurrentShots[PlayerWindowToRender].segDurationSecs0)) > 1.0f) {\n')],
+ 'allu cur, fov expr, u after fov': [('void UpdateCameraMode13(void) {\n',
+                                      'static void GetCubicBezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                                      '    f32 b0 = u * u * u;\n'
+                                      '    f32 b1 = 3.0f * t * u * u;\n'
+                                      '    f32 b2 = 3.0f * t * t * u;\n'
+                                      '    f32 b3 = t * t * t;\n'
+                                      '\n'
+                                      '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * '
+                                      'ctrl[3].x;\n'
+                                      '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * '
+                                      'ctrl[3].y;\n'
+                                      '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * '
+                                      'ctrl[3].z;\n'
+                                      '}\n'
+                                      '\n'
+                                      'void UpdateCameraMode13(void) {\n'),
+                                     ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, '
+                                      's);\n',
+                                      '        GetCubicBezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, '
+                                      'u);\n'),
+                                     ('    u = 1.0f - s;\n'
+                                      '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                      'CurrentShots[PlayerWindowToRender].fovStart',
+                                      '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * '
+                                      'CurrentShots[PlayerWindowToRender].fovStart'),
+                                     ('+ s * CurrentShots[PlayerWindowToRender].fovEnd;\n',
+                                      '+ s * CurrentShots[PlayerWindowToRender].fovEnd;\n    u = 1.0f - s;\n')],
+ 'allu pos, fov expr, u after fov': [('void UpdateCameraMode13(void) {\n',
+                                      'static void GetCubicBezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                                      '    f32 b0 = u * u * u;\n'
+                                      '    f32 b1 = 3.0f * t * u * u;\n'
+                                      '    f32 b2 = 3.0f * t * t * u;\n'
+                                      '    f32 b3 = t * t * t;\n'
+                                      '\n'
+                                      '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * '
+                                      'ctrl[3].x;\n'
+                                      '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * '
+                                      'ctrl[3].y;\n'
+                                      '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * '
+                                      'ctrl[3].z;\n'
+                                      '}\n'
+                                      '\n'
+                                      'void UpdateCameraMode13(void) {\n'),
+                                     ('GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                      '&CurrentShots[PlayerWindowToRender].pos, s);',
+                                      'GetCubicBezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                      '&CurrentShots[PlayerWindowToRender].pos, s, u);'),
+                                     ('    u = 1.0f - s;\n'
+                                      '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                      'CurrentShots[PlayerWindowToRender].fovStart',
+                                      '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * '
+                                      'CurrentShots[PlayerWindowToRender].fovStart'),
+                                     ('+ s * CurrentShots[PlayerWindowToRender].fovEnd;\n',
+                                      '+ s * CurrentShots[PlayerWindowToRender].fovEnd;\n    u = 1.0f - s;\n')],
+ 'allu both, fov expr, u after fov': [('void UpdateCameraMode13(void) {\n',
+                                       'static void GetCubicBezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                                       '    f32 b0 = u * u * u;\n'
+                                       '    f32 b1 = 3.0f * t * u * u;\n'
+                                       '    f32 b2 = 3.0f * t * t * u;\n'
+                                       '    f32 b3 = t * t * t;\n'
+                                       '\n'
+                                       '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * '
+                                       'ctrl[3].x;\n'
+                                       '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * '
+                                       'ctrl[3].y;\n'
+                                       '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * '
+                                       'ctrl[3].z;\n'
+                                       '}\n'
+                                       '\n'
+                                       'void UpdateCameraMode13(void) {\n'),
+                                      ('GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                       '&CurrentShots[PlayerWindowToRender].pos, s);',
+                                       'GetCubicBezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                       '&CurrentShots[PlayerWindowToRender].pos, s, u);'),
+                                      ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, '
+                                       's);\n',
+                                       '        GetCubicBezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, '
+                                       's, u);\n'),
+                                      ('    u = 1.0f - s;\n'
+                                       '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                       'CurrentShots[PlayerWindowToRender].fovStart',
+                                       '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * '
+                                       'CurrentShots[PlayerWindowToRender].fovStart'),
+                                      ('+ s * CurrentShots[PlayerWindowToRender].fovEnd;\n',
+                                       '+ s * CurrentShots[PlayerWindowToRender].fovEnd;\n    u = 1.0f - s;\n')],
+ 'allu cur, fov expr, u after pos': [('void UpdateCameraMode13(void) {\n',
+                                      'static void GetCubicBezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                                      '    f32 b0 = u * u * u;\n'
+                                      '    f32 b1 = 3.0f * t * u * u;\n'
+                                      '    f32 b2 = 3.0f * t * t * u;\n'
+                                      '    f32 b3 = t * t * t;\n'
+                                      '\n'
+                                      '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * '
+                                      'ctrl[3].x;\n'
+                                      '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * '
+                                      'ctrl[3].y;\n'
+                                      '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * '
+                                      'ctrl[3].z;\n'
+                                      '}\n'
+                                      '\n'
+                                      'void UpdateCameraMode13(void) {\n'),
+                                     ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, '
+                                      's);\n',
+                                      '        GetCubicBezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, '
+                                      'u);\n'),
+                                     ('    u = 1.0f - s;\n'
+                                      '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                      'CurrentShots[PlayerWindowToRender].fovStart',
+                                      '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * '
+                                      'CurrentShots[PlayerWindowToRender].fovStart'),
+                                     ('    KeepShotOnWaves();\n    if (t >= 1.0f) {\n',
+                                      '    u = 1.0f - s;\n    KeepShotOnWaves();\n    if (t >= 1.0f) {\n')],
+ 'allu cur, u again in branch': [('void UpdateCameraMode13(void) {\n',
+                                  'static void GetCubicBezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                                  '    f32 b0 = u * u * u;\n'
+                                  '    f32 b1 = 3.0f * t * u * u;\n'
+                                  '    f32 b2 = 3.0f * t * t * u;\n'
+                                  '    f32 b3 = t * t * t;\n'
+                                  '\n'
+                                  '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                                  '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                                  '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                                  '}\n'
+                                  '\n'
+                                  'void UpdateCameraMode13(void) {\n'),
+                                 ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                                  '        GetCubicBezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, '
+                                  'u);\n'),
+                                 ('    if (t >= 1.0f) {\n', '    if (t >= 1.0f) {\n        u = 1.0f - s;\n')],
+ 'allu cur, fov expr, u in branch': [('void UpdateCameraMode13(void) {\n',
+                                      'static void GetCubicBezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                                      '    f32 b0 = u * u * u;\n'
+                                      '    f32 b1 = 3.0f * t * u * u;\n'
+                                      '    f32 b2 = 3.0f * t * t * u;\n'
+                                      '    f32 b3 = t * t * t;\n'
+                                      '\n'
+                                      '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * '
+                                      'ctrl[3].x;\n'
+                                      '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * '
+                                      'ctrl[3].y;\n'
+                                      '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * '
+                                      'ctrl[3].z;\n'
+                                      '}\n'
+                                      '\n'
+                                      'void UpdateCameraMode13(void) {\n'),
+                                     ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, '
+                                      's);\n',
+                                      '        GetCubicBezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, '
+                                      'u);\n'),
+                                     ('    u = 1.0f - s;\n'
+                                      '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                      'CurrentShots[PlayerWindowToRender].fovStart',
+                                      '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * '
+                                      'CurrentShots[PlayerWindowToRender].fovStart'),
+                                     ('    if (t >= 1.0f) {\n', '    if (t >= 1.0f) {\n        u = 1.0f - s;\n')],
+ 'allu pos, fov expr, u after pos': [('void UpdateCameraMode13(void) {\n',
+                                      'static void GetCubicBezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                                      '    f32 b0 = u * u * u;\n'
+                                      '    f32 b1 = 3.0f * t * u * u;\n'
+                                      '    f32 b2 = 3.0f * t * t * u;\n'
+                                      '    f32 b3 = t * t * t;\n'
+                                      '\n'
+                                      '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * '
+                                      'ctrl[3].x;\n'
+                                      '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * '
+                                      'ctrl[3].y;\n'
+                                      '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * '
+                                      'ctrl[3].z;\n'
+                                      '}\n'
+                                      '\n'
+                                      'void UpdateCameraMode13(void) {\n'),
+                                     ('GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                      '&CurrentShots[PlayerWindowToRender].pos, s);',
+                                      'GetCubicBezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                      '&CurrentShots[PlayerWindowToRender].pos, s, u);'),
+                                     ('    u = 1.0f - s;\n'
+                                      '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                      'CurrentShots[PlayerWindowToRender].fovStart',
+                                      '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * '
+                                      'CurrentShots[PlayerWindowToRender].fovStart'),
+                                     ('    KeepShotOnWaves();\n    if (t >= 1.0f) {\n',
+                                      '    u = 1.0f - s;\n    KeepShotOnWaves();\n    if (t >= 1.0f) {\n')],
+ 'allu both': [('void UpdateCameraMode13(void) {\n',
+                'static void GetCubicBezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                '    f32 b0 = u * u * u;\n'
+                '    f32 b1 = 3.0f * t * u * u;\n'
+                '    f32 b2 = 3.0f * t * t * u;\n'
+                '    f32 b3 = t * t * t;\n'
+                '\n'
+                '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                '}\n'
+                '\n'
+                'void UpdateCameraMode13(void) {\n'),
+               ('GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                '&CurrentShots[PlayerWindowToRender].pos, s);',
+                'GetCubicBezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                '&CurrentShots[PlayerWindowToRender].pos, s, u);'),
+               ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                '        GetCubicBezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, u);\n')],
+ 'allu cur u': [('void UpdateCameraMode13(void) {\n',
+                 'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                 '    f32 b0 = u * u * u;\n'
+                 '    f32 b1 = 3.0f * t * u * u;\n'
+                 '    f32 b2 = 3.0f * t * t * u;\n'
+                 '    f32 b3 = t * t * t;\n'
+                 '\n'
+                 '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                 '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                 '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                 '}\n'
+                 '\n'
+                 'void UpdateCameraMode13(void) {\n'),
+                ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                 '        BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, u);\n')],
+ 'allu cur v=u before': [('void UpdateCameraMode13(void) {\n',
+                          'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                          '    f32 b0 = u * u * u;\n'
+                          '    f32 b1 = 3.0f * t * u * u;\n'
+                          '    f32 b2 = 3.0f * t * t * u;\n'
+                          '    f32 b3 = t * t * t;\n'
+                          '\n'
+                          '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                          '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                          '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                          '}\n'
+                          '\n'
+                          'void UpdateCameraMode13(void) {\n'),
+                         ('    f32 next;\n', '    f32 next;\n    f32 v;\n'),
+                         ('    u = 1.0f - s;\n', '    u = 1.0f - s;\n    v = u;\n'),
+                         ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                          '        BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, v);\n')],
+ 'allu cur v=u in branch': [('void UpdateCameraMode13(void) {\n',
+                             'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                             '    f32 b0 = u * u * u;\n'
+                             '    f32 b1 = 3.0f * t * u * u;\n'
+                             '    f32 b2 = 3.0f * t * t * u;\n'
+                             '    f32 b3 = t * t * t;\n'
+                             '\n'
+                             '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                             '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                             '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                             '}\n'
+                             '\n'
+                             'void UpdateCameraMode13(void) {\n'),
+                            ('    f32 next;\n', '    f32 next;\n    f32 v;\n'),
+                            ('    if (t >= 1.0f) {\n', '    if (t >= 1.0f) {\n        v = u;\n'),
+                            ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                             '        BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, v);\n')],
+ 'allu cur v=1-s in branch': [('void UpdateCameraMode13(void) {\n',
+                               'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                               '    f32 b0 = u * u * u;\n'
+                               '    f32 b1 = 3.0f * t * u * u;\n'
+                               '    f32 b2 = 3.0f * t * t * u;\n'
+                               '    f32 b3 = t * t * t;\n'
+                               '\n'
+                               '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                               '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                               '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                               '}\n'
+                               '\n'
+                               'void UpdateCameraMode13(void) {\n'),
+                              ('    f32 next;\n', '    f32 next;\n    f32 v;\n'),
+                              ('    if (t >= 1.0f) {\n', '    if (t >= 1.0f) {\n        v = 1.0f - s;\n'),
+                              ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                               '        BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, v);\n')],
+ 'allu pos u': [('void UpdateCameraMode13(void) {\n',
+                 'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                 '    f32 b0 = u * u * u;\n'
+                 '    f32 b1 = 3.0f * t * u * u;\n'
+                 '    f32 b2 = 3.0f * t * t * u;\n'
+                 '    f32 b3 = t * t * t;\n'
+                 '\n'
+                 '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                 '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                 '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                 '}\n'
+                 '\n'
+                 'void UpdateCameraMode13(void) {\n'),
+                ('    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                 '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                 '    BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &CurrentShots[PlayerWindowToRender].pos, '
+                 's, u);\n')],
+ 'allu pos v=u before': [('void UpdateCameraMode13(void) {\n',
+                          'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                          '    f32 b0 = u * u * u;\n'
+                          '    f32 b1 = 3.0f * t * u * u;\n'
+                          '    f32 b2 = 3.0f * t * t * u;\n'
+                          '    f32 b3 = t * t * t;\n'
+                          '\n'
+                          '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                          '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                          '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                          '}\n'
+                          '\n'
+                          'void UpdateCameraMode13(void) {\n'),
+                         ('    f32 next;\n', '    f32 next;\n    f32 v;\n'),
+                         ('    u = 1.0f - s;\n', '    u = 1.0f - s;\n    v = u;\n'),
+                         ('    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                          '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                          '    BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                          '&CurrentShots[PlayerWindowToRender].pos, s, v);\n')],
+ 'allu2 cur u': [('void UpdateCameraMode13(void) {\n',
+                  'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                  '    f32 b0 = u * u * u;\n'
+                  '    f32 b1 = 3.0f * u * u * t;\n'
+                  '    f32 b2 = 3.0f * u * t * t;\n'
+                  '    f32 b3 = t * t * t;\n'
+                  '\n'
+                  '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                  '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                  '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                  '}\n'
+                  '\n'
+                  'void UpdateCameraMode13(void) {\n'),
+                 ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                  '        BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, u);\n')],
+ 'allu2 cur v=u before': [('void UpdateCameraMode13(void) {\n',
+                           'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                           '    f32 b0 = u * u * u;\n'
+                           '    f32 b1 = 3.0f * u * u * t;\n'
+                           '    f32 b2 = 3.0f * u * t * t;\n'
+                           '    f32 b3 = t * t * t;\n'
+                           '\n'
+                           '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                           '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                           '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                           '}\n'
+                           '\n'
+                           'void UpdateCameraMode13(void) {\n'),
+                          ('    f32 next;\n', '    f32 next;\n    f32 v;\n'),
+                          ('    u = 1.0f - s;\n', '    u = 1.0f - s;\n    v = u;\n'),
+                          ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                           '        BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, v);\n')],
+ 'allu2 cur v=u in branch': [('void UpdateCameraMode13(void) {\n',
+                              'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                              '    f32 b0 = u * u * u;\n'
+                              '    f32 b1 = 3.0f * u * u * t;\n'
+                              '    f32 b2 = 3.0f * u * t * t;\n'
+                              '    f32 b3 = t * t * t;\n'
+                              '\n'
+                              '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                              '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                              '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                              '}\n'
+                              '\n'
+                              'void UpdateCameraMode13(void) {\n'),
+                             ('    f32 next;\n', '    f32 next;\n    f32 v;\n'),
+                             ('    if (t >= 1.0f) {\n', '    if (t >= 1.0f) {\n        v = u;\n'),
+                             ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                              '        BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, v);\n')],
+ 'allu2 cur v=1-s in branch': [('void UpdateCameraMode13(void) {\n',
+                                'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                                '    f32 b0 = u * u * u;\n'
+                                '    f32 b1 = 3.0f * u * u * t;\n'
+                                '    f32 b2 = 3.0f * u * t * t;\n'
+                                '    f32 b3 = t * t * t;\n'
+                                '\n'
+                                '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                                '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                                '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                                '}\n'
+                                '\n'
+                                'void UpdateCameraMode13(void) {\n'),
+                               ('    f32 next;\n', '    f32 next;\n    f32 v;\n'),
+                               ('    if (t >= 1.0f) {\n', '    if (t >= 1.0f) {\n        v = 1.0f - s;\n'),
+                               ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                                '        BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, v);\n')],
+ 'allu2 pos u': [('void UpdateCameraMode13(void) {\n',
+                  'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                  '    f32 b0 = u * u * u;\n'
+                  '    f32 b1 = 3.0f * u * u * t;\n'
+                  '    f32 b2 = 3.0f * u * t * t;\n'
+                  '    f32 b3 = t * t * t;\n'
+                  '\n'
+                  '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                  '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                  '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                  '}\n'
+                  '\n'
+                  'void UpdateCameraMode13(void) {\n'),
+                 ('    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                  '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                  '    BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &CurrentShots[PlayerWindowToRender].pos, '
+                  's, u);\n')],
+ 'allu2 pos v=u before': [('void UpdateCameraMode13(void) {\n',
+                           'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                           '    f32 b0 = u * u * u;\n'
+                           '    f32 b1 = 3.0f * u * u * t;\n'
+                           '    f32 b2 = 3.0f * u * t * t;\n'
+                           '    f32 b3 = t * t * t;\n'
+                           '\n'
+                           '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                           '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                           '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                           '}\n'
+                           '\n'
+                           'void UpdateCameraMode13(void) {\n'),
+                          ('    f32 next;\n', '    f32 next;\n    f32 v;\n'),
+                          ('    u = 1.0f - s;\n', '    u = 1.0f - s;\n    v = u;\n'),
+                          ('    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                           '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                           '    BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                           '&CurrentShots[PlayerWindowToRender].pos, s, v);\n')],
+ 'allu3 cur u': [('void UpdateCameraMode13(void) {\n',
+                  'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                  '    f32 b0 = u * u * u;\n'
+                  '    f32 b1 = 3.0f * t * (u * u);\n'
+                  '    f32 b2 = 3.0f * (t * t) * u;\n'
+                  '    f32 b3 = t * t * t;\n'
+                  '\n'
+                  '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                  '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                  '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                  '}\n'
+                  '\n'
+                  'void UpdateCameraMode13(void) {\n'),
+                 ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                  '        BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, u);\n')],
+ 'allu3 cur v=u before': [('void UpdateCameraMode13(void) {\n',
+                           'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                           '    f32 b0 = u * u * u;\n'
+                           '    f32 b1 = 3.0f * t * (u * u);\n'
+                           '    f32 b2 = 3.0f * (t * t) * u;\n'
+                           '    f32 b3 = t * t * t;\n'
+                           '\n'
+                           '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                           '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                           '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                           '}\n'
+                           '\n'
+                           'void UpdateCameraMode13(void) {\n'),
+                          ('    f32 next;\n', '    f32 next;\n    f32 v;\n'),
+                          ('    u = 1.0f - s;\n', '    u = 1.0f - s;\n    v = u;\n'),
+                          ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                           '        BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, v);\n')],
+ 'allu3 cur v=u in branch': [('void UpdateCameraMode13(void) {\n',
+                              'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                              '    f32 b0 = u * u * u;\n'
+                              '    f32 b1 = 3.0f * t * (u * u);\n'
+                              '    f32 b2 = 3.0f * (t * t) * u;\n'
+                              '    f32 b3 = t * t * t;\n'
+                              '\n'
+                              '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                              '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                              '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                              '}\n'
+                              '\n'
+                              'void UpdateCameraMode13(void) {\n'),
+                             ('    f32 next;\n', '    f32 next;\n    f32 v;\n'),
+                             ('    if (t >= 1.0f) {\n', '    if (t >= 1.0f) {\n        v = u;\n'),
+                             ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                              '        BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, v);\n')],
+ 'allu3 cur v=1-s in branch': [('void UpdateCameraMode13(void) {\n',
+                                'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                                '    f32 b0 = u * u * u;\n'
+                                '    f32 b1 = 3.0f * t * (u * u);\n'
+                                '    f32 b2 = 3.0f * (t * t) * u;\n'
+                                '    f32 b3 = t * t * t;\n'
+                                '\n'
+                                '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                                '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                                '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                                '}\n'
+                                '\n'
+                                'void UpdateCameraMode13(void) {\n'),
+                               ('    f32 next;\n', '    f32 next;\n    f32 v;\n'),
+                               ('    if (t >= 1.0f) {\n', '    if (t >= 1.0f) {\n        v = 1.0f - s;\n'),
+                               ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                                '        BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, v);\n')],
+ 'allu3 pos u': [('void UpdateCameraMode13(void) {\n',
+                  'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                  '    f32 b0 = u * u * u;\n'
+                  '    f32 b1 = 3.0f * t * (u * u);\n'
+                  '    f32 b2 = 3.0f * (t * t) * u;\n'
+                  '    f32 b3 = t * t * t;\n'
+                  '\n'
+                  '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                  '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                  '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                  '}\n'
+                  '\n'
+                  'void UpdateCameraMode13(void) {\n'),
+                 ('    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                  '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                  '    BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &CurrentShots[PlayerWindowToRender].pos, '
+                  's, u);\n')],
+ 'allu3 pos v=u before': [('void UpdateCameraMode13(void) {\n',
+                           'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                           '    f32 b0 = u * u * u;\n'
+                           '    f32 b1 = 3.0f * t * (u * u);\n'
+                           '    f32 b2 = 3.0f * (t * t) * u;\n'
+                           '    f32 b3 = t * t * t;\n'
+                           '\n'
+                           '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                           '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                           '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;\n'
+                           '}\n'
+                           '\n'
+                           'void UpdateCameraMode13(void) {\n'),
+                          ('    f32 next;\n', '    f32 next;\n    f32 v;\n'),
+                          ('    u = 1.0f - s;\n', '    u = 1.0f - s;\n    v = u;\n'),
+                          ('    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                           '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                           '    BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                           '&CurrentShots[PlayerWindowToRender].pos, s, v);\n')],
+ 'gcb / pos, fov 1-s, u': [('    u = 1.0f - s;\n'
+                            '    CurrentShots[PlayerWindowToRender].fov = u * '
+                            'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                            'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                            '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                            '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                            '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                            '&CurrentShots[PlayerWindowToRender].pos, s);\n'
+                            '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * '
+                            'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                            'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                            '    u = 1.0f - s;\n')],
+ 'gcb / pos, u after waves': [('    u = 1.0f - s;\n'
+                               '    CurrentShots[PlayerWindowToRender].fov = u * '
+                               'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                               'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                               '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                               '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                               '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * '
+                               'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                               'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                               '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                               '&CurrentShots[PlayerWindowToRender].pos, s);\n'),
+                              ('    KeepShotOnWaves();\n    if (t >= 1.0f) {\n',
+                               '    KeepShotOnWaves();\n    u = 1.0f - s;\n    if (t >= 1.0f) {\n')],
+ 'gcb local u all / pos, u, fov': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                                    '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                                    '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                                    '    f32 b3 = t * t * t;\n',
+                                    '    f32 u = 1.0f - t;\n'
+                                    '    f32 b0 = u * u * u;\n'
+                                    '    f32 b1 = 3.0f * t * u * u;\n'
+                                    '    f32 b2 = 3.0f * t * t * u;\n'
+                                    '    f32 b3 = t * t * t;\n'),
+                                   ('    u = 1.0f - s;\n'
+                                    '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                    'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                    'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                                    '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                    '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                                    '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                    '&CurrentShots[PlayerWindowToRender].pos, s);\n'
+                                    '    u = 1.0f - s;\n'
+                                    '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                    'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                    'CurrentShots[PlayerWindowToRender].fovEnd;\n')],
+ 'gcb local u all / pos, fov 1-s, u': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                                        '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                                        '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                                        '    f32 b3 = t * t * t;\n',
+                                        '    f32 u = 1.0f - t;\n'
+                                        '    f32 b0 = u * u * u;\n'
+                                        '    f32 b1 = 3.0f * t * u * u;\n'
+                                        '    f32 b2 = 3.0f * t * t * u;\n'
+                                        '    f32 b3 = t * t * t;\n'),
+                                       ('    u = 1.0f - s;\n'
+                                        '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                        'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                        'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                                        '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                        '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                                        '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                        '&CurrentShots[PlayerWindowToRender].pos, s);\n'
+                                        '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * '
+                                        'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                        'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                                        '    u = 1.0f - s;\n')],
+ 'gcb local u all / fov 1-s, pos, u': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                                        '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                                        '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                                        '    f32 b3 = t * t * t;\n',
+                                        '    f32 u = 1.0f - t;\n'
+                                        '    f32 b0 = u * u * u;\n'
+                                        '    f32 b1 = 3.0f * t * u * u;\n'
+                                        '    f32 b2 = 3.0f * t * t * u;\n'
+                                        '    f32 b3 = t * t * t;\n'),
+                                       ('    u = 1.0f - s;\n'
+                                        '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                        'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                        'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                                        '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                        '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                                        '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * '
+                                        'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                        'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                                        '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                        '&CurrentShots[PlayerWindowToRender].pos, s);\n'
+                                        '    u = 1.0f - s;\n')],
+ 'gcb local u all / pos, u after waves': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                                           '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                                           '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                                           '    f32 b3 = t * t * t;\n',
+                                           '    f32 u = 1.0f - t;\n'
+                                           '    f32 b0 = u * u * u;\n'
+                                           '    f32 b1 = 3.0f * t * u * u;\n'
+                                           '    f32 b2 = 3.0f * t * t * u;\n'
+                                           '    f32 b3 = t * t * t;\n'),
+                                          ('    u = 1.0f - s;\n'
+                                           '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                           'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                           'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                                           '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                           '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                                           '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * '
+                                           'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                           'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                                           '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                           '&CurrentShots[PlayerWindowToRender].pos, s);\n'),
+                                          ('    KeepShotOnWaves();\n    if (t >= 1.0f) {\n',
+                                           '    KeepShotOnWaves();\n    u = 1.0f - s;\n    if (t >= 1.0f) {\n')],
+ 'gcb local u mixed / pos, u, fov': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                                      '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                                      '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                                      '    f32 b3 = t * t * t;\n',
+                                      '    f32 u = 1.0f - t;\n'
+                                      '    f32 b0 = (1.0f - t) * (1.0f - t) * u;\n'
+                                      '    f32 b1 = 3.0f * t * u * (1.0f - t);\n'
+                                      '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                                      '    f32 b3 = t * t * t;\n'),
+                                     ('    u = 1.0f - s;\n'
+                                      '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                      'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                      'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                                      '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                      '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                                      '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                      '&CurrentShots[PlayerWindowToRender].pos, s);\n'
+                                      '    u = 1.0f - s;\n'
+                                      '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                      'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                      'CurrentShots[PlayerWindowToRender].fovEnd;\n')],
+ 'gcb local u mixed / pos, fov 1-s, u': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                                          '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                                          '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                                          '    f32 b3 = t * t * t;\n',
+                                          '    f32 u = 1.0f - t;\n'
+                                          '    f32 b0 = (1.0f - t) * (1.0f - t) * u;\n'
+                                          '    f32 b1 = 3.0f * t * u * (1.0f - t);\n'
+                                          '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                                          '    f32 b3 = t * t * t;\n'),
+                                         ('    u = 1.0f - s;\n'
+                                          '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                          'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                          'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                                          '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                          '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                                          '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                          '&CurrentShots[PlayerWindowToRender].pos, s);\n'
+                                          '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * '
+                                          'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                          'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                                          '    u = 1.0f - s;\n')],
+ 'gcb local u mixed / fov 1-s, pos, u': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                                          '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                                          '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                                          '    f32 b3 = t * t * t;\n',
+                                          '    f32 u = 1.0f - t;\n'
+                                          '    f32 b0 = (1.0f - t) * (1.0f - t) * u;\n'
+                                          '    f32 b1 = 3.0f * t * u * (1.0f - t);\n'
+                                          '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                                          '    f32 b3 = t * t * t;\n'),
+                                         ('    u = 1.0f - s;\n'
+                                          '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                          'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                          'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                                          '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                          '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                                          '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * '
+                                          'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                          'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                                          '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                          '&CurrentShots[PlayerWindowToRender].pos, s);\n'
+                                          '    u = 1.0f - s;\n')],
+ 'gcb local u mixed / pos, u after waves': [('    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);\n'
+                                             '    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);\n'
+                                             '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                                             '    f32 b3 = t * t * t;\n',
+                                             '    f32 u = 1.0f - t;\n'
+                                             '    f32 b0 = (1.0f - t) * (1.0f - t) * u;\n'
+                                             '    f32 b1 = 3.0f * t * u * (1.0f - t);\n'
+                                             '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                                             '    f32 b3 = t * t * t;\n'),
+                                            ('    u = 1.0f - s;\n'
+                                             '    CurrentShots[PlayerWindowToRender].fov = u * '
+                                             'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                             'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                                             '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                             '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                                             '    CurrentShots[PlayerWindowToRender].fov = (1.0f - s) * '
+                                             'CurrentShots[PlayerWindowToRender].fovStart + s * '
+                                             'CurrentShots[PlayerWindowToRender].fovEnd;\n'
+                                             '    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                             '&CurrentShots[PlayerWindowToRender].pos, s);\n'),
+                                            ('    KeepShotOnWaves();\n    if (t >= 1.0f) {\n',
+                                             '    KeepShotOnWaves();\n    u = 1.0f - s;\n    if (t >= 1.0f) {\n')],
+ 'clamp helper if, inline expr': [('void UpdateCameraMode13(void) {\n',
+                                   'static f32 ClampToOne(f32 x) {\n'
+                                   '    if (x > 1.0f) {\n'
+                                   '        x = 1.0f;\n'
+                                   '    }\n'
+                                   '    return x;\n'
+                                   '}\n'
+                                   '\n'
+                                   'void UpdateCameraMode13(void) {\n'),
+                                  ('        next = t + 1.0f / (30.0f * '
+                                   'CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                                   '        if (next > 1.0f) {\n'
+                                   '            next = 1.0f;\n'
+                                   '        }\n'
+                                   '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                   '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n',
+                                   '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                   '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(ClampToOne(t + 1.0f / '
+                                   '(30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0))));\n')],
+ 'clamp helper if-ret, inline expr': [('void UpdateCameraMode13(void) {\n',
+                                       'static f32 ClampToOne(f32 x) {\n'
+                                       '    if (x > 1.0f) {\n'
+                                       '        return 1.0f;\n'
+                                       '    }\n'
+                                       '    return x;\n'
+                                       '}\n'
+                                       '\n'
+                                       'void UpdateCameraMode13(void) {\n'),
+                                      ('        next = t + 1.0f / (30.0f * '
+                                       'CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                                       '        if (next > 1.0f) {\n'
+                                       '            next = 1.0f;\n'
+                                       '        }\n'
+                                       '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                       '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n',
+                                       '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                       '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(ClampToOne(t + 1.0f '
+                                       '/ (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0))));\n')],
+ 'clamp helper tern, inline expr': [('void UpdateCameraMode13(void) {\n',
+                                     'static f32 ClampToOne(f32 x) {\n'
+                                     '    return x > 1.0f ? 1.0f : x;\n'
+                                     '}\n'
+                                     '\n'
+                                     'void UpdateCameraMode13(void) {\n'),
+                                    ('        next = t + 1.0f / (30.0f * '
+                                     'CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                                     '        if (next > 1.0f) {\n'
+                                     '            next = 1.0f;\n'
+                                     '        }\n'
+                                     '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                     '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n',
+                                     '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                     '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(ClampToOne(t + 1.0f / '
+                                     '(30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0))));\n')],
+ 'clamp helper if, next': [('void UpdateCameraMode13(void) {\n',
+                            'static f32 ClampToOne(f32 x) {\n'
+                            '    if (x > 1.0f) {\n'
+                            '        x = 1.0f;\n'
+                            '    }\n'
+                            '    return x;\n'
+                            '}\n'
+                            '\n'
+                            'void UpdateCameraMode13(void) {\n'),
+                           ('        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                            '        if (next > 1.0f) {\n'
+                            '            next = 1.0f;\n'
+                            '        }\n'
+                            '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                            '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n',
+                            '        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                            '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                            '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(ClampToOne(next)));\n')],
+ 'smooth next helper': [('void UpdateCameraMode13(void) {\n',
+                         'static f32 SmoothNext(f32 x) {\n'
+                         '    if (x > 1.0f) {\n'
+                         '        x = 1.0f;\n'
+                         '    }\n'
+                         '    return CosSmoothstep(x);\n'
+                         '}\n'
+                         '\n'
+                         'void UpdateCameraMode13(void) {\n'),
+                        ('        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                         '        if (next > 1.0f) {\n'
+                         '            next = 1.0f;\n'
+                         '        }\n'
+                         '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                         '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n',
+                         '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                         '&CurrentShots[PlayerWindowToRender].lookAt, SmoothNext(t + 1.0f / (30.0f * '
+                         'CurrentShots[PlayerWindowToRender].segDurationSecs0)));\n')],
+ 'next = CosSmoothstep(next)': [('        next = t + 1.0f / (30.0f * '
+                                 'CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                                 '        if (next > 1.0f) {\n'
+                                 '            next = 1.0f;\n'
+                                 '        }\n'
+                                 '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                 '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n',
+                                 '        next = t + 1.0f / (30.0f * '
+                                 'CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                                 '        if (next > 1.0f) {\n'
+                                 '            next = 1.0f;\n'
+                                 '        }\n'
+                                 '        next = CosSmoothstep(next);\n'
+                                 '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                 '&CurrentShots[PlayerWindowToRender].lookAt, next);\n')]}
 
 TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seeded from an earlier agent's scratch file",
  'cur CosSmoothstep(t)': "2026-12-04: 231/138 against the source's 183/44; seeded from an earlier agent's scratch file",
@@ -1467,14 +2274,13 @@ TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seede
  'pos manual uuu2': "2026-12-05: 200/69 against the source's 183/44",
  'cur 1-u': "2026-12-05: 165/59 against the source's 183/44",
  'pos 1-u': "2026-12-05: 174/76 against the source's 183/44",
- 'u after pos': "2026-12-05: 183/49 against the source's 183/44",
- 'u, fov after pos': "2026-12-05: 227/85 against the source's 183/44",
+ 'u after pos': "2026-12-10: 183/49 against the source's 183/44",
+ 'u, fov after pos': "2026-12-10: 227/85 against the source's 183/44",
  'u after cur branch': "2026-12-05: 183/49 against the source's 183/44",
  'u before pos, fov first': "2026-12-05: 183/49 against the source's 183/44",
  'next in t': "2026-12-05: 184/44 against the source's 183/44",
  'next in t +=': "2026-12-05: 184/44 against the source's 183/44",
- 'local u all': "2026-12-08: 125/45 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, uu, tt, "
-                'declared then assigned: best 125 (u local), none better',
+ 'local u all': "2026-12-10: 125/45 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, uu, tt, declared then assigned: best 125 (u local), none better",
  'local u all, decl first': "2026-12-05: 125/45 against the source's 183/44",
  'u2 t2': "2026-12-05: 236/80 against the source's 183/44",
  'param u reassigned': "2026-12-05: 202/70 against the source's 183/44",
@@ -1592,4 +2398,46 @@ TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seede
  'fresh: next = t; next += step': "2026-12-08: 180/43 against the source's 183/44; fresh rewrite from the asm "
                                   '(2026-12-08); rejected by the user (2026-12-08); fakematch',
  'fresh: next assigned in the test': "2026-12-08: 180/43 against the source's 183/44; fresh rewrite from the asm "
-                                     '(2026-12-08); rejected by the user (2026-12-08); fakematch'}
+                                     '(2026-12-08); rejected by the user (2026-12-08); fakematch',
+ 'allu cur, fov expr, u after fov': "2026-12-10: 135/23 against the source's 183/44",
+ 'allu pos, fov expr, u after fov': "2026-12-10: 135/23 against the source's 183/44",
+ 'allu both, fov expr, u after fov': "2026-12-10: 183/49 against the source's 183/44",
+ 'allu cur, fov expr, u after pos': "2026-12-10: 135/23 against the source's 183/44",
+ 'allu cur, u again in branch': "2026-12-10: 141/36 against the source's 183/44",
+ 'allu cur, fov expr, u in branch': "2026-12-10: 140/35 against the source's 183/44",
+ 'allu pos, fov expr, u after pos': "2026-12-10: 173/48 against the source's 183/44",
+ 'allu both': "2026-12-10: 190/44 against the source's 183/44",
+ 'allu cur u': "2026-12-10: 148/35 against the source's 183/44",
+ 'allu cur v=u before': "2026-12-10: 135/23 against the source's 183/44",
+ 'allu cur v=u in branch': "2026-12-10: 135/23 against the source's 183/44",
+ 'allu cur v=1-s in branch': "2026-12-10: 135/23 against the source's 183/44",
+ 'allu pos u': "2026-12-10: 148/35 against the source's 183/44",
+ 'allu pos v=u before': "2026-12-10: 135/23 against the source's 183/44",
+ 'allu2 cur u': "2026-12-10: 207/35 against the source's 183/44",
+ 'allu2 cur v=u before': "2026-12-10: 194/23 against the source's 183/44",
+ 'allu2 cur v=u in branch': "2026-12-10: 194/23 against the source's 183/44",
+ 'allu2 cur v=1-s in branch': "2026-12-10: 194/23 against the source's 183/44",
+ 'allu2 pos u': "2026-12-10: 206/35 against the source's 183/44",
+ 'allu2 pos v=u before': "2026-12-10: 193/23 against the source's 183/44",
+ 'allu3 cur u': "2026-12-10: 151/37 against the source's 183/44",
+ 'allu3 cur v=u before': "2026-12-10: 138/25 against the source's 183/44",
+ 'allu3 cur v=u in branch': "2026-12-10: 138/25 against the source's 183/44",
+ 'allu3 cur v=1-s in branch': "2026-12-10: 138/25 against the source's 183/44",
+ 'allu3 pos u': "2026-12-10: 211/61 against the source's 183/44",
+ 'allu3 pos v=u before': "2026-12-10: 198/49 against the source's 183/44",
+ 'gcb / pos, fov 1-s, u': "2026-12-10: 227/85 against the source's 183/44",
+ 'gcb / pos, u after waves': "2026-12-10: 183/49 against the source's 183/44",
+ 'gcb local u all / pos, u, fov': "2026-12-10: 222/92 against the source's 183/44",
+ 'gcb local u all / pos, fov 1-s, u': "2026-12-10: 222/92 against the source's 183/44",
+ 'gcb local u all / fov 1-s, pos, u': "2026-12-10: 125/50 against the source's 183/44",
+ 'gcb local u all / pos, u after waves': "2026-12-10: 125/50 against the source's 183/44",
+ 'gcb local u mixed / pos, u, fov': "2026-12-10: 117/72 against the source's 183/44",
+ 'gcb local u mixed / pos, fov 1-s, u': "2026-12-10: 117/72 against the source's 183/44",
+ 'gcb local u mixed / fov 1-s, pos, u': "2026-12-10: 53/35 against the source's 183/44",
+ 'gcb local u mixed / pos, u after waves': "2026-12-10: 53/35 against the source's 183/44",
+ 'clamp helper if, inline expr': "2026-12-10: 187/48 against the source's 183/44",
+ 'clamp helper if-ret, inline expr': "2026-12-10: 204/55 against the source's 183/44",
+ 'clamp helper tern, inline expr': "2026-12-10: 204/55 against the source's 183/44",
+ 'clamp helper if, next': "2026-12-10: 183/44 against the source's 183/44",
+ 'smooth next helper': "2026-12-10: 180/48 against the source's 183/44",
+ 'next = CosSmoothstep(next)': "2026-12-10: 183/44 against the source's 183/44"}
