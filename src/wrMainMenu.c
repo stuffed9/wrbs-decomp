@@ -1267,6 +1267,7 @@ s32 InitCourseSelectAvailability(void) {
     }
 }
 
+// unused function
 void fn_8009C78C(void) {
 }
 

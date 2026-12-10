@@ -8,7 +8,7 @@
 #include <wr/wrRaceSfx.h>
 
 void* AXFXAllocFunction(u32 size);
-void fn_80036AC8(void* addr);
+void AXFXFreeFunction(void* addr);
 void AssignSfxVolGroups(void);
 void LoadSoundVolumeTables(void);
 void InitSound(void);

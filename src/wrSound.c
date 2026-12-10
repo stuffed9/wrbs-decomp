@@ -73,7 +73,7 @@ void* AXFXAllocFunction(u32 size) {
     return OSAllocFromHeap(SoundHeap, size);
 }
 
-void fn_80036AC8(void* addr) {
+void AXFXFreeFunction(void* addr) {
     OSFreeToHeap(SoundHeap, addr);
 }
 
@@ -144,7 +144,7 @@ void LoadSoundVolumeTables(void) {
 // the mode or the heap (also with parameters, or the whole body taking the arena bounds), aramBase/aramSize
 // locals, declaration orders, other arena spellings, compilers 1.1 to 2.0.
 void InitSound(void) {
-    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };
+    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };
     void* arenaLo;
     void* arenaHi;
     s32 outputMode;

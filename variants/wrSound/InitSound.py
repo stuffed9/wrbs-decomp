@@ -51,11 +51,11 @@ VARIANTS = {'ternary_call': [('    s32 outputMode;\n', ''),
                  '        outputMode = SND_OUTPUTMODE_MONO;\n'
                  '    }\n'
                  '    SetSoundOutputMode(outputMode);\n')],
- 'heap_inline': [('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+ 'heap_inline': [('    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n'
                   '    void* arenaLo;\n'
                   '    void* arenaHi;\n'
                   '    s32 outputMode;\n',
-                  '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n    s32 outputMode;\n'),
+                  '    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n    s32 outputMode;\n'),
                  ('    arenaLo = OSGetArenaLo();\n'
                   '    arenaHi = OSGetArenaHi();\n'
                   '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
@@ -77,35 +77,35 @@ VARIANTS = {'ternary_call': [('    s32 outputMode;\n', ''),
                   '}\n'
                   '\n'
                   'void InitSound(void) {\n')],
- 'hooks_last': [('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+ 'hooks_last': [('    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n'
                  '    void* arenaLo;\n'
                  '    void* arenaHi;\n'
                  '    s32 outputMode;\n',
                  '    void* arenaLo;\n'
                  '    void* arenaHi;\n'
                  '    s32 outputMode;\n'
-                 '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n')],
- 'mode_first': [('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+                 '    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n')],
+ 'mode_first': [('    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n'
                  '    void* arenaLo;\n'
                  '    void* arenaHi;\n'
                  '    s32 outputMode;\n',
                  '    s32 outputMode;\n'
-                 '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+                 '    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n'
                  '    void* arenaLo;\n'
                  '    void* arenaHi;\n')],
- 'mode_first_u8': [('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+ 'mode_first_u8': [('    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n'
                     '    void* arenaLo;\n'
                     '    void* arenaHi;\n'
                     '    s32 outputMode;\n',
                     '    u8 outputMode;\n'
-                    '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+                    '    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n'
                     '    void* arenaLo;\n'
                     '    void* arenaHi;\n')],
- 'arena_u32': [('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+ 'arena_u32': [('    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n'
                 '    void* arenaLo;\n'
                 '    void* arenaHi;\n'
                 '    s32 outputMode;\n',
-                '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+                '    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n'
                 '    u32 arenaLo;\n'
                 '    u32 arenaHi;\n'
                 '    s32 outputMode;\n'),
@@ -121,11 +121,11 @@ VARIANTS = {'ternary_call': [('    s32 outputMode;\n', ''),
                 '    arenaHi = OSRoundDown32B(arenaHi);\n'
                 '    SoundHeap = OSCreateHeap((void*)arenaLo, (void*)arenaHi);\n'
                 '    OSSetArenaLo((void*)arenaHi);\n')],
- 'arena_direct': [('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+ 'arena_direct': [('    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n'
                    '    void* arenaLo;\n'
                    '    void* arenaHi;\n'
                    '    s32 outputMode;\n',
-                   '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+                   '    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n'
                    '    void* arenaLo;\n'
                    '    void* arenaHi;\n'
                    '    s32 outputMode;\n'),
@@ -868,10 +868,10 @@ VARIANTS = {'ternary_call': [('    s32 outputMode;\n', ''),
                                 '    OSSetArenaLo(arenaHi);\n',
                                 '    InitSoundHeap(OSGetArenaLo(), OSGetArenaHi());\n'),
                                ('    void* arenaLo;\n    void* arenaHi;\n', '')],
- 'hooks_after': [('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n    void* arenaLo;\n    void* arenaHi;\n',
+ 'hooks_after': [('    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n    void* arenaLo;\n    void* arenaHi;\n',
                   '    void* arenaLo;\n'
                   '    void* arenaHi;\n'
-                  '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n')],
+                  '    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n')],
  'register_arena': [('    void* arenaLo;\n    void* arenaHi;\n',
                      '    register void* arenaLo;\n    register void* arenaHi;\n')],
  'a_cse': [('    arenaLo = OSGetArenaLo();\n'
@@ -936,8 +936,8 @@ VARIANTS = {'ternary_call': [('    s32 outputMode;\n', ''),
                                      '    SetSoundOutputMode(outputMode);\n',
                                      '    SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? '
                                      'SND_OUTPUTMODE_STEREO : SND_OUTPUTMODE_MONO);\n'),
-                                    ('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n',
-                                     '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n    u32 base;\n'),
+                                    ('    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n',
+                                     '    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n    u32 base;\n'),
                                     ('#include <wr/wrSpatialSound.h>\n',
                                      '#include <wr/wrSpatialSound.h>\n#include <wr/debugprint.h>\n'),
                                     ('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n',
@@ -953,8 +953,8 @@ VARIANTS = {'ternary_call': [('    s32 outputMode;\n', ''),
                           '    SetSoundOutputMode(outputMode);\n',
                           '    SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : '
                           'SND_OUTPUTMODE_MONO);\n'),
-                         ('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n',
-                          '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n    s32 result;\n'),
+                         ('    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n',
+                          '    SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };\n    s32 result;\n'),
                          ('#include <wr/wrSpatialSound.h>\n',
                           '#include <wr/wrSpatialSound.h>\n#include <wr/debugprint.h>\n'),
                          ('    SndInit(64,', '    result = SndInit(64,'),
