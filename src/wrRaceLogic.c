@@ -648,16 +648,16 @@ void UpdatePassiveTurboRecharge(void) {
 // Inserts a stunt score into the top 3 of a course.
 #define INSERT_STUNT_RECORD(records)                                                                   \
     for (j = 0; j < 3; j++) {                                                                          \
-        if (StuntModeScorePlayer1[i] > records[CourseId][j].timeMs) {                                            \
-            NewStuntRecordPlace[i] = j + 1;                                                                   \
-            NewStuntRecordRank = j;                                                                          \
+        if (StuntModeScorePlayer1[player] > records[CourseId][j].timeMs) {                             \
+            NewStuntRecordPlace[player] = j + 1;                                                       \
+            NewStuntRecordRank = j;                                                                    \
             NewStuntRecordFlag = 1;                                                                    \
             for (k = 2; k > j; k--) {                                                                  \
-                records[CourseId][k] = records[CourseId][k - 1];                                                           \
+                records[CourseId][k] = records[CourseId][k - 1];                                       \
             }                                                                                          \
-            records[CourseId][j].timeMs = StuntModeScorePlayer1[i];                                              \
-            records[CourseId][j].character = JetSkis[0].character;                                               \
-            records[CourseId][j].weather = WeatherIndex;                                                         \
+            records[CourseId][j].timeMs = StuntModeScorePlayer1[player];                               \
+            records[CourseId][j].character = JetSkis[0].character;                                     \
+            records[CourseId][j].weather = WeatherIndex;                                               \
             break;                                                                                     \
         }                                                                                              \
     }
@@ -694,20 +694,22 @@ void UpdatePassiveTurboRecharge(void) {
         }                                                                                              \
     }
 
-// TODO: the instructions and the frame match; the registers differ. The pool base is r31 in the original,
-// r28 here, which moves a few instructions in the scheduler: ours is coloured after the GameKind 0 split
-// loop's hoisted `/ 990` magic, `1` and `&JetSkis` (r31-r29, the original's r30-r28), so the original's
-// simplify passes differ; mwcc_explain finds no declaration order. mwcc_whatif: the original's IR doesn't
-// share INSERT_TIME_RECORDS' two reads of ctx->bestLapTimeMs (232 to 202, registers only), but
+// TODO: the instructions and the frame match; the registers differ (135 lines), and the pool base in r28 (the
+// original's r31) moves a few instructions in the scheduler. The notification scan, the stunt records and the VS
+// splits loop on their own counters (`p`, `player`, `racer`, names invented): with `i`, each loop is a later web of
+// i, numbered with the temps (232 to 145, 181 and 169 when undone alone); `p` must be declared after
+// notificationsDone (145 before it). allFinished declared before allDone: 142 to 135 (mwcc_explain's order search).
+// Left: the pool base leaves the second simplify scan with degree 25 where 29 would keep it for a third scan and give
+// it r31 (mwcc_explain --replay "degree r228 +4"); coalesced nodes count in the degree, so the original likely has
+// about 4 more merged copies or doubled values beside it. Also the `1` of RaceResultsFinalized in r5 (orig r0) and
+// the race records' temps, the stunt case 0 row (the original keeps the row base and `rec` in two registers), and
+// the stunt ranks' first loop (NumCharactersInRace and the RaceContexts pointer swapped).
+// mwcc_whatif (on 142): the original's IR doesn't share INSERT_TIME_RECORDS' two reads of ctx->bestLapTimeMs (to
+// 112, registers only), and keeps the copies into the lap `records` of cases 1 and 2 (to 98); keeping the copies of
+// j before `j * 16` in the three stunt cases gives the pool base r31, but more registers move elsewhere.
 // RaceContexts[0].bestLapTimeMs at either read, or the character stored first, adds a load.
 // No effect: the lap time in a named local (`time = ctx->bestLapTimeMs;`, also in the condition), notificationsDone
 // in the stunt block or as `allDone`/`time` reused; worse: `records->timeMs > ctx->bestLapTimeMs`.
-// The pool base leaves the second simplify scan with degree 25 where 29 would keep it for a third scan and give
-// it r31 (mwcc_explain --replay "degree r228 +4"); coalesced nodes count in the degree, so the original likely has
-// about 4 more merged copies or doubled values beside it. mwcc_whatif: keeping the copies into the lap `records`
-// of cases 1 and 2 does what not sharing bestLapTimeMs does (202, registers only). Wrong apart from the base:
-// the `1` of RaceResultsFinalized in r5 (orig r0; one more neighbour fixes 15 registers), and the notification
-// loop's counter, which the original numbers below notificationsDone, itself below j (a later web of i can't be).
 // Tried 2026-12-05 (ledger): RaceResultsFinalized after ctx or last, the lap flags or weather/character swapped,
 // the flags first, the condition or store as RaceContexts[0] or lapRecords[CourseId], `rec` for the lap record,
 // the stunt case 0 pointer as `records`/`rec = &...[j]` (240, code changes).
@@ -720,6 +722,10 @@ void UpdatePassiveTurboRecharge(void) {
 // splitDisplayFramesLeft copied from ctx (200-204 with registers, but the load stays: 9 left).
 // mwcc_whatif --greedy also names the propagation of `records` into its one read in cases 1 and 2 (the original
 // keeps reading `records`; a second read in that block would), but dead DEBUG_PRINT reads of it change nothing.
+// Also no better (2026-12-10, ledger): the notification scan as a static helper (179, code changes), the lap record
+// or the three record stores as static inlines (232 to 241 and worse), ctx++ pointer loops, `[k]` for `[j]` in the
+// stunt records, per-function optimization pragmas; own variables for ctx, time, rivalTime, records, rec, tmp, j
+// or k in one block, or for the other loops on `i`, change nothing once the three counters above are separate.
 void UpdateRaceLogic(void) {
     OSTime startTime; // unused, needed for the stack frame size
     s16 i;
@@ -729,13 +735,16 @@ void UpdateRaceLogic(void) {
     s16 tmp;
     s32 time;
     s32 rivalTime;
-    s16 allDone;
     s16 allFinished;
+    s16 allDone;
     s32 notificationsDone;
+    s16 p;
     s32 scores[MAX_RACERS];
     RaceContext* ctx;
     TimeRecord* records;
     TimeRecord* rec;
+    s16 player;
+    s16 racer;
 
     startTime = OSGetTime();
     if (NextGameState == 9 || NextGameState == 10) {
@@ -752,9 +761,9 @@ void UpdateRaceLogic(void) {
             UpdatePlayerStuntModeProgress(i);
         }
         notificationsDone = 1;
-        for (i = 0; i < NumHumanPlayers; i++) {
+        for (p = 0; p < NumHumanPlayers; p++) {
             for (j = 0; j < 4; j++) {
-                if (StuntScoreNotifications[i][j].kind != 0) {
+                if (StuntScoreNotifications[p][j].kind != 0) {
                     notificationsDone = 0;
                     break;
                 }
@@ -766,13 +775,13 @@ void UpdateRaceLogic(void) {
         if (RaceResultsFinalized == 0 && RaceContexts[0].raceFinished != 0 && RecordsEnabled != 0 &&
             StuntModeFinishTrickPoints[0] == 0 && notificationsDone) {
             RaceResultsFinalized = 1;
-            for (i = 0; i < NumHumanPlayers; i++) {
-                NewStuntRecordPlace[i] = 0;
+            for (player = 0; player < NumHumanPlayers; player++) {
+                NewStuntRecordPlace[player] = 0;
                 switch (GameKind.difficulty) {
                 case 0:
                     for (j = 0; j < 3; j++) {
-                        if (StuntModeScorePlayer1[i] > StuntRecordsNormal[CourseId][j].timeMs) {
-                            NewStuntRecordPlace[i] = j + 1;
+                        if (StuntModeScorePlayer1[player] > StuntRecordsNormal[CourseId][j].timeMs) {
+                            NewStuntRecordPlace[player] = j + 1;
                             NewStuntRecordRank = j;
                             NewStuntRecordFlag = 1;
                             for (k = 2; k > j; k--) {
@@ -780,7 +789,7 @@ void UpdateRaceLogic(void) {
                             }
                             rec = StuntRecordsNormal[CourseId];
                             rec += j;
-                            rec->timeMs = StuntModeScorePlayer1[i];
+                            rec->timeMs = StuntModeScorePlayer1[player];
                             rec->character = JetSkis[0].character;
                             rec->weather = WeatherIndex;
                             break;
@@ -930,14 +939,14 @@ void UpdateRaceLogic(void) {
             }
         }
     } else if (GameKind_80690fe6 == 3) {
-        for (i = 0; i < NumCharactersInRace; i++) {
-            ctx = &RaceContexts[i];
+        for (racer = 0; racer < NumCharactersInRace; racer++) {
+            ctx = &RaceContexts[racer];
             if (ctx->splitState != 10) {
                 continue;
             }
             if (ctx->rank == 1) {
                 time = ctx->lapCheckpointTimes[ctx->currentLap - 2].timesMs[ctx->nextStuntModeCheckpoint];
-                if (i == 0) {
+                if (racer == 0) {
                     rivalTime = RaceContexts[1]
                                     .lapCheckpointTimes[ctx->currentLap - 2]
                                     .timesMs[ctx->nextStuntModeCheckpoint];

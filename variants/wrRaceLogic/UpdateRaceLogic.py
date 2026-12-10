@@ -133,7 +133,705 @@ VARIANTS = {'block': [('    s32 notificationsDone;\n', ''),
                     '    records = '
                     '&lapRecords[CourseId];                                                                   \\\n'
                     '    DEBUG_PRINT("lap %d record %d\\n", ctx->bestLapTimeMs, '
-                    'records->timeMs);                                            \\\n')]}
+                    'records->timeMs);                                            \\\n')],
+ 'notif_i': [('    s32 notificationsDone;\n    s16 p;\n', '    s32 notificationsDone;\n'),
+             ('        for (p = 0; p < NumHumanPlayers; p++) {', '        for (i = 0; i < NumHumanPlayers; i++) {'),
+             ('StuntScoreNotifications[p][j]', 'StuntScoreNotifications[i][j]')],
+ 'notif_counter_first': [('    s32 notificationsDone;\n    s16 p;\n', '    s32 notificationsDone;\n'),
+                         ('    s16 i;\n', '    s16 p;\n    s16 i;\n')],
+ 'stunt_player_i': [('    s16 player;\n', ''),
+                    ('            for (player = 0; player < NumHumanPlayers; player++) {\n'
+                     '                NewStuntRecordPlace[player] = 0;',
+                     '            for (i = 0; i < NumHumanPlayers; i++) {\n'
+                     '                NewStuntRecordPlace[i] = 0;'),
+                    ('                        if (StuntModeScorePlayer1[player] > '
+                     'StuntRecordsNormal[CourseId][j].timeMs) {\n'
+                     '                            NewStuntRecordPlace[player] = j + 1;',
+                     '                        if (StuntModeScorePlayer1[i] > StuntRecordsNormal[CourseId][j].timeMs) '
+                     '{\n'
+                     '                            NewStuntRecordPlace[i] = j + 1;'),
+                    ('                            rec->timeMs = StuntModeScorePlayer1[player];',
+                     '                            rec->timeMs = StuntModeScorePlayer1[i];'),
+                    ('        if (StuntModeScorePlayer1[player] > records[CourseId][j].timeMs) {',
+                     '        if (StuntModeScorePlayer1[i] > records[CourseId][j].timeMs) {'),
+                    ('            NewStuntRecordPlace[player] = j + 1;     ',
+                     '            NewStuntRecordPlace[i] = j + 1;          '),
+                    ('            records[CourseId][j].timeMs = StuntModeScorePlayer1[player];',
+                     '            records[CourseId][j].timeMs = StuntModeScorePlayer1[i];     ')],
+ 'split_i': [('    s16 racer;\n', ''),
+             ('        for (racer = 0; racer < NumCharactersInRace; racer++) {\n'
+              '            ctx = &RaceContexts[racer];',
+              '        for (i = 0; i < NumCharactersInRace; i++) {\n            ctx = &RaceContexts[i];'),
+             ('                if (racer == 0) {', '                if (i == 0) {')],
+ 'all_done_first': [('    s16 allFinished;\n    s16 allDone;\n', '    s16 allDone;\n    s16 allFinished;\n')],
+ 'all_i': [('    s32 notificationsDone;\n    s16 p;\n', '    s32 notificationsDone;\n'),
+           ('        for (p = 0; p < NumHumanPlayers; p++) {', '        for (i = 0; i < NumHumanPlayers; i++) {'),
+           ('StuntScoreNotifications[p][j]', 'StuntScoreNotifications[i][j]'),
+           ('    s16 player;\n', ''),
+           ('            for (player = 0; player < NumHumanPlayers; player++) {\n'
+            '                NewStuntRecordPlace[player] = 0;',
+            '            for (i = 0; i < NumHumanPlayers; i++) {\n                NewStuntRecordPlace[i] = 0;'),
+           ('                        if (StuntModeScorePlayer1[player] > StuntRecordsNormal[CourseId][j].timeMs) {\n'
+            '                            NewStuntRecordPlace[player] = j + 1;',
+            '                        if (StuntModeScorePlayer1[i] > StuntRecordsNormal[CourseId][j].timeMs) {\n'
+            '                            NewStuntRecordPlace[i] = j + 1;'),
+           ('                            rec->timeMs = StuntModeScorePlayer1[player];',
+            '                            rec->timeMs = StuntModeScorePlayer1[i];'),
+           ('        if (StuntModeScorePlayer1[player] > records[CourseId][j].timeMs) {',
+            '        if (StuntModeScorePlayer1[i] > records[CourseId][j].timeMs) {'),
+           ('            NewStuntRecordPlace[player] = j + 1;     ',
+            '            NewStuntRecordPlace[i] = j + 1;          '),
+           ('            records[CourseId][j].timeMs = StuntModeScorePlayer1[player];',
+            '            records[CourseId][j].timeMs = StuntModeScorePlayer1[i];     '),
+           ('    s16 racer;\n', ''),
+           ('        for (racer = 0; racer < NumCharactersInRace; racer++) {\n            ctx = &RaceContexts[racer];',
+            '        for (i = 0; i < NumCharactersInRace; i++) {\n            ctx = &RaceContexts[i];'),
+           ('                if (racer == 0) {', '                if (i == 0) {')],
+ 'helper_done': [('// Inserts a stunt score into the top 3 of a course.',
+                  'static s32 StuntScoreNotificationsDone(void) {\n'
+                  '    s16 player;\n'
+                  '    s16 j;\n'
+                  '    s32 done;\n'
+                  '\n'
+                  '    done = 1;\n'
+                  '    for (player = 0; player < NumHumanPlayers; player++) {\n'
+                  '        for (j = 0; j < 4; j++) {\n'
+                  '            if (StuntScoreNotifications[player][j].kind != 0) {\n'
+                  '                done = 0;\n'
+                  '                break;\n'
+                  '            }\n'
+                  '        }\n'
+                  '        if (j < 4) {\n'
+                  '            break;\n'
+                  '        }\n'
+                  '    }\n'
+                  '    return done;\n'
+                  '}\n'
+                  '\n'
+                  '// Inserts a stunt score into the top 3 of a course.'),
+                 ('        notificationsDone = 1;\n'
+                  '        for (p = 0; p < NumHumanPlayers; p++) {\n'
+                  '            for (j = 0; j < 4; j++) {\n'
+                  '                if (StuntScoreNotifications[p][j].kind != 0) {\n'
+                  '                    notificationsDone = 0;\n'
+                  '                    break;\n'
+                  '                }\n'
+                  '            }\n'
+                  '            if (j < 4) {\n'
+                  '                break;\n'
+                  '            }\n'
+                  '        }\n',
+                  '        notificationsDone = StuntScoreNotificationsDone();\n'),
+                 ('    s32 notificationsDone;\n    s16 p;\n', '    s32 notificationsDone;\n')],
+ 'helper_return': [('// Inserts a stunt score into the top 3 of a course.',
+                    'static s32 StuntScoreNotificationsDone(void) {\n'
+                    '    s16 player;\n'
+                    '    s16 j;\n'
+                    '\n'
+                    '    for (player = 0; player < NumHumanPlayers; player++) {\n'
+                    '        for (j = 0; j < 4; j++) {\n'
+                    '            if (StuntScoreNotifications[player][j].kind != 0) {\n'
+                    '                return 0;\n'
+                    '            }\n'
+                    '        }\n'
+                    '    }\n'
+                    '    return 1;\n'
+                    '}\n'
+                    '\n'
+                    '// Inserts a stunt score into the top 3 of a course.'),
+                   ('        notificationsDone = 1;\n'
+                    '        for (p = 0; p < NumHumanPlayers; p++) {\n'
+                    '            for (j = 0; j < 4; j++) {\n'
+                    '                if (StuntScoreNotifications[p][j].kind != 0) {\n'
+                    '                    notificationsDone = 0;\n'
+                    '                    break;\n'
+                    '                }\n'
+                    '            }\n'
+                    '            if (j < 4) {\n'
+                    '                break;\n'
+                    '            }\n'
+                    '        }\n',
+                    '        notificationsDone = StuntScoreNotificationsDone();\n'),
+                   ('    s32 notificationsDone;\n    s16 p;\n', '    s32 notificationsDone;\n')],
+ 'helper_done_inline': [('// Inserts a stunt score into the top 3 of a course.',
+                         'static inline s32 StuntScoreNotificationsDone(void) {\n'
+                         '    s16 player;\n'
+                         '    s16 j;\n'
+                         '    s32 done;\n'
+                         '\n'
+                         '    done = 1;\n'
+                         '    for (player = 0; player < NumHumanPlayers; player++) {\n'
+                         '        for (j = 0; j < 4; j++) {\n'
+                         '            if (StuntScoreNotifications[player][j].kind != 0) {\n'
+                         '                done = 0;\n'
+                         '                break;\n'
+                         '            }\n'
+                         '        }\n'
+                         '        if (j < 4) {\n'
+                         '            break;\n'
+                         '        }\n'
+                         '    }\n'
+                         '    return done;\n'
+                         '}\n'
+                         '\n'
+                         '// Inserts a stunt score into the top 3 of a course.'),
+                        ('        notificationsDone = 1;\n'
+                         '        for (p = 0; p < NumHumanPlayers; p++) {\n'
+                         '            for (j = 0; j < 4; j++) {\n'
+                         '                if (StuntScoreNotifications[p][j].kind != 0) {\n'
+                         '                    notificationsDone = 0;\n'
+                         '                    break;\n'
+                         '                }\n'
+                         '            }\n'
+                         '            if (j < 4) {\n'
+                         '                break;\n'
+                         '            }\n'
+                         '        }\n',
+                         '        notificationsDone = StuntScoreNotificationsDone();\n'),
+                        ('    s32 notificationsDone;\n    s16 p;\n', '    s32 notificationsDone;\n')],
+ 'inl_ctx': [('// Inserts the race time and the best lap of player 1 into the records of a course.\n'
+              '#define INSERT_TIME_RECORDS(lapRecords, timeRecords)                                                   '
+              '\\\n'
+              '    records = &lapRecords[CourseId];                                                                   '
+              '\\\n'
+              '    if (ctx->bestLapTimeMs < records->timeMs) {                                                        '
+              '\\\n'
+              '        records->timeMs = ctx->bestLapTimeMs;                                                          '
+              '\\\n'
+              '        records->character = JetSkis[0].character;                                                     '
+              '\\\n'
+              '        records->weather = WeatherIndex;                                                               '
+              '\\\n'
+              '        NewLapRecordSet = '
+              '1;                                                                              \\\n'
+              '        NewBestLapFlag = 1;                                                                            '
+              '\\\n'
+              '    }                                                                                                  '
+              '\\\n'
+              '    records = timeRecords[CourseId];                                                                   '
+              '\\\n'
+              '    for (j = 0; j < 3; j++) {                                                                          '
+              '\\\n'
+              '        if (ctx->curTotalTimeMs < records[j].timeMs) {                                                 '
+              '\\\n'
+              '            rec = &records[j];                                                                         '
+              '\\\n'
+              '            NewTimeRecordPlace = j + '
+              '1;                                                                      \\\n'
+              '            for (k = 2; k > j; k--) {                                                                  '
+              '\\\n'
+              '                records[k] = records[k - 1];                                                           '
+              '\\\n'
+              '            }                                                                                          '
+              '\\\n'
+              '            rec->timeMs = ctx->curTotalTimeMs;                                                         '
+              '\\\n'
+              '            rec->character = JetSkis[0].character;                                                     '
+              '\\\n'
+              '            rec->weather = WeatherIndex;                                                               '
+              '\\\n'
+              '            NewBestTimeFlag = 1;                                                                       '
+              '\\\n'
+              '            NewBestTimeRank = j;                                                                       '
+              '\\\n'
+              '            if (j == 0) {                                                                              '
+              '\\\n'
+              '                for (k = 0; k < 9; k++) {                                                              '
+              '\\\n'
+              '                    BestTimeLapSplitsMs[CourseId][k] = ctx->lapCheckpointTimes[k].timesMs[0];          '
+              '\\\n'
+              '                }                                                                                      '
+              '\\\n'
+              '            }                                                                                          '
+              '\\\n'
+              '            break;                                                                                     '
+              '\\\n'
+              '        }                                                                                              '
+              '\\\n'
+              '    }\n'
+              '\n',
+              'static inline void InsertTimeRecords(RaceContext* ctx, TimeRecord* lapRecords, TimeRecord '
+              '(*timeRecords)[3]) {\n'
+              '    s16 j;\n'
+              '    s16 k;\n'
+              '    TimeRecord* records;\n'
+              '    TimeRecord* rec;\n'
+              '\n'
+              '    records = &lapRecords[CourseId];\n'
+              '    if (ctx->bestLapTimeMs < records->timeMs) {\n'
+              '        records->timeMs = ctx->bestLapTimeMs;\n'
+              '        records->character = JetSkis[0].character;\n'
+              '        records->weather = WeatherIndex;\n'
+              '        NewLapRecordSet = 1;\n'
+              '        NewBestLapFlag = 1;\n'
+              '    }\n'
+              '    records = timeRecords[CourseId];\n'
+              '    for (j = 0; j < 3; j++) {\n'
+              '        if (ctx->curTotalTimeMs < records[j].timeMs) {\n'
+              '            rec = &records[j];\n'
+              '            NewTimeRecordPlace = j + 1;\n'
+              '            for (k = 2; k > j; k--) {\n'
+              '                records[k] = records[k - 1];\n'
+              '            }\n'
+              '            rec->timeMs = ctx->curTotalTimeMs;\n'
+              '            rec->character = JetSkis[0].character;\n'
+              '            rec->weather = WeatherIndex;\n'
+              '            NewBestTimeFlag = 1;\n'
+              '            NewBestTimeRank = j;\n'
+              '            if (j == 0) {\n'
+              '                for (k = 0; k < 9; k++) {\n'
+              '                    BestTimeLapSplitsMs[CourseId][k] = ctx->lapCheckpointTimes[k].timesMs[0];\n'
+              '                }\n'
+              '            }\n'
+              '            break;\n'
+              '        }\n'
+              '    }\n'
+              '}\n'
+              '\n'),
+             ('INSERT_TIME_RECORDS(BestLapRecordsNormal, BestTimeRecordsNormal);',
+              'InsertTimeRecords(ctx, BestLapRecordsNormal, BestTimeRecordsNormal);'),
+             ('INSERT_TIME_RECORDS(BestLapRecordsHard, BestTimeRecordsHard);',
+              'InsertTimeRecords(ctx, BestLapRecordsHard, BestTimeRecordsHard);'),
+             ('INSERT_TIME_RECORDS(BestLapRecordsExpert, BestTimeRecordsExpert);',
+              'InsertTimeRecords(ctx, BestLapRecordsExpert, BestTimeRecordsExpert);')],
+ 'inl_noctx': [('// Inserts the race time and the best lap of player 1 into the records of a course.\n'
+                '#define INSERT_TIME_RECORDS(lapRecords, '
+                'timeRecords)                                                   \\\n'
+                '    records = '
+                '&lapRecords[CourseId];                                                                   \\\n'
+                '    if (ctx->bestLapTimeMs < records->timeMs) '
+                '{                                                        \\\n'
+                '        records->timeMs = '
+                'ctx->bestLapTimeMs;                                                          \\\n'
+                '        records->character = '
+                'JetSkis[0].character;                                                     \\\n'
+                '        records->weather = '
+                'WeatherIndex;                                                               \\\n'
+                '        NewLapRecordSet = '
+                '1;                                                                              \\\n'
+                '        NewBestLapFlag = '
+                '1;                                                                            \\\n'
+                '    '
+                '}                                                                                                  '
+                '\\\n'
+                '    records = '
+                'timeRecords[CourseId];                                                                   \\\n'
+                '    for (j = 0; j < 3; j++) '
+                '{                                                                          \\\n'
+                '        if (ctx->curTotalTimeMs < records[j].timeMs) '
+                '{                                                 \\\n'
+                '            rec = '
+                '&records[j];                                                                         \\\n'
+                '            NewTimeRecordPlace = j + '
+                '1;                                                                      \\\n'
+                '            for (k = 2; k > j; k--) '
+                '{                                                                  \\\n'
+                '                records[k] = records[k - '
+                '1];                                                           \\\n'
+                '            '
+                '}                                                                                          \\\n'
+                '            rec->timeMs = '
+                'ctx->curTotalTimeMs;                                                         \\\n'
+                '            rec->character = '
+                'JetSkis[0].character;                                                     \\\n'
+                '            rec->weather = '
+                'WeatherIndex;                                                               \\\n'
+                '            NewBestTimeFlag = '
+                '1;                                                                       \\\n'
+                '            NewBestTimeRank = '
+                'j;                                                                       \\\n'
+                '            if (j == 0) '
+                '{                                                                              \\\n'
+                '                for (k = 0; k < 9; k++) '
+                '{                                                              \\\n'
+                '                    BestTimeLapSplitsMs[CourseId][k] = '
+                'ctx->lapCheckpointTimes[k].timesMs[0];          \\\n'
+                '                '
+                '}                                                                                      \\\n'
+                '            '
+                '}                                                                                          \\\n'
+                '            '
+                'break;                                                                                     \\\n'
+                '        '
+                '}                                                                                              \\\n'
+                '    }\n'
+                '\n',
+                'static inline void InsertTimeRecords(TimeRecord* lapRecords, TimeRecord (*timeRecords)[3]) {\n'
+                '    RaceContext* ctx = &RaceContexts[0];\n'
+                '    s16 j;\n'
+                '    s16 k;\n'
+                '    TimeRecord* records;\n'
+                '    TimeRecord* rec;\n'
+                '\n'
+                '    records = &lapRecords[CourseId];\n'
+                '    if (ctx->bestLapTimeMs < records->timeMs) {\n'
+                '        records->timeMs = ctx->bestLapTimeMs;\n'
+                '        records->character = JetSkis[0].character;\n'
+                '        records->weather = WeatherIndex;\n'
+                '        NewLapRecordSet = 1;\n'
+                '        NewBestLapFlag = 1;\n'
+                '    }\n'
+                '    records = timeRecords[CourseId];\n'
+                '    for (j = 0; j < 3; j++) {\n'
+                '        if (ctx->curTotalTimeMs < records[j].timeMs) {\n'
+                '            rec = &records[j];\n'
+                '            NewTimeRecordPlace = j + 1;\n'
+                '            for (k = 2; k > j; k--) {\n'
+                '                records[k] = records[k - 1];\n'
+                '            }\n'
+                '            rec->timeMs = ctx->curTotalTimeMs;\n'
+                '            rec->character = JetSkis[0].character;\n'
+                '            rec->weather = WeatherIndex;\n'
+                '            NewBestTimeFlag = 1;\n'
+                '            NewBestTimeRank = j;\n'
+                '            if (j == 0) {\n'
+                '                for (k = 0; k < 9; k++) {\n'
+                '                    BestTimeLapSplitsMs[CourseId][k] = ctx->lapCheckpointTimes[k].timesMs[0];\n'
+                '                }\n'
+                '            }\n'
+                '            break;\n'
+                '        }\n'
+                '    }\n'
+                '}\n'
+                '\n'),
+               ('INSERT_TIME_RECORDS(BestLapRecordsNormal, BestTimeRecordsNormal);',
+                'InsertTimeRecords(BestLapRecordsNormal, BestTimeRecordsNormal);'),
+               ('INSERT_TIME_RECORDS(BestLapRecordsHard, BestTimeRecordsHard);',
+                'InsertTimeRecords(BestLapRecordsHard, BestTimeRecordsHard);'),
+               ('INSERT_TIME_RECORDS(BestLapRecordsExpert, BestTimeRecordsExpert);',
+                'InsertTimeRecords(BestLapRecordsExpert, BestTimeRecordsExpert);')],
+ 'inl_arr': [('// Inserts the race time and the best lap of player 1 into the records of a course.\n'
+              '#define INSERT_TIME_RECORDS(lapRecords, timeRecords)                                                   '
+              '\\\n'
+              '    records = &lapRecords[CourseId];                                                                   '
+              '\\\n'
+              '    if (ctx->bestLapTimeMs < records->timeMs) {                                                        '
+              '\\\n'
+              '        records->timeMs = ctx->bestLapTimeMs;                                                          '
+              '\\\n'
+              '        records->character = JetSkis[0].character;                                                     '
+              '\\\n'
+              '        records->weather = WeatherIndex;                                                               '
+              '\\\n'
+              '        NewLapRecordSet = '
+              '1;                                                                              \\\n'
+              '        NewBestLapFlag = 1;                                                                            '
+              '\\\n'
+              '    }                                                                                                  '
+              '\\\n'
+              '    records = timeRecords[CourseId];                                                                   '
+              '\\\n'
+              '    for (j = 0; j < 3; j++) {                                                                          '
+              '\\\n'
+              '        if (ctx->curTotalTimeMs < records[j].timeMs) {                                                 '
+              '\\\n'
+              '            rec = &records[j];                                                                         '
+              '\\\n'
+              '            NewTimeRecordPlace = j + '
+              '1;                                                                      \\\n'
+              '            for (k = 2; k > j; k--) {                                                                  '
+              '\\\n'
+              '                records[k] = records[k - 1];                                                           '
+              '\\\n'
+              '            }                                                                                          '
+              '\\\n'
+              '            rec->timeMs = ctx->curTotalTimeMs;                                                         '
+              '\\\n'
+              '            rec->character = JetSkis[0].character;                                                     '
+              '\\\n'
+              '            rec->weather = WeatherIndex;                                                               '
+              '\\\n'
+              '            NewBestTimeFlag = 1;                                                                       '
+              '\\\n'
+              '            NewBestTimeRank = j;                                                                       '
+              '\\\n'
+              '            if (j == 0) {                                                                              '
+              '\\\n'
+              '                for (k = 0; k < 9; k++) {                                                              '
+              '\\\n'
+              '                    BestTimeLapSplitsMs[CourseId][k] = ctx->lapCheckpointTimes[k].timesMs[0];          '
+              '\\\n'
+              '                }                                                                                      '
+              '\\\n'
+              '            }                                                                                          '
+              '\\\n'
+              '            break;                                                                                     '
+              '\\\n'
+              '        }                                                                                              '
+              '\\\n'
+              '    }\n'
+              '\n',
+              'static inline void InsertTimeRecords(RaceContext* ctx, TimeRecord lapRecords[], TimeRecord '
+              'timeRecords[][3]) {\n'
+              '    s16 j;\n'
+              '    s16 k;\n'
+              '    TimeRecord* records;\n'
+              '    TimeRecord* rec;\n'
+              '\n'
+              '    records = &lapRecords[CourseId];\n'
+              '    if (ctx->bestLapTimeMs < records->timeMs) {\n'
+              '        records->timeMs = ctx->bestLapTimeMs;\n'
+              '        records->character = JetSkis[0].character;\n'
+              '        records->weather = WeatherIndex;\n'
+              '        NewLapRecordSet = 1;\n'
+              '        NewBestLapFlag = 1;\n'
+              '    }\n'
+              '    records = timeRecords[CourseId];\n'
+              '    for (j = 0; j < 3; j++) {\n'
+              '        if (ctx->curTotalTimeMs < records[j].timeMs) {\n'
+              '            rec = &records[j];\n'
+              '            NewTimeRecordPlace = j + 1;\n'
+              '            for (k = 2; k > j; k--) {\n'
+              '                records[k] = records[k - 1];\n'
+              '            }\n'
+              '            rec->timeMs = ctx->curTotalTimeMs;\n'
+              '            rec->character = JetSkis[0].character;\n'
+              '            rec->weather = WeatherIndex;\n'
+              '            NewBestTimeFlag = 1;\n'
+              '            NewBestTimeRank = j;\n'
+              '            if (j == 0) {\n'
+              '                for (k = 0; k < 9; k++) {\n'
+              '                    BestTimeLapSplitsMs[CourseId][k] = ctx->lapCheckpointTimes[k].timesMs[0];\n'
+              '                }\n'
+              '            }\n'
+              '            break;\n'
+              '        }\n'
+              '    }\n'
+              '}\n'
+              '\n'),
+             ('INSERT_TIME_RECORDS(BestLapRecordsNormal, BestTimeRecordsNormal);',
+              'InsertTimeRecords(ctx, BestLapRecordsNormal, BestTimeRecordsNormal);'),
+             ('INSERT_TIME_RECORDS(BestLapRecordsHard, BestTimeRecordsHard);',
+              'InsertTimeRecords(ctx, BestLapRecordsHard, BestTimeRecordsHard);'),
+             ('INSERT_TIME_RECORDS(BestLapRecordsExpert, BestTimeRecordsExpert);',
+              'InsertTimeRecords(ctx, BestLapRecordsExpert, BestTimeRecordsExpert);')],
+ 'A': [('// Inserts a stunt score into the top 3 of a course.',
+        'static inline void UpdateLapRecord(TimeRecord* record, s32 time) {\n'
+        '    if (time < record->timeMs) {\n'
+        '        record->timeMs = time;\n'
+        '        record->character = JetSkis[0].character;\n'
+        '        record->weather = WeatherIndex;\n'
+        '        NewLapRecordSet = 1;\n'
+        '        NewBestLapFlag = 1;\n'
+        '    }\n'
+        '}\n'
+        '\n'
+        '// Inserts a stunt score into the top 3 of a course.'),
+       ('    records = &lapRecords[CourseId];                                                                   \\\n'
+        '    if (ctx->bestLapTimeMs < records->timeMs) {                                                        \\\n'
+        '        records->timeMs = ctx->bestLapTimeMs;                                                          \\\n'
+        '        records->character = JetSkis[0].character;                                                     \\\n'
+        '        records->weather = WeatherIndex;                                                               \\\n'
+        '        NewLapRecordSet = 1;                                                                              \\\n'
+        '        NewBestLapFlag = 1;                                                                            \\\n'
+        '    }                                                                                                  \\\n',
+        '    UpdateLapRecord(&lapRecords[CourseId], ctx->bestLapTimeMs); \\\n')],
+ 'B': [('// Inserts a stunt score into the top 3 of a course.',
+        'static inline void UpdateLapRecord(TimeRecord* record, s32 time) {\n'
+        '    if (time < record->timeMs) {\n'
+        '        record->timeMs = time;\n'
+        '        record->character = JetSkis[0].character;\n'
+        '        record->weather = WeatherIndex;\n'
+        '        NewLapRecordSet = 1;\n'
+        '        NewBestLapFlag = 1;\n'
+        '    }\n'
+        '}\n'
+        '\n'
+        '// Inserts a stunt score into the top 3 of a course.'),
+       ('    records = &lapRecords[CourseId];                                                                   \\\n'
+        '    if (ctx->bestLapTimeMs < records->timeMs) {                                                        \\\n'
+        '        records->timeMs = ctx->bestLapTimeMs;                                                          \\\n'
+        '        records->character = JetSkis[0].character;                                                     \\\n'
+        '        records->weather = WeatherIndex;                                                               \\\n'
+        '        NewLapRecordSet = 1;                                                                              \\\n'
+        '        NewBestLapFlag = 1;                                                                            \\\n'
+        '    }                                                                                                  \\\n',
+        '    records = &lapRecords[CourseId]; \\\n    UpdateLapRecord(records, ctx->bestLapTimeMs); \\\n')],
+ 'rec:lap': [('// Inserts a stunt score into the top 3 of a course.',
+              'static inline void SetRecord(TimeRecord* rec, s32 time) {\n'
+              '    rec->timeMs = time;\n'
+              '    rec->character = JetSkis[0].character;\n'
+              '    rec->weather = WeatherIndex;\n'
+              '}\n'
+              '\n'
+              '// Inserts a stunt score into the top 3 of a course.'),
+             ('        records->timeMs = ctx->bestLapTimeMs;                                                          '
+              '\\\n'
+              '        records->character = JetSkis[0].character;                                                     '
+              '\\\n'
+              '        records->weather = WeatherIndex;                                                               '
+              '\\',
+              '        SetRecord(records, '
+              'ctx->bestLapTimeMs);                                                          \\')],
+ 'rec:time': [('// Inserts a stunt score into the top 3 of a course.',
+               'static inline void SetRecord(TimeRecord* rec, s32 time) {\n'
+               '    rec->timeMs = time;\n'
+               '    rec->character = JetSkis[0].character;\n'
+               '    rec->weather = WeatherIndex;\n'
+               '}\n'
+               '\n'
+               '// Inserts a stunt score into the top 3 of a course.'),
+              ('            rec->timeMs = ctx->curTotalTimeMs;                                                         '
+               '\\\n'
+               '            rec->character = JetSkis[0].character;                                                     '
+               '\\\n'
+               '            rec->weather = WeatherIndex;                                                               '
+               '\\',
+               '            SetRecord(rec, '
+               'ctx->curTotalTimeMs);                                                         \\')],
+ 'rec:lap+time': [('// Inserts a stunt score into the top 3 of a course.',
+                   'static inline void SetRecord(TimeRecord* rec, s32 time) {\n'
+                   '    rec->timeMs = time;\n'
+                   '    rec->character = JetSkis[0].character;\n'
+                   '    rec->weather = WeatherIndex;\n'
+                   '}\n'
+                   '\n'
+                   '// Inserts a stunt score into the top 3 of a course.'),
+                  ('        records->timeMs = '
+                   'ctx->bestLapTimeMs;                                                          \\\n'
+                   '        records->character = '
+                   'JetSkis[0].character;                                                     \\\n'
+                   '        records->weather = '
+                   'WeatherIndex;                                                               \\',
+                   '        SetRecord(records, '
+                   'ctx->bestLapTimeMs);                                                          \\'),
+                  ('            rec->timeMs = '
+                   'ctx->curTotalTimeMs;                                                         \\\n'
+                   '            rec->character = '
+                   'JetSkis[0].character;                                                     \\\n'
+                   '            rec->weather = '
+                   'WeatherIndex;                                                               \\',
+                   '            SetRecord(rec, '
+                   'ctx->curTotalTimeMs);                                                         \\')],
+ 'record:lap': [('// Inserts a stunt score into the top 3 of a course.',
+                 'static inline void SetRecord(TimeRecord* record, s32 time) {\n'
+                 '    record->timeMs = time;\n'
+                 '    record->character = JetSkis[0].character;\n'
+                 '    record->weather = WeatherIndex;\n'
+                 '}\n'
+                 '\n'
+                 '// Inserts a stunt score into the top 3 of a course.'),
+                ('        records->timeMs = '
+                 'ctx->bestLapTimeMs;                                                          \\\n'
+                 '        records->character = '
+                 'JetSkis[0].character;                                                     \\\n'
+                 '        records->weather = '
+                 'WeatherIndex;                                                               \\',
+                 '        SetRecord(records, '
+                 'ctx->bestLapTimeMs);                                                          \\')],
+ 'record:time': [('// Inserts a stunt score into the top 3 of a course.',
+                  'static inline void SetRecord(TimeRecord* record, s32 time) {\n'
+                  '    record->timeMs = time;\n'
+                  '    record->character = JetSkis[0].character;\n'
+                  '    record->weather = WeatherIndex;\n'
+                  '}\n'
+                  '\n'
+                  '// Inserts a stunt score into the top 3 of a course.'),
+                 ('            rec->timeMs = '
+                  'ctx->curTotalTimeMs;                                                         \\\n'
+                  '            rec->character = '
+                  'JetSkis[0].character;                                                     \\\n'
+                  '            rec->weather = '
+                  'WeatherIndex;                                                               \\',
+                  '            SetRecord(rec, '
+                  'ctx->curTotalTimeMs);                                                         \\')],
+ 'record:lap+time': [('// Inserts a stunt score into the top 3 of a course.',
+                      'static inline void SetRecord(TimeRecord* record, s32 time) {\n'
+                      '    record->timeMs = time;\n'
+                      '    record->character = JetSkis[0].character;\n'
+                      '    record->weather = WeatherIndex;\n'
+                      '}\n'
+                      '\n'
+                      '// Inserts a stunt score into the top 3 of a course.'),
+                     ('        records->timeMs = '
+                      'ctx->bestLapTimeMs;                                                          \\\n'
+                      '        records->character = '
+                      'JetSkis[0].character;                                                     \\\n'
+                      '        records->weather = '
+                      'WeatherIndex;                                                               \\',
+                      '        SetRecord(records, '
+                      'ctx->bestLapTimeMs);                                                          \\'),
+                     ('            rec->timeMs = '
+                      'ctx->curTotalTimeMs;                                                         \\\n'
+                      '            rec->character = '
+                      'JetSkis[0].character;                                                     \\\n'
+                      '            rec->weather = '
+                      'WeatherIndex;                                                               \\',
+                      '            SetRecord(rec, '
+                      'ctx->curTotalTimeMs);                                                         \\')],
+ 'lvl3': [('void UpdateRaceLogic(void) {', '#pragma optimization_level 3\nvoid UpdateRaceLogic(void) {'),
+          ('void UpdatePlayerCoursePosition(s16 player) {',
+           '#pragma optimization_level reset\nvoid UpdatePlayerCoursePosition(s16 player) {')],
+ 'lvl2': [('void UpdateRaceLogic(void) {', '#pragma optimization_level 2\nvoid UpdateRaceLogic(void) {'),
+          ('void UpdatePlayerCoursePosition(s16 player) {',
+           '#pragma optimization_level reset\nvoid UpdatePlayerCoursePosition(s16 player) {')],
+ 'lvl1': [('void UpdateRaceLogic(void) {', '#pragma optimization_level 1\nvoid UpdateRaceLogic(void) {'),
+          ('void UpdatePlayerCoursePosition(s16 player) {',
+           '#pragma optimization_level reset\nvoid UpdatePlayerCoursePosition(s16 player) {')],
+ 'nocse': [('void UpdateRaceLogic(void) {', '#pragma opt_common_subs off\nvoid UpdateRaceLogic(void) {'),
+           ('void UpdatePlayerCoursePosition(s16 player) {',
+            '#pragma opt_common_subs reset\nvoid UpdatePlayerCoursePosition(s16 player) {')],
+ 'noprop': [('void UpdateRaceLogic(void) {', '#pragma opt_propagation off\nvoid UpdateRaceLogic(void) {'),
+            ('void UpdatePlayerCoursePosition(s16 player) {',
+             '#pragma opt_propagation reset\nvoid UpdatePlayerCoursePosition(s16 player) {')],
+ 'nolife': [('void UpdateRaceLogic(void) {', '#pragma opt_lifetimes off\nvoid UpdateRaceLogic(void) {'),
+            ('void UpdatePlayerCoursePosition(s16 player) {',
+             '#pragma opt_lifetimes reset\nvoid UpdatePlayerCoursePosition(s16 player) {')],
+ 'noinv': [('void UpdateRaceLogic(void) {', '#pragma opt_loop_invariants off\nvoid UpdateRaceLogic(void) {'),
+           ('void UpdatePlayerCoursePosition(s16 player) {',
+            '#pragma opt_loop_invariants reset\nvoid UpdatePlayerCoursePosition(s16 player) {')],
+ 'nosr': [('void UpdateRaceLogic(void) {', '#pragma opt_strength_reduction off\nvoid UpdateRaceLogic(void) {'),
+          ('void UpdatePlayerCoursePosition(s16 player) {',
+           '#pragma opt_strength_reduction reset\nvoid UpdatePlayerCoursePosition(s16 player) {')],
+ 'nodeadasg': [('void UpdateRaceLogic(void) {', '#pragma opt_dead_assignments off\nvoid UpdateRaceLogic(void) {'),
+               ('void UpdatePlayerCoursePosition(s16 player) {',
+                '#pragma opt_dead_assignments reset\nvoid UpdatePlayerCoursePosition(s16 player) {')],
+ 'nodeadcode': [('void UpdateRaceLogic(void) {', '#pragma opt_dead_code off\nvoid UpdateRaceLogic(void) {'),
+                ('void UpdatePlayerCoursePosition(s16 player) {',
+                 '#pragma opt_dead_code reset\nvoid UpdatePlayerCoursePosition(s16 player) {')],
+ 'nounroll': [('void UpdateRaceLogic(void) {', '#pragma opt_unroll_loops off\nvoid UpdateRaceLogic(void) {'),
+              ('void UpdatePlayerCoursePosition(s16 player) {',
+               '#pragma opt_unroll_loops reset\nvoid UpdatePlayerCoursePosition(s16 player) {')],
+ 'nopeep': [('void UpdateRaceLogic(void) {', '#pragma peephole off\nvoid UpdateRaceLogic(void) {'),
+            ('void UpdatePlayerCoursePosition(s16 player) {',
+             '#pragma peephole reset\nvoid UpdatePlayerCoursePosition(s16 player) {')],
+ 'nosched': [('void UpdateRaceLogic(void) {', '#pragma scheduling off\nvoid UpdateRaceLogic(void) {'),
+             ('void UpdatePlayerCoursePosition(s16 player) {',
+              '#pragma scheduling reset\nvoid UpdatePlayerCoursePosition(s16 player) {')],
+ 'optspeed': [('void UpdateRaceLogic(void) {', '#pragma optimize_for_size off\nvoid UpdateRaceLogic(void) {'),
+              ('void UpdatePlayerCoursePosition(s16 player) {',
+               '#pragma optimize_for_size reset\nvoid UpdatePlayerCoursePosition(s16 player) {')],
+ 'optsize': [('void UpdateRaceLogic(void) {', '#pragma optimize_for_size on\nvoid UpdateRaceLogic(void) {'),
+             ('void UpdatePlayerCoursePosition(s16 player) {',
+              '#pragma optimize_for_size reset\nvoid UpdatePlayerCoursePosition(s16 player) {')],
+ 'c0B': [('                            rec = StuntRecordsNormal[CourseId];\n                            rec += j;',
+          '                            rec = &StuntRecordsNormal[CourseId][0];\n'
+          '                            rec += j;')],
+ 'c0C': [('                            rec = StuntRecordsNormal[CourseId];\n                            rec += j;',
+          '                            rec = StuntRecordsNormal[CourseId];\n'
+          '                            rec = &rec[j];')],
+ 'c0D': [('                            rec = StuntRecordsNormal[CourseId];\n                            rec += j;',
+          '                            rec = StuntRecordsNormal[CourseId];\n'
+          '                            rec = rec + j;')],
+ 'c0F': [('                            rec = StuntRecordsNormal[CourseId];\n                            rec += j;',
+          '                            rec = StuntRecordsNormal[CourseId];\n                            rec += k;')],
+ 'c0K': [('                            rec = StuntRecordsNormal[CourseId];\n                            rec += j;',
+          '                            rec = &StuntRecordsNormal[CourseId][k];')],
+ 'c0L': [('                            rec = StuntRecordsNormal[CourseId];\n                            rec += j;',
+          '                            rec = StuntRecordsNormal[CourseId] + k;')],
+ 'gk0_ptr': [('    if (GameKind_80690fe6 == 0) {\n'
+              '        for (i = 0; i < NumCharactersInRace; i++) {\n'
+              '            ctx = &RaceContexts[i];\n'
+              '            if (ctx->splitState != 10) {\n'
+              '                continue;\n'
+              '            }',
+              '    if (GameKind_80690fe6 == 0) {\n'
+              '        for (i = 0, ctx = RaceContexts; i < NumCharactersInRace; i++, ctx++) {\n'
+              '            if (ctx->splitState != 10) {\n'
+              '                continue;\n'
+              '            }')],
+ 'ann_ptr': [('    for (i = 0; i < NumHumanPlayers; i++) {\n        ctx = &RaceContexts[i];',
+              '    for (i = 0, ctx = RaceContexts; i < NumHumanPlayers; i++, ctx++) {')]}
 
 TRIED = {'block': "2026-12-04: 232/7 against the source's 232/7; seeded from an earlier agent's scratch file",
  's16': "2026-12-04: 232/8 against the source's 232/7; seeded from an earlier agent's scratch file",
@@ -169,4 +867,47 @@ TRIED = {'block': "2026-12-04: 232/7 against the source's 232/7; seeded from an 
  'split_frames_from_ctx': "2026-12-07: 200/9 against the source's 232/7",
  'print_old_lap': "2026-12-07: 232/7 against the source's 232/7",
  'print_lap_ptr': "2026-12-07: 232/7 against the source's 232/7",
- 'print_new_lap': "2026-12-07: 232/7 against the source's 232/7"}
+ 'print_new_lap': "2026-12-07: 232/7 against the source's 232/7",
+ 'notif_i': "2026-12-10: 145/7 against the source's 135/7; 2026-12-10",
+ 'notif_counter_first': "2026-12-10: 145/7 against the source's 135/7; 2026-12-10",
+ 'stunt_player_i': "2026-12-10: 181/7 against the source's 135/7; 2026-12-10",
+ 'split_i': "2026-12-10: 169/7 against the source's 135/7; 2026-12-10",
+ 'all_done_first': "2026-12-10: 142/7 against the source's 135/7; 2026-12-10",
+ 'all_i': "2026-12-10: 225/7 against the source's 135/7; 2026-12-10",
+ 'helper_done': "2026-12-10: 179/20 against the source's 135/7; 2026-12-10",
+ 'helper_return': "2026-12-10: 607/445 against the source's 135/7; 2026-12-10",
+ 'helper_done_inline': "2026-12-10: 179/20 against the source's 135/7; 2026-12-10",
+ 'inl_ctx': "2026-12-10: 218/9 against the source's 135/7; 2026-12-10",
+ 'inl_noctx': "2026-12-10: 197/25 against the source's 135/7; 2026-12-10",
+ 'inl_arr': "2026-12-10: 218/9 against the source's 135/7; 2026-12-10",
+ 'A': "2026-12-10: 135/7 against the source's 135/7; 2026-12-10",
+ 'B': "2026-12-10: 135/7 against the source's 135/7; 2026-12-10",
+ 'rec:lap': "2026-12-10: 144/16 against the source's 135/7; 2026-12-10",
+ 'rec:time': "2026-12-10: 144/16 against the source's 135/7; 2026-12-10",
+ 'rec:lap+time': "2026-12-10: 144/16 against the source's 135/7; 2026-12-10",
+ 'record:lap': "2026-12-10: 144/16 against the source's 135/7; 2026-12-10",
+ 'record:time': "2026-12-10: 144/16 against the source's 135/7; 2026-12-10",
+ 'record:lap+time': "2026-12-10: 144/16 against the source's 135/7; 2026-12-10",
+ 'lvl3': "2026-12-10: 174/7 against the source's 135/7; 2026-12-10",
+ 'lvl2': "2026-12-10: 1561/950 against the source's 135/7; 2026-12-10",
+ 'lvl1': "2026-12-10: 1811/1231 against the source's 135/7; 2026-12-10",
+ 'nocse': "2026-12-10: 415/72 against the source's 135/7; 2026-12-10",
+ 'noprop': "2026-12-10: 777/231 against the source's 135/7; 2026-12-10",
+ 'nolife': "2026-12-10: 456/11 against the source's 135/7; 2026-12-10",
+ 'noinv': "2026-12-10: 377/16 against the source's 135/7; 2026-12-10",
+ 'nosr': "2026-12-10: 848/398 against the source's 135/7; 2026-12-10",
+ 'nodeadasg': "2026-12-10: 144/16 against the source's 135/7; 2026-12-10",
+ 'nodeadcode': "2026-12-10: 135/7 against the source's 135/7; 2026-12-10",
+ 'nounroll': "2026-12-10: 511/353 against the source's 135/7; 2026-12-10",
+ 'nopeep': "2026-12-10: 838/677 against the source's 135/7; 2026-12-10",
+ 'nosched': "2026-12-10: 571/330 against the source's 135/7; 2026-12-10",
+ 'optspeed': "2026-12-10: 135/7 against the source's 135/7; 2026-12-10",
+ 'optsize': "2026-12-10: 1454/796 against the source's 135/7; 2026-12-10",
+ 'c0B': "2026-12-10: 135/7 against the source's 135/7; 2026-12-10",
+ 'c0C': "2026-12-10: 135/7 against the source's 135/7; 2026-12-10",
+ 'c0D': "2026-12-10: 135/7 against the source's 135/7; 2026-12-10",
+ 'c0F': "2026-12-10: 139/7 against the source's 135/7; 2026-12-10",
+ 'c0K': "2026-12-10: 149/18 against the source's 135/7; 2026-12-10",
+ 'c0L': "2026-12-10: 149/18 against the source's 135/7; 2026-12-10",
+ 'gk0_ptr': "2026-12-10: 273/23 against the source's 135/7; 2026-12-10",
+ 'ann_ptr': "2026-12-10: 148/9 against the source's 135/7; 2026-12-10"}
