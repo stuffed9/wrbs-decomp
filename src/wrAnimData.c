@@ -353,40 +353,46 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 
 // The rider holds on: the hands go to the targets of the finger joints, the feet to those of the ankles, and
 // the body follows the joint springs, whose velocities are damped first.
+// The steering column's base is stored into the bone inside the expression of its direction, like the handlebar
+// and the hands below: the original computes the handlebar target first and keeps the base in a temp for the store
+// (95 to 59 wrong lines with the base written twice, which the IR then shares as a common subexpression, to 19
+// nested). The right upper arm's vector is in vx, vy, vz, with its squared length written out: the length that
+// keeps the shoulders apart is then that vector's, not the shoulders' (see ../docs/maybe bugs.md), and no float
+// variable is used before dx, as the original's numbering of the later webs needs (the same 19 as an unused cx
+// assigned at the top).
+// The pelvis frames loop over their own `bone`: with `i`, its later web was coloured before anim, which took r25.
 // upZ is a local: the original keeps upDir.z in a register across the pos.z store through slot->bones, which no
 // load of a field survives (it loads forwardDir.z, upDir.x and upDir.y again after the stores).
-// The dot products and the squared lengths are assigned in their tests, and the reach tests repeat the length
-// expression with no `reach` local, as BuildPoseFromAnimWithArmIK does: their values are then not propagated into
-// the tests, the clamps need no fmr, and the right leg's sum shares its register with the inlined sqrtf.
+// The dot products are assigned in their tests, so that the clamps need no fmr; the squared lengths are written
+// out (the same code as assigned in the test), and the reach tests repeat the length expression with no `reach`
+// local, as BuildPoseFromAnimWithArmIK does.
 // The thighs are placed one axis at a time (scale, then store): with all three scaled first, the scheduler issued
 // `sx *= t` before mx (a tie that the original broke the other way).
 // The steering column's clamped forward component is in t, which puts the first use of t above that of vx: the
 // later webs of t are then made before those of vx, vy, vz, as the pelvis direction needs (150 to 106 wrong lines).
 // The shoulder test has its differences in sx, sy, sz (the left shoulder's side), which gives the original's
 // operand order of the products (106 to 99; written in one expression, leftDir came first either way).
-// TODO: registers only, 99 wrong lines with symbols masked: anim for the jet ski bones in r25 (original r26:
-// mwcc_explain wants it numbered like a temp created after the loop counter of the pelvis frames, not as a named
-// local), the float temps of the steering column (the -4.0f and 0.94f constants in f9/f8, original f0/f10), cx and
-// cy of the shoulder swap (f6/f5), and the upper arm offsets, whose target loads the original numbers before the
-// handlebar's dir loads: `pos.x = target.x + (sx = 5.0f * dir.x)` gives that (86), but it nests an assignment in
-// arithmetic: not kept.
-// No declaration order gives every register (mwcc_explain); its degree search wants the steering's -4.0f * up.x,
-// and the right shoulder target loads of the upper arms, coloured early.
-// mwcc_explain --bands 20000 (2026-12-08) finds no exact order: on the GPRs, renumbering anim anywhere in its band
-// leaves it wrong; only giving it the live range of the temp numbered after it fixes it (anim is a temp in the
-// original, not a named local). On the FPRs the best of 20000 annealed numberings leaves 16 of 51 values wrong
-// (cx, cz, my, mz among them), so no order of the declarations or statements alone is expected to match.
+// TODO: registers only, 19 wrong lines with symbols masked: the loads of the left shoulder target x and y kept for
+// the swap (IR common subexpressions, f6/f5 where the original has f5/f6: the original made the x one first), and
+// the upper arm offsets, whose target loads the original numbers before the handlebar's dir loads:
+// `pos.x = target.x + (sx = 5.0f * dir.x)` gives that (19 to 6 on 2026-12-10), but it nests an assignment to a
+// local in arithmetic: not kept. No order of the shoulder lines helps (try_variants --permute-block), nor the
+// differences read from the targets, nor the left target read inside the `if`.
+// The steering's nested store is a guess backed by the compiler (mwcc_explain wanted the base as a temp made after
+// the target's) and by this function's other nested stores; the plain form, a cx local stored after dx, is 95.
 // Tried: the three jet ski bones as a loop over BONE_JETSKI..BONE_HANDLEBAR (not unrolled, 349), or with [1]
 // written in each call (351); upDir.z read through JetSkis[playerId] (a store kills it too, 472); the leg and arm
 // tests with the sum assigned before the `if` (right leg: an fmr and a `b` around sqrtf); each block of v in the
 // later webs of c, d, m or s, or the pelvis direction in fresh locals (no change, or worse); the steering's up in t
-// (113, 7 left); and before 2026-12-07 (other source): f32 hint locals for the IK calls; lenSq for the first sum and
-// for both arms; `fwd` as a ternary or with the pos.z store moved; the pos.z store before dz; the clamps as MinF/MaxF
-// inlines or `>=` (variants/ has them).
+// (113, 7 left); the steering target in d or c with `d -= c` after the base (59 at best), the base read back from
+// the bone (215); and before 2026-12-07 (other source): f32 hint locals for the IK calls; lenSq for the first sum
+// and for both arms; `fwd` as a ternary or with the pos.z store moved; the pos.z store before dz; the clamps as
+// MinF/MaxF inlines or `>=` (variants/ has them).
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     Vec toHip;
     AnimData* anim;
     AnimTrack* track;
+    s32 bone;
     JetSki* jetSki;
     RiderJoint* joint;
     s32 skeleton;
@@ -431,16 +437,11 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
 
     // The steering column sits at the rider's rest offset and points at the handlebar joint, but always back and
     // never down
-    cx = jetSki->position.x + jetSki->upDir.x * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.x * RiderRestOffsets[jetSki->character][3].x;
-    dx = -4.0f * jetSki->upDir.x + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x + 0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.x) - cx;
-    slot->bones[BONE_STEERING_COLUMN].pos.x = cx;
-    cy = jetSki->position.y + jetSki->upDir.y * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.y * RiderRestOffsets[jetSki->character][3].x;
-    dy = -4.0f * jetSki->upDir.y + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y + 0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.y) - cy;
-    slot->bones[BONE_STEERING_COLUMN].pos.y = cy;
+    // TODO assignment inside expression, feels wrong (see above)
+    dx = -4.0f * jetSki->upDir.x + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x + 0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.x) - (slot->bones[BONE_STEERING_COLUMN].pos.x = jetSki->position.x + jetSki->upDir.x * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.x * RiderRestOffsets[jetSki->character][3].x);
+    dy = -4.0f * jetSki->upDir.y + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y + 0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.y) - (slot->bones[BONE_STEERING_COLUMN].pos.y = jetSki->position.y + jetSki->upDir.y * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.y * RiderRestOffsets[jetSki->character][3].x);
     upZ = jetSki->upDir.z;
-    cz = jetSki->position.z + upZ * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * RiderRestOffsets[jetSki->character][3].x;
-    dz = -4.0f * upZ + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + 0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - cz;
-    slot->bones[BONE_STEERING_COLUMN].pos.z = cz;
+    dz = -4.0f * upZ + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + 0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - (slot->bones[BONE_STEERING_COLUMN].pos.z = jetSki->position.z + upZ * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * RiderRestOffsets[jetSki->character][3].x);
     if ((t = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z) > -0.1f) {
         t = -0.1f;
     }
@@ -509,36 +510,36 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
         dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.x;
         dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.y;
         dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.z;
-        if ((t = dx * dx + dy * dy + dz * dz) > (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f) * (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f)) {
-            t = (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f) / sqrtf(t);
+        if (dx * dx + dy * dy + dz * dz > (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f) * (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f)) {
+            t = (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f) / sqrtf(dx * dx + dy * dy + dz * dz);
             slot->bones[BONE_LEFT_UPPER_ARM].pos.x = jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.x + t * dx;
             slot->bones[BONE_LEFT_UPPER_ARM].pos.y = jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.y + t * dy;
             slot->bones[BONE_LEFT_UPPER_ARM].pos.z = jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.z + t * dz;
-        } else if (t < DIMS.forearmLength * DIMS.forearmLength) {
-            t = DIMS.forearmLength / sqrtf(t);
+        } else if (dx * dx + dy * dy + dz * dz < DIMS.forearmLength * DIMS.forearmLength) {
+            t = DIMS.forearmLength / sqrtf(dx * dx + dy * dy + dz * dz);
             slot->bones[BONE_LEFT_UPPER_ARM].pos.x = jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.x + t * dx;
             slot->bones[BONE_LEFT_UPPER_ARM].pos.y = jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.y + t * dy;
             slot->bones[BONE_LEFT_UPPER_ARM].pos.z = jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.z + t * dz;
         }
-        dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.x;
-        dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.y;
-        dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.z;
-        if ((cx = dx * dx + dy * dy + dz * dz) > (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f) * (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f)) {
-            t = (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f) / sqrtf(cx);
-            slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.x + t * dx;
-            slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.y + t * dy;
-            slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.z + t * dz;
-        } else if (cx < DIMS.forearmLength * DIMS.forearmLength) {
-            t = DIMS.forearmLength / sqrtf(cx);
-            slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.x + t * dx;
-            slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.y + t * dy;
-            slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.z + t * dz;
+        vx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.x;
+        vy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.y;
+        vz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.z;
+        if (vx * vx + vy * vy + vz * vz > (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f) * (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f)) {
+            t = (DIMS.upperArmLength + (DIMS.handLength + DIMS.forearmLength) - 2.0f) / sqrtf(vx * vx + vy * vy + vz * vz);
+            slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.x + t * vx;
+            slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.y + t * vy;
+            slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.z + t * vz;
+        } else if (vx * vx + vy * vy + vz * vz < DIMS.forearmLength * DIMS.forearmLength) {
+            t = DIMS.forearmLength / sqrtf(vx * vx + vy * vy + vz * vz);
+            slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.x + t * vx;
+            slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.y + t * vy;
+            slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = jetSki->riderJoints[JOINT_RIGHT_FINGERS].targetPos.z + t * vz;
         }
         // The shoulders are kept apart, but with the length of the right upper arm to its target (see ../docs/maybe bugs.md)
         dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_LEFT_UPPER_ARM].pos.x;
         dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_LEFT_UPPER_ARM].pos.y;
         dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_LEFT_UPPER_ARM].pos.z;
-        t = DIMS.shoulderHalfWidth / sqrtf(cx);
+        t = DIMS.shoulderHalfWidth / sqrtf(vx * vx + vy * vy + vz * vz);
         dx *= t;
         dy *= t;
         dz *= t;
@@ -561,9 +562,9 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     up = toHip.x * jetSki->upDir.x + toHip.y * jetSki->upDir.y + toHip.z * jetSki->upDir.z;
     fwd = toHip.x * jetSki->forwardDir.x + toHip.y * jetSki->forwardDir.y + toHip.z * jetSki->forwardDir.z;
     if (up <= 0.1f || fwd >= -0.1f) {
-        for (i = 6; i <= 16; i++) {
-            track = anim->tracks[i];
-            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[12], &slot->bones[i]);
+        for (bone = BONE_PELVIS; bone <= BONE_RIGHT_UPPER_ARM; bone++) {
+            track = anim->tracks[bone];
+            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[12], &slot->bones[bone]);
         }
         VEC3_SET(jetSki->riderJoints[JOINT_PELVIS].targetPos, slot->bones[BONE_PELVIS].pos);
     }
@@ -697,8 +698,8 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     vx = jetSki->riderJoints[JOINT_LEFT_ANKLE].targetPos.x - slot->bones[BONE_LEFT_THIGH].pos.x;
     vy = jetSki->riderJoints[JOINT_LEFT_ANKLE].targetPos.y - slot->bones[BONE_LEFT_THIGH].pos.y;
     vz = jetSki->riderJoints[JOINT_LEFT_ANKLE].targetPos.z - slot->bones[BONE_LEFT_THIGH].pos.z;
-    if ((t = vx * vx + vy * vy + vz * vz) > (DIMS.thighLength + DIMS.shinLength - 2.0f) * (DIMS.thighLength + DIMS.shinLength - 2.0f)) {
-        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(t);
+    if (vx * vx + vy * vy + vz * vz > (DIMS.thighLength + DIMS.shinLength - 2.0f) * (DIMS.thighLength + DIMS.shinLength - 2.0f)) {
+        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(vx * vx + vy * vy + vz * vz);
         vx *= t;
         vy *= t;
         vz *= t;
@@ -709,8 +710,8 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     vx = jetSki->riderJoints[JOINT_RIGHT_ANKLE].targetPos.x - slot->bones[BONE_RIGHT_THIGH].pos.x;
     vy = jetSki->riderJoints[JOINT_RIGHT_ANKLE].targetPos.y - slot->bones[BONE_RIGHT_THIGH].pos.y;
     vz = jetSki->riderJoints[JOINT_RIGHT_ANKLE].targetPos.z - slot->bones[BONE_RIGHT_THIGH].pos.z;
-    if ((t = vx * vx + vy * vy + vz * vz) > (DIMS.thighLength + DIMS.shinLength - 2.0f) * (DIMS.thighLength + DIMS.shinLength - 2.0f)) {
-        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(t);
+    if (vx * vx + vy * vy + vz * vz > (DIMS.thighLength + DIMS.shinLength - 2.0f) * (DIMS.thighLength + DIMS.shinLength - 2.0f)) {
+        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(vx * vx + vy * vy + vz * vz);
         vx *= t;
         vy *= t;
         vz *= t;
