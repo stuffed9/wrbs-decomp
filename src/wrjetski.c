@@ -39,8 +39,6 @@
 #define SUBSTEPS 4
 #define KMH(x) (KMH_TO_UNITS(x) / SUBSTEPS)
 
-extern s16 GetUpMinFrames;
-extern s16 TrickStickWindowFrames;
 
 #include "wrjetskiData.h"
 

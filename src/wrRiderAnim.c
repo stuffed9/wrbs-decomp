@@ -19,8 +19,6 @@
 // The rider's animation state: the reset when a race starts, the per-frame sampling and blending of the
 // current and next animations, the crash checks and the animation picked when the race ends.
 
-extern const u32 NoCrashFramesAfterImpactMaybe;
-extern const f32 JetSkiHitCrashMinKmh; // 40.0f: the speed in km/h above which a hit by another jetski crashes
 
 // TipOverMinUpY, TriggerTipOverMinUpY, StandingFallMinUpY and BackwardsFallMinUpY are indexed here by playerId,
 // though they hold 8 values like the [character] tables.

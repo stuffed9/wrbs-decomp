@@ -1,6 +1,6 @@
 # Headers and SDK sources
 
-Where the SDK headers come from, which ref to take each SDK file from, generated headers, dtk symbol quirks.
+Where the SDK headers come from, which ref to take each SDK file from, the struct headers, dtk symbol quirks.
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
 ## Headers
@@ -11,18 +11,10 @@ The game links SDK code that the 2001-05 SDK doesn't always match exactly, so a 
 Game copies of SDK code exist: quickView's `UnpackTexPalette` is texPalette.c's static one, exported.
 
 `include/wr/jetski.h` is the shared `JetSki` and its nested structs (`HullPoint`, `PlayerInput`, `RiderAnim`...).
-It is generated from the Ghidra "Export C header" file by `tools/ghidra_header_to_c.py` (see its docstring): re-export from Ghidra and rerun it, don't edit the header by hand.
-The script fails when an offset differs from what the compiler would compute, and it writes a C file of `offsetof` checks.
+It and `animal.h`, `buoy.h`, `camera.h`, `coursecollision.h`, `cpuracerstate.h`, `racecontext.h`, `replayghost.h`, `staticcollision.h` (the wall and terrain grids of the .env file), `wavezone.h` and `weatherparams.h` were first generated from Ghidra's export, but they now stand on their own: edit them by hand like every other header.
+Each ends with a `SizeCheck` typedef that fails to compile when the struct's size changes.
+Where they differ from Ghidra or `../headers/types/`, the header is usually newer.
 Ghidra's field types can be wrong where the code proves otherwise: `dolphinMode` was `short` but the game loads it with `lhz`.
-Fix such a type in Ghidra, then re-export, so that the header never needs hand edits.
-`include/wr/camera.h` is generated the same way from `headers/camera.h` (`--config camera`).
-`include/wr/weatherparams.h` is generated from `headers/all_USE_GREP.h` (`--config weatherparams`).
-`include/wr/cpuracerstate.h` is generated the same way (`--config cpuracerstate`).
-`include/wr/coursecollision.h` is generated the same way (`--config coursecollision`).
-`include/wr/staticcollision.h` (the wall and terrain grids of the .env file), `include/wr/wavezone.h` and `include/wr/animal.h` are generated the same way (`--config staticcollision`, `wavezone`, `animal`).
-`headers/all_USE_GREP.h` is written by the Ghidra script `ExportTypesForDecomp.py` (in the user's `ghidra_scripts`), together with `headers/types/`, from the types selected in the Data Type Manager.
-It can fall behind Ghidra: regenerate an existing header first and check that it comes out unchanged before trusting the export, and when a field is changed in Ghidra, make the same change in the export (or re-export).
-`gamekind.h`, `sprite.h`, `scene.h`, `filecontents.h`, `timerecord.h`, `breakable.h` and `quickview.h` in `include/wr/` are written by hand, because they are small or because the generator doesn't handle their unions.
 Put a struct that more than one TU uses in `include/wr/`, not in the `.c` files.
 To check a header change, rebuild the TUs that include it and compare the `.o` files byte for byte against a build from before the change.
 - **`sqrtf` and `sqrt` use literals, not `static const double`s.**
@@ -48,7 +40,8 @@ The global variables that more than one TU uses are declared `extern` in the hea
 The owner is the TU whose sections hold the object in `config/GWRE01/splits.txt`.
 Where the `.sdata` and `.sbss` aren't split, it is the TU between the neighbouring objects whose owners are known, in link order: `CourseId`, `NumHumanPlayers`, `NextGameState` and `pRenderMode` open wrMain.c's small data, though wrMain.c doesn't use all of them.
 A variable that only its own TU uses stays a local `extern` there until the TU defines it.
-So does one whose owner the layout can't tell, in a gap between two splits (`GetUpMinFrames`, `TrickStickWindowFrames`, `SoundTestCheatEnabled`, `StartLineCollisionInfoPerCourse`...).
+So does one whose owner the layout can't tell, in a gap between two splits (`StartLineCollisionInfoPerCourse`, `UnusedRainFlagMaybe`).
+Where the layout leaves a choice of TUs, the user chose by meaning (2026-12-10): `NoCrashFramesAfterImpactMaybe` and `JetSkiHitCrashMinKmh` are wrjetski's (wrBreakable or wrjetski), `GetUpMinFrames`, `GetUpForceFrames` and `TrickStickWindowFrames` wrRider's (wrRider to wrRiderReward), `lbl_805B0F00` wrRiderPose's (wrRiderPose to wrRiderStuntPose), and `SoundTestCheatEnabled` and `SoundTestCheatCharacter` wrSndArchive's (wrSndArchive to wrMusic; the cheat plays a mocking race engineer voice).
 - **An object of 8 bytes or less in `.data`, `.bss` or `.rodata` is declared without its first dimension** (`extern s16 PlayerCamOverrideMaybe[];`): with its size, MWCC addresses it through r13 and the link fails (see data-and-sections.md).
 - **Where the TUs' local `extern`s disagreed on signedness, the header has the type that compiles every TU to the same code**, and the definition was changed to it where the TU's own code doesn't care.
   Seen here: `ButtonDownBitfield` is `s32` (wrMainMenu, wrTutorial, wrResult and wrAudioVisualizer compare it signed, and wrMain's definition was `u32`), `RaceTimerHeld` `s8` (`extsb.` in wrRaceLogic), `StartCountdownFramesLeftMaybe` `s32` (wrStatus), `GameStateFrameCounter` `u32`, `WallHitPredictedAhead` and `StrongwaterKeepWindowBroken` `s8`, `SoundVolumeCurve` `u8`, `SfxNumGroupNames` `s32`.

@@ -42,7 +42,6 @@ typedef struct DgnFile {
     DgnFileEntry entries[1]; // 0x4
 } DgnFile;
 
-extern u8 SoundTestCheatEnabled;
 extern const f32 lbl_80693650; // 0.4f
 extern const f32 lbl_80693654; // 1.0f
 

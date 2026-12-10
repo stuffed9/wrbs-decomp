@@ -10,14 +10,11 @@
 #include <wr/wrRaceLogic.h>
 #include <wr/wrRider.h>
 #include <wr/wrRiderCpu.h>
+#include <wr/wrRiderPose.h>
 #include <wr/wrWater.h>
 
 // The rider state machine of the computer-controlled riders: the sibling of wrRiderPlayer.c.
 
-extern const u32 NoCrashFramesAfterImpactMaybe;
-extern s32 lbl_805B0F00[8];
-extern s16 GetUpMinFrames;
-extern s16 GetUpForceFrames[4];
 
 void InitRiderStateCpu(JetSki* jetSki, s32 playerId);
 void SetRiderStateCpu(JetSki* jetSki, s32 state);

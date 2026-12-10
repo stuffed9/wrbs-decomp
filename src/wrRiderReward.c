@@ -10,13 +10,13 @@
 #include <wr/wrRace.h>
 #include <wr/wrRaceLogic.h>
 #include <wr/wrRider.h>
+#include <wr/wrRiderPose.h>
 #include <wr/wrRiderReward.h>
 
 // The rider state machine of the reward scene (the podium after a championship): the sibling of
 // wrRiderPlayer.c and wrRiderCpu.c.
 
 extern s32 SomeRandomVal;
-extern s32 lbl_805B0F00[8];
 
 // The sideways push on hull points 0 and 2 during the winner's stunt at the end of the scene, and the damping of
 // their velocity, for [CourseDifficulty]

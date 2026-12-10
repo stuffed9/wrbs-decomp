@@ -9,4 +9,6 @@
 void InitRiderBobMaybe(s32 playerId);
 void BuildRegularPose(s32 playerId, PoseSlot* slot);
 
+extern s32 lbl_805B0F00[8];
+
 #endif // WR_WRRIDERPOSE_H

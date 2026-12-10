@@ -7,6 +7,7 @@
 #include <wr/wrjetski.h>
 #include <wr/wrMain.h>
 #include <wr/wrMath.h>
+#include <wr/wrSndArchive.h>
 #include <wr/wrSound.h>
 
 // The visualizer of the sound test screen: draws the audio captured from the AI DMA into a C8 texture.
@@ -53,8 +54,6 @@ u8 SoundTestCheatProgress;
 VisualizerState* AudioVisualizerState;
 static f32 Pi = 3.14159f;
 
-extern u8 SoundTestCheatEnabled;
-extern u8 SoundTestCheatCharacter;
 
 #define VIS_ABS(x) ((x) >= 0 ? (x) : -(x))
 

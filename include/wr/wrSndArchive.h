@@ -14,5 +14,7 @@ void* LoadSndFile(char* name, u32* outSize, s32 useCurrHeap);
 void* LoadSndFileAsync(char* name, u32* outSize, s32 useCurrHeap, DVDCallback callback, s32 prio);
 
 extern DVDFileInfo SoundEffectsDVDFileInfo;
+extern u8 SoundTestCheatEnabled;
+extern u8 SoundTestCheatCharacter;
 
 #endif // WR_WRSNDARCHIVE_H

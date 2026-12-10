@@ -81,8 +81,6 @@ extern s32 CurSoundStateStackIdx;
 extern volatile s32 NumPendingSoundGroupLoads;
 extern volatile s32 SoundGroupLoadsInFlight;
 extern s32 SoundStackDepth;
-extern u8 SoundTestCheatCharacter;
-extern u8 SoundTestCheatEnabled;
 extern s32 lbl_80691288;
 extern u8* lbl_8069128C;
 

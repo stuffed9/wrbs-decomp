@@ -24,6 +24,7 @@
 #include <wr/wrAudioVisualizer.h>
 #include <wr/wrMusic.h>
 #include <wr/wrSaveData.h>
+#include <wr/wrSndArchive.h>
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
 #include <wr/wrStream.h>
@@ -153,7 +154,6 @@ extern u32 ChampionshipCareerPoints[4];
 extern s16 CharCourseSlideTransition;
 extern s32 CourseMenuHeapFree;
 extern void* FrameBufCopy;
-extern u8 SoundTestCheatEnabled;
 extern s16 CharSelectCursor;
 extern s32 CharSelectMusicDelay;
 extern s8 SmthTopSpeedPoints[5];
@@ -167,7 +167,6 @@ extern s16 GhostPromptYes; // its answer, copied to IsGhostDataLoadedMaybe
 extern f32 lbl_80691748;
 extern const s16 ChampionshipPointsPerRank[10];
 extern const s16 ChampionshipQualifyingPoints[3][8];
-extern u8 SoundTestCheatCharacter;
 extern s32 ChampionshipScore[8];
 extern s32 ChampionshipRaceTimes[8];
 extern s16 ChampionshipWon;

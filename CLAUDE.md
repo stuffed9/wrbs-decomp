@@ -124,7 +124,6 @@ Add to the matching topic file when you find a new pattern, and mark where the f
 If a file uses structs, look the type up in `../headers/types/<Name>.h`: one file per Ghidra struct, union and enum, with exact offsets, its size, and what it uses and is used by.
 `../headers/types/INDEX.md` lists every type with its size and Ghidra's description, to find one by meaning or size.
 The user regenerates both every few days with the Ghidra script `ExportTypesForDecomp.py`, so for a type that changed since then, or one that isn't there, ask Ghidra through the MCP.
-To turn a Ghidra struct into a project header in `include/wr/`, run `tools/ghidra_header_to_c.py` on `../headers/all_USE_GREP.h` (see `docs/matching/headers-and-sdk.md`).
 
 Build with `../venv/Scripts/ninja.exe` and use `../venv/Scripts/python.exe` for the tools.
 The user doesn't run objdiff or work in the tree at the same time, so you can use git freely, and you must run the diffs yourself.

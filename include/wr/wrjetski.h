@@ -30,5 +30,7 @@ extern JetSki JetSkis[MAX_RACERS];
 extern s16 IsMeterTurboActive[MAX_RACERS];
 extern s32 RacePhaseMaybe;
 extern s32 NumCharactersInRace;
+extern const u32 NoCrashFramesAfterImpactMaybe;
+extern const f32 JetSkiHitCrashMinKmh; // 40.0f: the speed in km/h above which a hit by another jetski crashes
 
 #endif // WR_WRJETSKI_H

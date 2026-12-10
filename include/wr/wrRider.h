@@ -64,6 +64,9 @@ extern u16 RiderAnimEventFrames[8][21]; // the animation event frames, for [char
 extern DVDFileInfo AnimalsAllHeaderFileInfo;
 extern AnimFrame DolphinSaddleFrame; // the dolphin's frame that the body follows, set by the dolphin's drawing
 extern AnimFrame DolphinGripFrame; // the dolphin's frame that the hands hold
+extern s16 TrickStickWindowFrames;
+extern s16 GetUpMinFrames;
+extern s16 GetUpForceFrames[4];
 extern const f32 AirTrickMinRiseSpeed;
 extern const s32 AirTrickMinFramesInAir;
 extern const s32 AirTrickMinHeight;

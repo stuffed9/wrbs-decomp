@@ -14,19 +14,14 @@
 #include <wr/wrRainDroplets.h>
 #include <wr/wrRider.h>
 #include <wr/wrRiderPlayer.h>
+#include <wr/wrRiderPose.h>
 #include <wr/wrWater.h>
 
 // The rider state machine of the human players: riding, the start pose, falling off, crashing, getting
 // back on, and the animations played in each state.
 
-extern const u32 NoCrashFramesAfterImpactMaybe;
-extern s32 lbl_805B0F00[8];
 extern s16 TrickStickCirclesCW;
 extern s16 TrickStickCirclesCCW;
-extern s16 TrickStickWindowFrames;
-extern s16 GetUpMinFrames;
-extern s16 GetUpForceFrames[4];
-extern const f32 JetSkiHitCrashMinKmh;
 
 void InitRiderStatePlayer(JetSki* jetSki, s32 playerId);
 void SetRiderStatePlayer(JetSki* jetSki, s32 state);

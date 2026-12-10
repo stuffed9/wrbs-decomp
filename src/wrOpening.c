@@ -19,6 +19,7 @@
 #include <wr/wrRace.h>
 #include <wr/wrRaceLogic.h>
 #include <wr/wrReplay.h>
+#include <wr/wrSndArchive.h>
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
 #include <wr/wrStream.h>
@@ -33,7 +34,6 @@ typedef struct VoiceLineRange {
 } VoiceLineRange;
 
 extern s32 lbl_8069072C;
-extern u8 SoundTestCheatEnabled;
 
 // First voice line for each course; the line is picked from two
 static const u8 OpeningCourseLines[10] = { 0, 2, 4, 14, 6, 0, 10, 8, 12 };
