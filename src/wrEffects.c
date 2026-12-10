@@ -1149,7 +1149,7 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 // `WidenNozzleTriangle` inline (with `i` or a `JetSki*`).
 // p1.x, p0.x, p2.x is the order MWCC loads `p2.x + (p1.x - p0.x) - p0.x` in (inner subtraction first), as if the
 // first expression read verts itself; the nine widenings computed from verts into p0..p2 first, then added, are
-// worse (196).
+// worse (196). `p1.x - p0.x + p2.x - p0.x` (the two edges) gives the same bytes; kept as is for the ledger.
 // 2026-12-07: the copies with p0.x last (p0.y, p0.z, p1, p2, p0.x) load p1.x first and leave no instruction wrong
 // (99/0), but no one writes that order, and it moves the constants' callee-saved registers; of the 72 copy orders
 // by vertex or by component with the components in any order, the best is p0 as y, x, z (99/2).
@@ -1168,6 +1168,14 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 // most of the block's registers, but spills six of them and computes the last one above the block cut, unlike the original.
 // The colours written as a loop over the 3 vertices give the same code and take 1 to 3 of the 5 dead words (v reused
 // as its counter: 1, a new s16 k: 2, an s32 k: 3); the vertex update as a loop too changes the GPR spills (143/4).
+// 2026-12-10: the block of the copies and widening is scheduled once (nothing in it is removed after scheduling),
+// and the second run replayed with the original's registers on our order moves many of its instructions, so the
+// original's order is a first-run one: its code generation emitted the p1.x load before the p0.x one (a full tie).
+// Nine f32 copies with x0 declared and copied last: 97/0; tried and worse: the segment loop as an inline helper
+// (187/9, its GPRs change), the widening as an inline taking the three `Vec`s by value (215/141), struct copies
+// (216/143), spread as a ternary (233/86); no change: the four f32 locals in any order, the 0.6f term first.
+// --bands on this source: 77 values wrong, the best renumbering within the bands leaves 49 (many codegen temps of
+// the widening move), so the graph or the kinds differ, not just the declaration order.
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
 // back along the tube with its velocity, and a new segment starts at the nozzle.
 void UpdateJetSkiNozzleJet(void) {
