@@ -25,6 +25,8 @@ void AddJetSkiSpecularStageBodyOther(s32 stage, s32 texCoord, s32 texMap);
 void AddJetSkiSpecularStageBody(s32 stage, s32 texCoord, s32 texMap);
 void LoadMenuJetSkiIfNeeded(void);
 void FreeCharacterSelectRiderDataMaybe(void);
+void DrawMenuJetSki(void);
+void UpdateMenuJetSki(void);
 void LoadMenuJetSkiModel(void);
 void FreePlayer1RiderModel(void);
 void InitMenuJetSki(void);

@@ -58,7 +58,6 @@ void InitJetSkiModelsMultiOrReward(void);
 void ReadJetSkiSkinARAM(u8* skin, s32 playerIdx);
 void initJetDolphin(void);
 void UpdateDolphinModeAnim(void);
-void UpdateMenuJetSki(void);
 
 #define M_PI 3.14159265358979323846
 

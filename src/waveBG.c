@@ -5,7 +5,9 @@
 #include <wr/gamestate.h>
 #include <string.h>
 #include <wr/debugprint.h>
+#include <wr/quickview.h>
 #include <wr/soundstack.h>
+#include <wr/wave.h>
 #include <wr/waveBG.h>
 #include <wr/wrMain.h>
 #include <wr/wrMath.h>
