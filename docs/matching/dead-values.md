@@ -41,6 +41,8 @@ From refs/mwcc; each rule was checked in the source.
   A dead `Table[load]` keeps the inner load to the backend, where a dead plain load (`WeatherForecast[race];`, `s->field;`) leaves only the index CSE or nothing.
   The read must use the value itself, not an address that a CSE already holds: `JetSkis[playerId].character;` changed nothing in BuildHandstandPose.
 - **Not**: a plain local as the argument (`("%f", dx)`), a volatile read (it changed FadeOutMusic's `Music.state;`, 0 to 4), `diff;`, `diff = diff;`, `if (playerId) {}` in a loop.
+- **A cast of a float local to `f64` keeps the read and leaves no code**, where the plain local is dropped and `(int)` leaves an `fctiwz`: `DEBUG_PRINT("perp %f %f %f d %f %f %f\n", (f64)perpX, ...)` matched SolveHandlebarPoleJointsMaybe (65 masked wrong lines to 0), and `(f32)` casts did the same.
+  A print of the test's own sum, `dx * perpX + dy * perpY + dz * perpZ`, changed nothing there (65).
 - **A float cast can stay as real code**: `(int)` of a float local leaves an `fctiwz` and a `stfd` (FFTStereo's `(int)toSinIdx`, 66 to 28 masked wrong lines but 4 to 6 with registers masked).
   Check the diff of a float cast for added instructions before trusting its score.
   `(int)track` and `(void)track` on an `s32` did the same in BuildStandingPose (152 to 94).

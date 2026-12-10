@@ -91,7 +91,7 @@ From `Scheduler.c`, `MachineSimulation603.c` and `PCodeInfo.c` in refs/mwcc, che
   Seen here: UpdateJetSkiSprayParticles' screen box block matched with registers masked once the view `x` was computed between `halfW` and `halfH`, and the projected `y` before `sx` (108 masked wrong lines to 64, 71 to 27 with registers masked).
 - **A real tie is fixable from the source**: in DrawMiniMap the pick is by generation order, but the front end puts the cheaper operand of `+` on the left and code generation evaluates the left operand first, so the half size always comes before the product in one expression (see [compiler-facts.md](compiler-facts.md)); its match put the subtraction into the target variable in an earlier statement (see [scheduling-spellings.md](scheduling-spellings.md)).
   The test: when a tie went to the right operand of a product in the original but the instruction still reads the left one first, the left operand was a variable set before, not an expression.
-  Seen in SolveHandlebarPoleJointsMaybe, where each `fmuls` reads the handlebar offset first but the original issues the cross-product term's `fsubs` first (not solved; its `TODO` lists what was tried).
+  Seen in SolveHandlebarPoleJointsMaybe, where each `fmuls` reads the handlebar offset first but the original issues the cross-product term's `fsubs` first: both were locals set before the `if`, the cross product first, and a print that read both kept them out of the test (the first pass of expression propagation skips a local read twice in its block, see [regalloc-named-locals.md](regalloc-named-locals.md)).
   The exception is `emit_binary_fpr_instruction`'s: it evaluates the right operand first when that holds a call.
   An inline helper with the right operands as its arguments and the left ones in its body does generate the right ones first, but each expression argument leaves a frame slot (see [stack-frame-inlines.md](stack-frame-inlines.md)): 0x18 more frame for two dot products in SolveHandlebarPoleJointsMaybe.
 - **A store's address can't be generated before its value's load in one statement**: `generate_assignment` (`InstrSelection.c`) generates the right side of an integer store first.
@@ -138,7 +138,6 @@ From `Scheduler.c`, `MachineSimulation603.c` and `PCodeInfo.c` in refs/mwcc, che
 
 Each function's `TODO` lists what was tried.
 
-- SolveHandlebarPoleJointsMaybe: the products of a vector propagated into an `if` tie with the subtractions of `dx`/`dy`/`dz` from earlier statements, and the original generated the products first; ours issues the subtractions earlier, which shortens the life of the loads they read, so every float register moves.
 - SetMaterialTevStages: the original's graph needs the `env` chain one longer; for a 32-bit value there is no conversion that the peephole removes, only a copy that coalesces.
 - DrawChampionshipDayWeatherTableFadeIn and FadeOut: the address of the three `DayTableFirst*Y` entries needs one more neighbour after the spill round; `mwcc_whatif.py --greedy` gives every register with two first-pass picks reversed, one over the 9-cycle `GameKind` chain of the merged preheader, so the original's first pass had a node or edge that the final code doesn't show.
 - WaveLinearizeTexData: a store's address before its value's load (above).

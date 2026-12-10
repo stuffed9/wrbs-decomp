@@ -2,6 +2,7 @@
 #include <placeholder.h>
 #include <libc/math.h>
 #include <libc/string.h>
+#include <wr/debugprint.h>
 #include <wr/jetski.h>
 #include <wr/racecontext.h>
 #include <wr/rideranim.h>
@@ -694,56 +695,34 @@ static void RaiseCrouchDip(JetSki* jetSki) {
     jetSki->crouchDipFactor = (jetSki->crouchDipFactor += 0.01f) > 1.0f ? 1.0f : jetSki->crouchDipFactor;
 }
 
-// TODO: 66 lines left with symbols masked, float registers only (0 with registers masked). The handlebar's offset from
-// the steering column is written out in the two conditions, as perp was before, because the original generates the
-// perp products before the offset (mwcc_sched: ties that go to the one generated first); dx/dy/dz assigned before the
-// `if` gave 72 (7 with registers masked) and the frame had three slots for perp. The original keeps the column's x/y
-// in f0/f1 and its z in f27, colX/colZ in f28/f29; ours puts the column's x/y in f28/f29. mwcc_explain: the column
-// loads are IR CSE temps coloured late (#193 of 215) and no declaration order gives them (sideX, sideY, sideZ is the best).
-// mwcc_whatif --greedy reaches 59 (3 with registers masked) by computing the y and z offsets again in the inner
-// `if` and two scheduler ties. Also tried with this form: the terms of the condition in other orders (worse
-// structure), each product's operands swapped (same code), dx/dy/dz assigned at the top of both branches (same
-// code), col inline in side, Vec* or RiderJoint* locals for the joints, f32 locals for the column, every order of the
-// col/dir/side statements (3000 sampled, best 68 with worse structure), rewrite_search. Assigning dx/dy/dz inside the
-// condition gives 59 (named locals give the offsets the original's f0-f2) but is a fakematch.
-// The registers follow from the condition's six fsubs (the perp terms and the offsets), which ours issues offset
-// first: mwcc_sched finds only scheduler ties, which the original won with each perp before its offset. But each
-// fmuls reads the offset first, and code generation evaluates the left operand first (emit_binary_fpr_instruction)
-// after optimizecomm put the cheaper offset on the left, so in one expression the offset is always generated
-// first, in every spelling above (the fakematch too). So the original's offsets were probably variables set after
-// the perp terms; perp then offset locals before the `if` give 83 (13 masked), and every order of those and the side
-// statements (3000 sampled) at best 72 (7 masked). Also tried: the three terms of the sum in every order, with
-// and without parentheses (63 at best, 2 masked); perp locals with the offset written out (79, 10 masked).
-// The original issues perp.y, d.y, perp.x, d.x, perp.z, d.z (ours d.x, perp.x, d.y, perp.y, d.z, perp.z); the masked count can't
-// see it, as every one is an fsubs. A static inline dot product with perp as arguments and the offset in its body
-// (assigning its parameters or not, or Dot3(d, perp) with either argument order) does generate each perp first, but
-// each expression argument leaves a frame slot (0x58 against 0x40, 80 wrong lines). perp then d locals: the perp
-// statements are forward-propagated into the condition, so d is generated first again (83); perp stored in colX/colY/colZ
-// gives 67. Code generation evaluates the right operand first only when it holds a call
-// (emit_binary_fpr_instruction), so with d on the left of each fmuls, as in the original, perp must be computed
-// before the condition in statements that aren't propagated into it.
-// A fresh rewrite from the asm alone (2026-12-08) computed the same, with perp in locals and dx/dy/dz before the
-// `if` (72, 7 with registers masked, as above); its names are used here. perp split into `=` and `-=` statements,
-// with dx/dy/dz after them, gives 65 (0 masked) and asm_equiv proves it EQUIVALENT: perp is computed in statements
-// that aren't propagated into the test, but the split is a fakematch (in the ledger, with the rewrite).
+// TODO: the print is a guess, and may be a fakematch. The original reads perp and d once more before the test, so the
+// first pass of the IR's expression propagation leaves them in their statements and the cross product is generated
+// before the offset; a print of bare locals is dropped, hence the casts. Without it, 65 wrong lines (13 with
+// registers masked); printing perp alone, 19 (registers only).
 void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     f32 dot;
-    f32 len;
     f32 k;
-    f32 dy;
     f32 dx;
+    f32 dy;
     f32 dz;
+    f32 colX;
+    f32 colY;
+    f32 colZ;
+    f32 pivotX;
+    f32 pivotY;
+    f32 pivotZ;
     f32 sideX;
     f32 sideY;
     f32 sideZ;
     f32 dirX;
     f32 dirY;
     f32 dirZ;
-    f32 colZ;
-    f32 colY;
-    f32 colX;
+    f32 len;
+    f32 perpX;
+    f32 perpY;
+    f32 perpZ;
 
     jetSki->riderJoints[JOINT_JETSKI].pos = jetSki->riderJoints[JOINT_JETSKI].targetPos;
     jetSki->riderJoints[JOINT_JETSKI_FRONT].pos = jetSki->riderJoints[JOINT_JETSKI_FRONT].targetPos;
@@ -775,39 +754,43 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     }
 
     if (jetSki->simulateHandlebar != 0) {
-        colX = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x - jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.x;
-        colY = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y - jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.y;
-        colZ = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z - jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.z;
+        pivotX = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;
+        pivotY = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;
+        pivotZ = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;
+        colX = pivotX - jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.x;
+        colY = pivotY - jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.y;
+        colZ = pivotZ - jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.z;
         dirX = jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.x - jetSki->riderJoints[JOINT_JETSKI].pos.x;
         dirY = jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y;
         dirZ = jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.z - jetSki->riderJoints[JOINT_JETSKI].pos.z;
         sideX = colY * dirZ - colZ * dirY;
         sideY = colZ * dirX - colX * dirZ;
         sideZ = colX * dirY - colY * dirX;
-        if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * (dirY * sideZ - dirZ * sideY) +
-                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * (dirZ * sideX - dirX * sideZ) +
-                (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * (dirX * sideY - dirY * sideX) <
-            0.0f) {
-            if ((jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x) * dirX +
-                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y) * dirY +
-                    (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z) * dirZ <
-                0.0f) {
+        perpX = dirY * sideZ - dirZ * sideY;
+        perpY = dirZ * sideX - dirX * sideZ;
+        perpZ = dirX * sideY - dirY * sideX;
+        dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - pivotX;
+        dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - pivotY;
+        dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - pivotZ;
+        DEBUG_PRINT("perp %f %f %f d %f %f %f\n", (f64)perpX, (f64)perpY, (f64)perpZ, (f64)dx, (f64)dy, (f64)dz);
+        if (dx * perpX + dy * perpY + dz * perpZ < 0.0f) {
+            if (dx * dirX + dy * dirY + dz * dirZ < 0.0f) {
                 len = -RiderSkeletonDims.dims[skeleton].steeringColumnLength;
             } else {
                 len = RiderSkeletonDims.dims[skeleton].steeringColumnLength;
             }
         } else {
-            dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;
-            dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;
-            dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;
             len = 1.0f / sqrtf(sideX * sideX + sideY * sideY + sideZ * sideZ);
             sideX *= len;
             sideY *= len;
             sideZ *= len;
             dot = dx * sideX + dy * sideY + dz * sideZ;
-            jetSki->riderJoints[JOINT_HANDLEBAR].pos.x = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x + (dx - dot * sideX);
-            jetSki->riderJoints[JOINT_HANDLEBAR].pos.y = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y + (dy - dot * sideY);
-            jetSki->riderJoints[JOINT_HANDLEBAR].pos.z = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z + (dz - dot * sideZ);
+            dx -= dot * sideX;
+            dy -= dot * sideY;
+            dz -= dot * sideZ;
+            jetSki->riderJoints[JOINT_HANDLEBAR].pos.x = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x + dx;
+            jetSki->riderJoints[JOINT_HANDLEBAR].pos.y = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y + dy;
+            jetSki->riderJoints[JOINT_HANDLEBAR].pos.z = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z + dz;
             dirX = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;
             dirY = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;
             dirZ = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;
