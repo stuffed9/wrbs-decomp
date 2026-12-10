@@ -183,6 +183,17 @@ Mtx CurViewMtx;
 // matches every US instruction (variants/wrMain/main.py, cseoff_local_straight); without the pragma the
 // local changes nothing. CSE off for the whole file breaks WaveRaceHWInit, HandleDiscError and others,
 // a volatile NextGameState breaks RunGameState, and no -O level turns CSE off (all from 2 up have it).
+// #pragma global_optimizer off (no IR optimizer at all, as melee's lbsnap.c has under MUST_MATCH) with the
+// same local also gives every US instruction (globaloptoff_local_straight), so it is no better evidence.
+// Both still need the local that only the straight cases read, a fakematch by CLAUDE.md's rules.
+// Also tried (2026-12-10), no change: the switch on a u32 or GameState local or on a cast (the IR CSE
+// compares trees with is_typesame, and a load keeps its object's type), a block-scope extern
+// NextGameState, a cast lvalue (void*)GameStateDrawFunc = (folded like *&x), the Current store in both
+// branches (11/5), a one-trip loop around the if, and dead guards around a call before the use (if (0),
+// while (0), a static const flag: each IR pass removes unreachable blocks before its CSE, and -O4's
+// second pass would redo a CSE that the first missed). if (RaceStateDraw == NULL) is folded by neither
+// the IR nor the back end (35/10). The permuter (8 minutes) found only logic changes: RunGameState moved,
+// and REPLAY storing a local that is never set.
 void main(void) {
     BootInit();
     WaveRaceHWInit();
