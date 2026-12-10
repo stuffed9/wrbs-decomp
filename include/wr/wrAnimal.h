@@ -4,6 +4,9 @@
 // Functions of wrAnimal.c.
 
 #include <dolphin.h>
+#include <wr/animal.h>
+#include <wr/coursecollision.h>
+#include <wr/qvstruct.h>
 
 typedef struct GeomStruct GeomStruct;
 typedef struct FileContents FileContents;
@@ -21,5 +24,16 @@ void InitAnimals(void);
 void InitAndLoadAnimals(void);
 void FreeAnimals(void);
 void DrawAnimalReflections(void);
+
+extern AnimalStruct Animals[];
+extern WorldOBB AnimalOBBs[];
+extern AnimalPrism AnimalPrisms[];
+extern QvStruct AnimalQvStructArray[];
+extern u8 AnyAnimalOBBIsRamp;
+extern AnimalDefinition* AnimalDefinitions;
+extern s16 NumAnimals;
+extern s16 NumAnimalPrisms;
+extern s16 NumAnimalOBBs;
+extern u32 AnimalsAllFileSize; // the size of Animal/Animals.all
 
 #endif // WR_WRANIMAL_H

@@ -24,4 +24,6 @@ void InitWindowViewportsAndScissors(void);
 void SelectWindowViewportTable(void);
 void SetupWindowViewportAndCamera(void);
 
+extern WindowViewport* CurWindowViewports;
+
 #endif // WR_WRVIEWPORT_H

@@ -5,32 +5,19 @@
 #include <wr/racecontext.h>
 #include <wr/rideranim.h>
 #include <wr/wrAnim.h>
+#include <wr/wrjetski.h>
+#include <wr/wrRace.h>
 #include <wr/wrRaceLogic.h>
 #include <wr/wrRider.h>
 #include <wr/wrRiderCpu.h>
+#include <wr/wrWater.h>
 
 // The rider state machine of the computer-controlled riders: the sibling of wrRiderPlayer.c.
 
-extern RaceContext RaceContexts[];
-
-extern s16 RaceControlModeMaybe;
-extern s16 CurrentWaterLevel;
-extern f32 ImpactThresholdsYellowRedBuoysAndBreakables[];
-extern f32 ImpactThresholdsCourseOutBuoys[];
-extern f32 ImpactThresholdsOtherJetSkis[];
-extern f32 ImpactThresholdsWalls[];
-extern f32 ImpactThresholdsRampsMaybe[];
-extern f32 ImpactThresholdsCourseGroundMaybe[];
 extern const u32 NoCrashFramesAfterImpactMaybe;
-extern u16 RiderAnimEventFrames[8][21]; // the animation event frames, for [character]
-extern f32 lbl_802BCA00[2][8];
-extern const f32 WetTipOverMinUpY[8];
 extern s32 lbl_805B0F00[8];
 extern s16 GetUpMinFrames;
 extern s16 GetUpForceFrames[4];
-extern const f32 OvertakeWaveWaitFrames;
-extern const f32 OvertakeWaveMaxSideSlip;
-extern const f32 DodgeMaxSideSlip;
 
 void InitRiderStateCpu(JetSki* jetSki, s32 playerId);
 void SetRiderStateCpu(JetSki* jetSki, s32 state);

@@ -12,4 +12,6 @@ void RewardStateDraw(void);
 void RewardOverlayInit(void);
 void RewardOverlayDraw(void);
 
+extern u8 NewBestChampRank;
+
 #endif // WR_WRREWARD_H

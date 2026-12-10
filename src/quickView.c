@@ -6,12 +6,9 @@
 #include <wr/binView.h>
 #include <wr/editMesh.h>
 #include <wr/ptclObj.h>
+#include <wr/wrMain.h>
 
 // QuickView: loads and draws scenes (models) made of GeomStruct objects, with their texture palette.
-
-extern TEXPalettePtr CurTexPalette;
-extern Scene* CurScenePtr;
-extern Mtx CurViewMtx;
 
 GXTexCoordID TexCoordIds[8] = {
     GX_TEXCOORD0, GX_TEXCOORD1, GX_TEXCOORD2, GX_TEXCOORD3,

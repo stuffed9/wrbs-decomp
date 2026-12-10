@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
+#include <wr/binView.h>
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
 #include <wr/scene.h>
@@ -7,26 +8,18 @@
 #include <wr/quickview.h>
 #include <wr/editMesh.h>
 #include <wr/waveDraw.h>
+#include <wr/wrjetski.h>
+#include <wr/wrjetskidraw.h>
 #include <wr/wrMain.h>
 #include <wr/wrjetskishadow.h>
+#include <wr/wrRace.h>
+#include <wr/wrWeather.h>
 
 // Despite the file name, this is not a shadow: it renders player 1's jetski and rider, mirrored,
 // into a texture (JetSkiShadowTexData) that the water draws as the jetski's reflection
 // (SetupJetSkiShadowDraw, DrawJetSkiShadow). Its error message says "REFLECTION TEXTURE".
 
 #define FALLEN 31 // RiderAnim
-
-extern s16 KeepCourseDataLoadedMaybe;
-extern s16 CourseId;
-extern s16 TransitionStateMaybe;
-extern WeatherParams* CurWeatherParams;
-extern AramFile TextureBinAramFiles[];
-extern JetSki JetSkis[];
-extern Scene* CurScenePtr;
-extern TEXPalettePtr CurTexPalette;
-extern u32 GXPosMtxIds[];
-extern Mtx sJetSkiViewPosMtx[];
-extern s8 JetSkiLodPerWindow[4][8];
 
 GXTexObj JetSkiShadowTplTexObjs[2]; // from shadow.tpl, used by SetupJetSkiShadowDraw
 GXTexObj JetSkiShadowTexObj;
@@ -177,7 +170,7 @@ void RenderP1JetSkiShadowTexture(void) {
                 SetSubMeshVtxDescFmtAndArrays(obj, j);
                 SetMaterialTextures(obj->subMeshes[j].materialIdx, 0);
                 if (JetSkiLodPerWindow[0][0] % 4 != 2) {
-                    LoadWaterClipTexMtxs(sJetSkiViewPosMtx[i]);
+                    LoadWaterClipTexMtxs(sJetSkiViewPosMtx[0][i]);
                     AddWaterClipTevStages(1, 1, 1);
                 }
                 GXCallDisplayList(obj->subMeshes[j].dl->data, obj->subMeshes[j].dl->size);
@@ -204,7 +197,7 @@ void RenderP1JetSkiShadowTexture(void) {
             SetSubMeshVtxDescFmtAndArrays(obj, j);
             SetMaterialTextures(obj->subMeshes[j].materialIdx, 0);
             if (JetSkiLodPerWindow[0][0] % 4 != 2) {
-                LoadWaterClipTexMtxs(sJetSkiViewPosMtx[first]);
+                LoadWaterClipTexMtxs(sJetSkiViewPosMtx[0][first]);
                 AddWaterClipTevStages(1, 1, 1);
             }
             GXCallDisplayList(obj->subMeshes[j].dl->data, obj->subMeshes[j].dl->size);

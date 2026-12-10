@@ -16,4 +16,6 @@ void StringToGlyphs_Enc8(volatile char* str, s8* glyphs);
 void StringToGlyphs_Enc5(volatile char* str, s8* glyphs);
 void StringToGlyphs_Enc9(volatile char* str, s8* glyphs);
 
+extern s32 TextUseCustomTevMaybe;
+
 #endif // WR_WRGUIDRAWTEXT_H

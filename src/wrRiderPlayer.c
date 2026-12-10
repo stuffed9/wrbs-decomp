@@ -4,55 +4,28 @@
 #include <wr/jetski.h>
 #include <wr/racecontext.h>
 #include <wr/rideranim.h>
+#include <wr/wave.h>
 #include <wr/wrAnim.h>
+#include <wr/wrBuoy.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
+#include <wr/wrRace.h>
 #include <wr/wrRaceLogic.h>
 #include <wr/wrRainDroplets.h>
 #include <wr/wrRider.h>
 #include <wr/wrRiderPlayer.h>
+#include <wr/wrWater.h>
 
 // The rider state machine of the human players: riding, the start pose, falling off, crashing, getting
 // back on, and the animations played in each state.
 
-extern RaceContext RaceContexts[];
-extern s32 NextGameState;
-
-extern s16 GameKind_80690fe6;
-extern s16 RaceControlModeMaybe;
-extern s16 CurrentWaterLevel;
-extern u32 GameStateFrameCounter;
-extern s32 NewLapRecordThisFrame;
-extern s16 IsStuntMode;
-extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
-extern f32 ImpactThresholdsYellowRedBuoysAndBreakables[];
-extern f32 ImpactThresholdsCourseOutBuoys[];
-extern f32 ImpactThresholdsOtherJetSkis[];
-extern f32 ImpactThresholdsWalls[];
-extern f32 ImpactThresholdsRampsMaybe[];
-extern f32 ImpactThresholdsCourseGroundMaybe[];
 extern const u32 NoCrashFramesAfterImpactMaybe;
-extern s16* UnusedAnimLoops[4]; // the frame lists of ANIM_UNUSED_26 to ANIM_UNUSED_29
-extern u16 RiderAnimEventFrames[8][21]; // the animation event frames, for [character]
-extern f32 lbl_802BCA00[2][8];
-extern f32 IdleMaxAvgSpeed[8];
-extern const f32 PlayerTriggerTipOverMinUpY[8];
-extern const s16 GetUpButtonBoost[8];
-extern const f32 WetTipOverMinUpY[8];
-extern const f32 CrouchStickLimit[8];
-extern const f32 ThrottleStickLimit[8];
 extern s32 lbl_805B0F00[8];
 extern s16 TrickStickCirclesCW;
 extern s16 TrickStickCirclesCCW;
 extern s16 TrickStickWindowFrames;
 extern s16 GetUpMinFrames;
 extern s16 GetUpForceFrames[4];
-extern const f32 AirTrickMinRiseSpeed;
-extern const s32 AirTrickMinFramesInAir;
-extern const s32 AirTrickMinHeight;
-extern const s32 AirTrickMinSpeed;
-extern const f32 OvertakeWaveWaitFrames;
-extern const f32 CelebrateMaxSideSlip;
-extern const f32 OvertakeWaveMaxSideSlip;
-extern const f32 DodgeMaxSideSlip;
 extern const f32 JetSkiHitCrashMinKmh;
 
 void InitRiderStatePlayer(JetSki* jetSki, s32 playerId);

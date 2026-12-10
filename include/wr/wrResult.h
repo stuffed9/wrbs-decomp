@@ -10,4 +10,7 @@ void ResultStateEnd(void);
 void ResultStateUpdate(void);
 void ResultStateDraw(void);
 
+extern s32 CurChampionshipPlaceByRacer[8];
+extern char PlayerInitials[4];
+
 #endif // WR_WRRESULT_H

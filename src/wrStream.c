@@ -49,7 +49,6 @@ typedef struct AudioStream {
 } AudioStream;
 
 static AudioStream* StreamState;
-extern u32 SoundMode;
 
 void StreamCopyChannelSamples(AudioStream* s, void* dest, u32 samples, u32 channel) {
     u32 pos;

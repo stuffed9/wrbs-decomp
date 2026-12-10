@@ -38,4 +38,9 @@ f32 GetPointPenetrationInWorldOBBs(f32 x, f32 y, f32 z, f32* outNormalX, f32* ou
 s16 SegmentsIntersect2D(Vec2* a0, Vec2* a1, Vec2* b0, Vec2* b1);
 void PredictWallHitAhead(s32 playerId, s32 steps);
 
+extern s8 WallHitPredictedAhead[];
+extern f32 lbl_806908B8;
+extern s16 NumEnvFileOBBs;
+extern s8 StrongwaterKeepWindowBroken;
+
 #endif // WR_WRCOLLISION_H

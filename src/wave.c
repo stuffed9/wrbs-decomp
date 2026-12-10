@@ -14,8 +14,16 @@
 #include <wr/wavezone.h>
 #include <wr/quickview.h>
 #include <wr/racecontext.h>
+#include <wr/wrCamera.h>
+#include <wr/wrjetski.h>
+#include <wr/wrjetskidraw.h>
 #include <wr/wrLoader.h>
 #include <wr/wrMain.h>
+#include <wr/wrMath.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
+#include <wr/wrWater.h>
+#include <wr/wrWeather.h>
 
 // The sea: the ocean ripple simulation, the expanding rings of the wakes, the wake grid of the jetskis,
 // the wave zones of a course, and the wave patches (the meshes of the sea around each player) that
@@ -88,8 +96,6 @@ typedef struct WavePatchEdgeRing {
     s32 count; // 0x600
 } WavePatchEdgeRing;
 
-typedef void (*WavePatchFunc)(WavePatch* patch);
-
 #define PI 3.14159f // the original has pi to 6 digits here (0x40490FD0)
 
 // A cell of the 64x128 ocean ripple grid, wrapping around
@@ -110,15 +116,8 @@ static void DrawWavePatchGridStrips(s32 index);
 static void wavePatchCreateDL(s32 dim);
 static f64 sqrt_800118d0(f64 x);
 
-extern Camera Cameras[];
 extern Camera* CurWavePatchCamera;
-extern MtxPtr WavePatchViewMtx; // lbl_8069105C
-extern Mtx44Ptr WavePatchProjMtx; // lbl_80691060
-extern s16 PlayerWindowToRender;
-extern s32 GameStateFrameCounter;
 
-extern s32 NextGameState;
-extern s16 CourseId;
 extern s32 FrameCounterMaybe;
 
 // The textures of the ocean ripple amplitude, per course
@@ -126,31 +125,9 @@ char* waveAmpPaths[22] = {
     NULL, NULL, NULL, "waveAmp/course03.tpl", "waveAmp/course04.tpl", NULL, NULL, "waveAmp/course07.tpl",
     NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
 };
-extern s16 GameKind_80690fe6;
-extern s32 NumCharactersInRace;
-extern s16 NumHumanPlayers;
-extern s16 CurrentWaterLevel;
-extern s32 NumWaveZones;
-extern s16 NumLaps;
 extern s32 LastWaveZoneIndex;
-extern s32 WaveZoneAndWakeHeightMaybe;
-extern s32 JetSkiWakeHeightMaybe;
-extern s32 BaseWaveHeightMaybe;
-extern s8 IsDrawingWaterHeightmap;
-extern s8 WaterBumpMappingEnabled;
-extern WeatherParams* CurWeatherParams;
-extern JetSki JetSkis[];
-extern RaceContext RaceContexts[];
 extern s32 WavePatternMasks[]; // TODO: defined in the .rodata of this file
-extern s8 JetSkiLodPerWindow[4][8];
 extern GXTexObj JetSkiShadowTexObj[];
-extern s32 SmthWaveCourseMinX;
-extern s32 SmthWaveCourseMinY;
-extern s32 SmthWave_K_texW__worldSizeX;
-extern s32 SmthWave_K_texH__worldSizeZ;
-extern s32 SmthWaveTexWidth;
-extern s32 SmthWaveTexHeight;
-extern f32 SinTable[4096];
 extern f32 __float_nan[];
 extern f32 __float_huge[];
 
@@ -165,11 +142,8 @@ extern s32 lbl_8069103C; // fraction of the cell in WaveZone_SampleStaticGrid, a
 extern s32 lbl_80691040; // along X
 extern s32 lbl_80691044; // cell index
 // The scale of the wave patch vertices, from the center (near) to the edge (far)
-extern f32 WavePatchScaleNear;
 extern f32 WavePatchScaleFar;
-extern f32 lbl_80690680;
 extern f32 lbl_80690684;
-extern f32 WavePatchScaleSlope; // per squared distance
 extern f32 lbl_80691030;
 extern f32 lbl_80691034;
 
@@ -236,10 +210,6 @@ extern WaveGenConfig WaveGenConfigTable[10][30];
 extern WaveGenConfig RewardWaveGenConfig;
 extern WaveGenConfig EmptyWaveGenConfig;
 extern OceanCrestTintConfig OceanCrestTintConfigTable[10][21];
-extern s16 WaterLevelPerLap[];
-extern s16 WeatherIndex;
-extern s16 KeepCourseDataLoadedMaybe;
-extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
 s32 GetWaveHeightAt_SingleZone(s32 x, s32 z);
 s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z);
 
@@ -249,7 +219,6 @@ static u8 lbl_803463C8[6][0x20];               // 0x0
 static OceanRippleSim OceanSim;                // 0xC0
 static s16 WakeRadialDistTable[64 * 64];      // 0x88EC
 static Wake Wakes[4];                          // 0xA8EC
-extern WavePatchFunc WavePatchRefractionTexCoordsFunPtr[];
 JetSkiWakeBuffer JetSkiWakeArray;              // 0xA9BC
 WaveZone WaveZones[12];                        // 0x4AA50
 WavePatch WavePatchArray[4];                   // 0x4B0E0

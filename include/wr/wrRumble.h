@@ -16,4 +16,6 @@ void AddRumble(s32 player, s32 intensity, s32 decay);
 void StartTurboRumble(int player);
 void UpdateRumbleFromImpacts(s32 player, JetSki* jetSki);
 
+extern s32 RumbleEnabledMaybe;
+
 #endif // WR_WRRUMBLE_H

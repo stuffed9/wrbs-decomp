@@ -4,6 +4,7 @@
 // Functions of wrjetskidraw.c.
 
 #include <dolphin.h>
+#include <wr/filecontents.h>
 
 typedef struct FileContents FileContents;
 
@@ -35,5 +36,17 @@ void LoadJsrtplusVariant0AllCharacters(void);
 void FreeJsrtplusAllCharacters(BOOL copyToARAM);
 void DrawJetSkis(void);
 void UpdateJetSkiLodsAndViewMatrices(void);
+
+extern u32 GXPosMtxIds[10];
+extern Mtx sJetSkiViewPosMtx[8][20];
+extern s8 JetSkiLodPerWindow[4][8];
+extern FileContents JsrtplusEntryTable[32];
+extern FileContents JsrtplusFileContents[8];
+extern DVDFileInfo JsrtplusFileInfos[8];
+extern s32 jsrtplusFileEntryNum;
+extern u32 JsrtplusFileSize; // the size of Misc/jsrtplus.all
+extern u8 MenuJetSkiAlpha;
+extern u16 MenuJetSkiDrawnAfterPick;
+extern u16 MenuJetSkiPickPending[4];
 
 #endif // WR_WRJETSKIDRAW_H

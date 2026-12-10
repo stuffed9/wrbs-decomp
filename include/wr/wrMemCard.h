@@ -44,4 +44,10 @@ void SaveConfirmPopupInit_800d97e8(s32 arg0);
 void SaveConfirmPopupUpdate(void);
 void SaveConfirmPopupDraw(s32 message);
 
+extern Mtx44 ScreenPlaneProjMtx;
+extern Mtx ScreenPlaneViewMtx;
+extern s16 MemCardScreenActive;
+extern s16 MemCardBusy;
+extern s16 SaveConfirmPopupAnswer[4];
+
 #endif // WR_WRMEMCARD_H

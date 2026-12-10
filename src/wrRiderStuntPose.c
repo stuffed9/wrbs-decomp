@@ -7,6 +7,8 @@
 #include <wr/vecmacros.h>
 #include <wr/wrAnim.h>
 #include <wr/debugprint.h>
+#include <wr/wrjetski.h>
+#include <wr/wrRider.h>
 #include <wr/wrRiderStuntPose.h>
 
 // The rider's stunt poses: the animation sampled into the pose slot, then bent by the jetski's side slip
@@ -16,18 +18,6 @@
 // lines against our header's macro).
 #undef fabsf
 inline float fabsf(float f) { return __fabsf(f); }
-
-extern JetSki JetSkis[];
-
-// The tables below are [character], defined in wrRider.c.
-extern u16 RiderAnimEventFrames[8][21]; // the animation event frames
-// How far each stunt leans with the side slip
-extern f32 HandstandSlipLean[8];
-extern f32 BackwardsSlipLean[8];
-extern f32 StandingSlipLean[8];
-extern f32 CowboySlipLean[8];
-extern f32 BulletSlipLean[8];
-extern f32 FlipSubSlipLean[8];
 
 void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, f32 lean);
 

@@ -8,13 +8,12 @@
 #include <wr/ptclObj.h>
 #include <wr/waveDraw.h>
 #include <wr/wrjetskidraw.h>
+#include <wr/wrWeather.h>
 
 // BinView: loads a scene from a .bin blob, sets up the GX state of its materials, and has the setup display lists of
 // its meshes baked by editMesh.c.
 
 #define M_PI 3.14159265358979323846
-
-extern s32 CurFogType;
 
 s32 JetSkiDrawNoExtraStageMaybe = 1;
 

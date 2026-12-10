@@ -4,6 +4,7 @@
 #include "placeholder.h"
 #include <wr/wrSndArchive.h>
 #include <wr/wrSongBank.h>
+#include <wr/wrSound.h>
 
 // The song bank: MusyX songs whose sample banks are copied to ARAM.
 // No state stack in this build has a song bank, so LoadSongBank is never called.
@@ -76,10 +77,6 @@ typedef struct SongBankState {
     SongTrackTable* tracks; // 0x40
     s32 loading;            // 0x44
 } SongBankState;
-
-extern OSHeapHandle SoundHeap;
-extern s32 MusicVolSetting;
-extern u32* GroupOffsets;
 
 static SongBankState SongBank;
 

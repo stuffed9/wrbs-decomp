@@ -13,8 +13,8 @@ char* CourseNames[10] = {
     "Big Wave Course",
 };
 
-// One movie per course and weather.
-char* MovieFilePathList[10][15] = {
+// One movie per course, weather and difficulty.
+char* MovieFilePathList[10][5][3] = {
     {
         "Movies/dolphin.mvm", "Movies/dolphin.mvm", "Movies/dolphin.mvm",
         "Movies/dolphin.mvm", "Movies/dolphin.mvm", "Movies/dolphin.mvm",

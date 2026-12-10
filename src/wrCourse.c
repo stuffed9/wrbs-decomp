@@ -10,32 +10,16 @@
 #include <wr/editMesh.h>
 #include <wr/wrCourse.h>
 #include <wr/debugprint.h>
+#include <wr/waveDraw.h>
+#include <wr/wrBuoy.h>
+#include <wr/wrCamera.h>
+#include <wr/wrMain.h>
+#include <wr/wrRace.h>
+#include <wr/wrSetCourse.h>
+#include <wr/wrWeather.h>
 
 // The course: loads its scenes from the .env file, sorts their objects into a grid of cells and their submeshes
 // into draw passes, draws the visible ones, and draws the scenes' sprites.
-
-extern s16 KeepCourseDataLoadedMaybe;
-extern s16 CourseId;
-extern s16 IsStuntMode;
-extern s16 PlayerWindowToRender;
-extern s16 IsDrawingReflection;
-extern s32 CurFogType;
-extern s16 lbl_80691334;
-extern FileContents courseEnvFileContents[];
-extern QvStruct DeformableGeometryQvStruct;
-extern QvStruct BuoyGeometryQvStruct;
-extern QvStruct BreakableGeometryQvStruct;
-extern QvStruct ObjectGeometryQvStruct;
-extern QvStruct JumpGeometryQvStruct;
-extern QvStruct StuntGeometryQvStruct;
-extern Scene* CurScenePtr;
-extern TEXPalettePtr CurTexPalette;
-extern Camera Cameras[];
-extern Mtx CurViewMtx;
-extern Mtx lbl_8039E200;
-extern Mtx WorldYToHeightRampTexMtx_Bias5;
-extern Mtx WorldXZToWavePatchUVTexMtx;
-extern GXColor WhiteColor;
 
 #include "wrCourseData.h"
 

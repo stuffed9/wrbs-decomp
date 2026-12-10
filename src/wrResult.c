@@ -16,13 +16,23 @@
 #include <wr/sprite.h>
 #include <wr/timerecord.h>
 #include <wr/waveBG.h>
+#include <wr/wrBuoy.h>
+#include <wr/wrCourse.h>
 #include <wr/wrGhost.h>
+#include <wr/wrGuiDrawText.h>
+#include <wr/wrjetski.h>
+#include <wr/wrJetSkiCpu.h>
 #include <wr/wrMain.h>
+#include <wr/wrMainMenu.h>
 #include <wr/wrMemCard.h>
 #include <wr/wrMusic.h>
 #include <wr/wrNameEntry.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
+#include <wr/wrRaceSfx.h>
 #include <wr/wrReset.h>
 #include <wr/wrResult.h>
+#include <wr/wrReward.h>
 #include <wr/wrSaveData.h>
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
@@ -59,80 +69,6 @@ void DrawNewRecordScreen(void);
 void GameOverScreenInit(void);
 void GameOverScreenUpdate(void);
 void DrawGameOverScreen(void);
-
-extern s32 ButtonDownBitfield[4];
-extern s16 CourseId;
-extern s16 CourseDifficulty;
-extern s16 WeatherIndex;
-extern s16 WeatherOrRaceIndex;
-extern s16 NumCoursesForMode;
-extern s16 GameKind_80690fe6;
-extern s16 TransitionStateMaybe;
-extern u32 ScreenTransitionFlags;
-extern s32 ScreenTransitionNextMenu;
-extern s32 ScreenTransitionNextMenuUnusedArg;
-extern s32 GameStateAfterTransition;
-extern s32 NumCharactersInRace;
-extern s16 NumHumanPlayers;
-extern JetSki JetSkis[];
-extern RaceContext RaceContexts[];
-extern s16 NewStuntRecordRank;
-extern s16 NewBestTimeFlag;
-extern s16 NewBestLapFlag;
-extern s16 NewBestTimeRank;
-extern TimeRecord BestTimeRecordsNormal[10][3];
-extern TimeRecord BestTimeRecordsHard[10][3];
-extern TimeRecord BestTimeRecordsExpert[10][3];
-extern TimeRecord BestLapRecordsNormal[10];
-extern TimeRecord BestLapRecordsHard[10];
-extern TimeRecord BestLapRecordsExpert[10];
-extern TimeRecord StuntRecordsNormal[10][3];
-extern TimeRecord StuntRecordsHard[10][3];
-extern TimeRecord StuntRecordsExpert[10][3];
-extern s16 MenuEnteredFromPause;
-extern s32 LoadFileInProgress;
-extern s32 ClearEFBOnCopy;
-extern s32 CpuProfile0Character;
-extern s16 ChampionshipWon;
-extern s16 ChampionshipLost;
-extern s16 ChampionshipCleared[4];
-extern s32 ChampionshipScore[];
-extern const s16 ChampionshipPointsPerRank[10];
-extern const s16 ChampionshipQualifyingPoints[3][8];
-extern s16 ChampionshipStandings[3][8]; // finishing rank by difficulty and character
-extern s16 ChampionshipPodiumFinishes[3];
-extern s32 ChampionshipCareerPoints[4];
-extern s32 SavedChampionshipCareerPoints[4];
-extern s32 PasswordBestLapTimeMs;
-extern s32 PasswordBestLapIndex;
-extern s32 PasswordScore;
-extern s32 PasswordTotalTimeMs;
-extern s16 PasswordAcceptedOrDolphinMode;
-extern u8 CourseVariantUnlocked[10][21];
-extern s8 BestChampionshipRank[3];
-extern u8 NewBestChampRank;
-extern s16 NumChampionshipRaces; // 5, 6 or 7 by difficulty
-extern s32 LoadedGhostTotalTimeMs;
-extern s32 DolphinParkCleared;
-extern s16 MemCardScreenActive;
-extern s16 NameEntryActive;
-extern s16 PasswordScreenActive;
-extern s32 GhostDataFinished;
-extern u32 GameStateFrameCounter;
-extern s32 lbl_80690FE8;
-extern s16 ChampionshipCourseRank[10];
-extern s16 ChampionshipRaceCourse[10];
-extern CourseSelectDifficultyState CourseSelectStates[3];
-extern CourseFiles CourseVariantFiles[10][21];
-extern s32 TextUseCustomTevMaybe;
-extern Mtx TutorialPosMtx;
-extern s16 IsStuntMode;
-extern s32 CharacterNameVoices[];
-extern s16 SaveConfirmPopupAnswer[4];
-extern s32 StuntModeScorePlayer1[];
-extern s32 StuntModeRingScorePlayer1[];
-extern s32 StuntModeStuntScorePlayer1[];
-extern s32 StuntModeTimeScorePlayer1[];
 
 // .sdata
 char PlayerInitials[4] = "   "; // the initials of the player

@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <wr/animal.h>
+#include <wr/binView.h>
 #include <wr/course.h>
 #include <wr/coursecollision.h>
 #include <wr/editMesh.h>
@@ -31,35 +32,28 @@
 #include <wr/wrSpatialSound.h>
 #include <wr/debugprint.h>
 #include <wr/wave.h>
+#include <wr/waveDraw.h>
+#include <wr/wrCamera.h>
+#include <wr/wrCourse.h>
+#include <wr/wrjetski.h>
+#include <wr/wrjetskidraw.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
+#include <wr/wrRaceSfx.h>
+#include <wr/wrSound.h>
+#include <wr/wrWater.h>
 
 #define MAX_ANIMAL_TYPES 80
 #define MAX_ANIMALS 75
 #define MAX_ANIMAL_OBBS 75
 #define MAX_ANIMAL_PRISMS 128
 
-extern volatile OSHeapHandle __OSCurrHeap;
 
-extern Mtx CurViewMtx;
-extern Mtx WaterReflectionViewMtx; // the view matrix of reflections
-extern s16 PlayerWindowToRender;
-extern Camera Cameras[];
-extern GXColor WhiteColor;
-extern u32 GXPosMtxIds[];
 extern QvStruct* CurQvStruct;
-extern TEXPalettePtr CurTexPalette;
-extern Scene* CurScenePtr;
-extern f32 SinTable[4096];
 
-extern AnimalDefinition* AnimalDefinitions;
 extern s16 AnimalTypes;
-extern s16 NumAnimals;
 extern Scene* ScenePointer;
 extern GeomStruct* ObjectPointer;
-extern u32 AnimalsAllFileSize; // the size of Animal/Animals.all
-extern JetSki JetSkis[];
-extern s16 NumAnimalOBBs;
-extern s16 NumAnimalPrisms;
-extern u8 AnyAnimalOBBIsRamp;
 extern s32 AnimalFrameCounter;
 extern s16 AnimalRefPlayerIdx;
 extern f32 AnimalRefPlayerPosX;
@@ -75,38 +69,25 @@ extern f32 AnimalRefPlayerMaxSpeed;
 extern f32 AnimalTargetX; // the point that the animal steers to
 extern f32 AnimalTargetY;
 extern f32 AnimalTargetZ;
-extern u8 PitCrewVoiceEnabledMaybe;
 extern f32 AnimalHeadingDelta;
 extern f32 AnimalMoveSpeed; // the new horizontal speed, eased toward the target speed
 extern f32 AnimalCurSpeed; // the horizontal speed before this frame
 extern f32 TutDolphinSpeedScale; // the tutorial dolphin's speed, as a fraction of the player's max speed
 extern f32 TutDolphinDist; // from the tutorial dolphin to the player or its target
 extern f32 AnimalWaterHeight;
-extern RaceContext RaceContexts[];
-extern s32 RaceMusicActive;
 extern f32 AnimalRefPlayerVelX;
 extern f32 AnimalRefPlayerVelY;
 extern f32 AnimalRefPlayerVelZ;
 extern f32 AnimalRefPlayerInitPosX;
 extern f32 AnimalRefPlayerInitPosY;
 extern f32 AnimalRefPlayerInitPosZ;
-extern s16 KeepCourseDataLoadedMaybe;
-extern s32 NextGameState;
-extern s16 CourseId;
-extern s16 WeatherIndex;
-extern s16 GameKind_80690fe6;
 extern AnimalBuoy* LoadedAnimalBuoys;
 extern s16 NumLoadedAnimalBuoys;
 extern s16 NumTutDolphinAnimals;
-extern s16 NumHumanPlayers;
-extern s32 NumCharactersInRace;
 extern void* AnimalBuoyBufferMaybe; // never allocated; FreeAnimals frees it before clearing LoadedAnimalBuoys
 extern s32 TutDolphinLaps; // laps of the buoy path since the dolphin last lost the player; at 3, 5, 7 a follower joins
 extern s32 NumTutDolphinFollowers; // the number of tutorial dolphins that follow the leader
 extern s16 NumOrcaFollowers; // the number of orcas that follow each leader; never written, so always 0
-extern CourseFiles CourseVariantFiles[10][21];
-extern s16 CurrentWaterLevel;
-extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
 
 // A circle on the XZ plane, with its radius squared
 typedef struct CircleXZ {

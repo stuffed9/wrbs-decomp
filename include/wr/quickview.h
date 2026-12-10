@@ -49,4 +49,6 @@ void DrawQvObjectRange(QvStruct* qv, s32 first, s32 last);
 typedef struct QvStruct QvStruct;
 void FreeQvStruct(QvStruct* qv);
 
+extern TEXPalettePtr CurTexPalette;
+
 #endif // WR_QUICKVIEW_H

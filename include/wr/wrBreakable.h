@@ -13,4 +13,6 @@ void UpdateBreakableFragments(void);
 void BuildFallingChunkMatricesMaybe_80091948(void);
 void DrawAnimatedBreakableGeometry(void);
 
+extern s16 NumActiveBreakableFragments;
+
 #endif // WR_WRBREAKABLE_H

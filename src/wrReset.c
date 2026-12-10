@@ -2,22 +2,18 @@
 #include <dolphin/si.h>
 #include "placeholder.h"
 #include <musyx.h>
+#include <wr/wrMain.h>
+#include <wr/wrMemCard.h>
 #include <wr/wrMusic.h>
+#include <wr/wrPad.h>
+#include <wr/wrRace.h>
 #include <wr/wrReplay.h>
 #include <wr/wrReset.h>
 #include <wr/wrRumble.h>
+#include <wr/wrTransition.h>
 
 // Reset button and the "quit race" button combo: shut down sound and graphics, then reset the console
 // or go back to the menu.
-
-extern u32 ResetComboStartRetrace;
-extern u32 QuitComboStartRetrace;
-extern s16 TransitionStateMaybe;
-extern u32 ScreenTransitionFlags;
-extern s32 NextGameState;
-extern s16 MemCardBusy;
-extern s16 KeepCourseDataLoadedMaybe;
-extern s32 GameStateAfterTransition;
 
 // Globals are laid out in reverse declaration order.
 u8 ResetButtonLatched;

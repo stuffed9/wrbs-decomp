@@ -4,6 +4,8 @@
 // Functions of wrStatus.c.
 
 #include <dolphin.h>
+#include <wr/jetski.h>
+#include <wr/stuntscore.h>
 
 typedef struct FileContents FileContents;
 
@@ -24,5 +26,17 @@ void UpdateCourseOutCountdown(void);
 void UpdateWrongWayArrow(void);
 void InitArrow(FileContents* file);
 void InitRaceTutorialHudState(void);
+
+extern StuntScoreNotification StuntScoreNotifications[MAX_HUMAN_PLAYERS][4];
+extern s32 StartCountdownFramesLeftMaybe;
+extern s32 StartCountdownPhase;
+extern s16 TimeExtendBannerFrames;
+extern u8 lbl_806919EE;
+extern f32 GameStateTimer;
+extern u32 StartCountdownFramesPerStep;
+extern s32 SplitDeltaMs;
+extern s16 SplitPopupRivalCharacter;
+extern s16 ChampionshipSplitPopupPending;
+extern BOOL IsRaceEndLeaderboardCameraActive;
 
 #endif // WR_WRSTATUS_H

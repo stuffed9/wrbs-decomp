@@ -3,14 +3,10 @@
 #include <wr/MTHPMain.h>
 #include <wr/soundstack.h>
 #include <wr/wrIntroMovie.h>
+#include <wr/wrMain.h>
 #include <wr/wrMusic.h>
 
 // The intro movie that plays before the title screen. Pressing A fades it out.
-
-extern s32 NextGameState;
-extern s32 GameStateAfterTransition;
-extern s16 TransitionStateMaybe;
-extern u32 ButtonDownBitfield[];
 
 static s32 lbl_80691A08;
 static s16 IntroMovieBrightness;

@@ -13,8 +13,14 @@
 #include <wr/wrMusic.h>
 #include <wr/wrOpening.h>
 #include <wr/soundstack.h>
+#include <wr/waveDraw.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
 #include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
+#include <wr/wrReplay.h>
 #include <wr/wrSound.h>
+#include <wr/wrSoundQueue.h>
 #include <wr/wrStream.h>
 #include <wr/wrTransition.h>
 
@@ -26,42 +32,8 @@ typedef struct VoiceLineRange {
     s8 count;
 } VoiceLineRange;
 
-extern JetSki JetSkis[];
-extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
-extern CameraShot CurrentShots[];
-extern GXRenderModeObj* pRenderMode;
-extern TimeRecord StuntRecordsNormal[10][3];
-extern TimeRecord StuntRecordsHard[10][3];
-extern TimeRecord StuntRecordsExpert[10][3];
-extern TimeRecord BestTimeRecordsNormal[10][3];
-extern TimeRecord BestTimeRecordsHard[10][3];
-extern TimeRecord BestTimeRecordsExpert[10][3];
-extern TimeRecord BestLapRecordsNormal[10];
-extern TimeRecord BestLapRecordsHard[10];
-extern TimeRecord BestLapRecordsExpert[10];
-extern const s16 ChampionshipPointsPerRank[10];
-extern const s16 ChampionshipQualifyingPoints[3][8];
-extern s32 ChampionshipScore[];
-extern GXColor BlackColor;
-extern GXColor GrayColor;
-extern s32 VoiceVolSetting;
 extern s32 lbl_8069072C;
-extern s32 RaceMusicTrack;
 extern u8 SoundTestCheatEnabled;
-extern s16 CourseId;
-extern s16 WeatherIndex;
-extern s16 CourseDifficulty;
-extern s16 WeatherOrRaceIndex;
-extern s16 NumCoursesForMode;
-extern s16 NumReplayCameraShots;
-extern s16 CurrentShotIndex[];
-extern s16 KeepCourseDataLoadedMaybe;
-extern s16 TransitionStateMaybe;
-extern s16 NumHumanPlayers;
-extern s8 WaterReflectionEnabled;
-extern s32 NextGameState;
-extern s32 GameStateAfterTransition;
-extern u32 ScreenTransitionFlags;
 
 // First voice line for each course; the line is picked from two
 static const u8 OpeningCourseLines[10] = { 0, 2, 4, 14, 6, 0, 10, 8, 12 };

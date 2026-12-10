@@ -51,6 +51,8 @@
 #include <wr/wrjetskidraw.h>
 #include <wr/wrjetskishadow.h>
 #include <wr/debugprint.h>
+#include <wr/wrMemCard.h>
+#include <wr/wrNameEntry.h>
 
 // The race game state: sets up the race from what the menus selected, updates and draws every frame,
 // decides when the race is over, and frees everything at the end.
@@ -91,7 +93,6 @@ const s16 ChampionshipQualifyingPoints[3][8] = {
     { 3, 10, 20, 30, 40, 50, 0, 0 },
 };
 
-extern u8 DefaultForecast[]; // race i has weather type i, up to 4: for the modes where the player picks the weather
 // TODO: only wrMainMenu reads this, so it may belong to wrParticleTypes.c instead
 u8* WeatherForecast = DefaultForecast; // the weather type of each race
 s16 NumChampionshipRaces = 5; // 5, 6 or 7 by difficulty
@@ -115,74 +116,6 @@ s16 ChampionshipLost;
 s16 ChampionshipWon; // finished the championship on the podium
 s16 KeepCourseDataLoadedMaybe;
 s16 PlayerRetired; // single player: the player retired from the race
-
-extern CourseFiles CourseVariantFiles[10][21];
-extern s16 StuntCourseVariants[10][3]; // stunt mode weather variant by course and difficulty
-extern RewardCourseFiles RewardVariantFiles[10][3];
-extern FileContents JsrtplusEntryTable[];
-extern FileContents JsrtplusFileContents[];
-extern DVDFileInfo JsrtplusFileInfos[];
-extern FileContents courseEnvFileContents[];
-extern DVDFileInfo courseEnvFileInfo[];
-extern u32 jsrtplusFileEntryNum;
-extern s32 LoadFileInProgress;
-
-extern JetSki JetSkis[];
-extern RaceContext RaceContexts[];
-extern CpuRacerState CpuRacerStates[];
-extern TimeRecord StuntRecordsNormal[10][3];
-extern TimeRecord StuntRecordsHard[10][3];
-extern TimeRecord StuntRecordsExpert[10][3];
-extern StuntScoreNotification StuntScoreNotifications[];
-extern s32 StuntModeScorePlayer1[];
-extern CourseSelectDifficultyState CourseSelectStates[3];
-extern s16 PlayerCamOverrideMaybe[];
-extern u32 ButtonDownBitfield[];
-extern void* WavePatchRefractionTexCoordsFunPtr[];
-extern Mtx CurViewMtx;
-
-extern s16 GameKind_80690fe6;
-extern s16 CourseId;
-extern s16 CourseDifficulty;
-extern s16 WeatherIndex;
-extern s16 IsStuntMode;
-extern s16 NumHumanPlayers;
-extern s32 NumCharactersInRace;
-extern s16 MaxBuoyMisses;
-extern s16 UnusedReverseDirectionFlagMaybe;
-extern s16 PasswordAcceptedOrDolphinMode;
-extern s16 NewBestTimeRank;
-extern s16 PlayerWindowToRender;
-extern s16 TransitionStateMaybe;
-extern s16 MemCardScreenActive;
-extern s32 NextGameState;
-extern s32 GameStateAfterTransition; // NextGameState when a transition with flag 0x40000000 ends
-extern s32 RaceEndGameState; // UpdateRaceEnd's next state for the other modes; 0, or RESULT_STATE after a replay
-extern s32 lbl_80690FE8; // TODO: written (0, or RESULT_STATE) but never read
-extern s8 FirstChampionshipRace; // the next championship race is the first (or a demo): reset the grid
-extern u32 GameStateFrameCounter;
-extern s32 RacePhaseMaybe;
-extern char EndOfRacePhase;
-extern u32 ScreenTransitionFlags;
-extern s32 ScreenTransition;
-extern s32 ScreenTransitionNextMenu;
-extern s32 ScreenTransitionNextMenuUnusedArg;
-extern s32 TutorialPhase;
-extern s32 MenuFadeAlpha;
-extern s32 ReplayTargetMode;
-extern int ReplayTargetPlayer;
-extern s32 GhostModeMaybe;
-extern s32 IsGhostDataLoadedMaybe;
-extern s8 WaterReflectionEnabled;
-extern s8 RecordsEnabled; // only ever set to 1
-extern s16 WaveBGFadingOut;
-extern s16 WaveBGActive; // 1 until the wave background has faded out
-extern s32 RaceMusicTrack; // the music stream of the race, or -1
-extern s16 VersusStuntMode; // 3 in a versus stunt match, else 0
-extern s16 DeformableObjsAllocated; // set by InitDeformableObjects and never cleared
-extern GXColor WeatherClearColor; // the copy clear color, set by wrWeather
-extern GXColor BlackColor;
-extern GXColor GrayColor;
 
 s32 GetWeatherIndexForDifficulty(s16 difficulty, s32 weather) {
     s16 w;
@@ -1018,8 +951,8 @@ void UpdateRaceEnd(void) {
             score = StuntModeScorePlayer1[0];
             rank = -1;
             for (i = 0; i < 4; i++) {
-                if (StuntScoreNotifications[i].kind != 0) {
-                    score += StuntScoreNotifications[i].points;
+                if (StuntScoreNotifications[0][i].kind != 0) {
+                    score += StuntScoreNotifications[0][i].points;
                     if (score > 99999) {
                         score = 99999;
                     }

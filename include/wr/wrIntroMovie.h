@@ -10,4 +10,6 @@ void IntroMovieEnd(void);
 void IntroMovieUpdate(void);
 void IntroMovieDraw(void);
 
+extern BOOL MovieFinished;
+
 #endif // WR_WRINTROMOVIE_H

@@ -6,29 +6,23 @@
 #include <wr/jetski.h>
 #include <wr/particle.h>
 #include <wr/scene.h>
+#include <wr/waveDraw.h>
+#include <wr/wrCamera.h>
+#include <wr/wrjetski.h>
+#include <wr/wrjetskidraw.h>
+#include <wr/wrMain.h>
 #include <math.h>
 #include <wr/wrParticleTypes.h>
+#include <wr/wrReplay.h>
+#include <wr/wrWater.h>
+#include <wr/wrWeather.h>
 
 // The particle types: the weather (rain, snow, tumbling particles), the sparkles on a jetski, the fireworks
 // and the splashes. Each one is a PSDescriptor, see PSDescriptorsByType.
 
 #define M_PI 3.14159265358979323846
 
-extern s16 CourseId;
-extern s16 CurrentWaterLevel;
-extern s16 NumHumanPlayers;
-extern s16 PlayerWindowToRender;
-extern s32 NextGameState;
-extern s16 PlayerCamOverrideMaybe[];
-extern Camera Cameras[];
-extern JetSki JetSkis[];
-extern Mtx CurViewMtx;
-extern GXTexObj ProjectedOverlayTexObj;
-extern Mtx WorldToCourseMapTexMtx;
-extern Vec WeatherWind;
 extern QvStruct JetSkiSparkleQvPerWindow[];
-extern Mtx sJetSkiViewPosMtx[][20];
-extern u32 GXPosMtxIds[];
 extern u8 RainAlphas[]; // set by wrWeather
 
 // All 0: DrawTumblingParticles divides by the entry of the course, and doesn't use the result

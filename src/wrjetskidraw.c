@@ -4,6 +4,7 @@
 #include <placeholder.h>
 #include <charPipeline/texPalette.h>
 #include <wr/animal.h>
+#include <wr/binView.h>
 #include <wr/camera.h>
 #include <wr/camerashot.h>
 #include <wr/course.h>
@@ -13,46 +14,27 @@
 #include <wr/quickview.h>
 #include <wr/racecontext.h>
 #include <wr/rideranim.h>
+#include <wr/wave.h>
 #include <wr/waveDraw.h>
 #include <wr/weatherparams.h>
+#include <wr/wrAnimal.h>
 #include <wr/wrAnimData.h>
+#include <wr/wrCamera.h>
+#include <wr/wrjetski.h>
 #include <wr/wrMain.h>
 #include <wr/wrViewport.h>
 #include <wr/wrjetskidraw.h>
+#include <wr/wrjetskishadow.h>
+#include <wr/wrMainMenu.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
+#include <wr/wrReplay.h>
+#include <wr/wrRider.h>
+#include <wr/wrWater.h>
+#include <wr/wrWeather.h>
 
 // Draws the jetskis and their riders (and the rider on the dolphin), in every lod, and loads and
 // frees their models: the jetski geometry, the rider skins, and the custom colors of jsrtplus.bin.
-
-extern JetSki JetSkis[];
-extern GXTexMapID TexMapIds[];
-extern GXTexCoordID TexCoordIds[];
-extern s32 LoadFileInProgress;
-extern u32 AramAllocCursor;
-extern u16 RiderDrawnDrawSyncToken;
-
-extern s16 NumHumanPlayers;
-extern s16 GameKind_80690fe6;
-extern s32 NextGameState;
-extern s32 NumCharactersInRace;
-extern s16 PlayerWindowToRender;
-extern s16 CourseId;
-extern s16 WeatherIndex;
-extern s32 CurrentMenu;
-extern s32 NextMenu;
-extern s32 CharacterSelection;
-extern s32 CharacterColor;
-extern WeatherParams* CurWeatherParams;
-extern Camera Cameras[];
-extern RaceContext RaceContexts[];
-extern CameraShot CurrentShots[];
-extern char EndOfRacePhase;
-extern int ReplayTargetPlayer;
-extern s16 RaceControlModeMaybe;
-extern Mtx CurViewMtx;
-extern Mtx WorldToCourseMapTexMtx;
-extern GXColor JetSkiLight0Color[2];
-extern GXColor JetSkiAmbientColor;
-extern GXColor JetSkiMatColor;
 
 void SkinRiderVertsToViewSpace(s32 playerIdx);
 void DrawJetSkiLod3Unlit(void);
@@ -223,21 +205,6 @@ TEXPalettePtr JetSkiBodySpecTpl;
 TEXPalettePtr JetSkiSpecTpl;
 u8 DeferCloseCamRiderPerWindow[4];
 s32 DrawJetSkiCharIdx;
-
-extern s32 lbl_80691324;
-extern FileContents courseEnvFileContents[];
-extern AnimalDefinition* AnimalDefinitions;
-extern QvStruct AnimalQvStructArray[];
-extern Mtx44 FullscreenProjMtxMaybe;
-extern Mtx Player1JetSkiReflectionPartMtxs[20];
-extern f32 CullWallMaxCamYPerCourse[];
-extern s16 CurrentWaterLevel;
-extern GXRenderModeObj* pRenderMode;
-extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
-extern AnimFrame DolphinSaddleFrame;
-extern AnimFrame DolphinGripFrame;
-extern Scene* CurScenePtr;
-extern TEXPalettePtr CurTexPalette;
 
 // TODO: fabricated. It puts the globals in their order of first use. Every function is written, and
 // without it RiderDolphin, which InitRiderDolphin in wrjetskidraw.fn uses, comes first: so code

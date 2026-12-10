@@ -2,7 +2,9 @@
 #include <string.h>
 #include <stdlib.h>
 #include "placeholder.h"
+#include <wr/soundstack.h>
 #include <wr/wrMusic.h>
+#include <wr/wrSound.h>
 
 // Background music streamed from disc with the DVD streaming audio feature (AI stream).
 // One track plays at a time. A request while another track plays is parked as "pending",
@@ -58,10 +60,6 @@ typedef struct MusicStream {
     volatile s32 state;                      // 0x91C
     s32 stateBeforePause;                    // 0x920
 } MusicStream;
-
-extern s32 MusicVolSetting;
-extern u8* MusicFileDefaultVolumes;
-extern s8 MenuMusicTrackIdMaybe;
 
 s32* ActiveVolSettingPtr = &MusicVolSetting;
 s32 MusicStreamStatusPollCounter;

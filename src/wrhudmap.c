@@ -1,29 +1,19 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
 #include <wr/filecontents.h>
+#include <wr/image.h>
 #include <wr/jetski.h>
 #include <wr/racecontext.h>
 #include <wr/quickview.h>
 #include <wr/wrMain.h>
 #include <wr/wrhudmap.h>
+#include <wr/wrjetski.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
+#include <wr/wrReplay.h>
+#include <wr/wrStatus.h>
 
 // HUD minimap: the course map (OHMaps/CrsNN_D.tpl) in the top-left corner, with an arrow for player 1.
-
-extern s32 NextGameState;
-extern char EndOfRacePhase; // char: compared with cmpwi everywhere
-extern BOOL IsRaceEndLeaderboardCameraActive;
-extern GXRenderModeObj* pRenderMode;
-extern Mtx44 ScreenOrthoProjMtx; // orthographic projection for the HUD
-extern Mtx IdentityMtx;
-extern RaceContext RaceContexts[];
-extern JetSki JetSkis[];
-extern s32 MenuFadeAlpha;
-extern s16 CourseId;
-extern s16 CourseDifficulty;
-extern s16 GameKind_80690fe6;
-extern s16 KeepCourseDataLoadedMaybe;
-extern FileContents courseEnvFileContents[];
-extern DVDFileInfo courseEnvFileInfo[];
 
 // Screen position of the map, by difficulty and course
 static f32 MapPosNormal[10][2] = {

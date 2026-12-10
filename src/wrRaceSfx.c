@@ -12,11 +12,20 @@
 #include <wr/racersfxstate.h>
 #include <wr/soundstack.h>
 #include <wr/wrAmbientSfx.h>
+#include <wr/wrCamera.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
 #include <wr/wrMainMenu.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
 #include <wr/wrRaceSfx.h>
+#include <wr/wrReplay.h>
+#include <wr/wrRider.h>
 #include <wr/wrSndArchive.h>
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
+#include <wr/wrSpatialSound.h>
+#include <wr/wrStatus.h>
 
 // The race sound: per-racer engine and impact sfx, the nearest rival, and the layered sfx groups (.dgn data).
 // The file name is a guess.
@@ -33,33 +42,9 @@ typedef struct DgnFile {
     DgnFileEntry entries[1]; // 0x4
 } DgnFile;
 
-extern OSHeapHandle SoundHeap;
-extern char** SfxGroupNames;
-extern u8* SoundDefaultVolumes;
-extern s32 SfxNumFx;
-extern s32 SfxNumGroupNames;
-extern s32 SoundMode;
-extern u8 SoundVolumeCurve[];
-extern u32* GroupOffsets;
-
-extern JetSki JetSkis[];
-extern s32 NextGameState;
-extern s16 NumHumanPlayers;
-extern s16 GameKind_80690fe6;
-extern s16 RaceControlModeMaybe;
-extern s16 CourseId;
-extern s16 KeepCourseDataLoadedMaybe;
-extern u32 DgnFilesAramAddr;
-extern u32 DgnFilesSize;
 extern u8 SoundTestCheatEnabled;
-extern u32 StartCountdownFramesLeftMaybe;
-extern u32 StartCountdownFramesPerStep;
-extern const f32 PlayerTriggerTipOverMinUpY[8];
-extern const f32 WetTipOverMinUpY[8];
-extern const f32 TipOverMinUpY[8];
 extern const f32 lbl_80693650; // 0.4f
 extern const f32 lbl_80693654; // 1.0f
-extern u8 MultiPitCrewLoaded;
 
 // The .rodata of this file.
 // The voice sfx ids of each character, by character.
@@ -98,22 +83,10 @@ extern f32 lbl_806912CC;
 extern f32 NearestRivalSfxPitchFactor;
 extern f32 NearestRivalSfxVolumeFactor;
 extern f32 NearestRivalSfxPan[2];
-extern s32 IsRaceEndLeaderboardCameraActive;
 extern u8 lbl_806912B0;
 extern u8 lbl_806912B4[8];
 extern s32 lbl_806912BC;
-extern s8 IntroCameraActive;
-extern u8 PitCrewVoiceEnabledMaybe;
-extern s16 WeatherOrRaceIndex;
-extern s16 CourseDifficulty;
-extern s16 NumChampionshipRaces;
 extern u8 lbl_80690720[8];
-extern s32 ChampionshipScore[8];
-extern const s16 ChampionshipPointsPerRank[10];
-extern const s16 ChampionshipQualifyingPoints[3][8];
-extern s32 NumCharactersInRace;
-extern RaceContext RaceContexts[];
-extern Camera Cameras[];
 
 void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer);
 void UpdateRacerSfxLayersMaybe_8003c168(RacerSfxState* s, s8 racer);

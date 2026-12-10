@@ -41,8 +41,23 @@ To check a header change, rebuild the TUs that include it and compare the `.o` f
 Each TU's external functions are declared in `include/wr/<TU>.h`, and the `.c` file includes its own header, so the compiler rejects a definition that disagrees with it.
 `quickView.c` uses the existing `wr/quickview.h`, and `wrParticle.c` uses `wr/particle.h`.
 Don't write a local declaration of another TU's function: add the prototype to that TU's header.
-The section "Not decompiled yet" holds signatures deduced from callers, and they should move up and be checked when the function is written.
+The one exception is wrMainMenu.c's `s16 GetWeatherIndexForDifficulty`, so wrMainMenu.c doesn't include wrRace.h (see its comment).
 Where a type is only passed by pointer, the header forward-declares it, like `typedef struct JetSki JetSki;`.
+
+The global variables that more than one TU uses are declared `extern` in the header of the TU that owns them, in address order after its functions.
+The owner is the TU whose sections hold the object in `config/GWRE01/splits.txt`.
+Where the `.sdata` and `.sbss` aren't split, it is the TU between the neighbouring objects whose owners are known, in link order: `CourseId`, `NumHumanPlayers`, `NextGameState` and `pRenderMode` open wrMain.c's small data, though wrMain.c doesn't use all of them.
+A variable that only its own TU uses stays a local `extern` there until the TU defines it.
+So does one whose owner the layout can't tell, in a gap between two splits (`GetUpMinFrames`, `TrickStickWindowFrames`, `SoundTestCheatEnabled`, `StartLineCollisionInfoPerCourse`...).
+- **An object of 8 bytes or less in `.data`, `.bss` or `.rodata` is declared without its first dimension** (`extern s16 PlayerCamOverrideMaybe[];`): with its size, MWCC addresses it through r13 and the link fails (see data-and-sections.md).
+- **Where the TUs' local `extern`s disagreed on signedness, the header has the type that compiles every TU to the same code**, and the definition was changed to it where the TU's own code doesn't care.
+  Seen here: `ButtonDownBitfield` is `s32` (wrMainMenu, wrTutorial, wrResult and wrAudioVisualizer compare it signed, and wrMain's definition was `u32`), `RaceTimerHeld` `s8` (`extsb.` in wrRaceLogic), `StartCountdownFramesLeftMaybe` `s32` (wrStatus), `GameStateFrameCounter` `u32`, `WallHitPredictedAhead` and `StrongwaterKeepWindowBroken` `s8`, `SoundVolumeCurve` `u8`, `SfxNumGroupNames` `s32`.
+  Test such a change against every TU that uses the variable: an `if (x)` is `extsb.` for an `s8` and `cmplwi` for a `u8`.
+- **`RainAlphas` stays a local `extern` in wrParticleTypes**: it is in wrWeather's `.sbss`, but wrParticleTypes addresses it with `lis`/`addi`, as an array without a size, and in wrWeather.h without a size it would move the definition out of `.sbss`.
+- **A header with an anonymous struct shifts the numbers of MWCC's local labels** (`@155` becomes `@156`), and of function statics (`sheepSound$93`): the `.o` changes, but not the code or the DOL.
+  Seen here: wrSound.h includes `musyx.h`, which has one; wrMusic's `.o` changed from it alone.
+  To compare objects across a header change, mask `@[0-9]+` and `\$[0-9]+`.
+- Other leftovers: wave.c declares `JetSkiShadowTexObj` (one `GXTexObj`) as an array that it indexes by `PlayerWindowToRender` (always 0 there, in one player mode), waveBG.c reuses `JetSkiWakeArray`, a struct private to wave.c, as a `u8` array, and wrMainMenu.c keeps wrRace's variables local, as it can't include wrRace.h.
 Check for calls without a prototype by compiling with `-requireprotos`: MWCC otherwise accepts them silently.
 
 ## SDK sources

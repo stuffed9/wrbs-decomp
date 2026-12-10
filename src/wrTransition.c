@@ -1,18 +1,13 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
 #include <wr/quickview.h>
+#include <wr/wrMain.h>
 #include "placeholder.h"
 #include <wr/wrMainMenu.h>
 #include <wr/wrTransition.h>
 
 // Screen transitions (fades and wipes) between game states and menus.
 // main calls InvokeScreenTransitionFunction every frame while TransitionStateMaybe != -1.
-
-extern GXRenderModeObj* pRenderMode;
-extern s16 TransitionStateMaybe;
-extern s32 NextGameState;
-extern s32 GameStateAfterTransition;
-extern s32 ClearEFBOnCopy;
 
 // TPL file with the 64x64 IA8 wave edge texture
 static u8 WaveMaskTexPalette[0x2040] ATTRIBUTE_ALIGN(32) = {

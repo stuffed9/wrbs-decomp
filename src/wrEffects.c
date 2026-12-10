@@ -11,14 +11,24 @@
 #include <wr/particle.h>
 #include <wr/quickview.h>
 #include <wr/racecontext.h>
+#include <wr/wave.h>
 #include <placeholder.h>
 #include <wr/waveDraw.h>
 #include <wr/weatherparams.h>
+#include <wr/wrCamera.h>
 #include <wr/wrEffects.h>
+#include <wr/wrjetski.h>
+#include <wr/wrjetskidraw.h>
 #include <wr/wrMain.h>
+#include <wr/wrMath.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
 #include <wr/wrRainDroplets.h>
+#include <wr/wrReplay.h>
 #include <wr/wrSpatialSound.h>
 #include <wr/wrViewport.h>
+#include <wr/wrWater.h>
+#include <wr/wrWeather.h>
 
 // The water effects of the jetskis (wakes, spray and the jet of the nozzle), the splash of a retired
 // jetski, and the fireworks at the end of a race. The vertex arrays are double buffered: the CPU
@@ -36,32 +46,7 @@
 
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x))) // fabricated
 
-extern s16 CourseId;
-extern s16 WeatherIndex;
-extern s16 KeepCourseDataLoadedMaybe;
-extern s16 ChampionshipLost;
-extern s16 NumHumanPlayers;
-extern s16 PlayerWindowToRender;
-extern s16 TransitionStateMaybe;
-extern s16 CurrentWaterLevel;
-extern s32 NextGameState;
-extern s32 NumCharactersInRace;
-extern u32 GameStateFrameCounter;
-extern WeatherParams* CurWeatherParams;
-extern Camera Cameras[];
-extern JetSki JetSkis[];
-extern Mtx CurViewMtx;
-extern Mtx sJetSkiViewPosMtx[][20];
-extern s8 JetSkiLodPerWindow[4][8];
-extern GXTexObj ProjectedOverlayTexObj;
-extern Mtx WorldToCourseMapTexMtx;
-extern Vec WeatherWind;
-extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
-extern AramFile TextureBinAramFiles[];
-extern WindowViewport* CurWindowViewports;
-extern ParticleSystem* WeatherParticleSystem;
 extern s8 UnusedRainFlagMaybe;
-extern char EndOfRacePhase;
 
 // A particle of a retire splash or of the spray of a jetski, drawn as a quad.
 typedef struct SplashParticle {
@@ -127,7 +112,6 @@ extern f32 WakeTexScroll;
 // Distance behind the jetski of the retire splash, per character, -1 = none
 static f32 RetireSplashDistBehind[8] = { 70.0f, 80.0f, 60.0f, 80.0f, -1.0f, 80.0f, 50.0f, -1.0f };
 
-extern s32 FireworksActive;
 extern FireworkParticle* FireworkPool;
 extern FireworkVtx (*FireworkVtxBuf)[NUM_FIREWORK_PARTICLES]; // double buffered
 extern s32 FireworkLaunchAngleMinDeg;
@@ -149,9 +133,6 @@ static GXColor FireworkColors[6] = {
 };
 static FireworksSoundSource FireworksSound = { 719.932f, -16907.379f, 0.0f, 18000.0f, 13000.0f, 0.0f };
 extern s32 FramesSinceFireworkLaunch;
-extern s16 CurrentShotIndex[];
-extern RaceContext RaceContexts[];
-extern f32 SinTable[4096];
 
 // The .rodata of the TU, from 0x8016D678, in address order
 static const f32 ParticleQuadTexCoords[4][2] = { { 0.0f, 0.0f }, { 0.0f, 1.0f }, { 1.0f, 1.0f }, { 1.0f, 0.0f } };

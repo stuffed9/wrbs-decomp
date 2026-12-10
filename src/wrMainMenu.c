@@ -29,7 +29,16 @@
 #include <wr/wrStream.h>
 #include <wr/wrTransition.h>
 #include <wr/debugprint.h>
+#include <wr/wrBuoy.h>
+#include <wr/wrCourse.h>
+#include <wr/wrGhost.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
+#include <wr/wrMath.h>
 #include <wr/wrNameEntry.h>
+#include <wr/wrRaceLogic.h>
+#include <wr/wrRaceSfx.h>
+#include <wr/wrStatus.h>
 #include <musyx.h>
 
 #include "wrMainMenuData.h"
@@ -113,35 +122,12 @@ void DrawChampionshipCourseIcons(void);
 void AudioSettingsDrawSpeakers(void);
 void AudioSettingsDrawValues(void);
 
-extern OSHeapHandle MainHeap;
-extern s32 NumPads;
-extern s32 LoadFileInProgress;
-extern f32 GameStateTimer;
-extern s16 MemCardScreenActive;
-extern s16 PasswordScreenActive;
-extern s16 PasswordAcceptedOrDolphinMode;
-extern JetSki JetSkis[];
-extern s32 RumbleEnabledMaybe;
 extern s16 WeatherOrRaceIndex;
-extern s16 MultiplayerActiveControllerBitfield;
-extern s32 MultiplayerPortDroppedOut[4];
-extern CourseFiles CourseVariantFiles[10][21];
 extern s16 IsExhibition;
-extern s16 NumCoursesForMode;
-extern s16 StuntCourseVariants[10][3];
 extern s16 CourseVariantPerRace[10][8];
 extern u8* WeatherForecast;
-extern char* MovieFilePathList[10][5][3];
-extern s32 MenuFadeAlpha;
 extern s32 MainMenuSubmenuOpen;
-extern s32 ScreenTransitionFadeSpeed;
-extern u32 ScreenTransitionFlags;
-extern s16 TransitionStateMaybe;
 extern s16 InCharacterCustomizeScreen;
-extern s32 ButtonDownBitfield[4];
-extern u32 ButtonPressedBitfield[4];
-extern u32 PreviousButtonBitfield[4];
-extern PADStatus PadStatus[4];
 extern s16 MenuExitDelay;
 extern f32 CharToCourseTransitionVal;
 extern s16 SubmenuSelection;
@@ -150,13 +136,8 @@ extern s8 MainMenuSubmenuItemEnabled[8];
 extern s16 MultiplayerCharSelectPlayerState[4];
 extern s16 ChampionshipPodiumFinishes[3];
 extern s16 NumUnlockedCoursesMaybe;
-extern u8 MenuMusicTrackIdMaybe;
 extern SND_VOICEID AudioSettingsSoundModeVoice;
 extern SND_VOICEID AudioSettingsSfxVolVoice;
-extern s32 MusicVolSetting;
-extern s32 SfxVolSetting;
-extern s32 VoiceVolSetting;
-extern s32 SoundMode;
 extern s32 MusicVolOnEntry;
 extern s32 SfxVolOnEntry;
 extern s32 VoiceVolOnEntry;
@@ -166,19 +147,14 @@ extern s32 AudioSettingsStreamStarted;
 extern s16 AudioSettingsSaveConfirmed;
 extern u8 AudioSettingsSpeakerLevels[4];
 extern s8 AudioSettTrackSelection;
-extern s32 PlayerPadChan[4];
-extern u32 GameStateFrameCounter;
 extern s16 MultiplayerCharSelectCountdownActive;
 extern s16 MultiplayerReadyArrowFrame[4];
 extern u32 ChampionshipCareerPoints[4];
-extern s16 VersusStuntMode;
 extern s16 CharCourseSlideTransition;
 extern s32 CourseMenuHeapFree;
-extern s32 lbl_80690FE8;
 extern void* FrameBufCopy;
 extern u8 SoundTestCheatEnabled;
 extern s16 CharSelectCursor;
-extern u8 MenuJetSkiAlpha;
 extern s32 CharSelectMusicDelay;
 extern s8 SmthTopSpeedPoints[5];
 extern s16 MainMenuSubmenuSlideX;
@@ -186,33 +162,15 @@ extern s16 MainMenuSubmenuFadeAlpha;
 extern s16 MainMenuEmblemAlpha;
 extern s16 GhostIconBobFrame;
 extern s8 MultiplayerPickedCharacter[4];
-extern s16 MenuEnteredFromPause;
 extern s16 GhostPromptActive; // time attack: the "race the saved ghost?" prompt is open
 extern s16 GhostPromptYes; // its answer, copied to IsGhostDataLoadedMaybe
 extern f32 lbl_80691748;
-extern TimeRecord BestTimeRecordsNormal[10][3];
-extern TimeRecord BestTimeRecordsHard[10][3];
-extern TimeRecord BestTimeRecordsExpert[10][3];
-extern TimeRecord StuntRecordsNormal[10][3];
-extern TimeRecord StuntRecordsHard[10][3];
-extern TimeRecord StuntRecordsExpert[10][3];
-extern TimeRecord BestLapRecordsNormal[10];
-extern TimeRecord BestLapRecordsHard[10];
-extern TimeRecord BestLapRecordsExpert[10];
 extern const s16 ChampionshipPointsPerRank[10];
 extern const s16 ChampionshipQualifyingPoints[3][8];
-extern u8 AssignedPadChanMask;
-extern u8* MusicFileDefaultVolumes;
 extern u8 SoundTestCheatCharacter;
-extern const CharacterVoices CharacterVoiceSfx[];
 extern s32 ChampionshipScore[8];
 extern s32 ChampionshipRaceTimes[8];
-extern s8 FirstChampionshipRace;
 extern s16 ChampionshipWon;
-extern s16 PasswordWeather;
-extern s16 PasswordCourse;
-extern s16 PasswordDifficultyBits;
-extern s16 PasswordGameKindBits;
 // Not wrRace.h's s32: ExitPasswordMenu stores the result with no extsh, so this file's own prototype was probably
 // s16, while the definition in wrRace.c only matches as s32. Don't include wrRace.h here, it would conflict.
 s16 GetWeatherIndexForDifficulty(s16 difficulty, s32 weather);
@@ -224,8 +182,6 @@ extern f32 lbl_806917C4;
 extern s16 MenuShakeWaterPending;
 // A handshake: the character select sets MenuJetSkiPickPending, the menu jet ski's next draw sets
 // MenuJetSkiDrawnAfterPick, and the menu waits for it before leaving.
-extern u16 MenuJetSkiDrawnAfterPick;
-extern u16 MenuJetSkiPickPending[4];
 extern s16 MenuFadeInLastPulseIdx;
 extern s16 MenuFadeInDoneMaybe;
 extern GXColor MenuTransitionOpacityR;
@@ -234,14 +190,12 @@ extern s16 MenuArrowBlinkAlpha;
 extern f32 MenuArrowTransparencyVal;
 extern s16 MenuFadeInOutVar;
 
-extern s32 CurrentMenu;
 extern Sprite* CurrentMenuSpritePtr;
 extern Sprite* NextMenuSpritePtr;
 extern s16 MenuTransitionState;
 extern s16 RecordsTabSelectionMaybe;
 extern s16 MultiplayerCustomizeCursorRow[4];
 extern s16 MultiplayerCharSelectUseSnapshot;
-extern f32 SinTable[4096];
 extern s16 SwatchRipplePhase;
 extern s16 WentForwardBackwardInMenus;
 extern f32 SavedGameStateTimer;
@@ -255,21 +209,11 @@ extern f32 RumbleMenuFloat;
 extern s32 RumbleEnabledOnEntry;
 extern s16 RumbleSaveConfirmed;
 extern s32 RumbleDemoPulseTimer;
-extern s32 DolphinParkCleared;
-extern s16 ChampionshipCleared[4];
-extern s32 GameStateAfterTransition;
-extern s16 SaveConfirmPopupAnswer[4];
 extern s32 MenuMovieState;
 extern s16 MenuMovieFadeTimer;
 extern s16 RestoreJsrgeousPalettesOnMemCardExitMaybe;
 extern s32 BackMenu;
 extern Sprite* MaskSprite;
-extern s32 NextGameState;
-extern s32 IsGhostDataLoadedMaybe;
-extern s16 LoadedGhostCourseId;
-extern s16 LoadedGhostWeather;
-extern s16 LoadedGhostDifficulty;
-extern f32 SpriteScale;
 
 // .data starts here, at 0x802D67E0: the stat bars of the character select, [character][stat].
 static s16 CharacterStatBarValues[8][5] = {

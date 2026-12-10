@@ -9,4 +9,6 @@ void CheckResetRequest(s32 unused);
 BOOL CheckQuitRaceButtonCombo(void);
 void QuitRaceToMenu(void);
 
+extern s16 SmthDvdCheckDiskFailed;
+
 #endif // WR_WRRESET_H

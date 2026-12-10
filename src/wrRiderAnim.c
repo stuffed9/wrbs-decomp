@@ -6,6 +6,9 @@
 #include <wr/racecontext.h>
 #include <wr/rideranim.h>
 #include <wr/wrAnim.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
+#include <wr/wrRaceLogic.h>
 #include <wr/wrRider.h>
 #include <wr/wrRiderAnim.h>
 #include <wr/wrRiderCpu.h>
@@ -16,26 +19,11 @@
 // The rider's animation state: the reset when a race starts, the per-frame sampling and blending of the
 // current and next animations, the crash checks and the animation picked when the race ends.
 
-extern JetSki JetSkis[];
-extern RaceContext RaceContexts[];
-extern s32 NextGameState;
-extern s16 GameKind_80690fe6;
-extern s16 NumHumanPlayers;
-extern s32 RacePhaseMaybe;
-extern s32 NewTimeRecordPlace; // 1 to 3, 0 for none
-extern s32 NewStuntRecordPlace[]; // [player], 1 to 3, 0 for none
-extern s16* UnusedAnimLoops[4]; // the frame lists of ANIM_UNUSED_26 to ANIM_UNUSED_29
-extern u16 RiderAnimEventFrames[8][21]; // the animation event frames, for [character]
 extern const u32 NoCrashFramesAfterImpactMaybe;
-extern const s32 TrickSafeFrame; // 30: a trick crashes when it is interrupted before this frame
 extern const f32 JetSkiHitCrashMinKmh; // 40.0f: the speed in km/h above which a hit by another jetski crashes
 
-// The tables below are indexed by playerId, though they hold 8 values like the [character] tables.
-// The upDir.y below which the rider falls off
-extern const f32 TipOverMinUpY[8]; // without the triggers held
-extern const f32 TriggerTipOverMinUpY[8]; // with a trigger held
-extern const f32 StandingFallMinUpY[8]; // in a handstand or standing
-extern const f32 BackwardsFallMinUpY[8]; // riding backwards or in a flip sub
+// TipOverMinUpY, TriggerTipOverMinUpY, StandingFallMinUpY and BackwardsFallMinUpY are indexed here by playerId,
+// though they hold 8 values like the [character] tables.
 
 // The frames that the last frame of a trick was held, for each trick (not each player)
 extern s32 HeelClickerEndHoldFrames;

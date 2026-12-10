@@ -3,6 +3,7 @@
 #include "placeholder.h"
 #include <wr/MTHPMain.h>
 #include <wr/THPDraw.h>
+#include <wr/wrIntroMovie.h>
 
 // The movie player, built on the early THP decoder library. The .mvm files are not standard THP
 // (see docs/MVM movie format.md): a small header, a frame table and baseline JPEG frames.
@@ -90,8 +91,6 @@ s32 THPCalcDecodeWorkSize(MTHPDecodeDesc* desc, u16 height);
 THPFileInfo* THPVideoDecode(MTHPFrameSize* size, s32* status, THPFileInfo* work, void* data, MTHPDecodeDesc* desc);
 void THPDecompress640x480(THPFileInfo* work, u8* y, u8* u, u8* v);
 void THPDecompress512x448(THPFileInfo* work, u8* y, u8* u, u8* v);
-
-extern s32 MovieFinished; // wrIntroMovie.c
 
 static char MovieRequestPath[0x20];
 static MTHPPlayer Movie;

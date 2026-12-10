@@ -13,4 +13,6 @@ s32 FindSndFileOffset(char* name, u32* size);
 void* LoadSndFile(char* name, u32* outSize, s32 useCurrHeap);
 void* LoadSndFileAsync(char* name, u32* outSize, s32 useCurrHeap, DVDCallback callback, s32 prio);
 
+extern DVDFileInfo SoundEffectsDVDFileInfo;
+
 #endif // WR_WRSNDARCHIVE_H

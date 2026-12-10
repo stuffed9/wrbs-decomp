@@ -6,6 +6,8 @@
 #include <wr/racecontext.h>
 #include <wr/rideranim.h>
 #include <wr/wrAnim.h>
+#include <wr/wrMain.h>
+#include <wr/wrRace.h>
 #include <wr/wrRaceLogic.h>
 #include <wr/wrRider.h>
 #include <wr/wrRiderReward.h>
@@ -13,13 +15,7 @@
 // The rider state machine of the reward scene (the podium after a championship): the sibling of
 // wrRiderPlayer.c and wrRiderCpu.c.
 
-extern s16 RaceControlModeMaybe;
-extern s16 ChampionshipLost;
-extern s16 CourseDifficulty;
-extern u32 GameStateFrameCounter;
 extern s32 SomeRandomVal;
-extern u16 RiderAnimEventFrames[8][21]; // the animation event frames, for [character]
-extern const s16 GetUpButtonBoost[8];
 extern s32 lbl_805B0F00[8];
 
 // The sideways push on hull points 0 and 2 during the winner's stunt at the end of the scene, and the damping of

@@ -4,6 +4,7 @@
 #include <wr/wrMain.h>
 #include <wr/wrReset.h>
 #include <wr/wrSndArchive.h>
+#include <wr/wrSound.h>
 
 // The sound data archive, sound/snddata.obj: every sound file is read from it by name.
 // The file name is a guess.
@@ -22,8 +23,6 @@ typedef struct SndArchiveEntry {
     u32 size;        // 0x24
     u8 unk28[0x40 - 0x28];
 } SndArchiveEntry;
-
-extern OSHeapHandle SoundHeap;
 
 static char SndDataArchivePath[0x20];
 DVDFileInfo SoundEffectsDVDFileInfo;

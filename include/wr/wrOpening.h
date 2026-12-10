@@ -4,6 +4,7 @@
 // Functions of wrOpening.c.
 
 #include <dolphin.h>
+#include <wr/sprite.h>
 
 void OpeningStateInit(void);
 void OpeningStateUpdate(void);
@@ -15,5 +16,8 @@ void DrawOpeningStuntScore(s32 score);
 void DrawOpeningStuntMode(void);
 void OpeningStateDraw(void);
 void OpeningStateEnd(void);
+
+extern u32 OpeningStartSfx;
+extern Sprite* OpeningSprite;
 
 #endif // WR_WROPENING_H

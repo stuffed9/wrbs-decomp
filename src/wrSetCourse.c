@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <libc/math.h>
 #include <string.h>
+#include <wr/binView.h>
 #include <wr/breakable.h>
 #include <wr/buoy.h>
 #include <wr/coursecollision.h>
@@ -14,6 +15,9 @@
 #include <wr/wrMain.h>
 #include <wr/wrSetCourse.h>
 #include <wr/debugprint.h>
+#include <wr/wrCollision.h>
+#include <wr/wrRaceLogic.h>
+#include <wr/wrWater.h>
 
 // Builds the course layout from the .env file: buoys, jumps, stunt rings, objects and the buoys that
 // delimit the course. Also holds the per-course tables of areas that the race logic checks.
@@ -109,38 +113,7 @@ typedef struct JumpsObjectsBlockHeader {
     LayoutArrayDesc objects;
 } JumpsObjectsBlockHeader;
 
-extern s16 CourseId;
-extern s16 WeatherIndex;
-extern s16 CourseDifficulty;
-extern s16 GameKind_80690fe6;
-extern s32 NextGameState;
-extern s32 QvLoadMode;
-extern s16 IsStuntMode;
-extern s16 IsPractice;
-extern f32 CourseOutBuoyRadius;
-extern s16 NumWorldOBBs;
-extern s16 NumCourseOutBuoys;
-extern s16 NumBreakables;
-extern s16 NumStuntRings;
-extern s16 Type5BuoyIndex;
-extern s16 StartFinishBuoyIndex;
-extern s16 RacingLineLap3NumBuoys;
-extern s16 RacingLineLap2NumBuoys;
-extern s16 RacingLineLap1NumBuoys;
-extern s16 UnusedReverseDirectionFlagMaybe;
-extern s16 StartGridSideFlippedMaybe;
-extern s16 NumEnvFileOBBs;
-extern s16 CurrentWaterLevel;
 extern s16 NumJumpTypes;
-extern FileContents courseEnvFileContents[];
-extern DVDFileInfo courseEnvFileInfo[];
-extern WorldOBB WorldOBBs[];
-extern Breakable BreakableArray[];
-extern Buoy RacingLineLap1BuoyArray[];
-extern Buoy RacingLineLap2BuoyArray[];
-extern Buoy RacingLineLap3BuoyArray[];
-extern CourseOutBuoy CourseOutBuoys[];
-extern f32 SinTable[4096];
 extern const s16 lbl_80171770[]; // nonzero if the course has jumps
 extern JumpDefinition lbl_8033C1CC[];
 // The OBBs of breakable kinds 7, 6 and 2, and the extra one of course 3 on hard: separate objects (separate addresses)

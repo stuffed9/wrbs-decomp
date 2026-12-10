@@ -35,10 +35,12 @@
 #include <wr/wrReset.h>
 #include <wr/wrResult.h>
 #include <wr/wrReward.h>
+#include <wr/wrRider.h>
 #include <wr/wrRumble.h>
 #include <wr/wrSound.h>
 #include <wr/wrStatus.h>
 #include <wr/wrTransition.h>
+#include <wr/wrTutorial.h>
 #include <wr/wrViewport.h>
 #include <wr/wrWeather.h>
 
@@ -51,45 +53,15 @@ extern void (*GameStateDrawFunc)(void);
 extern void (*GameStateEndFunc)(void);
 extern s32 CurrentGameState;
 extern char* CurrentGameStateName;
-extern s32 NextGameState;
-extern s32 GameStateFrameCounter;
-extern s32 GameStateNonPausedFrameCounter;
-extern f32 GameStateTimer;
-extern s16 SmthDvdCheckDiskFailed;
-extern s32 TutorialPhase;
-extern s16 TransitionStateMaybe;
-extern u32 PrevScreenTransitionFlags;
-extern s32 ScreenTransitionNextMenu;
-extern s32 ScreenTransitionNextMenuUnusedArg;
-extern char EndOfRacePhase;
-extern void* XfbToShow;
-extern void* XfbA;
-extern void* XfbB;
-extern s32 ClearEFBOnCopy; // 1: clear the EFB when copying it out
 extern u32 LastRetraceCount;
-extern OSHeapHandle MainHeap;
-extern GXRenderModeObj* pRenderMode;
-extern GXColor BlackColor; // black
 extern GXColor DiscErrorColors[2]; // disc error screen: background and message colors
 extern TEXPalettePtr DiscErrorMsgTpl;
-extern s32 LoadFileInProgress;
 extern s32 DiscErrorSeekInProgress; // a seek issued when DVDCheckDisk fails, cleared by DiscErrorSeekCallback
-extern u32 AramAllocCursor;
-extern u32 ResetComboStartRetrace;
-extern s32 MusicVolSetting;
-extern u32 WaveBGStateFlags;
-extern s16 WaveBGActive;
-extern s32 jsrtplusFileEntryNum;
-extern u32 JsrtplusFileSize; // the size of Misc/jsrtplus.all
-extern u32 AnimalsAllFileSize;
 extern FileContents AnimalsAllHeader; // the header of Animal/Animals.all, freed once parsed
-extern DVDFileInfo AnimalsAllHeaderFileInfo;
 extern FileContents ResidentFilesHeap; // private heap for light.bin, arrow.bin and HudData.bin, never freed
 extern s32 ResidentFilesHeapUsed; // bytes used in ResidentFilesHeap
 extern FileContents BootFilesHeap; // private heap for the other boot files, freed at the end of the loading screen
 extern s32 BootFilesHeapUsed; // bytes used in BootFilesHeap
-extern s32 WeatherBinARAMAddr;
-extern Sprite* OpeningSprite;
 
 // TPL files embedded in .data
 static u8 CourseCharaVideoMaskTexPalette[0xD6A0] ATTRIBUTE_ALIGN(32) = {
@@ -123,7 +95,7 @@ static GXTexObj DiscErrorMsgTexObjs[6];
 PADStatus PadStatus[PAD_MAX_CONTROLLERS];
 u32 ButtonPressedBitfield[PAD_MAX_CONTROLLERS];
 u32 PreviousButtonBitfield[PAD_MAX_CONTROLLERS];
-u32 ButtonDownBitfield[PAD_MAX_CONTROLLERS];
+s32 ButtonDownBitfield[PAD_MAX_CONTROLLERS];
 u32 ButtonUpBitfield[PAD_MAX_CONTROLLERS];
 DVDFileInfo courseEnvFileInfo[12];
 FileContents MiscFileContents[12]; // fabricated name

@@ -4,6 +4,7 @@
 // Functions of wrRaceSfx.c, and the layered sfx groups that it plays.
 
 #include <dolphin.h>
+#include <wr/wrSoundQueue.h>
 
 // Point of a piecewise curve.
 typedef struct SfxCurvePoint {
@@ -66,5 +67,11 @@ void StopSfxLoopGroup(SfxGroup* group);
 void RestartSfxLoopGroup(SfxGroup* group);
 void FreeDgnGroup(SfxGroup* group);
 void UpdateRaceSfx(void);
+
+extern const CharacterVoices CharacterVoiceSfx[8];
+extern const s32 CharacterNameVoices[8];
+extern u8 PitCrewVoiceEnabledMaybe;
+extern u32 DgnFilesSize;
+extern u32 DgnFilesAramAddr;
 
 #endif // WR_WRRACESFX_H

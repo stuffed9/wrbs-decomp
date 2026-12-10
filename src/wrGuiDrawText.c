@@ -1,8 +1,10 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
 #include <wr/guitext.h>
+#include <wr/image.h>
 #include "placeholder.h"
 #include <wr/wrGuiDrawText.h>
+#include <wr/wrMain.h>
 
 // Bitmap fonts: each font is one or two textures of a TPL, with a table of UVs and advances per glyph.
 // A string is first converted to glyph indices (one converter per font encoding), then drawn as quads.
@@ -18,10 +20,6 @@ typedef struct Font {
     u16 flags; // 0x56
     u16 glyphHeight; // 0x58
 } Font;
-
-extern GXRenderModeObj* pRenderMode;
-extern s32 MenuFadeAlpha;
-extern s32 Menu2DYOffset;
 
 // Punctuation of encodings 8 and 9, after the letters and digits
 static char PunctuationGlyphs8[] = "'\"/\\-+ .,<>?;:=()*&^%$#@!~`";

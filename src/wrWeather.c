@@ -4,6 +4,7 @@
 #include <musyx.h>
 #include <stdlib.h>
 #include "placeholder.h"
+#include <wr/binView.h>
 #include <wr/buoy.h>
 #include <wr/camera.h>
 #include <wr/course.h>
@@ -16,42 +17,26 @@
 #include <wr/racecontext.h>
 #include <wr/scene.h>
 #include <wr/soundstack.h>
+#include <wr/waveDraw.h>
 #include <wr/weatherparams.h>
 #include <wr/wrAmbientSfx.h>
+#include <wr/wrBuoy.h>
+#include <wr/wrCamera.h>
+#include <wr/wrjetski.h>
+#include <wr/wrjetskidraw.h>
+#include <wr/wrjetskishadow.h>
+#include <wr/wrMain.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
 #include <wr/wrSound.h>
 #include <wr/wrViewport.h>
+#include <wr/wrWater.h>
 #include <wr/wrWeather.h>
 
 // Weather: the sky dome, fog and colors that change with the laps, lightning, the sun's lens flare and the mist.
 
 #define M_PI 3.14159265358979323846
 
-extern s16 CourseId;
-extern s16 CourseDifficulty;
-extern s16 NumBuoys;
-extern s16 NumHumanPlayers;
-extern s16 PlayerWindowToRender;
-extern s16 IsDrawingReflection;
-extern s16 KeepCourseDataLoadedMaybe;
-extern s16 TransitionStateMaybe;
-extern s16 CurrentWaterLevel;
-extern s32 NextGameState;
-extern volatile OSHeapHandle __OSCurrHeap;
-extern GXRenderModeObj* pRenderMode;
-extern FileContents courseEnvFileContents[];
-extern TEXPalettePtr CurTexPalette;
-extern Scene* CurScenePtr;
-extern u32 GXPosMtxIds[];
-extern Buoy TrackBuoyArray[];
-extern JetSki JetSkis[];
-extern RaceContext RaceContexts[];
-extern Camera Cameras[];
-extern Mtx CurViewMtx;
-extern GXColor WhiteColor;
-extern GXColor WeatherClearColor; // copy clear color
-extern TEXPalettePtr ProjectedOverlayTexPalette;
-extern TEXPalettePtr WeatherWaterTexPalette;
-extern WindowViewport* CurWindowViewports;
 extern f32 (*MistPositionsPerCourse[])[3];
 extern u8 MistCountPerCourse[];
 

@@ -25,4 +25,6 @@ void FreeFireworks(void);
 void UpdateFireworks(void);
 void DrawFireworks(void);
 
+extern s32 FireworksActive;
+
 #endif // WR_WREFFECTS_H

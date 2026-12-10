@@ -22,6 +22,13 @@
 #include <wr/wrWeather.h>
 #include <wr/filecontents.h>
 #include <wr/wrAnimal.h>
+#include <wr/wrCamera.h>
+#include <wr/wrCollision.h>
+#include <wr/wrCourseCull.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMath.h>
+#include <wr/wrRace.h>
+#include <wr/wrWater.h>
 #include <placeholder.h>
 
 // Drawing the water surface: the textures that it samples (heightmap, height ramp, radial gradient,
@@ -30,16 +37,6 @@
 #define MAX_ZERO(x) (~((x) >> 31) & (x))
 #define LERP(a, b, t) ((a) + (t) * ((b) - (a)))
 #define COS(deg) SinTable[((s32)((4096 / 360.0f) * (deg)) + 0x400) & 0xFFF]
-
-extern f32 SinTable[4096];
-extern f32 RaceProgress; // progress of the race, 0 to 1
-
-extern s16 CourseId;
-extern s16 WeatherIndex;
-extern s16 NumHumanPlayers;
-extern s32 NextGameState;
-extern Camera Cameras[];
-extern JetSki JetSkis[];
 
 // fabricated name
 typedef struct CourseXZBounds {
@@ -114,41 +111,15 @@ static f32 RefractionWobble[16] = {
     0.032f, 0.024f, 0.016f, 0.008f, 0.0f, -0.008f, -0.016f, -0.024f,
 };
 
-extern WeatherParams* CurWeatherParams;
-extern GXRenderModeObj* pRenderMode;
-extern void* XfbA;
-extern void* XfbB;
-extern void* XfbToShow;
-
-extern s16 TransitionStateMaybe;
 extern s8 DebugDrawWaterHeightmap; // never set: draws the heightmap instead of the surface
 extern s8 lbl_80691138; // never set
 extern f64 WaterBumpFrame; // the frame of the bump map animation, 0 to 9, moves by WaterBumpFrameStep per frame
 extern f64 WaterBumpFrameStep; // 0.08 or -0.08
-extern ParticleSystem* WeatherParticleSystem;
 extern s8 WaterRefractionEnabled;
-extern s8 WaterReflectionEnabled;
-extern s8 IsDrawingWaterHeightmap;
-extern s16 IsDrawingReflection;
-extern VisibleCells VisibleCellGrid_Reflection[5];
-extern WavePatch WavePatchArray[];
-extern MtxPtr WavePatchViewMtx;
-extern Mtx44Ptr WavePatchProjMtx;
-extern WavePatchRowSpan WavePatchRowSpans[48];
-extern s16 PlayerWindowToRender;
-extern WindowViewport* CurWindowViewports;
-extern s32 GameStateFrameCounter;
-extern s16 CurrentWaterLevel;
-extern Mtx CurViewMtx;
-extern Mtx44 ScreenOrthoProjMtx; // orthographic projection for the HUD
-extern Mtx IdentityMtx;
 
 extern TEXPalettePtr WaterTexPalette;
 extern TEXPalettePtr WaterRainTexPalette;
-extern TEXPalettePtr ProjectedOverlayTexPalette;
-extern TEXPalettePtr WeatherWaterTexPalette;
 extern s32 lbl_80691140;
-extern s8 StrongwaterKeepWindowBroken;
 extern void* WaterBumpTexBuffers[2];    // 128x128 IA8 textures
 extern void* WaterGradientTexBuffers[2]; // the two buffers of the radial gradient texture
 extern s8 WaterGradientShownBuffer;      // the buffer that WaterGradientTexObj shows
@@ -158,11 +129,6 @@ extern void* WaterReflectionTexBuffer;
 extern u8* HeightRampTexData;
 extern u8* WaterHeightmapTexData;
 
-extern Vec SunDirection;
-extern AramFile TextureBinAramFiles[];
-extern s16 KeepCourseDataLoadedMaybe;
-extern volatile OSHeapHandle __OSCurrHeap;
-extern s8 WaterBumpMappingEnabled;
 extern s32 WorldSizeX;
 extern s32 WorldSizeZ;
 extern s32 lbl_80691150;
@@ -191,12 +157,6 @@ Mtx lbl_8039E200 ATTRIBUTE_ALIGN(32);
 GXTexObj WaterGradientTexObj; // fabricated name
 
 // An RGBA8 texture laid over the course, sampled by world position
-extern s32 SmthWaveCourseMinX;
-extern s32 SmthWaveCourseMinY;
-extern s32 SmthWave_K_texW__worldSizeX; // texels per world unit, 20.12 fixed point
-extern s32 SmthWave_K_texH__worldSizeZ;
-extern s32 SmthWaveTexWidth;
-extern s32 SmthWaveTexHeight;
 extern s32 SmthWaveTilesPerRow;
 extern u8* SmthWaveTexObjDataPtr;
 

@@ -28,4 +28,7 @@ void ResetSoundQueue(void);
 void StopSoundQueueHeadEntry(void);
 void FlushSoundQueue(void);
 
+extern s32 VoiceVolSetting;
+extern u8 MultiPitCrewLoaded; // the shared voice bank (multiplayer, tutorial): some voices come from CharacterVoices
+
 #endif // WR_WRSOUNDQUEUE_H

@@ -11,12 +11,16 @@
 #include <wr/MTHPMain.h>
 #include <wr/wrCamera.h>
 #include <wr/wrEffects.h>
+#include <wr/wrIntroMovie.h>
 #include <wr/wrjetski.h>
 #include <wr/wrMain.h>
 #include <wr/wrMemCard.h>
 #include <wr/wrMusic.h>
+#include <wr/wrPause.h>
+#include <wr/wrRace.h>
 #include <wr/wrRaceLogic.h>
 #include <wr/wrRainDroplets.h>
+#include <wr/wrRider.h>
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
 #include <wr/wrStatus.h>
@@ -37,23 +41,6 @@ typedef struct TutorialControlHint {
 #define NUM_TUTOR_TEXTURES 103
 #define NUM_CONTROL_TEXTURES 23
 #define NUM_LESSONS 23
-
-extern s32 MovieFinished;
-extern s16 MemCardScreenActive;
-extern s16 TransitionStateMaybe;
-extern u32 ScreenTransitionFlags;
-extern s32 NextGameState;
-extern s32 GameStateAfterTransition;
-extern s16 KeepCourseDataLoadedMaybe;
-extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
-extern s32 ButtonDownBitfield[];
-extern GXRenderModeObj* pRenderMode;
-extern Mtx IdentityMtx;
-extern Mtx44 ScreenOrthoProjMtx; // orthographic projection for the HUD
-extern s32 TutorialPauseDisabled; // set when a lesson succeeds
-extern JetSki JetSkis[];
-extern s16 IsMeterTurboActive[];
-extern u16 RiderAnimEventFrames[][21];
 
 // x of the sprite of the selected lesson's description, per frame of its slide-in
 static s16 TutorialSlideInOffsets[8] = { -220, -150, -100, -60, -20, 0, 15, 30 };

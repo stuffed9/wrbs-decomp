@@ -11,57 +11,33 @@
 #include <wr/jetski.h>
 #include <wr/macros.h>
 #include <wr/staticcollision.h>
+#include <wr/wave.h>
 #include <wr/wavezone.h>
+#include <wr/wrAnimal.h>
 #include <wr/wrBreakable.h>
+#include <wr/wrBuoy.h>
 #include <wr/wrCollision.h>
 #include <wr/wrSetCourse.h>
 #include <wr/wrSpatialSound.h>
 #include <wr/wrjetski.h>
+#include <wr/wrMain.h>
+#include <wr/wrRider.h>
 
 // Collision of the jet skis with the course: the static walls and terrain of the .env file (looked up in a grid
 // of cells), the oriented boxes of ramps and posts, buoys, animals, course-out buoys and breakables.
 
 #define JETSKI_SPHERE_RADIUS 12.0f
 
-extern FileContents courseEnvFileContents[];
-extern WorldOBB WorldOBBs[];
-extern WorldOBB BuoyOBBs[];
-extern WorldOBB AnimalOBBs[];
-extern AnimalPrism AnimalPrisms[];
-extern AnimalStruct Animals[];
-extern AnimalDefinition* AnimalDefinitions;
-extern Buoy TrackBuoyArray[];
-extern CourseOutBuoy CourseOutBuoys[];
-extern Breakable BreakableArray[];
-extern s8 BreakableToWaveZoneIdx[];
-extern WaveZone WaveZones[];
-extern JetSki JetSkis[];
 extern StartLineCollisionInfo StartLineCollisionInfoPerCourse[][2];
 
-extern s16 CourseId;
-extern s16 IsPractice;
-extern s32 NumCharactersInRace;
-extern s16 NumWorldOBBs;
-extern s16 NumBuoyOBBs;
-extern s16 NumAnimalOBBs;
-extern s16 NumAnimalPrisms;
-extern s16 NumAnimals;
-extern s16 NumBuoys;
-extern s16 NumBreakables;
-extern f32 CourseOutBuoyRadius;
-extern f32 BuoyHeight;
-extern f32 BuoyRadius;
-extern const f32 HeadOnWallHitCos;
-
-extern u8 WallHitPredictedAhead[];
-u8 WallHitPredictedAhead[8];
+s8 WallHitPredictedAhead[8];
 
 // TODO: name these two. The first is set per course from lbl_802C9968 and read by wrjetski.c; the second is the
 // share of a push that goes to the jet ski when it hits a buoy or a breakable (the rest moves the object)
 f32 lbl_806908B8 = 1.0f;
 f32 lbl_806908BC = 0.3f;
 
-u8 StrongwaterKeepWindowBroken;
+s8 StrongwaterKeepWindowBroken;
 WallGridHeader* WallGrid;
 WallSegment* WallSegments;
 u16* WallGridIndexList;

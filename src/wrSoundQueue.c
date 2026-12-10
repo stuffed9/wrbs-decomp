@@ -1,6 +1,9 @@
 #include <string.h>
 #include "types.h"
 #include <wr/jetski.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
+#include <wr/wrRaceSfx.h>
 #include <musyx.h>
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
@@ -30,12 +33,6 @@ typedef struct VoiceQueue {
     s32 idleFxIdMaybe;
     VoiceQueueEntry pool[15];
 } VoiceQueue;
-
-extern s32 VoiceVolSetting;
-extern s16 TransitionStateMaybe;
-extern JetSki JetSkis[];
-extern u8 MultiPitCrewLoaded;
-extern const CharacterVoices CharacterVoiceSfx[];
 
 VoiceQueue VoiceSfxQueue;
 

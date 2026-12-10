@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include "placeholder.h"
+#include <wr/binView.h>
 #include <wr/scene.h>
 #include <wr/quickview.h>
 #include <wr/editMesh.h>
@@ -7,9 +8,6 @@
 // EditMesh: the mesh objects of a scene. Relocates them, sets up their vertex formats and arrays, bakes their setup
 // display lists and draws their sub-meshes. The file name is a guess, from the function names and from the alignment
 // gap in .data before the EditMeshInit string.
-
-extern s16 lbl_80691334; // set by wrCourse
-extern s32 lbl_80691338; // only written
 
 // Turns the offsets in the object into pointers
 s32 EditMeshInit(GeomStruct* obj, void* base) {

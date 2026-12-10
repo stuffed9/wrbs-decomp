@@ -4,6 +4,7 @@
 // Functions of wrCourseCull.c.
 
 #include <dolphin.h>
+#include <wr/course.h>
 
 typedef struct Camera Camera;
 typedef struct GeomStruct GeomStruct;
@@ -19,5 +20,8 @@ s16 IsPointCulledForPlayer_XYZNoFacing(s16 player, f32 x, f32 y, f32 z);
 s16 AreBothPointsCulledForPlayer(s16 player, f32 x0, f32 z0, f32 x1, f32 z1);
 s16 AreAllBoxCornersCulledForPlayer(s16 player, GeomStruct* obj, Mtx mtx);
 s16 AreFourPointsInHiddenCells(s16 player, Vec* a, Vec* b, Vec* c, Vec* d);
+
+extern f32 CullWallMaxCamYPerCourse[10];
+extern VisibleCells VisibleCellGrid_Reflection[5];
 
 #endif // WR_WRCOURSECULL_H

@@ -10,27 +10,17 @@
 #include <wr/vecmacros.h>
 #include <wr/wrAnim.h>
 #include <wr/wrAnimData.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
 #include <wr/wrRider.h>
 
 // The rider's poses built from the animations, and the copies of the animations between ARAM and main memory.
-
-extern JetSki JetSkis[];
-extern s32 NextGameState;
-extern s32 NumCharactersInRace;
-extern u32 AramAllocCursor;
 
 AramFile JsranimAramTable[8][26]; // [character][anim]
 AramFile MenuanimAramTable[8][2]; // [character][anim]
 static u8* CopiedAnim; // The animation being copied to main memory
 
-extern f32 SinTable[4096];
-extern AnimFrame DolphinSaddleFrame; // the dolphin's frame that the body follows, set by the dolphin's drawing
-extern AnimFrame DolphinGripFrame; // the dolphin's frame that the hands hold
 extern PoseSlot DolphinBlendPoseSlot; // A second pose to blend with
-extern const Vec DolphinRiderBodyOffsets[8]; // [character], where the body sits in DolphinSaddleFrame's frame
-extern const Vec DolphinRiderRightHandOffsets[8]; // [character], the right hand in DolphinGripFrame's frame
-extern const Vec DolphinRiderLeftHandOffsets[8]; // [character], the left hand in DolphinGripFrame's frame
-extern const f32 DolphinRiderElbowOut[8]; // [character], how far the elbows point out
 
 #define DIMS RiderSkeletonDims.dims[skeleton]
 

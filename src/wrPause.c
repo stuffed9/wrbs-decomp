@@ -5,14 +5,19 @@
 #include <wr/sprite.h>
 #include <musyx.h>
 #include <wr/image.h>
+#include <wr/soundstack.h>
+#include <wr/wrMain.h>
 #include <wr/wrMainMenu.h>
 #include <wr/wrMusic.h>
+#include <wr/wrNameEntry.h>
 #include <wr/wrPad.h>
 #include <wr/wrPause.h>
 #include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
 #include <wr/wrReplay.h>
 #include <wr/wrRumble.h>
 #include <wr/wrSound.h>
+#include <wr/wrTransition.h>
 #include <wr/wrTutorial.h>
 #include <wr/wrViewport.h>
 
@@ -42,32 +47,6 @@
 #define MENU_CHARACTER_SELECT 1
 #define MENU_MULTIPLAYER_CHARACTER_SELECT 3
 #define MENU_COURSE_SELECT 4
-
-extern s16 GameKind_80690fe6;
-extern s16 PlayerWindowToRender;
-extern s16 NumHumanPlayers;
-extern s16 TransitionStateMaybe;
-extern s16 PasswordAcceptedOrDolphinMode;
-extern s16 KeepCourseDataLoadedMaybe;
-extern s16 RaceControlModeMaybe;
-extern s16 MenuEnteredFromPause;
-extern s32 NextGameState;
-extern s32 GameStateAfterTransition;
-extern s32 RaceMusicTrack;
-extern s32 ScreenTransitionNextMenu;
-extern s32 ScreenTransitionNextMenuUnusedArg;
-extern s32 FadeTransitionStartAlpha;
-extern s32 TutorialPhaseRequest;
-extern s32 TutorialReplayDemoFromPause;
-extern u32 ScreenTransitionFlags;
-extern char EndOfRacePhase;
-extern GXRenderModeObj* pRenderMode;
-extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
-extern u32 ButtonPressedBitfield[4];
-extern u32 PreviousButtonBitfield[4];
-extern u32 ButtonDownBitfield[4];
-extern u32 ButtonUpBitfield[4];
-extern RaceContext RaceContexts[];
 
 static const s16 PauseLineY[7] = { 0x95, 0xB1, 0xCD, 0xE9, 0x105, 0x121, 0x135 };
 

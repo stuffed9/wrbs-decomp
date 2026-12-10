@@ -20,26 +20,26 @@
 #include <wr/wrSoundQueue.h>
 #include <wr/wrStatus.h>
 #include <wr/debugprint.h>
+#include <wr/wrBuoy.h>
+#include <wr/wrCamera.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceSfx.h>
+#include <wr/wrReplay.h>
+#include <wr/wrRider.h>
+#include <wr/wrTutorial.h>
+#include <wr/wrWater.h>
 
 // The race rules: the turbo meter, buoys passed and missed, laps and lap times, ranks, retiring, the
 // stunt mode score, and the records that a finished race sets.
 
-#define MAX_RACERS 8
-#define MAX_HUMAN_PLAYERS 4
 #define TURBO_METER_MAX 75
 // Added to an AddTurboMeter amount: no "bar filled" sound
 #define TURBO_NO_SFX 0x4000
 #define MAX_RACE_TIME_MS 599999
 #define MAX_STUNT_TIME_MS 299999
 #define MS_PER_FRAME 33
-
-// A line across the course that a racer has to cross (see wrBuoy.c).
-typedef struct ProgressGate {
-    f32 x;
-    f32 z;
-    f32 dirX;
-    f32 dirZ;
-} ProgressGate;
 
 // The points of each stunt in stunt mode: when it starts, and per frame while it is held.
 typedef struct StuntPointTable {
@@ -72,62 +72,9 @@ typedef struct StuntPointTable {
     s16 shortDiveHold; // 0x34
 } StuntPointTable;
 
-extern Breakable BreakableArray[];
-extern Camera Cameras[];
-extern CourseOutBuoy CourseOutBuoys[];
-extern JetSki JetSkis[];
-extern ProgressGate ProgressGates[];
-extern Buoy RacingLineLap1BuoyArray[];
-extern Buoy RacingLineLap2BuoyArray[];
-extern Buoy RacingLineLap3BuoyArray[];
-extern StuntScoreNotification StuntScoreNotifications[MAX_HUMAN_PLAYERS][4];
-extern s32 CharacterNameVoices[];
-extern u16 RiderAnimEventFrames[][21];
-
-extern s16 ChampionshipLost;
-extern s16 CourseId;
-extern s16 CurrentWaterLevel;
-extern char EndOfRacePhase;
-extern s16 GameKind_80690fe6;
-extern s32 GameStateNonPausedFrameCounter;
-extern s16 IsStuntMode;
-extern s16 KeepCourseDataLoadedMaybe;
-extern s16 MaxBuoyMisses;
-extern s32 NextGameState;
-extern s16 NumBreakables;
-extern s16 NumBuoys;
-extern s32 NumCharactersInRace;
-extern s16 NumCourseOutBuoys;
-extern s16 NumHumanPlayers;
-extern s16 NumLaps;
-extern s16 NumProgressGates;
-extern s32 PassiveTurboRechargeEnabled;
-extern u8 PitCrewVoiceEnabledMaybe;
-extern s16 RaceControlModeMaybe;
-extern s16 RacingLineLap1NumBuoys;
-extern s16 RacingLineLap2NumBuoys;
-extern s16 RacingLineLap3NumBuoys;
-extern s16 StartFinishBuoyIndex;
-extern s16 TransitionStateMaybe;
-extern s16 UnusedReverseDirectionFlagMaybe;
-extern s32 VoiceVolSetting;
-extern s16 WeatherIndex;
-extern s8 RecordsEnabled;
 extern s16 StuntTimeBonusPerTenthSec; // points per 0.1 s left at a checkpoint
-extern s8 FirstChampionshipRace;
-extern u8 MultiPitCrewLoaded;
-extern f32 BuoyRadius;
-extern s16 PlayerRetired;
-extern s16 IsMeterTurboActive[MAX_RACERS];
-extern s16 TimeExtendBannerFrames;
-extern s32 StartCountdownPhase;
-extern u8 lbl_806919EE;
-extern s32 SplitDeltaMs;
-extern s16 SplitPopupRivalCharacter;
-extern s16 ChampionshipSplitPopupPending;
 
 // .sdata
-extern s8 RaceTimerHeld; // until the start countdown's go
 
 // .sbss
 // TODO: define these here, in this order, when .sbss is split
@@ -166,25 +113,13 @@ extern s16 StrongwaterKeepGateIdx; // in BreakableArray: the first object of kin
 extern f32 LineCrossingMargin;
 extern s16 StuntModePendingTrickPoints[MAX_HUMAN_PLAYERS];
 extern s16 StuntModeAirTrickKind[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeNumStuntsPlayer[MAX_HUMAN_PLAYERS];
-extern s16 PassedRingsPlayer1[MAX_HUMAN_PLAYERS];
-extern s32 NewLapRecordThisFrame;
 extern s32 NewLapRecordSet;
-extern s32 NewTimeRecordPlace; // 1 to 3, 0 for none
-extern s16 NewStuntRecordRank;
-extern s16 NewBestTimeRank;
-extern s16 NewStuntRecordFlag;
-extern s16 NewBestTimeFlag;
-extern s16 NewBestLapFlag;
 extern s32 RaceStartLapRecordMs;
 extern s32 RaceStartTimeRecordMs;
-extern s32 CurrentLapRecordMs;
 extern s32 FramesSinceChampionshipFinish;
 extern s8 RaceResultsFinalized;
 extern s8 RaceProgressHalted; // stops the race timers, the finish and the ranks; never set
 extern s8 RacingLineSwitchPending[MAX_RACERS]; // never set
-extern s8 CurrentLapIdxMaybe;
-extern s8 StrongwaterKeepGateOpening; // when lap 1 ends; Free Roam's layout has no gate
 // The bounding box of the course's buoys, and a radius around the origin that covers it
 extern f32 CourseBoundsRadius;
 extern f32 CourseBoundsSizeZ;
@@ -194,7 +129,6 @@ extern f32 CourseBoundsMinZ;
 extern f32 CourseBoundsMaxX;
 extern f32 CourseBoundsMinX;
 extern f32 CourseBoundsHalfSize;
-extern s16 StartGridSideFlippedMaybe;
 
 // .data
 

@@ -2,50 +2,21 @@
 #include "placeholder.h"
 #include <wr/coursefiles.h>
 #include <wr/timerecord.h>
+#include <wr/wrCourse.h>
 #include <wr/wrGhost.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMainMenu.h>
 #include <wr/wrMemCard.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
+#include <wr/wrRumble.h>
 #include <wr/wrSaveData.h>
 #include <wr/wrSound.h>
+#include <wr/wrSoundQueue.h>
+#include <wr/wrTutorial.h>
 
 // Copies the game's persistent data (records, settings, unlocks, ghost) to and from the memory card save buffer.
 // The offsets are into that buffer.
-
-extern TimeRecord StuntRecordsNormal[10][3];
-extern TimeRecord StuntRecordsHard[10][3];
-extern TimeRecord StuntRecordsExpert[10][3];
-extern TimeRecord BestTimeRecordsNormal[10][3];
-extern TimeRecord BestTimeRecordsHard[10][3];
-extern TimeRecord BestTimeRecordsExpert[10][3];
-extern TimeRecord BestLapRecordsNormal[10];
-extern TimeRecord BestLapRecordsHard[10];
-extern TimeRecord BestLapRecordsExpert[10];
-extern s16 ChampionshipPodiumFinishes[3];
-extern s32 NumGhostPoints;
-extern u8* LoadedGhostPoints; // TODO: points at LoadedReplayGhostData (0x2000 bytes)
-extern s16 LoadedGhostCourseId;
-extern s16 LoadedGhostWeather;
-extern s16 LoadedGhostDifficulty;
-extern s16 LoadedGhostGameKind;
-extern s32 LoadedGhostTotalTimeMs;
-extern u8 CourseVariantUnlocked[10][21];
-extern s32 DolphinParkCleared;
-extern s32 MusicVolSetting;
-extern s32 SfxVolSetting;
-extern s32 VoiceVolSetting;
-extern s32 SoundMode;
-extern u8 lbl_80631E80[0x1E];
-extern s32 RumbleEnabledMaybe;
-extern u8 TutorialLessonCleared[8][8];
-extern s32 SavedChampionshipCareerPoints[4];
-extern s8 BestChampionshipRank[3];
-extern s16 ChampionshipCleared[4]; // [difficulty], unlocks Arctic Bay, La Razza Canal, Strongwater Keep outside the championship
-extern s32 ChampionshipCareerPoints[4];
-extern s32 BestTimeLapSplitsMs[10][9];
-extern int StartingGrid[8];
-extern s32 NumCharactersInRace;
-extern s16 lbl_8069170E;
-extern CourseSelectDifficultyState CourseSelectStates[3];
-extern CourseFiles CourseVariantFiles[10][21];
 
 #include "wrSaveDataDefaults.h"
 

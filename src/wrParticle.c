@@ -2,12 +2,11 @@
 #include <charPipeline/texPalette.h>
 #include <wr/particle.h>
 #include <wr/quickview.h>
+#include <wr/wrMain.h>
 
 // The particle system slots. The particle types themselves are in wrParticleTypes.c.
 
 #define MAX_PARTICLE_SYSTEMS 16
-
-extern s16 TransitionStateMaybe;
 
 
 // particle.tpl

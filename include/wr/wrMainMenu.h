@@ -5,6 +5,7 @@
 
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
+#include <wr/coursefiles.h>
 
 // The highlight animation of one item of a menu list.
 typedef struct MenuItemAnim {
@@ -80,5 +81,20 @@ void GoToMainMenu(void);
 void GoToCourseSelectMenu(void);
 void UpdateButtonBitmasks(void);
 void CourseMenuEnd(void);
+
+extern CourseSelectDifficultyState CourseSelectStates[3];
+extern char CourseVariantUnlocked[10][21];
+extern s16 ChampionshipCourseRank[10];
+extern s16 ChampionshipRaceCourse[10];
+extern u8 lbl_80631E80[0x1E];
+extern u8 DefaultForecast[8]; // race i has weather type i, up to 4: for the modes where the player picks the weather
+extern s32 NextMenu;
+extern s16 lbl_8069170E;
+extern s32 CurrentMenu;
+extern s16 NumCoursesForMode;
+extern s16 MenuEnteredFromPause;
+extern s16 ChampionshipCleared[4]; // [difficulty], unlocks Arctic Bay, La Razza Canal, Strongwater Keep outside the championship
+extern s16 MultiplayerActiveControllerBitfield;
+extern s32 DolphinParkCleared;
 
 #endif // WR_WRMAINMENU_H

@@ -23,4 +23,9 @@ void LoadSoundBanksToAram(void);
 void LoadSoundStateStack(u32 state, s32 arg);
 void SetWeatherSoundParams(u8* params);
 
+extern u8* MusicFileDefaultVolumes;
+extern s32 RaceMusicTrack; // the music stream of the race, or -1
+extern u8 MenuMusicTrackIdMaybe;
+extern u8* lbl_80691294;
+
 #endif // WR_SOUNDSTACK_H

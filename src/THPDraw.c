@@ -1,13 +1,12 @@
 #include <dolphin.h>
 #include <wr/THPDraw.h>
+#include <wr/wrMain.h>
 
 // The Dolphin SDK's THP player sample (THPDraw.c), modified by NST.
 // Changes from the SDK version: THPGXRestore also enables alpha updates,
 // and THPGXYuv2RgbSetup takes a color instead of the render mode
 // (it uses pRenderMode, doesn't set the pixel format, and multiplies the
 // picture by the color in a fifth TEV stage).
-
-extern GXRenderModeObj* pRenderMode;
 
 void THPGXRestore(void) {
     GXSetAlphaUpdate(GX_TRUE);

@@ -48,6 +48,8 @@ typedef struct CourseSslEntry {
 } CourseSslEntry;
 
 #include <wr/racersfxstate.h>
+#include <wr/wrMain.h>
+#include <wr/wrRaceLogic.h>
 
 #define SOUND_MAX_INSTANCES 25
 #define SOUND_MAX_PLAYERS 4
@@ -84,16 +86,10 @@ CourseSslEntry CourseSslTable[13] = {
 
 static SoundInstance SoundInstances[SOUND_MAX_INSTANCES];
 static SoundInstance* ActiveSoundInstances[SOUND_MAX_INSTANCES];
-s8 SoundVolumeCurve[128 + 4];
+u8 SoundVolumeCurve[128 + 4];
 static s32 NumSoundInstances;
 static f32 SoundZeroXZ[2] = { 0.0f, 0.0f };
 static s32 SoundVolumeCurveBase = 10;
-
-extern u8* SoundDefaultVolumes;
-
-extern s16 NumHumanPlayers;
-extern s32 NextGameState;
-extern RaceContext RaceContexts[];
 
 void InitSpatialSoundData(void) {
     CourseSslEntry* entry;

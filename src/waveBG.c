@@ -5,8 +5,10 @@
 #include <wr/gamestate.h>
 #include <string.h>
 #include <wr/debugprint.h>
+#include <wr/soundstack.h>
 #include <wr/waveBG.h>
 #include <wr/wrMain.h>
+#include <wr/wrMath.h>
 #include <wr/wrMemCard.h>
 #include <wr/wrMusic.h>
 #include <wr/wrPad.h>
@@ -56,7 +58,6 @@ typedef struct SplashParticle {
 #define WAVEBG_EMITTER_MAX 64
 
 extern u32 RngState;
-extern f32 SinTable[4096];
 
 // This unit's .bss, in address order. The statics are reached from one pooled base register.
 static Mtx44 WaveBGProjMtx;
@@ -102,9 +103,6 @@ extern s16 WaveBGImageFadeTimer;
 extern s16 WaveBGImageFadeDuration;
 extern s32 WaveBGSavedMusicIdx;
 extern s16 WaveBGProgScanStickDelay;
-extern u32 WaveBGStateFlags;
-extern s16 WaveBGFadingOut;
-extern s16 WaveBGActive;
 extern TEXPalettePtr WaveBGDropTexPalette;
 extern s16 WaveBGTitleMaskFade; // -16 is the NST logo's mask, 0 no mask, 16 the Wave Race logo's mask
 extern s16 lbl_806910CE;
@@ -119,12 +117,6 @@ extern s16 WaveBGWhiteFadeAlpha; // counts up to -1 first, then 255 and down by 
 extern s32 WaveBGBrushRingPhase;
 extern s16 ProgressiveScanPrompt;
 
-extern s32 NextGameState;
-extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
-extern GXRenderModeObj* pRenderMode;
-extern GXRenderModeObj GXNtsc480IntDf;
-extern GXRenderModeObj GXNtsc480Prog;
-extern u8 MenuMusicTrackIdMaybe;
 
 // The water of a race loading screen, per course and weather.
 typedef struct WaveBGLoadScreenParams {
@@ -145,9 +137,6 @@ typedef struct WaveBGLoadScreenParams {
 extern WaveBGLoadScreenParams lbl_80251E78[10][21];
 extern WaveBGLoadScreenParams lbl_80253F48[4];
 extern char LoadingScreenTplPerCourse[10][21][0x18];
-extern s16 CourseId;
-extern s16 WeatherIndex;
-extern s16 CourseDifficulty;
 // The ripple grid reuses the race's wake buffer, with a row of margin before it.
 extern u8 JetSkiWakeArray[];
 extern s16 WaveBGBrightness;

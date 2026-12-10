@@ -5,8 +5,10 @@
 #include <wr/debugprint.h>
 #include <wr/gamekind.h>
 #include <wr/racersfxstate.h>
+#include <wr/waveDraw.h>
 #include <wr/wrRaceSfx.h>
 #include <wr/wrAmbientSfx.h>
+#include <wr/wrMain.h>
 #include <wr/wrSndArchive.h>
 #include <wr/wrSound.h>
 
@@ -37,13 +39,6 @@ typedef struct AramSndFile {
     u32 aramAddr;
     u32 size;
 } AramSndFile;
-
-extern OSHeapHandle SoundHeap;
-extern SND_AUX_REVERBSTD AuxReverbStd;
-extern SfxGroup* RainSfxLoopGroupData;
-extern s32 NextGameState;
-extern s16 NumHumanPlayers;
-extern Mtx WorldToCourseMapTexMtx;
 
 static AramSndFile CourseSrmFileTable[11] = {
     { "big_city_bay2.srm", 0, 0 },

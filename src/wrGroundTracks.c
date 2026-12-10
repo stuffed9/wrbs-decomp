@@ -9,10 +9,15 @@
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
 #include <wr/macros.h>
+#include <wr/waveDraw.h>
 #include <wr/weatherparams.h>
+#include <wr/wrCamera.h>
 #include <wr/wrMath.h>
 #include <wr/wrGroundTracks.h>
+#include <wr/wrjetski.h>
 #include <wr/wrMain.h>
+#include <wr/wrRace.h>
+#include <wr/wrWeather.h>
 
 // Tire tracks that the jetskis leave on the ground (sand, grass...): a strip of quads per jetski, drawn
 // as a textured, fading ribbon. Each frame a jetski that touches the ground adds a new pair of points
@@ -21,22 +26,6 @@
 #define MAX_PLAYERS 8
 #define MAX_POINTS 150 // points per ribbon, 2 vertices each
 #define NUM_UV_COLUMNS 11 // columns of the track texture coordinate table
-
-extern s16 KeepCourseDataLoadedMaybe;
-extern s16 CourseId;
-extern s16 WeatherIndex;
-extern s16 PlayerWindowToRender;
-extern s32 NextGameState;
-extern s32 NumCharactersInRace;
-extern u32 GameStateFrameCounter;
-extern GXRenderModeObj* pRenderMode;
-extern WeatherParams* CurWeatherParams;
-extern JetSki JetSkis[];
-extern Camera Cameras[];
-extern GXTexObj ProjectedOverlayTexObj;
-extern Mtx WorldToCourseMapTexMtx;
-
-extern AramFile TextureBinAramFiles[];
 
 // Per surface type: the track texture on normal skies and on skies 1, 3, 8 and 9. 5 = no track.
 const u8 lbl_8016DA20[17][2] = {

@@ -3,20 +3,15 @@
 #include <wr/course.h>
 #include <wr/macros.h>
 #include <wr/binView.h>
+#include <wr/wrBuoy.h>
+#include <wr/wrCamera.h>
 #include <wr/wrCourseCull.h>
+#include <wr/wrMain.h>
+#include <wr/wrMath.h>
 
 // The course is a 32x32 grid of 2048-unit cells, with a scene object per cell. Each frame, this decides per
 // player which cells are visible, from a list of cells around the camera, the course's level per cell, the
 // frustum and its portals. The rest of the game asks it whether a point is worth drawing.
-
-extern s16 CourseId;
-extern s16 CourseDifficulty;
-extern s16 GameKind_80690fe6;
-extern s16 NumHumanPlayers;
-extern s16 IsDrawingReflection;
-extern s32 NextGameState;
-extern Camera Cameras[];
-extern f32 SinTable[4096];
 
 // Declared without a size first, so that they stay in .data even when they are 8 bytes or less.
 #define CULL_CELLS(name) extern u8 name[][2]; u8 name[][2] ATTRIBUTE_ALIGN(4)

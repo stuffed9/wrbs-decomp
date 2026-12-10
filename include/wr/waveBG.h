@@ -37,5 +37,9 @@ void SetupWaveBGPerspective(void);
 void WaveBGEnd(void);
 u32 RngStateRand(void);
 
+extern u32 WaveBGStateFlags;
+extern s16 WaveBGFadingOut;
+extern s16 WaveBGActive; // 1 until the wave background has faded out
+
 
 #endif // WR_WAVEBG_H

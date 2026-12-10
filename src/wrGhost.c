@@ -3,18 +3,28 @@
 #include <string.h>
 #include "placeholder.h"
 #include <wr/animal.h>
+#include <wr/binView.h>
 #include <wr/buoy.h>
 #include <wr/camera.h>
 #include <wr/jetski.h>
+#include <wr/quickview.h>
 #include <wr/qvstruct.h>
 #include <wr/racecontext.h>
 #include <wr/replayghost.h>
 #include <wr/scene.h>
+#include <wr/waveDraw.h>
 #include <wr/wrAnimal.h>
+#include <wr/wrBuoy.h>
+#include <wr/wrCamera.h>
 #include <wr/wrGhost.h>
+#include <wr/wrjetski.h>
+#include <wr/wrjetskidraw.h>
+#include <wr/wrMain.h>
+#include <wr/wrRaceLogic.h>
 #include <wr/wrReplay.h>
 #include <wr/wrSetCourse.h>
 #include <wr/wrSpatialSound.h>
+#include <wr/wrWater.h>
 
 // The time attack ghost: the player's positions are recorded every 8 frames while racing, and the
 // best run is kept as the ghost, a flying animal that replays them.
@@ -32,29 +42,6 @@
 #define GHOST_RECORD_INTERVAL 8
 #define GHOST_MAX_FRAMES 0x1C20 // 7200 frames: 4 minutes at 30 fps, so 900 points
 #define GHOST_RECORD_SIZE 0x1C28
-
-extern s16 CourseId;
-extern s16 WeatherIndex;
-extern s16 CourseDifficulty;
-extern s16 GameKind_80690fe6;
-extern s32 NextGameState;
-extern s16 IsDrawingReflection;
-extern s16 CurrentWaterLevel;
-extern u32 GameStateFrameCounter;
-extern s32 ReplayTargetMode;
-extern char ReplayCameraSelection;
-extern s16 StartFinishBuoyIndex;
-extern Buoy RacingLineLap1BuoyArray[];
-extern Camera Cameras[];
-extern JetSki JetSkis[];
-extern RaceContext RaceContexts[];
-extern AnimalDefinition* AnimalDefinitions;
-extern QvStruct AnimalQvStructArray[];
-extern u32 GXPosMtxIds[];
-extern Mtx CurViewMtx;
-extern Mtx WaterReflectionViewMtx;
-extern TEXPalettePtr CurTexPalette;
-extern Scene* CurScenePtr;
 
 // Bss
 static ReplayGhostPoint LoadedReplayGhostData[0x2000 / sizeof(ReplayGhostPoint)];

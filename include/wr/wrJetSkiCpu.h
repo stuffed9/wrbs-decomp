@@ -4,6 +4,7 @@
 // Functions of wrJetSkiCpu.c.
 
 #include <dolphin.h>
+#include <wr/cpuracerstate.h>
 
 typedef struct CpuSegment2D CpuSegment2D;
 typedef struct JetSki JetSki;
@@ -34,5 +35,9 @@ void ComputeSegment2DDirAndLength(CpuSegment2D* seg);
 void CpuUpdateAimPoint(void);
 void CpuComputeAimPoint(s32 nearTarget);
 f32 GetCpuRubberBandSpeedFactor(JetSki* jetSki, s32 racer);
+
+extern const f32 lbl_8016E870[10][9]; // the times of the announcer voice lines, per course (seconds)
+extern CpuRacerState CpuRacerStates[8];
+extern s32 CpuProfile0Character;
 
 #endif // WR_WRJETSKICPU_H

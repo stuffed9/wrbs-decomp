@@ -5,6 +5,7 @@
 #include <wr/wave.h>
 #include <wr/waveBG.h>
 #include <wr/wrCredits.h>
+#include <wr/wrMain.h>
 #include <wr/wrMusic.h>
 
 // The staff credits: a new line starts every 45 frames. Its letters fly in underwater with some decoys,
@@ -35,11 +36,6 @@ typedef struct CreditsMusic {
     s32 track;
     s32 frames; // how long it plays before it fades out
 } CreditsMusic;
-
-extern s32 NextGameState;
-extern u32 ButtonDownBitfield[];
-extern s16 WaveBGFadingOut;
-extern s16 WaveBGActive;
 
 CreditsLetter CreditsLetters[CREDITS_NUM_LETTERS];
 

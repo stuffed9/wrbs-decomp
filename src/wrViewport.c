@@ -1,6 +1,8 @@
 #include <dolphin.h>
 #include <wr/camera.h>
 #include <wr/waveDraw.h>
+#include <wr/wrCamera.h>
+#include <wr/wrMain.h>
 #include <wr/wrViewport.h>
 
 // Viewport and scissor tables of the 1 to 4 player split screens and the replay.
@@ -14,14 +16,6 @@ typedef struct WindowScissor {
 
 #define REPLAY_STATE 8
 #define OPENING_STATE 9
-
-extern s16 NumHumanPlayers;
-extern s16 PlayerWindowToRender;
-extern s32 NextGameState;
-extern s8 WaterReflectionEnabled;
-extern GXRenderModeObj* pRenderMode;
-extern Camera Cameras[];
-extern Mtx CurViewMtx;
 
 // Globals are laid out in reverse declaration order.
 WindowViewport* CurWindowViewports;

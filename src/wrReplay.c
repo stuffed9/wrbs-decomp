@@ -10,89 +10,41 @@
 #include <wr/wrMath.h>
 #include <wr/racecontext.h>
 #include <wr/replayghost.h>
+#include <wr/soundstack.h>
 #include <wr/timerecord.h>
+#include <wr/wave.h>
+#include <wr/wrBuoy.h>
+#include <wr/wrCamera.h>
+#include <wr/wrGhost.h>
+#include <wr/wrjetski.h>
+#include <wr/wrJetSkiCpu.h>
 #include <wr/wrMain.h>
 #include <wr/wrMemCard.h>
 #include <wr/wrMusic.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
 #include <wr/wrReplay.h>
 #include <wr/wrReset.h>
+#include <wr/wrResult.h>
 #include <wr/wrSaveData.h>
 #include <wr/wrSound.h>
+#include <wr/wrStatus.h>
+#include <wr/wrTransition.h>
+#include <wr/wrTutorial.h>
 #include <wr/wrViewport.h>
+#include <wr/wrWater.h>
 
 // The end of race sequence and the replays: recording and playing back the inputs, the scripted camera shots
 // (UpdateCameraMode0 to 17, picked by CameraShot.cameraType) that cut on trigger lines, and the demo data.
 
 #define M_PI 3.14159265358979323846
 
-extern Camera Cameras[];
-extern JetSki JetSkis[];
-extern RaceContext RaceContexts[];
-extern CpuRacerState CpuRacerStates[];
-extern int StartingGrid[8];
-extern TimeRecord StuntRecordsNormal[10][3];
-extern TimeRecord StuntRecordsHard[10][3];
-extern TimeRecord StuntRecordsExpert[10][3];
-extern TimeRecord BestTimeRecordsNormal[10][3];
-extern TimeRecord BestTimeRecordsHard[10][3];
-extern TimeRecord BestTimeRecordsExpert[10][3];
-extern TimeRecord BestLapRecordsNormal[10];
-extern TimeRecord BestLapRecordsHard[10];
-extern TimeRecord BestLapRecordsExpert[10];
-extern s16 NewBestTimeFlag;
-extern s16 NewBestLapFlag;
-extern s16 NewStuntRecordFlag;
-extern s32 NextGameState;
-extern s16 PlayerWindowToRender;
-extern s16 CourseId;
-extern s16 CourseDifficulty;
-extern s16 CurrentWaterLevel;
-extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
-extern Mtx CurViewMtx;
-extern GXRenderModeObj* pRenderMode;
-extern s8 FirstChampionshipRace;
 extern s8 CameraCutFlag[4];
-extern s32 NumCharactersInRace;
-extern s16 NumHumanPlayers;
-extern s16 GameKind_80690fe6;
-extern s16 WeatherOrRaceIndex;
-extern s32 CurChampionshipPlaceByRacer[];
-extern s32 LoadFileInProgress;
-extern char EndOfRacePhase;
-extern s16 KeepCourseDataLoadedMaybe;
-extern s16 ChampionshipLost;
-extern s16 WaterLevelPerLap[];
 extern s8 DifficultyLettersNHE[4];
-extern s16 IsStuntMode;
-extern s16 RankOrder[8];
-extern s32 ChampionshipScore[];
-extern s32 StuntModeScorePlayer1[];
-extern s32 StuntModeRingScorePlayer1[];
-extern s32 StuntModeTimeScorePlayer1[];
-extern s32 StuntModeStuntScorePlayer1[];
-extern s16 StuntModeNumStuntsPlayer[4];
-extern s16 PassedRingsPlayer1[4];
-extern s32 TutorialPhase;
-extern s16 TransitionStateMaybe;
-extern s32 RaceMusicTrack;
-extern u32 ScreenTransitionFlags;
-extern s32 GameStateAfterTransition;
-extern s32 ScreenTransition;
-extern s32 GhostModeMaybe;
-extern s32 IsGhostDataLoadedMaybe;
-extern int ReplayTargetPlayer;
-extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
-extern ReplayGhostAnimal TimeAttackGhost;
-extern WindowViewport* CurWindowViewports;
-extern s16 RaceControlModeMaybe;
-extern u32 GameStateFrameCounter;
-extern BOOL IsRaceEndLeaderboardCameraActive;
 
 // TODO: the .sbss of this unit, from 0x80691180; define them here once the unit's data is split.
 extern GXColor FadeOverlayColor;
 extern char lbl_80691188;
-extern s16 NumReplayCameraShots;
-extern s8 IntroCameraActive;
 extern s8 IntroCamProjOffsetActive; // the course intro's last shot blends into the race camera's projection
 extern u32 ReplayFrame; // of the playback
 extern s16 SavedStuntNumStunts[4];
@@ -103,11 +55,9 @@ extern s32 ReplayEntriesPerPlayer;
 extern s16 NumReplayCamTriggers;
 extern s32 someSavedRand;
 extern s32 SavedFirstChampionshipRace;
-extern s8 ReplayCameraSelection;
 extern CameraTrigger* ReplayCamTriggers;
 extern CameraShot* ReplayCamShots;
 extern CameraShot* BuiltinCamShotsPtrMaybe;
-extern s32 ReplayTargetMode;
 
 void SaveRaceSnapshot(void);
 void LoadReplayCameraFiles(void);
@@ -195,7 +145,6 @@ static s32 SavedRaceFinished[8]; // 0x41B94
 static Vec SmoothedForward[4]; // 0x41BB4
 static Vec SmoothedUp[4]; // 0x41BE4
 static Vec SmoothedSide[4]; // 0x41C14
-extern s16 CurrentShotIndex[];
 s16 CurrentShotIndex[4]; // 0x41C44
 CameraShot CurrentShots[4]; // 0x41C4C: the shot that each player's window is showing
 PADStatus ReplayPrevPads[4]; // 0x41F8C: the pads of the previous frame of the replay, for presses

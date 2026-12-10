@@ -1,17 +1,12 @@
 #include <dolphin.h>
 #include <string.h>
 #include <wr/jetski.h>
+#include <wr/wrMain.h>
+#include <wr/wrMainMenu.h>
 #include <wr/wrPad.h>
 
 // Controller polling: reads the pads, fixes up the sticks and the d-pad, and maps the connected controllers
 // to players, so that player n's pad is PadStatus[n] afterwards.
-
-extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
-extern u32 ButtonPressedBitfield[PAD_MAX_CONTROLLERS];
-extern u32 PreviousButtonBitfield[PAD_MAX_CONTROLLERS];
-extern u32 ButtonDownBitfield[PAD_MAX_CONTROLLERS];
-extern u32 ButtonUpBitfield[PAD_MAX_CONTROLLERS];
-extern s16 MultiplayerActiveControllerBitfield;
 
 // .sbss globals are laid out in reverse declaration order, but these .bss ones in declaration order.
 u8 AssignedPadChanMask; // bit n: pad channel n is in use. 0xFF: not assigned, detect again on the next poll

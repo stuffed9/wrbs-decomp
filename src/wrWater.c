@@ -2,6 +2,10 @@
 #include <math.h>
 #include <wr/jetski.h>
 #include <wr/wave.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
+#include <wr/wrMath.h>
+#include <wr/wrRaceLogic.h>
 #include <wr/wrWater.h>
 
 // The water as the jetskis see it: the water level that changes between laps, and the buoyancy force
@@ -25,20 +29,6 @@ typedef struct HullBuoyancyParams {
     s32 waveBounceDuration;     // 0x28
 } HullBuoyancyParams;
 
-extern s16 CourseId;
-extern s16 WeatherIndex;
-extern s16 NumHumanPlayers;
-extern s32 NextGameState;
-extern s8 CurrentLapIdxMaybe;
-extern JetSki JetSkis[];
-extern f32 SinTable[];
-
-// Set by GetWaveHeightAt, next to the height that it returns
-extern s32 WaveZoneAndWakeHeightMaybe;
-extern s32 JetSkiWakeHeightMaybe;
-extern s32 BaseWaveHeightMaybe;
-extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
-
 extern HullBuoyancyParams lbl_8016B1D4[NUM_COURSES][NUM_WEATHERS];
 
 HullBuoyancyParams RewardStateHullBuoyancyParams = {1, 64, 24, 8, 0, 16, 5, 5, 15, 15, 5};
@@ -51,8 +41,6 @@ s32 lbl_80690ACC = 1;
 s32 lbl_80690AD0 = 3;
 s32 lbl_80690AD4 = 7;
 s32 lbl_80690AD8 = 9;
-
-extern s16 WaterLevelPerLap[];
 
 static s32 WaveBouncePhase[8];
 f32 HullBuoyancyForceTotal[8];

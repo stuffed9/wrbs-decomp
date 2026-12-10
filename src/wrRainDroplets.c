@@ -9,27 +9,20 @@
 #include <wr/particle.h>
 #include <wr/quickview.h>
 #include <wr/weatherparams.h>
+#include <wr/wrCamera.h>
 #include <wr/wrEffects.h>
+#include <wr/wrjetski.h>
 #include <wr/wrMain.h>
+#include <wr/wrRace.h>
 #include <wr/wrRainDroplets.h>
 #include <wr/wrSound.h>
 #include <wr/wrViewport.h>
+#include <wr/wrWeather.h>
 
 // Water droplets on the camera: each one copies a patch of the framebuffer and draws it back warped by
 // an indirect texture. Rain spawns them, and so does the splash of a retired jetski.
 
 #define NUM_RAIN_DROPLETS 60
-
-extern s16 KeepCourseDataLoadedMaybe;
-extern s16 NumHumanPlayers;
-extern s16 PlayerWindowToRender;
-extern WeatherParams* CurWeatherParams;
-extern Camera Cameras[];
-extern JetSki JetSkis[];
-extern GXRenderModeObj* pRenderMode;
-extern WindowViewport* CurWindowViewports;
-extern AramFile TextureBinAramFiles[];
-extern ParticleSystem* WeatherParticleSystem;
 
 // A patch of the screen that a droplet on the camera distorts.
 typedef struct RainDroplet {

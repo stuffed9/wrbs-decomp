@@ -4,6 +4,7 @@
 // Functions of waveDraw.c: drawing the water surface.
 
 #include <dolphin.h>
+#include <charPipeline/texPalette.h>
 
 typedef struct WavePatch WavePatch;
 
@@ -33,5 +34,23 @@ void InitWaterRendering(void);
 void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch);
 void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch);
 void SetupWaterSurfaceDraw(void);
+
+extern GXTexObj ProjectedOverlayTexObj;
+extern Mtx WorldToCourseMapTexMtx;
+extern Mtx WaterReflectionViewMtx; // the view matrix of the reflection
+extern Mtx WorldYToHeightRampTexMtx_Bias5;
+extern Mtx WorldXZToWavePatchUVTexMtx;
+extern Mtx lbl_8039E200;
+extern s8 WaterBumpMappingEnabled;
+extern s8 WaterReflectionEnabled;
+extern s8 IsDrawingWaterHeightmap;
+extern s32 SmthWaveCourseMinY;
+extern s32 SmthWaveCourseMinX;
+extern s32 SmthWave_K_texH__worldSizeZ;
+extern s32 SmthWave_K_texW__worldSizeX; // texels per world unit, 20.12 fixed point
+extern s32 SmthWaveTexHeight;
+extern s32 SmthWaveTexWidth;
+extern TEXPalettePtr ProjectedOverlayTexPalette;
+extern TEXPalettePtr WeatherWaterTexPalette;
 
 #endif // WR_WAVEDRAW_H

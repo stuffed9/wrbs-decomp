@@ -2,12 +2,12 @@
 #include <libc/math.h>
 #include <wr/jetski.h>
 #include <wr/rideranim.h>
+#include <wr/wrjetski.h>
+#include <wr/wrRider.h>
 #include <wr/wrRiderSkeleton.h>
 
 // Computes the rider's bone lengths and rest offsets from the first animation of its set.
 // The file name is a guess.
-
-extern JetSki JetSkis[];
 
 typedef struct RiderBodyParams {
     f32 headFrontLength; // 0x0
@@ -28,7 +28,6 @@ const RiderBodyParams RiderBodyParamTable[8] = {
     { 25.0f, 2.35f, 6.0f, 0.06f, 10.6f },
     { 25.0f, 3.09f, 6.3f, 0.75f, 10.3f },
 };
-extern f32 RiderLinkSoftness[];
 
 RiderTables RiderSkeletonDims;
 Vec RiderRestOffsets[8][4];

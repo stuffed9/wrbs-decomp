@@ -6,6 +6,7 @@
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
 #include <wr/wrFreeRoam.h>
+#include <wr/wrjetski.h>
 #include <wr/wrMain.h>
 
 #define M_PI 3.14159265358979323846
@@ -31,11 +32,6 @@ typedef struct FreeRoamMapBounds {
     f32 maxX;
     f32 maxZ;
 } FreeRoamMapBounds;
-
-extern JetSki JetSkis[];
-extern s16 CourseId;
-extern u32 ButtonDownBitfield[];
-extern GXRenderModeObj* pRenderMode;
 
 // Textures: pulsing icon colors, then the texcoords for the indexed quads
 static GXColor lbl_80690C08 = { 0x50, 0x50, 0x50, 0xFF };

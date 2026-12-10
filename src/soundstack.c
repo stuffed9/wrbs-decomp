@@ -6,7 +6,10 @@
 #include <wr/gamekind.h>
 #include <wr/soundstack.h>
 #include <wr/wrAmbientSfx.h>
+#include <wr/wrMain.h>
 #include <wr/wrMusic.h>
+#include <wr/wrOpening.h>
+#include <wr/wrRace.h>
 #include <wr/wrRaceSfx.h>
 #include <wr/wrSndArchive.h>
 #include <wr/wrSongBank.h>
@@ -74,25 +77,7 @@ typedef struct StackRemap {
     u16 oldIdx;
 } StackRemap;
 
-extern OSHeapHandle SoundHeap;
-extern DVDFileInfo SoundEffectsDVDFileInfo;
-extern s32 NextGameState;
-extern s16 KeepCourseDataLoadedMaybe;
-extern u32 OpeningStartSfx;
-extern s32 MusicVolSetting;
-extern s32 SfxVolSetting;
-extern u8 MenuMusicTrackIdMaybe;
-extern s32 RaceMusicActive;
-extern u8* MusicFileDefaultVolumes;
-extern s32 LoadFileInProgress;
-extern u8 PitCrewVoiceEnabledMaybe;
-extern u8 lbl_806906EC[8];
-extern s32 RaceMusicTrack;
-extern u8* lbl_80691294;
-
 extern s32 CurSoundStateStackIdx;
-extern u32 DgnFilesAramAddr;
-extern u32 DgnFilesSize;
 extern volatile s32 NumPendingSoundGroupLoads;
 extern volatile s32 SoundGroupLoadsInFlight;
 extern s32 SoundStackDepth;
@@ -100,7 +85,6 @@ extern u8 SoundTestCheatCharacter;
 extern u8 SoundTestCheatEnabled;
 extern s32 lbl_80691288;
 extern u8* lbl_8069128C;
-extern u8 MultiPitCrewLoaded; // the shared voice bank (multiplayer, tutorial): some voices come from CharacterVoices
 
 static SoundStackSlot SoundStackSlots[10];
 static SoundStackSlot* SoundStack[10];

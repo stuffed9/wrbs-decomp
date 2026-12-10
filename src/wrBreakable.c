@@ -6,6 +6,10 @@
 #include <wr/wrMath.h>
 #include <wr/waveDraw.h>
 #include <wr/wrBreakable.h>
+#include <wr/wrBuoy.h>
+#include <wr/wrMain.h>
+#include <wr/wrSetCourse.h>
+#include <wr/wrWater.h>
 
 // Breakable objects (fences, windows, ice walls...) shatter into fragments that fly off, fall, and
 // splash into the water. Each breakable type has a list of fragment start positions.
@@ -22,13 +26,6 @@ typedef struct BreakableFragment {
 } BreakableFragment;
 
 #define MAX_FRAGMENTS 30
-
-extern s16 CurrentWaterLevel;
-extern s16 PlayerWindowToRender;
-extern s16 IsDrawingReflection;
-extern Mtx CurViewMtx;
-extern Mtx WaterReflectionViewMtx;
-extern QvStruct BreakableGeometryQvStruct;
 
 s16 MaxBreakableType = 80;
 

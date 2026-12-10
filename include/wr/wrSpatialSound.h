@@ -16,4 +16,6 @@ void UpdatePositionalSounds(Camera* players);
 void StopLoopingPositionalSounds(void);
 void StopAndClearSoundInstances(void);
 
+extern u8 SoundVolumeCurve[128 + 4];
+
 #endif // WR_WRSPATIALSOUND_H

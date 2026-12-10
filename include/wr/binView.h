@@ -21,4 +21,9 @@ void GetFrustumPlanes(f32 fov, f32 aspect, f32 nearZ, f32 farZ, FrustumPlanes* o
 s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size);
 s32 GetSizeOfSetupDLListP(QvStruct* qv);
 
+extern s32 lbl_80691324;
+extern s16 lbl_80691334; // set by wrCourse
+extern s32 lbl_80691338; // only written
+extern Scene* CurScenePtr;
+
 #endif // WR_BINVIEW_H

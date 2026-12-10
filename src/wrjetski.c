@@ -10,9 +10,12 @@
 #include <wr/wrMath.h>
 #include <wr/racecontext.h>
 #include <wr/rideranim.h>
+#include <wr/wave.h>
 #include <wr/waveDraw.h>
 #include <wr/wrAnimal.h>
 #include <wr/wrAnimData.h>
+#include <wr/wrBuoy.h>
+#include <wr/wrCamera.h>
 #include <wr/wrCollision.h>
 #include <wr/wrJetSkiCpu.h>
 #include <wr/wrRaceLogic.h>
@@ -23,60 +26,21 @@
 #include <wr/wrWater.h>
 #include <wr/wrjetski.h>
 #include <wr/wrjetskidraw.h>
+#include <wr/wrMain.h>
+#include <wr/wrPad.h>
+#include <wr/wrRace.h>
 #include <wr/wrRider.h>
 
 // The jet skis: input, the hull's point-and-constraint physics, tricks, and the setup of a race.
 
 #define NUM_HULL_POINTS 12
-#define MAX_RACERS 8
 
 // Speeds are in units per physics substep; there are 4 substeps per frame
 #define SUBSTEPS 4
 #define KMH(x) (KMH_TO_UNITS(x) / SUBSTEPS)
 
-extern RaceContext RaceContexts[];
-extern CpuRacerState CpuRacerStates[];
-extern WorldOBB WorldOBBs[];
-extern Buoy RacingLineLap1BuoyArray[];
-extern Buoy RacingLineLap2BuoyArray[];
-extern Buoy RacingLineLap3BuoyArray[];
-extern Camera Cameras[];
-extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
-extern PlayerInput PadPlayerInputs[PAD_MAX_CONTROLLERS];
-extern s32 PlayerPadIdxMaybe[];
-extern s32 WaveBounceFramesLeft[8];
-extern int StartingGrid[MAX_RACERS];
-extern f32 SinTable[4096];
-extern u8 WallHitPredictedAhead[];
-extern u16 RiderAnimEventFrames[][21];
-
-extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
-
-extern s16 GameKind_80690fe6;
-extern s16 CourseId;
-extern s16 ChampionshipLost;
-extern s16 CurrentWaterLevel;
-extern s16 EndOfRaceFrameCount;
-extern u32 GameStateFrameCounter;
-extern s16 KeepCourseDataLoadedMaybe;
-extern s32 NextGameState;
-extern s32 NumCharactersInRace;
-extern s16 NumHumanPlayers;
-extern s32 NumPads;
-extern s16 NumWorldOBBs;
-extern s16 PlayerWindowToRender;
-extern s32 RacePhaseMaybe;
-extern s16 StartFinishBuoyIndex;
-extern s16 StartGridSideFlippedMaybe;
-extern s16 TransitionStateMaybe;
-extern f32 lbl_806908B8;
-extern const s32 WallHitLookAheadFrames;
-
-extern const s16 GetUpHoldActionFrames[];
-extern const s16 GetUpStruggleHoldActionFrames[];
 extern s16 GetUpMinFrames;
 extern s16 TrickStickWindowFrames;
-extern f32 ImpactThresholdAnimScaleMaybe[];
 
 #include "wrjetskiData.h"
 

@@ -8,8 +8,11 @@
 #include <wr/waveBG.h>
 #include <wr/wrMainMenu.h>
 #include <wr/debugprint.h>
+#include <wr/wrMain.h>
 #include <wr/wrMemCard.h>
 #include <wr/wrMusic.h>
+#include <wr/wrRace.h>
+#include <wr/wrReset.h>
 #include <wr/wrSaveData.h>
 #include <wr/wrSound.h>
 
@@ -22,14 +25,6 @@
 #define CLAMP_BYTE(x) (0xFF - MAX_ZERO(0xFF - MAX_ZERO(x)))
 #define CLAMP_256(x) (0x100 - MAX_ZERO(0x100 - MAX_ZERO(x)))
 #define ABS(x) (((x) ^ ((x) >> 31)) + (((x) >> 31) & 1))
-
-extern s32 NextGameState;
-extern s32 ChampionshipCareerPoints[4];
-extern s32 SavedChampionshipCareerPoints[4];
-extern u32 ButtonPressedBitfield[PAD_MAX_CONTROLLERS];
-extern u32 ButtonDownBitfield[PAD_MAX_CONTROLLERS];
-extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
-extern s16 SmthDvdCheckDiskFailed;
 
 char* CardFileName = "WAVERACE BLUESTORM";
 

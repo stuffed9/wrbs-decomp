@@ -8,6 +8,10 @@
 #include <wr/rideranim.h>
 #include <wr/wrAnim.h>
 #include <wr/wrAnimData.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
 #include <wr/wrRiderSkeleton.h>
 #include <wr/wrRider.h>
 #include <wr/wrRiderAnim.h>
@@ -31,15 +35,8 @@ typedef struct AnimFrameHold {
     u16 holdFrames[2]; // 0x4
 } AnimFrameHold;
 
-extern JetSki JetSkis[];
 extern JetSkiBasis SavedJetSkiBasis;
 extern const s8 RiderLinkJoints[24][2]; // the two riderJoints of each riderLink
-extern RaceContext RaceContexts[];
-extern s16 RaceControlModeMaybe;
-extern s16 GameKind_80690fe6;
-extern s32 NumCharactersInRace;
-extern s32 RacePhaseMaybe;
-extern s16 NumHumanPlayers;
 
 // The tables below are [character] unless noted.
 // Several are used by the other rider TUs (wrRiderPose, wrRiderPlayer, wrRiderCpu, wrRiderStuntPose).

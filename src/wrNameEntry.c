@@ -6,17 +6,17 @@
 #include <wr/jetski.h>
 #include <wr/quickview.h>
 #include <wr/waveBG.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
+#include <wr/wrMainMenu.h>
+#include <wr/wrMath.h>
 #include <wr/wrMemCard.h>
 #include <wr/wrNameEntry.h>
+#include <wr/wrResult.h>
 #include <wr/wrSaveData.h>
 #include <wr/wrSound.h>
 
 // The record name entry screen and the password entry screen: both load namEntry.tpl and share their state.
-
-extern s32 NextGameState;
-extern s16 GameKind_80690fe6;
-extern JetSki JetSkis[];
-extern char PlayerInitials[3];
 
 // A sprite tile of the name entry and result screens, drawn with a ripple
 typedef struct NameEntryTile {
@@ -71,15 +71,6 @@ s16 NameEntryMaxLength;
 s32 NameEntryState;
 s16 NameEntryTPLLoaded;
 TEXPalettePtr NameEntryTexPalette;
-
-extern f32 SinTable[];
-extern u32 ButtonDownBitfield[];
-extern s16 ChampionshipCleared[4];
-extern Mtx44 ScreenPlaneProjMtx;
-extern Mtx ScreenPlaneViewMtx;
-extern u32 ButtonPressedBitfield[];
-extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
-extern s32 GameStateFrameCounter;
 
 #define MENU_STATE 4
 #define MAX_ZERO(x) ((x) & ~((x) >> 31))

@@ -4,6 +4,9 @@
 #include "wr/jetski.h"
 #include "placeholder.h"
 #include <wr/wrAudioVisualizer.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
+#include <wr/wrMath.h>
 #include <wr/wrSound.h>
 
 // The visualizer of the sound test screen: draws the audio captured from the AI DMA into a C8 texture.
@@ -52,9 +55,6 @@ static f32 Pi = 3.14159f;
 
 extern u8 SoundTestCheatEnabled;
 extern u8 SoundTestCheatCharacter;
-extern f32 SinTable[4096];
-extern s32 ButtonDownBitfield[4];
-extern JetSki JetSkis[];
 
 #define VIS_ABS(x) ((x) >= 0 ? (x) : -(x))
 

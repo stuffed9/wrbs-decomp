@@ -37,4 +37,8 @@ void InitHudData(u32** data);
 void Setup2DRenderState(void);
 s32 DrawSpriteWithBlendMode(Sprite* sprite, s32 x, s32 y, GXBlendMode type, GXBlendFactor srcFactor, GXBlendFactor dstFactor, GXLogicOp op);
 
+extern s32 MenuFadeAlpha;
+extern f32 SpriteScale;
+extern s32 Menu2DYOffset;
+
 #endif // WR_IMAGE_H

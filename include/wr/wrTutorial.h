@@ -23,4 +23,6 @@ extern s32 TutorialPhaseRequest;
 extern s32 TutorialReplayDemoFromPause;
 extern u8 TutorialLessonCleared[8][8];
 
+extern Mtx TutorialPosMtx;
+
 #endif // WR_WRTUTORIAL_H

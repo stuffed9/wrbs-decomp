@@ -4,6 +4,7 @@
 // Functions of wrSetCourse.c.
 
 #include <dolphin.h>
+#include <wr/qvstruct.h>
 
 typedef struct Breakable Breakable;
 typedef struct Buoy Buoy;
@@ -44,5 +45,11 @@ void FindAABBsContainingXZ(s16* first, s16* second, f32 x, f32 z);
 s16 SmthAABBCheck_800c232c(f32 x, f32 z);
 s16 CheckPosIsInsideSlowdownDeformableObject(f32 x, f32 z);
 void FreeJumps(void);
+
+extern QvStruct JumpGeometryQvStruct;
+extern QvStruct ObjectGeometryQvStruct;
+extern QvStruct BreakableGeometryQvStruct;
+extern QvStruct StuntGeometryQvStruct;
+extern QvStruct BuoyGeometryQvStruct;
 
 #endif // WR_WRSETCOURSE_H

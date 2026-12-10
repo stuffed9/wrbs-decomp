@@ -11,6 +11,9 @@
 #define UNITS_TO_KMH(speed) (2.7f * (speed))
 #define KMH_TO_UNITS(speed) ((speed) / 2.7f)
 
+#define MAX_RACERS 8
+#define MAX_HUMAN_PLAYERS 4
+
 typedef struct JetSki JetSki;
 typedef struct HullPoint HullPoint;
 typedef struct RiderJoint RiderJoint;

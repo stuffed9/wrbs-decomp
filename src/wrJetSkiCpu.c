@@ -11,6 +11,17 @@
 #include <wr/wrJetSkiCpu.h>
 #include <wr/wrSetCourse.h>
 #include <wr/debugprint.h>
+#include <wr/wave.h>
+#include <wr/wrAnimal.h>
+#include <wr/wrBuoy.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
+#include <wr/wrResult.h>
+#include <wr/wrRider.h>
+#include <wr/wrStatus.h>
+#include <wr/wrWater.h>
 
 // The CPU racers: which racing line node each one heads for, where it aims, and the stick, buttons and
 // speed factor that follow from that.
@@ -27,33 +38,6 @@ typedef struct CpuSegment2D {
     f32 dirZ;   // 0x14
     f32 length; // 0x18
 } CpuSegment2D;
-
-extern RaceContext RaceContexts[];
-extern JetSki JetSkis[];
-extern WorldOBB AnimalOBBs[];
-extern WorldOBB WorldOBBs[];
-extern s32 CurChampionshipPlaceByRacer[];
-
-extern s16 CourseId;
-extern s16 CourseDifficulty;
-extern s8 FirstChampionshipRace;
-extern s16 GameKind_80690fe6;
-extern s32 NextGameState;
-extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
-extern u8 AnyAnimalOBBIsRamp;
-extern s16 NumAnimalOBBs;
-extern s16 NumWorldOBBs;
-extern s16 StartFinishBuoyIndex;
-extern s32 RacePhaseMaybe;
-extern s32 NumCharactersInRace;
-extern s16 RaceControlModeMaybe;
-extern s16 CurrentWaterLevel;
-extern u32 StartCountdownFramesLeftMaybe;
-extern u32 StartCountdownFramesPerStep;
-
-extern u16 RiderAnimEventFrames[][21];
-extern const f32 RampRollTrickTorque[];
-extern const f32 FlipTrickTorque[];
 
 #include "wrJetSkiCpuData.h"
 

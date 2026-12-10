@@ -19,10 +19,6 @@ typedef struct LoadedSprite {
     s32 loading; // 0x40
 } LoadedSprite;
 
-extern GXRenderModeObj* pRenderMode;
-extern Mtx44 ScreenOrthoProjMtx; // orthographic projection for the HUD
-extern Mtx IdentityMtx;
-
 s32 MenuFadeAlpha = 255;
 f32 SpriteScale = 1.0f;
 

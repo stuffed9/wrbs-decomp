@@ -15,19 +15,27 @@
 #include <wr/quickview.h>
 #include <wr/racecontext.h>
 #include <wr/scene.h>
+#include <wr/wave.h>
 #include <wr/wavepatch.h>
 #include <wr/wavezone.h>
 #include <wr/weatherparams.h>
 #include <wr/waveDraw.h>
 #include <wr/wrBreakable.h>
 #include <wr/wrBuoy.h>
+#include <wr/wrCamera.h>
 #include <wr/wrCollision.h>
 #include <wr/wrCourseCull.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
 #include <wr/wrRumble.h>
 #include <wr/wrSetCourse.h>
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
 #include <wr/wrStatus.h>
+#include <wr/wrWater.h>
+#include <wr/wrWeather.h>
 
 // The objects of a course: buoys, breakables (jumps, rings, floating objects), the buoys that delimit
 // the course, deformable objects that follow the waves, and the arrows and rank indicators drawn over
@@ -41,16 +49,6 @@
 #define MAX_BUOY_OBBS 64
 #define MAX_VISIBLE_BUOYS 24
 #define MAX_VISIBLE_COURSE_OUT_BUOYS 75
-#define MAX_RACERS 8
-
-// A line across the course that a racer has to cross: one per track buoy, plus extra ones per course
-// and weather.
-typedef struct ProgressGate {
-    f32 x;
-    f32 z;
-    f32 dirX;
-    f32 dirZ;
-} ProgressGate;
 
 // An extra progress gate after buoy `buoyIdx`, at (x, z). -1 ends the list.
 typedef struct ExtraProgressGate {
@@ -69,40 +67,6 @@ typedef struct BuiltinRaceBuoy {
     s16 subtype; // < 0 ends the list
 } BuiltinRaceBuoy;
 
-extern s16 CourseId;
-extern s16 WeatherIndex;
-extern s16 GameKind_80690fe6;
-extern s32 NextGameState;
-extern s16 KeepCourseDataLoadedMaybe;
-extern s16 NumHumanPlayers;
-extern s32 NumCharactersInRace;
-extern s16 NumLaps;
-extern s16 PlayerWindowToRender;
-extern s16 RaceControlModeMaybe;
-extern s16 TransitionStateMaybe;
-extern s32 GameStateNonPausedFrameCounter;
-extern s16 NumActiveBreakableFragments;
-extern s16 CurrentWaterLevel;
-extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
-extern s32 NumWaveZones;
-extern WaveZone WaveZones[];
-extern WavePatch WavePatchArray[];
-extern Camera Cameras[];
-extern RaceContext RaceContexts[];
-extern JetSki JetSkis[];
-extern f32 SinTable[];
-extern Mtx CurViewMtx;
-extern Mtx WaterReflectionViewMtx; // the view matrix of the reflection
-extern GXColor WhiteColor;
-extern GXColor FogColor;
-extern s8 StrongwaterKeepGateOpening; // raises the objects of kind 2
-extern f32 FogEndZ;
-extern f32 FogStartZ;
-extern WeatherParams* CurWeatherParams;
-extern QvStruct BuoyGeometryQvStruct;
-extern QvStruct StuntGeometryQvStruct;
-extern QvStruct BreakableGeometryQvStruct;
-extern QvStruct JumpGeometryQvStruct;
 extern StartLineCollisionInfo StartLineCollisionInfoPerCourse[][2];
 
 // .data

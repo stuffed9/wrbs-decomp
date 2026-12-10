@@ -8,6 +8,8 @@
 #include <wr/vecmacros.h>
 #include <wr/wrAnim.h>
 #include <wr/wrCollision.h>
+#include <wr/wrjetski.h>
+#include <wr/wrjetskidraw.h>
 
 // Rider skeleton animation: samples AnimData into PoseSlots, blends them and solves the arms and legs.
 
@@ -17,10 +19,7 @@ typedef struct AvgSpeedRing {
     f32 samples[8][5]; // 0x40
 } AvgSpeedRing;
 
-extern JetSki JetSkis[];
 static AvgSpeedRing AvgSpeedRingBuffer;
-
-extern Mtx sJetSkiViewPosMtx[][20];
 
 #define DIMS RiderSkeletonDims.dims[skeleton]
 

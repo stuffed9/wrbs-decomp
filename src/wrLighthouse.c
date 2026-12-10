@@ -7,22 +7,15 @@
 #include <wr/filecontents.h>
 #include <wr/qvstruct.h>
 #include <wr/weatherparams.h>
+#include <wr/wrCamera.h>
 #include <wr/wrLighthouse.h>
+#include <wr/wrMain.h>
+#include <wr/wrRace.h>
+#include <wr/wrWeather.h>
 
 // The rotating lighthouse beam of the courses with a lighthouse (Strongwater Keep...).
 
 #define M_PI 3.14159265358979323846
-
-extern s16 CourseId;
-extern s16 NumHumanPlayers;
-extern s16 PlayerWindowToRender;
-extern s16 KeepCourseDataLoadedMaybe;
-extern WeatherParams* CurWeatherParams;
-extern Camera Cameras[];
-extern Mtx CurViewMtx;
-extern GXColor FogColor;
-extern f32 FogEndZ;
-extern f32 FogStartZ;
 
 // Where the lighthouse of each course stands. Only courses 2, 3 and 7 have one.
 static Vec LighthousePositions[11] = {

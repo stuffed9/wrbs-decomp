@@ -2,7 +2,14 @@
 #include <string.h>
 #include <wr/jetski.h>
 #include <wr/racecontext.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
+#include <wr/wrPad.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
+#include <wr/wrReplay.h>
 #include <wr/wrRumble.h>
+#include <wr/wrWater.h>
 
 // Controller rumble. Each pad has a rumble intensity (0-256) that decays every frame; the motor is
 // switched on and off so that it runs for intensity/256 of the frames.
@@ -18,16 +25,6 @@ typedef struct SurfaceRumble {
     s16 intensity;
     s16 duration; // frames
 } SurfaceRumble;
-
-extern s32 PlayerPadChan[4]; // pad channel of each player
-extern JetSki JetSkis[];
-extern RaceContext RaceContexts[];
-extern f32 HullBuoyancyForceTotal[];
-extern u32 ButtonDownBitfield[];
-extern s32 NextGameState;
-extern s32 RacePhaseMaybe;
-extern s16 RaceControlModeMaybe;
-extern s8 IntroCameraActive;
 
 static const SurfaceRumble SurfaceRumbles[18] = {
     { 50, 30 },  { 70, 50 }, { 50, 30 }, { 50, 50 },  { 50, 30 }, { 50, 30 },  { 64, 30 }, { 100, 70 }, { 50, 70 },

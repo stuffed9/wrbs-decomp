@@ -12,4 +12,9 @@ void UpdateWaterAndWaves(void);
 void ApplySubmergedHullKeelDamping(JetSki* jetSki);
 void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heightOffset);
 
+extern f32 HullBuoyancyForceTotal[8];
+extern s32 WaveBounceFramesLeft[8];
+extern s16 WaterLevelPerLap[];
+extern s16 CurrentWaterLevel;
+
 #endif // WR_WRWATER_H

@@ -5,33 +5,23 @@
 #include <wr/gamekind.h>
 #include <wr/jetski.h>
 #include <wr/quickview.h>
+#include <wr/soundstack.h>
+#include <wr/wrEffects.h>
+#include <wr/wrjetski.h>
+#include <wr/wrJetSkiCpu.h>
+#include <wr/wrMain.h>
 #include <musyx.h>
 #include <wr/wrMusic.h>
 #include <wr/wrRace.h>
+#include <wr/wrRaceSfx.h>
+#include <wr/wrReplay.h>
 #include <wr/wrReward.h>
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
+#include <wr/wrTransition.h>
 
 // Reward screen shown after a championship: the podium (3rd, 2nd, 1st place characters) with
 // announcer voice lines, or the "championship lost" screen. The overlay draws the texts from a TPL.
-
-extern JetSki JetSkis[];
-extern FileContents courseEnvFileContents[];
-extern Mtx44 ScreenOrthoProjMtx; // orthographic projection for the HUD
-extern Mtx IdentityMtx;
-extern s16 CourseId;
-extern s16 CourseDifficulty;
-extern s16 ChampionshipLost;
-extern s16 RaceControlModeMaybe;
-extern s16 WeatherOrRaceIndex;
-extern s16 CurrentShotIndex[];
-extern s16 TransitionStateMaybe;
-extern s32 NextGameState;
-extern s32 GameStateAfterTransition;
-extern s32 FireworksActive;
-extern u32 GameStateFrameCounter;
-extern u32 ScreenTransitionFlags;
-extern s8 MenuMusicTrackIdMaybe;
 
 // Frame at which each reward step starts, by difficulty (5 steps), and when the lost screen ends
 u32 lbl_802E4CA8[3][5] = {
@@ -60,11 +50,6 @@ s32 lbl_80691A4C;
 s32 lbl_80691A48;
 s32 lbl_80691A44;
 s32 lbl_80691A40;
-
-// Announcer voice lines per course (seconds), and per character
-extern f32 lbl_8016E870[][9];
-extern s32 CharacterNameVoices[];
-extern s16 ChampionshipStandings[][8];
 
 static void RewardOverlayFree(void);
 static void RewardOverlayUpdate(void);

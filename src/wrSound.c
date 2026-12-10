@@ -7,8 +7,13 @@
 #include "placeholder.h"
 #include <wr/soundstack.h>
 #include <wr/wrAmbientSfx.h>
+#include <wr/wrCamera.h>
+#include <wr/wrjetski.h>
+#include <wr/wrMain.h>
 #include <wr/wrRaceSfx.h>
 #include <wr/wrMusic.h>
+#include <wr/wrOpening.h>
+#include <wr/wrRaceLogic.h>
 #include <wr/wrSndArchive.h>
 #include <wr/wrSongBank.h>
 #include <wr/wrSound.h>
@@ -28,18 +33,6 @@ typedef struct SfxVolFile {
     u32 numNames;  // 0x8
     u8 volumes[1]; // 0xC: two bytes per sfx, its default volume and whether it is in volume group 4
 } SfxVolFile;
-
-extern JetSki JetSkis[];
-extern RaceContext RaceContexts[];
-extern Camera Cameras[];
-extern s32 NextGameState;
-extern s16 GameKind_80690fe6;
-extern s16 TransitionStateMaybe;
-extern s16 NumHumanPlayers;
-extern SND_VOICEID OpeningStartSfx;
-extern s32 RaceMusicTrack;
-extern u8 MenuMusicTrackIdMaybe;
-extern u8* lbl_80691294;
 
 extern DgnGroupDesc RainDgnGroup;
 
@@ -62,7 +55,7 @@ char** SfxGroupNames;
 u8* SoundDefaultVolumes;
 s32 SfxNumFx;
 s32 lbl_80691250;
-u32 SfxNumGroupNames;
+s32 SfxNumGroupNames;
 u32* GroupOffsets;
 SfxGroup* RainSfxLoopGroupData;
 u8 lbl_80691241;

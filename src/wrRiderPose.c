@@ -8,39 +8,20 @@
 #include <wr/vecmacros.h>
 #include <wr/wrAnim.h>
 #include <wr/wrAnimData.h>
+#include <wr/wrCamera.h>
+#include <wr/wrCollision.h>
+#include <wr/wrjetski.h>
 #include <wr/wrMath.h>
+#include <wr/wrRaceSfx.h>
+#include <wr/wrRider.h>
 #include <wr/wrRiderPose.h>
 #include <wr/wrSoundQueue.h>
 
 // The regular riding pose: the lean and crouch blended from the key poses of ANIM_JANKY,
 // the head turned towards a racer that is catching up, and a bob with the speed.
 
-extern JetSki JetSkis[];
-extern Camera Cameras[];
-extern s32 NumCharactersInRace;
-extern s8 WallHitPredictedAhead[];
-extern u8 MultiPitCrewLoaded;
-extern const CharacterVoices CharacterVoiceSfx[];
-extern f32 SinTable[4096];
-extern const f32 SpeedLurchMinSpeed; // KMH_TO_UNITS(120.0f)
-extern const u16 DebugHeadTurnEnabled; // 0: the debug buttons that force the head turn are off
-
 // The tables below are [character].
 // They are defined by another TU (see todo.md).
-extern const f32 LeftLeanPoseSlip[8]; // the lean at which the left lean pose is reached
-extern const f32 RightLeanPoseSlip[8]; // the lean at which the right lean pose is reached
-extern const u16 SideSlipAvgLength[8]; // the length of the side slip average
-extern const f32 RiderBobPeriod[8]; // the bob period, in frames
-extern const f32 RiderBobAmplitude[8]; // the bob amplitude
-extern const f32 PelvisSpringStiffness[8]; // sets the stiffness of the pelvis spring
-extern const f32 PelvisStretchSoftness[8];
-extern const f32 PelvisCompressSoftness[8];
-extern const f32 PelvisMinLengthScale[8];
-extern const f32 SpeedCrouchPoseScale[8];
-extern const f32 HandlebarPelvisDamping[8];
-extern const f32 LookAtRacerHeadTwist[8];
-extern const u16 LookAtRacerTurnFrames[8]; // the frames to turn the head towards a racer
-extern const u16 LookAtRacerHoldFrames[8]; // the frames to hold the head turned
 extern const f32 PelvisSpringParams[3][8];
 
 // TODO: names. The rider's bob, for [playerId].

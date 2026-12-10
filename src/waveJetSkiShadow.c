@@ -20,6 +20,10 @@
 #include <wr/wrGhost.h>
 #include <wr/wrWeather.h>
 #include <wr/filecontents.h>
+#include <wr/wrCamera.h>
+#include <wr/wrjetski.h>
+#include <wr/wrjetskishadow.h>
+#include <wr/wrWater.h>
 #include <placeholder.h>
 
 // The jetski shadow on the water: projected from the camera onto a 16x16 piece of the wave patch, with an
@@ -28,18 +32,6 @@
 // JetSkiShadowIndTexMtxPerCourse, show that these two functions are a TU of their own.
 
 #define MAX_ZERO(x) (~((x) >> 31) & (x))
-
-extern s16 CourseId;
-extern Camera Cameras[];
-extern JetSki JetSkis[];
-extern WavePatch WavePatchArray[];
-extern s16 PlayerWindowToRender;
-extern s16 CurrentWaterLevel;
-extern GXTexObj JetSkiShadowTplTexObjs[2];
-extern f32 lbl_80691DD0; // scroll of the indirect texture in SetupJetSkiShadowDraw
-extern f32 WavePatchScaleNear;
-extern f32 WavePatchScaleSlope;
-extern f32 lbl_80690680; // the far distance of the wave patch scale, set in wave.c
 
 // The indirect texture matrix of the jet ski shadow, per course
 static f32 JetSkiShadowIndTexMtxPerCourse[10][2][3] = {

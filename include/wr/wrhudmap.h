@@ -11,4 +11,6 @@ void InitHudMap(void);
 void FreeHudMap(void);
 void InitMiniMapArrowTexture(void);
 
+extern s32 HudMapFallY;
+
 #endif // WR_WRHUDMAP_H

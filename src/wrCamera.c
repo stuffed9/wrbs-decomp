@@ -7,9 +7,18 @@
 #include <wr/cpuracerstate.h>
 #include <wr/jetski.h>
 #include <wr/racecontext.h>
+#include <wr/wave.h>
+#include <wr/wrBuoy.h>
 #include <wr/wrMath.h>
 #include <wr/wrCamera.h>
+#include <wr/wrjetski.h>
+#include <wr/wrJetSkiCpu.h>
+#include <wr/wrMain.h>
+#include <wr/wrPad.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
 #include <wr/wrSoundQueue.h>
+#include <wr/wrWater.h>
 
 // The race camera: follows the jetski, zooms with the speed and the player's proximity setting.
 
@@ -79,27 +88,6 @@ typedef struct CameraYFollowCurve {
     f32 low;
     f32 high;
 } CameraYFollowCurve;
-
-extern s16 NumHumanPlayers;
-extern s16 CurrentWaterLevel;
-extern s16 RaceControlModeMaybe;
-extern s16 PlayerWindowToRender;
-extern s16 CourseId;
-extern s16 GameKind_80690fe6;
-extern s16 NumBuoys;
-extern s16 StartFinishBuoyIndex;
-extern s32 NextGameState;
-extern s32 NumCharactersInRace;
-extern u8 MultiPitCrewLoaded;
-extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
-extern GXRenderModeObj* pRenderMode;
-extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
-extern s32 PlayerPadIdxMaybe[];
-extern JetSki JetSkis[];
-extern RaceContext RaceContexts[];
-extern Buoy TrackBuoyArray[];
-extern CpuRacerState CpuRacerStates[];
-extern f32 SinTable[4096];
 
 // Rodata
 static const CameraController DefaultCameraController = {

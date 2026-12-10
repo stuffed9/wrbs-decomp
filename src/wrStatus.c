@@ -32,60 +32,21 @@
 #include <wr/wrTutorial.h>
 #include <wr/wrStatus.h>
 #include <wr/debugprint.h>
+#include <wr/wrBuoy.h>
+#include <wr/wrCamera.h>
+#include <wr/wrhudmap.h>
+#include <wr/wrjetski.h>
+#include <wr/wrOpening.h>
+#include <wr/wrPause.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceSfx.h>
+#include <wr/wrTransition.h>
 
 // The race HUD: lap and time displays, the turbo meter, the start lights, the stunt score popups, the course out
 // and wrong way warnings, and the multiplayer split screen.
 
-#define MAX_HUMAN_PLAYERS 4
 #define M_PI 3.14159265358979323846
 
-extern volatile OSHeapHandle __OSCurrHeap;
-
-extern s32 NextGameState;
-extern s16 PlayerWindowToRender;
-extern s16 TransitionStateMaybe;
-extern s32 CurrentLapRecordMs;
-extern s16 RaceControlModeMaybe;
-extern s16 NumHumanPlayers;
-extern s16 GameKind_80690fe6;
-extern u8 PitCrewVoiceEnabledMaybe;
-extern Camera Cameras[];
-extern JetSki JetSkis[];
-extern RaceContext RaceContexts[];
-extern s16 CourseId;
-extern s16 KeepCourseDataLoadedMaybe;
-extern FileContents courseEnvFileContents[];
-extern DVDFileInfo courseEnvFileInfo[];
-
-extern Sprite* PauseSpritePtr;
-
-extern s16 StuntModeNumStuntsPlayer[MAX_HUMAN_PLAYERS];
-extern s16 PassedRingsPlayer1[MAX_HUMAN_PLAYERS];
-extern s32 StuntModeScorePlayer1[MAX_HUMAN_PLAYERS];
-extern s32 StuntModeTimeScorePlayer1[MAX_HUMAN_PLAYERS];
-extern s32 StuntModeStuntScorePlayer1[MAX_HUMAN_PLAYERS];
-extern s32 StuntModeRingScorePlayer1[MAX_HUMAN_PLAYERS];
-
-extern s32 HudMapFallY;
-extern s16 IsStuntMode;
-extern s16 NumBuoys;
-extern Buoy TrackBuoyArray[];
-extern u32 GameStateFrameCounter;
-extern s16 CourseDifficulty;
-extern u32 OpeningStartSfx;
-extern s32 NumCharactersInRace;
-extern s32 RacePhaseMaybe;
-extern u8 RaceTimerHeld;
-extern s16 VersusStuntMode;
-extern TimeRecord BestTimeRecordsNormal[10][3];
-extern TimeRecord BestTimeRecordsHard[10][3];
-extern TimeRecord BestTimeRecordsExpert[10][3];
-extern s32 Menu2DYOffset;
-extern GXRenderModeObj* pRenderMode;
-extern s16 MaxBuoyMisses;
-extern s32 MenuFadeAlpha;
-extern u32 ScreenTransitionFlags;
-extern Mtx44 ScreenOrthoProjMtx; // orthographic projection for the HUD
 
 // Defined later in this file.
 void DrawLapSplitDiff(s32 timeMs, BOOL behind);
@@ -103,9 +64,6 @@ void DrawHudLapTime(s32 lap);
 void DrawBuoyMissMarkersHUD(s32 player);
 void DrawHeadIconGridHUD(void);
 void DrawRacersBehindIndicatorsHUD(void);
-
-extern s32 RetiredFromPause; // wrPause.c: set on retiring
-extern s16 PlayerRetired; // wrRace.c
 
 // The animation of one racer's head icon in the rank grid (UpdateHeadIconGridAnim).
 typedef struct HeadIconGridAnim {

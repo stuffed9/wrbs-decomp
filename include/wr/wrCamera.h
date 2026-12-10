@@ -4,6 +4,7 @@
 // Functions of wrCamera.c.
 
 #include <dolphin.h>
+#include <wr/camera.h>
 
 typedef struct Camera Camera;
 typedef struct Vec2 Vec2;
@@ -20,5 +21,7 @@ void CopyCamPosToCamera(s32 player);
 void CameraUpdateForwardAndUp(Camera* cam);
 void BuildCameraViewAndProjMtx(s32 player);
 s32 UpdateRacerCatchingUpWarning(s32 player);
+
+extern Camera Cameras[4];
 
 #endif // WR_WRCAMERA_H
