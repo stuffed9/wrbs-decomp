@@ -1838,7 +1838,108 @@ VARIANTS = {'right leg t': [('    vz = jetSki->riderJoints[JOINT_RIGHT_ANKLE].ta
                                        'slot->bones[BONE_HANDLEBAR].dir.y);\n'
                                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
                                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + (sz = 5.0f * '
-                                       'slot->bones[BONE_HANDLEBAR].dir.z);\n')]}
+                                       'slot->bones[BONE_HANDLEBAR].dir.z);\n')],
+ 'steering plain c locals': [('    dx = -4.0f * jetSki->upDir.x + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x + 0.94f '
+                              '* jetSki->riderJoints[JOINT_HANDLEBAR].delta.x) - '
+                              '(slot->bones[BONE_STEERING_COLUMN].pos.x = jetSki->position.x + jetSki->upDir.x * '
+                              'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.x * '
+                              'RiderRestOffsets[jetSki->character][3].x);\n',
+                              '    cx = jetSki->position.x + jetSki->upDir.x * '
+                              'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.x * '
+                              'RiderRestOffsets[jetSki->character][3].x;\n'
+                              '    dx = -4.0f * jetSki->upDir.x + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x + 0.94f '
+                              '* jetSki->riderJoints[JOINT_HANDLEBAR].delta.x) - cx;\n'
+                              '    slot->bones[BONE_STEERING_COLUMN].pos.x = cx;\n'),
+                             ('    dy = -4.0f * jetSki->upDir.y + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y + 0.94f '
+                              '* jetSki->riderJoints[JOINT_HANDLEBAR].delta.y) - '
+                              '(slot->bones[BONE_STEERING_COLUMN].pos.y = jetSki->position.y + jetSki->upDir.y * '
+                              'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.y * '
+                              'RiderRestOffsets[jetSki->character][3].x);\n',
+                              '    cy = jetSki->position.y + jetSki->upDir.y * '
+                              'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.y * '
+                              'RiderRestOffsets[jetSki->character][3].x;\n'
+                              '    dy = -4.0f * jetSki->upDir.y + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y + 0.94f '
+                              '* jetSki->riderJoints[JOINT_HANDLEBAR].delta.y) - cy;\n'
+                              '    slot->bones[BONE_STEERING_COLUMN].pos.y = cy;\n'),
+                             ('    dz = -4.0f * upZ + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + 0.94f * '
+                              'jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - '
+                              '(slot->bones[BONE_STEERING_COLUMN].pos.z = jetSki->position.z + upZ * '
+                              'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * '
+                              'RiderRestOffsets[jetSki->character][3].x);\n',
+                              '    cz = jetSki->position.z + upZ * RiderRestOffsets[jetSki->character][3].z + '
+                              'jetSki->forwardDir.z * RiderRestOffsets[jetSki->character][3].x;\n'
+                              '    dz = -4.0f * upZ + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + 0.94f * '
+                              'jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - cz;\n'
+                              '    slot->bones[BONE_STEERING_COLUMN].pos.z = cz;\n')],
+ 'steering base written twice': [('    dx = -4.0f * jetSki->upDir.x + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x + '
+                                  '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.x) - '
+                                  '(slot->bones[BONE_STEERING_COLUMN].pos.x = jetSki->position.x + jetSki->upDir.x * '
+                                  'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.x * '
+                                  'RiderRestOffsets[jetSki->character][3].x);\n',
+                                  '    dx = -4.0f * jetSki->upDir.x + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x + '
+                                  '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.x) - (jetSki->position.x + '
+                                  'jetSki->upDir.x * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.x * '
+                                  'RiderRestOffsets[jetSki->character][3].x);\n'
+                                  '    slot->bones[BONE_STEERING_COLUMN].pos.x = jetSki->position.x + jetSki->upDir.x '
+                                  '* RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.x * '
+                                  'RiderRestOffsets[jetSki->character][3].x;\n'),
+                                 ('    dy = -4.0f * jetSki->upDir.y + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y + '
+                                  '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.y) - '
+                                  '(slot->bones[BONE_STEERING_COLUMN].pos.y = jetSki->position.y + jetSki->upDir.y * '
+                                  'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.y * '
+                                  'RiderRestOffsets[jetSki->character][3].x);\n',
+                                  '    dy = -4.0f * jetSki->upDir.y + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y + '
+                                  '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.y) - (jetSki->position.y + '
+                                  'jetSki->upDir.y * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.y * '
+                                  'RiderRestOffsets[jetSki->character][3].x);\n'
+                                  '    slot->bones[BONE_STEERING_COLUMN].pos.y = jetSki->position.y + jetSki->upDir.y '
+                                  '* RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.y * '
+                                  'RiderRestOffsets[jetSki->character][3].x;\n'),
+                                 ('    dz = -4.0f * upZ + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + 0.94f * '
+                                  'jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - '
+                                  '(slot->bones[BONE_STEERING_COLUMN].pos.z = jetSki->position.z + upZ * '
+                                  'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * '
+                                  'RiderRestOffsets[jetSki->character][3].x);\n',
+                                  '    dz = -4.0f * upZ + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + 0.94f * '
+                                  'jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - (jetSki->position.z + upZ * '
+                                  'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * '
+                                  'RiderRestOffsets[jetSki->character][3].x);\n'
+                                  '    slot->bones[BONE_STEERING_COLUMN].pos.z = jetSki->position.z + upZ * '
+                                  'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * '
+                                  'RiderRestOffsets[jetSki->character][3].x;\n')],
+ 'steering base nested in c': [('    dx = -4.0f * jetSki->upDir.x + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x + '
+                                '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.x) - '
+                                '(slot->bones[BONE_STEERING_COLUMN].pos.x = jetSki->position.x + jetSki->upDir.x * '
+                                'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.x * '
+                                'RiderRestOffsets[jetSki->character][3].x);\n',
+                                '    dx = -4.0f * jetSki->upDir.x + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x + '
+                                '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.x) - (cx = jetSki->position.x + '
+                                'jetSki->upDir.x * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.x * '
+                                'RiderRestOffsets[jetSki->character][3].x);\n'
+                                '    slot->bones[BONE_STEERING_COLUMN].pos.x = cx;\n'),
+                               ('    dy = -4.0f * jetSki->upDir.y + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y + '
+                                '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.y) - '
+                                '(slot->bones[BONE_STEERING_COLUMN].pos.y = jetSki->position.y + jetSki->upDir.y * '
+                                'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.y * '
+                                'RiderRestOffsets[jetSki->character][3].x);\n',
+                                '    dy = -4.0f * jetSki->upDir.y + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y + '
+                                '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.y) - (cy = jetSki->position.y + '
+                                'jetSki->upDir.y * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.y * '
+                                'RiderRestOffsets[jetSki->character][3].x);\n'
+                                '    slot->bones[BONE_STEERING_COLUMN].pos.y = cy;\n'),
+                               ('    dz = -4.0f * upZ + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + 0.94f * '
+                                'jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - '
+                                '(slot->bones[BONE_STEERING_COLUMN].pos.z = jetSki->position.z + upZ * '
+                                'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * '
+                                'RiderRestOffsets[jetSki->character][3].x);\n',
+                                '    dz = -4.0f * upZ + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + 0.94f * '
+                                'jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - (cz = jetSki->position.z + upZ * '
+                                'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * '
+                                'RiderRestOffsets[jetSki->character][3].x);\n'
+                                '    slot->bones[BONE_STEERING_COLUMN].pos.z = cz;\n')],
+ 'shoulder dot y x z': [('    if (sx * jetSki->leftDir.x + sy * jetSki->leftDir.y + sz * jetSki->leftDir.z < 0.0f) {\n',
+                         '    if (sy * jetSki->leftDir.y + sx * jetSki->leftDir.x + sz * jetSki->leftDir.z < 0.0f) '
+                         '{\n')]}
 
 TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded from an earlier agent's scratch file",
  'fwd ternary': "2026-12-04: 320/203 against the source's 246/12; seeded from an earlier agent's scratch file",
@@ -1959,4 +2060,9 @@ TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded 
  'steering up in cx': "2026-12-07: 106/7 against the source's 99/0",
  'steering up in sx': "2026-12-07: 106/7 against the source's 99/0",
  'steering up in mx': "2026-12-07: 115/7 against the source's 99/0",
- 'upper arm offset assigned inside': "2026-12-07: 86/0 against the source's 99/0; fakematch"}
+ 'upper arm offset assigned inside': "2026-12-10: 6/0 against the source's 19/0; 2026-12-10: nests an assignment to a "
+                                     'local in arithmetic; fakematch',
+ 'steering plain c locals': "2026-12-10: 95/0 against the source's 19/0; 2026-12-10",
+ 'steering base written twice': "2026-12-10: 35/0 against the source's 19/0; 2026-12-10",
+ 'steering base nested in c': "2026-12-10: 35/0 against the source's 19/0; 2026-12-10",
+ 'shoulder dot y x z': "2026-12-10: 20/0 against the source's 19/0; 2026-12-10"}

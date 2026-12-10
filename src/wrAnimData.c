@@ -355,8 +355,8 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // the body follows the joint springs, whose velocities are damped first.
 // The steering column's base is stored into the bone inside the expression of its direction, like the handlebar
 // and the hands below: the original computes the handlebar target first and keeps the base in a temp for the store
-// (95 to 59 wrong lines with the base written twice, which the IR then shares as a common subexpression, to 19
-// nested). The right upper arm's vector is in vx, vy, vz, with its squared length written out: the length that
+// (19 wrong lines; 95 with a cx local assigned first, 35 with the base written twice, which the IR then shares as a
+// common subexpression, or assigned to cx inside the expression). The right upper arm's vector is in vx, vy, vz, with its squared length written out: the length that
 // keeps the shoulders apart is then that vector's, not the shoulders' (see ../docs/maybe bugs.md), and no float
 // variable is used before dx, as the original's numbering of the later webs needs (the same 19 as an unused cx
 // assigned at the top).
@@ -376,8 +376,10 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // the swap (IR common subexpressions, f6/f5 where the original has f5/f6: the original made the x one first), and
 // the upper arm offsets, whose target loads the original numbers before the handlebar's dir loads:
 // `pos.x = target.x + (sx = 5.0f * dir.x)` gives that (19 to 6 on 2026-12-10), but it nests an assignment to a
-// local in arithmetic: not kept. No order of the shoulder lines helps (try_variants --permute-block), nor the
-// differences read from the targets, nor the left target read inside the `if`.
+// local in arithmetic: not kept. The left target's loads are IR common subexpressions made in the reverse order of
+// the shoulder test's tree: its terms written y, x, z give them the original's registers, but swap the products
+// and the registers of sx and sy (20). No order of the shoulder lines helps (try_variants --permute-block), nor the
+// differences read from the targets or written in the test, nor the left target read inside the `if`.
 // The steering's nested store is a guess backed by the compiler (mwcc_explain wanted the base as a temp made after
 // the target's) and by this function's other nested stores; the plain form, a cx local stored after dx, is 95.
 // Tried: the three jet ski bones as a loop over BONE_JETSKI..BONE_HANDLEBAR (not unrolled, 349), or with [1]

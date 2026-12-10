@@ -24,7 +24,12 @@ Sections, in the order to try them:
   The scheduler moves loads, but the colouring keeps the source order, so swapping two statements can fix the registers and leave the instructions in place.
   Seen here: `positions = ...; colors = ...;` matches although the asm loads `colors` first (UpdateSplashParticles).
 - **Loads for the next value scheduled above a store in the original: compute that value before the store.**
-  Seen here: `cx = jetSki->position.x + ...; dx = ... - cx; slot->bones[18].pos.x = cx;` loaded `upDir.x` once for both (BuildHoldOnPose).
+  Seen here: BuildHoldOnPose's steering column direction, computed before the base's store (now inside it, below), loads `upDir.x` once for both.
+- **A value that is stored and also used in the same expression, which the original numbers like a temp made after the expression's other operands: store it inside the expression.**
+  As a named local (`c = base; d = target - c; p->pos = c;`) it is numbered with the named locals, and written twice it is an IR common subexpression (an `@` object); `d = target - (p->pos = base);` leaves it in the codegen temp where the expression computes it, and the store reuses that register.
+  `mwcc_explain.py`'s annealing search names it: the value numbered just after the last temp of the other operand.
+  Seen here: BuildHoldOnPose's steering column base (95 wrong lines to 35 with the base written twice, to 19 stored inside; the function stores its handlebar and hand directions the same way).
+  Dropping the named local can reorder the later webs of every variable (made in the order of the variables' first use): there a scratch variable's later web had to become an expression written out, an IR common subexpression, numbered as before.
 - **Values computed before the statements that store them**: a `mulli` for `% 60` and `% 1000` ahead of the first `stb` means `min = ...; sec = ...; frac = ...;` come first, then the stores (DrawHudTotalTime, DrawOpeningRecordTime).
 - **An FPR temp of a float-to-int expression created before unrelated stores in the original, its `fctiwz` after them: keep the float in a local of its own and convert it after the stores.**
   `mwcc_explain.py`'s creation order search asks for the product to be numbered before the reload that the stores need; the conversion stays after the stores, as ours had it.
