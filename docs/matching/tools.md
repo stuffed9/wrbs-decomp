@@ -393,7 +393,7 @@ Solved cases, from a reversal to the source (measured only; one line each, with 
 
 Not solved yet, from a reversal (one line each, with the function whose `TODO` has the details):
 
-- `bcopy` reversals as stand-ins: in InitSound and RecordsCycleCourse the original's code has none of the conditions that keep a copy, and the copy that the reversal keeps only adds a value that claims a register; look for the extra live value, not for a spelling that keeps the copy (their `TODO`s; PickWeatherVariantPerCourse, solved above, was one: its extra values were dead).
+- `bcopy` reversals as stand-ins: in InitSound and RecordsCycleCourse the original's code has none of the conditions that keep a copy, and the copy that the reversal keeps only adds a value that claims a register; look for the extra live value, not for a spelling that keeps the copy (their `TODO`s; PickWeatherVariantPerCourse, solved above, was one: its extra values were dead; in InitSound it is the rounded `arenaHi` as a codegen temp, see [copies-and-coalescing.md](copies-and-coalescing.md)).
   A kept value-numbering copy into a temp also renumbers: the copy coalesces, and the value then has the temp's number, which is low, since the IR's objects are numbered before the code's values.
   Try `mwcc_explain.py --replay "move rV after rT"`, with `rV` the copied value and `rT` the copy's destination: if that gives every register, the original created the value early, in a variable (SetupTutorialMenuScreenSprites, solved above).
 

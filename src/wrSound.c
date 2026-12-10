@@ -119,41 +119,34 @@ void LoadSoundVolumeTables(void) {
 }
 
 // TODO: registers: the original keeps the AuxChorus base in r29 and outputMode in the register of the 0 stores
-// (no `li` of its own).
-// outputMode was probably a temp: value numbering replaces an `li` only into a temp (an `@` object, in the coalesce
-// window), and 1080 Avalanche's version of this function (GTEE01 fn_80031988, which takes the arena bounds as
-// parameters) shares the 0 of the stack argument with outputMode in the same way.
+// (no `li` of its own), and the arena values in r30.
+// outputMode was probably a temp: value numbering replaces an `li` only into a temp, and 1080 Avalanche's version
+// of this function (GTEE01 fn_80031988, which takes the arena bounds as parameters) shares the 0 of the stack
+// argument with outputMode in the same way.
 // `SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : SND_OUTPUTMODE_MONO)`
 // (or the block as an inline taking the mode) gives every instruction of the body, but only two saved registers.
-// What is left is the claim order, and no visible code gives it: the first value to claim r30 needs a value in r31
-// beside it, else it takes r31 (the colouring takes the lowest claimed register that is free). The only r30 values
-// are arenaLo's copy (a codegen temp, coloured before the AuxChorus base) and the rounded arenaHi (an `@` later web,
-// coloured after the base in any declaration order), and neither lives beside the ARAM base or the 0 (r31), which
-// start after OSSetArenaLo; arenaLo's copy can't live longer without overlapping the rounded arenaHi.
-// So the original probably had a value beside them that the compiler deleted after colouring (a dead read).
-// mwcc_explain's annealing search asks for exactly those edges.
-// Measured 2026-12-09, with the ternary: a dead read of a local `base = ARGetBaseAddress()` after SndVolume gives
-// every register (2 masked lines), but keeps the copy of the call result (`addi r30, r3, 0`) that the original
-// doesn't have; SndInit's result does the same, so the missing value is not a call result.
-// Backend value numbering doesn't merge two roundings of arenaHi across OSCreateHeap (it merges only `li`/`lis`),
-// so the rounded arenaHi can't be a codegen temp either.
-// With the ternary, `arenaHi = (void*)OSRoundDown32B(arenaHi); SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo),
-// arenaHi);` (1080's shape) gives three saved registers and the frame (21 lines, left 6, against 23/3), but the
-// third claim comes from arenaLo's copy living beside arenaHi's rounding, which the original doesn't have, and
-// rounding hi first puts the arena block in another order.
-// mwcc_whatif: the original keeps the copy that value numbering makes of the second SOUND_ARAM_BASE (8 lines
-// alone), which no source spelling found does; it may be a stand-in for the missing edges.
-// A dead `long long` high word beside the arena values (diagnostic) didn't do it.
-// With the ternary, a dead carry read of the rounded arenaHi after the 0 is set (diagnostic: `DEBUG_PRINT("%d",
-// (s32)arenaHi / 2);` or `arenaHi != NULL`, after AuxReverbStd.tempDisableFX = FALSE or later) gives the third claim
-// and AuxChorus in r29 with nothing visible (28/9 to 20/4; 13/2 after InitSpatialSoundData or later): arenaHi living
-// beside the 0 is the missing edge. What is left is the colouring order: arenaHi must colour after the 0 and before
-// arenaLo's copy (mwcc_explain: number arenaHi's later web after the copy, which is a backend temp); late in the
-// function arenaHi is a spill candidate instead and colours first. Not kept: no meaning found for the read.
-// In 1080's shape, the same read of the unrounded arenaLo gives 4 masked lines (4 left), but its copy then lives
-// beside the rounded arenaHi, which takes r31.
-// The permuter's lead (OSGetSoundMode() into a local before SndInit, `outputMode = 64` for SndInit's first argument)
-// gives every register (4 masked) but moves the OSGetSoundMode call and reuses outputMode for a voice count.
+// Found 2026-12-10, measured: the rounded arenaHi is a codegen temp in the original, not a variable. The base is the
+// first codegen temp and is coloured after every later one, so r30 must be claimed by a later codegen temp before
+// arenaLo's copy (the call result, also a codegen temp) is coloured; the only candidate is the rounded arenaHi, which
+// as a later web of arenaHi (an `@` object) is coloured after them all. `mwcc_explain.py --replay` with the dead read
+// below: "move <hi> after <lo+31>; degree <base> -1" gives every register.
+// It compiles to every instruction and register (0 masked lines, the rest is data names) with the ternary and:
+//   DEBUG_PRINT("sound heap %08x-%08x\n", OSRoundUp32B(arenaLo), OSRoundDown32B(arenaHi));  (after the two gets)
+//   SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), (void*)OSRoundDown32B(arenaHi));
+//   OSSetArenaLo((void*)((s32)arenaHi & ~31));
+//   DEBUG_PRINT("%d", ((unsigned int)arenaHi & ~31) / 2);  (before SndVolume, SndMasterVolume or SetMusicAndSfxVolume)
+// The print makes the rounding in a codegen temp (a print's operand is never an IR CSE source); the backend's value
+// numbering turns the two arguments' roundings into copies of it; the dead carry read keeps it live beside the 0.
+// Not kept, a fakematch: the three roundings must be different IR trees, else the IR CSE puts them in an `@` object,
+// which coalesces with the temp and keeps the `@`'s lower number (20 masked lines with one spelling). A local for the
+// rounded value doesn't work either: copy propagation doesn't fold a copy whose uses are argument copies.
+// What is left is a source that rounds arenaHi once for the heap and once for the arena without the IR seeing the
+// same expression, and a meaning for the read after the aux setup. The hascall form (OSGetArenaHi() inside
+// OSCreateHeap's argument) makes the temp too but before lo+31, so the arena values overlap (5 masked lines).
+// Measured before: a dead read of a local `base = ARGetBaseAddress()` after SndVolume gives every register but keeps
+// the copy of the call result; 1080's shape (`arenaHi` rounded first, `OSRoundUp32B(arenaLo)` in the call) gives three
+// saved registers by another overlap (21 lines). The permuter's lead (OSGetSoundMode() into a local before SndInit,
+// `outputMode = 64` for SndInit's first argument) gives every register but moves the call and reuses outputMode.
 // Tried (see variants/wrSound/InitSound.py): outputMode = MONO in many places, other types, if/else, inlines for
 // the mode or the heap (also with parameters, or the whole body taking the arena bounds), aramBase/aramSize
 // locals, declaration orders, other arena spellings, compilers 1.1 to 2.0.

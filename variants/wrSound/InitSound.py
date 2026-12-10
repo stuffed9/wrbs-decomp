@@ -966,7 +966,113 @@ VARIANTS = {'ternary_call': [('    s32 outputMode;\n', ''),
                                 '    OSSetArenaLo(arenaLo = arenaHi);\n',
                                 '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), '
                                 '(void*)OSRoundDown32B(arenaHi));\n'
-                                '    OSSetArenaLo((void*)(((u32)arenaHi >> 5) << 5));\n')]}
+                                '    OSSetArenaLo((void*)(((u32)arenaHi >> 5) << 5));\n')],
+ 'vn hi: print bounds, 3 spellings, dead read': [('    s32 outputMode;\n', ''),
+                                                 ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                                                 ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                                                  '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                                                  '    }\n'
+                                                  '    SetSoundOutputMode(outputMode);\n',
+                                                  '    SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? '
+                                                  'SND_OUTPUTMODE_STEREO : SND_OUTPUTMODE_MONO);\n'),
+                                                 ('#include <wr/wrSpatialSound.h>\n',
+                                                  '#include <wr/wrSpatialSound.h>\n#include <wr/debugprint.h>\n'),
+                                                 ('    arenaLo = OSGetArenaLo();\n'
+                                                  '    arenaHi = OSGetArenaHi();\n'
+                                                  '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                                                  '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                                                  '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                                                  '    OSSetArenaLo(arenaLo = arenaHi);\n',
+                                                  '    arenaLo = OSGetArenaLo();\n'
+                                                  '    arenaHi = OSGetArenaHi();\n'
+                                                  '    DEBUG_PRINT("sound heap %08x-%08x\\n", OSRoundUp32B(arenaLo), '
+                                                  'OSRoundDown32B(arenaHi));\n'
+                                                  '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), '
+                                                  '(void*)OSRoundDown32B(arenaHi));\n'
+                                                  '    OSSetArenaLo((void*)((s32)arenaHi & ~31));\n'),
+                                                 ('    SndVolume(127, 0, 0xFF);\n',
+                                                  '    DEBUG_PRINT("%d", ((unsigned int)arenaHi & ~31) / 2);\n'
+                                                  '    SndVolume(127, 0, 0xFF);\n')],
+ 'vn hi: print bounds, one spelling, dead read': [('    s32 outputMode;\n', ''),
+                                                  ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                                                  ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                                                   '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                                                   '    }\n'
+                                                   '    SetSoundOutputMode(outputMode);\n',
+                                                   '    SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? '
+                                                   'SND_OUTPUTMODE_STEREO : SND_OUTPUTMODE_MONO);\n'),
+                                                  ('#include <wr/wrSpatialSound.h>\n',
+                                                   '#include <wr/wrSpatialSound.h>\n#include <wr/debugprint.h>\n'),
+                                                  ('    arenaLo = OSGetArenaLo();\n'
+                                                   '    arenaHi = OSGetArenaHi();\n'
+                                                   '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                                                   '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                                                   '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                                                   '    OSSetArenaLo(arenaLo = arenaHi);\n',
+                                                   '    arenaLo = OSGetArenaLo();\n'
+                                                   '    arenaHi = OSGetArenaHi();\n'
+                                                   '    DEBUG_PRINT("sound heap %08x-%08x\\n", OSRoundUp32B(arenaLo), '
+                                                   'OSRoundDown32B(arenaHi));\n'
+                                                   '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), '
+                                                   '(void*)OSRoundDown32B(arenaHi));\n'
+                                                   '    OSSetArenaLo((void*)OSRoundDown32B(arenaHi));\n'),
+                                                  ('    SndVolume(127, 0, 0xFF);\n',
+                                                   '    DEBUG_PRINT("%d", (s32)OSRoundDown32B(arenaHi) / 2);\n'
+                                                   '    SndVolume(127, 0, 0xFF);\n')],
+ 'vn hi: hascall arg, dead read': [('    s32 outputMode;\n', ''),
+                                   ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                                   ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                                    '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                                    '    }\n'
+                                    '    SetSoundOutputMode(outputMode);\n',
+                                    '    SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? '
+                                    'SND_OUTPUTMODE_STEREO : SND_OUTPUTMODE_MONO);\n'),
+                                   ('#include <wr/wrSpatialSound.h>\n',
+                                    '#include <wr/wrSpatialSound.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    arenaLo = OSGetArenaLo();\n'
+                                    '    arenaHi = OSGetArenaHi();\n'
+                                    '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                                    '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                                    '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                                    '    OSSetArenaLo(arenaLo = arenaHi);\n',
+                                    '    arenaLo = OSGetArenaLo();\n'
+                                    '    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), '
+                                    '(void*)OSRoundDown32B(arenaHi = OSGetArenaHi()));\n'
+                                    '    OSSetArenaLo((void*)OSRoundDown32B(arenaHi));\n'),
+                                   ('    SndVolume(127, 0, 0xFF);\n',
+                                    '    DEBUG_PRINT("%d", ((s32)arenaHi & ~31) / 2);\n'
+                                    '    SndVolume(127, 0, 0xFF);\n')],
+ 'vn hi: print size, heapLo/heapHi locals, dead read': [('    s32 outputMode;\n', ''),
+                                                        ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                                                        ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                                                         '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                                                         '    }\n'
+                                                         '    SetSoundOutputMode(outputMode);\n',
+                                                         '    SetSoundOutputMode(OSGetSoundMode() == '
+                                                         'OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : '
+                                                         'SND_OUTPUTMODE_MONO);\n'),
+                                                        ('#include <wr/wrSpatialSound.h>\n',
+                                                         '#include <wr/wrSpatialSound.h>\n'
+                                                         '#include <wr/debugprint.h>\n'),
+                                                        ('    void* arenaHi;\n',
+                                                         '    void* arenaHi;\n    void* heapLo;\n    void* heapHi;\n'),
+                                                        ('    arenaLo = OSGetArenaLo();\n'
+                                                         '    arenaHi = OSGetArenaHi();\n'
+                                                         '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                                                         '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                                                         '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                                                         '    OSSetArenaLo(arenaLo = arenaHi);\n',
+                                                         '    arenaLo = OSGetArenaLo();\n'
+                                                         '    arenaHi = OSGetArenaHi();\n'
+                                                         '    DEBUG_PRINT("sound heap %d bytes\\n", '
+                                                         'OSRoundDown32B(arenaHi) - OSRoundUp32B(arenaLo));\n'
+                                                         '    heapLo = (void*)OSRoundUp32B(arenaLo);\n'
+                                                         '    heapHi = (void*)OSRoundDown32B(arenaHi);\n'
+                                                         '    SoundHeap = OSCreateHeap(heapLo, heapHi);\n'
+                                                         '    OSSetArenaLo(heapHi);\n'),
+                                                        ('    SndVolume(127, 0, 0xFF);\n',
+                                                         '    DEBUG_PRINT("%d", (s32)heapHi / 2);\n'
+                                                         '    SndVolume(127, 0, 0xFF);\n')]}
 
 TRIED = {'ternary_call': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
  'ternary_var': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
@@ -1062,4 +1168,15 @@ TRIED = {'ternary_call': "2026-12-04: 28/9 against the source's 23/3; seeded fro
  'dead argetbase after SndVolume': "2026-12-09: 2/1 against the source's 23/3; 2026-12-09: diagnostic dead reads; "
                                    'fakematch',
  'dead sndinit result': "2026-12-09: 29/9 against the source's 23/3; 2026-12-09: diagnostic dead reads; fakematch",
- 'hi rounded twice by shift': "2026-12-09: 7/4 against the source's 23/3; 2026-12-09"}
+ 'hi rounded twice by shift': "2026-12-09: 7/4 against the source's 23/3; 2026-12-09",
+ 'vn hi: print bounds, 3 spellings, dead read': "2026-12-10: 0/0 against the source's 23/3; 2026-12-10: diagnostics of "
+                                                'the rounded arenaHi as a codegen temp (backend value numbering); '
+                                                'fakematch',
+ 'vn hi: print bounds, one spelling, dead read': "2026-12-10: 20/4 against the source's 23/3; 2026-12-10: diagnostics "
+                                                 'of the rounded arenaHi as a codegen temp (backend value numbering); '
+                                                 'fakematch',
+ 'vn hi: hascall arg, dead read': "2026-12-10: 5/4 against the source's 23/3; 2026-12-10: diagnostics of the rounded "
+                                  'arenaHi as a codegen temp (backend value numbering); fakematch',
+ 'vn hi: print size, heapLo/heapHi locals, dead read': "2026-12-10: 22/3 against the source's 23/3; 2026-12-10: "
+                                                       'diagnostics of the rounded arenaHi as a codegen temp (backend '
+                                                       'value numbering); fakematch'}

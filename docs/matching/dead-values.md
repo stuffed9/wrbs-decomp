@@ -82,6 +82,7 @@ From refs/mwcc; each rule was checked in the source.
   Seen here: `DEBUG_PRINT("course %d difficulty %d\n", course, (int)inDifficulty);` before the inDifficulty load matched CourseSelectCycleCourse (2 wrong lines to 0); accepted 2026-12-08 as possibly a fakematch.
 - **A dead carry read far below its operand's last visible use keeps the operand live across the calls in between**, so the original saves one more register than its code needs.
   Seen here, not solved: InitSound's rounded `arenaHi`, read by `DEBUG_PRINT("%d", (s32)arenaHi / 2);`, claims `r30` and pushes the AuxChorus base to `r29` as in the original (28 masked wrong lines to 13), but colours in the wrong order.
+  The order comes right when the rounded value is a codegen temp instead of a later web of `arenaHi` (every instruction and register, 0 masked lines, with a fakematch spelling; see the note on values used only as call arguments in [copies-and-coalescing.md](copies-and-coalescing.md), and the function's `TODO`).
 - **A dead read of a call's result after a later call leaves the copy of the result (`addi r30, r3, 0x0`)**: the read's own instructions are deleted, but not the copy out of `r3` that only they read, so such a read can't stand for a saved register that the original has with no instruction.
   Seen here: in InitSound, `base = ARGetBaseAddress();` read by a print after SndVolume gave every register but kept the copy (2 masked wrong lines), and SndInit's result did the same.
 
