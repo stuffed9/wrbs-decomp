@@ -84,7 +84,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
   Seen here: `nibble = (s16)(nibble << 12) >> shift;` in AdpDecodeNibble moved `data & 0xF` above the `bl AdpPredict` as in AdpDecodeStereo's original.
   An argument that reads memory gets a temp too, and the temps' assignments are chained last argument first (each one is put in front of the comma expression), so the last parameter's argument is evaluated first.
   Seen here: in AdpDecodeStereo's `AdpDecodeNibble(&hist[1], (s16)frame[1], frame[i + 4] >> 4, volume)` the data byte is loaded before the header (`--section "STATEMENTS BEFORE IR"` of `mwcc_explain.py`), which gave the original's r0/r3 order of the two loads.
-  The same holds for the conversions of float arguments to `s32` parameters: SampleOverlayTexAlphaAt with its parameters reused for the texel coordinates, `x = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12; x = MAX_ZERO(x); ...` (like `ScaleByWaveAmp` in wave.c), gave SampleOverlayTexAlphaAtCameras the original's `fctiwz` order and registers (42 wrong lines to 14, frame only), where `u`, `v`, `tx`, `ty` locals did not; the function itself matches either way.
+  The same holds for the conversions of float arguments to `s32` parameters: SampleCourseLightMapAlphaAt with its parameters reused for the texel coordinates, `x = (CourseMapTexelsPerUnitX * (x + CourseMapOffsetX)) >> 12; x = MAX_ZERO(x); ...` (like `ScaleByWaveAmp` in wave.c), gave SampleCourseLightMapAlphaAtCameras the original's `fctiwz` order and registers (42 wrong lines to 14, frame only), where `u`, `v`, `tx`, `ty` locals did not; the function itself matches either way.
 
 - **A value loaded before an `if` but used only inside it, in a block repeated many times, is an argument of an inline helper.**
   The argument is evaluated at the call, before the helper's test; a second call with the same argument keeps the base pointer (`lfsu f7, 0x20(r3)` in the first block, `lfs f7, 0x0(r3)` in the second).
@@ -123,7 +123,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
   Found by the permuter (its candidates used an `inline_fn` there); `GetRacingLineBuoy(index)` with a parameter was worse (122).
 
 - **A loop that recomputes a whole small function of this file in its body, with every global it reads hoisted above the loop, can be a call to that function, expanded by `-inline auto`.**
-  Seen here: `Cameras[i].overlayTexAlphaAtPos = SampleOverlayTexAlphaAt(Cameras[i].camPos.x, Cameras[i].camPos.z);` took SampleOverlayTexAlphaAtCameras from 73 wrong lines to 36, with no `bl`; the non-static callee is defined earlier in the file.
+  Seen here: `Cameras[i].lightMapAlphaAtPos = SampleCourseLightMapAlphaAt(Cameras[i].camPos.x, Cameras[i].camPos.z);` took SampleCourseLightMapAlphaAtCameras from 73 wrong lines to 36, with no `bl`; the non-static callee is defined earlier in the file.
   The conversion order came from the callee reusing its parameters for the texel coordinates ("An inlined helper that reassigns its parameter" above), which matched it; the frame stays 0x18 short, filled with `PAD_STACK`.
 
 - **Two blocks that look like calls of one inlined helper, where the original loads one block's arguments late (after the first `int`-to-`float` conversion's stack stores) and never reloads them: that block is written out, reading a global array by index.**

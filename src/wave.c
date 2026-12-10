@@ -352,7 +352,7 @@ void UpdateOceanRippleSim(void) {
 // TODO: `*(p + z * w + x)` reads like a fakematch; it fixes the index add's order (1 line in each caller) where
 // `p[z * w + x]` doesn't. Look for a natural spelling that gives the same order.
 static inline s32 WaveAmpAt(s32 x, s32 z) {
-    return *(OceanSim.waveAmpTexData + z * SmthWaveTexWidth + x) & 0xF;
+    return *(OceanSim.waveAmpTexData + z * CourseMapWidth + x) & 0xF;
 }
 
 static void WavePatch_AddOceanHeights(WavePatch* patch) {
@@ -390,12 +390,12 @@ static void WavePatch_AddOceanHeights(WavePatch* patch) {
         h += fracZ * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ + 1)].height);
         h += fracZ * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
         if (OceanSim.waveAmpTexData != NULL) {
-            x = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
-            z = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
+            x = (CourseMapTexelsPerUnitX * (x + CourseMapOffsetX)) >> 12;
+            z = (CourseMapTexelsPerUnitZ * (z + CourseMapOffsetZ)) >> 12;
             x = MAX_ZERO(x);
-            x = CLAMP_MAX(x, SmthWaveTexWidth - 1);
+            x = CLAMP_MAX(x, CourseMapWidth - 1);
             z = MAX_ZERO(z);
-            z = CLAMP_MAX(z, SmthWaveTexHeight - 1);
+            z = CLAMP_MAX(z, CourseMapHeight - 1);
             h = h * WaveAmpAt(x, z) >> 4;
         }
         h /= (OceanSim.cellSize * OceanSim.cellSize) << 6;
@@ -2296,12 +2296,12 @@ s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
     if (OceanSim.waveAmpTexData != NULL) {
         worldX = x;
         worldZ = z;
-        x = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
-        z = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
+        x = (CourseMapTexelsPerUnitX * (x + CourseMapOffsetX)) >> 12;
+        z = (CourseMapTexelsPerUnitZ * (z + CourseMapOffsetZ)) >> 12;
         x = MAX_ZERO(x);
-        x = CLAMP_MAX(x, SmthWaveTexWidth - 1);
+        x = CLAMP_MAX(x, CourseMapWidth - 1);
         z = MAX_ZERO(z);
-        z = CLAMP_MAX(z, SmthWaveTexHeight - 1);
+        z = CLAMP_MAX(z, CourseMapHeight - 1);
         h = h * WaveAmpAt(x, z) >> 4;
         x = worldX;
         z = worldZ;
@@ -2418,12 +2418,12 @@ s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
     if (OceanSim.waveAmpTexData != NULL) {
         worldX = x;
         worldZ = z;
-        x = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
-        z = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
+        x = (CourseMapTexelsPerUnitX * (x + CourseMapOffsetX)) >> 12;
+        z = (CourseMapTexelsPerUnitZ * (z + CourseMapOffsetZ)) >> 12;
         x = MAX_ZERO(x);
-        x = CLAMP_MAX(x, SmthWaveTexWidth - 1);
+        x = CLAMP_MAX(x, CourseMapWidth - 1);
         z = MAX_ZERO(z);
-        z = CLAMP_MAX(z, SmthWaveTexHeight - 1);
+        z = CLAMP_MAX(z, CourseMapHeight - 1);
         h = h * WaveAmpAt(x, z) >> 4;
         x = worldX;
         z = worldZ;

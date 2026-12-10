@@ -227,7 +227,7 @@ void DrawRainParticles(ParticleSystem* ps) {
 
     GXSetNumTexGens(1);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
-    GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP0);
+    GXLoadTexObj(&CourseLightMapTexObj, GX_TEXMAP0);
     GXSetNumChans(1);
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetNumTevStages(1);
@@ -267,7 +267,7 @@ void DrawRainParticles(ParticleSystem* ps) {
     } else {
         GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
     }
-    GXLoadTexMtxImm(WorldToCourseMapTexMtx, GX_TEXMTX0, GX_MTX2x4);
+    GXLoadTexMtxImm(WorldToCourseLightMapTexMtx, GX_TEXMTX0, GX_MTX2x4);
 
     color = 0;
     GXBegin(GX_LINES, GX_VTXFMT0, count);
@@ -431,9 +431,9 @@ void DrawSnowParticles(ParticleSystem* ps) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 2);
     GXSetArray(GX_VA_TEX0, SnowTexCoords, sizeof(SnowTexCoords[0]));
     GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
-    GXLoadTexMtxImm(WorldToCourseMapTexMtx, GX_TEXMTX0, GX_MTX2x4);
+    GXLoadTexMtxImm(WorldToCourseLightMapTexMtx, GX_TEXMTX0, GX_MTX2x4);
     PSLoadTexObj(GX_TEXMAP0, 0);
-    GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP1);
+    GXLoadTexObj(&CourseLightMapTexObj, GX_TEXMAP1);
     GXSetZCompLoc(GX_FALSE);
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 255);
 

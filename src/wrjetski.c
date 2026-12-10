@@ -148,7 +148,7 @@ void UpdateRaceJetSkis(void) {
         UpdateJetSkiAfterMove(i);
     }
     for (i = NumCharactersInRace - 1; i >= 0; i--) {
-        JetSkis[i].overlayTexAlphaAtPos = SampleOverlayTexAlphaAt(JetSkis[i].position.x, JetSkis[i].position.z);
+        JetSkis[i].lightMapAlphaAtPos = SampleCourseLightMapAlphaAt(JetSkis[i].position.x, JetSkis[i].position.z);
     }
     for (i = 0; i < NumHumanPlayers; i++) {
         if ((NextGameState == 5 || NextGameState == 14) && RacePhaseMaybe != 0) {
@@ -1887,7 +1887,7 @@ void InitJetSkiForRace(s32 racer, Mtx m) {
     JetSki* jetSki = &JetSkis[racer];
     s16 idx = NextGameState == 10 ? 0 : racer;
 
-    jetSki->overlayTexAlphaAtPos = SampleOverlayTexAlphaAt(jetSki->position.x, jetSki->position.z);
+    jetSki->lightMapAlphaAtPos = SampleCourseLightMapAlphaAt(jetSki->position.x, jetSki->position.z);
     jetSki->riderStateUpdateFunc = NULL;
     jetSki->riderStateAnimFrameFunc = NULL;
     jetSki->setRiderStateFunc = NULL;

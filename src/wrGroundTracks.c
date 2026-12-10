@@ -392,9 +392,9 @@ void DrawJetSkiGroundTracks(void) {
     GXSetNumTevStages(stage);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
-    GXLoadTexMtxImm(WorldToCourseMapTexMtx, GX_TEXMTX0, GX_MTX2x4);
+    GXLoadTexMtxImm(WorldToCourseLightMapTexMtx, GX_TEXMTX0, GX_MTX2x4);
     GXLoadTexObj(&JetSkiGroundTracksTexObj, GX_TEXMAP0);
-    GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP1);
+    GXLoadTexObj(&CourseLightMapTexObj, GX_TEXMAP1);
 
     for (player = 0; player < NumCharactersInRace; player++) {
         firstVtx = player * MAX_POINTS * 2;

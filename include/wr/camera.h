@@ -26,7 +26,7 @@ typedef struct Camera {
     f32 farZ; // 0x6C
     f32 field13_0x70; // 0x70
     f32 field14_0x74; // 0x74
-    u8 overlayTexAlphaAtPos; // 0x78
+    u8 lightMapAlphaAtPos; // 0x78
     u8 camProximity; // 0x79
     u8 isMaxCamProximity; // 0x7A
     u8 fallenCamActive; // 0x7B

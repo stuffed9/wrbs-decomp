@@ -266,8 +266,8 @@ void SetWeather(s16 course, s16 weather) {
         UnpackTexPalette(WeatherDomeQvStruct.texPalette);
         WeatherWaterTexPalette = (TEXPalettePtr)((u8*)courseEnvFileContents[1].addr + offs2);
         UnpackTexPalette(WeatherWaterTexPalette);
-        ProjectedOverlayTexPalette = (TEXPalettePtr)((u8*)courseEnvFileContents[1].addr + offs3);
-        UnpackTexPalette(ProjectedOverlayTexPalette);
+        CourseLightMapTexPalette = (TEXPalettePtr)((u8*)courseEnvFileContents[1].addr + offs3);
+        UnpackTexPalette(CourseLightMapTexPalette);
         if (QvInitDynamicNODVDLOAD(&WeatherDomeQvStruct) < 0) {
             OSPanic(__FILE__, 722, "SetWeather: error loading weather dome\n");
         }

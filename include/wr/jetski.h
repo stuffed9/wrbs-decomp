@@ -401,7 +401,7 @@ typedef struct JetSki {
     void (*riderStateAnimFrameFunc)(JetSki*, s32, s32); // 0x10C4
     void (*setRiderStateFunc)(JetSki*, s32); // 0x10C8
     s8 smthCanCollide; // 0x10CC
-    u8 overlayTexAlphaAtPos; // 0x10CD
+    u8 lightMapAlphaAtPos; // 0x10CD
     u8 unk10CE[2]; // 0x10CE
     QvStruct qvStructs[4]; // 0x10D0
     RiderSkinVert* riderSkinVerts; // 0x1160

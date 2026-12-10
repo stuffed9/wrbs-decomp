@@ -491,7 +491,7 @@ void RaceStateUpdate(void) {
     UpdateCameras();
     UpdateRaceEnd();
     UpdateCameraShotsAndProjection();
-    SampleOverlayTexAlphaAtCameras();
+    SampleCourseLightMapAlphaAtCameras();
     UpdateWeatherByLapProgress();
     UpdateCourseSceneAndCulling();
     UpdateWaterAndWaves();
@@ -522,7 +522,7 @@ void RaceStateUpdate(void) {
             UpdateStuntScoreNotifications(i);
         }
     }
-    ApplyStrongwaterKeepOverlayTexPatch();
+    ApplyStrongwaterKeepLightMapPatch();
     UpdateLighthouseBeam();
     if (GameKind_80690fe6 == 5) {
         UpdateRaceTutorial();
@@ -552,7 +552,7 @@ void DefaultStateUpdate(void) {
     UpdateCameras();
     UpdateRaceEnd();
     UpdateCameraShotsAndProjection();
-    SampleOverlayTexAlphaAtCameras();
+    SampleCourseLightMapAlphaAtCameras();
     UpdateWeatherByLapProgress();
     UpdateCourseSceneAndCulling();
     UpdateWaterAndWaves();
@@ -578,7 +578,7 @@ void DefaultStateUpdate(void) {
     if (DeformableObjsAllocated != 0) {
         UpdateDeformableObjVertHeights();
     }
-    ApplyStrongwaterKeepOverlayTexPatch();
+    ApplyStrongwaterKeepLightMapPatch();
     UpdateLighthouseBeam();
     SkinRiderVertsAllPlayersAfterDrawSync();
 }

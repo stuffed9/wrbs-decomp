@@ -161,7 +161,7 @@ void UpdateRainDroplets(void) {
         RainSpawnRateMaybe *= 7.0f;
         RainSpawnAccumulatorMaybe += RainSpawnRateMaybe;
         RainSpawnAccumulatorMaybe =
-            RainSpawnAccumulatorMaybe * Cameras[PlayerWindowToRender].overlayTexAlphaAtPos / 255.0f;
+            RainSpawnAccumulatorMaybe * Cameras[PlayerWindowToRender].lightMapAlphaAtPos / 255.0f;
         if (RainSpawnAccumulatorMaybe >= 1.0f) {
             n = RainSpawnAccumulatorMaybe;
             RainSpawnAccumulatorMaybe -= (s16)RainSpawnAccumulatorMaybe;

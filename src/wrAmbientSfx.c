@@ -238,7 +238,7 @@ u32 GetAmbientZoneAtPos(f32 x, f32 y, f32 z) {
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    PSMTXMultVec(WorldToCourseMapTexMtx, &pos, &pos);
+    PSMTXMultVec(WorldToCourseLightMapTexMtx, &pos, &pos);
     pos.x = pos.x < 0.0f ? 0.0f : (pos.x > 1.0f ? 1.0f : pos.x);
     pos.y = pos.y < 0.0f ? 0.0f : (pos.y > 1.0f ? 1.0f : pos.y);
     pos.x *= CourseSrmData->mapWidth;

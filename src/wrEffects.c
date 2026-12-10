@@ -572,11 +572,11 @@ void DrawJetSkiWakes(void) {
     }
     MTXTrans(mtx, 0.0f, WakeTexScroll, 0.0f);
     GXLoadTexMtxImm(mtx, GX_TEXMTX0, GX_MTX2x4);
-    GXLoadTexMtxImm(WorldToCourseMapTexMtx, GX_TEXMTX1, GX_MTX2x4);
+    GXLoadTexMtxImm(WorldToCourseLightMapTexMtx, GX_TEXMTX1, GX_MTX2x4);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
     GXLoadTexObj(&texObj, GX_TEXMAP0);
-    GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP1);
+    GXLoadTexObj(&CourseLightMapTexObj, GX_TEXMAP1);
     for (i = 0; i < NumCharactersInRace; i++) {
         if (WakeStep[i] != -1) {
             base = i * MAX_WAKE_LENGTH * WAKE_WIDTH;
@@ -753,7 +753,7 @@ void UpdateJetSkiSprayParticles(void) {
                 p->life--;
                 if (CurWeatherParams->skyId != 1 && CurWeatherParams->skyId != 3 && CurWeatherParams->skyId != 8 &&
                     CurWeatherParams->skyId != 9) {
-                    SampleOverlayTexRGBAt(p->pos.x, p->pos.z, &SprayColors[GameStateFrameCounter & 1][i][j].r);
+                    SampleCourseLightMapRGBAt(p->pos.x, p->pos.z, &SprayColors[GameStateFrameCounter & 1][i][j].r);
                 } else {
                     *(u32*)&SprayColors[GameStateFrameCounter & 1][i][j] = 0xFFFFFFFF;
                 }
@@ -931,7 +931,7 @@ void UpdateJetSkiSprayParticles(void) {
                 p->alpha = p->alpha > 1.0f ? 1.0f : (p->alpha < 0.0f ? 0.0f : p->alpha);
                 if (CurWeatherParams->skyId != 1 && CurWeatherParams->skyId != 3 && CurWeatherParams->skyId != 8 &&
                     CurWeatherParams->skyId != 9) {
-                    SampleOverlayTexRGBAt(p->pos.x, p->pos.z, &SprayColors[GameStateFrameCounter & 1][i][j].r);
+                    SampleCourseLightMapRGBAt(p->pos.x, p->pos.z, &SprayColors[GameStateFrameCounter & 1][i][j].r);
                 } else {
                     *(u32*)&SprayColors[GameStateFrameCounter & 1][i][j] = 0xFFFFFFFF;
                 }
@@ -1333,9 +1333,9 @@ void DrawJetSkiNozzleJet(void) {
     GXSetNumTevStages(numStages);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
-    GXLoadTexMtxImm(WorldToCourseMapTexMtx, GX_TEXMTX0, GX_MTX2x4);
+    GXLoadTexMtxImm(WorldToCourseLightMapTexMtx, GX_TEXMTX0, GX_MTX2x4);
     GXLoadTexObj(&texObj, GX_TEXMAP0);
-    GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP1);
+    GXLoadTexObj(&CourseLightMapTexObj, GX_TEXMAP1);
     for (i = 0; i < NumCharactersInRace; i++) {
         if (JetSkiBestLod[i] != -1) {
             for (j = 0, v = i * NUM_NOZZLE_SEGMENTS * 3; j < NUM_NOZZLE_SEGMENTS - 1; j++, v += 3) {
@@ -1543,9 +1543,9 @@ void DrawRetireSplashParticles(void) {
     GXSetNumTevStages(numStages);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
-    GXLoadTexMtxImm(WorldToCourseMapTexMtx, GX_TEXMTX0, GX_MTX2x4);
+    GXLoadTexMtxImm(WorldToCourseLightMapTexMtx, GX_TEXMTX0, GX_MTX2x4);
     GXLoadTexObj(&texObj, GX_TEXMAP0);
-    GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP1);
+    GXLoadTexObj(&CourseLightMapTexObj, GX_TEXMAP1);
     p = RetireSplashParticles;
     n = 0;
     for (i = 0; i < NUM_SPLASH_PARTICLES; i++, p++, n++) {

@@ -138,10 +138,10 @@ void UpdateWaterRadialGradientTexIncremental(void);
 // The .bss of the water, from CurWaterGradient to EnvMapTexMtx in the original's order: with all of it defined
 // here the functions reach it from one pooled base.
 static WaterGradientParams CurWaterGradient;
-static u8 OverlayTexPatchSave[0x640];          // fabricated name: SaveOrRestoreStrongwaterKeepOverlayTexPatch's buffer
+static u8 LightMapPatchSave[0x640];          // fabricated name: SaveOrRestoreStrongwaterKeepLightMapPatch's buffer
 static f32 WaterGradientDistTable[65][65];     // fabricated name: distance from the center
-GXTexObj ProjectedOverlayTexObj;
-Mtx WorldToCourseMapTexMtx;
+GXTexObj CourseLightMapTexObj;
+Mtx WorldToCourseLightMapTexMtx;
 GXTexObj WeatherWaterTexObj;
 GXTexObj EnvMapTexObj;
 GXTexObj ScreenCopyTexObj;
@@ -156,54 +156,55 @@ Mtx WorldXZToWavePatchUVTexMtx;
 Mtx EnvMapTexMtx ATTRIBUTE_ALIGN(32);
 GXTexObj WaterGradientTexObj; // fabricated name
 
-// An RGBA8 texture laid over the course, sampled by world position
-extern s32 SmthWaveTilesPerRow;
-extern u8* SmthWaveTexObjDataPtr;
+// The course light map: an RGBA8 texture laid over the course, sampled by world position.
+// Its color is the light (shadows by day, lights at night), its alpha scales the rain drops on the camera (0 over the inside of Strongwater Keep).
+extern s32 CourseLightMapTilesPerRow;
+extern u8* CourseLightMapTexels;
 
-u8 SampleOverlayTexAlphaAt(s32 x, s32 z) {
-    x = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
-    z = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
+u8 SampleCourseLightMapAlphaAt(s32 x, s32 z) {
+    x = (CourseMapTexelsPerUnitX * (x + CourseMapOffsetX)) >> 12;
+    z = (CourseMapTexelsPerUnitZ * (z + CourseMapOffsetZ)) >> 12;
     x = MAX_ZERO(x);
-    x = SmthWaveTexWidth - 1 - MAX_ZERO(SmthWaveTexWidth - 1 - x);
+    x = CourseMapWidth - 1 - MAX_ZERO(CourseMapWidth - 1 - x);
     z = MAX_ZERO(z);
-    z = SmthWaveTexHeight - 1 - MAX_ZERO(SmthWaveTexHeight - 1 - z);
-    return *(SmthWaveTexObjDataPtr + ((x >> 2) + (z >> 2) * SmthWaveTilesPerRow) * 64 + (z & 3) * 8 + (x & 3) * 2);
+    z = CourseMapHeight - 1 - MAX_ZERO(CourseMapHeight - 1 - z);
+    return *(CourseLightMapTexels + ((x >> 2) + (z >> 2) * CourseLightMapTilesPerRow) * 64 + (z & 3) * 8 + (x & 3) * 2);
 }
 
 // ox and oy hold the tile's column and row, then the texel's byte offset in the tile.
-void SampleOverlayTexRGBAt(s32 x, s32 z, u8* rgb) {
+void SampleCourseLightMapRGBAt(s32 x, s32 z, u8* rgb) {
     s32 ox;
     s32 oy;
     s32 tile;
     s32 gb;
 
-    x = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
-    z = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
+    x = (CourseMapTexelsPerUnitX * (x + CourseMapOffsetX)) >> 12;
+    z = (CourseMapTexelsPerUnitZ * (z + CourseMapOffsetZ)) >> 12;
     x = MAX_ZERO(x);
-    x = SmthWaveTexWidth - 1 - MAX_ZERO(SmthWaveTexWidth - 1 - x);
+    x = CourseMapWidth - 1 - MAX_ZERO(CourseMapWidth - 1 - x);
     z = MAX_ZERO(z);
-    z = SmthWaveTexHeight - 1 - MAX_ZERO(SmthWaveTexHeight - 1 - z);
+    z = CourseMapHeight - 1 - MAX_ZERO(CourseMapHeight - 1 - z);
     ox = x / 4;
     oy = z / 4;
-    tile = (ox + oy * (SmthWaveTexWidth / 4)) * 64;
+    tile = (ox + oy * (CourseMapWidth / 4)) * 64;
     ox = (x % 4) * 2;
     oy = (z % 4) * 8;
     gb = tile + 32;
-    rgb[0] = *(SmthWaveTexObjDataPtr + tile + oy + ox + 1);
-    rgb[1] = *(SmthWaveTexObjDataPtr + gb + oy + ox);
-    rgb[2] = *(SmthWaveTexObjDataPtr + gb + oy + ox + 1);
+    rgb[0] = *(CourseLightMapTexels + tile + oy + ox + 1);
+    rgb[1] = *(CourseLightMapTexels + gb + oy + ox);
+    rgb[2] = *(CourseLightMapTexels + gb + oy + ox + 1);
 }
 
-void SampleOverlayTexAlphaAtCameras(void) {
+void SampleCourseLightMapAlphaAtCameras(void) {
     s16 i;
     PAD_STACK(0x18);
 
     for (i = 0; i < NumHumanPlayers; i++) {
-        Cameras[i].overlayTexAlphaAtPos = SampleOverlayTexAlphaAt(Cameras[i].camPos.x, Cameras[i].camPos.z);
+        Cameras[i].lightMapAlphaAtPos = SampleCourseLightMapAlphaAt(Cameras[i].camPos.x, Cameras[i].camPos.z);
     }
 }
 
-// Sets up the water textures of the course: the projected overlay texture and its matrix (cast along the sun), the
+// Sets up the water textures of the course: the course light map and its matrix (cast along the sun), the
 // distance table of the radial gradient, the environment map, the screen copy and reflection textures, and the
 // water effects that the weather enables.
 void InitWaterRendering(void) {
@@ -217,35 +218,35 @@ void InitWaterRendering(void) {
     s32 sizeZ;
 
     if (KeepCourseDataLoadedMaybe != 1) {
-        TEXGetGXTexObjFromPalette(ProjectedOverlayTexPalette, &ProjectedOverlayTexObj, 0);
-        GXInitTexObjWrapMode(&ProjectedOverlayTexObj, GX_CLAMP, GX_CLAMP);
+        TEXGetGXTexObjFromPalette(CourseLightMapTexPalette, &CourseLightMapTexObj, 0);
+        GXInitTexObjWrapMode(&CourseLightMapTexObj, GX_CLAMP, GX_CLAMP);
         sizeX = CourseBounds[CourseId].maxX - CourseBounds[CourseId].minX;
         sizeZ = CourseBounds[CourseId].maxZ - CourseBounds[CourseId].minZ;
         sx = 1.0f / sizeX;
         sz = 1.0f / sizeZ;
         kx = -SunDirection.x / SunDirection.y;
         kz = -SunDirection.z / SunDirection.y;
-        WorldToCourseMapTexMtx[0][0] = sx;
-        WorldToCourseMapTexMtx[0][1] = kx * sx;
-        WorldToCourseMapTexMtx[0][2] = 0.0f;
-        WorldToCourseMapTexMtx[0][3] = sx * (-CourseBounds[CourseId].minX + kx * -CurrentWaterLevel);
-        WorldToCourseMapTexMtx[1][0] = 0.0f;
-        WorldToCourseMapTexMtx[1][1] = kz * sz;
-        WorldToCourseMapTexMtx[1][2] = sz;
-        WorldToCourseMapTexMtx[1][3] = sz * (-CourseBounds[CourseId].minZ + kz * -CurrentWaterLevel);
-        WorldToCourseMapTexMtx[2][0] = WorldToCourseMapTexMtx[2][1] = WorldToCourseMapTexMtx[2][2] =
-            WorldToCourseMapTexMtx[2][3] = 0.0f;
+        WorldToCourseLightMapTexMtx[0][0] = sx;
+        WorldToCourseLightMapTexMtx[0][1] = kx * sx;
+        WorldToCourseLightMapTexMtx[0][2] = 0.0f;
+        WorldToCourseLightMapTexMtx[0][3] = sx * (-CourseBounds[CourseId].minX + kx * -CurrentWaterLevel);
+        WorldToCourseLightMapTexMtx[1][0] = 0.0f;
+        WorldToCourseLightMapTexMtx[1][1] = kz * sz;
+        WorldToCourseLightMapTexMtx[1][2] = sz;
+        WorldToCourseLightMapTexMtx[1][3] = sz * (-CourseBounds[CourseId].minZ + kz * -CurrentWaterLevel);
+        WorldToCourseLightMapTexMtx[2][0] = WorldToCourseLightMapTexMtx[2][1] = WorldToCourseLightMapTexMtx[2][2] =
+            WorldToCourseLightMapTexMtx[2][3] = 0.0f;
         WorldSizeX = sizeX;
         WorldSizeZ = sizeZ;
-        SmthWaveTexWidth = GXGetTexObjWidth(&ProjectedOverlayTexObj);
-        SmthWaveTexHeight = GXGetTexObjHeight(&ProjectedOverlayTexObj);
-        SmthWaveTilesPerRow = SmthWaveTexWidth / 4;
-        lbl_80691150 = SmthWaveTexWidth / 8;
-        SmthWaveTexObjDataPtr = (u8*)((u32)GXGetTexObjData(&ProjectedOverlayTexObj) | 0x80000000);
-        SmthWave_K_texW__worldSizeX = 4096.0 * ((f64)SmthWaveTexWidth / WorldSizeX);
-        SmthWave_K_texH__worldSizeZ = 4096.0 * ((f64)SmthWaveTexHeight / WorldSizeZ);
-        SmthWaveCourseMinX = -CourseBounds[CourseId].minX;
-        SmthWaveCourseMinY = -CourseBounds[CourseId].minZ;
+        CourseMapWidth = GXGetTexObjWidth(&CourseLightMapTexObj);
+        CourseMapHeight = GXGetTexObjHeight(&CourseLightMapTexObj);
+        CourseLightMapTilesPerRow = CourseMapWidth / 4;
+        lbl_80691150 = CourseMapWidth / 8;
+        CourseLightMapTexels = (u8*)((u32)GXGetTexObjData(&CourseLightMapTexObj) | 0x80000000);
+        CourseMapTexelsPerUnitX = 4096.0 * ((f64)CourseMapWidth / WorldSizeX);
+        CourseMapTexelsPerUnitZ = 4096.0 * ((f64)CourseMapHeight / WorldSizeZ);
+        CourseMapOffsetX = -CourseBounds[CourseId].minX;
+        CourseMapOffsetZ = -CourseBounds[CourseId].minZ;
         for (i = 0; i <= 64; i++) {
             for (j = 0; j <= 64; j++) {
                 WaterGradientDistTable[i][j] = sqrtf(i * i + j * j);
@@ -287,11 +288,11 @@ void InitWaterRendering(void) {
         GXInitTexObj(&WaterBumpTexObjs[1], WaterBumpTexBuffers[1], 128, 128, GX_TF_IA8, GX_REPEAT, GX_REPEAT, GX_FALSE);
         GXInitTexObjLOD(&WaterBumpTexObjs[1], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
         if (CourseId == 3) {
-            SaveOrRestoreStrongwaterKeepOverlayTexPatch(0);
+            SaveOrRestoreStrongwaterKeepLightMapPatch(0);
         }
     }
     if (CourseId == 3 && KeepCourseDataLoadedMaybe == 1) {
-        SaveOrRestoreStrongwaterKeepOverlayTexPatch(1);
+        SaveOrRestoreStrongwaterKeepLightMapPatch(1);
     }
     WaterRefractionEnabled = CurWeatherParams->waterRefractionEnabled;
     WaterReflectionEnabled = CurWeatherParams->waterReflectionEnabled;
@@ -360,7 +361,7 @@ void FreeWaterRenderingBuffers(void) {
     }
     WaterTexPalette = NULL;
     WaterRainTexPalette = NULL;
-    ProjectedOverlayTexPalette = NULL;
+    CourseLightMapTexPalette = NULL;
     WeatherWaterTexPalette = NULL;
     lbl_80691140 = 0;
     WaterReflectionTexBuffer = NULL;
@@ -537,7 +538,7 @@ void UpdateWaterTexGenMatrices(void) {
     EnvMapTexMtx[1][3] = 0.5f + JetSkis[0].position.z / 10000.0f;
     EnvMapTexMtx[2][0] = EnvMapTexMtx[2][1] = EnvMapTexMtx[2][2] = EnvMapTexMtx[2][3] = 0.0f;
 
-    SetXZTexMtx(WorldToCourseMapTexMtx, CourseBounds[CourseId].minX, CourseBounds[CourseId].maxX, CourseBounds[CourseId].minZ,
+    SetXZTexMtx(WorldToCourseLightMapTexMtx, CourseBounds[CourseId].minX, CourseBounds[CourseId].maxX, CourseBounds[CourseId].minZ,
                 CourseBounds[CourseId].maxZ);
 }
 
@@ -591,7 +592,9 @@ void AddEnvMapTevStage(u8 stage, u8 texCoord, u8 texMap) {
     GXLoadTexObj(&EnvMapTexObj, TexMapIds[texMap]);
 }
 
-s32 AddProjectedOverlayStageMaybe_8001f69c(u8 stage, u8 texCoord, u8 texMap) {
+// Adds a stage that applies the course light map, projected along the sun: it multiplies by day and adds at night.
+// Returns FALSE and adds nothing under some skies.
+s32 AddCourseLightMapTevStage(u8 stage, u8 texCoord, u8 texMap) {
     s32 added = FALSE;
 
     if (CourseId == 2 || (NextGameState == 10 && (CourseId == 8 || CourseId == 3)) ||
@@ -620,7 +623,7 @@ s32 AddProjectedOverlayStageMaybe_8001f69c(u8 stage, u8 texCoord, u8 texMap) {
         return added;
     }
     GXSetTexCoordGen(TexCoordIds[texCoord], GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX5);
-    GXLoadTexObj(&ProjectedOverlayTexObj, TexMapIds[texMap]);
+    GXLoadTexObj(&CourseLightMapTexObj, TexMapIds[texMap]);
     return added;
 }
 
@@ -1428,7 +1431,7 @@ void SetupWaterSurfaceDraw(void) {
         m[2][3] = 0.0f;
         GXLoadTexMtxImm(m, GX_TEXMTX4, GX_MTX2x4);
     }
-    GXLoadTexMtxImm(WorldToCourseMapTexMtx, GX_TEXMTX3, GX_MTX2x4);
+    GXLoadTexMtxImm(WorldToCourseLightMapTexMtx, GX_TEXMTX3, GX_MTX2x4);
     if (!useAltOverlay) {
         m[0][0] = 1.0f;
         m[0][1] = 0.0f;
@@ -1458,7 +1461,7 @@ void SetupWaterSurfaceDraw(void) {
     } else {
         GXLoadTexObj(&flatTex, GX_TEXMAP2);
     }
-    GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP4);
+    GXLoadTexObj(&CourseLightMapTexObj, GX_TEXMAP4);
     GXLoadTexObj(&WeatherWaterTexObj, GX_TEXMAP5);
     if (useAltOverlay) {
         GXLoadTexObj(&flatTex, GX_TEXMAP6);
@@ -1657,11 +1660,11 @@ void BlendTexObjData(GXTexObj* a, GXTexObj* b, u8 t, GXTexObj* dst) {
     DCStoreRange((void*)((u32)GXGetTexObjData(dst) | 0x80000000), 128 * 128 * 2);
 }
 
-// Saves the colors of the 17x14 patch of the overlay texture that ApplyStrongwaterKeepOverlayTexPatch
+// Saves the colors of the 17x14 patch of the light map that ApplyStrongwaterKeepLightMapPatch
 // changes, or restores them
 // TODO: texObj is never initialized, so the width of the save buffer is garbage (a game bug?)
-void SaveOrRestoreStrongwaterKeepOverlayTexPatch(s32 restore) {
-    u8* save = OverlayTexPatchSave;
+void SaveOrRestoreStrongwaterKeepLightMapPatch(s32 restore) {
+    u8* save = LightMapPatchSave;
     s16 dx;
     s16 dy;
     u8* tex;
@@ -1676,7 +1679,7 @@ void SaveOrRestoreStrongwaterKeepOverlayTexPatch(s32 restore) {
         for (x = 0; x < 17; x++) {
             dx = x + 147;
             dy = y + 120;
-            tex = SmthWaveTexObjDataPtr + ((dx >> 2) + (dy >> 2) * SmthWaveTilesPerRow) * 64 + (dy & 3) * 8 + (dx & 3) * 2;
+            tex = CourseLightMapTexels + ((dx >> 2) + (dy >> 2) * CourseLightMapTilesPerRow) * 64 + (dy & 3) * 8 + (dx & 3) * 2;
             buf = save + ((x >> 2) + (y >> 2) * bufTilesPerRow) * 64 + (y & 3) * 8 + (x & 3) * 2;
 
             if (restore) {
@@ -1690,12 +1693,12 @@ void SaveOrRestoreStrongwaterKeepOverlayTexPatch(s32 restore) {
             }
         }
     }
-    DCStoreRangeNoSync(SmthWaveTexObjDataPtr, SmthWaveTexWidth * SmthWaveTexHeight * 4);
+    DCStoreRangeNoSync(CourseLightMapTexels, CourseMapWidth * CourseMapHeight * 4);
 }
 
-// Copies the colors of a 17x14 patch from the second texture of ProjectedOverlayTexPalette into the overlay
-// texture, after the window of Strongwater Keep is broken
-void ApplyStrongwaterKeepOverlayTexPatch(void) {
+// Copies the colors of a 17x14 patch from the second texture of CourseLightMapTexPalette into the light
+// map, after the window of Strongwater Keep is broken
+void ApplyStrongwaterKeepLightMapPatch(void) {
     s16 dx;
     s16 dy;
     u8* d;
@@ -1708,7 +1711,7 @@ void ApplyStrongwaterKeepOverlayTexPatch(void) {
     s16 x;
 
     if (StrongwaterKeepWindowBroken) {
-        TEXGetGXTexObjFromPalette(ProjectedOverlayTexPalette, &texObj, 1);
+        TEXGetGXTexObjFromPalette(CourseLightMapTexPalette, &texObj, 1);
         src = (u8*)((u32)GXGetTexObjData(&texObj) | 0x80000000);
         srcTilesPerRow = (GXGetTexObjWidth(&texObj) + 3) / 4;
         do {
@@ -1718,7 +1721,7 @@ void ApplyStrongwaterKeepOverlayTexPatch(void) {
             for (x = 0; x < 17; x++) {
                 dx = x + 147;
                 dy = y + 120;
-                d = SmthWaveTexObjDataPtr + ((dx >> 2) + (dy >> 2) * SmthWaveTilesPerRow) * 64 + (dy & 3) * 8 + (dx & 3) * 2;
+                d = CourseLightMapTexels + ((dx >> 2) + (dy >> 2) * CourseLightMapTilesPerRow) * 64 + (dy & 3) * 8 + (dx & 3) * 2;
                 s = src + ((x >> 2) + (y >> 2) * srcTilesPerRow) * 64 + (y & 3) * 8 + (x & 3) * 2;
 
                 d[1] = s[1];
@@ -1727,7 +1730,7 @@ void ApplyStrongwaterKeepOverlayTexPatch(void) {
             }
         }
         StrongwaterKeepWindowBroken = 0;
-        DCStoreRangeNoSync(SmthWaveTexObjDataPtr, SmthWaveTexWidth * SmthWaveTexHeight * 4);
+        DCStoreRangeNoSync(CourseLightMapTexels, CourseMapWidth * CourseMapHeight * 4);
     }
 }
 

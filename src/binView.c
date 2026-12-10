@@ -24,7 +24,7 @@ s16 lbl_80691334; // set by wrCourse
 u32 CurJetSkiObjIdxMaybe;
 s32 CurTevKey;
 s32 CurRenderStateKey;
-s32 JetSkiNoProjectedOverlay; // set by wrjetskidraw for lod 3 and the night races
+s32 JetSkiNoCourseLightMap; // set by wrjetskidraw for lod 3 and the night races
 s32 QvLoadMode;
 
 // SetMaterialRenderState inlines this, so it is in this file and not at the end of quickView.c.
@@ -613,8 +613,8 @@ void SetMaterialTevStages(s32 idx, s32 time) {
             stage++;
             numLayers++;
         }
-        if (QvLoadMode == QV_MODE_JETSKI && JetSkiNoProjectedOverlay == 0) {
-            if (AddProjectedOverlayStageMaybe_8001f69c(stage, numLayers, numLayers) != 0) {
+        if (QvLoadMode == QV_MODE_JETSKI && JetSkiNoCourseLightMap == 0) {
+            if (AddCourseLightMapTevStage(stage, numLayers, numLayers) != 0) {
                 stage++;
                 numLayers++;
             }
@@ -801,7 +801,7 @@ void SetMaterialTevStages(s32 idx, s32 time) {
         numTexGens++;
     }
     if (QvLoadMode == QV_MODE_JETSKI) {
-        if (AddProjectedOverlayStageMaybe_8001f69c(numStages, numTexGens, numTexGens) != 0) {
+        if (AddCourseLightMapTevStage(numStages, numTexGens, numTexGens) != 0) {
             numStages++;
             numTexGens++;
         }
