@@ -1698,6 +1698,8 @@ void SaveOrRestoreStrongwaterKeepLightMapPatch(s32 restore) {
 
 // Copies the colors of a 17x14 patch from the second texture of CourseLightMapTexPalette into the light
 // map, after the window of Strongwater Keep is broken
+// It never calls GXInvalidateTexAll, so the GPU can keep the old texels (Dolphin does, unless its texture cache
+// accuracy is Safe): see "maybe bugs.md".
 void ApplyStrongwaterKeepLightMapPatch(void) {
     s16 dx;
     s16 dy;
