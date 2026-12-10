@@ -601,21 +601,11 @@ s32 BuildBulletPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
 
 // Swings the knee (mid) of a leg sideways by bend, and moves the foot (end) with it as long as the leg doesn't
 // get longer.
-// TODO: nonmatching, 5 wrong lines: dx and e.x swap f28 and f31 (writing `k * dx` for e.x alone matches, but
-// not for e.y and e.z); the order of the float declarations, a Vec for dx/dy/dz and PSVECAdd for newEnd didn't help,
-// nor f32 ex/ey/ez, e.x as a later web of swing, bend, t or len, nor computing e and newEnd per component.
-// The IR optimizer's first pass makes the CSE temps of dx, dy, dz and e.x, in that order, and its second those
-// of e.y and e.z; replaying the colouring, the original's numbers are those of e.x's temp made right after dy's
-// and dx's after e.y's, as if dx's CSE came only in the second pass.
-// Also no help: a Vec d declared last with PAD_STACK(4) (same frame, same 5 lines), a newMid Vec, scaling newDir
-// by len in place, the operand orders of e and newEnd, interleaving the e/newEnd/mid/end statements, the if as
-// a block instead of the early return, nor any of the 1296 legal orders of the dx..newEnd.z statements
-// (try_variants --permute-block), nor len inlined, `dx * k`, `len * newDir.x`, or k in one statement.
-// e.y and e.z are propagated only in the IR's second pass (e is scalarized, and only its member at offset 0 reads
-// as a plain variable in the first), e.x in the first. In the match with `k * dx` for e.x alone, dx's CSE temp is
-// made where dx is propagated into newEnd.x, after dy's and dz's, and there is no e.x temp. Dead reads of dx, dy,
-// dz or e.x to delay a propagation by one pass change the frame and the code (48 lines or more).
-// rewrite_search.py finds nothing (432 rewrites); the end updated before the mid, inside the if or not, is worse.
+// TODO: may be a fakematch: the foot print matches (5 wrong lines to 0, registers only), but it spells the offset
+// `k * dx` where `e.x` was just set (`end->pos.x + e.x` gives 9), and it prints x alone (y or z too give 9 to 20).
+// It must read dx inside a larger expression right after `e.x = k * dx;`: `-(k * dx)`, `(double)(k * dx)` or
+// `(k * dx) * (k * dx)` match too, a bare `k * dx` gives 20, and before the e.x line 67.
+// Without it, dx and e.x swap f28 and f31: the original makes e.x's CSE temp first and dx's after dz's.
 void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFrame* end, f32 bend, f32 t) {
     Vec newEnd;
     Vec toEnd;
@@ -652,6 +642,7 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
     dy = (root->pos.y + newDir.y * len) - mid->pos.y;
     dz = (root->pos.z + newDir.z * len) - mid->pos.z;
     e.x = k * dx;
+    DEBUG_PRINT("foot x %f\n", end->pos.x + k * dx);
     e.y = k * dy;
     e.z = k * dz;
     newEnd.x = toEnd.x + e.x;
