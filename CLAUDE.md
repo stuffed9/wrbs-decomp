@@ -99,7 +99,7 @@ This section is the project's policy on which spellings we accept, including the
 - **Distrust spellings that the compiler rewards more often than developers wrote them.** Some spellings remove register copies or add a read, so they match far more often than they appear in real code, and a better score is not evidence for them.
   Try the plain spellings first (separate statements, a separate local, a macro), and keep one of these only when no plain spelling matches and it reads naturally:
   - An assignment nested in a ternary or a compound assignment is not a fakematch by itself: `x = (x += 0.01f) > 1.0f ? 1.0f : x;` (RaiseCrouchDip), `a -= (b = a * k);`.
-    An assignment nested in other arithmetic is a fakematch.
+    An assignment nested in other arithmetic is a fakematch, except where the function already stores that way: BuildHoldOnPose's steering base, `dx = ... - (slot->bones[BONE_STEERING_COLUMN].pos.x = base);`, next to its handlebar and hand stores of the same form, was accepted (2026-12-10).
   - Assigning in an `if` or loop condition is fine for a lookup or call tested against NULL or 0, and for arithmetic only where the file already shows the habit; `docs/matching/regalloc-case-log-3.md` (Assignment in a condition) labels each known case.
   - A variable reused for a second value (a "later web", which the compiler colours like a temp) is fine only when both values fit its name and role, like an `anim` holding two anim values or an index holding two indices; across unrelated meanings it is a fakematch (ruled 2026-12-06).
     Don't cite our own earlier source as evidence that a variable is "already" reused: we wrote it.

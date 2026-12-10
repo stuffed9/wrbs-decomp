@@ -380,7 +380,7 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // the shoulder test's tree: its terms written y, x, z give them the original's registers, but swap the products
 // and the registers of sx and sy (20). No order of the shoulder lines helps (try_variants --permute-block), nor the
 // differences read from the targets or written in the test, nor the left target read inside the `if`.
-// The steering's nested store is a guess backed by the compiler (mwcc_explain wanted the base as a temp made after
+// The steering's nested store (accepted by the user, 2026-12-10) is a guess backed by the compiler (mwcc_explain wanted the base as a temp made after
 // the target's) and by this function's other nested stores; the plain form, a cx local stored after dx, is 95.
 // Tried: the three jet ski bones as a loop over BONE_JETSKI..BONE_HANDLEBAR (not unrolled, 349), or with [1]
 // written in each call (351); upDir.z read through JetSkis[playerId] (a store kills it too, 472); the leg and arm
