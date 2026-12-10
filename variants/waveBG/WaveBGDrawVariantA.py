@@ -1541,7 +1541,671 @@ VARIANTS = {'masks global local': [('    s32 m;\n', '    s32 m;\n    u8* masks;\
                        '                m += offset;\n'
                        '                m = 15 - m;\n',
                        '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
-                       '                m = 15 - m - offset;\n')]}
+                       '                m = 15 - m - offset;\n')],
+ 'k first A (a)': [('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                    '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n'
+                    '                dyA = a;\n'
+                    '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                    '                m += offset;\n'
+                    '                m = 15 - m;\n'
+                    '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                    '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                    '                m += offset;\n'
+                    '                m = 15 - m;\n'
+                    '                k = (16 - MAX_ZERO(m)) / 16.0f;\n'
+                    '                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                    '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n'
+                    '                dyA = a;\n')],
+ 'k first A plain': [('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                      '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                      '1;\n'
+                      '                dyA = a;\n'
+                      '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                      '                m += offset;\n'
+                      '                m = 15 - m;\n'
+                      '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                      '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                      '                m += offset;\n'
+                      '                m = 15 - m;\n'
+                      '                k = (16 - MAX_ZERO(m)) / 16.0f;\n'
+                      '                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                      '                dyA = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                      '1;\n')],
+ 'k first both plain': [('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                         '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                         '1;\n'
+                         '                dyA = a;\n'
+                         '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                         '                m += offset;\n'
+                         '                m = 15 - m;\n'
+                         '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                         '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                         '                m += offset;\n'
+                         '                m = 15 - m;\n'
+                         '                k = (16 - MAX_ZERO(m)) / 16.0f;\n'
+                         '                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                         '                dyA = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) '
+                         '>> 1;\n'),
+                        ('                dxB = (below[col - 1].height - below[col + 1].height) >> 1;\n'
+                         '                dyB = (below[col - RIPPLE_GRID_W].height - below[col + '
+                         'RIPPLE_GRID_W].height) >> 1;\n'
+                         '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                         '                m += offset;\n'
+                         '                m = 15 - m;\n'
+                         '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                         '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                         '                m += offset;\n'
+                         '                m = 15 - m;\n'
+                         '                k = (16 - MAX_ZERO(m)) / 16.0f;\n'
+                         '                dxB = (below[col - 1].height - below[col + 1].height) >> 1;\n'
+                         '                dyB = (below[col - RIPPLE_GRID_W].height - below[col + '
+                         'RIPPLE_GRID_W].height) >> 1;\n')],
+ 'k first both (a)': [('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                       '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                       '1;\n'
+                       '                dyA = a;\n'
+                       '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                       '                m += offset;\n'
+                       '                m = 15 - m;\n'
+                       '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                       '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                       '                m += offset;\n'
+                       '                m = 15 - m;\n'
+                       '                k = (16 - MAX_ZERO(m)) / 16.0f;\n'
+                       '                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                       '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                       '1;\n'
+                       '                dyA = a;\n'),
+                      ('                dxB = (below[col - 1].height - below[col + 1].height) >> 1;\n'
+                       '                dyB = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) '
+                       '>> 1;\n'
+                       '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                       '                m += offset;\n'
+                       '                m = 15 - m;\n'
+                       '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                       '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                       '                m += offset;\n'
+                       '                m = 15 - m;\n'
+                       '                k = (16 - MAX_ZERO(m)) / 16.0f;\n'
+                       '                dxB = (below[col - 1].height - below[col + 1].height) >> 1;\n'
+                       '                dyB = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) '
+                       '>> 1;\n')],
+ 'k first, slopes scaled inline A': [('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                                      '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                      'RIPPLE_GRID_W].height) >> 1;\n'
+                                      '                dyA = a;\n'
+                                      '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                                      '                m += offset;\n'
+                                      '                m = 15 - m;\n'
+                                      '                k = (16 - MAX_ZERO(m)) / 16.0f;\n'
+                                      '                dxA *= k;\n'
+                                      '                dyA *= k;\n',
+                                      '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                                      '                m += offset;\n'
+                                      '                m = 15 - m;\n'
+                                      '                k = (16 - MAX_ZERO(m)) / 16.0f;\n'
+                                      '                dxA = ((cell[col - 1].height - cell[col + 1].height) >> 1) * '
+                                      'k;\n'
+                                      '                dyA = ((cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                      'RIPPLE_GRID_W].height) >> 1) * k;\n')],
+ 'k first, slopes scaled inline both': [('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                                         '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                         'RIPPLE_GRID_W].height) >> 1;\n'
+                                         '                dyA = a;\n'
+                                         '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                                         '                m += offset;\n'
+                                         '                m = 15 - m;\n'
+                                         '                k = (16 - MAX_ZERO(m)) / 16.0f;\n'
+                                         '                dxA *= k;\n'
+                                         '                dyA *= k;\n',
+                                         '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                                         '                m += offset;\n'
+                                         '                m = 15 - m;\n'
+                                         '                k = (16 - MAX_ZERO(m)) / 16.0f;\n'
+                                         '                dxA = ((cell[col - 1].height - cell[col + 1].height) >> 1) * '
+                                         'k;\n'
+                                         '                dyA = ((cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                         'RIPPLE_GRID_W].height) >> 1) * k;\n'),
+                                        ('                dxB = (below[col - 1].height - below[col + 1].height) >> 1;\n'
+                                         '                dyB = (below[col - RIPPLE_GRID_W].height - below[col + '
+                                         'RIPPLE_GRID_W].height) >> 1;\n'
+                                         '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & '
+                                         '0xF;\n'
+                                         '                m += offset;\n'
+                                         '                m = 15 - m;\n'
+                                         '                k = (16 - MAX_ZERO(m)) / 16.0f;\n'
+                                         '                dxB *= k;\n'
+                                         '                dyB *= k;\n',
+                                         '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & '
+                                         '0xF;\n'
+                                         '                m += offset;\n'
+                                         '                m = 15 - m;\n'
+                                         '                k = (16 - MAX_ZERO(m)) / 16.0f;\n'
+                                         '                dxB = ((below[col - 1].height - below[col + 1].height) >> 1) '
+                                         '* k;\n'
+                                         '                dyB = ((below[col - RIPPLE_GRID_W].height - below[col + '
+                                         'RIPPLE_GRID_W].height) >> 1) * k;\n')],
+ 'mask before slopes, k after (a)': [('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                                      '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                      'RIPPLE_GRID_W].height) >> 1;\n'
+                                      '                dyA = a;\n'
+                                      '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                                      '                m += offset;\n'
+                                      '                m = 15 - m;\n',
+                                      '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                                      '                m += offset;\n'
+                                      '                m = 15 - m;\n'
+                                      '                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                                      '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                      'RIPPLE_GRID_W].height) >> 1;\n'
+                                      '                dyA = a;\n')],
+ 'm = MAX_ZERO(m)': [('                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA *= k;',
+                      '                m = MAX_ZERO(m);\n'
+                      '                k = (16 - m) / 16.0f;\n'
+                      '                dxA *= k;'),
+                     ('                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxB *= k;',
+                      '                m = MAX_ZERO(m);\n'
+                      '                k = (16 - m) / 16.0f;\n'
+                      '                dxB *= k;')],
+ 'm = 16 - MAX_ZERO(m)': [('                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA *= k;',
+                           '                m = 16 - MAX_ZERO(m);\n'
+                           '                k = m / 16.0f;\n'
+                           '                dxA *= k;'),
+                          ('                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxB *= k;',
+                           '                m = 16 - MAX_ZERO(m);\n'
+                           '                k = m / 16.0f;\n'
+                           '                dxB *= k;')],
+ 'k = int then /=': [('                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA *= k;',
+                      '                k = 16 - MAX_ZERO(m);\n                k /= 16.0f;\n                dxA *= k;'),
+                     ('                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxB *= k;',
+                      '                k = 16 - MAX_ZERO(m);\n                k /= 16.0f;\n                dxB *= k;')],
+ 'k cast /16': [('                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA *= k;',
+                 '                k = (f32)(16 - MAX_ZERO(m)) / 16;\n                dxA *= k;'),
+                ('                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxB *= k;',
+                 '                k = (f32)(16 - MAX_ZERO(m)) / 16;\n                dxB *= k;')],
+ 'k * (1/16)': [('                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA *= k;',
+                 '                k = (16 - MAX_ZERO(m)) * (1.0f / 16);\n                dxA *= k;'),
+                ('                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxB *= k;',
+                 '                k = (16 - MAX_ZERO(m)) * (1.0f / 16);\n                dxB *= k;')],
+ 'a = MAX_ZERO(m) (alpha var)': [('                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA *= k;',
+                                  '                a = MAX_ZERO(m);\n'
+                                  '                k = (16 - a) / 16.0f;\n'
+                                  '                dxA *= k;'),
+                                 ('                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxB *= k;',
+                                  '                a = MAX_ZERO(m);\n'
+                                  '                k = (16 - a) / 16.0f;\n'
+                                  '                dxB *= k;')],
+ 'S1 both': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+              '                m = WaveBGTitleMasks[(row << 7) + col] >> shift;\n'
+              '                m &= 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                m = MAX_ZERO(m);\n'
+              '                m = 16 - m;\n'
+              '                k = m / 16.0f;\n'),
+             ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+              '                m = WaveBGTitleMasks[((row + 1) << 7) + col] >> shift;\n'
+              '                m &= 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                m = MAX_ZERO(m);\n'
+              '                m = 16 - m;\n'
+              '                k = m / 16.0f;\n')],
+ 'S1 A': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+           '                m += offset;\n'
+           '                m = 15 - m;\n'
+           '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+           '                m = WaveBGTitleMasks[(row << 7) + col] >> shift;\n'
+           '                m &= 0xF;\n'
+           '                m += offset;\n'
+           '                m = 15 - m;\n'
+           '                m = MAX_ZERO(m);\n'
+           '                m = 16 - m;\n'
+           '                k = m / 16.0f;\n')],
+ 'S2 both': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+              '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                m = MAX_ZERO(m);\n'
+              '                m = 16 - m;\n'
+              '                k = m / 16.0f;\n'),
+             ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+              '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                m = MAX_ZERO(m);\n'
+              '                m = 16 - m;\n'
+              '                k = m / 16.0f;\n')],
+ 'S2 A': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+           '                m += offset;\n'
+           '                m = 15 - m;\n'
+           '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+           '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+           '                m += offset;\n'
+           '                m = 15 - m;\n'
+           '                m = MAX_ZERO(m);\n'
+           '                m = 16 - m;\n'
+           '                k = m / 16.0f;\n')],
+ 'S3 both': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+              '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 16 - MAX_ZERO(15 - m);\n'
+              '                k = m / 16.0f;\n'),
+             ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+              '                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 16 - MAX_ZERO(15 - m);\n'
+              '                k = m / 16.0f;\n')],
+ 'S3 A': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+           '                m += offset;\n'
+           '                m = 15 - m;\n'
+           '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+           '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+           '                m += offset;\n'
+           '                m = 16 - MAX_ZERO(15 - m);\n'
+           '                k = m / 16.0f;\n')],
+ 'S4 both': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+              '                m = WaveBGTitleMasks[(row << 7) + col];\n'
+              '                m = (m >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                k = (16 - MAX_ZERO(m)) / 16.0f;\n'),
+             ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+              '                m = WaveBGTitleMasks[((row + 1) << 7) + col];\n'
+              '                m = (m >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                k = (16 - MAX_ZERO(m)) / 16.0f;\n')],
+ 'S4 A': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+           '                m += offset;\n'
+           '                m = 15 - m;\n'
+           '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+           '                m = WaveBGTitleMasks[(row << 7) + col];\n'
+           '                m = (m >> shift) & 0xF;\n'
+           '                m += offset;\n'
+           '                m = 15 - m;\n'
+           '                k = (16 - MAX_ZERO(m)) / 16.0f;\n')],
+ 'S5 both': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+              '                m = WaveBGTitleMasks[(row << 7) + col] >> shift;\n'
+              '                m &= 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                k = (16 - MAX_ZERO(m)) / 16.0f;\n'),
+             ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+              '                m = WaveBGTitleMasks[((row + 1) << 7) + col] >> shift;\n'
+              '                m &= 0xF;\n'
+              '                m += offset;\n'
+              '                m = 15 - m;\n'
+              '                k = (16 - MAX_ZERO(m)) / 16.0f;\n')],
+ 'S5 A': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+           '                m += offset;\n'
+           '                m = 15 - m;\n'
+           '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+           '                m = WaveBGTitleMasks[(row << 7) + col] >> shift;\n'
+           '                m &= 0xF;\n'
+           '                m += offset;\n'
+           '                m = 15 - m;\n'
+           '                k = (16 - MAX_ZERO(m)) / 16.0f;\n')],
+ 'S7 A': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+           '                m += offset;\n'
+           '                m = 15 - m;\n'
+           '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+           '                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+           '                m += offset;\n'
+           '                m = 15 - m;\n'
+           '                m = MAX_ZERO(m);\n'
+           '                k = (16 - m) / 16.0f;\n')],
+ 'slope helper all': [('void WaveBGDrawVariantA(void) {\n',
+                       'static inline s32 CellSlope(WaveCell* c, s32 d) {\n'
+                       '    return (c[-d].height - c[d].height) >> 1;\n'
+                       '}\n'
+                       '\n'
+                       'void WaveBGDrawVariantA(void) {\n'),
+                      ('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n',
+                       '                dxA = CellSlope(&cell[col], 1);\n'),
+                      ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                       '1;\n'
+                       '                dyA = a;\n',
+                       '                dyA = CellSlope(&cell[col], RIPPLE_GRID_W);\n'),
+                      ('                dxB = (below[col - 1].height - below[col + 1].height) >> 1;\n',
+                       '                dxB = CellSlope(&below[col], 1);\n'),
+                      ('                dyB = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) '
+                       '>> 1;\n',
+                       '                dyB = CellSlope(&below[col], RIPPLE_GRID_W);\n')],
+ 'slope helper dyA': [('void WaveBGDrawVariantA(void) {\n',
+                       'static inline s32 CellSlope(WaveCell* c, s32 d) {\n'
+                       '    return (c[-d].height - c[d].height) >> 1;\n'
+                       '}\n'
+                       '\n'
+                       'void WaveBGDrawVariantA(void) {\n'),
+                      ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                       '1;\n'
+                       '                dyA = a;\n',
+                       '                dyA = CellSlope(&cell[col], RIPPLE_GRID_W);\n')],
+ 'slope helper dy both': [('void WaveBGDrawVariantA(void) {\n',
+                           'static inline s32 CellSlope(WaveCell* c, s32 d) {\n'
+                           '    return (c[-d].height - c[d].height) >> 1;\n'
+                           '}\n'
+                           '\n'
+                           'void WaveBGDrawVariantA(void) {\n'),
+                          ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) '
+                           '>> 1;\n'
+                           '                dyA = a;\n',
+                           '                dyA = CellSlope(&cell[col], RIPPLE_GRID_W);\n'),
+                          ('                dyB = (below[col - RIPPLE_GRID_W].height - below[col + '
+                           'RIPPLE_GRID_W].height) >> 1;\n',
+                           '                dyB = CellSlope(&below[col], RIPPLE_GRID_W);\n')],
+ 'mask k helper': [('void WaveBGDrawVariantA(void) {\n',
+                    'static inline f32 TitleMaskScale(s32 bits, s32 shift, s32 offset) {\n'
+                    '    s32 m = ((bits >> shift) & 0xF) + offset;\n'
+                    '    return (16 - MAX_ZERO(15 - m)) / 16.0f;\n'
+                    '}\n'
+                    '\n'
+                    'void WaveBGDrawVariantA(void) {\n'),
+                   ('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                    '                m += offset;\n'
+                    '                m = 15 - m;\n'
+                    '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                    '                k = TitleMaskScale(WaveBGTitleMasks[(row << 7) + col], shift, offset);\n'),
+                   ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                    '                m += offset;\n'
+                    '                m = 15 - m;\n'
+                    '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                    '                k = TitleMaskScale(WaveBGTitleMasks[((row + 1) << 7) + col], shift, offset);\n')],
+ 'mask level helper': [('void WaveBGDrawVariantA(void) {\n',
+                        'static inline s32 TitleMaskLevel(s32 bits, s32 shift, s32 offset) {\n'
+                        '    s32 m = (bits >> shift) & 0xF;\n'
+                        '    m += offset;\n'
+                        '    m = 15 - m;\n'
+                        '    return 16 - MAX_ZERO(m);\n'
+                        '}\n'
+                        '\n'
+                        'void WaveBGDrawVariantA(void) {\n'),
+                       ('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                        '                m += offset;\n'
+                        '                m = 15 - m;\n'
+                        '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                        '                k = TitleMaskLevel(WaveBGTitleMasks[(row << 7) + col], shift, offset) / '
+                        '16.0f;\n'),
+                       ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                        '                m += offset;\n'
+                        '                m = 15 - m;\n'
+                        '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                        '                k = TitleMaskLevel(WaveBGTitleMasks[((row + 1) << 7) + col], shift, offset) / '
+                        '16.0f;\n')],
+ 'slope all + mask k': [('void WaveBGDrawVariantA(void) {\n',
+                         'static inline s32 CellSlope(WaveCell* c, s32 d) {\n'
+                         '    return (c[-d].height - c[d].height) >> 1;\n'
+                         '}\n'
+                         '\n'
+                         'void WaveBGDrawVariantA(void) {\n'),
+                        ('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n',
+                         '                dxA = CellSlope(&cell[col], 1);\n'),
+                        ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                         '1;\n'
+                         '                dyA = a;\n',
+                         '                dyA = CellSlope(&cell[col], RIPPLE_GRID_W);\n'),
+                        ('                dxB = (below[col - 1].height - below[col + 1].height) >> 1;\n',
+                         '                dxB = CellSlope(&below[col], 1);\n'),
+                        ('                dyB = (below[col - RIPPLE_GRID_W].height - below[col + '
+                         'RIPPLE_GRID_W].height) >> 1;\n',
+                         '                dyB = CellSlope(&below[col], RIPPLE_GRID_W);\n'),
+                        ('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                         '                m += offset;\n'
+                         '                m = 15 - m;\n'
+                         '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                         '                k = TitleMaskScale(WaveBGTitleMasks[(row << 7) + col], shift, offset);\n'),
+                        ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                         '                m += offset;\n'
+                         '                m = 15 - m;\n'
+                         '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                         '                k = TitleMaskScale(WaveBGTitleMasks[((row + 1) << 7) + col], shift, '
+                         'offset);\n'),
+                        ('void WaveBGDrawVariantA(void) {\n',
+                         'static inline f32 TitleMaskScale(s32 bits, s32 shift, s32 offset) {\n'
+                         '    s32 m = ((bits >> shift) & 0xF) + offset;\n'
+                         '    return (16 - MAX_ZERO(15 - m)) / 16.0f;\n'
+                         '}\n'
+                         '\n'
+                         'void WaveBGDrawVariantA(void) {\n')],
+ 'slope all + mask level': [('void WaveBGDrawVariantA(void) {\n',
+                             'static inline s32 CellSlope(WaveCell* c, s32 d) {\n'
+                             '    return (c[-d].height - c[d].height) >> 1;\n'
+                             '}\n'
+                             '\n'
+                             'void WaveBGDrawVariantA(void) {\n'),
+                            ('                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n',
+                             '                dxA = CellSlope(&cell[col], 1);\n'),
+                            ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                             'RIPPLE_GRID_W].height) >> 1;\n'
+                             '                dyA = a;\n',
+                             '                dyA = CellSlope(&cell[col], RIPPLE_GRID_W);\n'),
+                            ('                dxB = (below[col - 1].height - below[col + 1].height) >> 1;\n',
+                             '                dxB = CellSlope(&below[col], 1);\n'),
+                            ('                dyB = (below[col - RIPPLE_GRID_W].height - below[col + '
+                             'RIPPLE_GRID_W].height) >> 1;\n',
+                             '                dyB = CellSlope(&below[col], RIPPLE_GRID_W);\n'),
+                            ('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                             '                m += offset;\n'
+                             '                m = 15 - m;\n'
+                             '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                             '                k = TitleMaskLevel(WaveBGTitleMasks[(row << 7) + col], shift, offset) / '
+                             '16.0f;\n'),
+                            ('                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;\n'
+                             '                m += offset;\n'
+                             '                m = 15 - m;\n'
+                             '                k = (16 - MAX_ZERO(m)) / 16.0f;\n',
+                             '                k = TitleMaskLevel(WaveBGTitleMasks[((row + 1) << 7) + col], shift, '
+                             'offset) / 16.0f;\n'),
+                            ('void WaveBGDrawVariantA(void) {\n',
+                             'static inline s32 TitleMaskLevel(s32 bits, s32 shift, s32 offset) {\n'
+                             '    s32 m = (bits >> shift) & 0xF;\n'
+                             '    m += offset;\n'
+                             '    m = 15 - m;\n'
+                             '    return 16 - MAX_ZERO(m);\n'
+                             '}\n'
+                             '\n'
+                             'void WaveBGDrawVariantA(void) {\n')],
+ 'plain + y s16': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n'
+                    '                dyA = a;\n',
+                    '                dyA = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                    '1;\n'),
+                   ('    s32 y;\n    s32 offset;', '    s16 y;\n    s32 offset;')],
+ 'plain + y1 s16': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n'
+                     '                dyA = a;\n',
+                     '                dyA = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                     '1;\n'),
+                    ('    s32 y1;\n    s32 m;', '    s16 y1;\n    s32 m;')],
+ 'plain + y y1 s16': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                       '1;\n'
+                       '                dyA = a;\n',
+                       '                dyA = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                       '1;\n'),
+                      ('    s32 y;\n    s32 offset;', '    s16 y;\n    s32 offset;'),
+                      ('    s32 y1;\n    s32 m;', '    s16 y1;\n    s32 m;')],
+ 'plain + x y y1 s16': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                         '1;\n'
+                         '                dyA = a;\n',
+                         '                dyA = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) '
+                         '>> 1;\n'),
+                        ('    s32 x;\n    s32 y;', '    s16 x;\n    s32 y;'),
+                        ('    s32 y;\n    s32 offset;', '    s16 y;\n    s32 offset;'),
+                        ('    s32 y1;\n    s32 m;', '    s16 y1;\n    s32 m;')],
+ 'x y y1 s16': [('    s32 x;\n    s32 y;', '    s16 x;\n    s32 y;'),
+                ('    s32 y;\n    s32 offset;', '    s16 y;\n    s32 offset;'),
+                ('    s32 y1;\n    s32 m;', '    s16 y1;\n    s32 m;')],
+ 'hxm': [('cell[col - 1].height', '(s16)(s32)cell[col - 1].height')],
+ 'hxp': [('cell[col + 1].height', '(s16)(s32)cell[col + 1].height')],
+ 'hym': [('cell[col - RIPPLE_GRID_W].height', '(s16)(s32)cell[col - RIPPLE_GRID_W].height')],
+ 'hyp': [('cell[col + RIPPLE_GRID_W].height', '(s16)(s32)cell[col + RIPPLE_GRID_W].height')],
+ 'mask': [('WaveBGTitleMasks[(row << 7) + col]', '(u8)(s32)WaveBGTitleMasks[(row << 7) + col]')],
+ 'maskB': [('WaveBGTitleMasks[((row + 1) << 7) + col]', '(u8)(s32)WaveBGTitleMasks[((row + 1) << 7) + col]')],
+ 'a16': [('                dyA = a;\n', '                dyA = (s16)(s32)a;\n')],
+ 'dya16': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n',
+            '                a = (s16)(s32)((cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+            '1);\n')],
+ 'm16': [('                m = 15 - m;\n                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA',
+          '                m = 15 - m;\n'
+          '                k = (s16)(s32)(16 - MAX_ZERO(m)) / 16.0f;\n'
+          '                dxA')],
+ 'x16': [('                GXPosition3s16(x, 0, y);\n', '                GXPosition3s16((s16)(s32)x, 0, y);\n')],
+ 'hxm+hxp': [('cell[col - 1].height', '(s16)(s32)cell[col - 1].height'),
+             ('cell[col + 1].height', '(s16)(s32)cell[col + 1].height')],
+ 'hxm+hym': [('cell[col - 1].height', '(s16)(s32)cell[col - 1].height'),
+             ('cell[col - RIPPLE_GRID_W].height', '(s16)(s32)cell[col - RIPPLE_GRID_W].height')],
+ 'hxm+hyp': [('cell[col - 1].height', '(s16)(s32)cell[col - 1].height'),
+             ('cell[col + RIPPLE_GRID_W].height', '(s16)(s32)cell[col + RIPPLE_GRID_W].height')],
+ 'hxm+mask': [('cell[col - 1].height', '(s16)(s32)cell[col - 1].height'),
+              ('WaveBGTitleMasks[(row << 7) + col]', '(u8)(s32)WaveBGTitleMasks[(row << 7) + col]')],
+ 'hxm+maskB': [('cell[col - 1].height', '(s16)(s32)cell[col - 1].height'),
+               ('WaveBGTitleMasks[((row + 1) << 7) + col]', '(u8)(s32)WaveBGTitleMasks[((row + 1) << 7) + col]')],
+ 'hxm+a16': [('cell[col - 1].height', '(s16)(s32)cell[col - 1].height'),
+             ('                dyA = a;\n', '                dyA = (s16)(s32)a;\n')],
+ 'hxm+dya16': [('cell[col - 1].height', '(s16)(s32)cell[col - 1].height'),
+               ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n',
+                '                a = (s16)(s32)((cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) '
+                '>> 1);\n')],
+ 'hxm+m16': [('cell[col - 1].height', '(s16)(s32)cell[col - 1].height'),
+             ('                m = 15 - m;\n                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA',
+              '                m = 15 - m;\n'
+              '                k = (s16)(s32)(16 - MAX_ZERO(m)) / 16.0f;\n'
+              '                dxA')],
+ 'hxm+x16': [('cell[col - 1].height', '(s16)(s32)cell[col - 1].height'),
+             ('                GXPosition3s16(x, 0, y);\n', '                GXPosition3s16((s16)(s32)x, 0, y);\n')],
+ 'hxp+hym': [('cell[col + 1].height', '(s16)(s32)cell[col + 1].height'),
+             ('cell[col - RIPPLE_GRID_W].height', '(s16)(s32)cell[col - RIPPLE_GRID_W].height')],
+ 'hxp+hyp': [('cell[col + 1].height', '(s16)(s32)cell[col + 1].height'),
+             ('cell[col + RIPPLE_GRID_W].height', '(s16)(s32)cell[col + RIPPLE_GRID_W].height')],
+ 'hxp+mask': [('cell[col + 1].height', '(s16)(s32)cell[col + 1].height'),
+              ('WaveBGTitleMasks[(row << 7) + col]', '(u8)(s32)WaveBGTitleMasks[(row << 7) + col]')],
+ 'hxp+maskB': [('cell[col + 1].height', '(s16)(s32)cell[col + 1].height'),
+               ('WaveBGTitleMasks[((row + 1) << 7) + col]', '(u8)(s32)WaveBGTitleMasks[((row + 1) << 7) + col]')],
+ 'hxp+a16': [('cell[col + 1].height', '(s16)(s32)cell[col + 1].height'),
+             ('                dyA = a;\n', '                dyA = (s16)(s32)a;\n')],
+ 'hxp+dya16': [('cell[col + 1].height', '(s16)(s32)cell[col + 1].height'),
+               ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n',
+                '                a = (s16)(s32)((cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) '
+                '>> 1);\n')],
+ 'hxp+m16': [('cell[col + 1].height', '(s16)(s32)cell[col + 1].height'),
+             ('                m = 15 - m;\n                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA',
+              '                m = 15 - m;\n'
+              '                k = (s16)(s32)(16 - MAX_ZERO(m)) / 16.0f;\n'
+              '                dxA')],
+ 'hxp+x16': [('cell[col + 1].height', '(s16)(s32)cell[col + 1].height'),
+             ('                GXPosition3s16(x, 0, y);\n', '                GXPosition3s16((s16)(s32)x, 0, y);\n')],
+ 'hym+hyp': [('cell[col - RIPPLE_GRID_W].height', '(s16)(s32)cell[col - RIPPLE_GRID_W].height'),
+             ('cell[col + RIPPLE_GRID_W].height', '(s16)(s32)cell[col + RIPPLE_GRID_W].height')],
+ 'hym+mask': [('cell[col - RIPPLE_GRID_W].height', '(s16)(s32)cell[col - RIPPLE_GRID_W].height'),
+              ('WaveBGTitleMasks[(row << 7) + col]', '(u8)(s32)WaveBGTitleMasks[(row << 7) + col]')],
+ 'hym+maskB': [('cell[col - RIPPLE_GRID_W].height', '(s16)(s32)cell[col - RIPPLE_GRID_W].height'),
+               ('WaveBGTitleMasks[((row + 1) << 7) + col]', '(u8)(s32)WaveBGTitleMasks[((row + 1) << 7) + col]')],
+ 'hym+a16': [('cell[col - RIPPLE_GRID_W].height', '(s16)(s32)cell[col - RIPPLE_GRID_W].height'),
+             ('                dyA = a;\n', '                dyA = (s16)(s32)a;\n')],
+ 'hym+m16': [('cell[col - RIPPLE_GRID_W].height', '(s16)(s32)cell[col - RIPPLE_GRID_W].height'),
+             ('                m = 15 - m;\n                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA',
+              '                m = 15 - m;\n'
+              '                k = (s16)(s32)(16 - MAX_ZERO(m)) / 16.0f;\n'
+              '                dxA')],
+ 'hym+x16': [('cell[col - RIPPLE_GRID_W].height', '(s16)(s32)cell[col - RIPPLE_GRID_W].height'),
+             ('                GXPosition3s16(x, 0, y);\n', '                GXPosition3s16((s16)(s32)x, 0, y);\n')],
+ 'hyp+mask': [('cell[col + RIPPLE_GRID_W].height', '(s16)(s32)cell[col + RIPPLE_GRID_W].height'),
+              ('WaveBGTitleMasks[(row << 7) + col]', '(u8)(s32)WaveBGTitleMasks[(row << 7) + col]')],
+ 'hyp+maskB': [('cell[col + RIPPLE_GRID_W].height', '(s16)(s32)cell[col + RIPPLE_GRID_W].height'),
+               ('WaveBGTitleMasks[((row + 1) << 7) + col]', '(u8)(s32)WaveBGTitleMasks[((row + 1) << 7) + col]')],
+ 'hyp+a16': [('cell[col + RIPPLE_GRID_W].height', '(s16)(s32)cell[col + RIPPLE_GRID_W].height'),
+             ('                dyA = a;\n', '                dyA = (s16)(s32)a;\n')],
+ 'hyp+m16': [('cell[col + RIPPLE_GRID_W].height', '(s16)(s32)cell[col + RIPPLE_GRID_W].height'),
+             ('                m = 15 - m;\n                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA',
+              '                m = 15 - m;\n'
+              '                k = (s16)(s32)(16 - MAX_ZERO(m)) / 16.0f;\n'
+              '                dxA')],
+ 'hyp+x16': [('cell[col + RIPPLE_GRID_W].height', '(s16)(s32)cell[col + RIPPLE_GRID_W].height'),
+             ('                GXPosition3s16(x, 0, y);\n', '                GXPosition3s16((s16)(s32)x, 0, y);\n')],
+ 'mask+maskB': [('WaveBGTitleMasks[(row << 7) + col]', '(u8)(s32)WaveBGTitleMasks[(row << 7) + col]'),
+                ('WaveBGTitleMasks[((row + 1) << 7) + col]', '(u8)(s32)WaveBGTitleMasks[((row + 1) << 7) + col]')],
+ 'mask+a16': [('WaveBGTitleMasks[(row << 7) + col]', '(u8)(s32)WaveBGTitleMasks[(row << 7) + col]'),
+              ('                dyA = a;\n', '                dyA = (s16)(s32)a;\n')],
+ 'mask+dya16': [('WaveBGTitleMasks[(row << 7) + col]', '(u8)(s32)WaveBGTitleMasks[(row << 7) + col]'),
+                ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n',
+                 '                a = (s16)(s32)((cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) '
+                 '>> 1);\n')],
+ 'mask+m16': [('WaveBGTitleMasks[(row << 7) + col]', '(u8)(s32)WaveBGTitleMasks[(row << 7) + col]'),
+              ('                m = 15 - m;\n                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA',
+               '                m = 15 - m;\n'
+               '                k = (s16)(s32)(16 - MAX_ZERO(m)) / 16.0f;\n'
+               '                dxA')],
+ 'mask+x16': [('WaveBGTitleMasks[(row << 7) + col]', '(u8)(s32)WaveBGTitleMasks[(row << 7) + col]'),
+              ('                GXPosition3s16(x, 0, y);\n', '                GXPosition3s16((s16)(s32)x, 0, y);\n')],
+ 'maskB+a16': [('WaveBGTitleMasks[((row + 1) << 7) + col]', '(u8)(s32)WaveBGTitleMasks[((row + 1) << 7) + col]'),
+               ('                dyA = a;\n', '                dyA = (s16)(s32)a;\n')],
+ 'maskB+dya16': [('WaveBGTitleMasks[((row + 1) << 7) + col]', '(u8)(s32)WaveBGTitleMasks[((row + 1) << 7) + col]'),
+                 ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n',
+                  '                a = (s16)(s32)((cell[col - RIPPLE_GRID_W].height - cell[col + '
+                  'RIPPLE_GRID_W].height) >> 1);\n')],
+ 'maskB+m16': [('WaveBGTitleMasks[((row + 1) << 7) + col]', '(u8)(s32)WaveBGTitleMasks[((row + 1) << 7) + col]'),
+               ('                m = 15 - m;\n                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA',
+                '                m = 15 - m;\n'
+                '                k = (s16)(s32)(16 - MAX_ZERO(m)) / 16.0f;\n'
+                '                dxA')],
+ 'maskB+x16': [('WaveBGTitleMasks[((row + 1) << 7) + col]', '(u8)(s32)WaveBGTitleMasks[((row + 1) << 7) + col]'),
+               ('                GXPosition3s16(x, 0, y);\n', '                GXPosition3s16((s16)(s32)x, 0, y);\n')],
+ 'a16+dya16': [('                dyA = a;\n', '                dyA = (s16)(s32)a;\n'),
+               ('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n',
+                '                a = (s16)(s32)((cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) '
+                '>> 1);\n')],
+ 'a16+m16': [('                dyA = a;\n', '                dyA = (s16)(s32)a;\n'),
+             ('                m = 15 - m;\n                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA',
+              '                m = 15 - m;\n'
+              '                k = (s16)(s32)(16 - MAX_ZERO(m)) / 16.0f;\n'
+              '                dxA')],
+ 'a16+x16': [('                dyA = a;\n', '                dyA = (s16)(s32)a;\n'),
+             ('                GXPosition3s16(x, 0, y);\n', '                GXPosition3s16((s16)(s32)x, 0, y);\n')],
+ 'dya16+m16': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n',
+                '                a = (s16)(s32)((cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) '
+                '>> 1);\n'),
+               ('                m = 15 - m;\n                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA',
+                '                m = 15 - m;\n'
+                '                k = (s16)(s32)(16 - MAX_ZERO(m)) / 16.0f;\n'
+                '                dxA')],
+ 'dya16+x16': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n',
+                '                a = (s16)(s32)((cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) '
+                '>> 1);\n'),
+               ('                GXPosition3s16(x, 0, y);\n', '                GXPosition3s16((s16)(s32)x, 0, y);\n')],
+ 'm16+x16': [('                m = 15 - m;\n                k = (16 - MAX_ZERO(m)) / 16.0f;\n                dxA',
+              '                m = 15 - m;\n'
+              '                k = (s16)(s32)(16 - MAX_ZERO(m)) / 16.0f;\n'
+              '                dxA'),
+             ('                GXPosition3s16(x, 0, y);\n', '                GXPosition3s16((s16)(s32)x, 0, y);\n')]}
 
 TRIED = {'masks global local': "2026-12-04: 231/41 against the source's 159/4; seeded from an earlier agent's scratch file",
  'masks row': "2026-12-04: 105/27 against the source's 159/4; seeded from an earlier agent's scratch file",
@@ -1753,4 +2417,93 @@ TRIED = {'masks global local': "2026-12-04: 231/41 against the source's 159/4; s
  'mask minus/pluseq': "2026-12-07: 12/2 against the source's 11/0",
  'mask minus/sum': "2026-12-07: 14/2 against the source's 11/0",
  'mask minus/one': "2026-12-07: 14/2 against the source's 11/0",
- 'mask minus/minus': "2026-12-07: 14/4 against the source's 11/0"}
+ 'mask minus/minus': "2026-12-07: 14/4 against the source's 11/0",
+ 'k first A (a)': "2026-12-10: 180/59 against the source's 11/0",
+ 'k first A plain': "2026-12-10: 180/59 against the source's 11/0",
+ 'k first both plain': "2026-12-10: 243/104 against the source's 11/0",
+ 'k first both (a)': "2026-12-10: 243/104 against the source's 11/0",
+ 'k first, slopes scaled inline A': "2026-12-10: 180/59 against the source's 11/0",
+ 'k first, slopes scaled inline both': "2026-12-10: 248/104 against the source's 11/0",
+ 'mask before slopes, k after (a)': "2026-12-10: 90/34 against the source's 11/0",
+ 'm = MAX_ZERO(m)': "2026-12-10: 11/0 against the source's 11/0",
+ 'm = 16 - MAX_ZERO(m)': "2026-12-10: 11/0 against the source's 11/0",
+ 'k = int then /=': "2026-12-10: 80/9 against the source's 11/0",
+ 'k cast /16': "2026-12-10: 11/0 against the source's 11/0",
+ 'k * (1/16)': "2026-12-10: 13/0 against the source's 11/0",
+ 'a = MAX_ZERO(m) (alpha var)': "2026-12-10: 11/0 against the source's 11/0",
+ 'S1 both': "2026-12-10: 128/4 against the source's 11/0",
+ 'S1 A': "2026-12-10: 11/0 against the source's 11/0",
+ 'S2 both': "2026-12-10: 128/4 against the source's 11/0",
+ 'S2 A': "2026-12-10: 11/0 against the source's 11/0",
+ 'S3 both': "2026-12-10: 11/0 against the source's 11/0",
+ 'S3 A': "2026-12-10: 11/0 against the source's 11/0",
+ 'S4 both': "2026-12-10: 19/0 against the source's 11/0",
+ 'S4 A': "2026-12-10: 12/0 against the source's 11/0",
+ 'S5 both': "2026-12-10: 11/0 against the source's 11/0",
+ 'S5 A': "2026-12-10: 11/0 against the source's 11/0",
+ 'S7 A': "2026-12-10: 11/0 against the source's 11/0",
+ 'slope helper all': "2026-12-10: 328/191 against the source's 11/0",
+ 'slope helper dyA': "2026-12-10: 329/190 against the source's 11/0",
+ 'slope helper dy both': "2026-12-10: 376/239 against the source's 11/0",
+ 'mask k helper': "2026-12-10: 189/171 against the source's 11/0",
+ 'mask level helper': "2026-12-10: 186/167 against the source's 11/0",
+ 'slope all + mask k': "2026-12-10: 306/183 against the source's 11/0",
+ 'slope all + mask level': "2026-12-10: 306/179 against the source's 11/0",
+ 'plain + y s16': "2026-12-10: 156/7 against the source's 11/0",
+ 'plain + y1 s16': "2026-12-10: 156/3 against the source's 11/0",
+ 'plain + y y1 s16': "2026-12-10: 157/6 against the source's 11/0",
+ 'plain + x y y1 s16': "2026-12-10: 187/60 against the source's 11/0",
+ 'x y y1 s16': "2026-12-10: 187/60 against the source's 11/0",
+ 'hxm': "2026-12-10: 150/86 against the source's 11/0; fakematch",
+ 'hxp': "2026-12-10: 148/82 against the source's 11/0; fakematch",
+ 'hym': "2026-12-10: 148/93 against the source's 11/0; fakematch",
+ 'hyp': "2026-12-10: 146/89 against the source's 11/0; fakematch",
+ 'mask': "2026-12-10: 146/86 against the source's 11/0; fakematch",
+ 'maskB': "2026-12-10: 115/30 against the source's 11/0; fakematch",
+ 'a16': "2026-12-10: 130/78 against the source's 11/0; fakematch",
+ 'dya16': "2026-12-10: 233/82 against the source's 11/0; fakematch",
+ 'm16': "2026-12-10: 140/87 against the source's 11/0; fakematch",
+ 'x16': "2026-12-10: 11/0 against the source's 11/0; fakematch",
+ 'hxm+hxp': "2026-12-10: 124/73 against the source's 11/0; fakematch",
+ 'hxm+hym': "2026-12-10: 150/104 against the source's 11/0; fakematch",
+ 'hxm+hyp': "2026-12-10: 150/102 against the source's 11/0; fakematch",
+ 'hxm+mask': "2026-12-10: 156/107 against the source's 11/0; fakematch",
+ 'hxm+maskB': "2026-12-10: 153/88 against the source's 11/0; fakematch",
+ 'hxm+a16': "2026-12-10: 156/90 against the source's 11/0; fakematch",
+ 'hxm+dya16': "2026-12-10: 260/90 against the source's 11/0; fakematch",
+ 'hxm+m16': "2026-12-10: 172/93 against the source's 11/0; fakematch",
+ 'hxm+x16': "2026-12-10: 150/86 against the source's 11/0; fakematch",
+ 'hxp+hym': "2026-12-10: 150/100 against the source's 11/0; fakematch",
+ 'hxp+hyp': "2026-12-10: 150/98 against the source's 11/0; fakematch",
+ 'hxp+mask': "2026-12-10: 154/101 against the source's 11/0; fakematch",
+ 'hxp+maskB': "2026-12-10: 151/84 against the source's 11/0; fakematch",
+ 'hxp+a16': "2026-12-10: 154/86 against the source's 11/0; fakematch",
+ 'hxp+dya16': "2026-12-10: 260/86 against the source's 11/0; fakematch",
+ 'hxp+m16': "2026-12-10: 170/89 against the source's 11/0; fakematch",
+ 'hxp+x16': "2026-12-10: 148/82 against the source's 11/0; fakematch",
+ 'hym+hyp': "2026-12-10: 149/91 against the source's 11/0; fakematch",
+ 'hym+mask': "2026-12-10: 150/102 against the source's 11/0; fakematch",
+ 'hym+maskB': "2026-12-10: 151/95 against the source's 11/0; fakematch",
+ 'hym+a16': "2026-12-10: 148/93 against the source's 11/0; fakematch",
+ 'hym+m16': "2026-12-10: 148/91 against the source's 11/0; fakematch",
+ 'hym+x16': "2026-12-10: 148/93 against the source's 11/0; fakematch",
+ 'hyp+mask': "2026-12-10: 151/101 against the source's 11/0; fakematch",
+ 'hyp+maskB': "2026-12-10: 149/91 against the source's 11/0; fakematch",
+ 'hyp+a16': "2026-12-10: 146/89 against the source's 11/0; fakematch",
+ 'hyp+m16': "2026-12-10: 146/87 against the source's 11/0; fakematch",
+ 'hyp+x16': "2026-12-10: 146/89 against the source's 11/0; fakematch",
+ 'mask+maskB': "2026-12-10: 149/88 against the source's 11/0; fakematch",
+ 'mask+a16': "2026-12-10: 151/92 against the source's 11/0; fakematch",
+ 'mask+dya16': "2026-12-10: 142/92 against the source's 11/0; fakematch",
+ 'mask+m16': "2026-12-10: 149/95 against the source's 11/0; fakematch",
+ 'mask+x16': "2026-12-10: 146/86 against the source's 11/0; fakematch",
+ 'maskB+a16': "2026-12-10: 133/80 against the source's 11/0; fakematch",
+ 'maskB+dya16': "2026-12-10: 233/84 against the source's 11/0; fakematch",
+ 'maskB+m16': "2026-12-10: 143/89 against the source's 11/0; fakematch",
+ 'maskB+x16': "2026-12-10: 115/30 against the source's 11/0; fakematch",
+ 'a16+dya16': "2026-12-10: 240/91 against the source's 11/0; fakematch",
+ 'a16+m16': "2026-12-10: 144/89 against the source's 11/0; fakematch",
+ 'a16+x16': "2026-12-10: 130/78 against the source's 11/0; fakematch",
+ 'dya16+m16': "2026-12-10: 241/94 against the source's 11/0; fakematch",
+ 'dya16+x16': "2026-12-10: 233/82 against the source's 11/0; fakematch",
+ 'm16+x16': "2026-12-10: 140/87 against the source's 11/0; fakematch"}

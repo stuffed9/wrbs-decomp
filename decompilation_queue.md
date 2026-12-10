@@ -32,6 +32,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRiderStuntPose | BuildHandstandPose | 296 | struct | 67 |  | 0xFCC | 12 | 2026-12-08 | stuck |  |  | 296 (67 masked): elbow block scheduling; offX forwarding is probably the original's too |
 | wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | equiv | 0x2A0 | 8 | 2026-12-05 | stuck |  |  | registers only: the CSE temps of dx and e.x swap f28/f31; k * dx for x alone matches (fakematch) |
 | wrStream | AdpDecodeStereo | 5 | regs |  | equiv | 0x178 | 10 | 2026-12-06 | stuck |  |  | registers only (5): a print of header >> 4 gives header's missing neighbour and every saved register, but the right load is then an IR CSE temp (r0/r3 swap); see TODO |
-| waveBG | WaveBGDrawVariantA | 11 | regs |  | equiv | 0x1244 | 10 | 2026-12-08 | stuck |  |  | registers only, 11; --bands finds no renumbering: the original's interference graph differs |
+| waveBG | WaveBGDrawVariantA | 11 | regs |  | equiv | 0x1244 | 11 | 2026-12-10 | stuck |  |  | registers only, 11; dyA's value needs 4 fewer neighbours, which no first-pass input order of our graph gives: the original's block had another node before colouring |
 | waveBG | WaveBGUpdateLoadingScreen | 44 | regs |  | equiv | 0x72C | 9 | 2026-12-07 | stuck |  |  | registers only (44, 0): clamp temps, dy, ring angle; HalfHeight degree edit alone leaves 11 of 23 |
 | wave | UpdateJetSkiWake | 119 | regs |  | equiv | 0x1254 | 9 | 2026-12-07 | stuck |  |  | registers only; operand_flow lead was a scan artifact |

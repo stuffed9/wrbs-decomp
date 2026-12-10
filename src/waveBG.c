@@ -1859,21 +1859,22 @@ static inline void LoadWaveBGTexMtxs(Mtx scale, Mtx rot) {
 // TODO: every instruction and stack slot matches; 11 wrong lines, registers only: r9 and r10 swap between the
 // first row's dyA height difference and its hx load and mask byte. `m += offset; m = 15 - m;` in both rows
 // fixed the second row's mask add (13 before; in one row only 12, in neither with `15 - (m + offset)` 13).
-// `a = ...; dyA = a;` reuses `a` only because the original's registers and preheader order need dyA's integer
-// in a named local: `a` is read again in the block, so the IR doesn't propagate it into the conversion (155
-// wrong lines, 4 with registers masked, with `dyA = (...) >> 1;`: the pre-colouring code is the same, but one
-// named web fewer renumbers every value). Like `u` for ABS (17 without it), it is a guess at the original's
-// scratch ints; `m` for dyA's int gives the same 11. mwcc_explain: no declaration order gives the rest; `a`'s
-// value has degree 32 of 29 colours, so it is coloured early (second simplify pass) and takes r9; its annealing
-// gives every register with `a`'s value numbered as a temp just after the GX FIFO base and the mask byte's load
-// just after it, which no source order makes (every order of the row's statements: 11 or worse). No statement
-// order (mwcc_sched) or reversed decision (mwcc_whatif) helps. Also tried: dyA's int in a fresh local,
-// `u` or `t` (155-282: it propagates unless the variable is written again in the block; `u` for dyA and the
-// first alpha gives the same 13), ints for both rows (282+), s16 x/y/y1, a masks pointer, other mask sums,
-// `dyA = a * k` (30), `dyA = a;` moved down to the mask or k (same), dxA's int via `a` (22) or `m` (25).
-// mwcc_explain --bands (2026-12-08): no renumbering within the value bands gives every register (best leaves
-// 6 of 6 wrong r values), and no link set of up to 3 values fixes it, so the original's interference graph
-// differs (likely a value that is a named local in one and an expression in the other); not a declaration order.
+// `a = ...; dyA = a;` (reusing the alpha's `a`, like `m`, which gives the same 11) is likely not the original:
+// the plain `dyA = (...) >> 1;` is 155 wrong lines (4 masked, a preheader order from the registers), because
+// the plain value, with degree 32 of 29 colours, is coloured early in the second simplify pass by its high
+// number. The original's graph differs (2026-12-10, mwcc_explain --replay): dyA's value with 4 fewer neighbours
+// (any 4 of the mask and k temps it overlaps: `degree rA -4`) gives every register, as a named local or as a
+// temp numbered at its own `srawi`; so does the one extra edge to the zero of GXPosition3s16(x, 0, y). Both
+// need another first scheduling pass of the row's block: dyA's conversion before the k chain's MAX_ZERO, or the
+// zero's li before that conversion. The pass can't give either with our dependence graph: the replay of 5000
+// random legal input orders of the block (mwcc_schedmodel, XER and volatile orders kept) never does, since the
+// k chain is urgent from the mask load on and the conversion's height is 45 to its 51. So the original's block
+// had another node or edge before colouring (an instruction that a later pass removes, as ours removes the
+// alpha's u8 `rlwinm`), not another statement or declaration order.
+// Also tried: dyA's int in a fresh local, `u` or `t` (155-282), ints for both rows (282+), s16 x/y/y1 (95+),
+// a masks pointer, other mask sums and k spellings (`m = MAX_ZERO(m)`, `16 - MAX_ZERO(m)` in m: 11), k before
+// the slopes (180+), slope and mask-scale inline helpers (186+), `dyA = a * k` (30), dxA via `a` (22) or `m`
+// (25); mwcc_explain --bands: no renumbering within the value bands.
 void WaveBGDrawVariantA(void) {
     Mtx scale;
     Mtx rot;
