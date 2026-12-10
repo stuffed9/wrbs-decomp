@@ -48,5 +48,7 @@ extern u32 JsrtplusFileSize; // the size of Misc/jsrtplus.all
 extern u8 MenuJetSkiAlpha;
 extern u16 MenuJetSkiDrawnAfterPick;
 extern u16 MenuJetSkiPickPending[4];
+extern s32 CharacterSelection;
+extern s32 CharacterColor;
 
 #endif // WR_WRJETSKIDRAW_H

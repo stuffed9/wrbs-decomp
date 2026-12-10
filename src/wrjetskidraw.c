@@ -188,6 +188,9 @@ DVDFileInfo JsrtplusFileInfos[8]; // 0x2518
 
 // The bone of each lod 0 object, or -1 for the view matrix
 s8 JetSkiLod0ObjBoneIdx[5] = { -1, 10, 17, 18, 19 };
+// The character and the color that the menu jetski shows, or -1 before the first
+s32 CharacterSelection = -1;
+s32 CharacterColor = -1;
 
 // .sbss: all globals, which MWCC puts in reverse declaration order
 
