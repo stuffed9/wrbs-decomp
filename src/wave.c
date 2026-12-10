@@ -1572,44 +1572,31 @@ static inline f32 InvSqrtf(f32 x) {
     return 1.0f / sqrtf(x);
 }
 
-// fabricated: OSAlloc is a macro, but each call of an inline leaves a 4-byte slot that the original's frame has
-static inline void* WaveAlloc(u32 size) {
-    return OSAllocFromHeap(__OSCurrHeap, size);
+// fabricated: OSAlloc is a macro, but each call of an inline leaves a 4-byte slot that the original's frame has.
+// It takes a count and an element size, like calloc: with the byte size as its parameter, the five parameter
+// variables hold the products and push the OSPanic message's address out of r22 (39 wrong lines to 70).
+static inline void* WaveAlloc(s32 count, u32 size) {
+    return OSAllocFromHeap(__OSCurrHeap, count * size);
 }
 
-// TODO: registers differ (70 lines, 0 with registers masked): the saved registers of the WavePatchArray pointers,
-// numVerts, j, row, half * half and the hoisted address of the OSPanic message are in another order (the message
-// is in r22 in the original, coloured last, and in r30 in ours).
-// The numVerts print and the span loop counted with i took it from 77 to 70 together (74 and 80 alone);
-// print_probe.py found no second print on top of them.
-// No declaration order gives them (mwcc_explain.py), and rewrite_search found nothing. Its annealing search
-// wants half * half and the message's address numbered among the named locals; a local for half * half
-// at any declaration position is worse (77 to 79-80), and so was j declared before i (81 to 84, before the
-// chained row span stores). The span loop counted with col or ring instead of i, and
-// `dz = half - 1 - row` (before the change to i), were worse.
-// A fabricated inline for the inner loop's body (WavePatch* and j) gave the same code, and one for the whole
-// j loop 103 lines (message still coloured early). A WavePatch* local in the alloc loop or the vertex loop gave
-// the same code, in the loop of the current pointers 239.
-// The frame layout (sqrtf's y at 0x28 under rings, six 4-byte slots under it) needs the six inline result
-// temps of WaveAlloc and InvSqrtf; the 8 bytes above rings are unexplained.
-// mwcc_whatif: the only reversal that helps leaves the message's lis in the loop (43 lines, 4 masked, with i, j and
-// the pointers almost right), so the message's register comes from its loop-invariant hoist: in the original the
-// hoisted address is coloured last, as if it had another number or degree; no spelling found for that.
-// The hoist is the backend's (CodeMotion.c), which keeps the virtual register that codegen gave the address at the
-// call, so the original numbered it later: mwcc_explain --replay with it after the memset temps of the j loop puts
-// it in the first simplify pass and gives r22 (11 wrong registers to 8); with j numbered above i (as if declared
-// first) and the WavePatchArray base CSE above the dim * dim CSE too, 3 are left (half * half, half - 1, the
-// span loop's conversion constant). The string is at .data+0x108, so it is not a pooled address.
-// Tried: the test as `!(a != NULL && ...)` (same code), as a ternary or `||` expression statement (185, 221),
-// dim * dim written in the loops instead of numVerts (70 to 81-102), each with j declared before i.
+// TODO: registers differ in the span loop (10 lines, 0 with registers masked): half * half, the loop counter and
+// the conversion's 0x4330 are in r28, r24 and r22, where the original has r22, r28 and r24.
+// mwcc_explain: ours hoists half * half in the IR optimizer (an @ temp); numbered as a codegen temp of the loop
+// body (after i + 1, before the 0x4330) it gives every register, and the band search finds no renumbering that
+// keeps its kind, so the original's IR optimizer left it in the loop and the backend hoisted it. No spelling found
+// for that: the loop counted with row (11), j (10), col or ring (38, 45); half written as dim / 2; a halfSq local
+// (15); an inline Square() or a CircleHalfWidth() helper for the width (10, 12); dz written out, block-scope dz and
+// w, an f64 cast or an unprototyped sqrt_800118d0 (10); WavePatchRowSpan* locals for the stores (10 to 12).
+// The 8 bytes above rings are unexplained: a `WavePatchRowSpan* span = &WavePatchRowSpans[i];` for the span
+// loop's stores keeps a 4-byte slot there with the same code, but nothing was found for the other 4.
+// The frame needs the six inline result temps of WaveAlloc and InvSqrtf under sqrtf's y at 0x28.
 void WavePatchInit(s32 player, s32 numPatches) {
     u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     s8 rings[48][48];
     s32 dim;
     s32 size;
-    s32 numVerts;
-    s32 i;
     s32 j;
+    s32 i;
     s32 half;
     s32 row;
     s32 col;
@@ -1631,26 +1618,24 @@ void WavePatchInit(s32 player, s32 numPatches) {
         size = 24;
     }
     dim = size & ~3;
-    numVerts = dim * dim;
-    DEBUG_PRINT("WavePatchInit: %d verts per patch\n", (int)numVerts);
     for (i = 0; i < NumWavePatches; i++) {
         WavePatchArray[i].gridDim = dim;
-        WavePatchArray[i].numVerts = numVerts;
+        WavePatchArray[i].numVerts = dim * dim;
         for (j = 0; j < 2; j++) {
             if (WavePatchArray[i].vertsBuf[j] == NULL) {
-                WavePatchArray[i].vertsBuf[j] = WaveAlloc(WavePatchArray[i].numVerts * sizeof(Vec));
+                WavePatchArray[i].vertsBuf[j] = WaveAlloc(WavePatchArray[i].numVerts, sizeof(Vec));
             }
             if (WavePatchArray[i].nbtBuf[j] == NULL) {
-                WavePatchArray[i].nbtBuf[j] = WaveAlloc(WavePatchArray[i].numVerts * sizeof(Vec) * 3);
+                WavePatchArray[i].nbtBuf[j] = WaveAlloc(WavePatchArray[i].numVerts, sizeof(Vec) * 3);
             }
             if (WavePatchArray[i].texBuf[j][0] == NULL) {
-                WavePatchArray[i].texBuf[j][0] = WaveAlloc(WavePatchArray[i].numVerts * sizeof(f32) * 2);
+                WavePatchArray[i].texBuf[j][0] = WaveAlloc(WavePatchArray[i].numVerts, sizeof(f32) * 2);
             }
             if (WavePatchArray[i].texBuf[j][1] == NULL) {
-                WavePatchArray[i].texBuf[j][1] = WaveAlloc(WavePatchArray[i].numVerts * sizeof(f32) * 2);
+                WavePatchArray[i].texBuf[j][1] = WaveAlloc(WavePatchArray[i].numVerts, sizeof(f32) * 2);
             }
             if (WavePatchArray[i].colorsBuf[j] == NULL) {
-                WavePatchArray[i].colorsBuf[j] = WaveAlloc(WavePatchArray[i].numVerts * sizeof(u32));
+                WavePatchArray[i].colorsBuf[j] = WaveAlloc(WavePatchArray[i].numVerts, sizeof(u32));
             }
             if (WavePatchArray[i].vertsBuf[j] == NULL || WavePatchArray[i].nbtBuf[j] == NULL ||
                 WavePatchArray[i].texBuf[j][0] == NULL || WavePatchArray[i].texBuf[j][1] == NULL ||
@@ -1668,7 +1653,7 @@ void WavePatchInit(s32 player, s32 numPatches) {
         WavePatchArray[i].charaZ_64 = 0;
         WavePatchArray[i].charaX_64 = 0;
         WavePatchArray[i].gridDim = dim;
-        WavePatchArray[i].numVerts = numVerts;
+        WavePatchArray[i].numVerts = dim * dim;
         WavePatchArray[i].vertsCur = WavePatchArray[i].vertsBuf[0];
         WavePatchArray[i].nbtCur = WavePatchArray[i].nbtBuf[0];
         WavePatchArray[i].tex0Cur = WavePatchArray[i].texBuf[0][0];

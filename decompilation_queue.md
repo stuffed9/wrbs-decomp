@@ -8,13 +8,14 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-23 functions: 2 open, 2 improved, 19 stuck, 0 data-blocked.
+23 functions: 2 open, 3 improved, 18 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | wrRider | SolveHandlebarPoleJointsMaybe | 66 | regs |  | differs | 0x534 | 11 | 2026-12-08 | open |  | ReseedHullIfMisoriented fix: per-component locals loaded before the test chain, read in several blocks (scheduling-spellings.md) | fresh rewrite converged (72/7); perp split =/-= is EQUIVALENT 65/0 but a fakematch: perp not propagated into the test |
 | wrAnimData | BuildHoldOnPose | 99 | regs |  | equiv | 0x2048 | 11 | 2026-12-08 | open |  | BuildFallenPose replays (2026-12-09): anim and skeleton numbered after the lookup's mulli give every register; same lookup cause | registers only, 99 masked; --bands: anim needs a temp's live range, floats 16 of 51 wrong at best |
 | wrRiderPose | BuildRegularPose | 63 | struct | 42 |  | 0x319C | 11 | 2026-12-09 | improved |  |  | 154 to 80 (63 symbol-masked): spring block's first scheduling pick (dx sum before dz product); see TODO |
+| wave | WavePatchInit | 10 | regs |  | equiv | 0x948 | 11 | 2026-12-10 | improved |  |  | registers only (10, 0 masked): span loop's half * half is an IR-hoisted temp where the original's backend hoists it; no spelling |
 | wrAudioVisualizer | FFTStereo | 62 | regs |  | equiv | 0x284 | 9 | 2026-12-09 | improved |  |  | 66 to 62: frame and instructions match (nested swap inline); float colouring order of w.re/w.im left |
 | wrAnimData | BuildFallenPose | 150 | struct | 2 |  | 0x2500 | 9 | 2026-12-09 | stuck |  |  | registers only: skeleton must start after the lookup's mulli; replays in TODO; likely shares BuildHoldOnPose's cause |
 | wrEffects | UpdateJetSkiNozzleJet | 104 | struct | 2 |  | 0x8A0 | 12 | 2026-12-09 | stuck |  |  | registers only: original colouring valid on our graph, colour order differs (spread, p0.x); colours-loop frame lead in TODO |
@@ -33,5 +34,4 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStream | AdpDecodeStereo | 5 | regs |  | equiv | 0x178 | 10 | 2026-12-06 | stuck |  |  | registers only (5): a print of header >> 4 gives header's missing neighbour and every saved register, but the right load is then an IR CSE temp (r0/r3 swap); see TODO |
 | waveBG | WaveBGDrawVariantA | 11 | regs |  | equiv | 0x1244 | 10 | 2026-12-08 | stuck |  |  | registers only, 11; --bands finds no renumbering: the original's interference graph differs |
 | waveBG | WaveBGUpdateLoadingScreen | 44 | regs |  | equiv | 0x72C | 9 | 2026-12-07 | stuck |  |  | registers only (44, 0): clamp temps, dy, ring angle; HalfHeight degree edit alone leaves 11 of 23 |
-| wave | WavePatchInit | 70 | regs |  | equiv | 0x948 | 10 | 2026-12-06 | stuck |  |  | registers only (70, 0 masked): backend-hoisted OSPanic address must be numbered after the j loop's memsets, plus j above i; no spelling |
 | wave | UpdateJetSkiWake | 119 | regs |  | equiv | 0x1254 | 9 | 2026-12-07 | stuck |  |  | registers only; operand_flow lead was a scan artifact |
