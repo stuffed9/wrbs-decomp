@@ -391,13 +391,20 @@ static inline f32 LenSq(f32 x, f32 y, f32 z) {
     return x * x + y * y + z * z;
 }
 
-// TODO: nonmatching, 63 wrong lines (42 with registers masked), all but one in the pelvis spring's block after
+// TODO: nonmatching, 53 wrong lines (22 with registers masked), all but one in the pelvis spring's block after
 // ApplyRiderBobMaybe: its registers, and the order that the second scheduling gives with them (mwcc_sched.py: with
-// the original's registers our first scheduling becomes the original's order). mwcc_whatif.py: the original's
-// first scheduling issues dx's sum `0.1f * sx + 0.9f * rel.x` before dz's `0.9f * rel.z` product, which ours
-// picks first by height (49, 24 masked); no source change found does that, nor any of the 90 orders of dx..rel.z.
-// The graph edits say that in the original the 0.1f constant and 0.1f * sx don't live beside follow or the
-// rest length's partial sum, and the declaration order search finds nothing.
+// the original's registers our first scheduling becomes the original's order).
+// 2026-12-10, from 63 (42): the x and z blends written back into sx and sz before dx..dz (53, 22; all six
+// expression trees as the original's, tree_diff.py). Blending sy into itself too gave 59 (34), and with sy first
+// 46 to 48 but more lines out of place (40, 47); dropping rel for the x and z offsets gave 51 (34) only with y
+// dropped too, which swaps `rel.y * (1.0f - follow)`. Writing the blends as `0.9f * rel.x + 0.1f * sx` gave 28
+// (18) but swaps both adds against the original's trees, so the original issues the 0.1f products first.
+// A Mix(a, b, t) inline for the three blends, the target position in s, rel or d, and compound forms of the
+// blends were all worse; of 4000 sampled orders of follow..dz none beats this source on both counts.
+// mwcc_whatif.py now: the original's first scheduling issues rel.z's subtraction before the 0.9f load, which ours
+// picks first by its two dependents (46, 37 masked), and the second issues the 1.0f load before follow (52, 20).
+// The graph edits say that in the original follow and 0.1f * sx don't live at the same time, nor the 0.1f
+// constant and the rest length's partial sum; no declaration order, creation order or single edit gives them.
 // The other line: `addi r3, r24, 0x0` where the original has `mr` before the call: ours puts the copy next to the
 // character index's rlwinm in the first scheduling (see "addi rX, rY, 0 vs mr" in
 // docs/matching/regalloc-parameters.md); rest before gain and invStiffness is the best of all 11340 orders there.
@@ -639,9 +646,11 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     rel.x = slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x;
     rel.y = slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y;
     rel.z = slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z;
-    dx = (pelvisJoint->x + (0.1f * sx + 0.9f * rel.x)) - prevX;
+    sx = 0.1f * sx + 0.9f * rel.x;
+    sz = 0.1f * sz + 0.9f * rel.z;
+    dx = (pelvisJoint->x + sx) - prevX;
     dy = (pelvisJoint->y + (sy * follow + rel.y * (1.0f - follow))) - prevY;
-    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * rel.z)) - prevZ;
+    dz = (pelvisJoint->z + sz) - prevZ;
     rel.x = (prevX + dx) - 0.5 * (leftFoot->pos.x + rightFoot->pos.x);
     rel.y = (prevY + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);
     rel.z = (prevZ + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);

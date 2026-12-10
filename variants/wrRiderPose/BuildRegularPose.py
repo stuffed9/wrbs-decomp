@@ -5289,7 +5289,88 @@ VARIANTS = {'dz before savedExtraBlend': [('    f32 dx;\n    f32 dy;\n    f32 dz
                                     '    f32 gripSideX;\n'
                                     '    f32 gripSideY;\n'
                                     '    f32 gripSideZ;\n')],
- 'keep before prevX': [('    f32 keep;\n', ''), ('    f32 prevX;\n', '    f32 keep;\n    f32 prevX;\n')]}
+ 'keep before prevX': [('    f32 keep;\n', ''), ('    f32 prevX;\n', '    f32 keep;\n    f32 prevX;\n')],
+ 'blends inline (2026-12-09 source)': [('    sx = 0.1f * sx + 0.9f * rel.x;\n'
+                                        '    sz = 0.1f * sz + 0.9f * rel.z;\n'
+                                        '    dx = (pelvisJoint->x + sx) - prevX;\n'
+                                        '    dy = (pelvisJoint->y + (sy * follow + rel.y * (1.0f - follow))) - prevY;\n'
+                                        '    dz = (pelvisJoint->z + sz) - prevZ;\n',
+                                        '    dx = (pelvisJoint->x + (0.1f * sx + 0.9f * rel.x)) - prevX;\n'
+                                        '    dy = (pelvisJoint->y + (sy * follow + rel.y * (1.0f - follow))) - prevY;\n'
+                                        '    dz = (pelvisJoint->z + (0.1f * sz + 0.9f * rel.z)) - prevZ;\n')],
+ 'sy blended in place too': [('    sx = 0.1f * sx + 0.9f * rel.x;\n'
+                              '    sz = 0.1f * sz + 0.9f * rel.z;\n'
+                              '    dx = (pelvisJoint->x + sx) - prevX;\n'
+                              '    dy = (pelvisJoint->y + (sy * follow + rel.y * (1.0f - follow))) - prevY;\n'
+                              '    dz = (pelvisJoint->z + sz) - prevZ;\n',
+                              '    sx = 0.1f * sx + 0.9f * rel.x;\n'
+                              '    sy = sy * follow + rel.y * (1.0f - follow);\n'
+                              '    sz = 0.1f * sz + 0.9f * rel.z;\n'
+                              '    dx = (pelvisJoint->x + sx) - prevX;\n'
+                              '    dy = (pelvisJoint->y + sy) - prevY;\n'
+                              '    dz = (pelvisJoint->z + sz) - prevZ;\n')],
+ 'sy blended in place first': [('    sx = 0.1f * sx + 0.9f * rel.x;\n'
+                                '    sz = 0.1f * sz + 0.9f * rel.z;\n'
+                                '    dx = (pelvisJoint->x + sx) - prevX;\n'
+                                '    dy = (pelvisJoint->y + (sy * follow + rel.y * (1.0f - follow))) - prevY;\n'
+                                '    dz = (pelvisJoint->z + sz) - prevZ;\n',
+                                '    sy = sy * follow + rel.y * (1.0f - follow);\n'
+                                '    sx = 0.1f * sx + 0.9f * rel.x;\n'
+                                '    sz = 0.1f * sz + 0.9f * rel.z;\n'
+                                '    dx = (pelvisJoint->x + sx) - prevX;\n'
+                                '    dy = (pelvisJoint->y + sy) - prevY;\n'
+                                '    dz = (pelvisJoint->z + sz) - prevZ;\n')],
+ 'sy blended in place, y x z': [('    sx = 0.1f * sx + 0.9f * rel.x;\n'
+                                 '    sz = 0.1f * sz + 0.9f * rel.z;\n'
+                                 '    dx = (pelvisJoint->x + sx) - prevX;\n'
+                                 '    dy = (pelvisJoint->y + (sy * follow + rel.y * (1.0f - follow))) - prevY;\n'
+                                 '    dz = (pelvisJoint->z + sz) - prevZ;\n',
+                                 '    sy = sy * follow + rel.y * (1.0f - follow);\n'
+                                 '    sz = 0.1f * sz + 0.9f * rel.z;\n'
+                                 '    sx = 0.1f * sx + 0.9f * rel.x;\n'
+                                 '    dx = (pelvisJoint->x + sx) - prevX;\n'
+                                 '    dy = (pelvisJoint->y + sy) - prevY;\n'
+                                 '    dz = (pelvisJoint->z + sz) - prevZ;\n')],
+ 'blends with rel first': [('    sx = 0.1f * sx + 0.9f * rel.x;\n', '    sx = 0.9f * rel.x + 0.1f * sx;\n'),
+                           ('    sz = 0.1f * sz + 0.9f * rel.z;\n', '    sz = 0.9f * rel.z + 0.1f * sz;\n')],
+ 'sz first': [('    sx = 0.1f * sx + 0.9f * rel.x;\n    sz = 0.1f * sz + 0.9f * rel.z;\n',
+               '    sz = 0.1f * sz + 0.9f * rel.z;\n    sx = 0.1f * sx + 0.9f * rel.x;\n')],
+ 'blends as *= then +=': [('    sx = 0.1f * sx + 0.9f * rel.x;\n', '    sx *= 0.1f;\n    sx += 0.9f * rel.x;\n'),
+                          ('    sz = 0.1f * sz + 0.9f * rel.z;\n', '    sz *= 0.1f;\n    sz += 0.9f * rel.z;\n')],
+ 'blends as = then +=': [('    sx = 0.1f * sx + 0.9f * rel.x;\n', '    sx = 0.1f * sx;\n    sx += 0.9f * rel.x;\n'),
+                         ('    sz = 0.1f * sz + 0.9f * rel.z;\n', '    sz = 0.1f * sz;\n    sz += 0.9f * rel.z;\n')],
+ 'Mix inline for x, y, z': [('// fabricated: the squared length',
+                             'static inline f32 Mix(f32 a, f32 b, f32 t) {\n'
+                             '    return a * t + b * (1.0f - t);\n'
+                             '}\n'
+                             '\n'
+                             '// fabricated: the squared length'),
+                            ('    sx = 0.1f * sx + 0.9f * rel.x;\n'
+                             '    sz = 0.1f * sz + 0.9f * rel.z;\n'
+                             '    dx = (pelvisJoint->x + sx) - prevX;\n'
+                             '    dy = (pelvisJoint->y + (sy * follow + rel.y * (1.0f - follow))) - prevY;\n'
+                             '    dz = (pelvisJoint->z + sz) - prevZ;\n',
+                             '    dx = (pelvisJoint->x + Mix(sx, rel.x, 0.1f)) - prevX;\n'
+                             '    dy = (pelvisJoint->y + Mix(sy, rel.y, follow)) - prevY;\n'
+                             '    dz = (pelvisJoint->z + Mix(sz, rel.z, 0.1f)) - prevZ;\n')],
+ 'target position in s': [('    sx = 0.1f * sx + 0.9f * rel.x;\n'
+                           '    sz = 0.1f * sz + 0.9f * rel.z;\n'
+                           '    dx = (pelvisJoint->x + sx) - prevX;\n'
+                           '    dy = (pelvisJoint->y + (sy * follow + rel.y * (1.0f - follow))) - prevY;\n'
+                           '    dz = (pelvisJoint->z + sz) - prevZ;\n',
+                           '    sx = pelvisJoint->x + (0.1f * sx + 0.9f * rel.x);\n'
+                           '    sz = pelvisJoint->z + (0.1f * sz + 0.9f * rel.z);\n'
+                           '    dx = sx - prevX;\n'
+                           '    dy = (pelvisJoint->y + (sy * follow + rel.y * (1.0f - follow))) - prevY;\n'
+                           '    dz = sz - prevZ;\n')],
+ 's += joint': [('    dx = (pelvisJoint->x + sx) - prevX;\n'
+                 '    dy = (pelvisJoint->y + (sy * follow + rel.y * (1.0f - follow))) - prevY;\n'
+                 '    dz = (pelvisJoint->z + sz) - prevZ;\n',
+                 '    sx += pelvisJoint->x;\n'
+                 '    sz += pelvisJoint->z;\n'
+                 '    dx = sx - prevX;\n'
+                 '    dy = (pelvisJoint->y + (sy * follow + rel.y * (1.0f - follow))) - prevY;\n'
+                 '    dz = sz - prevZ;\n')]}
 
 TRIED = {'dz before savedExtraBlend': "2026-12-04: 233/52 against the source's 244/52; seeded from an earlier agent's scratch "
                               'file',
@@ -5609,4 +5690,26 @@ TRIED = {'dz before savedExtraBlend': "2026-12-04: 233/52 against the source's 2
  'pelvis offset in rx ry rz': "2026-12-09: 63/42 against the source's 63/42; 2026-12-09, on the 63-line source",
  'pelvis offset written out': "2026-12-09: 65/39 against the source's 63/42; 2026-12-09, on the 63-line source",
  'grip side declared after grip': "2026-12-09: 75/42 against the source's 63/42; 2026-12-09, on the 63-line source",
- 'keep before prevX': "2026-12-09: 67/42 against the source's 63/42; 2026-12-09, on the 63-line source"}
+ 'keep before prevX': "2026-12-09: 67/42 against the source's 63/42; 2026-12-09, on the 63-line source",
+ 'blends inline (2026-12-09 source)': "2026-12-10: 63/42 against the source's 53/22; 2026-12-10, on the 53-line source "
+                                      '(x and z blended into sx, sz)',
+ 'sy blended in place too': "2026-12-10: 59/34 against the source's 53/22; 2026-12-10, on the 53-line source (x and z "
+                            'blended into sx, sz)',
+ 'sy blended in place first': "2026-12-10: 48/47 against the source's 53/22; 2026-12-10, on the 53-line source (x and "
+                              'z blended into sx, sz)',
+ 'sy blended in place, y x z': "2026-12-10: 46/40 against the source's 53/22; 2026-12-10, on the 53-line source (x and "
+                               'z blended into sx, sz)',
+ 'blends with rel first': "2026-12-10: 58/35 against the source's 53/22; 2026-12-10, on the 53-line source (x and z "
+                          'blended into sx, sz)',
+ 'sz first': "2026-12-10: 61/36 against the source's 53/22; 2026-12-10, on the 53-line source (x and z blended into "
+             'sx, sz)',
+ 'blends as *= then +=': "2026-12-10: 53/36 against the source's 53/22; 2026-12-10, on the 53-line source (x and z "
+                         'blended into sx, sz)',
+ 'blends as = then +=': "2026-12-10: 61/46 against the source's 53/22; 2026-12-10, on the 53-line source (x and z "
+                        'blended into sx, sz)',
+ 'Mix inline for x, y, z': "2026-12-10: 463/373 against the source's 53/22; 2026-12-10, on the 53-line source (x and z "
+                           'blended into sx, sz)',
+ 'target position in s': "2026-12-10: 66/46 against the source's 53/22; 2026-12-10, on the 53-line source (x and z "
+                         'blended into sx, sz)',
+ 's += joint': "2026-12-10: 62/40 against the source's 53/22; 2026-12-10, on the 53-line source (x and z blended into "
+               'sx, sz)'}
