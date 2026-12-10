@@ -579,55 +579,33 @@ void InitCourseOutBuoyArray(void) {
     BuildCourseOutBuoyGrid();
 }
 
-// TODO: 51 lines, 5 with registers masked: the original computes `def` before `buoy`, and the rest is registers.
-// The original kept `difficulty` and `course` as named locals declared after `reversed` (numbered below it, so all
-// three outlast the first simplify pass and are coloured first: reversed r0, difficulty r3, course r4). Ours
-// propagates both globals' loads into the `def` initializer (its only read in the first block), the CSE then turns
-// them into IR temps numbered above `reversed`, and those are coloured after the loop's temps. The fakematch
-// `def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];` with the declarations in the
-// order def, buoy, reversed, difficulty, course gives every register (9 lines, only the `def`/`buoy` schedule left;
-// mwcc_whatif: the first scheduler's pick of the `buoy` mulli before the `def` add, by height).
-// Wanted: a natural spelling that reads each global once, with a second read of the local in the first block or
-// none (docs/matching/copies-and-coalescing.md). Tried and propagated anyway: separate assignments in every order,
-// s16/int/s32 locals, `def` from the globals with the locals assigned after, an empty `if`, `while (0)`, a label,
-// `(void)difficulty`, PAD_STACK between, an inline helper (worse), a dead array store (stays in the code), a comma.
-// Tried before: every declaration order, rewrite_search, the globals read in the switch (54 to 59), a row pointer,
-// 3 minutes of permuter, `type` at function scope, a for loop with `continue` (48, buoy first), an index loop (53).
-// A dead local read from either or both in the first block (in PAD_STACK(8)'s place, same frame) leaves 51: it
-// only delays the propagation to the second IR pass, and the original never propagates them.
-// A DEBUG_PRINT of def->type after PAD_STACK gives the original's def/buoy schedule (51, 0 with registers masked),
-// but with the nested-assignment fakematch it is still 9 lines, 5 masked: it doesn't combine, so not kept.
-// print_probe's best, CourseOutBuoysByDifficulty[course], gives 50; prints of the globals give 51.
-// 2026-12-07: the propagation is IroPropagate_PropagateExpressions: it skips only an assignment whose value is used,
-// a right side with a call or volatile read, or a local read more than once in the block. Still 51: s32/long/int
-// in every order, `register`, the whole body as an inline helper taking (course, difficulty) (59), for(;;) with a
-// break (59), a guarded do-while (64), `reversed` read in case 3 (58). The permuter's 280 reads def[0] every time
-// (wrong code). Two dead prints, DEBUG_PRINT of def->type after PAD_STACK plus `(s32)def->x / 2` (or
-// `(s32)NumCourseOutBuoys / 2`) at the top of the loop, give 9 lines, 0 masked: left is reversed/difficulty/course
-// rotated (r4/r0/r3 for r0/r3/r4); no declaration order fixes it, and mwcc_explain wants `reversed` numbered after
-// the difficulty CSE. Not kept: neither value means anything.
-// 2026-12-10: the def/buoy order comes from a self-copy: `&CourseOutBuoys[NumCourseOutBuoys]` leaves `mr buoy, buoy`
-// in the first scheduling run, which makes buoy's chain one taller than def's, so its `mulli` goes first.
-// `buoy = CourseOutBuoys; buoy += NumCourseOutBuoys;` has no copy and gives the original's order (50, 0 masked; with
-// the nested assignments 5, only the CourseOutBuoys base and the count's registers swapped, as the original computes
-// the count first), but ByType5 and OuterRed match only with the index form, so here the original more likely has a
-// taller def chain. `#pragma opt_propagation off` (or opt_common_subs off) on this function gives the same 9 as the
-// nested assignments; on the whole file it leaves 18 (13) of its 30 functions matching.
-// Replaying the colouring, difficulty and course must be coloured right after `reversed`: named locals declared
-// after it, or values numbered after every other one (`--replay "move r38 after r70; move r39 after r38"` gives all
-// but the 4 of the schedule); no numbering in between works.
-// The 8 frame bytes need not be a pad: a local that propagation empties keeps its slot. `s16 n = NumCourseOutBuoys;`
-// or a row pointer in PAD_STACK's place give 51 too (ByType5 matches with `s16 course = CourseId;` in place of its
-// PAD_STACK(8)), as do the params of an inline GetCourseOutBuoyDefs(course, difficulty), or course and difficulty
-// used only by def with the switch testing the globals (whose loads value numbering takes from def's).
-// Also 51 or worse: a flat `[course * 3 + difficulty]` index, prints of the table entry with int/s32 locals; an
-// inline with s16 params called with int locals keeps the locals named (21 with the def->type print) but adds two extsh.
+// TODO: fakematch, kept to match (user's decision, 2026-12-10): the nested assignments in `def`'s index. 6 lines, 5
+// masked by symbol names, 0 with registers masked: only the `CourseOutBuoys` base and the count swap r5/r6.
+// The nested assignments keep `difficulty` and `course` as named locals, as in the original (separate statements
+// propagate them into the index, and their CSE temps are coloured after the loop's: 51 lines). The plain spelling
+// would be `s16 difficulty = CourseDifficulty; s16 course = CourseId;` and `def = ...[course][difficulty];`.
+// The two-step `buoy` has no self-copy, so `def`'s add is scheduled before `buoy`'s mulli as in the original, but
+// the base's lis/addi are created before the count's lha/mulli, the reverse of the original (mwcc_explain: moving
+// the lis after the mulli gives every register). `&CourseOutBuoys[NumCourseOutBuoys]` (as in ByType5 and
+// OuterRed) creates them in the original's order and gives every register (9 lines, 5 masked), but code generation
+// adds `mr buoy, buoy` after the address add (generate_assignment), which makes the mulli's chain taller than def's
+// add (height 5 against 4), so the first scheduling run issues the mulli first (mwcc_whatif: reversing that one pick
+// matches). For the original's order, def's chain must be as tall: a load gets no such copy, and casts,
+// `&def[0]`, `&*`, int/s32 locals, a def initializer, every statement and declaration order don't help;
+// `buoy = CourseOutBuoys + NumCourseOutBuoys`, `NumCourseOutBuoys + buoy`, `&buoy[n]` and `(int)` casts compile
+// the same as one of the two forms. The earlier attempts (dead prints, pragmas, helpers, loop forms) are in the
+// ledger, variants/wrSetCourse/AddCourseOutBuoys_ByDifficulty.py.
 void AddCourseOutBuoys_ByDifficulty(void) {
-    s16 difficulty = CourseDifficulty;
-    s16 course = CourseId;
-    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];
-    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];
-    s16 reversed = UnusedReverseDirectionFlagMaybe;
+    CourseOutBuoyDef* def;
+    CourseOutBuoy* buoy;
+    s16 reversed;
+    s16 difficulty;
+    s16 course;
+
+    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];
+    buoy = CourseOutBuoys;
+    buoy += NumCourseOutBuoys;
+    reversed = UnusedReverseDirectionFlagMaybe;
 
     PAD_STACK(8);
 

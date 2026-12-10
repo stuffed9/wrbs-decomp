@@ -2124,7 +2124,86 @@ VARIANTS = {'locals for def, globals in loop': [('            if (difficulty < 1
           '    CourseOutBuoyDef** row = CourseOutBuoysByDifficulty[course];\n'
           '    CourseOutBuoyDef* def = row[difficulty];\n'
           '    CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];\n'
-          '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n')]}
+          '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n')],
+ 'plus one stmt': [('    buoy = CourseOutBuoys;\n    buoy += NumCourseOutBuoys;\n',
+                    '    buoy = CourseOutBuoys + NumCourseOutBuoys;\n')],
+ 'plus reversed': [('    buoy = CourseOutBuoys;\n    buoy += NumCourseOutBuoys;\n',
+                    '    buoy = NumCourseOutBuoys + CourseOutBuoys;\n')],
+ 'index': [('    buoy = CourseOutBuoys;\n    buoy += NumCourseOutBuoys;\n',
+            '    buoy = &CourseOutBuoys[NumCourseOutBuoys];\n')],
+ 'buoy before def': [('    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];\n'
+                      '    buoy = CourseOutBuoys;\n'
+                      '    buoy += NumCourseOutBuoys;\n',
+                      '    buoy = CourseOutBuoys;\n'
+                      '    buoy += NumCourseOutBuoys;\n'
+                      '    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];\n')],
+ 'reversed before buoy': [('    buoy = CourseOutBuoys;\n'
+                           '    buoy += NumCourseOutBuoys;\n'
+                           '    reversed = UnusedReverseDirectionFlagMaybe;\n',
+                           '    reversed = UnusedReverseDirectionFlagMaybe;\n'
+                           '    buoy = CourseOutBuoys;\n'
+                           '    buoy += NumCourseOutBuoys;\n')],
+ 'reversed first': [('    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];\n'
+                     '    buoy = CourseOutBuoys;\n'
+                     '    buoy += NumCourseOutBuoys;\n'
+                     '    reversed = UnusedReverseDirectionFlagMaybe;\n',
+                     '    reversed = UnusedReverseDirectionFlagMaybe;\n'
+                     '    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];\n'
+                     '    buoy = CourseOutBuoys;\n'
+                     '    buoy += NumCourseOutBuoys;\n')],
+ 'buoy first, reversed first': [('    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = '
+                                 'CourseDifficulty];\n'
+                                 '    buoy = CourseOutBuoys;\n'
+                                 '    buoy += NumCourseOutBuoys;\n'
+                                 '    reversed = UnusedReverseDirectionFlagMaybe;\n',
+                                 '    reversed = UnusedReverseDirectionFlagMaybe;\n'
+                                 '    buoy = CourseOutBuoys;\n'
+                                 '    buoy += NumCourseOutBuoys;\n'
+                                 '    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = '
+                                 'CourseDifficulty];\n')],
+ 'buoy split around def': [('    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];\n'
+                            '    buoy = CourseOutBuoys;\n'
+                            '    buoy += NumCourseOutBuoys;\n',
+                            '    buoy = CourseOutBuoys;\n'
+                            '    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];\n'
+                            '    buoy += NumCourseOutBuoys;\n')],
+ 'buoy split, reversed': [('    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];\n'
+                           '    buoy = CourseOutBuoys;\n'
+                           '    buoy += NumCourseOutBuoys;\n'
+                           '    reversed = UnusedReverseDirectionFlagMaybe;\n',
+                           '    buoy = CourseOutBuoys;\n'
+                           '    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];\n'
+                           '    reversed = UnusedReverseDirectionFlagMaybe;\n'
+                           '    buoy += NumCourseOutBuoys;\n')],
+ 'index+0': [('    buoy = CourseOutBuoys;\n    buoy += NumCourseOutBuoys;\n',
+              '    buoy = &CourseOutBuoys[0];\n    buoy += NumCourseOutBuoys;\n')],
+ 'n + buoy': [('    buoy += NumCourseOutBuoys;\n', '    buoy = NumCourseOutBuoys + buoy;\n')],
+ 'buoy + n': [('    buoy += NumCourseOutBuoys;\n', '    buoy = buoy + NumCourseOutBuoys;\n')],
+ '&buoy[n]': [('    buoy += NumCourseOutBuoys;\n', '    buoy = &buoy[NumCourseOutBuoys];\n')],
+ '+= (int)': [('    buoy += NumCourseOutBuoys;\n', '    buoy += (int)NumCourseOutBuoys;\n')],
+ '+= (s32)': [('    buoy += NumCourseOutBuoys;\n', '    buoy += (s32)NumCourseOutBuoys;\n')],
+ 'n + buoy (int)': [('    buoy += NumCourseOutBuoys;\n', '    buoy = (int)NumCourseOutBuoys + buoy;\n')],
+ 'cast': [('    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];\n',
+           '    def = (CourseOutBuoyDef*)CourseOutBuoysByDifficulty[course = CourseId][difficulty = '
+           'CourseDifficulty];\n')],
+ '&def[0]': [('    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];\n',
+              '    def = &CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty][0];\n')],
+ '&*': [('    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];\n',
+         '    def = &*CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];\n')],
+ 'def init': [('    CourseOutBuoyDef* def;\n'
+               '    CourseOutBuoy* buoy;\n'
+               '    s16 reversed;\n'
+               '    s16 difficulty;\n'
+               '    s16 course;\n'
+               '\n'
+               '    def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];\n',
+               '    s16 difficulty;\n'
+               '    s16 course;\n'
+               '    CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = '
+               'CourseDifficulty];\n'
+               '    CourseOutBuoy* buoy;\n'
+               '    s16 reversed;\n'
+               '\n')]}
 
 TRIED = {'locals for def, globals in loop': "2026-12-04: 56/16 against the source's 51/5; seeded from an earlier agent's "
                                     'scratch file',
@@ -2219,4 +2298,33 @@ TRIED = {'locals for def, globals in loop': "2026-12-04: 56/16 against the sourc
  'pragma two': "2026-12-10: 5/0 against the source's 51/5; fakematch",
  'fm two': "2026-12-10: 5/0 against the source's 51/5; fakematch",
  'n local': "2026-12-10: 51/5 against the source's 51/5",
- 'row': "2026-12-10: 51/5 against the source's 51/5"}
+ 'row': "2026-12-10: 51/5 against the source's 51/5",
+ 'plus one stmt': "2026-12-10: 9/5 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step "
+                  'buoy)',
+ 'plus reversed': "2026-12-10: 9/5 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step "
+                  'buoy)',
+ 'index': "2026-12-10: 9/5 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step buoy)",
+ 'buoy before def': "2026-12-10: 24/5 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step "
+                    'buoy)',
+ 'reversed before buoy': "2026-12-10: 5/0 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, "
+                         'two-step buoy)',
+ 'reversed first': "2026-12-10: 5/0 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step "
+                   'buoy)',
+ 'buoy first, reversed first': "2026-12-10: 24/5 against the source's 5/0; 2026-12-10, on option 1 (nested "
+                               'assignments, two-step buoy)',
+ 'buoy split around def': "2026-12-10: 25/10 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, "
+                          'two-step buoy)',
+ 'buoy split, reversed': "2026-12-10: 25/10 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, "
+                         'two-step buoy)',
+ 'index+0': "2026-12-10: 5/0 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step buoy)",
+ 'n + buoy': "2026-12-10: 5/0 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step buoy)",
+ 'buoy + n': "2026-12-10: 5/0 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step buoy)",
+ '&buoy[n]': "2026-12-10: 5/0 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step buoy)",
+ '+= (int)': "2026-12-10: 5/0 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step buoy)",
+ '+= (s32)': "2026-12-10: 5/0 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step buoy)",
+ 'n + buoy (int)': "2026-12-10: 5/0 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step "
+                   'buoy)',
+ 'cast': "2026-12-10: 5/0 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step buoy)",
+ '&def[0]': "2026-12-10: 5/0 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step buoy)",
+ '&*': "2026-12-10: 5/0 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step buoy)",
+ 'def init': "2026-12-10: 50/0 against the source's 5/0; 2026-12-10, on option 1 (nested assignments, two-step buoy)"}
