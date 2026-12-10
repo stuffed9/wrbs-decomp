@@ -2689,6 +2689,14 @@ s32 PollAsyncTexPaletteLoadsMaybe_80011350(void) {
 // Also the same or worse: locals for i / 32, i % 32 (same code), x or width / 8 (also as a helper parameter), a
 // helper that also allocates and frees, size > i, ++i, a u8 local for tmp[i], a void* tmp, a u16 or u32 width, data
 // fetched before width, width * row, the row term distributed and a src pointer walked with *src++.
+// 2026-12-10: a compiler patched to generate the store's address before its value gives the original's instructions
+// exactly (0 masked) but still 304 wrong lines: i stays coloured fifth (r3). So the graph differs beyond the load's
+// order: after the first simplify scan i has 30 neighbours, and 28 or fewer would let it leave in the second scan,
+// after the temps (replay "degree r33 -2" gives i r25, 116 still wrong).
+// A one-byte struct copy ((Texel*)data)[...] = ((Texel*)tmp)[i] loads after the address (303, but 7 masked: tmp + i
+// is walked as a pointer). Same or worse too: int or u32 types, OSPhysicalToCached, `register`, i in a block, i as a
+// later web, while, do-while and != loops, __memcpy(dst, src, 1) (not unrolled), and dead prints of the texel x and y
+// before the store (structure breaks) or after it (319, 4 masked, i unchanged; not kept).
 void WaveLinearizeTexData(GXTexObj* texObj) {
     s32 width;
     u8* tmp;

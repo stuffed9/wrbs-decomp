@@ -1505,7 +1505,189 @@ VARIANTS = {'deref_tmp': [('= tmp[i];', '= *(tmp + i);')],
                    '8)) * 4) * width) = src[i];\n',
                    '        *(dst + (i % 32) % 8 + ((i / 32) % tiles) * 8 + ((i % 32) / 8 + ((i / 32) / tiles) * 4) * '
                    'width) = src[i];\n'),
-                  ('    Untile8(data, tmp, width, size);\n', '    Untile8(data, tmp, width / 8, width, size);\n')]}
+                  ('    Untile8(data, tmp, width, size);\n', '    Untile8(data, tmp, width / 8, width, size);\n')],
+ 'block_i': [('    s32 size;\n    s32 i;\n', '    s32 size;\n'),
+             ('    for (i = 0; i < size; i++) {\n'
+              '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+              '* 4) * width) = tmp[i];\n'
+              '    }\n',
+              '    {\n'
+              '        s32 i;\n'
+              '\n'
+              '        for (i = 0; i < size; i++) {\n'
+              '            *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+              '8)) * 4) * width) = tmp[i];\n'
+              '        }\n'
+              '    }\n')],
+ 'print_off_before': [('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                       '(width / 8)) * 4) * width) = tmp[i];\n',
+                       '        DEBUG_PRINT("%d -> %d\\n", i, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) '
+                       '/ 8 + ((i / 32) / (width / 8)) * 4) * width);\n'
+                       '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                       '(width / 8)) * 4) * width) = tmp[i];\n')],
+ 'register_i': [('    s32 i;\n', '    register s32 i;\n')],
+ 'register_all': [('    s32 width;\n    u8* tmp;\n    u8* data;\n    s32 size;\n    s32 i;\n',
+                   '    register s32 width;\n'
+                   '    register u8* tmp;\n'
+                   '    register u8* data;\n'
+                   '    register s32 size;\n'
+                   '    register s32 i;\n')],
+ 'while_loop': [('    for (i = 0; i < size; i++) {\n'
+                 '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                 '8)) * 4) * width) = tmp[i];\n'
+                 '    }\n',
+                 '    i = 0;\n'
+                 '    while (i < size) {\n'
+                 '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                 '8)) * 4) * width) = tmp[i];\n'
+                 '        i++;\n'
+                 '    }\n')],
+ 'unsigned_char_tmp_index': [('= tmp[i];', '= *(u8*)((u32)tmp + i);')],
+ 'struct_cast': [('void WaveLinearizeTexData(GXTexObj* texObj) {\n',
+                  'typedef struct {\n    u8 v;\n} Texel;\n\nvoid WaveLinearizeTexData(GXTexObj* texObj) {\n'),
+                 ('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                  '8)) * 4) * width) = tmp[i];\n',
+                  '        *(Texel*)(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                  '(width / 8)) * 4) * width) = *(Texel*)(tmp + i);\n')],
+ 'struct_idx': [('void WaveLinearizeTexData(GXTexObj* texObj) {\n',
+                 'typedef struct {\n    u8 v;\n} Texel;\n\nvoid WaveLinearizeTexData(GXTexObj* texObj) {\n'),
+                ('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                 '8)) * 4) * width) = tmp[i];\n',
+                 '        ((Texel*)data)[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                 '(width / 8)) * 4) * width] = ((Texel*)tmp)[i];\n')],
+ 'struct_bf': [('void WaveLinearizeTexData(GXTexObj* texObj) {\n',
+                'typedef struct {\n'
+                '    u8 a : 4;\n'
+                '    u8 b : 4;\n'
+                '} Texel;\n'
+                '\n'
+                'void WaveLinearizeTexData(GXTexObj* texObj) {\n'),
+               ('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = tmp[i];\n',
+                '        *(Texel*)(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                '(width / 8)) * 4) * width) = *(Texel*)(tmp + i);\n')],
+ 'y_reg': [('    s32 i;\n', '    s32 i;\n    register s32 y;\n'),
+           ('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+            '4) * width) = tmp[i];\n',
+            '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+            '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + y * width) = tmp[i];\n')],
+ 'y_muleq': [('    s32 i;\n', '    s32 i;\n    s32 y;\n'),
+             ('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+              '* 4) * width) = tmp[i];\n',
+              '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+              '        y *= width;\n'
+              '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + y) = tmp[i];\n')],
+ 'int_i': [('    s32 i;\n', '    int i;\n')],
+ 'int_w': [('    s32 width;\n', '    int width;\n')],
+ 'int_s': [('    s32 size;\n', '    int size;\n')],
+ 'int_all': [('    s32 i;\n', '    int i;\n'),
+             ('    s32 width;\n', '    int width;\n'),
+             ('    s32 size;\n', '    int size;\n')],
+ 'int_iw': [('    s32 i;\n', '    int i;\n'), ('    s32 width;\n', '    int width;\n')],
+ 'int_is': [('    s32 i;\n', '    int i;\n'), ('    s32 size;\n', '    int size;\n')],
+ 'u32_s': [('    s32 size;\n', '    u32 size;\n')],
+ 'u32_s_int_i': [('    s32 size;\n', '    u32 size;\n'), ('    s32 i;\n', '    int i;\n')],
+ 'phys': [('(u8*)GXGetTexObjData(texObj) + 0x80000000', 'OSPhysicalToCached(GXGetTexObjData(texObj))')],
+ 'u16_w_int_i': [('    s32 width;\n', '    u16 width;\n'), ('    s32 i;\n', '    int i;\n')],
+ 's16_w': [('    s32 width;\n', '    s16 width;\n')],
+ 'u16_w': [('    s32 width;\n', '    u16 width;\n')],
+ 'web_height': [('    size = width * GXGetTexObjHeight(texObj);\n',
+                 '    i = GXGetTexObjHeight(texObj);\n    size = width * i;\n')],
+ 'web_fmt': [('    if (GXGetTexObjFmt(texObj) != GX_TF_I8 && GXGetTexObjFmt(texObj) != GX_TF_IA4) {\n',
+              '    if ((i = GXGetTexObjFmt(texObj)) != GX_TF_I8 && (i = GXGetTexObjFmt(texObj)) != GX_TF_IA4) {\n')],
+ 'imemcpy': [('void WaveLinearizeTexData(GXTexObj* texObj) {\n',
+              'void* __memcpy(void* dst, const void* src, unsigned long n);\n'
+              '\n'
+              'void WaveLinearizeTexData(GXTexObj* texObj) {\n'),
+             ('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+              '* 4) * width) = tmp[i];\n',
+              '        __memcpy(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+              '(width / 8)) * 4) * width, tmp + i, 1);\n')],
+ 'imemcpy_amp': [('void WaveLinearizeTexData(GXTexObj* texObj) {\n',
+                  'void* __memcpy(void* dst, const void* src, unsigned long n);\n'
+                  '\n'
+                  'void WaveLinearizeTexData(GXTexObj* texObj) {\n'),
+                 ('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                  '8)) * 4) * width) = tmp[i];\n',
+                  '        __memcpy(&data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                  '(width / 8)) * 4) * width], &tmp[i], 1);\n')],
+ 'ne': [('    for (i = 0; i < size; i++) {\n'
+         '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) '
+         '* width) = tmp[i];\n'
+         '    }\n',
+         '    for (i = 0; i != size; i++) {\n'
+         '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) '
+         '* width) = tmp[i];\n'
+         '    }\n')],
+ 'dowhile': [('    for (i = 0; i < size; i++) {\n'
+              '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+              '* 4) * width) = tmp[i];\n'
+              '    }\n',
+              '    i = 0;\n'
+              '    do {\n'
+              '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+              '* 4) * width) = tmp[i];\n'
+              '    } while (++i < size);\n')],
+ 'dowhile_guard': [('    for (i = 0; i < size; i++) {\n'
+                    '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width '
+                    '/ 8)) * 4) * width) = tmp[i];\n'
+                    '    }\n',
+                    '    if (size > 0) {\n'
+                    '        i = 0;\n'
+                    '        do {\n'
+                    '            *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                    '(width / 8)) * 4) * width) = tmp[i];\n'
+                    '        } while (++i < size);\n'
+                    '    }\n')],
+ 'le': [('    for (i = 0; i < size; i++) {\n'
+         '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) '
+         '* width) = tmp[i];\n'
+         '    }\n',
+         '    for (i = 0; i <= size - 1; i++) {\n'
+         '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) '
+         '* width) = tmp[i];\n'
+         '    }\n')],
+ 'for_init_decl_order': [('    for (i = 0; i < size; i++) {\n'
+                          '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                          '(width / 8)) * 4) * width) = tmp[i];\n'
+                          '    }\n',
+                          '    i = 0;\n'
+                          '    for (; i < size; i++) {\n'
+                          '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                          '(width / 8)) * 4) * width) = tmp[i];\n'
+                          '    }\n')],
+ 'pxy': [('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+          '4) * width) = tmp[i];\n',
+          '        DEBUG_PRINT("%d %d\\n", (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) / '
+          '(width / 8)) * 4);\n'
+          '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+          '4) * width) = tmp[i];\n')],
+ 'px': [('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) '
+         '* width) = tmp[i];\n',
+         '        DEBUG_PRINT("%d\\n", (i % 32) % 8 + ((i / 32) % (width / 8)) * 8);\n'
+         '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) '
+         '* width) = tmp[i];\n')],
+ 'py': [('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) '
+         '* width) = tmp[i];\n',
+         '        DEBUG_PRINT("%d\\n", (i % 32) / 8 + ((i / 32) / (width / 8)) * 4);\n'
+         '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) '
+         '* width) = tmp[i];\n')],
+ 'ptx': [('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+          '4) * width) = tmp[i];\n',
+          '        DEBUG_PRINT("%d\\n", (i / 32) % (width / 8));\n'
+          '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+          '4) * width) = tmp[i];\n')],
+ 'ptile': [('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+            '4) * width) = tmp[i];\n',
+            '        DEBUG_PRINT("%d %d\\n", (i / 32) % (width / 8), (i / 32) / (width / 8));\n'
+            '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * '
+            '4) * width) = tmp[i];\n')],
+ 'pxy_after': [('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = tmp[i];\n',
+                '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = tmp[i];\n'
+                '        DEBUG_PRINT("%d %d\\n", (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) '
+                '/ (width / 8)) * 4);\n')]}
 
 TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
  'size_gt_i': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
@@ -1704,4 +1886,42 @@ TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from
  'tiles_local_stmt': "2026-12-09: 351/19 against the source's 309/4",
  'tiles_local_stmt2': "2026-12-09: 351/19 against the source's 309/4",
  'tiles_param': "2026-12-09: 309/4 against the source's 309/4",
- 'tiles_param2': "2026-12-09: 309/4 against the source's 309/4"}
+ 'tiles_param2': "2026-12-09: 309/4 against the source's 309/4",
+ 'block_i': "2026-12-10: 354/4 against the source's 354/4",
+ 'print_off_before': "2026-12-10: 356/178 against the source's 354/4",
+ 'register_i': "2026-12-10: 354/4 against the source's 354/4",
+ 'register_all': "2026-12-10: 354/4 against the source's 354/4",
+ 'while_loop': "2026-12-10: 354/4 against the source's 354/4",
+ 'unsigned_char_tmp_index': "2026-12-10: 317/14 against the source's 354/4",
+ 'struct_cast': "2026-12-10: 342/14 against the source's 354/4",
+ 'struct_idx': "2026-12-10: 303/7 against the source's 354/4",
+ 'struct_bf': "2026-12-10: 342/14 against the source's 354/4",
+ 'y_reg': "2026-12-10: 359/9 against the source's 354/4",
+ 'y_muleq': "2026-12-10: 366/169 against the source's 354/4",
+ 'int_i': "2026-12-10: 356/7 against the source's 354/4",
+ 'int_w': "2026-12-10: 354/4 against the source's 354/4",
+ 'int_s': "2026-12-10: 356/7 against the source's 354/4",
+ 'int_all': "2026-12-10: 354/4 against the source's 354/4",
+ 'int_iw': "2026-12-10: 356/7 against the source's 354/4",
+ 'int_is': "2026-12-10: 354/4 against the source's 354/4",
+ 'u32_s': "2026-12-10: 310/240 against the source's 354/4",
+ 'u32_s_int_i': "2026-12-10: 310/240 against the source's 354/4",
+ 'phys': "2026-12-10: 354/4 against the source's 354/4",
+ 'u16_w_int_i': "2026-12-10: 368/9 against the source's 354/4",
+ 's16_w': "2026-12-10: 366/6 against the source's 354/4",
+ 'u16_w': "2026-12-10: 366/6 against the source's 354/4",
+ 'web_height': "2026-12-10: 354/4 against the source's 354/4",
+ 'web_fmt': "2026-12-10: 354/4 against the source's 354/4",
+ 'imemcpy': "2026-12-10: 294/239 against the source's 354/4",
+ 'imemcpy_amp': "2026-12-10: 311/281 against the source's 354/4",
+ 'ne': "2026-12-10: 307/240 against the source's 354/4",
+ 'dowhile': "2026-12-10: 259/235 against the source's 354/4",
+ 'dowhile_guard': "2026-12-10: 258/235 against the source's 354/4",
+ 'le': "2026-12-10: 359/12 against the source's 354/4",
+ 'for_init_decl_order': "2026-12-10: 354/4 against the source's 354/4",
+ 'pxy': "2026-12-10: 328/103 against the source's 354/4; fakematch",
+ 'px': "2026-12-10: 350/103 against the source's 354/4; fakematch",
+ 'py': "2026-12-10: 353/174 against the source's 354/4; fakematch",
+ 'ptx': "2026-12-10: 359/4 against the source's 354/4; fakematch",
+ 'ptile': "2026-12-10: 359/4 against the source's 354/4; fakematch",
+ 'pxy_after': "2026-12-10: 319/4 against the source's 354/4; fakematch"}
