@@ -116,10 +116,10 @@ typedef struct JumpsObjectsBlockHeader {
 extern s16 NumJumpTypes;
 extern const s16 CourseHasJumps[];
 extern JumpDefinition JumpDefinitions[];
-// The OBBs of breakable kinds 7, 6 and 2, and the extra one of course 3 on hard: separate objects (separate addresses)
-extern WorldOBB ObjectMesh1OBB;
-extern WorldOBB ObjectMesh17OBB;
-extern WorldOBB ObjectMesh3OBB;
+// The OBBs of the floating box (kind 7), the long floating box (kind 6) and the Strongwater Keep gate (kind 2), and the extra one of course 3 on hard: separate objects (separate addresses)
+extern WorldOBB FloatingBoxOBB;
+extern WorldOBB LongFloatingBoxOBB; // no course places kind 6
+extern WorldOBB StrongwaterKeepGateOBB;
 extern WorldOBB StrongwaterHardExtraOBB;
 extern StartLineCollisionInfo StartLineCollisionInfoPerCourse[][2];
 
@@ -1167,7 +1167,7 @@ void InitBreakables(void) {
         } else if (b->kind == 2) {
             b->counter_0x56 = NumWorldOBBs;
             b->sizeOf0x60 = 1;
-            b->arr_0x60 = &ObjectMesh3OBB;
+            b->arr_0x60 = &StrongwaterKeepGateOBB;
             b->qv = &ObjectGeometryQvStruct;
             b->objIdx = 3;
         } else if (b->kind == 5) {
@@ -1177,13 +1177,13 @@ void InitBreakables(void) {
         } else if (b->kind == 6) {
             b->counter_0x56 = NumWorldOBBs;
             b->sizeOf0x60 = 1;
-            b->arr_0x60 = &ObjectMesh17OBB;
+            b->arr_0x60 = &LongFloatingBoxOBB;
             b->qv = &ObjectGeometryQvStruct;
             b->objIdx = 17;
         } else if (b->kind == 7) {
             b->counter_0x56 = NumWorldOBBs;
             b->sizeOf0x60 = 1;
-            b->arr_0x60 = &ObjectMesh1OBB;
+            b->arr_0x60 = &FloatingBoxOBB;
             b->qv = &ObjectGeometryQvStruct;
             b->objIdx = 1;
         } else if (b->kind == 9) {

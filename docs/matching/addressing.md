@@ -93,7 +93,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The address stays CSE'd across a store that kills the CSE of the loaded value, so `x` is reused from its register and `z` is loaded again.
   Seen here: `Table[CourseId][i][2]` written out each time matched, and a pointer local dropped the `addi` (DrawAspenLakeMistMaybe, 3 wrong lines to 0).
 - **A `lis; addi` per element where ours adds offsets to one base are separate objects, not one array.**
-  Seen here: `&ObjectMesh1OBB[2]`, `[1]`, `[0]` and `[3]` came out as `addi rN, rBase, 0x80`... from one base, and four `extern WorldOBB` objects (dtk had already split them, 0x40 bytes each) gave the original's four addresses (InitBreakables, 107 wrong lines to 32).
+  Seen here: `&FloatingBoxOBB[2]`, `[1]`, `[0]` and `[3]` came out as `addi rN, rBase, 0x80`... from one base, and four `extern WorldOBB` objects (dtk had already split them, 0x40 bytes each) gave the original's four addresses (InitBreakables, 107 wrong lines to 32).
   Check `symbols.txt` for a symbol at each element's address before writing an array of another TU's data.
 - **A product of two rows of a 2D table that loads the second row first, whatever the order of the factors, is two 1D arrays.**
   Seen here: `HitStunScale[0][a->committedCharacter] * HitStunScale[1][a->character]` loaded `character` and row 1 first, also with the factors swapped; two `static const f32 [8]` tables (as the rest of the file declares them) gave the original's order (CollideRacersWithEachOther, with the float locals reused, 101 masked wrong lines to 0).
