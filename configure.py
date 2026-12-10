@@ -369,6 +369,7 @@ config.libs = [
     RuntimeLib(
         "Runtime.PPCEABI.H",
         [
+            Object(Matching, "Runtime.PPCEABI.H/__mem.c"),
             Object(Matching, "Runtime.PPCEABI.H/__va_arg.c"),
             Object(Matching, "Runtime.PPCEABI.H/Gecko_ExceptionPPC.cp"),
             Object(Matching, "Runtime.PPCEABI.H/runtime.c"),
@@ -416,6 +417,8 @@ config.libs = [
     TRKLib(
         "TRK_MINNOW_DOLPHIN",
         [
+            Object(Matching, "TRK_MINNOW_DOLPHIN/mem_TRK.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/__exception.s"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/mainloop.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/nubevent.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/nubinit.c"),
@@ -581,6 +584,7 @@ config.libs = [
             Object(Matching, "dolphin/os/OSThread.c"),
             Object(Matching, "dolphin/os/OSTime.c"),
             Object(Matching, "dolphin/os/OSUartExi.c"),
+            Object(Matching, "dolphin/os/__start.c"),
             Object(Matching, "dolphin/os/__ppc_eabi_init.cpp"),
         ],
     ),
@@ -632,6 +636,12 @@ config.libs = [
         "vi",
         [
             Object(Matching, "dolphin/vi/vi.c"),
+        ],
+    ),
+    DolphinLib(
+        "demo",
+        [
+            Object(Matching, "dolphin/demo/DEMOPad.c"),
         ],
     ),
     DolphinLib(
@@ -697,6 +707,24 @@ config.libs = [
             Object(Matching, "dolphin/gx/GXStubs.c"),
             Object(Matching, "dolphin/gx/GXDisplayList.c"),
             Object(Matching, "dolphin/gx/GXTransform.c"),
+        ],
+    ),
+    DolphinLib(
+        "texPalette",
+        [
+            Object(Matching, "dolphin/texPalette/texPalette.c"),
+        ],
+    ),
+    DolphinLib(
+        "fileCache",
+        [
+            Object(Matching, "dolphin/fileCache/fileCache.c"),
+        ],
+    ),
+    DolphinLib(
+        "support",
+        [
+            Object(Matching, "dolphin/support/List.c"),
         ],
     ),
     DolphinLib(

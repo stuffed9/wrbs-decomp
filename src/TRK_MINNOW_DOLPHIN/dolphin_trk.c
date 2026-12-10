@@ -45,6 +45,11 @@ void __TRK_copy_vectors(void);
 extern u8 _db_stack_addr[];
 extern u8 _db_stack_end[];
 
+SECTION_INIT void __TRK_reset(void)
+{
+    __TRK_copy_vectors();
+}
+
 asm void InitMetroTRK(void)
 {
     nofralloc

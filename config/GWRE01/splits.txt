@@ -650,6 +650,9 @@ dolphin/os/OSUartExi.c:
 	.text       start:0x8010F620 end:0x8010F870
 	.sbss       start:0x80691EC0 end:0x80691EC8
 
+dolphin/os/__start.c:
+	.init       start:0x80003100 end:0x800032CC
+
 dolphin/os/__ppc_eabi_init.cpp:
 	.init       start:0x800032CC end:0x80003320
 	.text       start:0x8010F870 end:0x8010F904
@@ -714,6 +717,10 @@ dolphin/vi/vi.c:
 	.data       start:0x80340E08 end:0x80340F70
 	.bss        start:0x806681A8 end:0x806682F0
 	.sbss       start:0x80691F90 end:0x80691FD0
+
+dolphin/demo/DEMOPad.c:
+	.text       start:0x801164A4 end:0x80116578
+	.bss        start:0x806682F0 end:0x80668368
 
 dolphin/pad/Padclamp.c:
 	.text       start:0x80116578 end:0x801167B0
@@ -859,6 +866,18 @@ dolphin/gx/GXDisplayList.c:
 dolphin/gx/GXTransform.c:
 	.text       start:0x8012819C end:0x80128AE8
 	.sdata2     start:0x806944B8 end:0x806944D8
+
+dolphin/texPalette/texPalette.c:
+	.text       start:0x80128AE8 end:0x80128C28
+	.sdata2     start:0x806944D8 end:0x806944E0
+
+dolphin/fileCache/fileCache.c:
+	.text       start:0x80128C28 end:0x80128CF4
+	.bss        start:0x80669098 end:0x806690A8
+	.sbss       start:0x806920F8 end:0x80692100
+
+dolphin/support/List.c:
+	.text       start:0x80128CF4 end:0x80128D5C
 
 musyx/seq.c:
 	extab       start:0x80005480 end:0x800054E8
@@ -1242,7 +1261,17 @@ TRK_MINNOW_DOLPHIN/targimpl.c:
 	.data       start:0x80345D68 end:0x80345D98
 	.bss        start:0x806900B8 end:0x80690638
 
+Runtime.PPCEABI.H/__mem.c:
+	.init       start:0x80003320 end:0x80003464
+
+TRK_MINNOW_DOLPHIN/mem_TRK.c:
+	.init       start:0x80003464 end:0x80003488
+
+TRK_MINNOW_DOLPHIN/__exception.s:
+	.init       start:0x80003488 end:0x800053BC
+
 TRK_MINNOW_DOLPHIN/dolphin_trk.c:
+	.init       start:0x800053BC end:0x800053DC
 	.text       start:0x80152DA4 end:0x80152F78
 	.data       start:0x80345D98 end:0x80345DD4
 
