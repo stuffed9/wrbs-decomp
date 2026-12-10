@@ -285,7 +285,7 @@ Linked (`Matching`) TUs have no entry.
   The meaning of the entries comes from the menu they open, not from seeing the sprites, so check them in Dolphin.
   `lbl_80690A88` (0x18 bytes of `.sdata`: zeros, then `{0, 1, 2, 3}`) is referenced by nothing and is left out of the split, so its owner is unknown.
   `lbl_80691828` and `lbl_80691844` are not renamed; see the comments in the source.
-- **wrAudioVisualizer.c** (the sound test visualizer, its FFT and the sound test cheat): `.rodata`, `.sdata` and `.sdata2` match the DOL (short only by trailing alignment).
+- **wrAudioVisualizer.c** (the sound test visualizer, its FFT and the sound test cheat): linked; only the cross-file questions below are left.
   `AudioVisualizerGetTexel` and `AudioVisualizerSetTexel` are fabricated inline helpers: with them the frames of `UpdateBlurWaveform`, `UpdateSpectrum` and `Init` match, and the copy loops of the first two get the back-end unrolled shape.
   Their texel offset is two statements (`offset = tile << 5; offset += (subY << 3) + subX;`), which matched `Init`, `AudioVisualizerUpdate` and `UpdateFire`.
   `Init` and three cases of `AudioVisualizerUpdate` share their copy loop through `AudioVisualizerCopyTextureToWork`, another fabricated inline, built on `GetTexel`.
