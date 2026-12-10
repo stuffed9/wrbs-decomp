@@ -342,7 +342,7 @@ s16 ChampionshipRaceCourse[10];
 s32 DirectionRepeatTimers[4][4]; // [pad][direction]
 f32 AudioSettingsSpeakerPulse[4];
 GXTexObj RumbleRippleTexObj;
-u8 lbl_80631E80[0x1E];
+u8 UnusedSaveData[0x1E]; // saved at 0x3314 of a save slot; only cleared, saved and loaded, all 0 in a long-played save
 
 // TODO: fabricated. It puts the globals in their order of first use until every function that uses one is written;
 // remove it then, if the layout still matches without it.

@@ -62,7 +62,7 @@ void ResetGameDataToDefaults(void) {
     for (i = 0; i < NumCharactersInRace; i++) {
         StartingGrid[i] = NumCharactersInRace - 1 - i;
     }
-    memset(lbl_80631E80, 0, 0x1E);
+    memset(UnusedSaveData, 0, 0x1E);
     ChampionshipPodiumFinishes[2] = 0;
     ChampionshipPodiumFinishes[1] = 0;
     ChampionshipPodiumFinishes[0] = 0;
@@ -129,7 +129,7 @@ void LoadGameDataFromSaveSlot(void) {
         setCardData(&SoundMode, 0x32, 4);
     }
     SetMusicAndSfxVolume(MusicVolSetting, SfxVolSetting);
-    getCardData(lbl_80631E80, 0x3314, 0x1E);
+    getCardData(UnusedSaveData, 0x3314, 0x1E);
     getCardData(&RumbleEnabledMaybe, 0x3332, 4);
     getCardData(TutorialLessonCleared, 0x3336, 0x40);
     getCardData(SavedChampionshipCareerPoints, 0x3376, 0x10);
@@ -162,7 +162,7 @@ void StoreGameDataToSaveSlot(void) {
     setCardData(&VoiceVolSetting, 0x2E, 4);
     setCardData(&SoundMode, 0x32, 4);
     SetSoundOutputMode(SoundMode + 0x7F); // TODO: odd offset
-    setCardData(lbl_80631E80, 0x3314, 0x1E);
+    setCardData(UnusedSaveData, 0x3314, 0x1E);
     setCardData(&RumbleEnabledMaybe, 0x3332, 4);
     setCardData(TutorialLessonCleared, 0x3336, 0x40);
     setCardData(SavedChampionshipCareerPoints, 0x3376, 0x10);

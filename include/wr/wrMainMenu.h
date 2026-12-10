@@ -86,7 +86,7 @@ extern CourseSelectDifficultyState CourseSelectStates[3];
 extern char CourseVariantUnlocked[10][21];
 extern s16 ChampionshipCourseRank[10];
 extern s16 ChampionshipRaceCourse[10];
-extern u8 lbl_80631E80[0x1E];
+extern u8 UnusedSaveData[0x1E];
 extern u8 DefaultForecast[8]; // race i has weather type i, up to 4: for the modes where the player picks the weather
 extern s32 NextMenu;
 extern s16 lbl_8069170E;
