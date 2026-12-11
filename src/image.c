@@ -211,7 +211,8 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 // unrolling (each is read twice in the body); dead-store removal then deletes it, so after the unrolling only
 // the last copy's load and rounding become temps, as in the original. Without it (86/22), or with the print
 // alone (dead prints don't count as reads there), they are propagated in every copy or none.
-// TODO: `pad` may be a fakematch: a local that only a stripped print reads, like wrAnimal's `skipped`.
+// TODO: `pad` may be a fakematch, kept by the user's decision (2026-12-11): a local that only a stripped print
+// reads, like wrAnimal's `skipped`.
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {
