@@ -19,6 +19,7 @@
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
 #include <wr/wrSpatialSound.h>
+#include <wr/debugprint.h>
 
 // The sound system's core: MusyX setup, the volume tables, the race music, pausing, and starting sfx.
 // The file name is a guess.
@@ -111,50 +112,26 @@ void LoadSoundVolumeTables(void) {
     GroupOffsets = LoadSndFile("groupoffsets.dat", NULL, 0);
 }
 
-// TODO: registers: the original keeps the AuxChorus base in r29 and outputMode in the register of the 0 stores
-// (no `li` of its own), and the arena values in r30.
-// outputMode was probably a temp: value numbering replaces an `li` only into a temp, and 1080 Avalanche's version
-// of this function (GTEE01 fn_80031988, which takes the arena bounds as parameters) shares the 0 of the stack
-// argument with outputMode in the same way.
-// `SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : SND_OUTPUTMODE_MONO)`
-// (or the block as an inline taking the mode) gives every instruction of the body, but only two saved registers.
-// Found 2026-12-10, measured: the rounded arenaHi is a codegen temp in the original, not a variable. The base is the
-// first codegen temp and is coloured after every later one, so r30 must be claimed by a later codegen temp before
-// arenaLo's copy (the call result, also a codegen temp) is coloured; the only candidate is the rounded arenaHi, which
-// as a later web of arenaHi (an `@` object) is coloured after them all. `mwcc_explain.py --replay` with the dead read
-// below: "move <hi> after <lo+31>; degree <base> -1" gives every register.
-// It compiles to every instruction and register (0 masked lines, the rest is data names) with the ternary and:
-//   DEBUG_PRINT("sound heap %08x-%08x\n", OSRoundUp32B(arenaLo), OSRoundDown32B(arenaHi));  (after the two gets)
-//   SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), (void*)OSRoundDown32B(arenaHi));
-//   OSSetArenaLo((void*)((s32)arenaHi & ~31));
-//   DEBUG_PRINT("%d", ((unsigned int)arenaHi & ~31) / 2);  (before SndVolume, SndMasterVolume or SetMusicAndSfxVolume)
-// The print makes the rounding in a codegen temp (a print's operand is never an IR CSE source); the backend's value
-// numbering turns the two arguments' roundings into copies of it; the dead carry read keeps it live beside the 0.
-// Not kept, a fakematch: the three roundings must be different IR trees, else the IR CSE puts them in an `@` object,
-// which coalesces with the temp and keeps the `@`'s lower number (20 masked lines with one spelling). A local for the
-// rounded value doesn't work either: copy propagation doesn't fold a copy whose uses are argument copies.
-// What is left is a source that rounds arenaHi once for the heap and once for the arena without the IR seeing the
-// same expression, and a meaning for the read after the aux setup. The hascall form (OSGetArenaHi() inside
-// OSCreateHeap's argument) makes the temp too but before lo+31, so the arena values overlap (5 masked lines).
-// Measured before: a dead read of a local `base = ARGetBaseAddress()` after SndVolume gives every register but keeps
-// the copy of the call result; 1080's shape (`arenaHi` rounded first, `OSRoundUp32B(arenaLo)` in the call) gives three
-// saved registers by another overlap (21 lines). The permuter's lead (OSGetSoundMode() into a local before SndInit,
-// `outputMode = 64` for SndInit's first argument) gives every register but moves the call and reuses outputMode.
-// Tried (see variants/wrSound/InitSound.py): outputMode = MONO in many places, other types, if/else, inlines for
-// the mode or the heap (also with parameters, or the whole body taking the arena bounds), aramBase/aramSize
-// locals, declaration orders, other arena spellings, compilers 1.1 to 2.0.
+// TODO: may be a fakematch, kept to match (user's decision, 2026-12-11): arenaHi is rounded three times, each with
+// another type (the OSRoundDown32B macro's u32, int, and unsigned int), and the arena-top print after the aux setup
+// is a dead read. The rounded arenaHi is a codegen temp in the original: the print makes it one (a print's operand is
+// never an IR CSE source), and the backend's value numbering turns the other roundings into copies of it. With the
+// same type twice, the IR CSE puts them in an `@` object that keeps its lower number (20 lines); without the KB print,
+// 28; without the heap print or with the outputMode local (the ternary's if/else), 5. The KB print's divisor can be
+// any constant (the first find was `/ 2`). The heap print and the ternary read naturally: 1080 Avalanche's version
+// (GTEE01 fn_80031988) also shares the 0 of a stack argument with the mode, as a temp.
+// The earlier source, with arenaLo and arenaHi rounded in place and `OSSetArenaLo(arenaLo = arenaHi)` (DEMOInit's
+// line), left 23 lines, registers only.
 void InitSound(void) {
     SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };
     void* arenaLo;
     void* arenaHi;
-    s32 outputMode;
 
     arenaLo = OSGetArenaLo();
     arenaHi = OSGetArenaHi();
-    arenaLo = (void*)OSRoundUp32B(arenaLo);
-    arenaHi = (void*)OSRoundDown32B(arenaHi);
-    SoundHeap = OSCreateHeap(arenaLo, arenaHi);
-    OSSetArenaLo(arenaLo = arenaHi);
+    DEBUG_PRINT("sound heap %08x-%08x\n", OSRoundUp32B(arenaLo), OSRoundDown32B(arenaHi));
+    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), (void*)OSRoundDown32B(arenaHi));
+    OSSetArenaLo((void*)((int)arenaHi & ~31));
     OSCheckHeap(0);
     ARInit(AramMemArray, 1);
     ARQInit();
@@ -162,7 +139,6 @@ void InitSound(void) {
     SndSetHooks(&hooks);
     SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());
     SndAramAllocPtr = SOUND_ARAM_BASE;
-    outputMode = SND_OUTPUTMODE_MONO;
     AuxReverbStd.tempDisableFX = FALSE;
     AuxReverbStd.time = 7.0f;
     AuxReverbStd.preDelay = 0.1f;
@@ -176,13 +152,11 @@ void InitSound(void) {
     SndAuxCallbackPrepareChorus(&AuxChorus);
     SndSetAuxProcessingCallbacks(0, SndAuxCallbackReverbSTD, &AuxReverbStd, 0xFF, 0, SndAuxCallbackChorus, &AuxChorus,
                                  0xFF, 0);
+    DEBUG_PRINT("arena hi %uKB\n", ((unsigned int)arenaHi & ~31) / 1024);
     SndVolume(127, 0, 0xFF);
     SndMasterVolume(127, 0, 1, 1);
     SetMusicAndSfxVolume(-1, -1);
-    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {
-        outputMode = SND_OUTPUTMODE_STEREO;
-    }
-    SetSoundOutputMode(outputMode);
+    SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : SND_OUTPUTMODE_MONO);
     AllocUnusedSoundBuffers();
     OpenSndDataArchive("sound/snddata.obj");
     LoadSoundVolumeTables();
