@@ -8,7 +8,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-18 functions: 1 open, 6 improved, 11 stuck, 0 data-blocked.
+17 functions: 1 open, 6 improved, 10 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -24,7 +24,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrSound | InitSound | 23 | struct | 3 |  | 0x1DC | 11 | 2026-12-10 | stuck |  |  | registers only: rounded arenaHi is a codegen temp in the original; only a 3-spelling + dead print fakematch matches |
 | wave | WaveLinearizeTexData | 354 | struct | 4 |  | 0x4B4 | 10 | 2026-12-10 | stuck |  |  | registers plus a tie: patched compiler (address first) matches instructions but i still has 2 extra neighbours |
 | wrMain | main | 8 | struct | 4 |  | 0x600 | 10 | 2026-12-10 | stuck |  |  | NextGameState reload in RACE/REPLAY: no CSE kill in the asm; only pragma global_optimizer off + odd local matches (fakematch) |
-| wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 |  | 0x150 | 10 | 2026-12-10 | stuck |  |  | 51/5: &array[i] self-copy makes buoy's chain taller (p += i fixes it, but siblings need &); difficulty/course propagated |
 | wrEffects | UpdateJetSkiSprayParticles | 61 | struct | 24 |  | 0x1D10 | 11 | 2026-12-10 | stuck |  |  | 61/24: /15 hoist first needs 15.0f pooled before 10.0f; every route ruled out; screen box colouring |
 | wrRiderStuntPose | BuildStandingPose | 84 | struct | 28 |  | 0x86C | 13 | 2026-12-10 | stuck |  |  | registers only (84, 28): old pelvis re-read gives the numbering but old x overlaps 42 values; graph differs |
 | wrReplay | UpdateCameraMode13 | 183 | struct | 44 |  | 0x92C | 12 | 2026-12-10 | stuck |  |  | 183/44: frame says cur went through an inline; only the rejected u-factor helper gives the weight CSE |
