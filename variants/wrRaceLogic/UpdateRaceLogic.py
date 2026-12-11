@@ -831,7 +831,360 @@ VARIANTS = {'block': [('    s32 notificationsDone;\n', ''),
               '                continue;\n'
               '            }')],
  'ann_ptr': [('    for (i = 0; i < NumHumanPlayers; i++) {\n        ctx = &RaceContexts[i];',
-              '    for (i = 0, ctx = RaceContexts; i < NumHumanPlayers; i++, ctx++) {')]}
+              '    for (i = 0, ctx = RaceContexts; i < NumHumanPlayers; i++, ctx++) {')],
+ 'setrec_lap': [('// Inserts a stunt score into the top 3 of a course.',
+                 'static inline void SetRecord(TimeRecord* record, s32 time) {\n'
+                 '    record->timeMs = time;\n'
+                 '    record->character = JetSkis[0].character;\n'
+                 '    record->weather = WeatherIndex;\n'
+                 '}\n'
+                 '\n'
+                 '// Inserts a stunt score into the top 3 of a course.'),
+                ('        records->timeMs = ctx->bestLapTimeMs;  ', '        SetRecord(records, ctx->bestLapTimeMs);'),
+                ('        records->character = JetSkis[0].character;', '                                          '),
+                ('        records->weather = WeatherIndex;', '                                ')],
+ 'setrec_time': [('// Inserts a stunt score into the top 3 of a course.',
+                  'static inline void SetRecord(TimeRecord* record, s32 time) {\n'
+                  '    record->timeMs = time;\n'
+                  '    record->character = JetSkis[0].character;\n'
+                  '    record->weather = WeatherIndex;\n'
+                  '}\n'
+                  '\n'
+                  '// Inserts a stunt score into the top 3 of a course.'),
+                 ('            rec->timeMs = ctx->curTotalTimeMs;', '            SetRecord(rec, ctx->curTotalTimeMs);'),
+                 ('            rec->character = JetSkis[0].character;   ', '                                         '),
+                 ('            rec->weather = WeatherIndex;  ', '                              ')],
+ 'setrec_stunt': [('// Inserts a stunt score into the top 3 of a course.',
+                   'static inline void SetRecord(TimeRecord* record, s32 time) {\n'
+                   '    record->timeMs = time;\n'
+                   '    record->character = JetSkis[0].character;\n'
+                   '    record->weather = WeatherIndex;\n'
+                   '}\n'
+                   '\n'
+                   '// Inserts a stunt score into the top 3 of a course.'),
+                  ('            records[CourseId][j].timeMs = StuntModeScorePlayer1[player];',
+                   '            SetRecord(&records[CourseId][j], StuntModeScorePlayer1[player]);'),
+                  ('            records[CourseId][j].character = JetSkis[0].character;', '  '),
+                  ('            records[CourseId][j].weather = WeatherIndex; ', '  '),
+                  ('                            rec = StuntRecordsNormal[CourseId];\n'
+                   '                            rec += j;\n'
+                   '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+                   '                            rec->character = JetSkis[0].character;\n'
+                   '                            rec->weather = WeatherIndex;\n',
+                   '                            SetRecord(&StuntRecordsNormal[CourseId][j], '
+                   'StuntModeScorePlayer1[player]);\n')],
+ 'setrec_all': [('// Inserts a stunt score into the top 3 of a course.',
+                 'static inline void SetRecord(TimeRecord* record, s32 time) {\n'
+                 '    record->timeMs = time;\n'
+                 '    record->character = JetSkis[0].character;\n'
+                 '    record->weather = WeatherIndex;\n'
+                 '}\n'
+                 '\n'
+                 '// Inserts a stunt score into the top 3 of a course.'),
+                ('        records->timeMs = ctx->bestLapTimeMs;  ', '        SetRecord(records, ctx->bestLapTimeMs);'),
+                ('        records->character = JetSkis[0].character;', '                                          '),
+                ('        records->weather = WeatherIndex;', '                                '),
+                ('            rec->timeMs = ctx->curTotalTimeMs;', '            SetRecord(rec, ctx->curTotalTimeMs);'),
+                ('            rec->character = JetSkis[0].character;   ', '                                         '),
+                ('            rec->weather = WeatherIndex;  ', '                              '),
+                ('            records[CourseId][j].timeMs = StuntModeScorePlayer1[player];',
+                 '            SetRecord(&records[CourseId][j], StuntModeScorePlayer1[player]);'),
+                ('            records[CourseId][j].character = JetSkis[0].character;', '  '),
+                ('            records[CourseId][j].weather = WeatherIndex; ', '  '),
+                ('                            rec = StuntRecordsNormal[CourseId];\n'
+                 '                            rec += j;\n'
+                 '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+                 '                            rec->character = JetSkis[0].character;\n'
+                 '                            rec->weather = WeatherIndex;\n',
+                 '                            SetRecord(&StuntRecordsNormal[CourseId][j], '
+                 'StuntModeScorePlayer1[player]);\n')],
+ 's0_records_plus': [('                            rec = StuntRecordsNormal[CourseId];\n'
+                      '                            rec += j;\n'
+                      '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+                      '                            rec->character = JetSkis[0].character;\n'
+                      '                            rec->weather = WeatherIndex;\n',
+                      '                            records = StuntRecordsNormal[CourseId];\n'
+                      '                            records += j;\n'
+                      '                            records->timeMs = StuntModeScorePlayer1[player];\n'
+                      '                            records->character = JetSkis[0].character;\n'
+                      '                            records->weather = WeatherIndex;\n')],
+ 's0_records_idx': [('                            rec = StuntRecordsNormal[CourseId];\n'
+                     '                            rec += j;\n'
+                     '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+                     '                            rec->character = JetSkis[0].character;\n'
+                     '                            rec->weather = WeatherIndex;\n',
+                     '                            records = StuntRecordsNormal[CourseId];\n'
+                     '                            records[j].timeMs = StuntModeScorePlayer1[player];\n'
+                     '                            records[j].character = JetSkis[0].character;\n'
+                     '                            records[j].weather = WeatherIndex;\n')],
+ 's0_rec_idx': [('                            rec = StuntRecordsNormal[CourseId];\n'
+                 '                            rec += j;\n'
+                 '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+                 '                            rec->character = JetSkis[0].character;\n'
+                 '                            rec->weather = WeatherIndex;\n',
+                 '                            rec = StuntRecordsNormal[CourseId];\n'
+                 '                            rec[j].timeMs = StuntModeScorePlayer1[player];\n'
+                 '                            rec[j].character = JetSkis[0].character;\n'
+                 '                            rec[j].weather = WeatherIndex;\n')],
+ 's0_paren': [('                            rec = StuntRecordsNormal[CourseId];\n'
+               '                            rec += j;\n'
+               '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+               '                            rec->character = JetSkis[0].character;\n'
+               '                            rec->weather = WeatherIndex;\n',
+               '                            (StuntRecordsNormal[CourseId] + j)->timeMs = '
+               'StuntModeScorePlayer1[player];\n'
+               '                            (StuntRecordsNormal[CourseId] + j)->character = JetSkis[0].character;\n'
+               '                            (StuntRecordsNormal[CourseId] + j)->weather = WeatherIndex;\n')],
+ 's0_records_rec0': [('                            rec = StuntRecordsNormal[CourseId];\n'
+                      '                            rec += j;\n'
+                      '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+                      '                            rec->character = JetSkis[0].character;\n'
+                      '                            rec->weather = WeatherIndex;\n',
+                      '                            records = &StuntRecordsNormal[CourseId][0];\n'
+                      '                            records += j;\n'
+                      '                            records->timeMs = StuntModeScorePlayer1[player];\n'
+                      '                            records->character = JetSkis[0].character;\n'
+                      '                            records->weather = WeatherIndex;\n')],
+ 's0_rec_then_records': [('                            rec = StuntRecordsNormal[CourseId];\n'
+                          '                            rec += j;\n'
+                          '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+                          '                            rec->character = JetSkis[0].character;\n'
+                          '                            rec->weather = WeatherIndex;\n',
+                          '                            rec = StuntRecordsNormal[CourseId];\n'
+                          '                            records = rec + j;\n'
+                          '                            records->timeMs = StuntModeScorePlayer1[player];\n'
+                          '                            records->character = JetSkis[0].character;\n'
+                          '                            records->weather = WeatherIndex;\n')],
+ 's0_records_rec_eq': [('                            rec = StuntRecordsNormal[CourseId];\n'
+                        '                            rec += j;\n'
+                        '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+                        '                            rec->character = JetSkis[0].character;\n'
+                        '                            rec->weather = WeatherIndex;\n',
+                        '                            records = StuntRecordsNormal[CourseId];\n'
+                        '                            records += j;\n'
+                        '                            rec = records;\n'
+                        '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+                        '                            rec->character = JetSkis[0].character;\n'
+                        '                            rec->weather = WeatherIndex;\n')],
+ 's0_rec_pp': [('                            rec = StuntRecordsNormal[CourseId];\n'
+                '                            rec += j;\n'
+                '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+                '                            rec->character = JetSkis[0].character;\n'
+                '                            rec->weather = WeatherIndex;\n',
+                '                            rec = StuntRecordsNormal[CourseId];\n'
+                '                            rec += j;\n'
+                '                            (rec + 0)->timeMs = StuntModeScorePlayer1[player];\n'
+                '                            rec->character = JetSkis[0].character;\n'
+                '                            rec->weather = WeatherIndex;\n')],
+ 's0_cast': [('                            rec = StuntRecordsNormal[CourseId];\n'
+              '                            rec += j;\n'
+              '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+              '                            rec->character = JetSkis[0].character;\n'
+              '                            rec->weather = WeatherIndex;\n',
+              '                            rec = (TimeRecord*)StuntRecordsNormal[CourseId] + j;\n'
+              '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+              '                            rec->character = JetSkis[0].character;\n'
+              '                            rec->weather = WeatherIndex;\n')],
+ 's0_cast2': [('                            rec = StuntRecordsNormal[CourseId];\n'
+               '                            rec += j;\n'
+               '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+               '                            rec->character = JetSkis[0].character;\n'
+               '                            rec->weather = WeatherIndex;\n',
+               '                            rec = (TimeRecord*)&StuntRecordsNormal[CourseId] + j;\n'
+               '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+               '                            rec->character = JetSkis[0].character;\n'
+               '                            rec->weather = WeatherIndex;\n')],
+ 's0_records_rec_copy': [('                            rec = StuntRecordsNormal[CourseId];\n'
+                          '                            rec += j;\n'
+                          '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+                          '                            rec->character = JetSkis[0].character;\n'
+                          '                            rec->weather = WeatherIndex;\n',
+                          '                            records = StuntRecordsNormal[CourseId];\n'
+                          '                            rec = records;\n'
+                          '                            rec += j;\n'
+                          '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+                          '                            rec->character = JetSkis[0].character;\n'
+                          '                            rec->weather = WeatherIndex;\n')],
+ 's0_rec_records_copy': [('                            rec = StuntRecordsNormal[CourseId];\n'
+                          '                            rec += j;\n'
+                          '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+                          '                            rec->character = JetSkis[0].character;\n'
+                          '                            rec->weather = WeatherIndex;\n',
+                          '                            rec = StuntRecordsNormal[CourseId];\n'
+                          '                            records = rec;\n'
+                          '                            records += j;\n'
+                          '                            records->timeMs = StuntModeScorePlayer1[player];\n'
+                          '                            records->character = JetSkis[0].character;\n'
+                          '                            records->weather = WeatherIndex;\n')],
+ 's0_ctx_style': [('                            rec = StuntRecordsNormal[CourseId];\n'
+                   '                            rec += j;\n'
+                   '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+                   '                            rec->character = JetSkis[0].character;\n'
+                   '                            rec->weather = WeatherIndex;\n',
+                   '                            records = StuntRecordsNormal[CourseId];\n'
+                   '                            rec = &records[j];\n'
+                   '                            rec->timeMs = StuntModeScorePlayer1[player];\n'
+                   '                            rec->character = JetSkis[0].character;\n'
+                   '                            records[j].weather = WeatherIndex;\n')],
+ 'r_ctx': [('                RankOrder[i] = i;\n'
+            '                scores[i] = StuntModeScorePlayer1[i];\n'
+            '                if (RaceContexts[i].retireStatus != 0) {\n'
+            '                    scores[i] = -1;\n'
+            '                }\n',
+            '                ctx = &RaceContexts[i];\n'
+            '                RankOrder[i] = i;\n'
+            '                scores[i] = StuntModeScorePlayer1[i];\n'
+            '                if (ctx->retireStatus != 0) {\n'
+            '                    scores[i] = -1;\n'
+            '                }\n')],
+ 'r_ctx_first_rank_last': [('                RankOrder[i] = i;\n'
+                            '                scores[i] = StuntModeScorePlayer1[i];\n'
+                            '                if (RaceContexts[i].retireStatus != 0) {\n'
+                            '                    scores[i] = -1;\n'
+                            '                }\n',
+                            '                scores[i] = StuntModeScorePlayer1[i];\n'
+                            '                if (RaceContexts[i].retireStatus != 0) {\n'
+                            '                    scores[i] = -1;\n'
+                            '                }\n'
+                            '                RankOrder[i] = i;\n')],
+ 'r_scores_first': [('                RankOrder[i] = i;\n'
+                     '                scores[i] = StuntModeScorePlayer1[i];\n'
+                     '                if (RaceContexts[i].retireStatus != 0) {\n'
+                     '                    scores[i] = -1;\n'
+                     '                }\n',
+                     '                scores[i] = StuntModeScorePlayer1[i];\n'
+                     '                RankOrder[i] = i;\n'
+                     '                if (RaceContexts[i].retireStatus != 0) {\n'
+                     '                    scores[i] = -1;\n'
+                     '                }\n')],
+ 'r_ternary': [('                RankOrder[i] = i;\n'
+                '                scores[i] = StuntModeScorePlayer1[i];\n'
+                '                if (RaceContexts[i].retireStatus != 0) {\n'
+                '                    scores[i] = -1;\n'
+                '                }\n',
+                '                RankOrder[i] = i;\n'
+                '                scores[i] = RaceContexts[i].retireStatus != 0 ? -1 : StuntModeScorePlayer1[i];\n')],
+ 'r_retire_first': [('                RankOrder[i] = i;\n'
+                     '                scores[i] = StuntModeScorePlayer1[i];\n'
+                     '                if (RaceContexts[i].retireStatus != 0) {\n'
+                     '                    scores[i] = -1;\n'
+                     '                }\n',
+                     '                RankOrder[i] = i;\n'
+                     '                if (RaceContexts[i].retireStatus != 0) {\n'
+                     '                    scores[i] = -1;\n'
+                     '                } else {\n'
+                     '                    scores[i] = StuntModeScorePlayer1[i];\n'
+                     '                }\n')],
+ 'r_racer': [('            for (i = 0; i < NumCharactersInRace; i++) {\n'
+              '                RankOrder[i] = i;\n'
+              '                scores[i] = StuntModeScorePlayer1[i];\n'
+              '                if (RaceContexts[i].retireStatus != 0) {\n'
+              '                    scores[i] = -1;\n'
+              '                }\n',
+              '            for (racer = 0; racer < NumCharactersInRace; racer++) {\n'
+              '                RankOrder[racer] = racer;\n'
+              '                scores[racer] = StuntModeScorePlayer1[racer];\n'
+              '                if (RaceContexts[racer].retireStatus != 0) {\n'
+              '                    scores[racer] = -1;\n'
+              '                }\n')],
+ 'r_player': [('            for (i = 0; i < NumCharactersInRace; i++) {\n'
+               '                RankOrder[i] = i;\n'
+               '                scores[i] = StuntModeScorePlayer1[i];\n'
+               '                if (RaceContexts[i].retireStatus != 0) {\n'
+               '                    scores[i] = -1;\n'
+               '                }\n',
+               '            for (player = 0; player < NumCharactersInRace; player++) {\n'
+               '                RankOrder[player] = player;\n'
+               '                scores[player] = StuntModeScorePlayer1[player];\n'
+               '                if (RaceContexts[player].retireStatus != 0) {\n'
+               '                    scores[player] = -1;\n'
+               '                }\n')],
+ 'r_j': [('            for (i = 0; i < NumCharactersInRace; i++) {\n'
+          '                RankOrder[i] = i;\n'
+          '                scores[i] = StuntModeScorePlayer1[i];\n'
+          '                if (RaceContexts[i].retireStatus != 0) {\n'
+          '                    scores[i] = -1;\n'
+          '                }\n',
+          '            for (j = 0; j < NumCharactersInRace; j++) {\n'
+          '                RankOrder[j] = j;\n'
+          '                scores[j] = StuntModeScorePlayer1[j];\n'
+          '                if (RaceContexts[j].retireStatus != 0) {\n'
+          '                    scores[j] = -1;\n'
+          '                }\n')],
+ 'r_ctxpp': [('            for (i = 0; i < NumCharactersInRace; i++) {\n'
+              '                RankOrder[i] = i;\n'
+              '                scores[i] = StuntModeScorePlayer1[i];\n'
+              '                if (RaceContexts[i].retireStatus != 0) {\n'
+              '                    scores[i] = -1;\n'
+              '                }\n',
+              '            ctx = RaceContexts;\n'
+              '            for (i = 0; i < NumCharactersInRace; i++, ctx++) {\n'
+              '                RankOrder[i] = i;\n'
+              '                scores[i] = StuntModeScorePlayer1[i];\n'
+              '                if (ctx->retireStatus != 0) {\n'
+              '                    scores[i] = -1;\n'
+              '                }\n')],
+ 'r_ctxpp_comma': [('            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                    '                RankOrder[i] = i;\n'
+                    '                scores[i] = StuntModeScorePlayer1[i];\n'
+                    '                if (RaceContexts[i].retireStatus != 0) {\n'
+                    '                    scores[i] = -1;\n'
+                    '                }\n',
+                    '            for (i = 0, ctx = RaceContexts; i < NumCharactersInRace; i++, ctx++) {\n'
+                    '                RankOrder[i] = i;\n'
+                    '                scores[i] = StuntModeScorePlayer1[i];\n'
+                    '                if (ctx->retireStatus != 0) {\n'
+                    '                    scores[i] = -1;\n'
+                    '                }\n')],
+ 'h779_score_f': [('            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                   '                RankOrder[i] = i;\n'
+                   '            }\n'
+                   '            for (i = 0; i < NumCharactersInRace - 1; i++) {\n'
+                   '                for (j = i + 1; j < NumCharactersInRace; j++) {\n'
+                   '                    if (RaceContexts[RankOrder[i]].rankScoreMaybe',
+                   '            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                   '                RankOrder[i] = i;\n'
+                   '                DEBUG_PRINT("racer %d score %f\\n", i, RaceContexts[i].rankScoreMaybe);\n'
+                   '            }\n'
+                   '            for (i = 0; i < NumCharactersInRace - 1; i++) {\n'
+                   '                for (j = i + 1; j < NumCharactersInRace; j++) {\n'
+                   '                    if (RaceContexts[RankOrder[i]].rankScoreMaybe')],
+ 'h779_rank_after': [('            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                      '                RankOrder[i] = i;\n'
+                      '            }\n'
+                      '            for (i = 0; i < NumCharactersInRace - 1; i++) {\n'
+                      '                for (j = i + 1; j < NumCharactersInRace; j++) {\n'
+                      '                    if (RaceContexts[RankOrder[i]].rankScoreMaybe',
+                      '            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                      '                RankOrder[i] = i;\n'
+                      '                DEBUG_PRINT("racer %d rank %d\\n", i, RaceContexts[i].rank);\n'
+                      '            }\n'
+                      '            for (i = 0; i < NumCharactersInRace - 1; i++) {\n'
+                      '                for (j = i + 1; j < NumCharactersInRace; j++) {\n'
+                      '                    if (RaceContexts[RankOrder[i]].rankScoreMaybe')],
+ 'race_rank_True': [('            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                     '                RaceContexts[RankOrder[i]].rank = i;\n'
+                     '            }\n'
+                     '            if (rank0 >',
+                     '            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                     '                RaceContexts[RankOrder[i]].rank = i;\n'
+                     '                DEBUG_PRINT("%d %d\\n", i, RaceContexts[i].rank);\n'
+                     '            }\n'
+                     '            if (rank0 >')],
+ 'race_score_True': [('            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                      '                RaceContexts[RankOrder[i]].rank = i;\n'
+                      '            }\n'
+                      '            if (rank0 >',
+                      '            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                      '                RaceContexts[RankOrder[i]].rank = i;\n'
+                      '                DEBUG_PRINT("%d %d\\n", i, RaceContexts[i].rankScoreMaybe);\n'
+                      '            }\n'
+                      '            if (rank0 >')],
+ 'sort_print_rankorder_j': [('                for (j = i + 1; j < NumCharactersInRace; j++) {\n'
+                             '                    if (RaceContexts[RankOrder[i]].rankScoreMaybe',
+                             '                for (j = i + 1; j < NumCharactersInRace; j++) {\n'
+                             '                    DEBUG_PRINT("%d %d\\n", j, RankOrder[j]);\n'
+                             '                    if (RaceContexts[RankOrder[i]].rankScoreMaybe')]}
 
 TRIED = {'block': "2026-12-04: 232/7 against the source's 232/7; seeded from an earlier agent's scratch file",
  's16': "2026-12-04: 232/8 against the source's 232/7; seeded from an earlier agent's scratch file",
@@ -910,4 +1263,36 @@ TRIED = {'block': "2026-12-04: 232/7 against the source's 232/7; seeded from an 
  'c0K': "2026-12-10: 149/18 against the source's 135/7; 2026-12-10",
  'c0L': "2026-12-10: 149/18 against the source's 135/7; 2026-12-10",
  'gk0_ptr': "2026-12-10: 273/23 against the source's 135/7; 2026-12-10",
- 'ann_ptr': "2026-12-10: 148/9 against the source's 135/7; 2026-12-10"}
+ 'ann_ptr': "2026-12-10: 148/9 against the source's 135/7; 2026-12-10",
+ 'setrec_lap': "2026-12-11: 95/14 against the source's 86/5",
+ 'setrec_time': "2026-12-11: 95/14 against the source's 86/5",
+ 'setrec_stunt': "2026-12-11: 117/25 against the source's 86/5",
+ 'setrec_all': "2026-12-11: 117/25 against the source's 86/5",
+ 's0_records_plus': "2026-12-11: 86/5 against the source's 86/5",
+ 's0_records_idx': "2026-12-11: 101/16 against the source's 86/5",
+ 's0_rec_idx': "2026-12-11: 101/16 against the source's 86/5",
+ 's0_paren': "2026-12-11: 101/16 against the source's 86/5",
+ 's0_records_rec0': "2026-12-11: 86/5 against the source's 86/5",
+ 's0_rec_then_records': "2026-12-11: 100/16 against the source's 86/5",
+ 's0_records_rec_eq': "2026-12-11: 86/5 against the source's 86/5",
+ 's0_rec_pp': "2026-12-11: 86/5 against the source's 86/5",
+ 's0_cast': "2026-12-11: 100/16 against the source's 86/5",
+ 's0_cast2': "2026-12-11: 100/16 against the source's 86/5",
+ 's0_records_rec_copy': "2026-12-11: 86/5 against the source's 86/5",
+ 's0_rec_records_copy': "2026-12-11: 86/5 against the source's 86/5",
+ 's0_ctx_style': "2026-12-11: 100/16 against the source's 86/5",
+ 'r_ctx': "2026-12-11: 86/5 against the source's 86/5",
+ 'r_ctx_first_rank_last': "2026-12-11: 96/8 against the source's 86/5",
+ 'r_scores_first': "2026-12-11: 94/9 against the source's 86/5",
+ 'r_ternary': "2026-12-11: 351/215 against the source's 86/5",
+ 'r_retire_first': "2026-12-11: 286/214 against the source's 86/5",
+ 'r_racer': "2026-12-11: 120/5 against the source's 86/5",
+ 'r_player': "2026-12-11: 86/5 against the source's 86/5",
+ 'r_j': "2026-12-11: 86/5 against the source's 86/5",
+ 'r_ctxpp': "2026-12-11: 130/9 against the source's 86/5",
+ 'r_ctxpp_comma': "2026-12-11: 130/9 against the source's 86/5",
+ 'h779_score_f': "2026-12-11: 93/5 against the source's 86/5",
+ 'h779_rank_after': "2026-12-11: 93/5 against the source's 86/5",
+ 'race_rank_True': "2026-12-11: 93/5 against the source's 86/5",
+ 'race_score_True': "2026-12-11: 93/5 against the source's 86/5",
+ 'sort_print_rankorder_j': "2026-12-11: 105/6 against the source's 86/5"}

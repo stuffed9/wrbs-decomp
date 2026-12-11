@@ -75,7 +75,7 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c`, `IROUseDef.c` and `TOC.c`
   Ties keep the first node of the `remaining` list, which the scan builds by prepending, so the highest-numbered.
   In a long function, values that live across calls are such nodes, and declaration order then does nothing.
 - **The degree counts edges to nodes that coalesced into another (`SpillCode_MaterializeGraph`), and those are never removed**, so each copy that merges beside a value raises its degree for good.
-  Seen here, not solved: UpdateRaceLogic's pool base has degree 25 where 29 keeps it for one scan more (`mwcc_explain.py --replay "degree rN +4"` gives it `r31`), still after its loops got counters of their own (232 wrong lines to 135).
+  Seen here, not solved: UpdateRaceLogic's pool base has degree 27 where 29 keeps it for one scan more (`mwcc_explain.py --replay "degree rN +2"` gives every register), after its loops got counters of their own and a dead print's merged copy added one (86 wrong lines).
 - **A callee-saved register is claimed only when no claimed one is free, and a node takes the lowest-numbered free one among those already claimed** (`Coloring_SelectColors`).
   So a value in `r28` although nothing in `r31` lives beside it was coloured after `r28` was claimed: it is a named local declared after the value that claimed `r28`, not a later web of a reused variable (those are coloured early and take `r31`).
   Seen here: LoadSoundBanksToAram matched (2 to 0) once the last loop's file pointer and counter were their own locals (`file` declared after `offset`, and `j` for the earlier loop's counter so that `i` starts in the last loop).

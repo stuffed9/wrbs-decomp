@@ -63,6 +63,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **An empty loop that unrolls had a dead read in its body.**
   Seen here: `srwi. r0, r3, 3; mtctr; beq; bdnz; andi. r3, r3, 7; ...; bdnz` with nothing inside comes from a bare `JetSkis[i].character;` in the body; `{}`, `;`, `(void)0`, `if (i) {}` and a dead local keep a plain `bdnz` (InitRaceSessionAndPlayers).
   An `s16` counter unrolled by 8 without `ctr`, with a dead `b L_exit; b L_loop` pair after it, was `defs[i];` (a whole struct element of a pointer local) in the body; an empty body or a read of a `u8` array dropped the pair, and a read of one field gave other code (CountCourseAnimalBuoys).
+- **A loop with an empty body that doesn't unroll can still have held a print, which shows only in the registers.**
+  A dead read of an array element indexed by the counter makes a strength-reduced pointer for the loop, which the backend deletes, but its number and its copy (merged into the address it starts from) stay in the colouring.
+  Seen here: `DEBUG_PRINT("racer %d rank %d\n", i, RaceContexts[i].rank);` in the empty loop after UpdateRaceLogic's stunt ranks gave the loop before it the original's registers (91 masked wrong lines to 86); the same print with `RankOrder[i]` or `scores[i]` didn't.
 - **Dead computations survive.**
   A comparison whose result is never used can stay in the asm (OnMusicStreamStatusFetched).
   Ghidra hides it; read the asm.

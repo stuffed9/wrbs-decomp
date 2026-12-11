@@ -628,22 +628,23 @@ void UpdatePassiveTurboRecharge(void) {
         }                                                                                              \
     }
 
-// TODO: the instructions and the frame match; the registers differ (135 lines), and the pool base in r28 (the
-// original's r31) moves a few instructions in the scheduler. The notification scan, the stunt records and the VS
-// splits loop on their own counters (`p`, `player`, `racer`, names invented): with `i`, each loop is a later web of
-// i, numbered with the temps (232 to 145, 181 and 169 when undone alone); `p` must be declared after
-// notificationsDone (145 before it). allFinished declared before allDone: 142 to 135 (mwcc_explain's order search).
-// Left: the pool base leaves the second simplify scan with degree 25 where 29 would keep it for a third scan and give
-// it r31 (mwcc_explain --replay "degree r228 +4"); coalesced nodes count in the degree, so the original likely has
-// about 4 more merged copies or doubled values beside it. Also the `1` of RaceResultsFinalized in r5 (orig r0) and
-// the race records' temps, the stunt case 0 row (the original keeps the row base and `rec` in two registers), and
-// the stunt ranks' first loop (NumCharactersInRace and the RaceContexts pointer swapped).
-// mwcc_whatif (on 142): the original's IR doesn't share INSERT_TIME_RECORDS' two reads of ctx->bestLapTimeMs (to
-// 112, registers only), and keeps the copies into the lap `records` of cases 1 and 2 (to 98); keeping the copies of
-// j before `j * 16` in the three stunt cases gives the pool base r31, but more registers move elsewhere.
-// RaceContexts[0].bestLapTimeMs at either read, or the character stored first, adds a load.
-// No effect: the lap time in a named local (`time = ctx->bestLapTimeMs;`, also in the condition), notificationsDone
-// in the stunt block or as `allDone`/`time` reused; worse: `records->timeMs > ctx->bestLapTimeMs`.
+// TODO: the instructions and the frame match; the registers differ (86 lines). The notification scan, the stunt
+// records and the VS splits loop on their own counters (`p`, `player`, `racer`, names invented): with `i`, each loop is
+// a later web of i (on the 232 source: 145, 181 and 169 when undone alone); `p` must be declared after
+// notificationsDone, allFinished before allDone (mwcc_explain's order search). TimeRecord's fields are `int`: with
+// `s32` the IR shared the lap record's two reads of ctx->bestLapTimeMs (135 to 91). The print in the empty loop after
+// the stunt ranks fixed the registers of the stunt ranks' first loop (91 to 86).
+// Left: the pool base, ours r28 and the original's r31 (about 60 lines, and the split and voice loops' registers follow
+// it). It leaves the second simplify scan with 27 neighbours, where 29 keep it for a third scan (mwcc_explain --replay
+// "degree <pool base> +2" gives every register). Its number can't move (codegen loads it first, for the pool's
+// register from the trailing object list), and coalesced nodes count in the degree, so the original likely has two
+// more merged copies between @ objects, like the print's induction pointer (merged with &RaceContexts[0].rank). A
+// print of RaceContexts[i].rank, .rankScoreMaybe, .raceFinished or .curTotalTimeMs in the race branch's RankOrder loop
+// or rank loop adds one (two loops together still one); no print at the top or end of any loop adds another without
+// changing code (a print of RankOrder[j] in either sort's inner loop gives r31 but keeps an extra pointer: 32).
+// Also left: stunt case 0, where the original adds j to the row into a new register (`add r11, r24, r11`) and ours
+// into the row's (`rec += j`); every spelling with a value of its own folds the row offset into the stores like cases 1
+// and 2 (`rec = &...[j]`, `records = ...; rec = records + j`, `rec[j].`, casts: 105).
 // Tried 2026-12-05 (ledger): RaceResultsFinalized after ctx or last, the lap flags or weather/character swapped,
 // the flags first, the condition or store as RaceContexts[0] or lapRecords[CourseId], `rec` for the lap record,
 // the stunt case 0 pointer as `records`/`rec = &...[j]` (240, code changes).
@@ -654,12 +655,13 @@ void UpdatePassiveTurboRecharge(void) {
 // `OSGetTime() - startTime` at the second OSGetTime (startTime then lives in r30/r31, 604); INSERT_TIME_RECORDS as
 // a static inline with pointer or array parameters (315-327, code changes); the rival's splitDeltaMs or
 // splitDisplayFramesLeft copied from ctx (200-204 with registers, but the load stays: 9 left).
-// mwcc_whatif --greedy also names the propagation of `records` into its one read in cases 1 and 2 (the original
-// keeps reading `records`; a second read in that block would), but dead DEBUG_PRINT reads of it change nothing.
 // Also no better (2026-12-10, ledger): the notification scan as a static helper (179, code changes), the lap record
 // or the three record stores as static inlines (232 to 241 and worse), ctx++ pointer loops, `[k]` for `[j]` in the
 // stunt records, per-function optimization pragmas; own variables for ctx, time, rivalTime, records, rec, tmp, j
 // or k in one block, or for the other loops on `i`, change nothing once the three counters above are separate.
+// Also no better (2026-12-11, ledger): a SetRecord(record, time) inline for the record stores (only the frame changes:
+// its `time` parameters take slots below `scores`), the stunt ranks' first loop with a ctx pointer or other orders;
+// mwcc_whatif --greedy and bcopy reversals alone or in pairs find nothing for the pool base.
 void UpdateRaceLogic(void) {
     OSTime startTime; // unused, needed for the stack frame size
     s16 i;
@@ -819,6 +821,7 @@ void UpdateRaceLogic(void) {
                 RaceContexts[RankOrder[i]].rank = i;
             }
             for (i = 0; i < NumCharactersInRace; i++) {
+                DEBUG_PRINT("racer %d rank %d\n", i, RaceContexts[i].rank);
             }
         }
     }
