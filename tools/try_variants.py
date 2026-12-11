@@ -43,6 +43,11 @@ Options:
   --no-cache         compile everything again (results are cached by the hash of the compiled text, the flags and
                      the headers, in build/permuter/tmp/try_variants/cache)
   --keep             write the best variant into the source file
+  --gen-count A B    also count, with the explain compiler (mwcc_explain.py --count), the instructions that code
+                     generation emits from the statement on line A to before line B, before any optimization (A
+                     and B as in --permute-block; B is looked for after A): the compiler cuts a block at a statement
+                     once it holds over 100, which this measures. Printed as `gen`, with `kept`, how many of
+                     them the final code keeps; --sort gen ranks by gen first
   --version V        score against the function's copy in another build (GWRJ01 or GWRP01, as version_diff.py
                      finds it) instead of the original asm: write that build's function in a file of its own
                      (variants/<unit>/<function>.<version>.c) and pass it with --src; a --src file without an
@@ -57,6 +62,8 @@ Scores (lower is better):
   raw      wrong lines with nothing masked, as func_diff.py's first count: symbol names count, so two stores to
            different globals in swapped order count (masked hides them)
   rmasked, rleft   the same two over the region only
+  gen      with --gen-count: the instructions generated from A to before B (9999 when the count failed)
+  kept     with --gen-count: how many of those the final code keeps (by the source line of each instruction)
 The current source is scored too and its rank printed. When the other bodies were left out, the best 3 are compiled
 again with the whole unit at the end, and a warning is printed if a score differs.
 Run from wrbs-decomp after building once. The source file is never written, except by --keep.
@@ -956,6 +963,60 @@ def score_many(scorer, outputs, jobs):
     return [None if lines is None else by[id(lines)] for lines in outputs]
 
 
+def explain_compile(compiler, fn, text, d):
+    """Compiles text as the unit with the explain compiler (mwcc_explain.py) in directory d: the report's sections
+    for fn, or None with the compiler's output if the compile failed."""
+    import mwcc_explain as mx
+    src = os.path.join(d, "src", compiler.unit + compiler.ext)
+    os.makedirs(os.path.dirname(src), exist_ok=True)
+    with open(src, "w", newline="", encoding="utf-8") as f:
+        f.write(text)
+    argv = [os.path.abspath(mx.EXE) if a.endswith("mwcceppc.exe") else a for a in compiler.argv]
+    report = os.path.join(d, "report.txt")
+    env = dict(os.environ, MWCC_EXPLAIN=fn, MWCC_EXPLAIN_OUT=report, MWCC_EXPLAIN_IR="0")
+    r = subprocess.run(argv + ["-c", os.path.join("src", compiler.unit + compiler.ext).replace("/", "\\"), "-o",
+                               "out.o"], cwd=d, env=env, capture_output=True, text=True)
+    if r.returncode:
+        return None, r.stdout + r.stderr
+    return mx.read_report(report, fn), None
+
+
+def gen_counts(compiler, fn, texts, spec, jobs):
+    """For each text, (generated, kept): the instructions that code generation emitted from the statement on the
+    line that spec[0] names to before the line that spec[1] names after it (mwcc_explain.generated_between), and
+    how many of them the final code keeps (mwcc_explain.kept_between); (None, None) if it fails. Cached."""
+    import mwcc_explain as mx
+    mx.ensure_compiler()
+    h0 = hashlib.sha1(open(mx.EXE, "rb").read()).hexdigest() + inputs_hash(compiler.argv) + "\0".join(spec) + fn
+    cache = os.path.join(WORK, "cache", "gencount2")
+
+    def one(text):
+        k = hashlib.sha1((h0 + "\0" + text).encode()).hexdigest()
+        path = os.path.join(cache, k[:2], k)
+        try:
+            with open(path) as f:
+                v = f.read().split()
+            return tuple(None if x == "None" else int(x) for x in v)
+        except (OSError, ValueError):
+            pass
+        d = tempfile.mkdtemp(prefix="%d_gen_" % os.getpid(), dir=os.path.join(WORK, "tmp"))
+        try:
+            sections, _ = explain_compile(compiler, fn, text, d)
+            n = (None, None)
+            if sections:
+                a = mx.find_line(text, fn, spec[0])
+                b = mx.find_line(text, fn, spec[1], a)
+                n = (mx.generated_between(sections, a, b)[0], mx.kept_between(sections, a, b))
+        except SystemExit:
+            n = (None, None)
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+        Runner.save(path, "%s %s" % n)
+        return n
+    with concurrent.futures.ThreadPoolExecutor(jobs) as ex:
+        return list(ex.map(one, texts))
+
+
 def region_from_lines(compiler, fn, text, spec, scorer):
     """The original's instructions (first, last) that our code for these source lines lines up with."""
     import mwcc_explain as mx
@@ -964,21 +1025,11 @@ def region_from_lines(compiler, fn, text, spec, scorer):
         a, _, b = part.partition("-")
         want.update(range(int(a), int(b or a) + 1))
     mx.ensure_compiler()
-    unit = compiler.unit
     d = tempfile.mkdtemp(prefix="%d_explain_" % os.getpid(), dir=os.path.join(WORK, "tmp"))
     try:
-        src = os.path.join(d, "src", unit + compiler.ext)
-        os.makedirs(os.path.dirname(src), exist_ok=True)
-        with open(src, "w", newline="", encoding="utf-8") as f:
-            f.write(text)
-        argv = [os.path.abspath(mx.EXE) if a.endswith("mwcceppc.exe") else a for a in compiler.argv]
-        report = os.path.join(d, "report.txt")
-        env = dict(os.environ, MWCC_EXPLAIN=fn, MWCC_EXPLAIN_OUT=report)
-        r = subprocess.run(argv + ["-c", os.path.join("src", unit + compiler.ext).replace("/", "\\"), "-o", "out.o"],
-                           cwd=d, env=env, capture_output=True, text=True)
-        if r.returncode:
-            sys.exit("the explain compile failed:\n" + r.stdout + r.stderr)
-        sections = mx.read_report(report, fn)
+        sections, err = explain_compile(compiler, fn, text, d)
+        if sections is None:
+            sys.exit("the explain compile failed:\n" + err)
         pcode = [(t, b) for t, b in sections if t.startswith("PCODE")]
         final = mx.emitted(pcode[-1][1])
         tags = mx.line_tags(sections)
@@ -1180,7 +1231,7 @@ def main():
     ap.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 2))
     ap.add_argument("--region")
     ap.add_argument("--region-lines")
-    ap.add_argument("--sort", choices=["masked", "left", "raw", "rmasked", "rleft"])
+    ap.add_argument("--sort", choices=["masked", "left", "raw", "rmasked", "rleft", "gen"])
     ap.add_argument("--sample", type=int)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--max-orders", type=int, default=20000)
@@ -1190,6 +1241,7 @@ def main():
     ap.add_argument("--mw-version", help="another compiler in build/compilers, like GC/1.2.5n")
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--version", choices=["GWRJ01", "GWRP01"])
+    ap.add_argument("--gen-count", nargs=2, metavar=("A", "B"))
     args = ap.parse_args()
     if sum(map(bool, (args.variants, args.decl_orders, args.permute_block))) != 1:
         ap.error("pass one of: a variants file, --decl-orders, --permute-block A B")
@@ -1255,6 +1307,8 @@ def main():
     sort = args.sort or ("rleft" if region else "masked")
     if sort in ("rmasked", "rleft") and not region:
         ap.error("--sort %s needs a region" % sort)
+    if sort == "gen" and not args.gen_count:
+        ap.error("--sort gen needs --gen-count A B")
 
     t0 = time.time()
     runner.check_strip(base)
@@ -1274,8 +1328,15 @@ def main():
             errors.append((name, err))
         else:
             scored.append((sc, name, text))
+    if args.gen_count:
+        for (sc, _, _), n in zip(scored, gen_counts(runner.compiler, args.function, [t for _, _, t in scored],
+                                                     args.gen_count, args.jobs)):
+            sc["gen"] = n[0] if n[0] is not None else 9999
+            sc["kept"] = n[1] if n[1] is not None else 9999
 
     def key(r):
+        if sort == "gen":
+            return r[0]["gen"], r[0]["masked"], r[0]["left"]
         return r[0][sort], r[0]["left"], r[0]["masked"]
     scored.sort(key=key)
     cur = next((r for r in scored if r[1] == "(current source)"), None)
@@ -1285,12 +1346,15 @@ def main():
         top = scored[:VERIFY_TOP]
         for r, (lines, err) in zip(top, runner.run_all([r[2] for r in top], full=True, progress=False)):
             s = runner.scorer.score(lines) if lines else None
+            if s is not None and "gen" in r[0]:
+                s["gen"], s["kept"] = r[0]["gen"], r[0]["kept"]
             if s != r[0]:
                 warnings.append("WARNING: %s scores %s with the whole unit, %s without the other bodies"
                                 % (r[1], s, r[0]))
     t3 = time.time()
 
-    cols = ["masked", "left"] + (["raw"] if sort == "raw" else []) + (["rmasked", "rleft"] if region else [])
+    cols = (["gen", "kept"] if args.gen_count else []) + ["masked", "left"] + (["raw"] if sort == "raw" else []) + \
+        (["rmasked", "rleft"] if region else [])
 
     def fmt(s):
         return "".join("%8s" % s[c] for c in cols)

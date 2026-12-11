@@ -39,7 +39,8 @@ listing after every pass, the interference graphs) is written next to it; --sect
 With --diff it prints instead the asm diff against the original, each of our instructions labelled with the source line
 of the statement that generated it, for structural differences: which statement to rewrite.
 
-usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections | --blocks] [--no-solve] [--exhaustive]
+usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections | --blocks | --count A B]
+                       [--no-solve] [--exhaustive]
                        [--edits K,...] [--anneal N] [--seed S] [--replay EDITS | --degree-search | --bands [N]]
        mwcc_explain.py <unit> <function> --diff [N] [--frame]
        mwcc_explain.py --build | --verify
@@ -54,6 +55,10 @@ usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections |
                 a block holds over 100 instructions), and why the merge passes joined or kept apart each pair of
                 neighbours; then the source lines where our code differs. The scheduler, the value numbering and the
                 register allocator work block by block, so a block boundary in another place changes their choices
+  --count A B   the instructions generated (before any removal) from line A to before line B, how many of them the
+                final code keeps, and the blocks that start in between. A and B are line numbers or a text on a line
+                of the function (B is looked for after A). Code generation starts a block at a statement once the
+                current one holds over 100 generated instructions, so this tells where a long block is cut
   --no-solve    skip the declaration order, force, creation order, graph edit and annealing searches
   --exhaustive  try every order up to 10! (default 9!, about 13 s); above that the search moves one declaration at
                 a time from the current order (a beam search), which can miss an answer
@@ -1241,6 +1246,60 @@ def function_ranges(text):
     return out
 
 
+def find_line(text, fn, spec, after=0):
+    """The line number (from 1) that spec names in fn: a number, or the first line of fn after line `after` that
+    contains the text spec."""
+    if spec.isdigit():
+        return int(spec)
+    for first, last, name in function_ranges(text):
+        if name == fn:
+            break
+    else:
+        sys.exit(f"{fn} is not defined in the source")
+    lines = text.split("\n")
+    for n in range(max(first, after + 1), last + 1):
+        if spec in lines[n - 1]:
+            return n
+    sys.exit(f"{spec!r} is on no line of {fn}" + (f" after line {after}" if after else ""))
+
+
+def kept_between(sections, first, last):
+    """How many instructions of the final listing come from the statements on lines first to before last (see
+    line_tags): what generated_between counts, less what the later passes removed."""
+    tags = line_tags(sections)
+    pcode = [b for t, b in sections if t.startswith("PCODE")]
+    return sum(1 for iid, _, _ in listing(pcode[-1]) if first <= (tags.get(iid, (None,))[0] or 0) < last)
+
+
+def generated_between(sections, first, last):
+    """How many instructions code generation emitted, before any optimization, from the first one of a statement
+    on line `first` or later up to the first one after it of a statement on line `last` or later: (count, cuts), cuts
+    being the blocks that start in between as (block, the count before it). None if no instruction has a line in
+    between.
+    The compiler cuts a block at a statement start once it holds over 100 instructions (CodeGen.c), so this is
+    what decides where a long straight-line block ends; the later passes remove copies, duplicate loads and
+    address adds, so the final code doesn't show it."""
+    body = next((b for t, b in sections if t == "PCODE INITIAL CODE"), "")
+    count, started, cuts = 0, False, []
+    for line in body.splitlines():
+        if re.match(r"B\d+: ", line):
+            if started:
+                cuts.append((line.split(":")[0], count))
+            continue
+        if not re.match(r"    [0-9A-F]{8}  \S+", line):
+            continue
+        tag = re.search(r";@(\d+)$", line)
+        n = int(tag.group(1)) if tag else None
+        if not started:
+            if n is None or not first <= n < last:
+                continue
+            started = True
+        elif n is not None and n >= last:
+            return count, cuts
+        count += 1
+    return (count, cuts) if started else (None, [])
+
+
 def place(prev, nxt):
     if prev is None and nxt is None:
         return "no line"
@@ -1412,6 +1471,10 @@ def main():
         n = argv[i + 1] if i + 1 < len(argv) and argv[i + 1].isdigit() else None
         opts["--diff"] = int(n) if n else 2
         del argv[i:i + (2 if n else 1)]
+    if "--count" in argv:
+        i = argv.index("--count")
+        opts["--count"] = argv[i + 1:i + 3]
+        del argv[i:i + 3]
     if "--bands" in argv:  # an optional count of replays per stage follows
         i = argv.index("--bands")
         n = argv[i + 1] if i + 1 < len(argv) and argv[i + 1].isdigit() else None
@@ -1464,6 +1527,16 @@ def main():
         exact = [s for s in sections if s[0].lower() == want]
         for title, body in exact or [s for s in sections if want in s[0].lower()]:
             print(f"=== {title} ===\n{body}")
+        return 0
+    if "--count" in opts:
+        text = open(src, encoding="utf-8").read().replace("\r\n", "\n")
+        a = find_line(text, fn, opts["--count"][0])
+        b = find_line(text, fn, opts["--count"][1], a)
+        n, cuts = generated_between(sections, a, b)
+        if n is None:
+            sys.exit(f"no instruction comes from line {a}")
+        print(f"{n} instructions generated from line {a} to before line {b}, {kept_between(sections, a, b)} of them"
+              f" kept in the final code" + "".join(f"; {blk} starts after {k}" for blk, k in cuts))
         return 0
     if "--blocks" in flags:
         for title, body in sections:
