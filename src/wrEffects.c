@@ -624,6 +624,17 @@ void DrawJetSkiWakes(void) {
 // code (266 to 776), and one it unrolls changes nothing. Else /10 and both /40s must all wait for the second pass.
 // Dead reads of 10.0f before `widen` in the 20/0 spelling (`speed / 10.0f`, `speed < 10.0f`, `speed * 10.0f`) give
 // 368, 74 and 64; print_probe on it finds nothing, and so do the screen box spellings in the ledger.
+// 2026-12-11: the 20/0 spelling with a bare statement that reads 10.0f before `widen` (`speed * 10.0f;`, or with
+// `-` or `+`, after `state = 0;`) gives both the preheader and the `.sdata2` order (20 wrong lines, 0 masked): such a
+// statement survives the IR optimizer, is pooled where it stands and leaves no code. Not kept: a statement with no
+// effect and no meaning is a fakematch. But it says what the original had above `widen`: something that read 10.0f
+// and left no code. A dead store (`t = speed * 10.0f;`, `climb = 10.0f;`) or an empty `if` is removed before
+// pooling; `(void)(...)`, a parenthesised expression and the DEBUG_PRINT comma are hoisted before the loop by the IR
+// (10.0f pooled before 2.0f); a comparison or a division leaves code (41, 53); an `s32` flag set to `speed < 10.0f`
+// above `widen` and tested in the climb `if` gives 38. A variable set only in a branch can't be hoisted (its use is
+// reached from the loop entry), so an `else` on the climb `if` doesn't help either. On the 20/0 spelling, no single
+// reversed decision of mwcc_whatif (cse, vn, copy propagation, coalescing, scheduler picks) helps the screen box,
+// and the view-space sums written in GXProject's order (`m[0][3] + (m[0][2] * z + ...)`) give the same code.
 // The screen box block has only registers left (`p->pos.z`, `halfH` and the projected `x`, swapped pairs); no
 // declaration or statement order of `halfW`, `x`, `halfH`, `y`, `half`, `scaleX` and `scaleY` changes them.
 // The three 4-byte slots under `corners`, `v` and `right` hold locals with no code: `scaleX` and `scaleY` (read
@@ -1660,10 +1671,10 @@ void UpdateFireworks(void) {
                     p->kind = 0;
                     launches--;
                     p->life = FIREWORK_LIFE;
-                    angle = (4096 / 360.0f) * (FireworkLaunchAngleMinDeg + rand() % (FireworkLaunchAngleMaxDeg - FireworkLaunchAngleMinDeg));
-                    vtx->head.x = vtx->tail.x = 15000.0f * SinTable[(s32)angle & 0xFFF];
+                    angle = FireworkLaunchAngleMinDeg + rand() % (FireworkLaunchAngleMaxDeg - FireworkLaunchAngleMinDeg);
+                    vtx->head.x = vtx->tail.x = 15000.0f * SinTable[(s32)((4096 / 360.0f) * angle) & 0xFFF];
                     vtx->head.y = vtx->tail.y = CurrentWaterLevel;
-                    vtx->head.z = vtx->tail.z = 15000.0f * SinTable[((s32)angle + 0x400) & 0xFFF];
+                    vtx->head.z = vtx->tail.z = 15000.0f * SinTable[((s32)((4096 / 360.0f) * angle) + 0x400) & 0xFFF];
                     p->targetPos.x = vtx->head.x;
                     p->targetPos.y = 2000.0f + vtx->head.y + rand() % 1500;
                     p->targetPos.z = vtx->head.z;

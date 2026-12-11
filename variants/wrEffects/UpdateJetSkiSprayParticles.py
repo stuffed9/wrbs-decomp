@@ -3732,7 +3732,216 @@ VARIANTS = {'grow_before_climb': [('                grow = speed / 30.0f;\n', ''
                     '                state = 0;\n'
                     '                DEBUG_PRINT("%d", (int)(speed * 10.0f));\n'
                     '                widen = speed / 15.0f;\n'
-                    '                grow = speed / 30.0f;\n')]}
+                    '                grow = speed / 30.0f;\n')],
+ 'gxp_zxy': [('                    z = Cameras[0].viewMtxMaybe[2][0] * p->pos.x + Cameras[0].viewMtxMaybe[2][1] * '
+              'p->pos.y +\n'
+              '                        Cameras[0].viewMtxMaybe[2][2] * p->pos.z + Cameras[0].viewMtxMaybe[2][3];\n',
+              '                    z = Cameras[0].viewMtxMaybe[2][3] +\n'
+              '                        (Cameras[0].viewMtxMaybe[2][2] * p->pos.z +\n'
+              '                         (Cameras[0].viewMtxMaybe[2][0] * p->pos.x + Cameras[0].viewMtxMaybe[2][1] * '
+              'p->pos.y));\n'),
+             ('                        x = Cameras[0].viewMtxMaybe[0][0] * p->pos.x + Cameras[0].viewMtxMaybe[0][1] * '
+              'p->pos.y +\n'
+              '                            Cameras[0].viewMtxMaybe[0][2] * p->pos.z + Cameras[0].viewMtxMaybe[0][3];\n',
+              '                        x = Cameras[0].viewMtxMaybe[0][3] +\n'
+              '                            (Cameras[0].viewMtxMaybe[0][2] * p->pos.z +\n'
+              '                             (Cameras[0].viewMtxMaybe[0][0] * p->pos.x + Cameras[0].viewMtxMaybe[0][1] '
+              '* p->pos.y));\n'),
+             ('                        y = Cameras[0].viewMtxMaybe[1][0] * p->pos.x + Cameras[0].viewMtxMaybe[1][1] * '
+              'p->pos.y +\n'
+              '                            Cameras[0].viewMtxMaybe[1][2] * p->pos.z + Cameras[0].viewMtxMaybe[1][3];\n',
+              '                        y = Cameras[0].viewMtxMaybe[1][3] +\n'
+              '                            (Cameras[0].viewMtxMaybe[1][2] * p->pos.z +\n'
+              '                             (Cameras[0].viewMtxMaybe[1][0] * p->pos.x + Cameras[0].viewMtxMaybe[1][1] '
+              '* p->pos.y));\n')],
+ 'gxp_xy': [('                        x = Cameras[0].viewMtxMaybe[0][0] * p->pos.x + Cameras[0].viewMtxMaybe[0][1] * '
+             'p->pos.y +\n'
+             '                            Cameras[0].viewMtxMaybe[0][2] * p->pos.z + Cameras[0].viewMtxMaybe[0][3];\n',
+             '                        x = Cameras[0].viewMtxMaybe[0][3] +\n'
+             '                            (Cameras[0].viewMtxMaybe[0][2] * p->pos.z +\n'
+             '                             (Cameras[0].viewMtxMaybe[0][0] * p->pos.x + Cameras[0].viewMtxMaybe[0][1] * '
+             'p->pos.y));\n'),
+            ('                        y = Cameras[0].viewMtxMaybe[1][0] * p->pos.x + Cameras[0].viewMtxMaybe[1][1] * '
+             'p->pos.y +\n'
+             '                            Cameras[0].viewMtxMaybe[1][2] * p->pos.z + Cameras[0].viewMtxMaybe[1][3];\n',
+             '                        y = Cameras[0].viewMtxMaybe[1][3] +\n'
+             '                            (Cameras[0].viewMtxMaybe[1][2] * p->pos.z +\n'
+             '                             (Cameras[0].viewMtxMaybe[1][0] * p->pos.x + Cameras[0].viewMtxMaybe[1][1] * '
+             'p->pos.y));\n')],
+ 'gw_after_turn': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                   ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                    '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                   ('                grow = speed / 30.0f;\n', ''),
+                   ('                    turn = JetSkiTurnDot[i];\n                }\n',
+                    '                    turn = JetSkiTurnDot[i];\n'
+                    '                }\n'
+                    '                grow = speed / 30.0f;\n'
+                    '                widen = speed / 15.0f;\n')],
+ 'wg_after_climbif': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                      ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                       '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                      ('                grow = speed / 30.0f;\n', ''),
+                      ('                    climb *= speed / 10.0f;\n                }\n',
+                       '                    climb *= speed / 10.0f;\n'
+                       '                }\n'
+                       '                widen = speed / 15.0f;\n'
+                       '                grow = speed / 30.0f;\n')],
+ 'wg_after_player': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                     ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                      '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                     ('                grow = speed / 30.0f;\n', ''),
+                     ('                p->player = n;\n',
+                      '                p->player = n;\n'
+                      '                widen = speed / 15.0f;\n'
+                      '                grow = speed / 30.0f;\n')],
+ 't10': [('                if (speed < 10.0f) {\n                    climb *= speed / 10.0f;\n',
+          '                if (speed < 10.0f) {\n'
+          '                    t = speed / 10.0f;\n'
+          '                    climb *= t;\n')],
+ 't10_gpre': [('                if (speed < 10.0f) {\n                    climb *= speed / 10.0f;\n',
+               '                if (speed < 10.0f) {\n'
+               '                    t = speed / 10.0f;\n'
+               '                    climb *= t;\n'),
+              ('                grow = speed / 30.0f;\n', ''),
+              ('                state = 0;\n', '                state = 0;\n                grow = speed / 30.0f;\n')],
+ 'slow_flag': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+               ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+               ('                grow = speed / 30.0f;\n', ''),
+               ('                state = 0;\n',
+                '                state = 0;\n'
+                '                widen = speed / 15.0f;\n'
+                '                grow = speed / 30.0f;\n'),
+               ('    f32 grow;\n', '    f32 grow;\n    s32 slow;\n'),
+               ('                state = 0;\n', '                state = 0;\n                slow = speed < 10.0f;\n'),
+               ('                if (speed < 10.0f) {\n                    climb *= speed / 10.0f;\n',
+                '                if (slow) {\n                    climb *= speed / 10.0f;\n')],
+ 't_mul10': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+             ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+              '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+             ('                grow = speed / 30.0f;\n', ''),
+             ('                state = 0;\n',
+              '                state = 0;\n'
+              '                widen = speed / 15.0f;\n'
+              '                grow = speed / 30.0f;\n'),
+             ('                state = 0;\n', '                state = 0;\n                t = speed * 10.0f;\n')],
+ 'climb_10': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+              ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+               '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+              ('                grow = speed / 30.0f;\n', ''),
+              ('                state = 0;\n',
+               '                state = 0;\n'
+               '                widen = speed / 15.0f;\n'
+               '                grow = speed / 30.0f;\n'),
+              ('                state = 0;\n', '                state = 0;\n                climb = 10.0f;\n')],
+ 'if_empty': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+              ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+               '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+              ('                grow = speed / 30.0f;\n', ''),
+              ('                state = 0;\n',
+               '                state = 0;\n'
+               '                widen = speed / 15.0f;\n'
+               '                grow = speed / 30.0f;\n'),
+              ('                state = 0;\n',
+               '                state = 0;\n                if (speed < 10.0f) {\n                }\n')],
+ 'if_print': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+              ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+               '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+              ('                grow = speed / 30.0f;\n', ''),
+              ('                state = 0;\n',
+               '                state = 0;\n'
+               '                widen = speed / 15.0f;\n'
+               '                grow = speed / 30.0f;\n'),
+              ('                state = 0;\n',
+               '                state = 0;\n'
+               '                if (speed < 10.0f) {\n'
+               '                    DEBUG_PRINT("slow\\n");\n'
+               '                }\n')],
+ 'bare_stmt_mul10': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                     ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                      '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                     ('                grow = speed / 30.0f;\n', ''),
+                     ('                state = 0;\n',
+                      '                state = 0;\n'
+                      '                widen = speed / 15.0f;\n'
+                      '                grow = speed / 30.0f;\n'),
+                     ('                state = 0;\n', '                state = 0;\n                speed * 10.0f;\n')],
+ 'bare_py10': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+               ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+               ('                grow = speed / 30.0f;\n', ''),
+               ('                state = 0;\n',
+                '                state = 0;\n'
+                '                widen = speed / 15.0f;\n'
+                '                grow = speed / 30.0f;\n'),
+               ('                state = 0;\n',
+                '                state = 0;\n                DEBUG_PRINT("%f", p->pos.y * 10.0f);\n')],
+ 'bare_sub10': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                 '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                ('                grow = speed / 30.0f;\n', ''),
+                ('                state = 0;\n',
+                 '                state = 0;\n'
+                 '                widen = speed / 15.0f;\n'
+                 '                grow = speed / 30.0f;\n'),
+                ('                state = 0;\n', '                state = 0;\n                speed - 10.0f;\n')],
+ 'bare_lt10': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+               ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+               ('                grow = speed / 30.0f;\n', ''),
+               ('                state = 0;\n',
+                '                state = 0;\n'
+                '                widen = speed / 15.0f;\n'
+                '                grow = speed / 30.0f;\n'),
+               ('                state = 0;\n', '                state = 0;\n                speed < 10.0f;\n')],
+ 'bare_div10': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                 '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                ('                grow = speed / 30.0f;\n', ''),
+                ('                state = 0;\n',
+                 '                state = 0;\n'
+                 '                widen = speed / 15.0f;\n'
+                 '                grow = speed / 30.0f;\n'),
+                ('                state = 0;\n', '                state = 0;\n                speed / 10.0f;\n')],
+ 'bare_void_mul10': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                     ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                      '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                     ('                grow = speed / 30.0f;\n', ''),
+                     ('                state = 0;\n',
+                      '                state = 0;\n'
+                      '                widen = speed / 15.0f;\n'
+                      '                grow = speed / 30.0f;\n'),
+                     ('                state = 0;\n',
+                      '                state = 0;\n                (void)(speed * 10.0f);\n')],
+ 'bare_p_paren': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                  ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                   '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                  ('                grow = speed / 30.0f;\n', ''),
+                  ('                state = 0;\n',
+                   '                state = 0;\n'
+                   '                widen = speed / 15.0f;\n'
+                   '                grow = speed / 30.0f;\n'),
+                  ('                state = 0;\n',
+                   '                state = 0;\n                DEBUG_PRINT(speed * 10.0f);\n')],
+ 'bare_p_n': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+              ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+               '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+              ('                grow = speed / 30.0f;\n', ''),
+              ('                state = 0;\n',
+               '                state = 0;\n'
+               '                widen = speed / 15.0f;\n'
+               '                grow = speed / 30.0f;\n'),
+              ('                state = 0;\n',
+               '                state = 0;\n                DEBUG_PRINT("%f\\n", n * 10.0f);\n')],
+ 'bare_add10': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                 '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                ('                grow = speed / 30.0f;\n', ''),
+                ('                state = 0;\n',
+                 '                state = 0;\n'
+                 '                widen = speed / 15.0f;\n'
+                 '                grow = speed / 30.0f;\n'),
+                ('                state = 0;\n', '                state = 0;\n                speed + 10.0f;\n')]}
 
 TRIED = {'grow_before_climb': "2026-12-04: 62/33 against the source's 64/27; seeded from an earlier agent's scratch file",
  'grow_between': "2026-12-04: 62/33 against the source's 64/27; seeded from an earlier agent's scratch file",
@@ -4590,4 +4799,25 @@ TRIED = {'grow_before_climb': "2026-12-04: 62/33 against the source's 64/27; see
  'wg_print_mul10': "2026-12-10: 64/23 against the source's 61/24; 2026-12-10: dead reads of 10.0f before widen, so "
                    'that 10.0f is pooled before 15.0f; fakematch',
  'wg_print_cast': "2026-12-10: 371/308 against the source's 61/24; 2026-12-10: dead reads of 10.0f before widen, so "
-                  'that 10.0f is pooled before 15.0f; fakematch'}
+                  'that 10.0f is pooled before 15.0f; fakematch',
+ 'gxp_zxy': "2026-12-11: 61/24 against the source's 61/24",
+ 'gxp_xy': "2026-12-11: 61/24 against the source's 61/24",
+ 'gw_after_turn': "2026-12-11: 42/11 against the source's 61/24",
+ 'wg_after_climbif': "2026-12-11: 160/106 against the source's 61/24",
+ 'wg_after_player': "2026-12-11: 160/106 against the source's 61/24",
+ 't10': "2026-12-11: 61/24 against the source's 61/24",
+ 't10_gpre': "2026-12-11: 59/30 against the source's 61/24",
+ 'slow_flag': "2026-12-11: 38/14 against the source's 61/24",
+ 't_mul10': "2026-12-11: 20/0 against the source's 61/24; dead store removed before pooling: 15.0f still pooled before 10.0f",
+ 'climb_10': "2026-12-11: 20/0 against the source's 61/24; dead store removed before pooling: 15.0f still pooled before 10.0f",
+ 'if_empty': "2026-12-11: 20/0 against the source's 61/24; empty if removed before pooling: 15.0f still pooled before 10.0f",
+ 'if_print': "2026-12-11: 222/180 against the source's 61/24",
+ 'bare_stmt_mul10': "2026-12-11: 20/0 against the source's 61/24; fakematch; a bare statement with no effect: 10.0f pooled before 15.0f, no code",
+ 'bare_py10': "2026-12-11: 72/9 against the source's 61/24; fakematch",
+ 'bare_sub10': "2026-12-11: 20/0 against the source's 61/24; fakematch; a bare statement with no effect: 10.0f pooled before 15.0f, no code",
+ 'bare_lt10': "2026-12-11: 41/0 against the source's 61/24; fakematch",
+ 'bare_div10': "2026-12-11: 53/30 against the source's 61/24; fakematch",
+ 'bare_void_mul10': "2026-12-11: 20/0 against the source's 61/24; fakematch; the IR hoists it before the loop: 10.0f pooled before 2.0f",
+ 'bare_p_paren': "2026-12-11: 43/23 against the source's 61/24; fakematch; the IR hoists it before the loop: 10.0f pooled before 2.0f",
+ 'bare_p_n': "2026-12-11: 64/23 against the source's 61/24; fakematch",
+ 'bare_add10': "2026-12-11: 20/0 against the source's 61/24; fakematch; a bare statement with no effect: 10.0f pooled before 15.0f, no code"}
