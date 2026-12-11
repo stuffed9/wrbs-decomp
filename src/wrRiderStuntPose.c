@@ -73,6 +73,17 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // a Vec or array for them, value helpers for k, the dot product or lean, or chained stores does. The old x can't
 // live shorter in any statement order: the moves have a low height, so the scheduler before colouring issues them
 // after the y and z chains (the original's final order as that order changes the model's colouring by one register).
+// 2026-12-11: `&slot->bones[(s32)track]` in either of the loop's two calls (a no-op cast, kept out as a fakematch)
+// stops the IR's CSE of track * 36 and gives the original's r20/r21 (84 to 78, 28 masked); no type of track or
+// trackIds (int, long, u32, RiderBone, s16) does it. The pelvis as three floats or `f32 pelvis[3]` gives the Vec's
+// registers (the frame only shrinks by 16), so GWRJ01's frame hint against the Vec stands.
+// `position.x + k * up.x + lean * left.x + dx` scores 80 but swaps the operands of two adds (`tree_diff.py`).
+// No gain (in the ledger): pointer locals for position, upDir or leftDir (83/27), the moves in dx, old or locals of
+// their own (same code), `dx +=` for the pelvis, Vecs for the old position, the offset or the moves combined with
+// the re-read old position, k and lean in two steps, the whole pelvis block as an inline helper (108 and worse).
+// The re-read old position in all 2700 legal orders of the block: best 75/20, but with the pelvis computed z, y, x.
+// Our graph rebuilt with the original's final order as the first scheduling run's still leaves 35 defs wrong, and
+// no renumbering found gets k, lean and the old x right, so the original's first-run order isn't its final order.
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
