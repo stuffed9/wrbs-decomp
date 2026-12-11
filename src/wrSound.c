@@ -122,6 +122,9 @@ void LoadSoundVolumeTables(void) {
 // (GTEE01 fn_80031988) also shares the 0 of a stack argument with the mode, as a temp.
 // The earlier source, with arenaLo and arenaHi rounded in place and `OSSetArenaLo(arenaLo = arenaHi)` (DEMOInit's
 // line), left 23 lines, registers only.
+// LoadMenuSprite's dead-store local (2026-12-11) doesn't replace the casts: arenaHi rounded once into a variable
+// and read by a dead store, or the late read as a dead store of the macro, leaves 20 to 25 lines. A dead store
+// is deleted before code generation, and here the late read must last until then.
 void InitSound(void) {
     SND_HOOKS hooks = { AXFXAllocFunction, AXFXFreeFunction };
     void* arenaLo;
