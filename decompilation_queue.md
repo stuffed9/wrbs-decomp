@@ -8,7 +8,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-17 functions: 1 open, 6 improved, 10 stuck, 0 data-blocked.
+16 functions: 1 open, 6 improved, 9 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -21,7 +21,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | UpdateJetSkiWake | 86 | regs |  | equiv | 0x1254 | 10 | 2026-12-10 | improved |  |  | 119 to 86, registers only: turnF local, n counter, mixed diff/sum (count); wake switch and 1P coupling loop left |
 | wrAnimData | BuildFallenPose | 150 | struct | 2 |  | 0x2500 | 10 | 2026-12-10 | stuck |  |  | registers only: skeleton must be numbered after the lookup's mulli or have 5 fewer neighbours; no C variable can (see TODO) |
 | wrEffects | UpdateJetSkiNozzleJet | 104 | struct | 2 |  | 0x8A0 | 13 | 2026-12-10 | stuck |  |  | registers only: original's load order is a first-run codegen tie; --bands leaves 49, graph or kinds differ |
-| wrSound | InitSound | 23 | struct | 3 |  | 0x1DC | 11 | 2026-12-10 | stuck |  |  | registers only: rounded arenaHi is a codegen temp in the original; only a 3-spelling + dead print fakematch matches |
 | wave | WaveLinearizeTexData | 354 | struct | 4 |  | 0x4B4 | 10 | 2026-12-10 | stuck |  |  | registers plus a tie: patched compiler (address first) matches instructions but i still has 2 extra neighbours |
 | wrMain | main | 8 | struct | 4 |  | 0x600 | 10 | 2026-12-10 | stuck |  |  | NextGameState reload in RACE/REPLAY: no CSE kill in the asm; only pragma global_optimizer off + odd local matches (fakematch) |
 | wrEffects | UpdateJetSkiSprayParticles | 61 | struct | 24 |  | 0x1D10 | 11 | 2026-12-10 | stuck |  |  | 61/24: /15 hoist first needs 15.0f pooled before 10.0f; every route ruled out; screen box colouring |

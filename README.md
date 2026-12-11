@@ -4,7 +4,7 @@ Wave Race: Blue Storm
 
 <!-- progress -->
 [Code matched]: https://img.shields.io/badge/Code_matched-94.1%25-blue
-[Code linked]: https://img.shields.io/badge/Code_linked-69.8%25-green
+[Code linked]: https://img.shields.io/badge/Code_linked-70.0%25-green
 <!-- /progress -->
 
 A work-in-progress decompilation of Wave Race: Blue Storm.

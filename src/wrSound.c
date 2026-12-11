@@ -38,7 +38,7 @@ typedef struct SfxVolFile {
 extern DgnGroupDesc RainDgnGroup;
 
 static SND_AUX_CHORUS AuxChorus;
-static SND_AUX_REVERBSTD AuxReverbStd;
+SND_AUX_REVERBSTD AuxReverbStd;
 
 s32 SoundMode = SND_OUTPUTMODE_SURROUND;
 s32 MusicVolSetting = 127;
