@@ -277,7 +277,7 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // the stores as separate statements it generated 106 to the start of ey (93 kept) and the cut fell before the store
 // of y (296/67); no spelling found that way got under 101 with the original's 93 kept (the hints without the
 // pointers generate 100 but keep 91: the original reloads the shoulder's y and z). Nested, 100 are generated to
-// the ey line and 96 kept, the original's block.
+// the ey line and 96 kept, the original's block. The nested stores are accepted by the user (2026-12-11).
 // dist holds the distance until its one use, so it keeps a frame slot: declared between the arrays it is the
 // original's 4-byte slot at 0x54. The squared length written out in the test and the sqrtf avoids the fmr that a
 // new local for it gives around the inline sqrtf. The hints computed right after dx/dy/dz and the
