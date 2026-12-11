@@ -633,7 +633,8 @@ void UpdatePassiveTurboRecharge(void) {
 // a later web of i (on the 232 source: 145, 181 and 169 when undone alone); `p` must be declared after
 // notificationsDone, allFinished before allDone (mwcc_explain's order search). TimeRecord's fields are `int`: with
 // `s32` the IR shared the lap record's two reads of ctx->bestLapTimeMs (135 to 91). The print in the empty loop after
-// the stunt ranks fixed the registers of the stunt ranks' first loop (91 to 86).
+// the stunt ranks fixed the registers of the stunt ranks' first loop (91 to 86). Both accepted by the user (2026-12-11):
+// the original has that loop with only its counter, and only TimeRecord.timeMs has binary evidence for `int`.
 // Left: the pool base, ours r28 and the original's r31 (about 60 lines, and the split and voice loops' registers follow
 // it). It leaves the second simplify scan with 27 neighbours, where 29 keep it for a third scan (mwcc_explain --replay
 // "degree <pool base> +2" gives every register). Its number can't move (codegen loads it first, for the pool's
