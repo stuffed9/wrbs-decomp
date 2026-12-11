@@ -386,6 +386,7 @@ static inline f32 LenSq(f32 x, f32 y, f32 z) {
 // which then leave in the first simplify scan as the original's registers need (mwcc_explain.py's replay); the y
 // blend before the z blend gives sy * follow its tie against 0.9f * dz in the first scheduling. With the offsets in
 // rel (read again only after restLen's branch) the same blends give 59 (34).
+// dx, dy, dz holding the offset and then the step, both deltas of the pelvis, is accepted by the user (2026-12-11).
 // 2026-12-09, from 154: rel's pelvis-to-feet statements in x, y, z order (the CSE temps of dx, dy, dz are made at
 // their first reuse there, 154 to 151); keep declared after sz (147); both legs' IK hints in floats declared after
 // the others, like BuildRegularPoseDolphinMode's hintx, hinty, hintz, and the hips' bases and offsets in x, y, z
