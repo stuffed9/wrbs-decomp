@@ -372,30 +372,27 @@ static inline f32 LenSq(f32 x, f32 y, f32 z) {
     return x * x + y * y + z * z;
 }
 
-// TODO: nonmatching, 53 wrong lines (22 with registers masked), all but one in the pelvis spring's block after
-// ApplyRiderBobMaybe: its registers, and the order that the second scheduling gives with them (mwcc_sched.py: with
-// the original's registers our first scheduling becomes the original's order).
-// 2026-12-10, from 63 (42): the x and z blends written back into sx and sz before dx..dz (53, 22; all six
-// expression trees as the original's, tree_diff.py). Blending sy into itself too gave 59 (34), and with sy first
-// 46 to 48 but more lines out of place (40, 47); dropping rel for the x and z offsets gave 51 (34) only with y
-// dropped too, which swaps `rel.y * (1.0f - follow)`. Writing the blends as `0.9f * rel.x + 0.1f * sx` gave 28
-// (18) but swaps both adds against the original's trees, so the original issues the 0.1f products first.
-// A Mix(a, b, t) inline for the three blends, the target position in s, rel or d, and compound forms of the
-// blends were all worse; of 4000 sampled orders of follow..dz none beats this source on both counts.
-// mwcc_whatif.py now: the original's first scheduling issues rel.z's subtraction before the 0.9f load, which ours
-// picks first by its two dependents (46, 37 masked), and the second issues the 1.0f load before follow (52, 20).
-// The graph edits say that in the original follow and 0.1f * sx don't live at the same time, nor the 0.1f
-// constant and the rest length's partial sum; no declaration order, creation order or single edit gives them.
-// The other line: `addi r3, r24, 0x0` where the original has `mr` before the call: ours puts the copy next to the
-// character index's rlwinm in the first scheduling (see "addi rX, rY, 0 vs mr" in
-// docs/matching/regalloc-parameters.md); rest before gain and invStiffness is the best of all 11340 orders there.
+// TODO: nonmatching, 1 wrong line: `addi r3, r24, 0x0` where the original has `mr r3, r24` before the call to
+// ApplyRiderBobMaybe. The late peephole that makes the addi (see "addi rX, rY, 0 vs mr" in
+// docs/matching/regalloc-parameters.md) sees the copy next to the character index's rlwinm in the first scheduling.
+// mwcc_whatif.py matches the function by issuing slot->bones' load first at cycle 0, or the 250.0f load before the
+// rlwinm at cycle 2: both need the character index's chain (lwz, rlwinm, lfsx, fmuls, the gain's fdivs) off the
+// critical path, so some other chain of the original's block was longer than it, which none of the block's final
+// instructions can make (the invStiffness chain is 3 cycles shorter). No statement order of the block (all 11340),
+// and no order or inline spelling of gain, invStiffness or the sy argument, gives it.
+// 2026-12-11, from 53 (22): the pelvis's offsets from its joint in dx, dy, dz instead of rel, and the y blend
+// written back into sy between the x and z blends (1). Read again two statements later, the offsets are not moved
+// into the blends by expression propagation, so their values are numbered before the 0.1f constant and 0.1f * sx,
+// which then leave in the first simplify scan as the original's registers need (mwcc_explain.py's replay); the y
+// blend before the z blend gives sy * follow its tie against 0.9f * dz in the first scheduling. With the offsets in
+// rel (read again only after restLen's branch) the same blends give 59 (34).
 // 2026-12-09, from 154: rel's pelvis-to-feet statements in x, y, z order (the CSE temps of dx, dy, dz are made at
 // their first reuse there, 154 to 151); keep declared after sz (147); both legs' IK hints in floats declared after
 // the others, like BuildRegularPoseDolphinMode's hintx, hinty, hintz, and the hips' bases and offsets in x, y, z
 // order like the shoulders' (100); `k *= k; k *= SlipScale(...)` puts k, its square and the result in one
 // register (87); the hips' offsets and the grip's centre and offsets in their own locals (65); the pelvis offset
-// from its joint in rel before rel takes the pelvis relative to the feet, which gives the original's operand order
-// of `rel.y * (1.0f - follow)` (63). Any variable that is assigned again does (ox, cx, rx too); a new local keeps a
+// from its joint in a variable assigned again, which gives the original's operand order of the y blend's
+// `* (1.0f - follow)` (63). Any variable that is assigned again does (ox, cx, rx too); a new local keeps a
 // stack slot. The declaration places of the new locals are what the count allows (see the ledger).
 // The frame matches. The 0x50 bytes under the inline slots that no instruction touches are the dead temporaries
 // of the value inlines (two for each AbsF, one for fabsf, a double for fabs, one for SlipScale, one for each
@@ -624,13 +621,14 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     prevX = pelvis->pos.x;
     prevY = pelvis->pos.y;
     prevZ = pelvis->pos.z;
-    rel.x = slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x;
-    rel.y = slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y;
-    rel.z = slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z;
-    sx = 0.1f * sx + 0.9f * rel.x;
-    sz = 0.1f * sz + 0.9f * rel.z;
+    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x;
+    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y;
+    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z;
+    sx = 0.1f * sx + 0.9f * dx;
+    sy = sy * follow + dy * (1.0f - follow);
+    sz = 0.1f * sz + 0.9f * dz;
     dx = (pelvisJoint->x + sx) - prevX;
-    dy = (pelvisJoint->y + (sy * follow + rel.y * (1.0f - follow))) - prevY;
+    dy = (pelvisJoint->y + sy) - prevY;
     dz = (pelvisJoint->z + sz) - prevZ;
     rel.x = (prevX + dx) - 0.5 * (leftFoot->pos.x + rightFoot->pos.x);
     rel.y = (prevY + dy) - 0.5 * (leftFoot->pos.y + rightFoot->pos.y);

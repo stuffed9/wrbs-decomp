@@ -5370,7 +5370,96 @@ VARIANTS = {'dz before savedExtraBlend': [('    f32 dx;\n    f32 dy;\n    f32 dz
                  '    sz += pelvisJoint->z;\n'
                  '    dx = sx - prevX;\n'
                  '    dy = (pelvisJoint->y + (sy * follow + rel.y * (1.0f - follow))) - prevY;\n'
-                 '    dz = sz - prevZ;\n')]}
+                 '    dz = sz - prevZ;\n')],
+ 'offsets in rel': [('    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x;\n',
+                     '    rel.x = slot->bones[BONE_PELVIS].pos.x - jetSki->riderJoints[JOINT_PELVIS].pos.x;\n'),
+                    ('    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y;\n',
+                     '    rel.y = slot->bones[BONE_PELVIS].pos.y - jetSki->riderJoints[JOINT_PELVIS].pos.y;\n'),
+                    ('    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z;\n',
+                     '    rel.z = slot->bones[BONE_PELVIS].pos.z - jetSki->riderJoints[JOINT_PELVIS].pos.z;\n'),
+                    ('    sx = 0.1f * sx + 0.9f * dx;\n', '    sx = 0.1f * sx + 0.9f * rel.x;\n'),
+                    ('    sy = sy * follow + dy * (1.0f - follow);\n',
+                     '    sy = sy * follow + rel.y * (1.0f - follow);\n'),
+                    ('    sz = 0.1f * sz + 0.9f * dz;\n', '    sz = 0.1f * sz + 0.9f * rel.z;\n')],
+ 'offsets in rel, x and z only': [('    dx = slot->bones[BONE_PELVIS].pos.x - '
+                                   'jetSki->riderJoints[JOINT_PELVIS].pos.x;\n',
+                                   '    rel.x = slot->bones[BONE_PELVIS].pos.x - '
+                                   'jetSki->riderJoints[JOINT_PELVIS].pos.x;\n'),
+                                  ('    dz = slot->bones[BONE_PELVIS].pos.z - '
+                                   'jetSki->riderJoints[JOINT_PELVIS].pos.z;\n',
+                                   '    rel.z = slot->bones[BONE_PELVIS].pos.z - '
+                                   'jetSki->riderJoints[JOINT_PELVIS].pos.z;\n'),
+                                  ('    sx = 0.1f * sx + 0.9f * dx;\n', '    sx = 0.1f * sx + 0.9f * rel.x;\n'),
+                                  ('    sz = 0.1f * sz + 0.9f * dz;\n', '    sz = 0.1f * sz + 0.9f * rel.z;\n')],
+ 'y blend inside dy': [('    sy = sy * follow + dy * (1.0f - follow);\n', ''),
+                       ('    dy = (pelvisJoint->y + sy) - prevY;\n',
+                        '    dy = (pelvisJoint->y + (sy * follow + dy * (1.0f - follow))) - prevY;\n')],
+ 'y blend after z blend': [('    sy = sy * follow + dy * (1.0f - follow);\n    sz = 0.1f * sz + 0.9f * dz;\n',
+                            '    sz = 0.1f * sz + 0.9f * dz;\n    sy = sy * follow + dy * (1.0f - follow);\n')],
+ 'y blend before x blend': [('    sx = 0.1f * sx + 0.9f * dx;\n    sy = sy * follow + dy * (1.0f - follow);\n',
+                             '    sy = sy * follow + dy * (1.0f - follow);\n    sx = 0.1f * sx + 0.9f * dx;\n')],
+ 'blends with 0.9f products first': [('    sx = 0.1f * sx + 0.9f * dx;\n', '    sx = 0.9f * dx + 0.1f * sx;\n'),
+                                     ('    sz = 0.1f * sz + 0.9f * dz;\n', '    sz = 0.9f * dz + 0.1f * sz;\n')],
+ 'y blend (1-f) first': [('    sy = sy * follow + dy * (1.0f - follow);\n',
+                          '    sy = (1.0f - follow) * dy + sy * follow;\n')],
+ 'blends as *= then += (2)': [('    sx = 0.1f * sx + 0.9f * dx;\n', '    sx *= 0.1f;\n    sx += 0.9f * dx;\n'),
+                              ('    sy = sy * follow + dy * (1.0f - follow);\n',
+                               '    sy *= follow;\n    sy += dy * (1.0f - follow);\n'),
+                              ('    sz = 0.1f * sz + 0.9f * dz;\n', '    sz *= 0.1f;\n    sz += 0.9f * dz;\n')],
+ 'inv before gain': [('    gain = 20.0f * pelvisSpring[0][jetSki->character] / stiffness;\n'
+                      '    invStiffness = 250.0f / stiffness;\n',
+                      '    invStiffness = 250.0f / stiffness;\n'
+                      '    gain = 20.0f * pelvisSpring[0][jetSki->character] / stiffness;\n')],
+ 'gain inv before pelvisJoint': [('    gain = 20.0f * pelvisSpring[0][jetSki->character] / stiffness;\n'
+                                  '    invStiffness = 250.0f / stiffness;\n',
+                                  ''),
+                                 ('    pelvisJoint = &jetSki->riderJoints[JOINT_PELVIS].pos;\n',
+                                  '    gain = 20.0f * pelvisSpring[0][jetSki->character] / stiffness;\n'
+                                  '    invStiffness = 250.0f / stiffness;\n'
+                                  '    pelvisJoint = &jetSki->riderJoints[JOINT_PELVIS].pos;\n')],
+ 'inv before pelvisJoint': [('    invStiffness = 250.0f / stiffness;\n', ''),
+                            ('    pelvisJoint = &jetSki->riderJoints[JOINT_PELVIS].pos;\n',
+                             '    invStiffness = 250.0f / stiffness;\n'
+                             '    pelvisJoint = &jetSki->riderJoints[JOINT_PELVIS].pos;\n')],
+ 'inv between pelvisJoint and rest': [('    invStiffness = 250.0f / stiffness;\n', ''),
+                                      ('    pelvisJoint = &jetSki->riderJoints[JOINT_PELVIS].pos;\n',
+                                       '    pelvisJoint = &jetSki->riderJoints[JOINT_PELVIS].pos;\n'
+                                       '    invStiffness = 250.0f / stiffness;\n')],
+ 'inv written out': [('    invStiffness = 250.0f / stiffness;\n', ''), ('invStiffness * (', '250.0f / stiffness * (')],
+ 'gain written out (2)': [('    gain = 20.0f * pelvisSpring[0][jetSki->character] / stiffness;\n', ''),
+                          ('gain * (mid2', '20.0f * pelvisSpring[0][jetSki->character] / stiffness * (mid2')],
+ 'sy expression as the call argument': [('    sy = gain * (mid2.y - rest.y) +\n'
+                                         '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * '
+                                         '((slot->bones[BONE_JETSKI].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y) '
+                                         '- jetSki->riderJoints[JOINT_JETSKI].delta.y));\n',
+                                         ''),
+                                        ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                                         '    sy = ApplyRiderBobMaybe(playerId, gain * (mid2.y - rest.y) +\n'
+                                         '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * '
+                                         '((slot->bones[BONE_JETSKI].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y) '
+                                         '- jetSki->riderJoints[JOINT_JETSKI].delta.y)));\n')],
+ 'spring sy last': [('    sy = gain * (mid2.y - rest.y) +\n'
+                     '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * '
+                     '((slot->bones[BONE_JETSKI].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y) - '
+                     'jetSki->riderJoints[JOINT_JETSKI].delta.y));\n',
+                     ''),
+                    ('    sy = ApplyRiderBobMaybe(playerId, sy);\n',
+                     '    sy = gain * (mid2.y - rest.y) +\n'
+                     '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * '
+                     '((slot->bones[BONE_JETSKI].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y) - '
+                     'jetSki->riderJoints[JOINT_JETSKI].delta.y));\n'
+                     '    sy = ApplyRiderBobMaybe(playerId, sy);\n')],
+ 'spring sy first': [('    sy = gain * (mid2.y - rest.y) +\n'
+                      '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * '
+                      '((slot->bones[BONE_JETSKI].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y) - '
+                      'jetSki->riderJoints[JOINT_JETSKI].delta.y));\n',
+                      ''),
+                     ('    sx = gain * (mid2.x',
+                      '    sy = gain * (mid2.y - rest.y) +\n'
+                      '         (jetSki->riderJoints[JOINT_PELVIS].delta.y + invStiffness * '
+                      '((slot->bones[BONE_JETSKI].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y) - '
+                      'jetSki->riderJoints[JOINT_JETSKI].delta.y));\n'
+                      '    sx = gain * (mid2.x')]}
 
 TRIED = {'dz before savedExtraBlend': "2026-12-04: 233/52 against the source's 244/52; seeded from an earlier agent's scratch "
                               'file',
@@ -5712,4 +5801,21 @@ TRIED = {'dz before savedExtraBlend': "2026-12-04: 233/52 against the source's 2
  'target position in s': "2026-12-10: 66/46 against the source's 53/22; 2026-12-10, on the 53-line source (x and z "
                          'blended into sx, sz)',
  's += joint': "2026-12-10: 62/40 against the source's 53/22; 2026-12-10, on the 53-line source (x and z blended into "
-               'sx, sz)'}
+               'sx, sz)',
+ 'offsets in rel': "2026-12-11: 59/34 against the source's 1/1",
+ 'offsets in rel, x and z only': "2026-12-11: 148/41 against the source's 1/1",
+ 'y blend inside dy': "2026-12-11: 159/52 against the source's 1/1",
+ 'y blend after z blend': "2026-12-11: 59/38 against the source's 1/1",
+ 'y blend before x blend': "2026-12-11: 60/41 against the source's 1/1",
+ 'blends with 0.9f products first': "2026-12-11: 28/18 against the source's 1/1",
+ 'y blend (1-f) first': "2026-12-11: 28/15 against the source's 1/1",
+ 'blends as *= then += (2)': "2026-12-11: 56/34 against the source's 1/1",
+ 'inv before gain': "2026-12-11: 1/1 against the source's 1/1",
+ 'gain inv before pelvisJoint': "2026-12-11: 52/32 against the source's 1/1",
+ 'inv before pelvisJoint': "2026-12-11: 1/1 against the source's 1/1",
+ 'inv between pelvisJoint and rest': "2026-12-11: 1/1 against the source's 1/1",
+ 'inv written out': "2026-12-11: 173/54 against the source's 1/1",
+ 'gain written out (2)': "2026-12-11: 161/41 against the source's 1/1",
+ 'sy expression as the call argument': "2026-12-11: 106/60 against the source's 1/1",
+ 'spring sy last': "2026-12-11: 69/53 against the source's 1/1",
+ 'spring sy first': "2026-12-11: 79/55 against the source's 1/1"}
