@@ -9,6 +9,7 @@
 #include <wr/wrMusic.h>
 #include <wr/wrReset.h>
 #include <wr/wrStatus.h>
+#include <wr/debugprint.h>
 
 // 2D sprites: loading TPLs (from the disc, or from the HudData file) and drawing their textures as screen quads.
 
@@ -184,39 +185,33 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
     u32 offset = HudDataHeaderSize;
     u32* file = HudDataFile;
     u32 size;
+    u32 rounded;
+    u32 pad;
 
     for (i = 0; i < index; i++) {
         size = file[i + 1];
-        size = OSRoundUp32B(size);
-        offset += size;
+        rounded = OSRoundUp32B(size);
+        pad = rounded - size;
+        DEBUG_PRINT("file %d: size %d, padding %d\n", i, size, pad);
+        offset += rounded;
     }
     *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);
     UnpackTexPalette_image(*pal);
 }
 
 // hudIndex >= 0 takes the TPL from the HudData file, otherwise it is read from Menus/path
-// TODO: registers left (51 masked, 10 left; was 65/16), with the post-colouring schedule they move; the frame
-// (stmw r27) and the prologue match.
-// The original's colouring needs the loop's values in variables: `size` read, then rounded in place (as
-// loadBinScene does), so the IR keeps it and splits it into one later web per value; these low-numbered webs
-// leave the simplifier first and drop the degree of offset, file, pal and the walker under the 29 colours, so
-// those four are coloured after the addi temps (offset, file, pal, walker in r10, r9, r11, r12; the original
-// has r12, r29, r10, r11). Without the variable they were coloured first, in r3-r5 (every spelling before
-// 2026-12-10). `size += 31; size &= ~31;` gives 45/11 (each copy one web), but OSRoundUp32B is this file's idiom.
-// What is left, from mwcc_explain's annealing on the 44/10 version below (1 register wrong with both changes):
-// - file and offset numbered with the IR common subexpressions (just after the CSE temp of `file`). The final
-//   address written with `(u8*)HudDataFile` instead of `file` makes file a CSE temp (44/10), but the local then
-//   holds the global that the next statement reads again (Fakematches), so it is not kept; no spelling found
-//   makes offset's initial value a CSE or loop invariant temp (a dead print of HudDataHeaderSize does nothing).
-// - the last unrolled copy's load and the remainder loop's load as codegen temps instead of size webs, which
-//   is what the IR's expression propagation would do after unrolling for a `size = file[i + 1];
-//   offset += OSRoundUp32B(size);` body (each block's last read, `uses == 1` in IroPropagate.c), but that body is
-//   propagated before the unrolling too (same code as no variable); i++ between the read and the add, a pre-
-//   increment, a while, or the add in the for's increment break the unrolling (119 to 139 masked), and dead
-//   prints of size don't count as uses.
-// Older attempts without the size variable (the ledger has them): a sizes local in the helper or the caller,
-// assigned anywhere, a u8* walking pointer, the loop from i = 1, the helper returning the offset or the palette,
-// a Sprite** parameter, a common tail or an inverted if; `int i` (against the s32 bound) fixed the guard.
+// TODO: 4 registers left (17 masked, 0 left; was 51/10): file, the palette pointer, the walker and the first
+// copy's rounded size are r11, r29, r27, r10 here and r29, r10, r11, r27 in the original.
+// mwcc_explain --replay gives every register when the first copy's `rounded`, `file` and `offset` are numbered,
+// in that order, among the IR common subexpressions (after the strength-reduced walker and before the later
+// webs of size): IR objects made after strength reduction, not the inline's locals. A `file` CSE temp
+// (`(u8*)HudDataFile` in the final address, a fakematch) or `file` and `offset` as inline parameters only move
+// some of them (25 to 27). The ledger has the rest.
+// `pad` is read only by the print: it blocks the IR's expression propagation of size and rounded before the
+// unrolling (each is read twice in the body); dead-store removal then deletes it, so after the unrolling only
+// the last copy's load and rounding become temps, as in the original. Without it (86/22), or with the print
+// alone (dead prints don't count as reads there), they are propagated in every copy or none.
+// TODO: `pad` may be a fakematch: a local that only a stripped print reads, like wrAnimal's `skipped`.
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {

@@ -514,7 +514,127 @@ VARIANTS = {'i=0 at top': [('void LoadMenuSprite(Sprite** sprite, char* path, s3
  'dead print of HudDataHeaderSize': [('#include <wr/wrStatus.h>\n',
                                       '#include <wr/wrStatus.h>\n#include <wr/debugprint.h>\n'),
                                      ('    u32 size;\n\n    for',
-                                      '    u32 size;\n\n    DEBUG_PRINT("%d\\n", HudDataHeaderSize);\n    for')]}
+                                      '    u32 size;\n\n    DEBUG_PRINT("%d\\n", HudDataHeaderSize);\n    for')],
+ 'pad print without the pad local': [('        size = file[i + 1];\n'
+                                      '        rounded = OSRoundUp32B(size);\n'
+                                      '        pad = rounded - size;\n'
+                                      '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                      '        offset += rounded;\n',
+                                      '        size = file[i + 1];\n'
+                                      '        rounded = OSRoundUp32B(size);\n'
+                                      '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, rounded - '
+                                      'size);\n'
+                                      '        offset += rounded;\n')],
+ 'pad after the add': [('        size = file[i + 1];\n'
+                        '        rounded = OSRoundUp32B(size);\n'
+                        '        pad = rounded - size;\n'
+                        '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                        '        offset += rounded;\n',
+                        '        size = file[i + 1];\n'
+                        '        rounded = OSRoundUp32B(size);\n'
+                        '        offset += rounded;\n'
+                        '        pad = rounded - size;\n'
+                        '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n')],
+ 'file as a parameter': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                          '    int i;\n'
+                          '    u32 offset = HudDataHeaderSize;\n'
+                          '    u32* file = HudDataFile;\n'
+                          '    u32 size;\n'
+                          '    u32 rounded;\n'
+                          '    u32 pad;\n',
+                          'static inline void GetHudDataPalette(TEXPalettePtr* pal, u32* file, s32 index) {\n'
+                          '    int i;\n'
+                          '    u32 offset = HudDataHeaderSize;\n'
+                          '    u32 size;\n'
+                          '    u32 rounded;\n'
+                          '    u32 pad;\n'),
+                         ('GetHudDataPalette(&(*sprite)->texPalette, hudIndex);',
+                          'GetHudDataPalette(&(*sprite)->texPalette, HudDataFile, hudIndex);')],
+ 'offset as a parameter': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                            '    int i;\n'
+                            '    u32 offset = HudDataHeaderSize;\n'
+                            '    u32* file = HudDataFile;\n'
+                            '    u32 size;\n'
+                            '    u32 rounded;\n'
+                            '    u32 pad;\n',
+                            'static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index, u32 offset) {\n'
+                            '    int i;\n'
+                            '    u32* file = HudDataFile;\n'
+                            '    u32 size;\n'
+                            '    u32 rounded;\n'
+                            '    u32 pad;\n'),
+                           ('GetHudDataPalette(&(*sprite)->texPalette, hudIndex);',
+                            'GetHudDataPalette(&(*sprite)->texPalette, hudIndex, HudDataHeaderSize);')],
+ 'file declared before offset': [('    int i;\n'
+                                  '    u32 offset = HudDataHeaderSize;\n'
+                                  '    u32* file = HudDataFile;\n'
+                                  '    u32 size;\n'
+                                  '    u32 rounded;\n'
+                                  '    u32 pad;\n',
+                                  '    int i;\n'
+                                  '    u32* file = HudDataFile;\n'
+                                  '    u32 offset = HudDataHeaderSize;\n'
+                                  '    u32 size;\n'
+                                  '    u32 rounded;\n'
+                                  '    u32 pad;\n')],
+ 'palette pointer as a local of the caller': [('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                                               '        TEXPalettePtr* pal = &(*sprite)->texPalette;\n'
+                                               '\n'
+                                               '        GetHudDataPalette(pal, hudIndex);\n')],
+ 'Sprite** parameter': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n',
+                         'static inline void GetHudDataPalette(Sprite** sprite, s32 index) {\n'),
+                        ('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                         '    UnpackTexPalette_image(*pal);\n',
+                         '    (*sprite)->texPalette = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                         '    UnpackTexPalette_image((*sprite)->texPalette);\n'),
+                        ('GetHudDataPalette(&(*sprite)->texPalette, hudIndex);',
+                         'GetHudDataPalette(sprite, hudIndex);')],
+ 'size and rounded initialised to 0': [('    u32 size;\n    u32 rounded;\n',
+                                        '    u32 size = 0;\n    u32 rounded = 0;\n')],
+ 'rounded reused for the final address': [('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n',
+                                           '    rounded = OSRoundUp32B((u32)file + offset);\n'
+                                           '    *pal = (TEXPalettePtr)rounded;\n')],
+ 'no pad (size and rounded locals)': [('        size = file[i + 1];\n'
+                                       '        rounded = OSRoundUp32B(size);\n'
+                                       '        pad = rounded - size;\n'
+                                       '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                       '        offset += rounded;\n',
+                                       '        size = file[i + 1];\n'
+                                       '        rounded = OSRoundUp32B(size);\n'
+                                       '        offset += rounded;\n')],
+ 'size rounded in place with pad': [('        size = file[i + 1];\n'
+                                     '        rounded = OSRoundUp32B(size);\n'
+                                     '        pad = rounded - size;\n'
+                                     '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                     '        offset += rounded;\n',
+                                     '        size = file[i + 1];\n'
+                                     '        pad = size;\n'
+                                     '        size = OSRoundUp32B(size);\n'
+                                     '        offset += size;\n')],
+ 'pad with size read once (offset += OSRoundUp32B(size))': [('        size = file[i + 1];\n'
+                                                             '        rounded = OSRoundUp32B(size);\n'
+                                                             '        pad = rounded - size;\n'
+                                                             '        DEBUG_PRINT("file %d: size %d, padding %d\\n", '
+                                                             'i, size, pad);\n'
+                                                             '        offset += rounded;\n',
+                                                             '        size = file[i + 1];\n'
+                                                             '        pad = size;\n'
+                                                             '        offset += OSRoundUp32B(size);\n')],
+ 'inits as statements with file first': [('    int i;\n'
+                                          '    u32 offset = HudDataHeaderSize;\n'
+                                          '    u32* file = HudDataFile;\n'
+                                          '    u32 size;\n'
+                                          '    u32 rounded;\n'
+                                          '    u32 pad;\n',
+                                          '    int i;\n'
+                                          '    u32 offset;\n'
+                                          '    u32* file;\n'
+                                          '    u32 size;\n'
+                                          '    u32 rounded;\n'
+                                          '    u32 pad;\n'
+                                          '\n'
+                                          '    file = HudDataFile;\n'
+                                          '    offset = HudDataHeaderSize;\n')]}
 
 TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
  'i=0 at top, file local': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
@@ -557,4 +677,17 @@ TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded fr
  'add in the for increment': "2026-12-10: 139/76 against the source's 51/10; 2026-12-10 size-variable session",
  'dead print of size and HudDataNumFiles': "2026-12-10: 86/22 against the source's 51/10; 2026-12-10 size-variable "
                                            'session',
- 'dead print of HudDataHeaderSize': "2026-12-10: 51/10 against the source's 51/10; 2026-12-10 size-variable session"}
+ 'dead print of HudDataHeaderSize': "2026-12-10: 51/10 against the source's 51/10; 2026-12-10 size-variable session",
+ 'pad print without the pad local': "2026-12-11: 71/30 against the source's 17/0",
+ 'pad after the add': "2026-12-11: 17/0 against the source's 17/0",
+ 'file as a parameter': "2026-12-11: 25/0 against the source's 17/0",
+ 'offset as a parameter': "2026-12-11: 27/0 against the source's 17/0",
+ 'file declared before offset': "2026-12-11: 26/0 against the source's 17/0",
+ 'palette pointer as a local of the caller': "2026-12-11: 45/0 against the source's 17/0",
+ 'Sprite** parameter': "2026-12-11: 35/16 against the source's 17/0",
+ 'size and rounded initialised to 0': "2026-12-11: 17/0 against the source's 17/0",
+ 'rounded reused for the final address': "2026-12-11: 17/0 against the source's 17/0; fakematch",
+ 'no pad (size and rounded locals)': "2026-12-11: 86/22 against the source's 17/0",
+ 'size rounded in place with pad': "2026-12-11: 51/10 against the source's 17/0",
+ 'pad with size read once (offset += OSRoundUp32B(size))': "2026-12-11: 78/22 against the source's 17/0",
+ 'inits as statements with file first': "2026-12-11: 18/0 against the source's 17/0"}
