@@ -90,8 +90,12 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 ## An `Equivalent` TU
 
 `Object(Equivalent, ...)` links a TU whose functions don't all match, but only in `--non-matching` builds; the normal build still uses the original's code for it.
-A function may stay nonmatching there when it does the same as the original: `tools/asm_equiv.py` proves a register-only diff, and `tools/tree_diff.py` shows that a reordered one computes the same values (then read its diff for a load moved past a store that it could read).
+A function may stay nonmatching there when it does the same as the original: `tools/asm_equiv.py` proves a register-only diff, and `tools/tree_diff.py` shows that a reordered one computes the same values.
+`tree_diff.py` names a load by its address only, so then run `tools/memorder.py`, which also checks that each load reads after the same stores as in the original.
+It reported only one difference in the 16 functions of the 11 units made Equivalent on 2026-12-11: `main` reuses `NextGameState` in its RACE and REPLAY cases where the original reloads it, and no store to it can come in between (only main-loop code writes it).
 Then build with `configure.py --non-matching`, compare the DOL with the original byte by byte, and map each differing byte to its function: every one must be in the nonmatching functions.
+When a nonmatching function has another size, everything after it moves, so compare the two `main.elf` function by function instead, with the targets of calls compared by name and the 16-bit immediates of address loads masked.
+A `--non-matching` build into its own directory (`--build-dir build_nm`) rewrites `build.ninja` and `objdiff.json`: run plain `configure.py` after it.
 When the TU's `.sdata2` isn't split, our constants are linked in our order: one constant out of place moves every constant after it, and every function that loads one differs in its `@sda21` offsets.
 So put the constants in the original's order first (see [data-and-sections.md](data-and-sections.md)).
 Seen here: wrMainMenu had over 1300 differing bytes in 70 matching functions until three fabricated `static` helpers put its 30.0, 255.0f, 90.0f, 60.0f and `white` initializer where the original has them; then only its six nonmatching functions differed.
