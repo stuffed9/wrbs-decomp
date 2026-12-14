@@ -10,8 +10,8 @@
 typedef struct WorldOBB WorldOBB;
 
 typedef enum BuoyType {
-    YELLOW_BUOY = 0,
-    RED_BUOY = 1,
+    RED_BUOY = 0, // passed on its right
+    YELLOW_BUOY = 1, // passed on its left
     STUNT_CHECKPOINT = 2,
     START_FINISH_LINE = 3,
     RACING_LINE = 4,

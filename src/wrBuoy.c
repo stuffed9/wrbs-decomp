@@ -79,7 +79,7 @@ f32 BuoySizesPerCourse[3][10] = {
 
 f32 StuntRingRadiusPerType[10] = {84.0f, 168.0f, 210.0f, 252.0f};
 
-// TPL file with the buoy arrow textures: yellow, yellow blinking, red, red blinking
+// TPL file with the buoy arrow textures: red blinking (pale), red, yellow blinking (pale), yellow
 u8 BuoyArrowTexPalette[0x80C0] ATTRIBUTE_ALIGN(32) = {
 #include "assets/BuoyArrowTexPalette.inc"
 };
@@ -465,9 +465,9 @@ void BuildTrackBuoyArray(void) {
                 }
             } else {
                 buoy->qvStruct = &BuoyGeometryQvStruct;
-                if (buoy->type == YELLOW_BUOY) {
+                if (buoy->type == RED_BUOY) {
                     buoy->qvObjId = 1;
-                } else if (buoy->type == RED_BUOY) {
+                } else if (buoy->type == YELLOW_BUOY) {
                     buoy->qvObjId = 0;
                 } else {
                     buoy->qvObjId = 0;
@@ -1618,7 +1618,7 @@ void DrawBuoyArrows(void) {
 
     buoyIdx = BuoyArrowBuoyIdx[PlayerWindowToRender][0];
     if (buoys[buoyIdx].isLine == 0 && BuoyArrowVisible[PlayerWindowToRender][0]) {
-        if (buoys[buoyIdx].type == RED_BUOY) {
+        if (buoys[buoyIdx].type == YELLOW_BUOY) {
             GXLoadTexObj(&BuoyArrowTexObjs[BuoyArrowBlink + 2], GX_TEXMAP0);
         } else {
             GXLoadTexObj(&BuoyArrowTexObjs[BuoyArrowBlink], GX_TEXMAP0);
@@ -1629,7 +1629,7 @@ void DrawBuoyArrows(void) {
     for (i = 1; i < 3; i++) {
         buoyIdx = BuoyArrowBuoyIdx[PlayerWindowToRender][i];
         if (buoys[buoyIdx].isLine == 0 && BuoyArrowVisible[PlayerWindowToRender][i]) {
-            if (buoys[buoyIdx].type == RED_BUOY) {
+            if (buoys[buoyIdx].type == YELLOW_BUOY) {
                 GXLoadTexObj(&BuoyArrowTexObjs[3], GX_TEXMAP0);
             } else {
                 GXLoadTexObj(&BuoyArrowTexObjs[1], GX_TEXMAP0);

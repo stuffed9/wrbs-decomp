@@ -344,8 +344,8 @@ void CpuFullDrive(void) {
 }
 
 // Moves the target to the next node of this racer's lane once it has passed the current one.
-// The two offsets around a buoy keep the racer on the right side of it: a yellow buoy (kind 0) is passed
-// on one side and a red one (kind 1) on the other.
+// The two offsets around a buoy keep the racer on the correct side of it: a red buoy (kind 0) is passed
+// on its right and a yellow one (kind 1) on its left.
 void CpuUpdateTargetNode(void) {
     f32 dx;
     f32 dz;
