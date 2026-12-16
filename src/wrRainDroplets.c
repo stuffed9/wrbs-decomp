@@ -343,13 +343,13 @@ void PlayRetireSplashEffect(s16 player, f32 strength) {
         }
     }
     if (player == 2 || player == 6) {
-        SndFXAssignVolGroup2FXId(0xA0, 0xFE);
+        sndFXAssignVolGroup2FXId(0xA0, 0xFE);
         PlaySfx(0xA0, 0x7F, 0x40);
-        SndFXAssignVolGroup2FXId(0xA0, 4);
+        sndFXAssignVolGroup2FXId(0xA0, 4);
     } else {
-        SndFXAssignVolGroup2FXId(0x12, 0xFE);
+        sndFXAssignVolGroup2FXId(0x12, 0xFE);
         PlaySfx(0x12, 0x7F, 0x40);
-        SndFXAssignVolGroup2FXId(0x12, 4);
+        sndFXAssignVolGroup2FXId(0x12, 4);
     }
     SpawnRetireSplashParticles(player);
 }

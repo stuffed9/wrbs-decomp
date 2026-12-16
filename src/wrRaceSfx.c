@@ -455,12 +455,12 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
                     character = 0;
                 }
                 if (s->countdownRevVoice != -1) {
-                    SndFXKeyOff(s->countdownRevVoice);
+                    sndFXKeyOff(s->countdownRevVoice);
                 }
                 s->countdownRevVoice = PlaySfx(CountdownRevSfx[character], 0x7F, 0x40);
             } else if (!(ski->input.held & 0x100)) {
                 if (s->countdownRevVoice != -1) {
-                    SndFXKeyOff(s->countdownRevVoice);
+                    sndFXKeyOff(s->countdownRevVoice);
                     s->countdownRevVoice = -1;
                 }
             }
@@ -716,25 +716,25 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
             volume *= NearestRivalSfxVolumeFactor;
         }
         if (volume >= 0.0f) {
-            if (restart == 1 || voices[kind] == -1 || SndFXCheck(voices[kind]) == -1) {
+            if (restart == 1 || voices[kind] == -1 || sndFXCheck(voices[kind]) == -1) {
                 voices[kind] = PlaySfx(ImpactSfxIds[kind], 0x7F, pan);
-                SndFXCtrl(voices[kind], 7, volume);
-                SndFXCtrl14(voices[kind], 0x84, pitch);
-                SndFXCtrl(voices[kind], 0xA, pan);
+                sndFXCtrl(voices[kind], 7, volume);
+                sndFXCtrl14(voices[kind], 0x84, pitch);
+                sndFXCtrl(voices[kind], 0xA, pan);
                 if (SoundMode >= 2) {
-                    SndFXCtrl(voices[kind], 0x83, surroundPan);
+                    sndFXCtrl(voices[kind], 0x83, surroundPan);
                 }
-                SndFXCtrl(voices[kind], 0x5B, RaceSfxReverb);
-            } else if (SndFXCheck(voices[kind]) != -1) {
-                SndFXCtrl14(voices[kind], 0x84, pitch);
+                sndFXCtrl(voices[kind], 0x5B, RaceSfxReverb);
+            } else if (sndFXCheck(voices[kind]) != -1) {
+                sndFXCtrl14(voices[kind], 0x84, pitch);
                 if (kind == 7) {
-                    SndFXCtrl(voices[kind], 7, volume);
+                    sndFXCtrl(voices[kind], 7, volume);
                 }
-                SndFXCtrl(voices[kind], 0xA, pan);
+                sndFXCtrl(voices[kind], 0xA, pan);
                 if (SoundMode >= 2) {
-                    SndFXCtrl(voices[kind], 0x83, surroundPan);
+                    sndFXCtrl(voices[kind], 0x83, surroundPan);
                 }
-                SndFXCtrl(voices[kind], 0x5B, RaceSfxReverb);
+                sndFXCtrl(voices[kind], 0x5B, RaceSfxReverb);
             }
         }
     } else if (group >= 0 && volume >= 0.0f && groups[group] != NULL) {
@@ -1244,7 +1244,7 @@ void UpdateSfxLoopGroup(SfxGroup* group, u32 input) {
     for (i = 0; i < data->numLayers; i++) {
         volume = EvalSfxCurve(&data->layers[i].volumeCurve, input);
         pitch = EvalSfxCurve(&data->layers[i].pitchCurve, input);
-        data->layers[i].voice = SndFXCheck(data->layers[i].voice);
+        data->layers[i].voice = sndFXCheck(data->layers[i].voice);
         if (data->layers[i].voice == -1) {
             data->layers[i].curVolume = 0;
             data->layers[i].voice = StartSfxWithVolume(group->data.layers[i].sfxId, 0x7F, 0, 0x40);
@@ -1253,19 +1253,19 @@ void UpdateSfxLoopGroup(SfxGroup* group, u32 input) {
         scaled = (volume * group->masterVolume) >> 7;
         if (scaled != data->layers[i].curVolume) {
             data->layers[i].curVolume = scaled;
-            SndFXCtrl(data->layers[i].voice, 7, scaled);
+            sndFXCtrl(data->layers[i].voice, 7, scaled);
         }
         if (scaled != 0) {
             bend = (pitch * group->pitchScale) >> 13;
             if (bend >= 0x4000) {
                 bend = 0x3FFF;
             }
-            SndFXCtrl14(data->layers[i].voice, 0x84, bend);
-            SndFXCtrl(data->layers[i].voice, 0xA, group->pan);
+            sndFXCtrl14(data->layers[i].voice, 0x84, bend);
+            sndFXCtrl(data->layers[i].voice, 0xA, group->pan);
             if (SoundMode >= 2) {
-                SndFXCtrl(data->layers[i].voice, 0x83, group->surroundPan);
+                sndFXCtrl(data->layers[i].voice, 0x83, group->surroundPan);
             }
-            SndFXCtrl(data->layers[i].voice, 0x5B, group->reverb);
+            sndFXCtrl(data->layers[i].voice, 0x5B, group->reverb);
         }
     }
 }
@@ -1291,18 +1291,18 @@ void PlaySfxGroupOneShot(SfxGroup* group, u32 input) {
             volume = (volume * SoundVolumeCurve[group->volume]) >> 7;
             scaled = (volume * group->masterVolume) >> 7;
             data->layers[i].curVolume = scaled;
-            SndFXCtrl(data->layers[i].voice, 7, scaled);
+            sndFXCtrl(data->layers[i].voice, 7, scaled);
             if (scaled != 0) {
                 bend = (pitch * group->pitchScale) >> 13;
                 if (bend >= 0x4000) {
                     bend = 0x3FFF;
                 }
-                SndFXCtrl14(data->layers[i].voice, 0x84, bend);
-                SndFXCtrl(data->layers[i].voice, 0xA, group->pan);
+                sndFXCtrl14(data->layers[i].voice, 0x84, bend);
+                sndFXCtrl(data->layers[i].voice, 0xA, group->pan);
                 if (SoundMode >= 2) {
-                    SndFXCtrl(data->layers[i].voice, 0x83, group->surroundPan);
+                    sndFXCtrl(data->layers[i].voice, 0x83, group->surroundPan);
                 }
-                SndFXCtrl(data->layers[i].voice, 0x5B, group->reverb);
+                sndFXCtrl(data->layers[i].voice, 0x5B, group->reverb);
             }
         }
     }
@@ -1314,7 +1314,7 @@ void StopSfxLoopGroup(SfxGroup* group) {
     group->state = 1;
     for (i = 0; i < group->data.numLayers; i++) {
         if (group->data.layers[i].voice != -1) {
-            SndFXKeyOff(group->data.layers[i].voice);
+            sndFXKeyOff(group->data.layers[i].voice);
             group->data.layers[i].voice = -1;
         }
     }
@@ -1327,9 +1327,9 @@ void RestartSfxLoopGroup(SfxGroup* group) {
     group->state = 0;
     group->state = 2;
     for (i = 0; i < group->data.numLayers; i++) {
-        SndFXAssignVolGroup2FXId(group->data.layers[i].sfxId, 0xFE);
+        sndFXAssignVolGroup2FXId(group->data.layers[i].sfxId, 0xFE);
         group->data.layers[i].voice = StartSfxWithVolume(group->data.layers[i].sfxId, 0x7F, 0, 0x40);
-        SndFXAssignVolGroup2FXId(group->data.layers[i].sfxId, 4);
+        sndFXAssignVolGroup2FXId(group->data.layers[i].sfxId, 4);
     }
 }
 

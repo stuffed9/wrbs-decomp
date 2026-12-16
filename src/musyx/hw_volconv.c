@@ -24,7 +24,7 @@ typedef struct SAL_PANINFO {
 } SAL_PANINFO;
 
 // The DLS volume curve, defined in the .data before this TU's.
-extern f32 DspDLSVolTab[129];
+extern f32 dspDLSVolTab[129];
 
 static f32 VolTab[129] = {
     0.0f, 3.05185e-05f, 0.000152593f, 0.000396741f, 0.000701926f,
@@ -113,14 +113,14 @@ static void CalcBusDPL2(f32* volTab, f32* fvl, f32* fvr, f32* rvl, f32* rvr, f32
     *rvl = vs * ((1.0f - pi->rpan_fm) * PanTabDPL2[pi->rpan_im] + pi->rpan_fm * PanTab[pi->rpan_im + 1]);
 }
 
-void SalCalcVolume(u8 voltab_index, SAL_VOLINFO* vi, f32 vol, u32 pan, u32 span, f32 auxa, f32 auxb, u32 itd, u32 dpl2) {
+void salCalcVolume(u8 voltab_index, SAL_VOLINFO* vi, f32 vol, u32 pan, u32 span, f32 auxa, f32 auxb, u32 itd, u32 dpl2) {
     f32* volTab;
     f32 p;
     f32 sp;
     f32 q; // TODO: not in the pkmn-colosseum source, but the constants load in the wrong order without it
     SAL_PANINFO pi;
 
-    volTab = voltab_index == 0 ? VolTab : DspDLSVolTab;
+    volTab = voltab_index == 0 ? VolTab : dspDLSVolTab;
 
     if (pan == 0x800000) {
         pan = 0;

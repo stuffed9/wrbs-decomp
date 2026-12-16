@@ -62,7 +62,7 @@ By hand: `rewrite_search.py` doesn't merge or split counters.
   It can change instructions too: a running maximum of three `s16` array elements as `s32 max` let the backend reuse one `extsh` and one address for two elements, where `int max` gave the original's `lhau` and separate `lis`/`addi` (LoadReplayCameraFiles, 74 to 57 on the try_variants scale).
   It decides what the IR CSE shares: an `int` copy of a `u16` counter, `n = i;`, converts with the same `(int)` as `i + 1` elsewhere in the body, so the copy becomes the CSE temp of `(int)i`, numbered among the temps in source order instead of below them; `s32` converts to `long` and stays a named local.
   Seen here: `int n;` and the next entry's offset as `(i + 1) * 4` (ParseJsrtplusHeader, 6 wrong lines to 0, where `mwcc_explain.py` had named `n` as a temp created after the `file->addr` CSE).
-- **A local of another width with the same instructions moves its rank**: `s32 mat` for an `s16` field that only feeds `s32` parameters (DrawAnimalPart, 16 to 0); `u8 v` for a voice index set with `(u8)` (VoiceSetPriority, 14 to 0).
+- **A local of another width with the same instructions moves its rank**: `s32 mat` for an `s16` field that only feeds `s32` parameters (DrawAnimalPart, 16 to 0); `u8 v` for a voice index set with `(u8)` (voiceSetPriority, 14 to 0).
   It works for a field read twice that the optimizer already keeps in one register: `s32 difficulty = GameKind.difficulty;` used as both indexes fixed the swap of that register with another, where an `s16 difficulty` changed nothing (DrawStuntModeCourseSelectWeatherFadeIn, 20 to 12).
 - **A `(u8)` cast in a loop compare can be a `u8` local set before the loop, declared last** (`u8 weather = WeatherOrRaceIndex;`, HasUnlockedCourseVariantForWeatherMaybe and IsWeatherAvailableForCourse, 20 to 0).
 - **A loop-invariant float cast in the loop body (`(s16)centerX`, converted before the loop by the optimizer) can be an `s16` local set before the loop**: the instructions are the same, the registers of the conversions differ.
@@ -71,8 +71,8 @@ By hand: `rewrite_search.py` doesn't merge or split counters.
 - **A struct pointer local set from a global, with the local and a CSE temp of the global load in swapped registers: the global may be a `void*`, read through a cast.**
   `mwcc_whatif.py` shows it as the original keeping the copy of the load into the local, where ours removes it; the explicit cast keeps the copy, an implicit `void*` conversion doesn't.
   Seen here: `void* SfxVolFileData;` (a `LoadSndFile` result, like `BgmVolFileData` beside it) and `file = (SfxVolFile*)SfxVolFileData;` (LoadSoundVolumeTables, 11 wrong lines to 0; declaration orders and inlines had not helped).
-- **A value that sits in `r3`/`f1` from its computation to the `blr` is probably the return value**, even when no caller reads it (`f32 SalNormalizeVector` returns the length, 38 to 0).
-- **Values in `r3`-`r5` before a call with no arguments are not evidence of parameters**: they are free volatile registers (`void MacInit(void)`, 26 to 0).
+- **A value that sits in `r3`/`f1` from its computation to the `blr` is probably the return value**, even when no caller reads it (`f32 salNormalizeVector` returns the length, 38 to 0).
+- **Values in `r3`-`r5` before a call with no arguments are not evidence of parameters**: they are free volatile registers (`void macInit(void)`, 26 to 0).
 - **A parameter's width shows at an inline site**: an `s16` parameter gives `extsh` on the argument, a `u8` gives `clrlwi`; a `u8` parameter folds `x < 0` away, an `s32` keeps `cmpwi` (SetStreamVolume).
 - **A 64-bit expression added to a `u32` field gives `addc`**: store it in an `s32` local first (MTHPAdvanceFrameAndDecode).
 - **`mulhwu` for `(x << 8) / 1000` means `x` is `u32`**; `s32` gives `mulhw`, `srawi` and a sign fix (HandleTrackEvents).

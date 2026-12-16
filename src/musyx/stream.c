@@ -8,7 +8,7 @@ extern "C" {
 // Streaming of sample data from main memory: the caller's update function fills a ring buffer,
 // which is copied to ARAM and played by a voice. A stereo stream is two linked streams.
 // Follows the AxioDL MusyX stream.c (via refs/pkmn-colosseum), but this version is older:
-// no lastPSFromBuffer, no orgPan/orgSPan, no sndStreamARAMUpdate, and a 4-argument HwFlushStream.
+// no lastPSFromBuffer, no orgPan/orgSPan, no sndStreamARAMUpdate, and a 4-argument hwFlushStream.
 
 #define STREAM_STATE_FREE 0
 #define STREAM_STATE_STARTING 1
@@ -52,27 +52,27 @@ typedef struct STREAM_INFO {
     u32 nextStreamHandle;    // 0x5C
 } STREAM_INFO; // 0x60
 
-static STREAM_INFO StreamInfo[64];
-static u8 StreamCallCnt;
-static u8 StreamCallDelay;
-static u32 NextPublicID;
+static STREAM_INFO streamInfo[64];
+static u8 streamCallCnt;
+static u8 streamCallDelay;
+static u32 nextPublicID;
 
-u32 SndStreamAllocLength(u32 num, u32 flags);
-u32 SndStreamActivate(u32 stid);
-void SndStreamDeactivate(u32 stid);
+u32 sndStreamAllocLength(u32 num, u32 flags);
+u32 sndStreamActivate(u32 stid);
+void sndStreamDeactivate(u32 stid);
 
-void StreamInit(void) {
+void streamInit(void) {
     s32 i;
 
-    StreamCallCnt = 0;
-    StreamCallDelay = 3;
-    for (i = 0; i < SynthInfo.voiceNum; ++i) {
-        StreamInfo[i].state = STREAM_STATE_FREE;
+    streamCallCnt = 0;
+    streamCallDelay = 3;
+    for (i = 0; i < synthInfo.voiceNum; ++i) {
+        streamInfo[i].state = STREAM_STATE_FREE;
     }
-    NextPublicID = 0;
+    nextPublicID = 0;
 }
 
-void StreamHandle(void) {
+void streamHandle(void) {
     u32 i;
     u32 cpos;
     u32 len;
@@ -80,17 +80,17 @@ void StreamHandle(void) {
     STREAM_INFO* si;
     f32 f;
 
-    if (StreamCallCnt != 0) {
-        --StreamCallCnt;
+    if (streamCallCnt != 0) {
+        --streamCallCnt;
         return;
     }
-    StreamCallCnt = StreamCallDelay;
-    si = &StreamInfo[0];
-    for (i = 0; i < SynthInfo.voiceNum; ++i, ++si) {
+    streamCallCnt = streamCallDelay;
+    si = &streamInfo[0];
+    for (i = 0; i < synthInfo.voiceNum; ++i, ++si) {
         switch (si->state) {
         case STREAM_STATE_STARTING:
             newsmp.info = si->frq | 0x40000000;
-            newsmp.addr = HwGetStreamPlayBuffer(si->hwStreamHandle);
+            newsmp.addr = hwGetStreamPlayBuffer(si->hwStreamHandle);
             newsmp.offset = 0;
             newsmp.length = si->size;
             newsmp.loop = 0;
@@ -106,19 +106,19 @@ void StreamHandle(void) {
                 newsmp.compType = 4;
                 break;
             }
-            HwInitSamplePlayback(si->voice, -1, &newsmp, 1, -1, -1, 1, 1);
-            f = si->frq / (f32)SynthInfo.mixFrq;
-            HwSetPitch(si->voice, (u16)(4096.0f * f));
-            HwSetVolume(si->voice, 0, 1.0f / 127 * si->vol, si->pan << 16, si->span << 16, 1.0f / 127 * si->auxa,
+            hwInitSamplePlayback(si->voice, -1, &newsmp, 1, -1, -1, 1, 1);
+            f = si->frq / (f32)synthInfo.mixFrq;
+            hwSetPitch(si->voice, (u16)(4096.0f * f));
+            hwSetVolume(si->voice, 0, 1.0f / 127 * si->vol, si->pan << 16, si->span << 16, 1.0f / 127 * si->auxa,
                         1.0f / 127 * si->auxb);
-            HwStart(si->voice, si->studio);
+            hwStart(si->voice, si->studio);
             si->state = STREAM_STATE_PLAYING;
             if (!(si->flags & 0x20000)) {
-                HwFlushStream(si->buffer, 0, si->bytes, si->hwStreamHandle);
+                hwFlushStream(si->buffer, 0, si->bytes, si->hwStreamHandle);
             }
             break;
         case STREAM_STATE_PLAYING:
-            cpos = HwGetPos(si->voice);
+            cpos = hwGetPos(si->voice);
             if (si->type == STREAM_TYPE_ADPCM) {
                 cpos = (cpos / 14) * 14;
             }
@@ -131,10 +131,10 @@ void StreamHandle(void) {
                             cpos = (si->last + len) % si->size;
                             if (!(si->flags & 0x20000)) {
                                 if (cpos != 0) {
-                                    HwFlushStream(si->buffer, si->last * 2, (cpos - si->last) * 2,
+                                    hwFlushStream(si->buffer, si->last * 2, (cpos - si->last) * 2,
                                                   si->hwStreamHandle);
                                 } else {
-                                    HwFlushStream(si->buffer, si->last * 2, (si->size - si->last) * 2,
+                                    hwFlushStream(si->buffer, si->last * 2, (si->size - si->last) * 2,
                                                   si->hwStreamHandle);
                                 }
                             }
@@ -148,9 +148,9 @@ void StreamHandle(void) {
                             cpos = (si->last + len) % si->size;
                             if (!(si->flags & 0x20000)) {
                                 if (cpos != 0) {
-                                    HwFlushStream(si->buffer, off, ((cpos + 13) / 14) * 8 - off, si->hwStreamHandle);
+                                    hwFlushStream(si->buffer, off, ((cpos + 13) / 14) * 8 - off, si->hwStreamHandle);
                                 } else {
-                                    HwFlushStream(si->buffer, off, si->bytes - off, si->hwStreamHandle);
+                                    hwFlushStream(si->buffer, off, si->bytes - off, si->hwStreamHandle);
                                 }
                             }
                             si->last = cpos;
@@ -165,7 +165,7 @@ void StreamHandle(void) {
                             si->state == STREAM_STATE_PLAYING) {
                             cpos = (si->last + len) % si->size;
                             if (!(si->flags & 0x20000)) {
-                                HwFlushStream(si->buffer, si->last * 2, si->bytes - si->last * 2, si->hwStreamHandle);
+                                hwFlushStream(si->buffer, si->last * 2, si->bytes - si->last * 2, si->hwStreamHandle);
                             }
                             si->last = cpos;
                         }
@@ -177,7 +177,7 @@ void StreamHandle(void) {
                             si->state == STREAM_STATE_PLAYING) {
                             cpos = (si->last + len) % si->size;
                             if (!(si->flags & 0x20000)) {
-                                HwFlushStream(si->buffer, off, si->bytes - off, si->hwStreamHandle);
+                                hwFlushStream(si->buffer, off, si->bytes - off, si->hwStreamHandle);
                             }
                             si->last = cpos;
                         }
@@ -192,11 +192,11 @@ void StreamHandle(void) {
                             cpos = (si->last + len) % si->size;
                             if (!(si->flags & 0x20000)) {
                                 if (len > si->size - si->last) {
-                                    HwFlushStream(si->buffer, si->last * 2, si->bytes - si->last * 2,
+                                    hwFlushStream(si->buffer, si->last * 2, si->bytes - si->last * 2,
                                                   si->hwStreamHandle);
-                                    HwFlushStream(si->buffer, 0, cpos * 2, si->hwStreamHandle);
+                                    hwFlushStream(si->buffer, 0, cpos * 2, si->hwStreamHandle);
                                 } else {
-                                    HwFlushStream(si->buffer, si->last * 2, si->bytes - si->last * 2,
+                                    hwFlushStream(si->buffer, si->last * 2, si->bytes - si->last * 2,
                                                   si->hwStreamHandle);
                                 }
                             }
@@ -211,10 +211,10 @@ void StreamHandle(void) {
                             cpos = (si->last + len) % si->size;
                             if (!(si->flags & 0x20000)) {
                                 if (len > si->size - si->last) {
-                                    HwFlushStream(si->buffer, off, si->bytes - off, si->hwStreamHandle);
-                                    HwFlushStream(si->buffer, 0, (cpos / 14) * 8, si->hwStreamHandle);
+                                    hwFlushStream(si->buffer, off, si->bytes - off, si->hwStreamHandle);
+                                    hwFlushStream(si->buffer, 0, (cpos / 14) * 8, si->hwStreamHandle);
                                 } else {
-                                    HwFlushStream(si->buffer, off, si->bytes - off, si->hwStreamHandle);
+                                    hwFlushStream(si->buffer, off, si->bytes - off, si->hwStreamHandle);
                                 }
                             }
                             si->last = cpos;
@@ -223,7 +223,7 @@ void StreamHandle(void) {
                     }
                 }
                 if (si->state == STREAM_STATE_PLAYING && !(si->flags & 0x20000) && si->type == STREAM_TYPE_ADPCM) {
-                    HwSetStreamLoopPS(si->voice, *(u32*)OSCachedToUncached(si->buffer) >> 24);
+                    hwSetStreamLoopPS(si->voice, *(u32*)OSCachedToUncached(si->buffer) >> 24);
                 }
             }
             break;
@@ -231,18 +231,18 @@ void StreamHandle(void) {
     }
 }
 
-void StreamCorrectLoops(void) {
+void streamCorrectLoops(void) {
 }
 
-void StreamKill(u32 voice) {
+void streamKill(u32 voice) {
     STREAM_INFO* si;
 
-    si = &StreamInfo[voice];
+    si = &streamInfo[voice];
     switch (si->state) {
     case STREAM_STATE_STARTING:
     case STREAM_STATE_PLAYING:
         if (si->state == STREAM_STATE_PLAYING) {
-            VoiceUnblock(si->voice);
+            voiceUnblock(si->voice);
         }
         si->state = STREAM_STATE_INACTIVE;
         si->updateFunction(NULL, 0, NULL, 0, si->user);
@@ -256,7 +256,7 @@ u32 GetPrivateIndex(u32 publicID) {
     u32 i;
 
     for (i = 0; i < 64; ++i) {
-        if (StreamInfo[i].state != STREAM_STATE_FREE && publicID == StreamInfo[i].stid) {
+        if (streamInfo[i].state != STREAM_STATE_FREE && publicID == streamInfo[i].stid) {
             return i;
         }
     }
@@ -264,10 +264,10 @@ u32 GetPrivateIndex(u32 publicID) {
 }
 
 static void CheckOutputMode(u8* pan, u8* span) {
-    if (SynthIsMono) {
+    if (synthIsMono) {
         *pan = 64;
         *span = 0;
-    } else if (!SynthHasSurround) {
+    } else if (!synthHasSurround) {
         *span = 0;
     }
 }
@@ -277,11 +277,11 @@ static u32 GeneratePublicID(void) {
     u32 i;
 
     do {
-        if ((id = NextPublicID++) == (u32)-1) {
-            id = NextPublicID++;
+        if ((id = nextPublicID++) == (u32)-1) {
+            id = nextPublicID++;
         }
         for (i = 0; i < 64; ++i) {
-            if (StreamInfo[i].state != STREAM_STATE_FREE && id == StreamInfo[i].stid) {
+            if (streamInfo[i].state != STREAM_STATE_FREE && id == streamInfo[i].stid) {
                 break;
             }
         }
@@ -290,7 +290,7 @@ static u32 GeneratePublicID(void) {
     return id;
 }
 
-u32 SndStreamAllocEx(u8 prio, void* buffer, u32 samples, u32 frq, u8 vol, u8 pan, u8 span, u8 auxa, u8 auxb,
+u32 sndStreamAllocEx(u8 prio, void* buffer, u32 samples, u32 frq, u8 vol, u8 pan, u8 span, u8 auxa, u8 auxb,
                      u8 studio, u32 flags,
                      u32 (*updateFunction)(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user), u32 user,
                      SND_ADPCMSTREAM_INFO* adpcmInfo) {
@@ -299,51 +299,51 @@ u32 SndStreamAllocEx(u8 prio, void* buffer, u32 samples, u32 frq, u8 vol, u8 pan
     u32 bytes;
     u32 j;
 
-    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
-    HwDisableIrq();
+    MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+    hwDisableIrq();
 
     for (i = 0; i < 64; ++i) {
-        if (StreamInfo[i].state == STREAM_STATE_FREE) {
+        if (streamInfo[i].state == STREAM_STATE_FREE) {
             break;
         }
     }
 
     if (i != 64) {
         stid = GeneratePublicID();
-        StreamInfo[i].stid = stid;
-        StreamInfo[i].flags = flags;
-        bytes = SndStreamAllocLength(samples, flags);
-        StreamInfo[i].buffer = (s16*)buffer;
-        StreamInfo[i].size = samples;
-        StreamInfo[i].bytes = bytes;
-        StreamInfo[i].updateFunction = updateFunction;
-        StreamInfo[i].voice = (u32)-1;
+        streamInfo[i].stid = stid;
+        streamInfo[i].flags = flags;
+        bytes = sndStreamAllocLength(samples, flags);
+        streamInfo[i].buffer = (s16*)buffer;
+        streamInfo[i].size = samples;
+        streamInfo[i].bytes = bytes;
+        streamInfo[i].updateFunction = updateFunction;
+        streamInfo[i].voice = (u32)-1;
         if (flags & 1) {
             if (adpcmInfo != NULL) {
                 for (j = 0; j < 8; ++j) {
-                    StreamInfo[i].adpcmInfo.coefTab[j][0] = adpcmInfo->coefTab[j][0];
-                    StreamInfo[i].adpcmInfo.coefTab[j][1] = adpcmInfo->coefTab[j][1];
+                    streamInfo[i].adpcmInfo.coefTab[j][0] = adpcmInfo->coefTab[j][0];
+                    streamInfo[i].adpcmInfo.coefTab[j][1] = adpcmInfo->coefTab[j][1];
                 }
-                StreamInfo[i].adpcmInfo.numCoef = 8;
+                streamInfo[i].adpcmInfo.numCoef = 8;
             }
-            StreamInfo[i].type = STREAM_TYPE_ADPCM;
+            streamInfo[i].type = STREAM_TYPE_ADPCM;
         } else {
-            StreamInfo[i].type = STREAM_TYPE_PCM16;
+            streamInfo[i].type = STREAM_TYPE_PCM16;
         }
-        StreamInfo[i].frq = frq;
-        StreamInfo[i].studio = studio;
-        StreamInfo[i].prio = prio;
+        streamInfo[i].frq = frq;
+        streamInfo[i].studio = studio;
+        streamInfo[i].prio = prio;
         CheckOutputMode(&pan, &span);
-        StreamInfo[i].vol = vol;
-        StreamInfo[i].pan = pan;
-        StreamInfo[i].span = span;
-        StreamInfo[i].auxa = auxa;
-        StreamInfo[i].auxb = auxb;
-        StreamInfo[i].user = user;
-        StreamInfo[i].nextStreamHandle = (u32)-1;
-        StreamInfo[i].state = STREAM_STATE_INACTIVE;
-        if ((StreamInfo[i].hwStreamHandle = HwInitStream(bytes)) != 0xFF) {
-            if (!(flags & 0x10000) && !SndStreamActivate(stid)) {
+        streamInfo[i].vol = vol;
+        streamInfo[i].pan = pan;
+        streamInfo[i].span = span;
+        streamInfo[i].auxa = auxa;
+        streamInfo[i].auxb = auxb;
+        streamInfo[i].user = user;
+        streamInfo[i].nextStreamHandle = (u32)-1;
+        streamInfo[i].state = STREAM_STATE_INACTIVE;
+        if ((streamInfo[i].hwStreamHandle = hwInitStream(bytes)) != 0xFF) {
+            if (!(flags & 0x10000) && !sndStreamActivate(stid)) {
                 MUSY_DEBUG("No voice could be allocated for streaming.\n");
                 stid = (u32)-1;
             }
@@ -352,17 +352,17 @@ u32 SndStreamAllocEx(u8 prio, void* buffer, u32 samples, u32 frq, u8 vol, u8 pan
             stid = (u32)-1;
         }
         if (stid == (u32)-1) {
-            StreamInfo[i].state = STREAM_STATE_FREE;
+            streamInfo[i].state = STREAM_STATE_FREE;
         }
     } else {
         stid = (u32)-1;
     }
 
-    HwEnableIrq();
+    hwEnableIrq();
     return stid;
 }
 
-u32 SndStreamAllocStereo(u8 prio, void* lBuffer, void* rBuffer, u32 samples, u32 frq, u8 vol, u8 pan, u8 span,
+u32 sndStreamAllocStereo(u8 prio, void* lBuffer, void* rBuffer, u32 samples, u32 frq, u8 vol, u8 pan, u8 span,
                          u8 auxa, u8 auxb, u8 studio, u32 flags,
                          u32 (*updateFunction)(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user),
                          u32 lUser, u32 rUser, SND_ADPCMSTREAM_INFO* adpcmInfoL, SND_ADPCMSTREAM_INFO* adpcmInfoR) {
@@ -375,143 +375,143 @@ u32 SndStreamAllocStereo(u8 prio, void* lBuffer, void* rBuffer, u32 samples, u32
     rPan = pan + 64;
     rPan = rPan < 0 ? 0 : rPan > 127 ? 127 : rPan;
 
-    HwDisableIrq();
-    if ((stid[0] = SndStreamAllocEx(prio, lBuffer, samples, frq, vol, lPan, span, auxa, auxb, studio, flags,
+    hwDisableIrq();
+    if ((stid[0] = sndStreamAllocEx(prio, lBuffer, samples, frq, vol, lPan, span, auxa, auxb, studio, flags,
                                     updateFunction, lUser, adpcmInfoL)) != (u32)-1) {
-        if ((stid[1] = SndStreamAllocEx(prio, rBuffer, samples, frq, vol, rPan, span, auxa, auxb, studio, flags,
+        if ((stid[1] = sndStreamAllocEx(prio, rBuffer, samples, frq, vol, rPan, span, auxa, auxb, studio, flags,
                                         updateFunction, rUser, adpcmInfoR)) == (u32)-1) {
-            SndStreamFree(stid[0]);
-            HwEnableIrq();
+            sndStreamFree(stid[0]);
+            hwEnableIrq();
             return -1;
         }
-        StreamInfo[GetPrivateIndex(stid[0])].nextStreamHandle = stid[1];
+        streamInfo[GetPrivateIndex(stid[0])].nextStreamHandle = stid[1];
     }
-    HwEnableIrq();
+    hwEnableIrq();
     return stid[0];
 }
 
-u32 SndStreamAllocLength(u32 num, u32 flags) {
+u32 sndStreamAllocLength(u32 num, u32 flags) {
     if (flags & 1) {
         return (((num + 13) / 14) * 8 + 31) & ~31;
     }
     return (num * 2 + 31) & ~31;
 }
 
-void SndStreamMixParameter(u32 stid, u8 vol, u8 pan, u8 span, u8 fxvol) {
+void sndStreamMixParameter(u32 stid, u8 vol, u8 pan, u8 span, u8 fxvol) {
     u32 i;
 
-    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
-    HwDisableIrq();
+    MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+    hwDisableIrq();
     i = GetPrivateIndex(stid);
     if (i != (u32)-1) {
         CheckOutputMode(&pan, &span);
-        StreamInfo[i].vol = vol;
-        StreamInfo[i].pan = pan;
-        StreamInfo[i].span = span;
-        StreamInfo[i].auxa = fxvol;
-        StreamInfo[i].auxb = 0;
-        HwSetVolume(StreamInfo[i].voice, 0, 1.0f / 127 * vol, pan << 16, span << 16, 1.0f / 127 * fxvol, 0.0f);
-        if (StreamInfo[i].nextStreamHandle != (u32)-1) {
-            SndStreamMixParameter(StreamInfo[i].nextStreamHandle, vol, pan, span, fxvol);
+        streamInfo[i].vol = vol;
+        streamInfo[i].pan = pan;
+        streamInfo[i].span = span;
+        streamInfo[i].auxa = fxvol;
+        streamInfo[i].auxb = 0;
+        hwSetVolume(streamInfo[i].voice, 0, 1.0f / 127 * vol, pan << 16, span << 16, 1.0f / 127 * fxvol, 0.0f);
+        if (streamInfo[i].nextStreamHandle != (u32)-1) {
+            sndStreamMixParameter(streamInfo[i].nextStreamHandle, vol, pan, span, fxvol);
         }
     } else {
         MUSY_DEBUG("ID is invalid.\n");
     }
-    HwEnableIrq();
+    hwEnableIrq();
 }
 
-void SndStreamFrq(u32 stid, u32 frq) {
+void sndStreamFrq(u32 stid, u32 frq) {
     u32 i;
     u16 pitch;
 
-    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
-    HwDisableIrq();
+    MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+    hwDisableIrq();
     i = GetPrivateIndex(stid);
     if (i != (u32)-1) {
-        StreamInfo[i].frq = frq;
-        if (StreamInfo[i].state == STREAM_STATE_PLAYING) {
-            pitch = 4096.0f * frq / SynthInfo.mixFrq;
-            HwSetPitch(StreamInfo[i].voice, pitch);
+        streamInfo[i].frq = frq;
+        if (streamInfo[i].state == STREAM_STATE_PLAYING) {
+            pitch = 4096.0f * frq / synthInfo.mixFrq;
+            hwSetPitch(streamInfo[i].voice, pitch);
         }
-        if (StreamInfo[i].nextStreamHandle != 0xFFFFFFFF) {
-            SndStreamFrq(StreamInfo[i].nextStreamHandle, frq);
+        if (streamInfo[i].nextStreamHandle != 0xFFFFFFFF) {
+            sndStreamFrq(streamInfo[i].nextStreamHandle, frq);
         }
     } else {
         MUSY_DEBUG("ID is invalid.\n");
     }
-    HwEnableIrq();
+    hwEnableIrq();
 }
 
-void SndStreamFree(u32 stid) {
+void sndStreamFree(u32 stid) {
     u32 i;
 
-    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
-    HwDisableIrq();
+    MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+    hwDisableIrq();
     i = GetPrivateIndex(stid);
     if (i != (u32)-1) {
-        SndStreamDeactivate(stid);
-        HwExitStream(StreamInfo[i].hwStreamHandle);
-        if (StreamInfo[i].nextStreamHandle != 0xFFFFFFFF) {
-            SndStreamFree(StreamInfo[i].nextStreamHandle);
+        sndStreamDeactivate(stid);
+        hwExitStream(streamInfo[i].hwStreamHandle);
+        if (streamInfo[i].nextStreamHandle != 0xFFFFFFFF) {
+            sndStreamFree(streamInfo[i].nextStreamHandle);
         }
-        StreamInfo[i].state = STREAM_STATE_FREE;
+        streamInfo[i].state = STREAM_STATE_FREE;
     } else {
         MUSY_DEBUG("ID is invalid.\n");
     }
-    HwEnableIrq();
+    hwEnableIrq();
 }
 
-u32 SndStreamActivate(u32 stid) {
+u32 sndStreamActivate(u32 stid) {
     u32 i;
     u32 ret = 0;
 
-    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
-    HwDisableIrq();
+    MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+    hwDisableIrq();
     i = GetPrivateIndex(stid);
     if (i != (u32)-1) {
-        if (StreamInfo[i].state == STREAM_STATE_INACTIVE) {
-            if ((StreamInfo[i].voice = VoiceBlock(StreamInfo[i].prio)) == (u32)-1) {
+        if (streamInfo[i].state == STREAM_STATE_INACTIVE) {
+            if ((streamInfo[i].voice = voiceBlock(streamInfo[i].prio)) == (u32)-1) {
                 MUSY_DEBUG("No voice could be allocated for streaming.\n");
-                HwEnableIrq();
+                hwEnableIrq();
                 return 0;
             }
-            StreamInfo[i].last = 0;
-            StreamInfo[i].state = STREAM_STATE_STARTING;
+            streamInfo[i].last = 0;
+            streamInfo[i].state = STREAM_STATE_STARTING;
         } else {
             MUSY_DEBUG("Stream is already active.\n");
         }
-        if (StreamInfo[i].nextStreamHandle != 0xFFFFFFFF) {
-            ret = SndStreamActivate(StreamInfo[i].nextStreamHandle);
+        if (streamInfo[i].nextStreamHandle != 0xFFFFFFFF) {
+            ret = sndStreamActivate(streamInfo[i].nextStreamHandle);
         } else {
             ret = 1;
         }
     } else {
         MUSY_DEBUG("ID is invalid.\n");
     }
-    HwEnableIrq();
+    hwEnableIrq();
     return ret;
 }
 
-void SndStreamDeactivate(u32 stid) {
+void sndStreamDeactivate(u32 stid) {
     u32 i;
 
-    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
-    HwDisableIrq();
+    MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+    hwDisableIrq();
     i = GetPrivateIndex(stid);
     if (i != (u32)-1) {
-        if (StreamInfo[i].state == STREAM_STATE_STARTING || StreamInfo[i].state == STREAM_STATE_PLAYING) {
-            if (StreamInfo[i].state == STREAM_STATE_PLAYING) {
-                VoiceUnblock(StreamInfo[i].voice);
+        if (streamInfo[i].state == STREAM_STATE_STARTING || streamInfo[i].state == STREAM_STATE_PLAYING) {
+            if (streamInfo[i].state == STREAM_STATE_PLAYING) {
+                voiceUnblock(streamInfo[i].voice);
             }
-            StreamInfo[i].state = STREAM_STATE_INACTIVE;
+            streamInfo[i].state = STREAM_STATE_INACTIVE;
         }
-        if (StreamInfo[i].nextStreamHandle != 0xFFFFFFFF) {
-            SndStreamDeactivate(StreamInfo[i].nextStreamHandle);
+        if (streamInfo[i].nextStreamHandle != 0xFFFFFFFF) {
+            sndStreamDeactivate(streamInfo[i].nextStreamHandle);
         }
     } else {
         MUSY_DEBUG("ID is invalid.\n");
     }
-    HwEnableIrq();
+    hwEnableIrq();
 }
 
 #ifdef __cplusplus

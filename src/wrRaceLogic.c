@@ -259,7 +259,7 @@ s32 AddTurboMeter(int racer, s32 amount) {
         oldBars = before / 15.0f;
         bars = after / 15.0f;
         if (amount > 0 && oldBars != bars && NextGameState != 9) {
-            SndWriteFlag(5, bars + 1);
+            sndWriteFlag(5, bars + 1);
             PlaySfx(0xA8, 0x7F, 0x40);
             result = 1;
         }
@@ -969,9 +969,9 @@ void UpdateRaceLogic(void) {
             if (NumHumanPlayers == 1) {
                 FlushSoundQueue();
                 if (NextGameState != 8) {
-                    SndFXAssignVolGroup2FXId(0xDA, 0xFE);
+                    sndFXAssignVolGroup2FXId(0xDA, 0xFE);
                     PlaySfx(0xDA, -VoiceVolSetting, 0x40);
-                    SndFXAssignVolGroup2FXId(0xDA, 4);
+                    sndFXAssignVolGroup2FXId(0xDA, 4);
                     QueueVoiceSfx(12, ctx->rank, 0xFFFF, 75, 0, 0x10);
                 } else {
                     QueueVoiceSfx(12, ctx->rank, 0xFFFF, 0, 0, 0);
@@ -1535,9 +1535,9 @@ void UpdatePlayerRaceProgress(s16 player) {
                     }
                 }
                 if (isHuman && ctx->currentLap < NumLaps && GameKind_80690fe6 == 0) {
-                    SndFXAssignVolGroup2FXId(0xD4, 4);
+                    sndFXAssignVolGroup2FXId(0xD4, 4);
                     PlaySfx(0xD4, 0x7F, 0x40);
-                    SndFXAssignVolGroup2FXId(0xD4, 0xFE);
+                    sndFXAssignVolGroup2FXId(0xD4, 0xFE);
                 }
                 if (ctx->currentLap >= NumLaps && RaceProgressHalted == 0) {
                     if (isHuman && ctx->raceFinished == 0) {
@@ -1707,7 +1707,7 @@ void UpdatePlayerStuntModeProgress(s16 player) {
         if ((ctx->stuntModeRemainingTimeMs -= MS_PER_FRAME) <= 0) {
             ctx->stuntModeRemainingTimeMs = 0;
         } else if (ctx->stuntModeRemainingTimeMs <= 5 * 990 && ctx->stuntModeRemainingTimeMs % 990 == 0) {
-            SndWriteFlag(5, ctx->stuntModeRemainingTimeMs / 990 - 1);
+            sndWriteFlag(5, ctx->stuntModeRemainingTimeMs / 990 - 1);
             PlaySfx(0xD0, 0x7F, 0x40);
         }
         if (ctx->stuntModeRemainingTimeMs <= 0) {

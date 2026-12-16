@@ -10,7 +10,6 @@ extern "C" {
 // Types from MusyX SDK 1.5's musyx.h (refs/MusyX/MusyXSDK_1.5/include).
 // The game's MusyX is a little older than 1.5.
 // MusyX's bool is unsigned long, so its BOOLs are u32 here.
-// TODO: the real API names are lowercase (sndInit, sndFXStartParaInfo...); our symbols.txt has them capitalized.
 
 typedef u32 SND_SEQID;
 typedef u32 SND_VOICEID;
@@ -215,21 +214,21 @@ typedef struct SND_EMITTER {
 #define SND_EMITTER_ITD 0x00000010
 #define SND_EMITTER_HARDSTART 0x00000020
 
-s32 SndInit(u8 voices, u8 music, u8 sfx, u32 flags, u32 aramSize);
-void SndSetHooks(SND_HOOKS* hooks);
-u32 SndIsIdle(void);
-void SndVolume(u8 volume, u16 time, u8 volGroup);
-void SndMasterVolume(u8 volume, u16 time, u8 music, u8 fx);
-void SndOutputMode(SND_OUTPUTMODE mode);
-void SndSilence(void);
-u32 SndPushGroup(void* prj_data, SND_GROUPID gid, void* samples, void* sampdir, void* pool);
-u32 SndPopGroup(void);
-void SndSeqStop(SND_SEQID seqId);
-u32 SndSeqGetValid(SND_SEQID seqId);
-void SndSeqSpeed(SND_SEQID seqId, u16 speed);
-void SndSeqContinue(SND_SEQID seqId);
-void SndSeqMute(SND_SEQID seqId, u32 mask1, u32 mask2);
-void SndSeqVolume(u8 volume, u16 time, SND_SEQID seqId, u8 mode);
+s32 sndInit(u8 voices, u8 music, u8 sfx, u32 flags, u32 aramSize);
+void sndSetHooks(SND_HOOKS* hooks);
+u32 sndIsIdle(void);
+void sndVolume(u8 volume, u16 time, u8 volGroup);
+void sndMasterVolume(u8 volume, u16 time, u8 music, u8 fx);
+void sndOutputMode(SND_OUTPUTMODE mode);
+void sndSilence(void);
+u32 sndPushGroup(void* prj_data, SND_GROUPID gid, void* samples, void* sampdir, void* pool);
+u32 sndPopGroup(void);
+void sndSeqStop(SND_SEQID seqId);
+u32 sndSeqGetValid(SND_SEQID seqId);
+void sndSeqSpeed(SND_SEQID seqId, u16 speed);
+void sndSeqContinue(SND_SEQID seqId);
+void sndSeqMute(SND_SEQID seqId, u32 mask1, u32 mask2);
+void sndSeqVolume(u8 volume, u16 time, SND_SEQID seqId, u8 mode);
 typedef struct SND_SEQVOLDEF {
     u8 track;
     u8 volGroup;
@@ -282,43 +281,43 @@ typedef struct SND_CROSSFADE {
 #define SND_CROSSFADE_MUTE 64
 #define SND_CROSSFADE_MUTENEW 128
 
-u32 SndSeqPlayEx(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 studio);
-SND_VOICEID SndFXStartParaInfo(SND_FXID fid, u8 vol, u8 pan, u8 studio, SND_PARAMETER_INFO* paraInfo);
-SND_VOICEID SndFXCheck(SND_VOICEID vid);
-u32 SndRemoveEmitter(SND_EMITTER* em);
-u32 SndFXKeyOff(SND_VOICEID vid);
-u32 SndFXCtrl(SND_VOICEID vid, u8 ctrl, u8 value);
-u32 SndFXCtrl14(SND_VOICEID vid, u8 ctrl, u16 value);
-u32 SndFXAssignVolGroup2FXId(SND_FXID fid, u8 vGroup);
-void SndSetAuxProcessingCallbacks(u8 studio, void (*auxA)(u8 reason, SND_AUX_INFO* info, void* user), void* userA,
+u32 sndSeqPlayEx(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 studio);
+SND_VOICEID sndFXStartParaInfo(SND_FXID fid, u8 vol, u8 pan, u8 studio, SND_PARAMETER_INFO* paraInfo);
+SND_VOICEID sndFXCheck(SND_VOICEID vid);
+u32 sndRemoveEmitter(SND_EMITTER* em);
+u32 sndFXKeyOff(SND_VOICEID vid);
+u32 sndFXCtrl(SND_VOICEID vid, u8 ctrl, u8 value);
+u32 sndFXCtrl14(SND_VOICEID vid, u8 ctrl, u16 value);
+u32 sndFXAssignVolGroup2FXId(SND_FXID fid, u8 vGroup);
+void sndSetAuxProcessingCallbacks(u8 studio, void (*auxA)(u8 reason, SND_AUX_INFO* info, void* user), void* userA,
                                   u8 midiA, SND_SEQID seqIDA, void (*auxB)(u8 reason, SND_AUX_INFO* info, void* user),
                                   void* userB, u8 midiB, SND_SEQID seqIDB);
-void SndAuxCallbackReverbSTD(u8 reason, SND_AUX_INFO* info, void* user);
-void SndAuxCallbackPrepareReverbSTD(SND_AUX_REVERBSTD* rev);
-u32 SndAuxCallbackUpdateSettingsReverbSTD(SND_AUX_REVERBSTD* rev);
-void SndAuxCallbackChorus(u8 reason, SND_AUX_INFO* info, void* user);
-u32 SndAuxCallbackPrepareChorus(SND_AUX_CHORUS* ch);
+void sndAuxCallbackReverbSTD(u8 reason, SND_AUX_INFO* info, void* user);
+void sndAuxCallbackPrepareReverbSTD(SND_AUX_REVERBSTD* rev);
+u32 sndAuxCallbackUpdateSettingsReverbSTD(SND_AUX_REVERBSTD* rev);
+void sndAuxCallbackChorus(u8 reason, SND_AUX_INFO* info, void* user);
+u32 sndAuxCallbackPrepareChorus(SND_AUX_CHORUS* ch);
 
-void SndQuit(void);
-s32 SndReadFlag(u8 num);
+void sndQuit(void);
+s32 sndReadFlag(u8 num);
 typedef struct SND_ADPCMSTREAM_INFO {
     s16 coefTab[8][2];
 } SND_ADPCMSTREAM_INFO;
 
-u32 SndStreamAllocEx(u8 prio, void* buffer, u32 samples, u32 frq, u8 vol, u8 pan, u8 span, u8 auxa, u8 auxb, u8 studio,
+u32 sndStreamAllocEx(u8 prio, void* buffer, u32 samples, u32 frq, u8 vol, u8 pan, u8 span, u8 auxa, u8 auxb, u8 studio,
                      u32 flags, u32 (*updateFunction)(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user),
                      u32 user, SND_ADPCMSTREAM_INFO* adpcmInfo);
-u32 SndStreamAllocStereo(u8 prio, void* lBuffer, void* rBuffer, u32 samples, u32 frq, u8 vol, u8 pan, u8 span,
+u32 sndStreamAllocStereo(u8 prio, void* lBuffer, void* rBuffer, u32 samples, u32 frq, u8 vol, u8 pan, u8 span,
                          u8 auxa, u8 auxb, u8 studio, u32 flags,
                          u32 (*updateFunction)(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user),
                          u32 lUser, u32 rUser, SND_ADPCMSTREAM_INFO* adpcmInfoL, SND_ADPCMSTREAM_INFO* adpcmInfoR);
-u32 SndStreamAllocLength(u32 num, u32 flags);
-u32 SndStreamActivate(u32 stid);
-void SndStreamDeactivate(u32 stid);
-void SndStreamFree(u32 stid);
-void SndStreamFrq(u32 stid, u32 frq);
-void SndStreamMixParameter(u32 stid, u8 vol, u8 pan, u8 span, u8 fxvol);
-s32 SndWriteFlag(u8 num, s32 value);
+u32 sndStreamAllocLength(u32 num, u32 flags);
+u32 sndStreamActivate(u32 stid);
+void sndStreamDeactivate(u32 stid);
+void sndStreamFree(u32 stid);
+void sndStreamFrq(u32 stid, u32 frq);
+void sndStreamMixParameter(u32 stid, u8 vol, u8 pan, u8 span, u8 fxvol);
+s32 sndWriteFlag(u8 num, s32 value);
 
 #ifdef __cplusplus
 }

@@ -28,7 +28,7 @@ To check a header change, rebuild the TUs that include it and compare the `.o` f
   Seen here: FindRacingLineBuoyIndexAheadOfPlayer (wrRaceLogic) has 4 Newton steps and `stfs`/`lfs` of the result; no other TU called `sqrt`, so giving it the 4th step changed no other `.o`.
 - **MWCC aligns a `u64` struct field to 8 bytes, so a `u64` at an offset that is only 4-aligned needs `#pragma pack(4)` around the struct.**
   The symptom is every field after it 4 bytes late and the struct 8 bytes bigger (`addi r28, r28, 0x410` for a 0x408-byte stride).
-  Seen here: MusyX's `SYNTH_VOICE` has `u64 cFlags` at 0x114 (refs/pkmn-colosseum's `synth_voice.h` uses `pack(4)` for the same reason); without the pragma, snd_synthapi's SynthDeactivateStudio read `studio` at 0x123, and with it every MusyX unit that uses the struct matches.
+  Seen here: MusyX's `SYNTH_VOICE` has `u64 cFlags` at 0x114 (refs/pkmn-colosseum's `synth_voice.h` uses `pack(4)` for the same reason); without the pragma, snd_synthapi's synthDeactivateStudio read `studio` at 0x123, and with it every MusyX unit that uses the struct matches.
 
 Each TU's external functions are declared in `include/wr/<TU>.h`, and the `.c` file includes its own header, so the compiler rejects a definition that disagrees with it.
 `quickView.c` uses the existing `wr/quickview.h`, and `wrParticle.c` uses `wr/particle.h`.
@@ -70,23 +70,23 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
   Seen here: s_data.c linked from these (`InsertSamples` and the other helpers, `static` `InsertData`/`ScanIDList`, `gs` and `sp`).
 - **Check each static helper against its `musyx.a` copy with `tools/lib_diff.py`.**
   Our `.o` emits a plain `static` helper even when it is inlined everywhere, like `musyx.a` does, so the helper can be compared on its own before the function that inlines it.
-  Seen here: of the 40 helpers that MacHandleActive's cases became, 35 matched their copies on the first build, and the diffs of the others pointed at the fix (a missing `return 0;`, ternaries for `McmdModeSelect`, `McmdPitchSweep`'s `int num` and single local); MacHandleActive went from 155 wrong lines to 7.
-  The copy is a strong hint, not proof on its own: `HandleNotes`'s copy-matching spelling made SeqHandle worse (80 to 110) until the missing `SetNoteTime` helper was in, then it took SeqHandle to 10.
+  Seen here: of the 40 helpers that macHandleActive's cases became, 35 matched their copies on the first build, and the diffs of the others pointed at the fix (a missing `return 0;`, ternaries for `mcmdModeSelect`, `mcmdPitchSweep`'s `int num` and single local); macHandleActive went from 155 wrong lines to 7.
+  The copy is a strong hint, not proof on its own: `HandleNotes`'s copy-matching spelling made seqHandle worse (80 to 110) until the missing `SetNoteTime` helper was in, then it took seqHandle to 10.
   When the copy and the game disagree, look for another difference: `GetGlobalEvent` matched its copy only as `if ((ev = ...) != NULL)`, which broke its inlined copy in HandleTrackEvents, until `SetTickDelta` took the debug build's form (see [stack-frame-inlines.md](stack-frame-inlines.md)); then both matched.
 - **Follow musyxD.a's form of a helper even when ours already matches its musyx.a copy.**
   A helper that compiles to the same code on its own can still inline differently: other temps, another statement count, other colouring in the caller.
-  Seen here: GeneratePublicID's retry written as in the debug build, `id = NextPublicID++;` instead of `id = NextPublicID; NextPublicID = id + 1;`, took SndStreamAllocEx, which inlines it, from 127 wrong lines (registers only) to 0.
+  Seen here: GeneratePublicID's retry written as in the debug build, `id = nextPublicID++;` instead of `id = nextPublicID; nextPublicID = id + 1;`, took sndStreamAllocEx, which inlines it, from 127 wrong lines (registers only) to 0.
   `tools/musyx_dwarf_diff.py` lists the signatures and locals that differ from the DWARF.
 - **MusyX is compiled as C++, with `-bool off` and C linkage.**
   Seen here: musyxD.a's DWARF says "Language: C++" for its units (MWCC writes "C89" for C), and the release statics have unmangled names, so the code is inside `extern "C"`.
   synth.c only linked as C++, which gives its `.sbss` order (see [data-and-sections.md](data-and-sections.md)); C++ alone added a `clrlwi` to `volUpdate = (...) != 0` (see [types-and-arguments.md](types-and-arguments.md)), and `-bool off` removed it.
-  Every MusyX unit is built so: `MusyXLib` in configure.py has `-lang=c++ -bool off`, and each body is in `#ifdef __cplusplus extern "C" {`; musyx.h and musyx_internal.h have the usual guards, `NULL` is `0` under C++ in dolphin/types.h, and `void*` results (`salMalloc`, `DataGetLayer`) are cast.
+  Every MusyX unit is built so: `MusyXLib` in configure.py has `-lang=c++ -bool off`, and each body is in `#ifdef __cplusplus extern "C" {`; musyx.h and musyx_internal.h have the usual guards, `NULL` is `0` under C++ in dolphin/types.h, and `void*` results (`salMalloc`, `dataGetLayer`) are cast.
   The SDK headers that MusyX includes need the guards too, or the link fails on mangled names (`DSPHalt()`, `ARQPostRequest(...)`, `powf(float,float)`): dolphin/dsp.h, dolphin/ar.h, cmath.h and libc/math.h have them.
   Seen here: the 21 units that had linked as C all still matched as C++, once hw_dolphin.c and hardware.c declared their uninitialized globals in address order instead of reversed (see [data-and-sections.md](data-and-sections.md)).
 - **MusyX's asserts and debug messages are statements in the release build too.**
   musyxD.a calls `OSPanic` and `OSReport` from them; `tools/musyx_asserts.py <debug .o>` lists them per function with their messages, and musyx_internal.h has `MUSY_ASSERT(cond)` (for the "Failed assertion <cond>" ones), `MUSY_ASSERT_MSG(cond, msg)` and a variadic `MUSY_DEBUG(...)` (fabricated names) that expand to `((void)0)`.
   The condition is in the debug asm before each call: a `bne` over the `OSPanic` means it asserts that the compared value is non-zero.
-  Seen here: adding them to every unit changed no matching function; an assert in a `default:` that the source didn't have (SndOutputMode, SeqVolume, the reverb and chorus callbacks) needs that `default:` added.
+  Seen here: adding them to every unit changed no matching function; an assert in a `default:` that the source didn't have (sndOutputMode, seqVolume, the reverb and chorus callbacks) needs that `default:` added.
   They change nothing but the inlining gate (see [inlining.md](inlining.md)).
 - **musyxD.a was built with `-opt off -g` (level 0 with the peephole pass), `-inline off`, and asserts that call `OSPanic(__FILE__, __LINE__, "Failed assertion " #cond)`.**
   With `-DMUSY_DEBUG_BUILD`, musyx_internal.h gives those versions of the `MUSY_*` macros, and `tools/musyx_debug_diff.py` compiles a unit so and compares every function with the debug copy (see [tools.md](tools.md)).
@@ -98,20 +98,20 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
   Seen here: DoSetPitch's debug copy had `srwi r23, r0, 24; cmpw r24, r23` and then `clrlwi r0, r23, 24` for `oKey - key`; `if (key > (oKey = (svoice->sInfo >> 24) & 0xFF))` gave exactly that, and matched the game too, where every other spelling of the compare and the cast left two instructions swapped (the `& 0xFF` matters: with `(u8)` or no cast the assignment's value was read back with a `clrlwi`).
 - **The debug copy shows casts and assignments that the release build optimizes away.**
   Seen here (synthmacros, each matched the debug copy and still matched the game):
-  `if ((addr = DataGetMacro(...)) != NULL)` gives `mr. r31, r3` where `addr = ...; if (addr != NULL)` gives `mr; cmplwi` (McmdIfKey, McmdIfVelocity, McmdIfModulation, McmdIfRandom);
-  `(u8)(x >> 8)` and `(x >> 8) & 0xFF` put the operands of a compare in other registers (McmdIfVelocity, McmdIfRandom);
-  `s16 step = (u16)(cstep->para[0] >> 16);` has no `extsh` at the assignment, where no cast or `(s16)` has one (McmdAddAgeCounter, McmdAddPriority);
-  `slevel = 4096.f * sScale;` and `(u16)(s32)(4096.f * sScale)` load the converted value into other registers (McmdSetADSR);
-  and two independent statements in the other order are two instructions in the other order (MacStart's `svoice->fxFlag = 1;` before `key &= 0x7f;`).
+  `if ((addr = dataGetMacro(...)) != NULL)` gives `mr. r31, r3` where `addr = ...; if (addr != NULL)` gives `mr; cmplwi` (mcmdIfKey, mcmdIfVelocity, mcmdIfModulation, mcmdIfRandom);
+  `(u8)(x >> 8)` and `(x >> 8) & 0xFF` put the operands of a compare in other registers (mcmdIfVelocity, mcmdIfRandom);
+  `s16 step = (u16)(cstep->para[0] >> 16);` has no `extsh` at the assignment, where no cast or `(s16)` has one (mcmdAddAgeCounter, mcmdAddPriority);
+  `slevel = 4096.f * sScale;` and `(u16)(s32)(4096.f * sScale)` load the converted value into other registers (mcmdSetADSR);
+  and two independent statements in the other order are two instructions in the other order (macStart's `svoice->fxFlag = 1;` before `key &= 0x7f;`).
 - **At `-opt off` the saved registers go to variables by how often they are used, so the debug copy's registers count the reads of each variable.**
   `allocate_saved_gprs` (`refs/mwcc/src/backend/CodeGen.c`) gives the next saved register to the parameter or local with the highest use count (`COptimizer_RecordObjectUse`), and a local wins a tie with a parameter.
   The DWARF gives each variable's register, so a variable in a lower register than the DWARF says is read too often in our source, or another one too rarely.
   Seen here: DoPanningSetup's debug copy had `cstep` in `r28` above `mstime` in `r27`; with `mstime = (u16)(...); svoice->panTime[pi] = mstime;` both had 3 uses and `mstime` won the tie, and `mstime = svoice->panTime[pi] = (u16)(cstep->para[0] >> 16);` (2 uses) matched both builds.
   The DWARF registers also showed that our `width` and `mstime` were swapped: `mstime` is the time, stored into `panTime`.
 - **The debug copy has every `static` helper as its own function (`-inline off`), so it lists the helpers that the release build inlined.**
-  Seen here: musyxD.a has `mcmdPreAuxASelect`, `mcmdPreAuxBSelect` and `mcmdPostAuxBSelect`, which we had written as `SelectSource` calls in MacHandleActive's switch; as helpers like the other `Mcmd*Select` ones they matched the debug copy, and the game didn't change.
+  Seen here: musyxD.a has `mcmdPreAuxASelect`, `mcmdPreAuxBSelect` and `mcmdPostAuxBSelect`, which we had written as `SelectSource` calls in macHandleActive's switch; as helpers like the other `Mcmd*Select` ones they matched the debug copy, and the game didn't change.
 - **The debug copy shows where an assert goes, which the release build can't.**
-  Seen here: MacMakeActive, MacMakeInactive and MacSampleEndNotify check `macState` and return before the `addr` assert in musyxD.a; with the assert moved after the early return, all three matched the debug copy (81 to 84 of 96), and the game still matched.
+  Seen here: macMakeActive, macMakeInactive and macSampleEndNotify check `macState` and return before the `addr` assert in musyxD.a; with the assert moved after the early return, all three matched the debug copy (81 to 84 of 96), and the game still matched.
 - **Runtime, MSL_C and MetroTRK come from melee first, then ac-decomp.**
   Seen here: most of melee's Runtime and MSL files match as they are, and `string.c` is ac-decomp's with melee's `strcpy` and `strcmp`.
   This game's `__va_arg` needs melee's `type == 4` case, which ac-decomp's doesn't have.

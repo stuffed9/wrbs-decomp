@@ -4,7 +4,7 @@
 extern "C" {
 #endif
 
-static f32 Toneup_tab[128] = {
+static f32 toneup_tab[128] = {
     1.0f, 1.0594635f, 1.1224623f, 1.1892071f, 1.2599211f, 1.3348398f,
     1.4142141f, 1.4983072f, 1.5874014f, 1.6817932f, 1.7817984f, 1.8877487f,
     2.000001f, 2.118927f, 2.2449245f, 2.378415f, 2.519843f, 2.6696806f,
@@ -29,7 +29,7 @@ static f32 Toneup_tab[128] = {
     1448.1554f, 1534.2672f,
 };
 
-static f32 Tonedown_tab[128] = {
+static f32 tonedown_tab[128] = {
     1.0f, 0.94387436f, 0.8908987f, 0.8408966f, 0.7937002f, 0.74915314f,
     0.7071066f, 0.66741943f, 0.62996006f, 0.59460354f, 0.56123066f, 0.52973175f,
     0.5f, 0.47193718f, 0.44544888f, 0.4204483f, 0.3968506f, 0.37457657f,
@@ -54,11 +54,11 @@ static f32 Tonedown_tab[128] = {
     0.0006904602f, 0.00065135956f,
 };
 
-s32 SndPitchUpOne(u16 note) {
+s32 sndPitchUpOne(u16 note) {
     return note * 1.0594631f;
 }
 
-u32 SndGetPitch(u8 key, u32 sInfo) {
+u32 sndGetPitch(u8 key, u32 sInfo) {
     u8 okey;
     f32 frq;
 
@@ -69,12 +69,12 @@ u32 SndGetPitch(u8 key, u32 sInfo) {
     okey = sInfo >> 24;
 
     if (key != okey) {
-        frq = (f32)(sInfo & 0xFFFFFF) * (okey < key ? Toneup_tab[key - okey] : Tonedown_tab[okey - key]);
+        frq = (f32)(sInfo & 0xFFFFFF) * (okey < key ? toneup_tab[key - okey] : tonedown_tab[okey - key]);
     } else {
         frq = sInfo & 0xFFFFFF;
     }
 
-    return (4096.0f * frq) / SynthInfo.mixFrq;
+    return (4096.0f * frq) / synthInfo.mixFrq;
 }
 
 #ifdef __cplusplus

@@ -42,7 +42,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A call's float arguments loaded among the tests of an inlined helper called before it are locals assigned before the helper's call.**
   Seen here: `x = jetSki->position.x; z = jetSki->position.z; beached = IsBeached(jetSki); outside = CheckPosIsOutOfCourse(x, z) || beached;` put the two `lfs` among the `CourseId` tests of the inline, where the fields read in the call's arguments were loaded just before the `bl` (UpdateCourseOutCountdown, 11 wrong lines to 7).
 - **A value computed into a saved register before some calls and tested after them, where ours computes it after the calls, is a local of the full width.**
-  Seen here: `s32 stream = (u32)arg >> 16;` before `SndSilence(); StopSongSeqs(); FadeOutMusic(0); if (stream != 0)` (LoadSoundStateStack); with `u16 stream` MWCC moved the shift down to the test.
+  Seen here: `s32 stream = (u32)arg >> 16;` before `sndSilence(); StopSongSeqs(); FadeOutMusic(0); if (stream != 0)` (LoadSoundStateStack); with `u16 stream` MWCC moved the shift down to the test.
 - **A global read once before a loop with a call in it, where ours reads it in each iteration, is a pointer local assigned before the loop.**
   MWCC can't move a load of a global across a `bl`.
   Seen here: `verts = NozzleVerts[GameStateFrameCounter & 1][i][0];` and the same for the colours and texture coordinates, before a loop that calls `PSMTXMultVec`, where the full index in the loop reloaded the counter for each store (UpdateJetSkiNozzleJet).

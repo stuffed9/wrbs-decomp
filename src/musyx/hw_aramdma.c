@@ -13,52 +13,52 @@ typedef struct STREAM_BUFFER {
     u32 allocLength;
 } STREAM_BUFFER;
 
-static ARQRequest AramQueue[16];
-static STREAM_BUFFER AramStreamBuffers[64];
+static ARQRequest aramQueue[16];
+static STREAM_BUFFER aramStreamBuffers[64];
 
-static u32 AramTop;
-static u32 AramWrite;
-static u32 AramStream;
-static volatile u8 AramQueueWrite;
-static volatile u8 AramQueueValid;
-static STREAM_BUFFER* AramUsedStreamBuffers;
-static STREAM_BUFFER* AramFreeStreamBuffers;
-static STREAM_BUFFER* AramIdleStreamBuffers;
+static u32 aramTop;
+static u32 aramWrite;
+static u32 aramStream;
+static volatile u8 aramQueueWrite;
+static volatile u8 aramQueueValid;
+static STREAM_BUFFER* aramUsedStreamBuffers;
+static STREAM_BUFFER* aramFreeStreamBuffers;
+static STREAM_BUFFER* aramIdleStreamBuffers;
 
 void InitStreamBuffers(void);
 
-void AramQueueCallback(u32 ptr) {
-    --AramQueueValid;
+void aramQueueCallback(u32 ptr) {
+    --aramQueueValid;
 }
 
-void AramUploadData(void* mram, u32 aram, u32 len, u32 highPrio) {
+void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio) {
     int old;
 
-    while (AramQueueValid >= 16) {
+    while (aramQueueValid >= 16) {
     }
     old = OSDisableInterrupts();
-    AramQueue[AramQueueWrite].owner = 42;
-    AramQueue[AramQueueWrite].type = 0;
-    AramQueue[AramQueueWrite].priority = highPrio != 0 ? 1 : 0;
-    AramQueue[AramQueueWrite].source = (u32)mram;
-    AramQueue[AramQueueWrite].dest = aram;
-    AramQueue[AramQueueWrite].length = len;
-    AramQueue[AramQueueWrite].callback = AramQueueCallback;
-    ARQPostRequest(&AramQueue[AramQueueWrite], AramQueue[AramQueueWrite].owner, AramQueue[AramQueueWrite].type,
-                   AramQueue[AramQueueWrite].priority, AramQueue[AramQueueWrite].source,
-                   AramQueue[AramQueueWrite].dest, AramQueue[AramQueueWrite].length,
-                   AramQueue[AramQueueWrite].callback);
-    ++AramQueueValid;
-    AramQueueWrite = (AramQueueWrite + 1) % 16;
+    aramQueue[aramQueueWrite].owner = 42;
+    aramQueue[aramQueueWrite].type = 0;
+    aramQueue[aramQueueWrite].priority = highPrio != 0 ? 1 : 0;
+    aramQueue[aramQueueWrite].source = (u32)mram;
+    aramQueue[aramQueueWrite].dest = aram;
+    aramQueue[aramQueueWrite].length = len;
+    aramQueue[aramQueueWrite].callback = aramQueueCallback;
+    ARQPostRequest(&aramQueue[aramQueueWrite], aramQueue[aramQueueWrite].owner, aramQueue[aramQueueWrite].type,
+                   aramQueue[aramQueueWrite].priority, aramQueue[aramQueueWrite].source,
+                   aramQueue[aramQueueWrite].dest, aramQueue[aramQueueWrite].length,
+                   aramQueue[aramQueueWrite].callback);
+    ++aramQueueValid;
+    aramQueueWrite = (aramQueueWrite + 1) % 16;
     OSRestoreInterrupts(old);
 }
 
-void AramSyncTransferQueue(void) {
-    while (AramQueueValid != 0) {
+void aramSyncTransferQueue(void) {
+    while (aramQueueValid != 0) {
     }
 }
 
-void AramInit(u32 length) {
+void aramInit(u32 length) {
     s16* tmpMem;
     u32 i;
     u32 aramBase;
@@ -71,61 +71,61 @@ void AramInit(u32 length) {
         tmpMem[i] = 0;
     }
     DCFlushRange(tmpMem, sizeof(s16) * 640);
-    AramQueueValid = 0;
-    AramQueueWrite = 0;
-    AramUploadData(tmpMem, aramBase, sizeof(s16) * 640, 0);
-    AramSyncTransferQueue();
+    aramQueueValid = 0;
+    aramQueueWrite = 0;
+    aramUploadData(tmpMem, aramBase, sizeof(s16) * 640, 0);
+    aramSyncTransferQueue();
     salFree(tmpMem);
-    AramTop = aramBase + length;
-    if (AramTop > ARGetSize()) {
-        AramTop = ARGetSize();
+    aramTop = aramBase + length;
+    if (aramTop > ARGetSize()) {
+        aramTop = ARGetSize();
     }
-    AramWrite = aramBase + sizeof(s16) * 640;
+    aramWrite = aramBase + sizeof(s16) * 640;
     InitStreamBuffers();
     MUSY_DEBUG("MusyX ARAM handler initialized\n");
 }
 
-void AramExit(void) {
+void aramExit(void) {
 }
 
-u32 AramGetZeroBuffer(void) {
+u32 aramGetZeroBuffer(void) {
     return ARGetBaseAddress();
 }
 
-void* AramStoreData(void* src, u32 len) {
+void* aramStoreData(void* src, u32 len) {
     u32 addr;
 
     len = (len + 31) & ~31;
-    MUSY_ASSERT_MSG(AramWrite + len <= AramStream, "Data will not fit in remaining ARAM space");
-    MUSY_DEBUG("Uploading %d bytes to ARAM from %08x to %08x...\n", len, src, AramWrite);
+    MUSY_ASSERT_MSG(aramWrite + len <= aramStream, "Data will not fit in remaining ARAM space");
+    MUSY_DEBUG("Uploading %d bytes to ARAM from %08x to %08x...\n", len, src, aramWrite);
     MUSY_ASSERT_MSG(((u32)src & 31) == 0, "MRAM address is not aligned properly");
     DCFlushRange(src, len);
-    AramUploadData(src, AramWrite, len, 0);
-    addr = AramWrite;
-    AramWrite += len;
+    aramUploadData(src, aramWrite, len, 0);
+    addr = aramWrite;
+    aramWrite += len;
     return (void*)addr;
 }
 
-void AramRemoveData(void* aram, u32 len) {
+void aramRemoveData(void* aram, u32 len) {
     len = (len + 31) & ~31;
-    AramWrite -= len;
-    MUSY_ASSERT_MSG((u32)aram == AramWrite, "Current ARAM address does not match originally allocated one");
+    aramWrite -= len;
+    MUSY_ASSERT_MSG((u32)aram == aramWrite, "Current ARAM address does not match originally allocated one");
 }
 
 void InitStreamBuffers(void) {
     u32 i;
 
-    AramUsedStreamBuffers = NULL;
-    AramFreeStreamBuffers = NULL;
-    AramIdleStreamBuffers = AramStreamBuffers;
+    aramUsedStreamBuffers = NULL;
+    aramFreeStreamBuffers = NULL;
+    aramIdleStreamBuffers = aramStreamBuffers;
     for (i = 1; i < 64; ++i) {
-        AramStreamBuffers[i - 1].next = &AramStreamBuffers[i];
+        aramStreamBuffers[i - 1].next = &aramStreamBuffers[i];
     }
-    AramStreamBuffers[i - 1].next = NULL;
-    AramStream = AramTop;
+    aramStreamBuffers[i - 1].next = NULL;
+    aramStream = aramTop;
 }
 
-u8 AramAllocateStreamBuffer(u32 len) {
+u8 aramAllocateStreamBuffer(u32 len) {
     STREAM_BUFFER* sb;
     STREAM_BUFFER* oSb;
     STREAM_BUFFER* lastSb;
@@ -134,7 +134,7 @@ u8 AramAllocateStreamBuffer(u32 len) {
     len = (len + 31) & ~31;
     lastSb = oSb = NULL;
     minLen = -1;
-    for (sb = AramFreeStreamBuffers; sb != NULL; sb = sb->next) {
+    for (sb = aramFreeStreamBuffers; sb != NULL; sb = sb->next) {
         if (sb->allocLength == len) {
             oSb = sb;
             break;
@@ -146,42 +146,42 @@ u8 AramAllocateStreamBuffer(u32 len) {
         lastSb = sb;
     }
     if (oSb == NULL) {
-        if (AramIdleStreamBuffers != NULL && AramStream - len >= AramWrite) {
-            oSb = AramIdleStreamBuffers;
-            AramIdleStreamBuffers = oSb->next;
+        if (aramIdleStreamBuffers != NULL && aramStream - len >= aramWrite) {
+            oSb = aramIdleStreamBuffers;
+            aramIdleStreamBuffers = oSb->next;
             oSb->allocLength = len;
             oSb->length = len;
-            AramStream -= len;
-            oSb->aram = AramStream;
-            oSb->next = AramUsedStreamBuffers;
-            AramUsedStreamBuffers = oSb;
+            aramStream -= len;
+            oSb->aram = aramStream;
+            oSb->next = aramUsedStreamBuffers;
+            aramUsedStreamBuffers = oSb;
         }
     } else {
         if (lastSb != NULL) {
             lastSb->next = oSb->next;
         } else {
-            AramFreeStreamBuffers = oSb->next;
+            aramFreeStreamBuffers = oSb->next;
         }
         oSb->length = len;
-        oSb->next = AramUsedStreamBuffers;
-        AramUsedStreamBuffers = oSb;
+        oSb->next = aramUsedStreamBuffers;
+        aramUsedStreamBuffers = oSb;
     }
     if (oSb == NULL) {
         MUSY_DEBUG("No stream buffer slots available or ARAM.\n\n");
         return 0xFF;
     }
-    return oSb - AramStreamBuffers;
+    return oSb - aramStreamBuffers;
 }
 
-u32 AramGetStreamBufferAddress(u8 id, u32* len) {
+u32 aramGetStreamBufferAddress(u8 id, u32* len) {
     MUSY_ASSERT_MSG(id != 0xFF, "Stream buffer ID is invalid");
     if (len != NULL) {
-        *len = AramStreamBuffers[id].length;
+        *len = aramStreamBuffers[id].length;
     }
-    return AramStreamBuffers[id].aram;
+    return aramStreamBuffers[id].aram;
 }
 
-void AramFreeStreamBuffer(u8 id) {
+void aramFreeStreamBuffer(u8 id) {
     STREAM_BUFFER* fSb;
     STREAM_BUFFER* sb;
     STREAM_BUFFER* lastSb;
@@ -189,15 +189,15 @@ void AramFreeStreamBuffer(u8 id) {
     u32 minAddr;
 
     MUSY_ASSERT_MSG(id != 0xFF, "Stream buffer ID is invalid");
-    fSb = &AramStreamBuffers[id];
+    fSb = &aramStreamBuffers[id];
     lastSb = NULL;
-    sb = AramUsedStreamBuffers;
+    sb = aramUsedStreamBuffers;
     while (sb != NULL) {
         if (sb == fSb) {
             if (lastSb != NULL) {
                 lastSb->next = fSb->next;
             } else {
-                AramUsedStreamBuffers = fSb->next;
+                aramUsedStreamBuffers = fSb->next;
             }
             break;
         } else {
@@ -205,32 +205,32 @@ void AramFreeStreamBuffer(u8 id) {
             sb = sb->next;
         }
     }
-    if (fSb->aram == AramStream) {
-        fSb->next = AramIdleStreamBuffers;
-        AramIdleStreamBuffers = fSb;
+    if (fSb->aram == aramStream) {
+        fSb->next = aramIdleStreamBuffers;
+        aramIdleStreamBuffers = fSb;
         minAddr = -1;
-        sb = AramUsedStreamBuffers;
+        sb = aramUsedStreamBuffers;
         while (sb != NULL) {
             if (sb->aram <= minAddr) {
                 minAddr = sb->aram;
             }
             sb = sb->next;
         }
-        sb = AramFreeStreamBuffers;
+        sb = aramFreeStreamBuffers;
         while (sb != NULL) {
             nextSb = sb->next;
             if (sb->aram < minAddr) {
-                AramFreeStreamBuffers = sb->next;
-                sb->next = AramIdleStreamBuffers;
-                AramIdleStreamBuffers = sb;
+                aramFreeStreamBuffers = sb->next;
+                sb->next = aramIdleStreamBuffers;
+                aramIdleStreamBuffers = sb;
             }
             sb = nextSb;
         }
-        AramStream = minAddr != -1 ? minAddr : AramTop;
+        aramStream = minAddr != -1 ? minAddr : aramTop;
         return;
     }
-    fSb->next = AramFreeStreamBuffers;
-    AramFreeStreamBuffers = fSb;
+    fSb->next = aramFreeStreamBuffers;
+    aramFreeStreamBuffers = fSb;
 }
 
 #ifdef __cplusplus

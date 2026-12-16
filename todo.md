@@ -91,12 +91,10 @@ Which functions are nonmatching and why belongs in the `TODO` above each functio
 - **wrjetskishadow.c**: `WeatherClearColor` (a `GXColor`, the copy clear color set by wrWeather) lives here although this file never uses it.
 - **Dolphin SDK and MusyX**:
   The SDK's data symbols in symbols.txt were imported from the linked ELF with `dtk dol apply`: they are the compiler's names, so re-import them if a source changes its numbering.
-  The `.bss` from `SynthAuxAUser` to `InpAuxA` (0x80676EDC-0x806773E0) is in synth.c's split: snd_synthapi.c addresses it without a pooled base, so it is defined in an earlier TU (synth.c or seq_api.c).
+  The `.bss` from `synthAuxAUser` to `inpAuxA` (0x80676EDC-0x806773E0) is in synth.c's split: snd_synthapi.c addresses it without a pooled base, so it is defined in an earlier TU (synth.c or seq_api.c).
   MusyX's flags: `-Cpp_exceptions on` and C++ with `-bool off` are proven; the rest is still a guess.
   Their data splits come from which unit's code uses each symbol, so a boundary can be wrong by a symbol or two where only another unit uses it.
   Ghidra has no functions at the OSUartExi addresses (0x8010F620-0x8010F870).
-- MusyX functions are named `SndWriteFlag`, `SndFXKeyOff`... in our symbols, but the real API is `sndWriteFlag`... (refs/MusyX/MusyXSDK_1.5/include/musyx.h).
-  Library names should be kept exactly.
 - **wrGroundTracks.c**:
   The `HullPointLeavesTrack` / `StartTrackRun` helpers are guesses.
   `HullPointTrackBit` is a fabricated copy of `HullPointLeavesTrack` that returns the bit, used for the four tests on the second index array: the match needs a result temp for test 7, and a wrapper that calls `HullPointLeavesTrack` is too big to expand nested.

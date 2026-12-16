@@ -835,7 +835,7 @@ void RaceStateDraw(void) {
 void DefaultStateEnd(void) {
     MenuFadeAlpha = 0xFF;
     if (NextGameState == REPLAY_STATE) {
-        SndSilence();
+        sndSilence();
         ResetSoundQueue();
     }
     if (KeepCourseDataLoadedMaybe == 1) {
@@ -1022,8 +1022,8 @@ void UpdateRaceEnd(void) {
                         if (GameKind_80690fe6 != 0 && GameKind_80690fe6 != 1) {
                             FadeOutMusic(10);
                         }
-                        SndVolume(0, 300, 4);
-                        SndVolume(0, 300, 0xFE);
+                        sndVolume(0, 300, 4);
+                        sndVolume(0, 300, 0xFE);
                     } else if (EndOfRacePhase == 3) {
                         GameStateAfterTransition = RaceEndGameState = 6;
                         ScreenTransitionFlags = 0x40000000;
@@ -1035,14 +1035,14 @@ void UpdateRaceEnd(void) {
                     GameStateAfterTransition = RaceEndGameState;
                     TransitionStateMaybe = 12;
                     FadeOutMusic(10);
-                    SndVolume(0, 300, 4);
-                    SndVolume(0, 300, 0xFE);
+                    sndVolume(0, 300, 4);
+                    sndVolume(0, 300, 0xFE);
                 }
             }
         } else if (RaceContexts[0].retireStatus && JetSkis[0].getUpHoldTimerMaybe == -1) {
             if (NextGameState != REPLAY_STATE) {
                 FadeOutMusic(10);
-                SndVolume(0, 300, 4);
+                sndVolume(0, 300, 4);
             }
             switch (GameKind_80690fe6) {
                 case 5:
@@ -1089,7 +1089,7 @@ void UpdateRaceEnd(void) {
             EndOfRaceFrameCount++;
             if ((retired >= NumHumanPlayers && EndOfRaceFrameCount >= 155) || EndOfRaceFrameCount >= 155) {
                 FadeOutMusic(10);
-                SndVolume(0, 300, 4);
+                sndVolume(0, 300, 4);
                 if (EndOfRacePhase == 1) {
                     SetEndOfRacePhase(2);
                     KeepCourseDataLoadedMaybe = 1;

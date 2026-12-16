@@ -6,18 +6,18 @@ extern "C" {
 #endif
 
 // Same as the MusyX synth_adsr.c in refs/pkmn-colosseum (AxioDL/musyx), except that the DLS sustain
-// state of SalChangeADSRState doesn't clear currentDelta, and AdsrRelease doesn't inline AdsrStartRelease.
+// state of salChangeADSRState doesn't clear currentDelta, and adsrRelease doesn't inline adsrStartRelease.
 
-static u32 AdsrGetIndex(ADSR_VARS* adsr) {
+static u32 adsrGetIndex(ADSR_VARS* adsr) {
     s32 i = 193 - ((adsr->currentIndex + 0x8000) >> 16);
     return i < 0 ? 0 : i;
 }
 
-u32 AdsrConvertTimeCents(s32 tc) {
+u32 adsrConvertTimeCents(s32 tc) {
     return 1000.f * powf(2.f, 1.2715658e-08f * tc);
 }
 
-u32 SalChangeADSRState(ADSR_VARS* adsr) {
+u32 salChangeADSRState(ADSR_VARS* adsr) {
     u32 VoiceDone;
     VoiceDone = FALSE;
 
@@ -80,7 +80,7 @@ u32 SalChangeADSRState(ADSR_VARS* adsr) {
             if (adsr->data.dls.sLevel) {
                 adsr->state = 3;
                 adsr->currentIndex = adsr->data.dls.sLevel << 16;
-                adsr->currentVolume = DspAttenuationTab[AdsrGetIndex(adsr)] << 16;
+                adsr->currentVolume = dspAttenuationTab[adsrGetIndex(adsr)] << 16;
                 goto done;
             }
             break;
@@ -97,12 +97,12 @@ done:
     return VoiceDone;
 }
 
-u32 AdsrSetup(ADSR_VARS* adsr) {
+u32 adsrSetup(ADSR_VARS* adsr) {
     adsr->state = 0;
-    return SalChangeADSRState(adsr);
+    return salChangeADSRState(adsr);
 }
 
-u32 AdsrStartRelease(ADSR_VARS* adsr, u32 rtime) {
+u32 adsrStartRelease(ADSR_VARS* adsr, u32 rtime) {
     switch (adsr->mode) {
     case 0:
         adsr->state = 4;
@@ -116,7 +116,7 @@ u32 AdsrStartRelease(ADSR_VARS* adsr, u32 rtime) {
         break;
     case 1:
         if (adsr->data.dls.aMode == 0 && adsr->state == 1) {
-            adsr->currentIndex = (193 - DspScale2IndexTab[adsr->currentVolume >> 21]) << 16;
+            adsr->currentIndex = (193 - dspScale2IndexTab[adsr->currentVolume >> 21]) << 16;
         }
 
         adsr->cnt = (u32)(3.238342E-4f * (f32)adsr->currentIndex * (f32)rtime) >> 12;
@@ -134,17 +134,17 @@ u32 AdsrStartRelease(ADSR_VARS* adsr, u32 rtime) {
     return 0;
 }
 
-u32 AdsrRelease(ADSR_VARS* adsr) {
+u32 adsrRelease(ADSR_VARS* adsr) {
     switch (adsr->mode) {
     case 0:
     case 1:
-        return AdsrStartRelease(adsr, adsr->data.dls.rTime);
+        return adsrStartRelease(adsr, adsr->data.dls.rTime);
     }
 
     return FALSE;
 }
 
-u32 AdsrHandle(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta) {
+u32 adsrHandle(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta) {
     s32 old_volume;
     u32 VoiceDone;
     s32 vDelta;
@@ -164,7 +164,7 @@ u32 AdsrHandle(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta) {
             }
 
             if (--adsr->cnt == 0) {
-                VoiceDone = SalChangeADSRState(adsr);
+                VoiceDone = salChangeADSRState(adsr);
             }
         } else {
             *adsr_start = adsr->currentVolume >> 16;
@@ -178,7 +178,7 @@ u32 AdsrHandle(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta) {
                 adsr->currentVolume += adsr->currentDelta;
             } else {
                 adsr->currentIndex += adsr->currentDelta;
-                adsr->currentVolume = DspAttenuationTab[AdsrGetIndex(adsr)] << 16;
+                adsr->currentVolume = dspAttenuationTab[adsrGetIndex(adsr)] << 16;
             }
             *adsr_start = old_volume >> 16;
             vDelta = adsr->currentVolume - old_volume;
@@ -189,7 +189,7 @@ u32 AdsrHandle(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta) {
             }
 
             if (--adsr->cnt == 0) {
-                VoiceDone = SalChangeADSRState(adsr);
+                VoiceDone = salChangeADSRState(adsr);
             }
         } else {
             *adsr_start = adsr->currentVolume >> 16;
@@ -201,11 +201,11 @@ u32 AdsrHandle(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta) {
     return VoiceDone;
 }
 
-u32 AdsrHandleLowPrecision(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta) {
+u32 adsrHandleLowPrecision(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta) {
     u8 i;
 
     for (i = 0; i < 15; i++) {
-        if (AdsrHandle(adsr, adsr_start, adsr_delta)) {
+        if (adsrHandle(adsr, adsr_start, adsr_delta)) {
             return 1;
         }
     }

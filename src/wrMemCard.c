@@ -755,7 +755,7 @@ void MemCardUpdate(void) {
         VISetBlack(TRUE);
         VIFlush();
         VIWaitForRetrace();
-        SndQuit();
+        sndQuit();
         AISetStreamVolLeft(0);
         AISetStreamVolRight(0);
         AISetStreamPlayState(0);

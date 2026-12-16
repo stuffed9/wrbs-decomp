@@ -7,7 +7,7 @@ extern "C" {
 // Same as the AXFX chorus in the Dolphin SDK, with MusyX's own allocator.
 // do_src1 and do_src2 are hand-written assembly in the MusyX source.
 
-static f32 RsmpTab12khz[512] = {
+static f32 rsmpTab12khz[512] = {
     0.097503662109f,  0.802215576172f,  0.101593017578f,  -0.000976562500f, 0.093505859375f,
     0.802032470703f,  0.105804443359f,  -0.001037597656f, 0.089599609375f,  0.801696777344f,
     0.110107421875f,  -0.001159667969f, 0.085784912109f,  0.801177978516f,  0.114471435547f,
@@ -156,8 +156,8 @@ asm static void do_src1(register _SND_CHORUS_SRCINFO* src) {
     fsubs f3, f3, f9
     fsubs f4, f4, f9
     li r26, -0x4
-    lis r12, RsmpTab12khz@ha
-    addi r12, r12, RsmpTab12khz@l
+    lis r12, rsmpTab12khz@ha
+    addi r12, r12, rsmpTab12khz@l
     li r9, 0xa0
     mtctr r9
 L_801432D8:
@@ -267,8 +267,8 @@ asm static void do_src2(register _SND_CHORUS_SRCINFO* src) {
     fsubs f3, f3, f9
     fsubs f4, f4, f9
     li r26, -0x4
-    lis r12, RsmpTab12khz@ha
-    addi r12, r12, RsmpTab12khz@l
+    lis r12, rsmpTab12khz@ha
+    addi r12, r12, rsmpTab12khz@l
     li r9, 0xa0
     mtctr r9
 L_80143470:
@@ -359,7 +359,7 @@ L_80143570:
     blr
 }
 
-void SndAuxCallbackChorus(u8 reason, SND_AUX_INFO* info, void* user) {
+void sndAuxCallbackChorus(u8 reason, SND_AUX_INFO* info, void* user) {
     SND_AUX_CHORUS* c = (SND_AUX_CHORUS*)user;
     s32* leftD;
     s32* rightD;
@@ -431,7 +431,7 @@ void SndAuxCallbackChorus(u8 reason, SND_AUX_INFO* info, void* user) {
     }
 }
 
-u32 SndAuxCallbackPrepareChorus(SND_AUX_CHORUS* c) {
+u32 sndAuxCallbackPrepareChorus(SND_AUX_CHORUS* c) {
     s32* left;
     s32* right;
     s32* sur;

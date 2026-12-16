@@ -52,11 +52,11 @@ void DCFlushRange(void* addr, u32 size);
 void DCInvalidateRange(void* addr, u32 size);
 void DCStoreRangeNoSync(void* addr, u32 size);
 void DCFlushRangeNoSync(void* addr, u32 size);
-u32 AramGetZeroBuffer(void);
+u32 aramGetZeroBuffer(void);
 
-void SalActivateStudio(u8 studio, u32 isMaster, u32 type);
-void SalInitHRTFBuffer(void);
-void SalSynthSendMessage(DSPvoice* voice, u32 message);
+void salActivateStudio(u8 studio, u32 isMaster, u32 type);
+void salInitHRTFBuffer(void);
+void salSynthSendMessage(DSPvoice* voice, u32 message);
 
 // DSP cycles of a mixer configuration, indexed by mixerCtrl.
 static u16 MixerCycles[16] = {
@@ -70,66 +70,66 @@ static u16 SRCCycles[3][3] = {
     {3700, 3700, 1115},
 };
 
-DSPstudioinfo DspStudio[8];
+DSPstudioinfo dspStudio[8];
 
-u32 DspARAMZeroBuffer = 0;
-u16* DspCmdLastLoad = NULL;
-u16* DspCmdLastBase = NULL;
-u16 DspCmdLastSize = 0;
-u16* DspCmdCurBase = NULL;
-u16* DspCmdMaxPtr = NULL;
-u16* DspCmdPtr = NULL;
-u16 DspCmdFirstSize = 0;
-u16* DspCmdList = NULL;
-u32 DspHRTFOn = FALSE;
-u8* DspHrtfHistoryBuffer = NULL;
-u16* DspSurround = NULL;
-void* DspITDBuffer = NULL;
-DSPvoice* DspVoice = NULL;
-void (*SalMessageCallback)(u32 mesg, u32 voiceID) = NULL;
+u32 dspARAMZeroBuffer = 0;
+u16* dspCmdLastLoad = NULL;
+u16* dspCmdLastBase = NULL;
+u16 dspCmdLastSize = 0;
+u16* dspCmdCurBase = NULL;
+u16* dspCmdMaxPtr = NULL;
+u16* dspCmdPtr = NULL;
+u16 dspCmdFirstSize = 0;
+u16* dspCmdList = NULL;
+u32 dspHRTFOn = FALSE;
+u8* dspHrtfHistoryBuffer = NULL;
+u16* dspSurround = NULL;
+void* dspITDBuffer = NULL;
+DSPvoice* dspVoice = NULL;
+void (*salMessageCallback)(u32 mesg, u32 voiceID) = NULL;
 
-u32 SalInitDspCtrl(u8 numVoices, u32 defaultStudioDPL2) {
+u32 salInitDspCtrl(u8 numVoices, u32 defaultStudioDPL2) {
     u32 i;
     u32 j;
     u32 itdPtr;
 
-    SalNumVoices = numVoices;
+    salNumVoices = numVoices;
 
-    DspARAMZeroBuffer = AramGetZeroBuffer();
-    if ((DspCmdList = (u16*)salMalloc(1024 * sizeof(u16)))) {
+    dspARAMZeroBuffer = aramGetZeroBuffer();
+    if ((dspCmdList = (u16*)salMalloc(1024 * sizeof(u16)))) {
         MUSY_DEBUG("Allocated dspCmdList.\n\n");
-        if ((DspSurround = (u16*)salMalloc(160 * sizeof(s32)))) {
+        if ((dspSurround = (u16*)salMalloc(160 * sizeof(s32)))) {
             MUSY_DEBUG("Allocated surround buffer.\n\n");
-            memset(DspSurround, 0, 160 * sizeof(s32));
-            DCFlushRange(DspSurround, 160 * sizeof(s32));
-            if ((DspVoice = (DSPvoice*)salMalloc(SalNumVoices * sizeof(DSPvoice)))) {
+            memset(dspSurround, 0, 160 * sizeof(s32));
+            DCFlushRange(dspSurround, 160 * sizeof(s32));
+            if ((dspVoice = (DSPvoice*)salMalloc(salNumVoices * sizeof(DSPvoice)))) {
                 MUSY_DEBUG("Allocated HW voice array.\n\n");
-                if ((DspITDBuffer = salMalloc(SalNumVoices * 64))) {
+                if ((dspITDBuffer = salMalloc(salNumVoices * 64))) {
                     MUSY_DEBUG("Allocated ITD buffers for voice array.\n\n");
-                    DCInvalidateRange(DspITDBuffer, SalNumVoices * 64);
-                    itdPtr = (u32)DspITDBuffer;
-                    for (i = 0; i < SalNumVoices; ++i) {
+                    DCInvalidateRange(dspITDBuffer, salNumVoices * 64);
+                    itdPtr = (u32)dspITDBuffer;
+                    for (i = 0; i < salNumVoices; ++i) {
                         MUSY_DEBUG("Initializing voice %d...\n", i);
-                        DspVoice[i].state = 0;
-                        DspVoice[i].postBreak = 0;
-                        DspVoice[i].lastUpdate.pitch = 0xFF;
-                        DspVoice[i].lastUpdate.vol = 0xFF;
-                        DspVoice[i].lastUpdate.volA = 0xFF;
-                        DspVoice[i].lastUpdate.volB = 0xFF;
-                        DspVoice[i].pb = (_PB*)salMalloc(sizeof(_PB));
-                        memset(DspVoice[i].pb, 0, sizeof(_PB));
-                        DspVoice[i].patchData = salMalloc(0x80);
-                        DspVoice[i].pb->currHi = ((u32)DspVoice[i].pb >> 16);
-                        DspVoice[i].pb->currLo = (u16)(u32)DspVoice[i].pb;
-                        DspVoice[i].pb->update.dataHi = ((u32)DspVoice[i].patchData >> 16);
-                        DspVoice[i].pb->update.dataLo = ((u16)(u32)DspVoice[i].patchData);
-                        DspVoice[i].pb->itd.bufferHi = ((u32)itdPtr >> 16);
-                        DspVoice[i].pb->itd.bufferLo = ((u16)itdPtr);
-                        DspVoice[i].itdBuffer = (void*)itdPtr;
+                        dspVoice[i].state = 0;
+                        dspVoice[i].postBreak = 0;
+                        dspVoice[i].lastUpdate.pitch = 0xFF;
+                        dspVoice[i].lastUpdate.vol = 0xFF;
+                        dspVoice[i].lastUpdate.volA = 0xFF;
+                        dspVoice[i].lastUpdate.volB = 0xFF;
+                        dspVoice[i].pb = (_PB*)salMalloc(sizeof(_PB));
+                        memset(dspVoice[i].pb, 0, sizeof(_PB));
+                        dspVoice[i].patchData = salMalloc(0x80);
+                        dspVoice[i].pb->currHi = ((u32)dspVoice[i].pb >> 16);
+                        dspVoice[i].pb->currLo = (u16)(u32)dspVoice[i].pb;
+                        dspVoice[i].pb->update.dataHi = ((u32)dspVoice[i].patchData >> 16);
+                        dspVoice[i].pb->update.dataLo = ((u16)(u32)dspVoice[i].patchData);
+                        dspVoice[i].pb->itd.bufferHi = ((u32)itdPtr >> 16);
+                        dspVoice[i].pb->itd.bufferLo = ((u16)itdPtr);
+                        dspVoice[i].itdBuffer = (void*)itdPtr;
                         itdPtr += 0x40;
-                        DCStoreRangeNoSync(DspVoice[i].pb, sizeof(_PB));
+                        DCStoreRangeNoSync(dspVoice[i].pb, sizeof(_PB));
                         for (j = 0; j < 5; ++j) {
-                            DspVoice[i].changed[j] = 0;
+                            dspVoice[i].changed[j] = 0;
                         }
                     }
 
@@ -137,38 +137,38 @@ u32 SalInitDspCtrl(u8 numVoices, u32 defaultStudioDPL2) {
 
                     for (i = 0; i < 8; ++i) {
                         MUSY_DEBUG("Initializing studio %d...\n", i);
-                        DspStudio[i].state = 0;
-                        if (!(DspStudio[i].spb = salMalloc(0x36 /* sizeof(_SPB) */))) {
+                        dspStudio[i].state = 0;
+                        if (!(dspStudio[i].spb = salMalloc(0x36 /* sizeof(_SPB) */))) {
                             return FALSE;
                         }
 
-                        if (!(DspStudio[i].main[0] = (s32*)salMalloc(0x3C00))) {
+                        if (!(dspStudio[i].main[0] = (s32*)salMalloc(0x3C00))) {
                             return FALSE;
                         }
 
-                        memset(DspStudio[i].main[0], 0, 0x3C00);
-                        DCFlushRangeNoSync(DspStudio[i].main[0], 0x3C00);
-                        DspStudio[i].main[1] = DspStudio[i].main[0] + 0x1E0;
-                        DspStudio[i].auxA[0] = DspStudio[i].main[1] + 0x1E0;
-                        DspStudio[i].auxA[1] = DspStudio[i].auxA[0] + 0x1E0;
-                        DspStudio[i].auxA[2] = DspStudio[i].auxA[1] + 0x1E0;
-                        DspStudio[i].auxB[0] = DspStudio[i].auxA[2] + 0x1E0;
-                        DspStudio[i].auxB[1] = DspStudio[i].auxB[0] + 0x1E0;
-                        DspStudio[i].auxB[2] = DspStudio[i].auxB[1] + 0x1E0;
-                        memset(DspStudio[i].spb, 0, 0x36 /* sizeof(_SPB) */);
-                        DspStudio[i].hostDPopSum.l = DspStudio[i].hostDPopSum.r = DspStudio[i].hostDPopSum.s = 0;
-                        DspStudio[i].hostDPopSum.lA = DspStudio[i].hostDPopSum.rA = DspStudio[i].hostDPopSum.sA = 0;
-                        DspStudio[i].hostDPopSum.lB = DspStudio[i].hostDPopSum.rB = DspStudio[i].hostDPopSum.sB = 0;
-                        DCFlushRangeNoSync(DspStudio[i].spb, 0x36);
+                        memset(dspStudio[i].main[0], 0, 0x3C00);
+                        DCFlushRangeNoSync(dspStudio[i].main[0], 0x3C00);
+                        dspStudio[i].main[1] = dspStudio[i].main[0] + 0x1E0;
+                        dspStudio[i].auxA[0] = dspStudio[i].main[1] + 0x1E0;
+                        dspStudio[i].auxA[1] = dspStudio[i].auxA[0] + 0x1E0;
+                        dspStudio[i].auxA[2] = dspStudio[i].auxA[1] + 0x1E0;
+                        dspStudio[i].auxB[0] = dspStudio[i].auxA[2] + 0x1E0;
+                        dspStudio[i].auxB[1] = dspStudio[i].auxB[0] + 0x1E0;
+                        dspStudio[i].auxB[2] = dspStudio[i].auxB[1] + 0x1E0;
+                        memset(dspStudio[i].spb, 0, 0x36 /* sizeof(_SPB) */);
+                        dspStudio[i].hostDPopSum.l = dspStudio[i].hostDPopSum.r = dspStudio[i].hostDPopSum.s = 0;
+                        dspStudio[i].hostDPopSum.lA = dspStudio[i].hostDPopSum.rA = dspStudio[i].hostDPopSum.sA = 0;
+                        dspStudio[i].hostDPopSum.lB = dspStudio[i].hostDPopSum.rB = dspStudio[i].hostDPopSum.sB = 0;
+                        DCFlushRangeNoSync(dspStudio[i].spb, 0x36);
                     }
                     MUSY_DEBUG("All studios are initialized.\n\n");
-                    SalActivateStudio(0, 1, defaultStudioDPL2 != FALSE ? 1 : 0);
+                    salActivateStudio(0, 1, defaultStudioDPL2 != FALSE ? 1 : 0);
                     MUSY_DEBUG("Default studio is active.\n\n");
-                    if (!(DspHrtfHistoryBuffer = (u8*)salMalloc(0x100))) {
+                    if (!(dspHrtfHistoryBuffer = (u8*)salMalloc(0x100))) {
                         return FALSE;
                     }
 
-                    SalInitHRTFBuffer();
+                    salInitHRTFBuffer();
                     return TRUE;
                 }
             }
@@ -178,53 +178,53 @@ u32 SalInitDspCtrl(u8 numVoices, u32 defaultStudioDPL2) {
     return FALSE;
 }
 
-void SalInitHRTFBuffer(void) {
-    memset(DspHrtfHistoryBuffer, 0, 0x100);
-    DCFlushRangeNoSync(DspHrtfHistoryBuffer, 0x100);
+void salInitHRTFBuffer(void) {
+    memset(dspHrtfHistoryBuffer, 0, 0x100);
+    DCFlushRangeNoSync(dspHrtfHistoryBuffer, 0x100);
 }
 
-u32 SalExitDspCtrl(void) {
+u32 salExitDspCtrl(void) {
     u8 i;
 
-    salFree(DspHrtfHistoryBuffer);
-    for (i = 0; i < SalNumVoices; i++) {
-        salFree(DspVoice[i].pb);
-        salFree(DspVoice[i].patchData);
+    salFree(dspHrtfHistoryBuffer);
+    for (i = 0; i < salNumVoices; i++) {
+        salFree(dspVoice[i].pb);
+        salFree(dspVoice[i].patchData);
     }
     for (i = 0; i < 8; i++) {
-        salFree(DspStudio[i].spb);
-        salFree(DspStudio[i].main[0]);
+        salFree(dspStudio[i].spb);
+        salFree(dspStudio[i].main[0]);
     }
-    salFree(DspITDBuffer);
-    salFree(DspVoice);
-    salFree(DspSurround);
-    salFree(DspCmdList);
+    salFree(dspITDBuffer);
+    salFree(dspVoice);
+    salFree(dspSurround);
+    salFree(dspCmdList);
     return 1;
 }
 
-void SalActivateStudio(u8 studio, u32 isMaster, u32 type) {
-    memset(DspStudio[studio].main[0], 0, 0x3C00);
-    DCFlushRangeNoSync(DspStudio[studio].main[0], 0x3C00);
-    memset(DspStudio[studio].spb, 0, 0x36 /* sizeof(_SPB) */);
-    DspStudio[studio].hostDPopSum.l = DspStudio[studio].hostDPopSum.r = DspStudio[studio].hostDPopSum.s = 0;
-    DspStudio[studio].hostDPopSum.lA = DspStudio[studio].hostDPopSum.rA = DspStudio[studio].hostDPopSum.sA = 0;
-    DspStudio[studio].hostDPopSum.lB = DspStudio[studio].hostDPopSum.rB = DspStudio[studio].hostDPopSum.sB = 0;
-    DCFlushRangeNoSync(DspStudio[studio].spb, 0x36 /* sizeof(_SPB) */);
-    memset(DspStudio[studio].auxA[0], 0, 0x780);
-    DCFlushRangeNoSync(DspStudio[studio].auxA[0], 0x780);
-    memset(DspStudio[studio].auxB[0], 0, 0x780);
-    DCFlushRangeNoSync(DspStudio[studio].auxB[0], 0x780);
-    DspStudio[studio].voiceRoot = NULL;
-    DspStudio[studio].alienVoiceRoot = NULL;
-    DspStudio[studio].state = 1;
-    DspStudio[studio].isMaster = isMaster;
-    DspStudio[studio].numInputs = 0;
-    DspStudio[studio].type = type;
-    DspStudio[studio].auxAHandler = DspStudio[studio].auxBHandler = NULL;
+void salActivateStudio(u8 studio, u32 isMaster, u32 type) {
+    memset(dspStudio[studio].main[0], 0, 0x3C00);
+    DCFlushRangeNoSync(dspStudio[studio].main[0], 0x3C00);
+    memset(dspStudio[studio].spb, 0, 0x36 /* sizeof(_SPB) */);
+    dspStudio[studio].hostDPopSum.l = dspStudio[studio].hostDPopSum.r = dspStudio[studio].hostDPopSum.s = 0;
+    dspStudio[studio].hostDPopSum.lA = dspStudio[studio].hostDPopSum.rA = dspStudio[studio].hostDPopSum.sA = 0;
+    dspStudio[studio].hostDPopSum.lB = dspStudio[studio].hostDPopSum.rB = dspStudio[studio].hostDPopSum.sB = 0;
+    DCFlushRangeNoSync(dspStudio[studio].spb, 0x36 /* sizeof(_SPB) */);
+    memset(dspStudio[studio].auxA[0], 0, 0x780);
+    DCFlushRangeNoSync(dspStudio[studio].auxA[0], 0x780);
+    memset(dspStudio[studio].auxB[0], 0, 0x780);
+    DCFlushRangeNoSync(dspStudio[studio].auxB[0], 0x780);
+    dspStudio[studio].voiceRoot = NULL;
+    dspStudio[studio].alienVoiceRoot = NULL;
+    dspStudio[studio].state = 1;
+    dspStudio[studio].isMaster = isMaster;
+    dspStudio[studio].numInputs = 0;
+    dspStudio[studio].type = type;
+    dspStudio[studio].auxAHandler = dspStudio[studio].auxBHandler = NULL;
 }
 
-void SalDeactivateStudio(u8 studio) {
-    DspStudio[studio].state = 0;
+void salDeactivateStudio(u8 studio) {
+    dspStudio[studio].state = 0;
 }
 
 static void AddDpop(s32* sum, s16 delta) {
@@ -341,26 +341,26 @@ static void DoDepopFade(s32* dspStart, s16* dspDelta, s32* hostSum) {
 
 // Makes room for n more u16s in the command list, chaining onto the next buffer when it is full.
 #define DSP_CMD_ENSURE(n)                                                       \
-    if ((DspCmdPtr + (n)) > (DspCmdMaxPtr - 4)) {                               \
+    if ((dspCmdPtr + (n)) > (dspCmdMaxPtr - 4)) {                               \
         u16 size;                                                               \
-        DspCmdPtr[0] = 13;                                                      \
-        DspCmdPtr[1] = (u32)DspCmdMaxPtr >> 16;                                 \
-        DspCmdPtr[2] = (u32)DspCmdMaxPtr;                                       \
-        size = (((u32)(DspCmdPtr + 4) - (u32)DspCmdCurBase) + 3) & 0xFFFC;      \
-        if (DspCmdLastLoad) {                                                   \
-            DspCmdLastLoad[3] = size;                                           \
-            DCStoreRangeNoSync(DspCmdLastBase, DspCmdLastSize);                 \
+        dspCmdPtr[0] = 13;                                                      \
+        dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;                                 \
+        dspCmdPtr[2] = (u32)dspCmdMaxPtr;                                       \
+        size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & 0xFFFC;      \
+        if (dspCmdLastLoad) {                                                   \
+            dspCmdLastLoad[3] = size;                                           \
+            DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);                 \
         } else {                                                                \
-            DspCmdFirstSize = size;                                             \
+            dspCmdFirstSize = size;                                             \
         }                                                                       \
-        DspCmdLastLoad = DspCmdPtr;                                             \
-        DspCmdLastSize = size;                                                  \
-        DspCmdLastBase = DspCmdCurBase;                                         \
-        DspCmdCurBase = DspCmdPtr = DspCmdMaxPtr;                               \
-        DspCmdMaxPtr = DspCmdPtr + 0xC0;                                        \
+        dspCmdLastLoad = dspCmdPtr;                                             \
+        dspCmdLastSize = size;                                                  \
+        dspCmdLastBase = dspCmdCurBase;                                         \
+        dspCmdCurBase = dspCmdPtr = dspCmdMaxPtr;                               \
+        dspCmdMaxPtr = dspCmdPtr + 0xC0;                                        \
     }
 
-void SalBuildCommandList(u16* dest, u32 nsDelay) {
+void salBuildCommandList(u16* dest, u32 nsDelay) {
     static DSPvoice* voices[64];
     u8 s;
     u8 mix_start;
@@ -391,26 +391,26 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
     DSPstudioinfo* stp;
     u32 procVoiceFlag;
 
-    DspCmdCurBase = DspCmdPtr = DspCmdList;
-    DspCmdMaxPtr = DspCmdPtr + 0xC0;
-    DspCmdLastLoad = NULL;
+    dspCmdCurBase = dspCmdPtr = dspCmdList;
+    dspCmdMaxPtr = dspCmdPtr + 0xC0;
+    dspCmdLastLoad = NULL;
     if (nsDelay < 200) {
         cyclesUsed = 10430;
     } else {
         cyclesUsed = ((nsDelay - 200) * ((__OSBusClock / 400) / 5000)) + 10430;
     }
-    if (DspHRTFOn != FALSE) {
+    if (dspHRTFOn != FALSE) {
         cyclesUsed += 45000;
     }
     for (st = 0; st < 8; st++) {
-        if (DspStudio[st].state == 1) {
-            stp = &DspStudio[st];
+        if (dspStudio[st].state == 1) {
+            stp = &dspStudio[st];
             for (dsp_vptr = stp->voiceRoot; dsp_vptr; dsp_vptr = next_dsp_vptr) {
                 next_dsp_vptr = dsp_vptr->next;
                 if ((dsp_vptr->postBreak != 0) || ((dsp_vptr->changed[0] & 0x20) != 0)) {
                     HandleDepopVoice(stp, dsp_vptr);
                     if (dsp_vptr->state != 1) {
-                        SalDeactivateVoice(dsp_vptr);
+                        salDeactivateVoice(dsp_vptr);
                     }
                 }
             }
@@ -423,21 +423,21 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
 
             DSP_CMD_ENSURE(3)
 
-            DspCmdPtr[0] = 0;
-            DspCmdPtr[1] = (u32)stp->spb >> 16;
-            DspCmdPtr[2] = (u32)stp->spb;
-            DspCmdPtr += 3;
+            dspCmdPtr[0] = 0;
+            dspCmdPtr[1] = (u32)stp->spb >> 16;
+            dspCmdPtr[2] = (u32)stp->spb;
+            dspCmdPtr += 3;
             cyclesUsed += 0x2C62;
             for (in = 0; in < stp->numInputs; in++) {
                 DSP_CMD_ENSURE(6)
 
-                DspCmdPtr[0] = 1;
-                DspCmdPtr[1] = (u32)DspStudio[stp->in[in].studio].main[SalFrame ^ 1] >> 16;
-                DspCmdPtr[2] = (u32)DspStudio[stp->in[in].studio].main[SalFrame ^ 1];
-                DspCmdPtr[3] = stp->in[in].vol;
-                DspCmdPtr[4] = stp->in[in].volA;
-                DspCmdPtr[5] = stp->in[in].volB;
-                DspCmdPtr += 6;
+                dspCmdPtr[0] = 1;
+                dspCmdPtr[1] = (u32)dspStudio[stp->in[in].studio].main[salFrame ^ 1] >> 16;
+                dspCmdPtr[2] = (u32)dspStudio[stp->in[in].studio].main[salFrame ^ 1];
+                dspCmdPtr[3] = stp->in[in].vol;
+                dspCmdPtr[4] = stp->in[in].volA;
+                dspCmdPtr[5] = stp->in[in].volB;
+                dspCmdPtr += 6;
                 cyclesUsed += 0x294D;
             }
             last_pb = NULL;
@@ -453,9 +453,9 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                     pb = dsp_vptr->pb;
                     if (dsp_vptr->state == 1) {
                         dsp_vptr->pb->ve.currentDelta = 0x8000;
-                        if (AdsrSetup(&dsp_vptr->adsr) != 0) {
-                            SalSynthSendMessage(dsp_vptr, 0);
-                            SalDeactivateVoice(dsp_vptr);
+                        if (adsrSetup(&dsp_vptr->adsr) != 0) {
+                            salSynthSendMessage(dsp_vptr, 0);
+                            salDeactivateVoice(dsp_vptr);
                             continue;
                         }
                         pb->src.currentAddressFrac = 0;
@@ -594,15 +594,15 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                                 bn = dsp_vptr->smp_info.length / 14;
                                 bo = dsp_vptr->smp_info.length - (bn * 14);
                                 tmp_addr = base + bn * 16 + 2 + bo;
-                                zeroAddr = (DspARAMZeroBuffer * 2) + 2;
+                                zeroAddr = (dspARAMZeroBuffer * 2) + 2;
                             } break;
                             case 3:
                                 tmp_addr = base + dsp_vptr->smp_info.length;
-                                zeroAddr = DspARAMZeroBuffer;
+                                zeroAddr = dspARAMZeroBuffer;
                                 break;
                             case 2:
                                 tmp_addr = base + dsp_vptr->smp_info.length;
-                                zeroAddr = DspARAMZeroBuffer >> 1;
+                                zeroAddr = dspARAMZeroBuffer >> 1;
                                 break;
                             default:
                                 break;
@@ -655,13 +655,13 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                         }
                         if ((dsp_vptr->smp_info.loopLength == 0) &&
                             (dsp_vptr->playInfo.posHi >= dsp_vptr->smp_info.length)) {
-                            SalSynthSendMessage(dsp_vptr, 0);
-                            SalDeactivateVoice(dsp_vptr);
+                            salSynthSendMessage(dsp_vptr, 0);
+                            salDeactivateVoice(dsp_vptr);
                             continue;
                         }
-                        if (((dsp_vptr->changed[0] & 0x10) != 0) && (AdsrSetup(&dsp_vptr->adsr) != 0)) {
-                            SalSynthSendMessage(dsp_vptr, 0);
-                            SalDeactivateVoice(dsp_vptr);
+                        if (((dsp_vptr->changed[0] & 0x10) != 0) && (adsrSetup(&dsp_vptr->adsr) != 0)) {
+                            salSynthSendMessage(dsp_vptr, 0);
+                            salDeactivateVoice(dsp_vptr);
                             continue;
                         }
                         if ((dsp_vptr->changed[0] & 1) != 0) {
@@ -751,14 +751,14 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                         dsp_vptr->currentAddr = (pb->addr.currentAddressHi << 16) | pb->addr.currentAddressLo;
                     }
                     if ((dsp_vptr->changed[mix_start] & 0x40) != 0) {
-                        AdsrRelease(&dsp_vptr->adsr);
+                        adsrRelease(&dsp_vptr->adsr);
                     }
                     if ((dsp_vptr->changed[mix_start] & 8) != 0) {
                         pb->src.ratioHi = dsp_vptr->pitch[mix_start] >> 16;
                         pb->src.ratioLo = dsp_vptr->pitch[mix_start];
                         dsp_vptr->playInfo.pitch = dsp_vptr->pitch[mix_start];
                     }
-                    VoiceDone = AdsrHandle(&dsp_vptr->adsr, &pb->ve.currentVolume, &pb->ve.currentDelta);
+                    VoiceDone = adsrHandle(&dsp_vptr->adsr, &pb->ve.currentVolume, &pb->ve.currentDelta);
                     old_adsr_delta = pb->ve.currentDelta;
                     for (s = 0; s < 5; s++) {
                         pb->update.updNum[s] = 0;
@@ -780,17 +780,17 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                             pptr[1] = 0;
                             pptr += 2;
                             pb->update.updNum[s]++;
-                            SalSynthSendMessage(dsp_vptr, 0);
-                            SalDeactivateVoice(dsp_vptr);
+                            salSynthSendMessage(dsp_vptr, 0);
+                            salDeactivateVoice(dsp_vptr);
                             break;
                         } else {
                             if ((dsp_vptr->changed[s] & 0x20) != 0) {
-                                AdsrStartRelease(&dsp_vptr->adsr, 10);
+                                adsrStartRelease(&dsp_vptr->adsr, 10);
                                 dsp_vptr->postBreak = 1;
                             }
                             if (dsp_vptr->postBreak == 0) {
                                 if ((dsp_vptr->changed[s] & 0x40) != 0) {
-                                    AdsrRelease(&dsp_vptr->adsr);
+                                    adsrRelease(&dsp_vptr->adsr);
                                 }
                                 if ((dsp_vptr->changed[s] & 8) != 0) {
                                     MUSY_ASSERT((pptr + 4) <= pend);
@@ -804,7 +804,7 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                                 }
                             }
                             current_delta = dsp_vptr->adsr.currentDelta;
-                            VoiceDone = AdsrHandle(&dsp_vptr->adsr, &adsr_start, &adsr_delta);
+                            VoiceDone = adsrHandle(&dsp_vptr->adsr, &adsr_start, &adsr_delta);
                             if (old_adsr_delta == adsr_delta) {
                                 if (current_delta != 0) {
                                     MUSY_ASSERT((pptr + 2) <= pend);
@@ -827,8 +827,8 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                         }
                     }
                     if (VoiceDone != 0) {
-                        SalSynthSendMessage(dsp_vptr, 0);
-                        SalDeactivateVoice(dsp_vptr);
+                        salSynthSendMessage(dsp_vptr, 0);
+                        salDeactivateVoice(dsp_vptr);
                     }
                     DCStoreRangeNoSync(dsp_vptr->patchData, (u32)pptr - (u32)dsp_vptr->patchData);
                     cyclesUsed += MixerCycles[pb->mixerCtrl] + 0x4FE;
@@ -848,24 +848,24 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                         if ((newVoice == 0) && (VoiceDone == 0)) {
                             HandleDepopVoice(stp, dsp_vptr);
                         }
-                        SalDeactivateVoice(dsp_vptr);
-                        SalSynthSendMessage(dsp_vptr, 1);
+                        salDeactivateVoice(dsp_vptr);
+                        salSynthSendMessage(dsp_vptr, 1);
                         for (v = v - 1; v > 0; v--) {
                             if (voices[v - 1]->state == 2) {
                                 HandleDepopVoice(stp, voices[v - 1]);
                             }
-                            SalDeactivateVoice(voices[v - 1]);
-                            SalSynthSendMessage(voices[v - 1], 1);
+                            salDeactivateVoice(voices[v - 1]);
+                            salSynthSendMessage(voices[v - 1], 1);
                         }
                         for (st1 = st + 1; st1 < 8; st1++) {
-                            if (DspStudio[st1].state == 1) {
-                                for (dsp_vptr = DspStudio[st1].voiceRoot; dsp_vptr; dsp_vptr = next_dsp_vptr) {
+                            if (dspStudio[st1].state == 1) {
+                                for (dsp_vptr = dspStudio[st1].voiceRoot; dsp_vptr; dsp_vptr = next_dsp_vptr) {
                                     next_dsp_vptr = dsp_vptr->next;
                                     if (dsp_vptr->state == 2) {
-                                        HandleDepopVoice(&DspStudio[st1], dsp_vptr);
+                                        HandleDepopVoice(&dspStudio[st1], dsp_vptr);
                                     }
-                                    SalDeactivateVoice(dsp_vptr);
-                                    SalSynthSendMessage(dsp_vptr, 1);
+                                    salDeactivateVoice(dsp_vptr);
+                                    salSynthSendMessage(dsp_vptr, 1);
                                 }
                             }
                         }
@@ -874,10 +874,10 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                         if (!last_pb) {
                             DSP_CMD_ENSURE(3)
 
-                            DspCmdPtr[0] = 2;
-                            DspCmdPtr[1] = (u32)pb >> 16;
-                            DspCmdPtr[2] = (u32)pb;
-                            DspCmdPtr += 3;
+                            dspCmdPtr[0] = 2;
+                            dspCmdPtr[1] = (u32)pb >> 16;
+                            dspCmdPtr[2] = (u32)pb;
+                            dspCmdPtr += 3;
                             procVoiceFlag = 1;
                         } else {
                             last_pb->nextHi = (u32)pb >> 16;
@@ -892,51 +892,51 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
             if (procVoiceFlag != 0) {
                 DSP_CMD_ENSURE(1)
 
-                *DspCmdPtr++ = 3;
+                *dspCmdPtr++ = 3;
             }
             if (last_pb) {
                 last_pb->nextHi = 0;
                 last_pb->nextLo = 0;
                 DCFlushRangeNoSync(last_pb, sizeof(_PB));
             }
-            getAuxFrame = (SalAuxFrame + 1) % 3;
+            getAuxFrame = (salAuxFrame + 1) % 3;
             if (stp->auxAHandler) {
                 DSP_CMD_ENSURE(5)
 
-                DspCmdPtr[0] = 4;
-                DspCmdPtr[1] = (u32)stp->auxA[SalAuxFrame] >> 16;
-                DspCmdPtr[2] = (u32)stp->auxA[SalAuxFrame];
-                DspCmdPtr[3] = (u32)stp->auxA[getAuxFrame] >> 16;
-                DspCmdPtr[4] = (u32)stp->auxA[getAuxFrame];
-                DspCmdPtr += 5;
+                dspCmdPtr[0] = 4;
+                dspCmdPtr[1] = (u32)stp->auxA[salAuxFrame] >> 16;
+                dspCmdPtr[2] = (u32)stp->auxA[salAuxFrame];
+                dspCmdPtr[3] = (u32)stp->auxA[getAuxFrame] >> 16;
+                dspCmdPtr[4] = (u32)stp->auxA[getAuxFrame];
+                dspCmdPtr += 5;
             }
             if (stp->type == 0) {
                 if (stp->auxBHandler) {
                     DSP_CMD_ENSURE(5)
 
-                    DspCmdPtr[0] = 5;
-                    DspCmdPtr[1] = (u32)stp->auxB[SalAuxFrame] >> 16;
-                    DspCmdPtr[2] = (u32)stp->auxB[SalAuxFrame];
-                    DspCmdPtr[3] = (u32)stp->auxB[getAuxFrame] >> 16;
-                    DspCmdPtr[4] = (u32)stp->auxB[getAuxFrame];
-                    DspCmdPtr += 5;
+                    dspCmdPtr[0] = 5;
+                    dspCmdPtr[1] = (u32)stp->auxB[salAuxFrame] >> 16;
+                    dspCmdPtr[2] = (u32)stp->auxB[salAuxFrame];
+                    dspCmdPtr[3] = (u32)stp->auxB[getAuxFrame] >> 16;
+                    dspCmdPtr[4] = (u32)stp->auxB[getAuxFrame];
+                    dspCmdPtr += 5;
                 }
             } else {
                 DSP_CMD_ENSURE(5)
 
-                DspCmdPtr[0] = 16;
-                DspCmdPtr[1] = (u32)stp->auxB[SalFrame] >> 16;
-                DspCmdPtr[2] = (u32)stp->auxB[SalFrame];
-                DspCmdPtr[3] = (u32)stp->auxB[SalFrame ^ 1] >> 16;
-                DspCmdPtr[4] = (u32)stp->auxB[SalFrame ^ 1];
-                DspCmdPtr += 5;
+                dspCmdPtr[0] = 16;
+                dspCmdPtr[1] = (u32)stp->auxB[salFrame] >> 16;
+                dspCmdPtr[2] = (u32)stp->auxB[salFrame];
+                dspCmdPtr[3] = (u32)stp->auxB[salFrame ^ 1] >> 16;
+                dspCmdPtr[4] = (u32)stp->auxB[salFrame ^ 1];
+                dspCmdPtr += 5;
             }
             DSP_CMD_ENSURE(3)
 
-            DspCmdPtr[0] = 6;
-            DspCmdPtr[1] = (u32)stp->main[SalFrame] >> 16;
-            DspCmdPtr[2] = (u32)stp->main[SalFrame];
-            DspCmdPtr += 3;
+            dspCmdPtr[0] = 6;
+            dspCmdPtr[1] = (u32)stp->main[salFrame] >> 16;
+            dspCmdPtr[2] = (u32)stp->main[salFrame];
+            dspCmdPtr += 3;
             spb = (_SPB*)stp->spb;
             DoDepopFade((s32*)&spb->dpopLHi, (s16*)&spb->dpopLDelta, &stp->hostDPopSum.l);
             DoDepopFade((s32*)&spb->dpopRHi, (s16*)&spb->dpopRDelta, &stp->hostDPopSum.r);
@@ -952,71 +952,71 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
     }
     DSP_CMD_ENSURE(3)
 
-    DspCmdPtr[0] = 17;
-    DspCmdPtr[1] = (u32)DspSurround >> 16;
-    DspCmdPtr[2] = (u32)DspSurround;
-    DspCmdPtr += 3;
+    dspCmdPtr[0] = 17;
+    dspCmdPtr[1] = (u32)dspSurround >> 16;
+    dspCmdPtr[2] = (u32)dspSurround;
+    dspCmdPtr += 3;
     for (st = 0; st < 8; st++) {
-        if ((DspStudio[st].state == 1) && (DspStudio[st].isMaster != 0)) {
+        if ((dspStudio[st].state == 1) && (dspStudio[st].isMaster != 0)) {
             DSP_CMD_ENSURE(3)
 
-            DspCmdPtr[0] = 9;
-            DspCmdPtr[1] = (u32)DspStudio[st].main[SalFrame] >> 16;
-            DspCmdPtr[2] = (u32)DspStudio[st].main[SalFrame];
-            DspCmdPtr += 3;
+            dspCmdPtr[0] = 9;
+            dspCmdPtr[1] = (u32)dspStudio[st].main[salFrame] >> 16;
+            dspCmdPtr[2] = (u32)dspStudio[st].main[salFrame];
+            dspCmdPtr += 3;
         }
     }
     DSP_CMD_ENSURE(5)
 
     {
         u16 size;
-        DspCmdPtr[0] = 14;
-        DspCmdPtr[1] = (u32)DspSurround >> 16;
-        DspCmdPtr[2] = (u32)DspSurround;
-        DspCmdPtr[3] = (u32)dest >> 16;
-        DspCmdPtr[4] = (u32)dest;
-        DspCmdPtr += 5;
-        *DspCmdPtr++ = 15;
-        size = (((u32)DspCmdPtr - (u32)DspCmdCurBase) + 3) & 0xFFFC;
-        if (DspCmdLastLoad) {
-            DspCmdLastLoad[3] = size;
-            DCStoreRangeNoSync(DspCmdLastBase, DspCmdLastSize);
+        dspCmdPtr[0] = 14;
+        dspCmdPtr[1] = (u32)dspSurround >> 16;
+        dspCmdPtr[2] = (u32)dspSurround;
+        dspCmdPtr[3] = (u32)dest >> 16;
+        dspCmdPtr[4] = (u32)dest;
+        dspCmdPtr += 5;
+        *dspCmdPtr++ = 15;
+        size = (((u32)dspCmdPtr - (u32)dspCmdCurBase) + 3) & 0xFFFC;
+        if (dspCmdLastLoad) {
+            dspCmdLastLoad[3] = size;
+            DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
         } else {
-            DspCmdFirstSize = size;
+            dspCmdFirstSize = size;
         }
     }
-    DCStoreRangeNoSync(DspCmdCurBase, (u32)DspCmdPtr - (u32)DspCmdCurBase);
+    DCStoreRangeNoSync(dspCmdCurBase, (u32)dspCmdPtr - (u32)dspCmdCurBase);
 }
 
-void SalSynthSendMessage(DSPvoice* voice, u32 message) {
-    if (SalMessageCallback != NULL) {
-        SalMessageCallback(message, voice->mesgCallBackUserValue);
+void salSynthSendMessage(DSPvoice* voice, u32 message) {
+    if (salMessageCallback != NULL) {
+        salMessageCallback(message, voice->mesgCallBackUserValue);
     }
 }
 
-void SalActivateVoice(DSPvoice* voice, u8 studio) {
+void salActivateVoice(DSPvoice* voice, u8 studio) {
     if (voice->state != 0) {
-        SalDeactivateVoice(voice);
+        salDeactivateVoice(voice);
         voice->changed[0] |= 0x20;
     }
     voice->postBreak = 0;
-    if ((voice->next = DspStudio[studio].voiceRoot) != NULL) {
+    if ((voice->next = dspStudio[studio].voiceRoot) != NULL) {
         voice->next->prev = voice;
     }
     voice->prev = NULL;
-    DspStudio[studio].voiceRoot = voice;
+    dspStudio[studio].voiceRoot = voice;
     voice->state = 1;
     voice->studio = studio;
 }
 
-void SalDeactivateVoice(DSPvoice* voice) {
+void salDeactivateVoice(DSPvoice* voice) {
     if (voice->state == 0) {
         return;
     }
     if (voice->prev != NULL) {
         voice->prev->next = voice->next;
     } else {
-        DspStudio[voice->studio].voiceRoot = voice->next;
+        dspStudio[voice->studio].voiceRoot = voice->next;
     }
     if (voice->next != NULL) {
         voice->next->prev = voice->prev;
@@ -1024,7 +1024,7 @@ void SalDeactivateVoice(DSPvoice* voice) {
     voice->state = 0;
 }
 
-u32 SalAddStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc) {
+u32 salAddStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc) {
     if (stp->numInputs < 7) {
         stp->in[stp->numInputs].studio = desc->srcStudio;
         stp->in[stp->numInputs].vol = ((u16)desc->vol << 8) | ((u16)desc->vol << 1);
@@ -1037,7 +1037,7 @@ u32 SalAddStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc) {
     return 0;
 }
 
-u32 SalRemoveStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc) {
+u32 salRemoveStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc) {
     long i;
 
     for (i = 0; i < stp->numInputs; i++) {
@@ -1052,19 +1052,19 @@ u32 SalRemoveStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc) {
     return 0;
 }
 
-void SalHandleAuxProcessing(void) {
+void salHandleAuxProcessing(void) {
     u8 st;
     s32* work;
     DSPstudioinfo* sp;
     SND_AUX_INFO ai;
 
-    sp = &DspStudio[0];
+    sp = &dspStudio[0];
     for (st = 0; st < 8; ++st, ++sp) {
         if (sp->state != 1) {
             continue;
         }
         if (sp->auxAHandler != NULL) {
-            work = sp->auxA[(SalAuxFrame + 2) % 3];
+            work = sp->auxA[(salAuxFrame + 2) % 3];
             ai.data.bufferUpdate.left = work;
             ai.data.bufferUpdate.right = work + 0xA0;
             ai.data.bufferUpdate.surround = work + 0x140;
@@ -1072,7 +1072,7 @@ void SalHandleAuxProcessing(void) {
             DCFlushRangeNoSync(work, 0x780);
         }
         if (sp->type == 0 && sp->auxBHandler != NULL) {
-            work = sp->auxB[(SalAuxFrame + 2) % 3];
+            work = sp->auxB[(salAuxFrame + 2) % 3];
             ai.data.bufferUpdate.left = work;
             ai.data.bufferUpdate.right = work + 0xA0;
             ai.data.bufferUpdate.surround = work + 0x140;

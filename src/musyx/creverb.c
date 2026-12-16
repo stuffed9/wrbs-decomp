@@ -104,8 +104,8 @@ s32 ReverbSTDModify(_SND_REVSTD_WORK* rv, f32 coloration, f32 time, f32 mix, f32
     return ReverbSTDCreate(rv, coloration, time, mix, damping, preDelay);
 }
 
-static const f32 Value0_3 = 0.3f;
-static const f32 Value0_6 = 0.6f;
+static const f32 value0_3 = 0.3f;
+static const f32 value0_6 = 0.6f;
 static const f64 I2fMagic_creverb = 4503601774854144.0;
 
 asm static void HandleReverb(register s32* sptr, register _SND_REVSTD_WORK* rv) {
@@ -119,10 +119,10 @@ asm static void HandleReverb(register s32* sptr, register _SND_REVSTD_WORK* rv) 
     stfd f18, 0x78(r1)
     stfd f19, 0x80(r1)
     stfd f20, 0x88(r1)
-    lis r31, Value0_3@ha
-    lfs f6, Value0_3@l(r31)
-    lis r31, Value0_6@ha
-    lfs f9, Value0_6@l(r31)
+    lis r31, value0_3@ha
+    lfs f6, value0_3@l(r31)
+    lis r31, value0_6@ha
+    lfs f9, value0_6@l(r31)
     lis r31, I2fMagic_creverb@ha
     lfd f5, I2fMagic_creverb@l(r31)
     lfs f2, 0xf0(r4)

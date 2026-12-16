@@ -83,7 +83,7 @@ void AssignSfxVolGroups(void) {
 
     for (i = 0; i < SfxNumFx; i++) {
         if (SoundDefaultVolumes[i * 2 + 1] != 0) {
-            SndFXAssignVolGroup2FXId(i, 4);
+            sndFXAssignVolGroup2FXId(i, 4);
         }
     }
 }
@@ -139,8 +139,8 @@ void InitSound(void) {
     ARInit(AramMemArray, 1);
     ARQInit();
     AIInit(NULL);
-    SndSetHooks(&hooks);
-    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());
+    sndSetHooks(&hooks);
+    sndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());
     SndAramAllocPtr = SOUND_ARAM_BASE;
     AuxReverbStd.tempDisableFX = FALSE;
     AuxReverbStd.time = 7.0f;
@@ -151,13 +151,13 @@ void InitSound(void) {
     AuxChorus.baseDelay = 15;
     AuxChorus.variation = 0;
     AuxChorus.period = 500;
-    SndAuxCallbackPrepareReverbSTD(&AuxReverbStd);
-    SndAuxCallbackPrepareChorus(&AuxChorus);
-    SndSetAuxProcessingCallbacks(0, SndAuxCallbackReverbSTD, &AuxReverbStd, 0xFF, 0, SndAuxCallbackChorus, &AuxChorus,
+    sndAuxCallbackPrepareReverbSTD(&AuxReverbStd);
+    sndAuxCallbackPrepareChorus(&AuxChorus);
+    sndSetAuxProcessingCallbacks(0, sndAuxCallbackReverbSTD, &AuxReverbStd, 0xFF, 0, sndAuxCallbackChorus, &AuxChorus,
                                  0xFF, 0);
     DEBUG_PRINT("arena hi %uKB\n", ((unsigned int)arenaHi & ~31) / 1024);
-    SndVolume(127, 0, 0xFF);
-    SndMasterVolume(127, 0, 1, 1);
+    sndVolume(127, 0, 0xFF);
+    sndMasterVolume(127, 0, 1, 1);
     SetMusicAndSfxVolume(-1, -1);
     SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : SND_OUTPUTMODE_MONO);
     AllocUnusedSoundBuffers();
@@ -200,7 +200,7 @@ void UpdateAudio(void) {
     if (RaceMusicTrack >= 0 && ((NextGameState == 8 && GameKind_80690fe6 == 0) || (u16)GameKind_80690fe6 <= 2) &&
         IsMusicStreamIdle() && TransitionStateMaybe != 12) {
         if (NextGameState == 5) {
-            SndVolume(0, 300, 4);
+            sndVolume(0, 300, 4);
         }
         PlayMusicStream(RaceMusicTrack, -1, 0, 1);
         RaceMusicTrack = -1;
@@ -219,9 +219,9 @@ void UpdateAudio(void) {
                 }
             }
             if (PrevNumFinished == 0 && numFinished != 0) {
-                SndFXAssignVolGroup2FXId(0, 4);
+                sndFXAssignVolGroup2FXId(0, 4);
                 PlaySfx(0, 127, 64);
-                SndFXAssignVolGroup2FXId(0, 0xFE);
+                sndFXAssignVolGroup2FXId(0, 0xFE);
             }
             if (numFinished + numRetired < NumHumanPlayers) {
                 RaceMusicFinished = 0;
@@ -308,7 +308,7 @@ void StartRaceMusic(void) {
     if (NextGameState != 8 && NextGameState != 2) {
         if (GameKind_80690fe6 != 0) {
             if (OpeningStartSfx != -1) {
-                SndFXKeyOff(OpeningStartSfx);
+                sndFXKeyOff(OpeningStartSfx);
             }
             OpeningStartSfx = -1;
         }
@@ -334,7 +334,7 @@ void PlayRetireMusic(void) {
 }
 
 void PauseAllSfxAndMusic(void) {
-    SndVolume(0, 0, 4);
+    sndVolume(0, 0, 4);
     if (GameKind.kind != 7 && GameKind.kind != 4 && GameKind.kind != 5) {
         PauseMusicStream();
     } else if (JetSkis[0].dolphinMode) {
@@ -352,7 +352,7 @@ void PauseAllSfxAndMusic(void) {
 }
 
 void ResumeAllSfxAndMusic(void) {
-    SndVolume(127, 0, 4);
+    sndVolume(127, 0, 4);
     if (GameKind.kind != 7 && GameKind.kind != 4 && GameKind.kind != 5) {
         ResumeMusicStream();
     } else if (JetSkis[0].dolphinMode) {
@@ -385,7 +385,7 @@ void SetSoundOutputMode(u8 mode) {
     }
     if (mode != SoundMode) {
         SoundMode = mode;
-        SndOutputMode(OutputModes[SoundMode]);
+        sndOutputMode(OutputModes[SoundMode]);
     }
 }
 
@@ -396,7 +396,7 @@ void SetMusicAndSfxVolume(s32 musicVol, s32 sfxVol) {
     if (musicVol >= 0) {
         MusicVolSetting = musicVol;
     }
-    SndMasterVolume(MusicVolSetting, 0, 1, 0);
+    sndMasterVolume(MusicVolSetting, 0, 1, 0);
     ApplyMusicStreamVolume();
 }
 
@@ -412,7 +412,7 @@ u32 StartSfxWithVolume(u16 fxId, u8 vol, s16 volume, u8 pan) {
         vol = (vol * SfxVolSetting) >> 7;
     }
     SfxStartParam.paraData.value14 = volume << 7;
-    return SndFXStartParaInfo(fxId, vol, pan, 0, &SfxStartParaInfo);
+    return sndFXStartParaInfo(fxId, vol, pan, 0, &SfxStartParaInfo);
 }
 
 u32 UploadToAram(void* src, u32 size) {

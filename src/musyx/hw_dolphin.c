@@ -12,79 +12,79 @@ extern "C" {
 #define DMA_BUFFER_LEN 0x280
 
 // The DSP program, run by DSPAddTask.
-static u8 DspSlave[0x19E0] ATTRIBUTE_ALIGN(32) = {
+static u8 dspSlave[0x19E0] ATTRIBUTE_ALIGN(32) = {
 #include "assets/DspSlave.inc"
 };
 
-u16 DspSlaveLength = sizeof(DspSlave);
+u16 dspSlaveLength = sizeof(dspSlave);
 
 DSPTaskInfo DspTask;
 u16 DspDramImage[0x1000] ATTRIBUTE_ALIGN(32);
 
 void (*HwDolphin_userCallback)(void);
-void* SalAIBufferBase;
-volatile u32 SalDspIsDone;
-volatile u32 SalLogicIsWaiting;
-volatile u32 SalLogicActive;
-volatile u32 SalLastTick;
-volatile u32 SalDspInitIsDone;
-volatile u16 HwIrqLevel;
+void* salAIBufferBase;
+volatile u32 salDspIsDone;
+volatile u32 salLogicIsWaiting;
+volatile u32 salLogicActive;
+volatile u32 salLastTick;
+volatile u32 salDspInitIsDone;
+volatile u16 hwIrqLevel;
 volatile u32 HwDolphin_oldState;
-u8 SalAIBufferIndex;
+u8 salAIBufferIndex;
 
-u32 SalGetStartDelay(void);
-void HwEnableIrq(void);
-void HwDisableIrq(void);
+u32 salGetStartDelay(void);
+void hwEnableIrq(void);
+void hwDisableIrq(void);
 
 static inline void callUserCallback(void) {
-    if (SalLogicActive) {
+    if (salLogicActive) {
         return;
     }
-    SalLogicActive = 1;
+    salLogicActive = 1;
     OSEnableInterrupts();
     HwDolphin_userCallback();
     OSDisableInterrupts();
-    SalLogicActive = 0;
+    salLogicActive = 0;
 }
 
-void SalCallback(void) {
-    SalAIBufferIndex = (SalAIBufferIndex + 1) % 4;
-    AIInitDMA(OSCachedToPhysical(SalAIBufferBase) + (SalAIBufferIndex * DMA_BUFFER_LEN), DMA_BUFFER_LEN);
-    SalLastTick = OSGetTick();
-    if (SalDspIsDone) {
+void salCallback(void) {
+    salAIBufferIndex = (salAIBufferIndex + 1) % 4;
+    AIInitDMA(OSCachedToPhysical(salAIBufferBase) + (salAIBufferIndex * DMA_BUFFER_LEN), DMA_BUFFER_LEN);
+    salLastTick = OSGetTick();
+    if (salDspIsDone) {
         callUserCallback();
     } else {
-        SalLogicIsWaiting = 1;
+        salLogicIsWaiting = 1;
     }
 }
 
-void DspInitCallback(void) {
-    SalDspIsDone = TRUE;
-    SalDspInitIsDone = TRUE;
+void dspInitCallback(void) {
+    salDspIsDone = TRUE;
+    salDspInitIsDone = TRUE;
 }
 
 // TODO: frame-only difference, the original frame is 8 bytes bigger.
-void DspResumeCallback(void) {
+void dspResumeCallback(void) {
     PAD_STACK(8);
-    SalDspIsDone = TRUE;
-    if (SalLogicIsWaiting) {
-        SalLogicIsWaiting = FALSE;
+    salDspIsDone = TRUE;
+    if (salLogicIsWaiting) {
+        salLogicIsWaiting = FALSE;
         callUserCallback();
     }
 }
 
-u32 SalInitAi(void (*callback)(void), u32 unk, u32* outFreq) {
-    if ((SalAIBufferBase = salMalloc(DMA_BUFFER_LEN * 4)) != NULL) {
-        memset(SalAIBufferBase, 0, DMA_BUFFER_LEN * 4);
-        DCFlushRange(SalAIBufferBase, DMA_BUFFER_LEN * 4);
-        SalAIBufferIndex = TRUE;
-        SalLogicIsWaiting = FALSE;
-        SalDspIsDone = TRUE;
-        SalLogicActive = FALSE;
+u32 salInitAi(void (*callback)(void), u32 unk, u32* outFreq) {
+    if ((salAIBufferBase = salMalloc(DMA_BUFFER_LEN * 4)) != NULL) {
+        memset(salAIBufferBase, 0, DMA_BUFFER_LEN * 4);
+        DCFlushRange(salAIBufferBase, DMA_BUFFER_LEN * 4);
+        salAIBufferIndex = TRUE;
+        salLogicIsWaiting = FALSE;
+        salDspIsDone = TRUE;
+        salLogicActive = FALSE;
         HwDolphin_userCallback = callback;
-        AIRegisterDMACallback(SalCallback);
-        AIInitDMA(OSCachedToPhysical(SalAIBufferBase) + (SalAIBufferIndex * DMA_BUFFER_LEN), DMA_BUFFER_LEN);
-        SynthInfo.numSamples = 0x20;
+        AIRegisterDMACallback(salCallback);
+        AIInitDMA(OSCachedToPhysical(salAIBufferBase) + (salAIBufferIndex * DMA_BUFFER_LEN), DMA_BUFFER_LEN);
+        synthInfo.numSamples = 0x20;
         *outFreq = 32000;
         MUSY_DEBUG("MusyX AI interface initialized.\n");
         return TRUE;
@@ -92,49 +92,49 @@ u32 SalInitAi(void (*callback)(void), u32 unk, u32* outFreq) {
     return FALSE;
 }
 
-void SalStartAi(void) {
+void salStartAi(void) {
     AIStartDMA();
 }
 
-u32 SalExitAi(void) {
+u32 salExitAi(void) {
     AIRegisterDMACallback(NULL);
     AIStopDMA();
-    salFree(SalAIBufferBase);
+    salFree(salAIBufferBase);
     return TRUE;
 }
 
-void* SalAiGetDest(void) {
+void* salAiGetDest(void) {
     u8 index;
 
-    index = (SalAIBufferIndex + 2) % 4;
-    return (u8*)SalAIBufferBase + index * DMA_BUFFER_LEN;
+    index = (salAIBufferIndex + 2) % 4;
+    return (u8*)salAIBufferBase + index * DMA_BUFFER_LEN;
 }
 
-u32 SalInitDsp(u32 flags) {
-    DspTask.iram_mmem_addr = (u16*)DspSlave;
-    DspTask.iram_length = DspSlaveLength;
+u32 salInitDsp(u32 flags) {
+    DspTask.iram_mmem_addr = (u16*)dspSlave;
+    DspTask.iram_length = dspSlaveLength;
     DspTask.iram_addr = 0;
     DspTask.dram_mmem_addr = DspDramImage;
     DspTask.dram_length = 0x2000;
     DspTask.dram_addr = 0;
     DspTask.dsp_init_vector = 0x10;
     DspTask.dsp_resume_vector = 0x30;
-    DspTask.init_cb = (DSPCallback)DspInitCallback;
-    DspTask.res_cb = (DSPCallback)DspResumeCallback;
+    DspTask.init_cb = (DSPCallback)dspInitCallback;
+    DspTask.res_cb = (DSPCallback)dspResumeCallback;
     DspTask.done_cb = NULL;
     DspTask.req_cb = NULL;
     DspTask.priority = 0;
     DSPInit();
     DSPAddTask(&DspTask);
-    SalDspInitIsDone = FALSE;
-    HwEnableIrq();
-    while (!SalDspInitIsDone) {
+    salDspInitIsDone = FALSE;
+    hwEnableIrq();
+    while (!salDspInitIsDone) {
     }
-    HwDisableIrq();
+    hwDisableIrq();
     return TRUE;
 }
 
-u32 SalExitDsp(void) {
+u32 salExitDsp(void) {
     DSPHalt();
     while (DSPGetDMAStatus()) {
     }
@@ -142,11 +142,11 @@ u32 SalExitDsp(void) {
     return TRUE;
 }
 
-static void SalStartDsp(u16* cmdList) {
+static void salStartDsp(u16* cmdList) {
     MUSY_ASSERT(((u32)cmdList & 0x1F) == 0);
-    SalDspIsDone = FALSE;
+    salDspIsDone = FALSE;
     PPCSync();
-    DSPSendMailToDSP(DspCmdFirstSize | 0xBABE0000);
+    DSPSendMailToDSP(dspCmdFirstSize | 0xBABE0000);
     while (DSPCheckMailToDSP()) {
     }
     DSPSendMailToDSP((u32)cmdList);
@@ -154,40 +154,40 @@ static void SalStartDsp(u16* cmdList) {
     }
 }
 
-void SalCtrlDsp(u16* dest) {
-    SalBuildCommandList(dest, SalGetStartDelay());
-    SalStartDsp(DspCmdList);
+void salCtrlDsp(u16* dest) {
+    salBuildCommandList(dest, salGetStartDelay());
+    salStartDsp(dspCmdList);
 }
 
-u32 SalGetStartDelay(void) {
-    return OSTicksToMicroseconds(OSGetTick() - SalLastTick);
+u32 salGetStartDelay(void) {
+    return OSTicksToMicroseconds(OSGetTick() - salLastTick);
 }
 
-void HwInitIrq(void) {
+void hwInitIrq(void) {
     HwDolphin_oldState = OSDisableInterrupts();
-    HwIrqLevel = 1;
+    hwIrqLevel = 1;
 }
 
-void HwExitIrq(void) {
+void hwExitIrq(void) {
 }
 
-void HwEnableIrq(void) {
-    if (--HwIrqLevel == 0) {
+void hwEnableIrq(void) {
+    if (--hwIrqLevel == 0) {
         OSRestoreInterrupts(HwDolphin_oldState);
     }
 }
 
-void HwDisableIrq(void) {
-    if ((HwIrqLevel++) == 0) {
+void hwDisableIrq(void) {
+    if ((hwIrqLevel++) == 0) {
         HwDolphin_oldState = OSDisableInterrupts();
     }
 }
 
-u32 HwIRQEnterCritical(void) {
+u32 hwIRQEnterCritical(void) {
     return OSDisableInterrupts();
 }
 
-u32 HwIRQLeaveCritical(void) {
+u32 hwIRQLeaveCritical(void) {
     return OSEnableInterrupts();
 }
 

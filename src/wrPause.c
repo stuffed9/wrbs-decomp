@@ -258,11 +258,11 @@ void UpdatePauseMenu(void) {
                     FadeOutMusic(0);
                     PlayMusicStream(RaceMusicTrack, -1, 0, 1);
                 }
-                SndSilence();
+                sndSilence();
                 PlaySfx(0x18, 0x7F, 0x40);
             } else {
                 FadeOutMusic(0);
-                SndSilence();
+                sndSilence();
                 PlaySfx(0x18, 0x7F, 0x40);
                 KeepCourseDataLoadedMaybe = 1;
                 while (GXReadDrawSync() != 0xB000) {

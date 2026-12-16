@@ -26,7 +26,7 @@ void IntroMovieInit(void) {
 void IntroMovieEnd(void) {
     StopTHPVideoAndFree();
     FadeOutMusic(0);
-    SndSilence();
+    sndSilence();
     PlayMusicStream(1, -1, 0, 1);
 }
 

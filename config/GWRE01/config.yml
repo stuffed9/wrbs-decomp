@@ -257,7 +257,7 @@ extract:
     binary: assets/JetSkiBodySpecTexPalette.tpl
     header: assets/JetSkiBodySpecTexPalette.inc
     header_type: raw
-  - symbol: DspSlave
+  - symbol: dspSlave
     binary: assets/DspSlave.bin
     header: assets/DspSlave.inc
     header_type: raw

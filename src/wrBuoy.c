@@ -1079,7 +1079,7 @@ void CheckPlayerStuntRings(s16 player) {
                                                       + (StuntRingChainLength[player] - 1)
                                                             * StuntRingChainBonusPointsMaybe[ring->type],
                                                   0);
-                        SndFXCtrl14(PlaySfx(0x7D, 0x7F, 0x40), 0x84,
+                        sndFXCtrl14(PlaySfx(0x7D, 0x7F, 0x40), 0x84,
                                     ((StuntRingChainLength[player] - 1) << 7) + 0x2000);
                         ring->ringCollectedMask |= 1 << player;
                         count = CountPlayersInBitmask(ring->ringCollectedMask);

@@ -136,14 +136,14 @@ static s16 SinTab[1024] = {
     4095, 4095, 4095, 4095, 4095, 4095, 4095, 4095,
 };
 
-static u32 Last_rnd = 1;
+static u32 last_rnd = 1;
 
-u16 SndRand(void) {
-    Last_rnd *= 0xA8351D63;
-    return Last_rnd >> 6;
+u16 sndRand(void) {
+    last_rnd *= 0xA8351D63;
+    return last_rnd >> 6;
 }
 
-s16 SndSin(u16 angle) {
+s16 sndSin(u16 angle) {
     angle &= 0xFFF;
     if (angle < 0x400) {
         return SinTab[angle];
@@ -157,7 +157,7 @@ s16 SndSin(u16 angle) {
     return -SinTab[0x3FF - (angle & 0x3FF)];
 }
 
-void* SndBSearch(void* key, void* base, s32 count, u32 size, s32 (*cmp)(void* key, void* elem)) {
+void* sndBSearch(void* key, void* base, s32 count, u32 size, s32 (*cmp)(void* key, void* elem)) {
     s32 lo;
     s32 hi;
     s32 mid;
@@ -182,15 +182,15 @@ void* SndBSearch(void* key, void* base, s32 count, u32 size, s32 (*cmp)(void* ke
     return NULL;
 }
 
-void SndConvertMs(u32* time) {
+void sndConvertMs(u32* time) {
     *time *= 0x100;
 }
 
-void SndConvertTicks(u32* time, SYNTH_VOICE* voice) {
-    *time = ((*time << 16) / SynthGetTicksPerSecond(voice) * 0x3E8) >> 5;
+void sndConvertTicks(u32* time, SYNTH_VOICE* voice) {
+    *time = ((*time << 16) / synthGetTicksPerSecond(voice) * 0x3E8) >> 5;
 }
 
-u32 SndConvert2Ms(u32 time) {
+u32 sndConvert2Ms(u32 time) {
     return time / 0x100;
 }
 

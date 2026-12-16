@@ -19,7 +19,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
   Seen here: `EXIAttach` with `rc` and `if`/`else if`/`else` (14 statements by the count above) matches on its own but stays a `bl` in `EXIGetID`.
   With early `return`s it matches the same and `EXIGetID` inlines it, 204 wrong lines to 0.
 - **A `static` function over the gate stays a `bl`, and `inline` inlines it.**
-  Seen here: `DoDepopFade` (two nested `if` arms, 9 calls in `SalBuildCommandList`) was a `bl` as `static void`, and inlined 9 times as `static inline void` like the original (the code was 2173 lines, then 2556 against 2591).
+  Seen here: `DoDepopFade` (two nested `if` arms, 9 calls in `salBuildCommandList`) was a `bl` as `static void`, and inlined 9 times as `static inline void` like the original (the code was 2173 lines, then 2556 against 2591).
   Whether the developers wrote `inline` or the function was under the gate in their spelling is not known.
 - **The inline pass ladder**: calls written in the source are expanded at pass 0, with no size limit.
   Calls uncovered by a pass-0 expansion are pass 1 (callee of 10 statements at most), then pass 2 (7), then pass 3 (3).
@@ -51,11 +51,11 @@ The original authors also copied code by hand, so don't assume every repeated bl
   An inline helper for the wrap `i = (i + 1 >= n) ? 0 : i + 1` also matched the code, but its argument and return temps added 8 bytes of frame.
 - **Stores that skip the address registers other stores share** can go through an inlined setter: `OpeningVoiceLines[1]` is `0x4(r31)` while `r29` already holds that address (OpeningStateInit).
 - **Statements that emit no code still count for the 15-statement gate, and a small function can expand its own recursive call once.**
-  Seen here: SndStreamMixParameter (13 statements) expanded its recursive call for the stereo partner once, where the original keeps the `bl` (145 wrong lines).
+  Seen here: sndStreamMixParameter (13 statements) expanded its recursive call for the stereo partner once, where the original keeps the `bl` (145 wrong lines).
   The MusyX debug build has an assert at its top and a debug message in the `else` of its ID check; both as `((void)0)` macros, it matched.
   One `(void)0;` was not enough, three were, and an empty `else {}` added nothing.
 - **A helper that the DWARF lists with fewer locals can pass the gate where ours stays a `bl`.**
-  Seen here: `DoDepopFade` with a `delta` local and an `if`/`else` per arm needed `inline` to be expanded 9 times in SalBuildCommandList; with no local (the DWARF has none) and `*dspDelta = c ? 20 : (s16)(...)`, `-inline auto` expanded it, and the original's second `extsh` per arm appeared.
+  Seen here: `DoDepopFade` with a `delta` local and an `if`/`else` per arm needed `inline` to be expanded 9 times in salBuildCommandList; with no local (the DWARF has none) and `*dspDelta = c ? 20 : (s16)(...)`, `-inline auto` expanded it, and the original's second `extsh` per arm appeared.
 - **An inlined null check on an `&local` argument is folded only when written `if (p)`, not `if (p != NULL)`.**
   `p != NULL` keeps `addic. r0, r1, off; beq` in the caller; `if (p)` drops the check and still keeps the local on the stack, and the callee's own code is the same either way.
   Seen here: `if (size) { *size = entry->size; }` in `FindSndFileOffset`, inlined into `LoadSndFile` (25 to 0) and `LoadSndFileAsync` (23 to 2); `size != 0` and `!(size == NULL)` don't fold either.
@@ -65,18 +65,18 @@ The original authors also copied code by hand, so don't assume every repeated bl
   Seen here: `ComputeSaveChecksum` is inlined in CreateCardSaveFile and VerifyAndRepairCardSaveFile, except for the call that builds the file header, which matched as a call inside `BuildCardFileHeader`.
   The `extern inline` `sqrtf` can stay a call too: `spin = HullPointSpinSpeed(jetSki, 4) + HullPointSpinSpeed(jetSki, 1);`, a `static inline` helper that returns `sqrtf(x * x + y * y + z * z)`, gave two `bl sqrtf__Ff` where the original inlines both roots (UpdateJetSkiAfterMove, measured, not kept).
 - **A callee that the original calls through `bl` from a switch case, while it is inlined in its own sibling function, sits inside a `static inline` helper of that case.**
-  Seen here: in MacHandleActive (musyx/synthmacros.c), wrapping the cases in helpers (`McmdScaleVolume` around `TranslateVolume`, `McmdSetPanning` around `DoPanningSetup`, `McmdEnvelope` around `DoEnvelopeCalculation`, `McmdGetVID` around `VarSet32`) turned the inlined bodies into the original's `bl`s, 707 wrong lines to 234 with the other helpers.
+  Seen here: in macHandleActive (musyx/synthmacros.c), wrapping the cases in helpers (`mcmdScaleVolume` around `TranslateVolume`, `mcmdSetPanning` around `DoPanningSetup`, `mcmdEnvelope` around `DoEnvelopeCalculation`, `mcmdGetVID` around `varSet32`) turned the inlined bodies into the original's `bl`s, 707 wrong lines to 234 with the other helpers.
 - **A `static` helper with a loop and a switch is inlined only with the `inline` keyword.**
   `-inline auto` expands the small ones on its own and leaves a `bl` for the others, so a call that the original expands but ours doesn't can be fixed by `static inline`, with no other change.
-  Seen here: `InpSetMidiCtrl`'s four RPN handlers (`inpSetRPNHi`, `Lo`, `Dec`, `Inc`): without the keyword `Hi` expanded and `Dec` and `Inc` stayed `bl`, with it all four expand and the function goes from 566 wrong lines to 0.
+  Seen here: `inpSetMidiCtrl`'s four RPN handlers (`inpSetRPNHi`, `Lo`, `Dec`, `Inc`): without the keyword `Hi` expanded and `Dec` and `Inc` stayed `bl`, with it all four expand and the function goes from 566 wrong lines to 0.
 - **A static helper with a loop that is `bl`'d in the original is still expanded at 16 statements, unless the call sits in another inlined helper.**
-  Seen here: `ScanIDList` (while, if/else, inner while, 4 calls) is expanded by `-inline auto` when `SndPushGroup` and `SndPopGroup` call it directly (s_data.c).
+  Seen here: `ScanIDList` (while, if/else, inner while, 4 calls) is expanded by `-inline auto` when `sndPushGroup` and `sndPopGroup` call it directly (s_data.c).
   The MusyX SDK's `musyx.a` shows why the original has `bl`s: the calls sit in one-line `static` helpers (`InsertMacros`, `RemoveCurves`...), which are expanded at pass 0, and the `ScanIDList` call inside them is then left as a `bl` (see "A small function that stays a `bl`" above).
   Written like that, with no pragma and plain `static` pool lookups, the whole unit matches.
   An earlier `#pragma auto_inline off` with `static inline` lookups also matched every function but one: a working pragma is not evidence.
 - **An inlined helper that reassigns its parameter can change the order of unrelated instructions before the call.**
-  Seen here: in `SndPushGroup` the original emits `addi r0, gs@l` before `slwi r4, r6, 3` (the address of `gs[sp]`), ours the reverse, although the two stores come before the inlined `InsertSamples`.
-  `samples = HwTransAddr(samples); if (DataInsertSDir(sdir, samples))` in the helper matched, where `if (DataInsertSDir(sdir, HwTransAddr(samples)))` left the 2 lines swapped (refs/pkmn-colosseum has the first spelling).
+  Seen here: in `sndPushGroup` the original emits `addi r0, gs@l` before `slwi r4, r6, 3` (the address of `gs[sp]`), ours the reverse, although the two stores come before the inlined `InsertSamples`.
+  `samples = hwTransAddr(samples); if (dataInsertSDir(sdir, samples))` in the helper matched, where `if (dataInsertSDir(sdir, hwTransAddr(samples)))` left the 2 lines swapped (refs/pkmn-colosseum has the first spelling).
   Before that, a pointer local, `gs + sp`, a nested `if`, every declaration order, other compiler versions, `-lang c++` and other `-O`/`-inline` flags all left the 2 lines.
   `score_unit.py` once reported 0 for this function while `func_diff.py` and the DOL hash showed the swap: trust `func_diff.py` before linking.
   The reason is in `setup_inline_locals_and_arguments` (`CInline.c`): an argument with no side effects is substituted at each use of a parameter that the helper never assigns, but a parameter that it assigns gets a temp, set from the argument at the call.

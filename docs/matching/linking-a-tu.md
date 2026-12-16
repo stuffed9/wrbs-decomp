@@ -26,7 +26,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    When the next file is already linked, the alignment goes in its source: a vertex array passed to `GXSetArray` is `ATTRIBUTE_ALIGN(32)` for the GPU, as in wrWeather's `FishSplashTexCoords` (wrTutorial's `.sdata` ended 12 bytes before wrLighthouse's `LighthouseGlareTexCoords`, which then needed it).
    A split only a few bytes longer than our section often needs nothing: wrWater's `.data`, `.bss`, `.sdata` and `.sbss` are 2 to 4 bytes shorter than their splits, and the DOL hash passed with no change (the next objects are at 8-byte boundaries, which the default alignment reaches).
    The same goes for `.bss`: when every pointer after a newly linked TU is off by the same small amount, align the next file's first object (dvdlow: `tmpBuffer`, a −0x10 shift).
-   A symbols.txt size that includes that padding has to shrink too: hw_aramdma.c linked with `AramStreamBuffers` at 0x400 (dtk had 0x408) and `align:32` on hw_dolphin.c's `DspTask`, after its `static` `.sbss` declarations were put in the original's address order.
+   A symbols.txt size that includes that padding has to shrink too: hw_aramdma.c linked with `aramStreamBuffers` at 0x400 (dtk had 0x408) and `align:32` on hw_dolphin.c's `DspTask`, after its `static` `.sbss` declarations were put in the original's address order.
    A gap with no symbol at the end of a section, before a next file that is already linked, is the TU's own unreferenced data: wrWeather's `.bss` had 0x30 bytes after `LightningBoltVerts` and its `.sbss` 8 bytes after `WeatherBinARAMAddr`, and the linker closed both until wrWeather.c defined them (`u32` arrays with a `TODO`, the `.sbss` one in `force_active`, which the `.bss` one didn't need).
    An unreferenced object in the middle of a section is stripped too, and every object after it moves down: wrCourse.c's fabricated `lbl_806916BC`, before `CourseCenterXZ` in its `.sbss`, needed `force_active` (the DOL differed only in `r13` offsets 4 bytes low).
    If the link fails with `undefined:` for a symbol inside your TU's range, there are two common causes.
@@ -47,7 +47,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 9. If a linked TU still counts as unmatched data, the target's symbols are probably `lbl_` or `jumptable_` labels and merged string blobs, while ours have real names and per-string `@N` symbols.
    `dtk dol apply config/GWRE01/config.yml build/GWRE01/main.elf` imports the linked ELF's symbols.
    It rewrites all of symbols.txt, so keep only the ranges you want, drop its `...data.0` labels, and delete the old auto-named blobs that now overlap (SDK data, 51% to 100%).
-   It keeps the old `lbl_` labels next to the imported objects, and the next `dtk dol split` then fails with `Symbol StreamInfo (0x806773E0..0x80678BE0) overlaps with symbol lbl_80678087`.
+   It keeps the old `lbl_` labels next to the imported objects, and the next `dtk dol split` then fails with `Symbol streamInfo (0x806773E0..0x80678BE0) overlaps with symbol lbl_80678087`.
    Keep `@stringBase0` (an `.rodata` string pool of MSL): our ELF has it too.
    Seen here: MusyX, MSL_C, Runtime and TRK data went from 66% to 98.8% with no source change, and the DOL hash still passed.
    What is left is `extab`/`extabindex` in MusyX units whose `.o` has `static` functions the linker strips: our `.o` has their exception entries and the DOL doesn't (s_data.c: 25 functions in the `.o`, 8 in the DOL), so they can't count as matched.

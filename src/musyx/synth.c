@@ -8,7 +8,7 @@ extern "C" {
 
 // MusyX synthesizer core: starting sounds, the voice job queues and the voice handlers, master faders.
 // Follows the AxioDL MusyX synth.c (via refs/pkmn-colosseum), but this version is older:
-// no check_portamento (the portamento test is inline), no block handling in the voice starters, a different SynthHWMessageHandler.
+// no check_portamento (the portamento test is inline), no block handling in the voice starters, a different synthHWMessageHandler.
 
 #define SND_ID_ERROR 0xFFFFFFFF
 #define SND_USERMUSIC_VOLGROUPS 0xFA
@@ -54,68 +54,68 @@ typedef struct SYNTHMasterFader {
 } SYNTHMasterFader; // 0x30
 
 // Not declared in a header yet: hardware.c and synthmacros.c.
-u8 HwGetTimeOffset(void);
-void HwKeyOff(u32 v);
-void HwFrameDone(void);
-void HwSetMesgCallback(void (*callback)(u32 mesg, u32 voiceID));
-u32 MacStart(u16 macid, u8 priority, u8 maxVoices, u16 allocId, u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet,
+u8 hwGetTimeOffset(void);
+void hwKeyOff(u32 v);
+void hwFrameDone(void);
+void hwSetMesgCallback(void (*callback)(u32 mesg, u32 voiceID));
+u32 macStart(u16 macid, u8 priority, u8 maxVoices, u16 allocId, u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet,
              u8 section, u16 step, u16 trackid, u8 new_vid, u8 vGroup, u8 studio, u32 itd);
-void MacHandle(u32 deltaTime);
-void MacInit(void);
-void MacSampleEndNotify(SYNTH_VOICE* sv);
-void MacSetExternalKeyoff(SYNTH_VOICE* sv);
-void MacSetPedalState(SYNTH_VOICE* svoice, u32 state);
-u32 SndGetPitch(u8 key, u32 sInfo);
-s32 SndPitchUpOne(u16 note);
-s16 SndSin(u16 angle);
-void SndConvertMs(u32* ms);
-void* DataGetLayer(u16 cid, u16* n);
-void* DataGetKeymap(u16 cid);
-void SeqPause(u32 seqId);
+void macHandle(u32 deltaTime);
+void macInit(void);
+void macSampleEndNotify(SYNTH_VOICE* sv);
+void macSetExternalKeyoff(SYNTH_VOICE* sv);
+void macSetPedalState(SYNTH_VOICE* svoice, u32 state);
+u32 sndGetPitch(u8 key, u32 sInfo);
+s32 sndPitchUpOne(u16 note);
+s16 sndSin(u16 angle);
+void sndConvertMs(u32* ms);
+void* dataGetLayer(u16 cid, u16* n);
+void* dataGetKeymap(u16 cid);
+void seqPause(u32 seqId);
 
-static u32 SynthTicksPerSecond[9][16];
-static SYNTH_JOBTAB SynthJobTable[32];
-SYNTH_INFO SynthInfo;
-SYNTHMasterFader SynthMasterFader[32];
-u8 SynthTrackVolume[64];
-void* SynthAuxAUser[4];
-SND_AUX_CALLBACK SynthAuxACallback[4];
-void* SynthAuxBUser[4];
-SND_AUX_CALLBACK SynthAuxBCallback[4];
-s32 SynthGlobalVariable[16];
-CTRL_DEST InpAuxB[4][4];
-CTRL_DEST InpAuxA[4][4];
+static u32 synthTicksPerSecond[9][16];
+static SYNTH_JOBTAB synthJobTable[32];
+SYNTH_INFO synthInfo;
+SYNTHMasterFader synthMasterFader[32];
+u8 synthTrackVolume[64];
+void* synthAuxAUser[4];
+SND_AUX_CALLBACK synthAuxACallback[4];
+void* synthAuxBUser[4];
+SND_AUX_CALLBACK synthAuxBCallback[4];
+s32 synthGlobalVariable[16];
+CTRL_DEST inpAuxB[4][4];
+CTRL_DEST inpAuxA[4][4];
 
-u8 SndActive;
-static u8 SynthJobTableIndex;
-SYNTH_ITD SynthITDDefault[4];
-u8 SynthAuxBMIDISet[4];
-u8 SynthAuxBMIDI[4];
-u8 SynthAuxAMIDISet[4];
-u8 SynthAuxAMIDI[4];
-u32 SynthMasterFaderPauseActiveFlags;
-u32 SynthMasterFaderActiveFlags;
-u8 SynthHasSurround;
-u8 SynthIsMono;
-SYNTH_VOICE* SynthVoice;
-void (*SynthMessageCallback)(u32, u32);
-u8 SynthIdleWaitActive;
-u64 SynthRealTime;
+u8 sndActive;
+static u8 synthJobTableIndex;
+SYNTH_ITD synthITDDefault[4];
+u8 synthAuxBMIDISet[4];
+u8 synthAuxBMIDI[4];
+u8 synthAuxAMIDISet[4];
+u8 synthAuxAMIDI[4];
+u32 synthMasterFaderPauseActiveFlags;
+u32 synthMasterFaderActiveFlags;
+u8 synthHasSurround;
+u8 synthIsMono;
+SYNTH_VOICE* synthVoice;
+void (*synthMessageCallback)(u32, u32);
+u8 synthIdleWaitActive;
+u64 synthRealTime;
 
-static void SynthAddJob(SYNTH_VOICE* svoice, SYNTH_JOBTYPE jobType, u32 deltaTime);
+static void synthAddJob(SYNTH_VOICE* svoice, SYNTH_JOBTYPE jobType, u32 deltaTime);
 
-void SynthSetBpm(u32 bpm, u8 set, u8 section) {
+void synthSetBpm(u32 bpm, u8 set, u8 section) {
     if (set == 0xFF) {
         set = 8;
     }
-    SynthTicksPerSecond[set][section] = ((bpm << 3) * 1536) / 240;
+    synthTicksPerSecond[set][section] = ((bpm << 3) * 1536) / 240;
 }
 
-u32 SynthGetTicksPerSecond(SYNTH_VOICE* svoice) {
-    return SynthTicksPerSecond[svoice->midiSet == 0xFF ? 8 : svoice->midiSet][svoice->section];
+u32 synthGetTicksPerSecond(SYNTH_VOICE* svoice) {
+    return synthTicksPerSecond[svoice->midiSet == 0xFF ? 8 : svoice->midiSet][svoice->section];
 }
 
-void SynthInitPortamento(SYNTH_VOICE* svoice) {
+void synthInitPortamento(SYNTH_VOICE* svoice) {
     if ((svoice->cFlags & 0x20000) == 0) {
         if (svoice->portType == 1) {
             if ((svoice->cFlags & 0x1000) == 0) {
@@ -129,11 +129,11 @@ void SynthInitPortamento(SYNTH_VOICE* svoice) {
         svoice->portCurPitch = svoice->lastNote << 16;
     }
     if (svoice->midi != 0xFF) {
-        InpSetMidiPortState(svoice->midi, svoice->midiSet, 1);
+        inpSetMidiPortState(svoice->midi, svoice->midiSet, 1);
     }
 }
 
-u32 Do_voice_portamento(u8 key, u8 midi, u8 midiSet) {
+u32 do_voice_portamento(u8 key, u8 midi, u8 midiSet) {
     u32 i;
     u32 vid;
     u32 id;
@@ -141,9 +141,9 @@ u32 Do_voice_portamento(u8 key, u8 midi, u8 midiSet) {
     SYNTH_VOICE* last_sv;
 
     vid = SND_ID_ERROR;
-    for (i = 0, sv = SynthVoice; i < SynthInfo.voiceNum; ++i, sv++) {
+    for (i = 0, sv = synthVoice; i < synthInfo.voiceNum; ++i, sv++) {
         if (sv->id != SND_ID_ERROR && sv->midi == midi && sv->midiSet == midiSet) {
-            if ((sv->cFlags & 0x10) != 0 && (sv->cFlags & 0x10000000008) != 0x8 && HwIsActive(i)) {
+            if ((sv->cFlags & 0x10) != 0 && (sv->cFlags & 0x10000000008) != 0x8 && hwIsActive(i)) {
                 last_sv = sv;
                 sv->portCurPitch = (sv->curNote << 16) + ((sv->curDetune << 16) / 100);
                 sv->lastNote = sv->curNote;
@@ -152,25 +152,25 @@ u32 Do_voice_portamento(u8 key, u8 midi, u8 midiSet) {
                 sv->curDetune = 0;
                 sv->portTime = 0;
                 sv->cFlags |= 0x20000;
-                VidRemoveVoiceReferences(&SynthVoice[i]);
+                vidRemoveVoiceReferences(&synthVoice[i]);
                 if (vid == SND_ID_ERROR) {
                     sv->child = SND_ID_ERROR;
                     sv->parent = SND_ID_ERROR;
-                    vid = VidMakeNew(&SynthVoice[i], TRUE);
+                    vid = vidMakeNew(&synthVoice[i], TRUE);
                     id = sv->id;
                 } else {
-                    SynthVoice[id & 0xFF].child = sv->id;
+                    synthVoice[id & 0xFF].child = sv->id;
                     sv->parent = id;
                     id = sv->id;
-                    VidMakeNew(&SynthVoice[i], FALSE);
+                    vidMakeNew(&synthVoice[i], FALSE);
                 }
             }
         }
     }
 
     if (vid != SND_ID_ERROR) {
-        VoiceSetLastStarted(last_sv);
-        InpSetMidiLastNote(last_sv->midi, last_sv->midiSet, last_sv->curNote);
+        voiceSetLastStarted(last_sv);
+        inpSetMidiLastNote(last_sv->midi, last_sv->midiSet, last_sv->curNote);
     }
     return vid;
 }
@@ -178,8 +178,8 @@ u32 Do_voice_portamento(u8 key, u8 midi, u8 midiSet) {
 static u32 CheckPortamento(u8 key, u8 midi, u8 midiSet) {
     u32 vid;
 
-    if (InpGetMidiPortState(midi, midiSet) != 0) {
-        vid = Do_voice_portamento(key & 0x7F, midi, midiSet);
+    if (inpGetMidiPortState(midi, midiSet) != 0) {
+        vid = do_voice_portamento(key & 0x7F, midi, midiSet);
         if (vid != SND_ID_ERROR) {
             return vid;
         }
@@ -203,7 +203,7 @@ static u32 StartLayer(u16 layerID, s16 prio, u8 maxVoices, u16 allocId, u8 key, 
     u8 mKey;
 
     vid = SND_ID_ERROR;
-    if ((l = (MusyxLayer*)DataGetLayer(layerID, &n)) == NULL) {
+    if ((l = (MusyxLayer*)dataGetLayer(layerID, &n)) == NULL) {
         goto end;
     }
 
@@ -238,17 +238,17 @@ static u32 StartLayer(u16 layerID, s16 prio, u8 maxVoices, u16 allocId, u8 key, 
         switch (l->id & 0xC000) {
         case 0:
             if (vid == SND_ID_ERROR) {
-                id = MacStart(l->id, prio, maxVoices, allocId, k | (key & 0x80), v, p, midi, midiSet, section, step,
+                id = macStart(l->id, prio, maxVoices, allocId, k | (key & 0x80), v, p, midi, midiSet, section, step,
                               trackid, 0, vGroup, studio, itd);
                 if (id != SND_ID_ERROR) {
-                    vid = VidMakeRoot(&SynthVoice[id & 0xFF]);
+                    vid = vidMakeRoot(&synthVoice[id & 0xFF]);
                 }
             } else {
-                new_id = MacStart(l->id, prio, maxVoices, allocId, k | (key & 0x80), v, p, midi, midiSet, section,
+                new_id = macStart(l->id, prio, maxVoices, allocId, k | (key & 0x80), v, p, midi, midiSet, section,
                                   step, trackid, 0, vGroup, studio, itd);
                 if (new_id != SND_ID_ERROR) {
-                    SynthVoice[id & 0xFF].child = new_id;
-                    SynthVoice[new_id & 0xFF].parent = id;
+                    synthVoice[id & 0xFF].child = new_id;
+                    synthVoice[new_id & 0xFF].parent = id;
                     id = new_id;
                 }
             }
@@ -258,14 +258,14 @@ static u32 StartLayer(u16 layerID, s16 prio, u8 maxVoices, u16 allocId, u8 key, 
                 id = StartKeymap(l->id, prio, maxVoices, allocId, k | (key & 0x80), v, p, midi, midiSet, section,
                                  step, trackid, 0, vGroup, studio, itd);
                 if (id != SND_ID_ERROR) {
-                    vid = VidMakeRoot(&SynthVoice[id & 0xFF]);
+                    vid = vidMakeRoot(&synthVoice[id & 0xFF]);
                 }
             } else {
                 new_id = StartKeymap(l->id, prio, maxVoices, allocId, k | (key & 0x80), v, p, midi, midiSet,
                                      section, step, trackid, 0, vGroup, studio, itd);
                 if (new_id != SND_ID_ERROR) {
-                    SynthVoice[id & 0xFF].child = new_id;
-                    SynthVoice[new_id & 0xFF].parent = id;
+                    synthVoice[id & 0xFF].child = new_id;
+                    synthVoice[new_id & 0xFF].parent = id;
                     id = new_id;
                 }
             }
@@ -285,7 +285,7 @@ static u32 StartKeymap(u16 keymapID, s16 prio, u8 maxVoices, u16 allocId, u8 key
     s32 k;
     s32 vid;
 
-    if ((keymap = (MusyxKeymap*)DataGetKeymap(keymapID)) != NULL) {
+    if ((keymap = (MusyxKeymap*)dataGetKeymap(keymapID)) != NULL) {
         o = key & 0x7F;
         if (keymap[o].id != 0xFFFF && (keymap[o].id & 0xC000) != 0x4000) {
             if ((keymap[o].panning & 0x80) == 0) {
@@ -315,7 +315,7 @@ static u32 StartKeymap(u16 keymapID, s16 prio, u8 maxVoices, u16 allocId, u8 key
                         return vid;
                     }
                 }
-                return MacStart(keymap[o].id, prio, maxVoices, allocId, k | (key & 0x80), vol, panning, midi,
+                return macStart(keymap[o].id, prio, maxVoices, allocId, k | (key & 0x80), vol, panning, midi,
                                 midiSet, section, step, trackid, vidFlag, vGroup, studio, itd);
             }
 
@@ -329,7 +329,7 @@ static u32 StartKeymap(u16 keymapID, s16 prio, u8 maxVoices, u16 allocId, u8 key
     return SND_ID_ERROR;
 }
 
-u32 SynthStartSound(u16 id, u8 prio, u8 max, u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step,
+u32 synthStartSound(u16 id, u8 prio, u8 max, u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step,
                     u16 trackid, u8 vGroup, s16 prioOffset, u8 studio, u32 itd) {
     s32 vid;
 
@@ -342,7 +342,7 @@ u32 SynthStartSound(u16 id, u8 prio, u8 max, u8 key, u8 vol, u8 panning, u8 midi
         if (vid != SND_ID_ERROR) {
             return vid;
         }
-        return MacStart(id, prio, max, id, key, vol, panning, midi, midiSet, section, step, trackid, 1, vGroup,
+        return macStart(id, prio, max, id, key, vol, panning, midi, midiSet, section, step, trackid, 1, vGroup,
                         studio, itd);
     case 0x4000:
         return StartKeymap(id, prio, max, id, key, vol, panning, midi, midiSet, section, step, trackid, 1, vGroup,
@@ -377,9 +377,9 @@ static u32 ConvertCents(SYNTH_VOICE* svoice, u32 ccents) {
     u32 curDetune;
     u32 cpitch;
 
-    cpitch = SndGetPitch(ccents / 65536, svoice->sInfo) * 65536;
+    cpitch = sndGetPitch(ccents / 65536, svoice->sInfo) * 65536;
     if ((curDetune = ccents & 0xFFFF) != 0) {
-        cpitch += curDetune * ((SndPitchUpOne(cpitch / 65536) & 0xFFFF) - (cpitch / 65536));
+        cpitch += curDetune * ((sndPitchUpOne(cpitch / 65536) & 0xFFFF) - (cpitch / 65536));
     }
     return cpitch;
 }
@@ -398,19 +398,19 @@ static void LowPrecisionHandler(u32 i) {
     u16 adsr_delta;
     s32 vrange;
     s32 voff;
-    sv = &SynthVoice[i];
-    if (!HwIsActive(i) && sv->addr == NULL) {
+    sv = &synthVoice[i];
+    if (!hwIsActive(i) && sv->addr == NULL) {
         goto end;
     }
 
-    lowDeltaTime = SynthRealTime - sv->lastLowCallTime;
-    sv->lastLowCallTime = SynthRealTime;
+    lowDeltaTime = synthRealTime - sv->lastLowCallTime;
+    sv->lastLowCallTime = synthRealTime;
     for (j = 0; j < 2; ++j) {
         if (sv->lfo[j].period == 0) {
             continue;
         }
         sv->lfo[j].time += lowDeltaTime;
-        sv->lfo[j].value = SndSin((sv->lfo[j].time % sv->lfo[j].period * 16) / (sv->lfo[j].period / 256));
+        sv->lfo[j].value = sndSin((sv->lfo[j].time % sv->lfo[j].period * 16) / (sv->lfo[j].period / 256));
         if (sv->lfo[j].value != sv->lfo[j].lastValue) {
             sv->lfo[j].lastValue = sv->lfo[j].value;
             if (sv->lfoUsedByInput[j]) {
@@ -422,7 +422,7 @@ static void LowPrecisionHandler(u32 i) {
 
     if ((sv->cFlags & 0x2000) != 0) {
         sv->vibCurTime += lowDeltaTime;
-        sv->vibCurOffset = SndSin((sv->vibCurTime % sv->vibPeriod * 16) / (sv->vibPeriod / 256));
+        sv->vibCurOffset = sndSin((sv->vibCurTime % sv->vibPeriod * 16) / (sv->vibPeriod / 256));
     }
 
     if (sv->sweepNum[0] | sv->sweepNum[1]) {
@@ -458,14 +458,14 @@ static void LowPrecisionHandler(u32 i) {
         sv->cFlags |= 0x200000000000;
     }
 
-    if ((sv->cFlags & 0x20000000000) != 0 && AdsrHandleLowPrecision(&sv->pitchADSR, &adsr_start, &adsr_delta)) {
+    if ((sv->cFlags & 0x20000000000) != 0 && adsrHandleLowPrecision(&sv->pitchADSR, &adsr_start, &adsr_delta)) {
         sv->cFlags &= ~0x20000000000;
     }
 
     ccents = sv->curNote * 65536 + (sv->curDetune * 65536) / 100;
     if ((sv->cFlags & 0x10010) != 0) {
         if (sv->midi != 0xFF) {
-            pbend = InpGetPitchBend(sv);
+            pbend = inpGetPitchBend(sv);
             sv->pbLast = pbend;
             goto pbend_adjust;
         }
@@ -483,7 +483,7 @@ static void LowPrecisionHandler(u32 i) {
     }
 
     if ((sv->cFlags & 0x2000) != 0) {
-        Modulation = InpGetModulation(sv);
+        Modulation = inpGetModulation(sv);
         vrange = sv->vibKeyRange * 256 + (sv->vibCentRange * 256) / 100;
         if (sv->vibModAddScale != 0) {
             vrange += (sv->vibModAddScale * ((Modulation & 0x1FFFF) >> 7)) >> 7;
@@ -497,14 +497,14 @@ static void LowPrecisionHandler(u32 i) {
     }
 
     if ((sv->cFlags & 0x800) == 0) {
-        if (InpGetPortamento(sv) <= 0x1F80) {
+        if (inpGetPortamento(sv) <= 0x1F80) {
             if ((sv->cFlags & 0x400) != 0) {
                 sv->cFlags &= ~0x400;
-                InpSetMidiPortState(sv->midi, sv->midiSet, 0);
+                inpSetMidiPortState(sv->midi, sv->midiSet, 0);
             }
         } else {
             if ((sv->cFlags & 0x400) == 0) {
-                SynthInitPortamento(sv);
+                synthInitPortamento(sv);
             }
             sv->cFlags |= 0x400;
         }
@@ -519,11 +519,11 @@ static void LowPrecisionHandler(u32 i) {
 
     cpitch = ConvertCents(sv, ccents);
     cpitch += sv->sweepOff[0] + sv->sweepOff[1];
-    cpitch = ((cpitch >> 16) * InpGetDoppler(sv)) >> 13;
+    cpitch = ((cpitch >> 16) * inpGetDoppler(sv)) >> 13;
     sv->curPitch = cpitch;
 
-    HwSetPitch(i, cpitch);
-    SynthAddJob(sv, SYNTH_JOBTYPE_LOW, 0xF00);
+    hwSetPitch(i, cpitch);
+    synthAddJob(sv, SYNTH_JOBTYPE_LOW, 0xF00);
 
 end:
     if (sv->timeUsedByInput) {
@@ -546,13 +546,13 @@ static void ZeroOffsetHandler(u32 i) {
     f32 mscale;
     s32 pan;
 
-    sv = &SynthVoice[i];
-    if (!HwIsActive(i) && sv->addr == NULL) {
+    sv = &synthVoice[i];
+    if (!hwIsActive(i) && sv->addr == NULL) {
         goto end;
     }
 
-    lowDeltaTime = SynthRealTime - sv->lastZeroCallTime;
-    sv->lastZeroCallTime = SynthRealTime;
+    lowDeltaTime = synthRealTime - sv->lastZeroCallTime;
+    sv->lastZeroCallTime = synthRealTime;
 
     if ((sv->cFlags & 0x8000) != 0) {
         sv->envCurrent += sv->envDelta * (lowDeltaTime >> 8);
@@ -573,11 +573,11 @@ static void ZeroOffsetHandler(u32 i) {
 
     sv->cFlags &= ~0x100000000000;
 
-    f = SynthMasterFader[sv->vGroup].pauseVol * SynthMasterFader[sv->vGroup].volume *
-        SynthMasterFader[sv->fxFlag ? 22 : 21].volume;
+    f = synthMasterFader[sv->vGroup].pauseVol * synthMasterFader[sv->vGroup].volume *
+        synthMasterFader[sv->fxFlag ? 22 : 21].volume;
 
     if (sv->track != 0xFF) {
-        vol = (f32)sv->volume * (1.f / (8192.f * 1016.f)) * (f *= (1.f / 127.f) * (f32)SynthTrackVolume[sv->track]);
+        vol = (f32)sv->volume * (1.f / (8192.f * 1016.f)) * (f *= (1.f / 127.f) * (f32)synthTrackVolume[sv->track]);
     } else {
         vol = (f32)sv->volume * (1.f / (8192.f * 1016.f)) * f;
     }
@@ -588,8 +588,8 @@ static void ZeroOffsetHandler(u32 i) {
     }
 
     if ((sv->treScale | sv->treModAddScale) != 0) {
-        Modulation = InpGetModulation(sv);
-        lfo = (f32)(8192 - ((8192 - ((s16)InpGetTremolo(sv) - 8192)) >> 1)) * (1.f / 8192.f);
+        Modulation = inpGetModulation(sv);
+        lfo = (f32)(8192 - ((8192 - ((s16)inpGetTremolo(sv) - 8192)) >> 1)) * (1.f / 8192.f);
         mscale = 1.f - (f32)Modulation * (4096 - sv->treModAddScale) * 1.490207e-08f;
         scale = (1.f / 4096.f) * ((f32)sv->treScale * mscale);
         if (sv->treCurScale < scale) {
@@ -605,14 +605,14 @@ static void ZeroOffsetHandler(u32 i) {
         volUpdate = TRUE;
     }
 
-    if (SynthIsMono == 0) {
+    if (synthIsMono == 0) {
         if ((sv->cFlags & 0x200000000000) != 0 || (sv->midiDirtyFlags & 0x6) != 0) {
             sv->cFlags &= ~0x200000000000;
-            pan = sv->panning[0] + ((InpGetPanning(sv) - 8192) << 9);
+            pan = sv->panning[0] + ((inpGetPanning(sv) - 8192) << 9);
             sv->lastPan = CLAMP_INV(pan, 0, 0x7F0000);
 
-            if (SynthHasSurround != 0) {
-                if ((sv->lastSPan = sv->panning[1] + (InpGetSurPanning(sv) << 9)) > 0x7F0000) {
+            if (synthHasSurround != 0) {
+                if ((sv->lastSPan = sv->panning[1] + (inpGetSurPanning(sv) << 9)) > 0x7F0000) {
                     sv->lastSPan = 0x7F0000;
                 }
             } else {
@@ -620,7 +620,7 @@ static void ZeroOffsetHandler(u32 i) {
             }
 
             volUpdate = TRUE;
-        } else if (SynthHasSurround == 0) {
+        } else if (synthHasSurround == 0) {
             sv->lastSPan = 0;
         }
     } else {
@@ -629,22 +629,22 @@ static void ZeroOffsetHandler(u32 i) {
     }
 
     if (volUpdate || (sv->midiDirtyFlags & 0xF01) != 0) {
-        vol *= 1.f / 16383.f * (f32)InpGetVolume(sv);
+        vol *= 1.f / 16383.f * (f32)inpGetVolume(sv);
         auxa = (f32)sv->revVolOffset * (1.f / 127.f) +
-               ((1.f / 16383.f) * (f32)InpGetPreAuxA(sv) +
-                (f32)sv->revVolScale * ((1.f / 16383.f) * (vol * (f32)InpGetReverb(sv))) * (1.f / 127.f));
-        auxb = (1.f / 16383.f) * (f32)InpGetPreAuxB(sv) + (1.f / 16383.f) * (vol * (f32)InpGetPostAuxB(sv));
+               ((1.f / 16383.f) * (f32)inpGetPreAuxA(sv) +
+                (f32)sv->revVolScale * ((1.f / 16383.f) * (vol * (f32)inpGetReverb(sv))) * (1.f / 127.f));
+        auxb = (1.f / 16383.f) * (f32)inpGetPreAuxB(sv) + (1.f / 16383.f) * (vol * (f32)inpGetPostAuxB(sv));
         sv->curOutputVolume = (u16)(vol * 32767.f);
-        HwSetVolume(i, sv->volTable, vol, sv->lastPan, sv->lastSPan, auxa, auxb);
+        hwSetVolume(i, sv->volTable, vol, sv->lastPan, sv->lastSPan, auxa, auxb);
     }
     if (sv->age != 0) {
         if ((s32)(sv->age -= sv->ageSpeed * lowDeltaTime) < 0) {
             sv->age = 0;
         }
-        HwSetPriority(i, sv->prio << 24 | sv->age >> 15);
+        hwSetPriority(i, sv->prio << 24 | sv->age >> 15);
     }
 
-    SynthAddJob(sv, SYNTH_JOBTYPE_ZERO, (5 - HwGetTimeOffset()) * 256);
+    synthAddJob(sv, SYNTH_JOBTYPE_ZERO, (5 - hwGetTimeOffset()) * 256);
 
 end:
     if (sv->timeUsedByInput) {
@@ -656,23 +656,23 @@ end:
 static void EventHandler(u32 i) {
     SYNTH_VOICE* sv;
 
-    sv = &SynthVoice[i];
-    if (!HwIsActive(i) && sv->addr == NULL) {
+    sv = &synthVoice[i];
+    if (!hwIsActive(i) && sv->addr == NULL) {
         goto end;
     }
 
-    MacSetPedalState(sv, InpGetPedal(sv) > 0x1F80);
+    macSetPedalState(sv, inpGetPedal(sv) > 0x1F80);
 
     if ((sv->cFlags & 0x20) != 0) {
         sv->cFlags &= ~0x20;
         sv->cFlags |= 0x10;
-        HwStart(i, sv->studio);
+        hwStart(i, sv->studio);
     }
 
     if ((sv->cFlags & 0x10000000090) == 0x90) {
         sv->cFlags &= ~0x90;
-        HwKeyOff(i);
-        if ((sv->cFlags & 0x20000000000) != 0 && AdsrRelease(&sv->pitchADSR)) {
+        hwKeyOff(i);
+        if ((sv->cFlags & 0x20000000000) != 0 && adsrRelease(&sv->pitchADSR)) {
             sv->cFlags &= ~0x20000000000;
         }
     }
@@ -684,14 +684,14 @@ end:
     }
 }
 
-static void SynthAddJob(SYNTH_VOICE* svoice, SYNTH_JOBTYPE jobType, u32 deltaTime) {
+static void synthAddJob(SYNTH_VOICE* svoice, SYNTH_JOBTYPE jobType, u32 deltaTime) {
     SYNTH_QUEUE* newJq;
     SYNTH_QUEUE** root;
     u8 jobTabIndex;
     SYNTH_JOBTAB* jobTab;
 
-    jobTabIndex = ((deltaTime / 256) + SynthJobTableIndex) & 0x1F;
-    jobTab = &SynthJobTable[jobTabIndex];
+    jobTabIndex = ((deltaTime / 256) + synthJobTableIndex) & 0x1F;
+    jobTab = &synthJobTable[jobTabIndex];
 
     switch (jobType) {
     case SYNTH_JOBTYPE_LOW:
@@ -706,7 +706,7 @@ static void SynthAddJob(SYNTH_VOICE* svoice, SYNTH_JOBTYPE jobType, u32 deltaTim
             if (newJq->prev != NULL) {
                 newJq->prev->next = newJq->next;
             } else {
-                SynthJobTable[newJq->jobTabIndex].lowPrecision = newJq->next;
+                synthJobTable[newJq->jobTabIndex].lowPrecision = newJq->next;
             }
         }
         root = &jobTab->lowPrecision;
@@ -723,7 +723,7 @@ static void SynthAddJob(SYNTH_VOICE* svoice, SYNTH_JOBTYPE jobType, u32 deltaTim
             if (newJq->prev != NULL) {
                 newJq->prev->next = newJq->next;
             } else {
-                SynthJobTable[newJq->jobTabIndex].zeroOffset = newJq->next;
+                synthJobTable[newJq->jobTabIndex].zeroOffset = newJq->next;
             }
         }
         root = &jobTab->zeroOffset;
@@ -747,20 +747,20 @@ static void SynthAddJob(SYNTH_VOICE* svoice, SYNTH_JOBTYPE jobType, u32 deltaTim
     *root = newJq;
 }
 
-void SynthStartSynthJobHandling(SYNTH_VOICE* svoice) {
-    svoice->lastLowCallTime = SynthRealTime;
-    svoice->lastZeroCallTime = SynthRealTime;
-    SynthAddJob(svoice, SYNTH_JOBTYPE_LOW, 0);
-    SynthAddJob(svoice, SYNTH_JOBTYPE_ZERO, 0);
+void synthStartSynthJobHandling(SYNTH_VOICE* svoice) {
+    svoice->lastLowCallTime = synthRealTime;
+    svoice->lastZeroCallTime = synthRealTime;
+    synthAddJob(svoice, SYNTH_JOBTYPE_LOW, 0);
+    synthAddJob(svoice, SYNTH_JOBTYPE_ZERO, 0);
 }
 
-void SynthForceLowPrecisionUpdate(SYNTH_VOICE* svoice) {
-    SynthAddJob(svoice, SYNTH_JOBTYPE_LOW, 0);
-    SynthAddJob(svoice, SYNTH_JOBTYPE_ZERO, 0);
+void synthForceLowPrecisionUpdate(SYNTH_VOICE* svoice) {
+    synthAddJob(svoice, SYNTH_JOBTYPE_LOW, 0);
+    synthAddJob(svoice, SYNTH_JOBTYPE_ZERO, 0);
 }
 
-void SynthKeyStateUpdate(SYNTH_VOICE* svoice) {
-    SynthAddJob(svoice, SYNTH_JOBTYPE_EVENT, 0);
+void synthKeyStateUpdate(SYNTH_VOICE* svoice) {
+    synthAddJob(svoice, SYNTH_JOBTYPE_EVENT, 0);
 }
 
 static void HandleJobQueue(SYNTH_QUEUE** queueRoot, void (*handler)(u32)) {
@@ -781,59 +781,59 @@ static void HandleJobQueue(SYNTH_QUEUE** queueRoot, void (*handler)(u32)) {
 static void HandleFaderTermination(SYNTHMasterFader* smf) {
     switch (smf->seqMode) {
     case 1:
-        SeqStop(smf->seqId);
+        seqStop(smf->seqId);
         break;
     case 2:
-        SeqPause(smf->seqId);
+        seqPause(smf->seqId);
         break;
     case 3:
-        SeqMute(smf->seqId, 0, 0);
+        seqMute(smf->seqId, 0, 0);
         break;
     }
 }
 
 static void HandleVoices(void) {
-    SYNTH_JOBTAB* jTab = &SynthJobTable[SynthJobTableIndex];
+    SYNTH_JOBTAB* jTab = &synthJobTable[synthJobTableIndex];
 
     HandleJobQueue(&jTab->lowPrecision, LowPrecisionHandler);
     HandleJobQueue(&jTab->event, EventHandler);
     HandleJobQueue(&jTab->zeroOffset, ZeroOffsetHandler);
-    SynthJobTableIndex = (SynthJobTableIndex + 1) & 0x1F;
+    synthJobTableIndex = (synthJobTableIndex + 1) & 0x1F;
 }
 
-void SynthHandle(u32 deltaTime) {
+void synthHandle(u32 deltaTime) {
     u32 i;
     u32 s;
     SYNTHMasterFader* smf;
     u32 testFlag;
 
-    if (SynthInfo.numSamples == 0) {
+    if (synthInfo.numSamples == 0) {
         return;
     }
 
-    MacHandle(deltaTime);
+    macHandle(deltaTime);
     HandleVoices();
 
-    if (HwGetTimeOffset() == 0) {
-        if ((SynthMasterFaderActiveFlags | SynthMasterFaderPauseActiveFlags) != 0) {
-            for (i = 0, smf = SynthMasterFader, testFlag = 1; i < 32; testFlag <<= 1, ++i, ++smf) {
-                if ((SynthMasterFaderActiveFlags & testFlag) != 0) {
+    if (hwGetTimeOffset() == 0) {
+        if ((synthMasterFaderActiveFlags | synthMasterFaderPauseActiveFlags) != 0) {
+            for (i = 0, smf = synthMasterFader, testFlag = 1; i < 32; testFlag <<= 1, ++i, ++smf) {
+                if ((synthMasterFaderActiveFlags & testFlag) != 0) {
                     smf->volume = smf->target - smf->time * (smf->target - smf->start);
                     if ((smf->time -= smf->deltaTime) <= 0.f) {
                         smf->volume = smf->target;
                         HandleFaderTermination(smf);
-                        if ((SynthMasterFaderActiveFlags &= ~testFlag) == 0 && SynthMasterFaderPauseActiveFlags == 0) {
+                        if ((synthMasterFaderActiveFlags &= ~testFlag) == 0 && synthMasterFaderPauseActiveFlags == 0) {
                             break;
                         }
                     }
                 }
 
-                if ((SynthMasterFaderPauseActiveFlags & testFlag) != 0) {
+                if ((synthMasterFaderPauseActiveFlags & testFlag) != 0) {
                     // The original writes volume here, not pauseVol (see docs/maybe bugs.md).
                     smf->volume = smf->pauseTarget - smf->pauseTime * (smf->pauseTarget - smf->pauseStart);
                     if ((smf->pauseTime -= smf->pauseDeltaTime) <= 0.f) {
                         smf->pauseVol = smf->pauseTarget;
-                        if ((SynthMasterFaderPauseActiveFlags &= ~testFlag) == 0 && SynthMasterFaderActiveFlags == 0) {
+                        if ((synthMasterFaderPauseActiveFlags &= ~testFlag) == 0 && synthMasterFaderActiveFlags == 0) {
                             break;
                         }
                     }
@@ -842,34 +842,34 @@ void SynthHandle(u32 deltaTime) {
         }
 
         for (s = 0; s < 4; ++s) {
-            if (SynthAuxAMIDI[s] != 0xFF) {
+            if (synthAuxAMIDI[s] != 0xFF) {
                 SND_AUX_INFO info;
                 for (i = 0; i < 4; ++i) {
-                    info.data.parameterUpdate.para[i] = InpGetAuxA(s, i, SynthAuxAMIDI[s], SynthAuxAMIDISet[s]);
+                    info.data.parameterUpdate.para[i] = inpGetAuxA(s, i, synthAuxAMIDI[s], synthAuxAMIDISet[s]);
                 }
-                SynthAuxACallback[s](1, &info, SynthAuxAUser[s]);
+                synthAuxACallback[s](1, &info, synthAuxAUser[s]);
             }
 
-            if (SynthAuxBMIDI[s] != 0xFF) {
+            if (synthAuxBMIDI[s] != 0xFF) {
                 SND_AUX_INFO info;
                 for (i = 0; i < 4; ++i) {
-                    info.data.parameterUpdate.para[i] = InpGetAuxB(s, i, SynthAuxBMIDI[s], SynthAuxBMIDISet[s]);
+                    info.data.parameterUpdate.para[i] = inpGetAuxB(s, i, synthAuxBMIDI[s], synthAuxBMIDISet[s]);
                 }
-                SynthAuxBCallback[s](1, &info, SynthAuxBUser[s]);
+                synthAuxBCallback[s](1, &info, synthAuxBUser[s]);
             }
         }
     }
 
-    HwFrameDone();
-    SynthRealTime += deltaTime;
+    hwFrameDone();
+    synthRealTime += deltaTime;
 }
 
-SND_VOICEID SynthFXStart(u16 fid, u8 vol, u8 pan, u8 studio, u32 itd) {
+SND_VOICEID synthFXStart(u16 fid, u8 vol, u8 pan, u8 studio, u32 itd) {
     FX_TAB* fx;
     u32 v;
 
     v = SND_ID_ERROR;
-    if ((fx = DataGetFX(fid)) != NULL) {
+    if ((fx = dataGetFX(fid)) != NULL) {
         if (vol == 0xFF) {
             vol = fx->volume;
         }
@@ -878,30 +878,30 @@ SND_VOICEID SynthFXStart(u16 fid, u8 vol, u8 pan, u8 studio, u32 itd) {
             pan = fx->panning;
         }
 
-        v = SynthStartSound(fx->macro, fx->priority, fx->maxVoices, fx->key | 0x80, vol, pan, 0xFF, 0xFF, 0, 0, 0xFF,
+        v = synthStartSound(fx->macro, fx->priority, fx->maxVoices, fx->key | 0x80, vol, pan, 0xFF, 0xFF, 0, 0, 0xFF,
                             fx->vGroup, 0, studio, itd);
     }
 
     return v;
 }
 
-u32 SynthFXSetCtrl(SND_VOICEID vid, u8 ctrl, u8 value) {
+u32 synthFXSetCtrl(SND_VOICEID vid, u8 ctrl, u8 value) {
     u32 i;
     u32 ret;
 
     ret = FALSE;
-    vid = VidGetInternalId(vid);
+    vid = vidGetInternalId(vid);
 
     while (vid != SND_ID_ERROR) {
         i = vid & 0xFF;
-        if (vid == SynthVoice[i].id) {
-            if ((SynthVoice[i].cFlags & 0x2) != 0) {
-                InpSetMidiCtrl(ctrl, i, SynthVoice[i].setup_midiSet, value);
+        if (vid == synthVoice[i].id) {
+            if ((synthVoice[i].cFlags & 0x2) != 0) {
+                inpSetMidiCtrl(ctrl, i, synthVoice[i].setup_midiSet, value);
             } else {
-                InpSetMidiCtrl(ctrl, i, SynthVoice[i].midiSet, value);
+                inpSetMidiCtrl(ctrl, i, synthVoice[i].midiSet, value);
             }
 
-            vid = SynthVoice[i].child;
+            vid = synthVoice[i].child;
             ret = TRUE;
         } else {
             return ret;
@@ -911,23 +911,23 @@ u32 SynthFXSetCtrl(SND_VOICEID vid, u8 ctrl, u8 value) {
     return ret;
 }
 
-u32 SynthFXSetCtrl14(SND_VOICEID vid, u8 ctrl, u16 value) {
+u32 synthFXSetCtrl14(SND_VOICEID vid, u8 ctrl, u16 value) {
     u32 i;
     u32 ret;
 
     ret = FALSE;
-    vid = VidGetInternalId(vid);
+    vid = vidGetInternalId(vid);
 
     while (vid != SND_ID_ERROR) {
         i = vid & 0xFF;
-        if (vid == SynthVoice[i].id) {
-            if ((SynthVoice[i].cFlags & 0x2) != 0) {
-                InpSetMidiCtrl14(ctrl, i, SynthVoice[i].setup_midiSet, value);
+        if (vid == synthVoice[i].id) {
+            if ((synthVoice[i].cFlags & 0x2) != 0) {
+                inpSetMidiCtrl14(ctrl, i, synthVoice[i].setup_midiSet, value);
             } else {
-                InpSetMidiCtrl14(ctrl, i, SynthVoice[i].midiSet, value);
+                inpSetMidiCtrl14(ctrl, i, synthVoice[i].midiSet, value);
             }
 
-            vid = SynthVoice[i].child;
+            vid = synthVoice[i].child;
             ret = TRUE;
         } else {
             return ret;
@@ -937,32 +937,32 @@ u32 SynthFXSetCtrl14(SND_VOICEID vid, u8 ctrl, u16 value) {
     return ret;
 }
 
-void SynthFXCloneMidiSetup(SYNTH_VOICE* dest, SYNTH_VOICE* src) {
-    InpFXCopyCtrl(SND_MIDICTRL_VOLUME, dest, src);
-    InpFXCopyCtrl(SND_MIDICTRL_PANNING, dest, src);
-    InpFXCopyCtrl(SND_MIDICTRL_REVERB, dest, src);
-    InpFXCopyCtrl(SND_MIDICTRL_PITCHBEND, dest, src);
-    InpFXCopyCtrl(SND_MIDICTRL_DOPPLER, dest, src);
+void synthFXCloneMidiSetup(SYNTH_VOICE* dest, SYNTH_VOICE* src) {
+    inpFXCopyCtrl(SND_MIDICTRL_VOLUME, dest, src);
+    inpFXCopyCtrl(SND_MIDICTRL_PANNING, dest, src);
+    inpFXCopyCtrl(SND_MIDICTRL_REVERB, dest, src);
+    inpFXCopyCtrl(SND_MIDICTRL_PITCHBEND, dest, src);
+    inpFXCopyCtrl(SND_MIDICTRL_DOPPLER, dest, src);
 }
 
-u32 SynthSendKeyOff(SND_VOICEID voiceid) {
+u32 synthSendKeyOff(SND_VOICEID voiceid) {
     u32 i;
     u32 ret;
 
     ret = FALSE;
 
-    if (SndActive != 0) {
-        voiceid = VidGetInternalId(voiceid);
+    if (sndActive != 0) {
+        voiceid = vidGetInternalId(voiceid);
 
         while (voiceid != SND_ID_ERROR) {
             i = voiceid & 0xFF;
 
-            if (voiceid == SynthVoice[i].id) {
-                MacSetExternalKeyoff(&SynthVoice[i]);
+            if (voiceid == synthVoice[i].id) {
+                macSetExternalKeyoff(&synthVoice[i]);
                 ret = TRUE;
             }
 
-            voiceid = SynthVoice[i].child;
+            voiceid = synthVoice[i].child;
         }
     }
 
@@ -985,31 +985,31 @@ static void SetupFader(SYNTHMasterFader* smf, u8 volume, u32 time, u8 seqMode, u
     }
 }
 
-void SynthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId) {
+void synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId) {
     u32 ltime;
     u32 i;
     u8 type;
     SYNTHMasterFader* smf;
 
     if ((ltime = time) != 0) {
-        SndConvertMs(&ltime);
+        sndConvertMs(&ltime);
     }
 
     switch (vGroup) {
     case SND_ALL_VOLGROUPS:
-        for (smf = SynthMasterFader, i = 0; i < 32; ++i, ++smf) {
+        for (smf = synthMasterFader, i = 0; i < 32; ++i, ++smf) {
             if (smf->type == 0 || smf->type == 1) {
                 SetupFader(smf, volume, ltime, seqMode, SND_ID_ERROR);
-                SynthMasterFaderActiveFlags |= 1 << i;
+                synthMasterFaderActiveFlags |= 1 << i;
             }
         }
         return;
 
     case SND_USERALL_VOLGROUPS:
-        for (smf = SynthMasterFader, i = 0; i < 32; ++i, ++smf) {
+        for (smf = synthMasterFader, i = 0; i < 32; ++i, ++smf) {
             if (smf->type == 2 || smf->type == 3) {
                 SetupFader(smf, volume, ltime, seqMode, SND_ID_ERROR);
-                SynthMasterFaderActiveFlags |= 1 << i;
+                synthMasterFaderActiveFlags |= 1 << i;
             }
         }
         return;
@@ -1031,155 +1031,155 @@ void SynthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId) {
         goto setup_type;
 
     setup_type:
-        for (smf = SynthMasterFader, i = 0; i < 32; ++i, ++smf) {
+        for (smf = synthMasterFader, i = 0; i < 32; ++i, ++smf) {
             if (smf->type == type) {
                 SetupFader(smf, volume, ltime, seqMode, SND_ID_ERROR);
-                SynthMasterFaderActiveFlags |= 1 << i;
+                synthMasterFaderActiveFlags |= 1 << i;
             }
         }
         return;
 
     default:
-        SetupFader(&SynthMasterFader[vGroup], volume, ltime, seqMode, seqId);
-        SynthMasterFaderActiveFlags |= 1 << vGroup;
+        SetupFader(&synthMasterFader[vGroup], volume, ltime, seqMode, seqId);
+        synthMasterFaderActiveFlags |= 1 << vGroup;
         return;
     }
 }
 
-u32 SynthIsFadeOutActive(u8 vGroup) {
-    if (SynthMasterFader[vGroup].type != 4 && (SynthMasterFaderActiveFlags & (1 << vGroup)) != 0 &&
-        SynthMasterFader[vGroup].start > SynthMasterFader[vGroup].target) {
+u32 synthIsFadeOutActive(u8 vGroup) {
+    if (synthMasterFader[vGroup].type != 4 && (synthMasterFaderActiveFlags & (1 << vGroup)) != 0 &&
+        synthMasterFader[vGroup].start > synthMasterFader[vGroup].target) {
         return TRUE;
     }
     return FALSE;
 }
 
-void SynthSetMusicVolumeType(u8 vGroup, u8 type) {
-    if (SndActive) {
-        SynthMasterFader[vGroup].type = type;
+void synthSetMusicVolumeType(u8 vGroup, u8 type) {
+    if (sndActive) {
+        synthMasterFader[vGroup].type = type;
     }
 }
 
-static void SynthHWMessageHandler(u32 mesg, u32 voiceID) {
+static void synthHWMessageHandler(u32 mesg, u32 voiceID) {
     switch (mesg) {
     case 0:
-        if (voiceID == SynthVoice[voiceID & 0xFF].id) {
-            MacSampleEndNotify(&SynthVoice[voiceID & 0xFF]);
+        if (voiceID == synthVoice[voiceID & 0xFF].id) {
+            macSampleEndNotify(&synthVoice[voiceID & 0xFF]);
         }
         break;
 
     case 1:
-        VoiceKill(voiceID & 0xFF);
+        voiceKill(voiceID & 0xFF);
         break;
     }
 }
 
-static void SynthInitJobQueue(void) {
+static void synthInitJobQueue(void) {
     u8 i;
 
     for (i = 0; i < 32; ++i) {
-        SynthJobTable[i].lowPrecision = NULL;
-        SynthJobTable[i].event = NULL;
-        SynthJobTable[i].zeroOffset = NULL;
+        synthJobTable[i].lowPrecision = NULL;
+        synthJobTable[i].event = NULL;
+        synthJobTable[i].zeroOffset = NULL;
     }
 
-    SynthJobTableIndex = 0;
+    synthJobTableIndex = 0;
 }
 
-void SynthInit(u32 mixFrq, u32 numVoices) {
+void synthInit(u32 mixFrq, u32 numVoices) {
     u32 i;
 
-    SynthRealTime = 0;
-    SynthInfo.mixFrq = mixFrq;
-    SynthSetBpm(120, 255, 0);
-    SynthIsMono = 0;
-    SynthHasSurround = 0;
-    SynthMessageCallback = NULL;
+    synthRealTime = 0;
+    synthInfo.mixFrq = mixFrq;
+    synthSetBpm(120, 255, 0);
+    synthIsMono = 0;
+    synthHasSurround = 0;
+    synthMessageCallback = NULL;
 
-    SynthVoice = (SYNTH_VOICE*)salMalloc(numVoices * sizeof(SYNTH_VOICE));
-    MUSY_ASSERT_MSG(SynthVoice != NULL, "Fatal: Could not allocate synthesizer voice array.");
-    memset(SynthVoice, 0, numVoices * sizeof(SYNTH_VOICE));
+    synthVoice = (SYNTH_VOICE*)salMalloc(numVoices * sizeof(SYNTH_VOICE));
+    MUSY_ASSERT_MSG(synthVoice != NULL, "Fatal: Could not allocate synthesizer voice array.");
+    memset(synthVoice, 0, numVoices * sizeof(SYNTH_VOICE));
 
     for (i = 0; i < numVoices; ++i) {
-        SynthVoice[i].id = 0xFFFFFFFF;
-        SynthVoice[i].cFlags = 0;
-        SynthVoice[i].age = 0;
-        SynthVoice[i].prio = 0;
-        SynthVoice[i].midi = 0xFF;
-        SynthVoice[i].volume = 0;
-        SynthVoice[i].volTable = 0;
-        SynthVoice[i].revVolScale = 128;
-        SynthVoice[i].revVolOffset = 0;
-        SynthVoice[i].panning[0] = SynthVoice[i].panTarget[0] = 0x400000;
-        SynthVoice[i].panning[1] = SynthVoice[i].panTarget[1] = 0;
-        SynthVoice[i].sweepOff[0] = 0;
-        SynthVoice[i].sweepOff[1] = 0;
-        SynthVoice[i].sweepNum[0] = 0;
-        SynthVoice[i].sweepNum[1] = 0;
-        SynthVoice[i].block = 0;
-        SynthVoice[i].vGroup = 23;
-        SynthVoice[i].keyGroup = 0;
-        SynthVoice[i].itdMode = 1;
-        SynthVoice[i].lfo[0].period = 0;
-        SynthVoice[i].lfo[0].value = 0;
-        SynthVoice[i].lfo[0].lastValue = 0x7FFF;
-        SynthVoice[i].lfo[1].period = 0;
-        SynthVoice[i].lfo[1].value = 0;
-        SynthVoice[i].lfo[1].lastValue = 0x7FFF;
-        SynthVoice[i].portTime = 100;
-        SynthVoice[i].portType = 0;
-        SynthVoice[i].studio = 0;
-        SynthVoice[i].lowPrecisionJob.voice = i;
-        SynthVoice[i].lowPrecisionJob.jobTabIndex = 0xFF;
-        SynthVoice[i].zeroOffsetJob.voice = i;
-        SynthVoice[i].zeroOffsetJob.jobTabIndex = 0xFF;
-        SynthVoice[i].eventJob.voice = i;
-        SynthVoice[i].eventJob.jobTabIndex = 0xFF;
+        synthVoice[i].id = 0xFFFFFFFF;
+        synthVoice[i].cFlags = 0;
+        synthVoice[i].age = 0;
+        synthVoice[i].prio = 0;
+        synthVoice[i].midi = 0xFF;
+        synthVoice[i].volume = 0;
+        synthVoice[i].volTable = 0;
+        synthVoice[i].revVolScale = 128;
+        synthVoice[i].revVolOffset = 0;
+        synthVoice[i].panning[0] = synthVoice[i].panTarget[0] = 0x400000;
+        synthVoice[i].panning[1] = synthVoice[i].panTarget[1] = 0;
+        synthVoice[i].sweepOff[0] = 0;
+        synthVoice[i].sweepOff[1] = 0;
+        synthVoice[i].sweepNum[0] = 0;
+        synthVoice[i].sweepNum[1] = 0;
+        synthVoice[i].block = 0;
+        synthVoice[i].vGroup = 23;
+        synthVoice[i].keyGroup = 0;
+        synthVoice[i].itdMode = 1;
+        synthVoice[i].lfo[0].period = 0;
+        synthVoice[i].lfo[0].value = 0;
+        synthVoice[i].lfo[0].lastValue = 0x7FFF;
+        synthVoice[i].lfo[1].period = 0;
+        synthVoice[i].lfo[1].value = 0;
+        synthVoice[i].lfo[1].lastValue = 0x7FFF;
+        synthVoice[i].portTime = 100;
+        synthVoice[i].portType = 0;
+        synthVoice[i].studio = 0;
+        synthVoice[i].lowPrecisionJob.voice = i;
+        synthVoice[i].lowPrecisionJob.jobTabIndex = 0xFF;
+        synthVoice[i].zeroOffsetJob.voice = i;
+        synthVoice[i].zeroOffsetJob.jobTabIndex = 0xFF;
+        synthVoice[i].eventJob.voice = i;
+        synthVoice[i].eventJob.jobTabIndex = 0xFF;
     }
 
     for (i = 0; i < 32; ++i) {
-        SynthMasterFader[i].volume = 0.f;
-        SynthMasterFader[i].pauseVol = 1.f;
-        SynthMasterFader[i].type = 4;
+        synthMasterFader[i].volume = 0.f;
+        synthMasterFader[i].pauseVol = 1.f;
+        synthMasterFader[i].type = 4;
     }
 
-    SynthMasterFaderActiveFlags = 0;
-    SynthMasterFaderPauseActiveFlags = 0;
-    SynthMasterFader[31].type = 1;
+    synthMasterFaderActiveFlags = 0;
+    synthMasterFaderPauseActiveFlags = 0;
+    synthMasterFader[31].type = 1;
 
     for (i = 0; i < 8; ++i) {
-        SynthMasterFader[i + 23].type = 0;
+        synthMasterFader[i + 23].type = 0;
     }
 
-    SynthMasterFader[21].volume = 1.f;
-    SynthMasterFader[22].volume = 1.f;
-    InpInit(0);
+    synthMasterFader[21].volume = 1.f;
+    synthMasterFader[22].volume = 1.f;
+    inpInit(0);
 
     for (i = 0; i < 4; ++i) {
-        SynthAuxACallback[i] = NULL;
-        SynthAuxAMIDI[i] = 0xFF;
-        SynthAuxBCallback[i] = NULL;
-        SynthAuxBMIDI[i] = 0xFF;
-        SynthITDDefault[i].sfx = 0;
-        SynthITDDefault[i].music = 0;
+        synthAuxACallback[i] = NULL;
+        synthAuxAMIDI[i] = 0xFF;
+        synthAuxBCallback[i] = NULL;
+        synthAuxBMIDI[i] = 0xFF;
+        synthITDDefault[i].sfx = 0;
+        synthITDDefault[i].music = 0;
     }
 
-    MacInit();
-    VidInit();
-    SynthInitAllocationAids();
+    macInit();
+    vidInit();
+    synthInitAllocationAids();
 
     for (i = 0; i < 16; ++i) {
-        SynthGlobalVariable[i] = 0;
+        synthGlobalVariable[i] = 0;
     }
 
-    VoiceInitLastStarted();
+    voiceInitLastStarted();
 
-    SynthInitJobQueue();
-    HwSetMesgCallback(SynthHWMessageHandler);
+    synthInitJobQueue();
+    hwSetMesgCallback(synthHWMessageHandler);
 }
 
-void SynthExit(void) {
-    salFree(SynthVoice);
+void synthExit(void) {
+    salFree(synthVoice);
 }
 
 #ifdef __cplusplus

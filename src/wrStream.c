@@ -105,7 +105,7 @@ void StreamAlloc(u8 volume) {
         StreamState->sndStreamId = -1;
         prevMode = SoundMode;
         SetSoundOutputMode(0x80);
-        StreamState->sndStreamId = SndStreamAllocStereo(0xFF, StreamState->sndBufL, StreamState->sndBufR, 0x500, 48000,
+        StreamState->sndStreamId = sndStreamAllocStereo(0xFF, StreamState->sndBufL, StreamState->sndBufR, 0x500, 48000,
                                                       volume, 0x40, 0, 0, 0, 0, 0x10000, StreamSndUpdateCallback,
                                                       (u32)StreamState, (u32)StreamState | 1, NULL, NULL);
         SetSoundOutputMode(prevMode + 0x7F);
@@ -119,7 +119,7 @@ void SetStreamVolume(s32 volume) {
     if (StreamState != NULL && StreamState->flags != -1) {
         StreamState->volume = volume;
         if (!(StreamState->flags & STREAM_ADPCM) && volume < 0) {
-            SndStreamMixParameter(StreamState->sndStreamId, -volume, 0x40, 0, 0);
+            sndStreamMixParameter(StreamState->sndStreamId, -volume, 0x40, 0, 0);
         }
     }
 }
@@ -171,14 +171,14 @@ void StreamOpen(char* path, u32 offset, u32 length, u32 flags, u8 volume, u32 fr
             StreamState->flags |= STREAM_NEED_BOTH;
             StreamRequestNextBlock();
         }
-        SndStreamFrq(StreamState->sndStreamId, frequency);
+        sndStreamFrq(StreamState->sndStreamId, frequency);
     }
 }
 
 void StreamActivate(void) {
     if (StreamState != NULL && StreamState->flags != -1) {
         StreamState->flags &= ~STREAM_FINISHED;
-        SndStreamActivate(StreamState->sndStreamId);
+        sndStreamActivate(StreamState->sndStreamId);
     }
 }
 
@@ -354,7 +354,7 @@ BOOL IsStreamFinished(void) {
 
 void StreamDeactivate(void) {
     if (StreamState != NULL && StreamState->flags != -1) {
-        SndStreamDeactivate(StreamState->sndStreamId);
+        sndStreamDeactivate(StreamState->sndStreamId);
         StreamState->flags |= STREAM_FINISHED;
     }
 }
@@ -362,7 +362,7 @@ void StreamDeactivate(void) {
 void StreamFree(void) {
     if (StreamState != NULL) {
         if (StreamState->flags != -1) {
-            SndStreamFree(StreamState->sndStreamId);
+            sndStreamFree(StreamState->sndStreamId);
             if (StreamState->flags & STREAM_FILE_OPEN) {
                 DVDCancel(&StreamState->fileInfo.cb);
                 DVDClose(&StreamState->fileInfo);

@@ -109,7 +109,7 @@ A named local ranks below every temp, so adding or removing one moves a value's 
   `size = p[i]; offset += OSRoundUp32B(size);` does nothing: the read is propagated before the unrolling.
   Seen here, partly: LoadMenuSprite (65 to 51 masked wrong lines, the frame matched; not solved, its `TODO` says what is left).
 - **A loop inside a small `static inline` helper with its own local, against the same loop in the caller**: the helper's local gets its own rank and the caller's registers rotate.
-  Seen here: SeqStop and SeqPause matched with the two note-killing loops in `static inline void KillNotes(SEQ_INSTANCE* seq)`, as in the reference decomp.
+  Seen here: seqStop and seqPause matched with the two note-killing loops in `static inline void KillNotes(SEQ_INSTANCE* seq)`, as in the reference decomp.
 - **Three identical integer computations (one per color channel) that the original schedules one after the other, each result in a register of its own loads, where ours interleaves them: a small inline helper with byte parameters and a byte result.**
   Seen here: `static u8 LerpColorChannel(u8 from, u8 to, s32 i, s32 n) { return from + i * (to - from) / n; }` matched the four palette functions of wrAudioVisualizer; the expression in place, or the helper with `s32` types, did not.
 - **An `fmr` before the inline `sqrtf`'s zero test, where the original has none, means the argument's variable lives on after the call**: the original puts the root in the argument's register when that variable dies there.

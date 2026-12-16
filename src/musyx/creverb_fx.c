@@ -4,7 +4,7 @@
 extern "C" {
 #endif
 
-void SndAuxCallbackReverbSTD(u8 reason, SND_AUX_INFO* info, void* user) {
+void sndAuxCallbackReverbSTD(u8 reason, SND_AUX_INFO* info, void* user) {
     SND_AUX_REVERBSTD* rev = (SND_AUX_REVERBSTD*)user;
 
     switch ((s32)reason) {
@@ -22,14 +22,14 @@ void SndAuxCallbackReverbSTD(u8 reason, SND_AUX_INFO* info, void* user) {
     }
 }
 
-u32 SndAuxCallbackUpdateSettingsReverbSTD(SND_AUX_REVERBSTD* rev) {
+u32 sndAuxCallbackUpdateSettingsReverbSTD(SND_AUX_REVERBSTD* rev) {
     rev->tempDisableFX = 1;
     ReverbSTDModify(&rev->rv, rev->coloration, rev->time, rev->mix, rev->damping, rev->preDelay);
     rev->tempDisableFX = 0;
     return 1;
 }
 
-void SndAuxCallbackPrepareReverbSTD(SND_AUX_REVERBSTD* rev) {
+void sndAuxCallbackPrepareReverbSTD(SND_AUX_REVERBSTD* rev) {
     rev->tempDisableFX = 0;
     ReverbSTDCreate(&rev->rv, rev->coloration, rev->time, rev->mix, rev->damping, rev->preDelay);
 }

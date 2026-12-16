@@ -37,7 +37,7 @@ void CheckResetRequest(s32 unused) {
     VISetBlack(TRUE);
     VIFlush();
     VIWaitForRetrace();
-    SndQuit();
+    sndQuit();
     AISetStreamVolLeft(0);
     AISetStreamVolRight(0);
     AISetStreamPlayState(0);
@@ -76,7 +76,7 @@ void QuitRaceToMenu(void) {
         VISetBlack(TRUE);
         VIFlush();
         VIWaitForRetrace();
-        SndQuit();
+        sndQuit();
         AISetStreamVolLeft(0);
         AISetStreamVolRight(0);
         AISetStreamPlayState(0);
@@ -87,7 +87,7 @@ void QuitRaceToMenu(void) {
         LCDisable();
         OSResetSystem(OS_RESET_HOTRESET, 0, FALSE);
     } else {
-        SndSilence();
+        sndSilence();
         ShutdownMusicStreamBlocking();
         QuitComboStartRetrace = 0;
         SmthDvdCheckDiskFailed = 1;

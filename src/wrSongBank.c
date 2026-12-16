@@ -152,22 +152,22 @@ void LoadSongBank(char* name) {
 }
 
 void MuteMasterVolume(void) {
-    SndMasterVolume(0, 0, 1, 0);
+    sndMasterVolume(0, 0, 1, 0);
 }
 
 void RestoreMasterVolume(void) {
-    SndMasterVolume(MusicVolSetting, 0, 1, 0);
+    sndMasterVolume(MusicVolSetting, 0, 1, 0);
 }
 
 void StopSongSeqs(void) {
-    if (SndSeqGetValid(SongBank.seq0)) {
-        SndSeqStop(SongBank.seq0);
+    if (sndSeqGetValid(SongBank.seq0)) {
+        sndSeqStop(SongBank.seq0);
     }
-    if (SndSeqGetValid(SongBank.seq1)) {
-        SndSeqStop(SongBank.seq1);
+    if (sndSeqGetValid(SongBank.seq1)) {
+        sndSeqStop(SongBank.seq1);
     }
-    if (SndSeqGetValid(SongBank.seq2)) {
-        SndSeqStop(SongBank.seq2);
+    if (sndSeqGetValid(SongBank.seq2)) {
+        sndSeqStop(SongBank.seq2);
     }
     SongBank.seq0 = SongBank.seq1 = SongBank.unk24 = -1;
     SongBank.seq2 = SongBank.unk1C = -1;

@@ -14,7 +14,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `case 4: return; case 5: return;` gave two more ranges and the original's table (UpdateHeadIconGridAnim, 233 to 180).
 - **The pivot of a compare tree shows the highest case**: MWCC compares with the middle case first, so `cmpwi 3` first for cases 0 to 4 means the source also has a case 5, even an empty one (AudioSettingsUpdate, `case 5: break;`, 60 to 14).
 - **Where the out-of-range branches of a compare tree go tells whether `default:` shares a case's body**: to the end of the switch, there is no `default:` (or an empty one); into a case's block, that case has the `default:` label.
-  Seen here: SalBuildCommandList's sample-format switch without `default:`, 497 to 125.
+  Seen here: salBuildCommandList's sample-format switch without `default:`, 497 to 125.
 - **A subtree whose two branches go to the same place (`cmpwi 0x15; bge end; b end`) is a case range with a body that the IR optimizer keeps and only the backend removes.**
   An empty `case 5: ... case 20: break;` gets its label chained to the end in `IRO_DoJumpChaining`, and the two ranges then share a label and give one `bge end`.
   A store of a value just loaded from the same address survives the IR and is deleted by the peephole (`eliminate_redundant_store`), and that gave the original's tree; a dead local, an empty inline, an empty `if` or `if (0)` did not.
@@ -51,7 +51,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A wrap-around decrement with `x - 1` computed before the branch (`cmpwi rX, 0; subi r0, rX, 1; beq L; mr rP, r0; b M; L: ...`) is the decrement assigned first, then a ternary that keeps it**: `prev2 = prev - 1; prev2 = prev != 0 ? prev2 : NumBuoys - 1;` (UpdateWrongWayArrow), where `prev != 0 ? prev - 1 : NumBuoys - 1` and the `if`/`else` compute it in the branch.
   The `subic.` form on the variable itself (`subic. rN, rN, 1; blt L; mr r0, rN; b M; L: subi r0, ...; M: mr rN, r0`) is the decrement inside the condition: `nearest = --nearest >= 0 ? nearest : NumBuoys - 1;` (same function).
 - **`bge L; b M; L:` for a clamp into `[min, max]` is a nested ternary**: `frac = t < 0.0f ? 0.0f : (t > 0.9999f ? 0.9999f : t);` (UpdatePlayerCoursePosition); on an `s16` with a float limit, `d->x = d->x > max ? max : d->x < min ? min : d->x;` (UpdateRainDroplets).
-  An `s16` clamped in a temp and copied back with an `extsh` is the same: `prio = prio < 0 ? 0 : prio > 0xFF ? 0xFF : prio;` (SndStreamAllocStereo, 126 to 0).
+  An `s16` clamped in a temp and copied back with an `extsh` is the same: `prio = prio < 0 ? 0 : prio > 0xFF ? 0xFF : prio;` (sndStreamAllocStereo, 126 to 0).
 - **`fcmpo; cror eq, gt, eq; bne L; b M; L: fneg; M:` is an absolute value written as a ternary**: `along = ABS(along);` (CheckPlayerTurboRings), where an `if` gives `beq M; fneg` or `bge M; fneg`.
   `ABS` is in `include/wr/macros.h`; on floats its integer `0` compiles the same as `0.0f`, but not on an `s32` that the original compares with `0.0f` (regalloc-case-log-3.md).
   When the result goes into a variable through a copy after the merge, the ternary is on the expression: `climb = ABS(pos.y - prev.y);` (UpdateJetSkiSprayParticles).

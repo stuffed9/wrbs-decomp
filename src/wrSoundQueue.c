@@ -59,12 +59,12 @@ void InitSoundQueue(u32 fxIdBase, u32 fxCount, s32 idleFxId, u32 flags) {
     }
     if (!(VoiceSfxQueue.flags & 0x10)) {
         for (j = 0; j < fxCount; j++) {
-            SndFXAssignVolGroup2FXId(j + fxIdBase, 4);
+            sndFXAssignVolGroup2FXId(j + fxIdBase, 4);
         }
     }
-    SndWriteFlag(1, 0);
-    SndWriteFlag(2, 0);
-    SndWriteFlag(4, 0);
+    sndWriteFlag(1, 0);
+    sndWriteFlag(2, 0);
+    sndWriteFlag(4, 0);
 }
 
 void SoundQueueInsertBefore(VoiceQueue* queue, VoiceQueueEntry* beforeEntry, VoiceQueueEntry* newEntry) {
@@ -171,7 +171,7 @@ void QueueVoiceSfx(u32 fxId, u16 sndFlag0Value, u16 priority, u16 delay, u16 tim
     replacePlaying = fl & 1;
     replace = FALSE;
     if (fl & 0x10) {
-        SndFXAssignVolGroup2FXId(fxId, 0xFE);
+        sndFXAssignVolGroup2FXId(fxId, 0xFE);
     }
     for (entry = VoiceSfxQueue.head; entry != NULL; entry = entry->next) {
         if ((fl & 0x40) && entry->fxId == fxId) {
@@ -198,7 +198,7 @@ void QueueVoiceSfx(u32 fxId, u16 sndFlag0Value, u16 priority, u16 delay, u16 tim
             SoundQueueInsertBefore(&VoiceSfxQueue, entry, newEntry);
         }
     } else {
-        SndFXKeyOff(entry->voiceId);
+        sndFXKeyOff(entry->voiceId);
         entry->fxId = fxId;
         entry->delay = delay;
         entry->timeout = timeout;
@@ -224,18 +224,18 @@ void UpdateSoundQueue(void) {
         if (entry->voiceId == 0xFFFFFFFF) {
             if (entry->delayCounter >= entry->delay) {
                 volume = -VoiceVolSetting;
-                SndWriteFlag(0, entry->sndFlag0Value);
+                sndWriteFlag(0, entry->sndFlag0Value);
                 if (entry->flags & 4) {
-                    SndWriteFlag(1, 0);
+                    sndWriteFlag(1, 0);
                     if (VoiceSfxQueue.idleCountdownMaybe > 0) {
                         VoiceSfxQueue.idleCountdownMaybe = 1;
                         idle = TRUE;
                     }
                 } else {
                     if (VoiceSfxQueue.idleCountdownMaybe <= 0) {
-                        SndWriteFlag(1, 1);
+                        sndWriteFlag(1, 1);
                     } else {
-                        SndWriteFlag(1, 0);
+                        sndWriteFlag(1, 0);
                     }
                     if (VoiceSfxQueue.idleCountdownMaybe > 0) {
                         VoiceSfxQueue.idleCountdownMaybe = -2;
@@ -257,7 +257,7 @@ void UpdateSoundQueue(void) {
                 idle = TRUE;
             }
         } else {
-            if (!(entry->flags & 4) && SndReadFlag(1) == 1) {
+            if (!(entry->flags & 4) && sndReadFlag(1) == 1) {
                 entry->flags |= 4;
                 if (VoiceSfxQueue.idleCountdownMaybe < 0) {
                     VoiceSfxQueue.idleCountdownMaybe = 1;
@@ -269,7 +269,7 @@ void UpdateSoundQueue(void) {
             if (VoiceSfxQueue.idleCountdownMaybe < 0) {
                 VoiceSfxQueue.idleCountdownMaybe = -VoiceSfxQueue.idleCountdownMaybe;
             }
-            entry->voiceId = SndFXCheck(entry->voiceId);
+            entry->voiceId = sndFXCheck(entry->voiceId);
             if (entry->voiceId == 0xFFFFFFFF) {
                 SoundQueueUnlink(&VoiceSfxQueue, entry);
             }
@@ -294,7 +294,7 @@ void UpdateSoundQueue(void) {
     if (idle && VoiceSfxQueue.idleCountdownMaybe != 0) {
         VoiceSfxQueue.idleCountdownMaybe--;
         if (VoiceSfxQueue.idleCountdownMaybe == 0 && VoiceSfxQueue.idleFxIdMaybe >= 0) {
-            SndWriteFlag(1, 1);
+            sndWriteFlag(1, 1);
             PlaySfx(VoiceSfxQueue.idleFxIdMaybe, -VoiceVolSetting, 0x40);
         }
     }
@@ -349,7 +349,7 @@ void StopSoundQueueHeadEntry(void) {
     VoiceQueueEntry* head = VoiceSfxQueue.head;
 
     if (head != NULL && head->voiceId != 0xFFFFFFFF) {
-        SndFXKeyOff(head->voiceId);
+        sndFXKeyOff(head->voiceId);
     }
 }
 
@@ -362,7 +362,7 @@ void FlushSoundQueue(void) {
         if (VoiceSfxQueue.head != NULL) {
             entry = VoiceSfxQueue.head;
             if (entry->voiceId != 0xFFFFFFFF) {
-                SndFXKeyOff(entry->voiceId);
+                sndFXKeyOff(entry->voiceId);
             }
             while (entry != NULL) {
                 next = entry->next;

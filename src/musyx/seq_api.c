@@ -4,48 +4,48 @@
 extern "C" {
 #endif
 
-u32 SndSeqGetValid(SND_SEQID seqId) {
-    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
-    return SeqGetPrivateId(seqId) != -1;
+u32 sndSeqGetValid(SND_SEQID seqId) {
+    MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+    return seqGetPrivateId(seqId) != -1;
 }
 
-void SndSeqStop(SND_SEQID seqId) {
-    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
-    HwDisableIrq();
-    SeqStop(seqId);
-    HwEnableIrq();
+void sndSeqStop(SND_SEQID seqId) {
+    MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+    hwDisableIrq();
+    seqStop(seqId);
+    hwEnableIrq();
 }
 
-void SndSeqSpeed(SND_SEQID seqId, u16 speed) {
-    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
-    HwDisableIrq();
-    SeqSpeed(seqId, speed);
-    HwEnableIrq();
+void sndSeqSpeed(SND_SEQID seqId, u16 speed) {
+    MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+    hwDisableIrq();
+    seqSpeed(seqId, speed);
+    hwEnableIrq();
 }
 
-void SndSeqContinue(SND_SEQID seqId) {
-    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
-    HwDisableIrq();
-    SeqContinue(seqId);
-    HwEnableIrq();
+void sndSeqContinue(SND_SEQID seqId) {
+    MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+    hwDisableIrq();
+    seqContinue(seqId);
+    hwEnableIrq();
 }
 
-void SndSeqMute(SND_SEQID seqId, u32 mask1, u32 mask2) {
-    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
-    HwDisableIrq();
-    SeqMute(seqId, mask1, mask2);
-    HwEnableIrq();
+void sndSeqMute(SND_SEQID seqId, u32 mask1, u32 mask2) {
+    MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+    hwDisableIrq();
+    seqMute(seqId, mask1, mask2);
+    hwEnableIrq();
 }
 
-void SndSeqVolume(u8 volume, u16 time, SND_SEQID seqId, u8 mode) {
-    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
-    HwDisableIrq();
-    SeqVolume(volume, time, seqId, mode);
-    HwEnableIrq();
+void sndSeqVolume(u8 volume, u16 time, SND_SEQID seqId, u8 mode) {
+    MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+    hwDisableIrq();
+    seqVolume(volume, time, seqId, mode);
+    hwEnableIrq();
 }
 
-u16 SeqGetMIDIPriority(u8 set, u8 channel) {
-    return SeqMIDIPriority[set][channel];
+u16 seqGetMIDIPriority(u8 set, u8 channel) {
+    return seqMIDIPriority[set][channel];
 }
 
 #ifdef __cplusplus

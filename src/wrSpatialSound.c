@@ -271,16 +271,16 @@ void UpdateSoundSpatialization(SoundInstance* inst, Camera* listener, f32* delta
         vol = 127.0f;
     }
     if (!(inst->flags & SOUND_FULL_VOLUME)) {
-        SndFXCtrl(inst->voice, 7, SoundVolumeCurve[(u8)(s32)vol]);
+        sndFXCtrl(inst->voice, 7, SoundVolumeCurve[(u8)(s32)vol]);
     } else {
-        SndFXCtrl(inst->voice, 7, 0x7F);
+        sndFXCtrl(inst->voice, 7, 0x7F);
     }
     if (!(inst->flags & SOUND_NO_PITCH)) {
-        SndFXCtrl14(inst->voice, 0x84, pitchScale * (f32)inst->pitch);
+        sndFXCtrl14(inst->voice, 0x84, pitchScale * (f32)inst->pitch);
     }
     if (!(inst->flags & SOUND_NO_PAN)) {
-        SndFXCtrl(inst->voice, 10, pan[0]);
-        SndFXCtrl(inst->voice, 0x83, pan[1]);
+        sndFXCtrl(inst->voice, 10, pan[0]);
+        sndFXCtrl(inst->voice, 0x83, pan[1]);
     }
 }
 
@@ -343,7 +343,7 @@ void UpdatePositionalSounds(Camera* players) {
             inst->flags &= ~SOUND_IN_RANGE;
             if (!(inst->flags & SOUND_ALWAYS_ON)) {
                 if (!(inst->flags & SOUND_USE_COUNTER) && inst->voice != -1) {
-                    SndFXKeyOff(inst->voice);
+                    sndFXKeyOff(inst->voice);
                     inst->voice = -1;
                 }
                 continue;
@@ -383,7 +383,7 @@ void UpdatePositionalSounds(Camera* players) {
         }
         if (inst->voice != -1) {
             UpdateSoundSpatialization(inst, listener, delta, distSq, fade);
-            if ((inst->flags & (SOUND_USE_COUNTER | SOUND_ALWAYS_ON)) && SndFXCheck(inst->voice) == 0xFFFFFFFF) {
+            if ((inst->flags & (SOUND_USE_COUNTER | SOUND_ALWAYS_ON)) && sndFXCheck(inst->voice) == 0xFFFFFFFF) {
                 // one-shot finished: free the instance and close the gap in the list
                 FreeSoundInstance(inst);
                 i--;
@@ -400,7 +400,7 @@ void StopLoopingPositionalSounds(void) {
     for (i = 0; i < NumSoundInstances; i++) {
         inst = ActiveSoundInstances[i];
         if (inst->voice != -1 && !(inst->flags & SOUND_ALWAYS_ON)) {
-            SndFXKeyOff(inst->voice);
+            sndFXKeyOff(inst->voice);
             inst->voice = -1;
         }
     }
@@ -413,7 +413,7 @@ void StopAndClearSoundInstances(void) {
     for (i = 0; i < NumSoundInstances; i++) {
         inst = ActiveSoundInstances[i];
         if (inst->voice != -1) {
-            SndFXKeyOff(inst->voice);
+            sndFXKeyOff(inst->voice);
             inst->voice = -1;
         }
     }

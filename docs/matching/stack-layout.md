@@ -118,11 +118,11 @@ What each expansion reserves is in [stack-frame-inlines.md](stack-frame-inlines.
 MusyX's debug library `musyxD.a` lists every local of each function (see [headers-and-sdk.md](headers-and-sdk.md)).
 
 - **A local the DWARF lists, but the helper doesn't need, can move an inlined helper's stack objects.**
-  Seen here: McmdAddAgeCounter's `s16 step;` (`step = cstep->para[0] >> 16;` then `age = (svoice->age >> 15) + step;`) moved `McmdSetADSRFromCtrl`'s inlined `ADSR_INFO` in MacHandleActive from 0x54 to the original's 0x58 (7 wrong lines to 4).
+  Seen here: mcmdAddAgeCounter's `s16 step;` (`step = cstep->para[0] >> 16;` then `age = (svoice->age >> 15) + step;`) moved `mcmdSetADSRFromCtrl`'s inlined `ADSR_INFO` in macHandleActive from 0x54 to the original's 0x58 (7 wrong lines to 4).
   The other differences between our helpers' locals and the DWARF changed nothing in the game, but musyxD.a's debug copy needed each of them.
 - **An unused local that the DWARF doesn't list is suspect, even when nothing reads it**: count the DWARF's locals of each name against ours.
-  Seen here: removing an unused `u32 voiceid;` took MacHandleActive's spill slots to the original's offsets (4 lines to 0).
-  Seen here: SalBuildCommandList's frame was 0xd0 to the original's 0xc8; the DWARF lists 4 `u8 i` (one per sample-format case) and we had a fifth, unused, in the enclosing block, and removing it took the function from 81 wrong lines to 0.
+  Seen here: removing an unused `u32 voiceid;` took macHandleActive's spill slots to the original's offsets (4 lines to 0).
+  Seen here: salBuildCommandList's frame was 0xd0 to the original's 0xc8; the DWARF lists 4 `u8 i` (one per sample-format case) and we had a fifth, unused, in the enclosing block, and removing it took the function from 81 wrong lines to 0.
 
 ## Padding and unexplained gaps
 

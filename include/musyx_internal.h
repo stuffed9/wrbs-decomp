@@ -44,14 +44,14 @@ typedef struct SAL_VOLINFO {
 extern SND_HOOKS salHooks;
 
 // hw_volconv.c
-void SalCalcVolume(u8 voltab_index, SAL_VOLINFO* vi, f32 vol, u32 pan, u32 span, f32 auxa, f32 auxb, u32 itd, u32 dpl2);
+void salCalcVolume(u8 voltab_index, SAL_VOLINFO* vi, f32 vol, u32 pan, u32 span, f32 auxa, f32 auxb, u32 itd, u32 dpl2);
 
 // snd_math.c
-void SalApplyMatrix(const SND_FMATRIX* mat, const SND_FVECTOR* in, SND_FVECTOR* out);
-f32 SalNormalizeVector(SND_FVECTOR* vec);
+void salApplyMatrix(const SND_FMATRIX* mat, const SND_FVECTOR* in, SND_FVECTOR* out);
+f32 salNormalizeVector(SND_FVECTOR* vec);
 
 // seq.c
-extern u8 SndActive;
+extern u8 sndActive;
 
 // The MIDI set of sound effects (the name is from musyxD.a's assert strings).
 #define SYNTH_FX_MIDISET 0xFF
@@ -72,39 +72,39 @@ extern u8 SndActive;
 #endif
 
 // seq.c
-extern u16 SeqMIDIPriority[8][16];
-u32 SeqGetPrivateId(u32 seqId);
-void SeqStop(u32 seqId);
-void SeqSpeed(u32 seqId, u16 speed);
-void SeqContinue(u32 seqId);
-void SeqMute(u32 seqId, u32 mask1, u32 mask2);
-void SeqVolume(u8 volume, u16 time, u32 seqId, u8 mode);
+extern u16 seqMIDIPriority[8][16];
+u32 seqGetPrivateId(u32 seqId);
+void seqStop(u32 seqId);
+void seqSpeed(u32 seqId, u16 speed);
+void seqContinue(u32 seqId);
+void seqMute(u32 seqId, u32 mask1, u32 mask2);
+void seqVolume(u8 volume, u16 time, u32 seqId, u8 mode);
 
 // hardware.c
-void HwDisableIrq(void);
-void HwEnableIrq(void);
-void HwInitSampleMem(u32 baseAddr, u32 length);
-void HwExitSampleMem(void);
-void HwSaveSample(void* header, void* data);
-void HwRemoveSample(void* header, void* data);
-void HwInitSamplePlayback(u32 v, u16 smpID, void* newsmp, u32 set_defadsr, u32 prio, u32 callbackUserValue,
+void hwDisableIrq(void);
+void hwEnableIrq(void);
+void hwInitSampleMem(u32 baseAddr, u32 length);
+void hwExitSampleMem(void);
+void hwSaveSample(void* header, void* data);
+void hwRemoveSample(void* header, void* data);
+void hwInitSamplePlayback(u32 v, u16 smpID, void* newsmp, u32 set_defadsr, u32 prio, u32 callbackUserValue,
                           u32 setSRC, u8 itdMode);
-void HwSetStreamLoopPS(u32 v, u8 ps);
-void HwStart(u32 v, u8 studio);
-void HwSetPitch(u32 v, u16 speed);
-void HwSetVolume(u32 v, u8 table, f32 vol, u32 pan, u32 span, f32 auxa, f32 auxb);
-u32 HwGetPos(u32 v);
-void HwFlushStream(void* base, u32 offset, u32 bytes, u8 hwStreamHandle);
-u8 HwInitStream(u32 len);
-void HwExitStream(u8 id);
-void* HwGetStreamPlayBuffer(u8 hwStreamHandle);
-void StreamHandle(void);
-void StreamCorrectLoops(void);
+void hwSetStreamLoopPS(u32 v, u8 ps);
+void hwStart(u32 v, u8 studio);
+void hwSetPitch(u32 v, u16 speed);
+void hwSetVolume(u32 v, u8 table, f32 vol, u32 pan, u32 span, f32 auxa, f32 auxb);
+u32 hwGetPos(u32 v);
+void hwFlushStream(void* base, u32 offset, u32 bytes, u8 hwStreamHandle);
+u8 hwInitStream(u32 len);
+void hwExitStream(u8 id);
+void* hwGetStreamPlayBuffer(u8 hwStreamHandle);
+void streamHandle(void);
+void streamCorrectLoops(void);
 
 // hw_dspctrl.c
-extern u16 DspCmdFirstSize;
-extern u16* DspCmdList;
-void SalBuildCommandList(u16* dest, u32 nsDelay);
+extern u16 dspCmdFirstSize;
+extern u16* dspCmdList;
+void salBuildCommandList(u16* dest, u32 nsDelay);
 
 typedef struct CTRL_SOURCE {
     u8 midiCtrl;
@@ -227,7 +227,7 @@ typedef struct SYNTH_VOICE {
     u8 midi;                                // 0x121
     u8 midiSet;                             // 0x122
     u8 section;                             // 0x123
-    u32 unk_124;                            // 0x124 TODO: not in the 2.0 layout; McmdStartSample sets it to the SAMPLE_INFO addr
+    u32 unk_124;                            // 0x124 TODO: not in the 2.0 layout; mcmdStartSample sets it to the SAMPLE_INFO addr
     u32 sInfo;                              // 0x128
     u32 playFrq;                            // 0x12C
     u16 curNote;                            // 0x130
@@ -318,7 +318,7 @@ typedef struct SAMPLE_INFO {
     u8 compType; // 0x1C
 } SAMPLE_INFO; // 0x20
 
-// ADSR parameters passed to HwSetADSR: linear (mode 0) or DLS (modes 1 and 2).
+// ADSR parameters passed to hwSetADSR: linear (mode 0) or DLS (modes 1 and 2).
 typedef struct ADSR_INFO {
     union {
         struct {
@@ -525,115 +525,115 @@ typedef struct DSPstudioinfo {
 } DSPstudioinfo; // 0xBC
 
 // hw_dspctrl.c
-extern DSPvoice* DspVoice;
-extern DSPstudioinfo DspStudio[];
-extern u32 DspHRTFOn;
-extern void (*SalMessageCallback)(u32 mesg, u32 voiceID);
-u32 SalInitDspCtrl(u8 numVoices, u32 defaultStudioDPL2);
-u32 SalExitDspCtrl(void);
-void SalActivateStudio(u8 studio, u32 isMaster, u32 type);
-void SalDeactivateStudio(u8 studio);
-void SalActivateVoice(DSPvoice* dsp_vptr, u8 studio);
-void SalDeactivateVoice(DSPvoice* dsp_vptr);
-u32 SalAddStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc);
-u32 SalRemoveStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc);
-void SalHandleAuxProcessing(void);
+extern DSPvoice* dspVoice;
+extern DSPstudioinfo dspStudio[];
+extern u32 dspHRTFOn;
+extern void (*salMessageCallback)(u32 mesg, u32 voiceID);
+u32 salInitDspCtrl(u8 numVoices, u32 defaultStudioDPL2);
+u32 salExitDspCtrl(void);
+void salActivateStudio(u8 studio, u32 isMaster, u32 type);
+void salDeactivateStudio(u8 studio);
+void salActivateVoice(DSPvoice* dsp_vptr, u8 studio);
+void salDeactivateVoice(DSPvoice* dsp_vptr);
+u32 salAddStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc);
+u32 salRemoveStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc);
+void salHandleAuxProcessing(void);
 
 // hw_dolphin.c
-u32 SalInitAi(void (*callback)(void), u32 unk, u32* outFreq);
-void SalStartAi(void);
-u32 SalExitAi(void);
-void* SalAiGetDest(void);
-u32 SalInitDsp(u32 flags);
-u32 SalExitDsp(void);
-void SalCtrlDsp(u16* dest);
-void HwInitIrq(void);
-void HwExitIrq(void);
-u32 HwIRQEnterCritical(void);
-u32 HwIRQLeaveCritical(void);
+u32 salInitAi(void (*callback)(void), u32 unk, u32* outFreq);
+void salStartAi(void);
+u32 salExitAi(void);
+void* salAiGetDest(void);
+u32 salInitDsp(u32 flags);
+u32 salExitDsp(void);
+void salCtrlDsp(u16* dest);
+void hwInitIrq(void);
+void hwExitIrq(void);
+u32 hwIRQEnterCritical(void);
+u32 hwIRQLeaveCritical(void);
 
 // hw_aramdma.c
-void AramUploadData(void* mram, u32 aram, u32 len, u32 highPrio);
-void AramSyncTransferQueue(void);
-void AramInit(u32 length);
-void AramExit(void);
-void* AramStoreData(void* src, u32 len);
-void AramRemoveData(void* aram, u32 len);
-u8 AramAllocateStreamBuffer(u32 len);
-u32 AramGetStreamBufferAddress(u8 id, u32* len);
-void AramFreeStreamBuffer(u8 id);
+void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio);
+void aramSyncTransferQueue(void);
+void aramInit(u32 length);
+void aramExit(void);
+void* aramStoreData(void* src, u32 len);
+void aramRemoveData(void* aram, u32 len);
+u8 aramAllocateStreamBuffer(u32 len);
+u32 aramGetStreamBufferAddress(u8 id, u32* len);
+void aramFreeStreamBuffer(u8 id);
 
 // hardware.c
-extern u8 SalFrame;
-extern u8 SalAuxFrame;
-extern u8 SalNumVoices;
-extern u8 SalTimeOffset;
+extern u8 salFrame;
+extern u8 salAuxFrame;
+extern u8 salNumVoices;
+extern u8 salTimeOffset;
 
 // synth_dbtab.c data
-extern u16 DspAttenuationTab[194];
-extern u8 DspScale2IndexTab[1024];
+extern u16 dspAttenuationTab[194];
+extern u8 dspScale2IndexTab[1024];
 
 // synth_adsr.c
-u32 AdsrConvertTimeCents(s32 tc);
-u32 SalChangeADSRState(ADSR_VARS* adsr);
-u32 AdsrSetup(ADSR_VARS* adsr);
-u32 AdsrStartRelease(ADSR_VARS* adsr, u32 rtime);
-u32 AdsrRelease(ADSR_VARS* adsr);
-u32 AdsrHandle(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta);
-u32 AdsrHandleLowPrecision(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta);
+u32 adsrConvertTimeCents(s32 tc);
+u32 salChangeADSRState(ADSR_VARS* adsr);
+u32 adsrSetup(ADSR_VARS* adsr);
+u32 adsrStartRelease(ADSR_VARS* adsr, u32 rtime);
+u32 adsrRelease(ADSR_VARS* adsr);
+u32 adsrHandle(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta);
+u32 adsrHandleLowPrecision(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta);
 
 // synth.c
-extern SYNTH_INFO SynthInfo;
-extern SYNTH_VOICE* SynthVoice;
-extern u64 SynthRealTime;
-void SynthKeyStateUpdate(SYNTH_VOICE* svoice);
-s16 VarGet(SYNTH_VOICE* svoice, u32 ctrl, u8 index);
+extern SYNTH_INFO synthInfo;
+extern SYNTH_VOICE* synthVoice;
+extern u64 synthRealTime;
+void synthKeyStateUpdate(SYNTH_VOICE* svoice);
+s16 varGet(SYNTH_VOICE* svoice, u32 ctrl, u8 index);
 
 // Defined in the .bss of another TU.
-extern CTRL_DEST InpAuxA[4][4];
-extern CTRL_DEST InpAuxB[4][4];
+extern CTRL_DEST inpAuxA[4][4];
+extern CTRL_DEST inpAuxB[4][4];
 
 // snd_midictrl.c
 typedef struct CHANNEL_DEFAULTS {
     u8 pbRange;
 } CHANNEL_DEFAULTS;
-void InpSetGlobalMIDIDirtyFlag(u8 chan, u8 midiSet, s32 flag);
-void InpSetMidiCtrl(u8 ctrl, u8 channel, u8 set, u8 value);
-void InpSetMidiCtrl14(u8 ctrl, u8 channel, u8 set, u16 value);
-void InpResetMidiCtrl(u8 ch, u8 set, u32 coldReset);
-u16 InpGetMidiCtrl(u8 ctrl, u8 channel, u8 set);
-CHANNEL_DEFAULTS* InpGetChannelDefaults(u8 midi, u8 midiSet);
-void InpResetChannelDefaults(u8 midi, u8 midiSet);
-void InpAddCtrl(CTRL_DEST* dest, u8 ctrl, s32 scale, u8 comb, u32 isVar);
-void InpFXCopyCtrl(u8 ctrl, SYNTH_VOICE* dvoice, SYNTH_VOICE* svoice);
-void InpSetMidiLastNote(u8 midi, u8 midiSet, u8 key);
-u8 InpGetMidiLastNote(u8 midi, u8 midiSet);
-void InpSetMidiPortState(u8 midi, u8 midiSet, u8 state);
-u8 InpGetMidiPortState(u8 midi, u8 midiSet);
-u16 InpGetVolume(SYNTH_VOICE* svoice);
-u16 InpGetPanning(SYNTH_VOICE* svoice);
-u16 InpGetSurPanning(SYNTH_VOICE* svoice);
-u16 InpGetPitchBend(SYNTH_VOICE* svoice);
-u16 InpGetDoppler(SYNTH_VOICE* svoice);
-u16 InpGetModulation(SYNTH_VOICE* svoice);
-u16 InpGetPedal(SYNTH_VOICE* svoice);
-u16 InpGetPortamento(SYNTH_VOICE* svoice);
-u16 InpGetPreAuxA(SYNTH_VOICE* svoice);
-u16 InpGetReverb(SYNTH_VOICE* svoice);
-u16 InpGetPreAuxB(SYNTH_VOICE* svoice);
-u16 InpGetPostAuxB(SYNTH_VOICE* svoice);
-u16 InpGetTremolo(SYNTH_VOICE* svoice);
-u16 InpGetAuxA(u8 studio, u8 index, u8 midi, u8 midiSet);
-u16 InpGetAuxB(u8 studio, u8 index, u8 midi, u8 midiSet);
-void InpInit(SYNTH_VOICE* svoice);
-u8 InpTranslateExCtrl(u8 ctrl);
-u16 InpGetExCtrl(SYNTH_VOICE* svoice, u8 ctrl);
-void InpSetExCtrl(SYNTH_VOICE* svoice, u8 ctrl, s16 v);
-extern u8 SynthIdleWaitActive;
+void inpSetGlobalMIDIDirtyFlag(u8 chan, u8 midiSet, s32 flag);
+void inpSetMidiCtrl(u8 ctrl, u8 channel, u8 set, u8 value);
+void inpSetMidiCtrl14(u8 ctrl, u8 channel, u8 set, u16 value);
+void inpResetMidiCtrl(u8 ch, u8 set, u32 coldReset);
+u16 inpGetMidiCtrl(u8 ctrl, u8 channel, u8 set);
+CHANNEL_DEFAULTS* inpGetChannelDefaults(u8 midi, u8 midiSet);
+void inpResetChannelDefaults(u8 midi, u8 midiSet);
+void inpAddCtrl(CTRL_DEST* dest, u8 ctrl, s32 scale, u8 comb, u32 isVar);
+void inpFXCopyCtrl(u8 ctrl, SYNTH_VOICE* dvoice, SYNTH_VOICE* svoice);
+void inpSetMidiLastNote(u8 midi, u8 midiSet, u8 key);
+u8 inpGetMidiLastNote(u8 midi, u8 midiSet);
+void inpSetMidiPortState(u8 midi, u8 midiSet, u8 state);
+u8 inpGetMidiPortState(u8 midi, u8 midiSet);
+u16 inpGetVolume(SYNTH_VOICE* svoice);
+u16 inpGetPanning(SYNTH_VOICE* svoice);
+u16 inpGetSurPanning(SYNTH_VOICE* svoice);
+u16 inpGetPitchBend(SYNTH_VOICE* svoice);
+u16 inpGetDoppler(SYNTH_VOICE* svoice);
+u16 inpGetModulation(SYNTH_VOICE* svoice);
+u16 inpGetPedal(SYNTH_VOICE* svoice);
+u16 inpGetPortamento(SYNTH_VOICE* svoice);
+u16 inpGetPreAuxA(SYNTH_VOICE* svoice);
+u16 inpGetReverb(SYNTH_VOICE* svoice);
+u16 inpGetPreAuxB(SYNTH_VOICE* svoice);
+u16 inpGetPostAuxB(SYNTH_VOICE* svoice);
+u16 inpGetTremolo(SYNTH_VOICE* svoice);
+u16 inpGetAuxA(u8 studio, u8 index, u8 midi, u8 midiSet);
+u16 inpGetAuxB(u8 studio, u8 index, u8 midi, u8 midiSet);
+void inpInit(SYNTH_VOICE* svoice);
+u8 inpTranslateExCtrl(u8 ctrl);
+u16 inpGetExCtrl(SYNTH_VOICE* svoice, u8 ctrl);
+void inpSetExCtrl(SYNTH_VOICE* svoice, u8 ctrl, s16 v);
+extern u8 synthIdleWaitActive;
 
-s32 HwInit(u32* frq, u16 numVoices, u32 flags);
-void HwExit(void);
-void DataInitStack(void);
+s32 hwInit(u32* frq, u16 numVoices, u32 flags);
+void hwExit(void);
+void dataInitStack(void);
 
 // Pool data of a sound group (macros, curves, keymaps, layers), found by s_data.c and consumed by synthdata.c.
 typedef struct MusyxLayer {
@@ -677,47 +677,47 @@ typedef struct MusyxPoolData {
     u32 layerOffset;
 } MusyxPoolData;
 
-void* SndBSearch(void* key, void* base, s32 count, u32 size, s32 (*cmp)(void* key, void* elem));
+void* sndBSearch(void* key, void* base, s32 count, u32 size, s32 (*cmp)(void* key, void* elem));
 
 // synthdata.c
-s32 DataInsertMacro(u16 id, void* data);
-s32 DataRemoveMacro(u16 id);
-s32 DataInsertKeymap(u16 id, void* data);
-s32 DataRemoveKeymap(u16 id);
-s32 DataInsertLayer(u16 id, void* data, u16 count);
-s32 DataRemoveLayer(u16 id);
-s32 DataInsertCurve(u16 id, void* data);
-s32 DataRemoveCurve(u16 id);
-s32 DataAddSampleReference(u16 id);
-s32 DataRemoveSampleReference(u16 id);
+s32 dataInsertMacro(u16 id, void* data);
+s32 dataRemoveMacro(u16 id);
+s32 dataInsertKeymap(u16 id, void* data);
+s32 dataRemoveKeymap(u16 id);
+s32 dataInsertLayer(u16 id, void* data, u16 count);
+s32 dataRemoveLayer(u16 id);
+s32 dataInsertCurve(u16 id, void* data);
+s32 dataRemoveCurve(u16 id);
+s32 dataAddSampleReference(u16 id);
+s32 dataRemoveSampleReference(u16 id);
 struct SDIR_DATA;
-u32 DataInsertSDir(struct SDIR_DATA* sdir, void* smp_data);
-s32 DataInsertFX(u16 gid, struct FX_TAB* fx, u16 num);
-s32 DataRemoveFX(u16 gid);
+u32 dataInsertSDir(struct SDIR_DATA* sdir, void* smp_data);
+s32 dataInsertFX(u16 gid, struct FX_TAB* fx, u16 num);
+s32 dataRemoveFX(u16 gid);
 
 // seq.c, synth.c, snd3d.c, hardware.c
 struct PAGE;
 struct MIDISETUP;
 struct SND_PLAYPARA;
-u32 SeqStartPlay(struct PAGE* norm, struct PAGE* drum, struct MIDISETUP* midiSetup, u32* song, struct SND_PLAYPARA* para,
+u32 seqStartPlay(struct PAGE* norm, struct PAGE* drum, struct MIDISETUP* midiSetup, u32* song, struct SND_PLAYPARA* para,
                  u8 studio, u16 sgid);
-void SeqKillInstancesByGroupID(u16 gid);
-void SynthKillVoicesByMacroReferences(u16* ref);
-void* HwTransAddr(void* samples);
-void HwSyncSampleMem(void);
+void seqKillInstancesByGroupID(u16 gid);
+void synthKillVoicesByMacroReferences(u16* ref);
+void* hwTransAddr(void* samples);
+void hwSyncSampleMem(void);
 
 // s_data.c
-u32 SeqPlaySong(u16 sgid, u16 sid, void* arrfile, struct SND_PLAYPARA* para, u8 irq_call, u8 studio);
-void DataInit(u32 smpBase, u32 smpLength);
-void DataExit(void);
-void SeqInit(void);
-void SynthInit(u32 mixFrq, u32 numVoices);
-void SynthExit(void);
-void StreamInit(void);
-void S3dInit(void);
-void S3dExit(void);
+u32 seqPlaySong(u16 sgid, u16 sid, void* arrfile, struct SND_PLAYPARA* para, u8 irq_call, u8 studio);
+void dataInit(u32 smpBase, u32 smpLength);
+void dataExit(void);
+void seqInit(void);
+void synthInit(u32 mixFrq, u32 numVoices);
+void synthExit(void);
+void streamInit(void);
+void s3dInit(void);
+void s3dExit(void);
 
-u32 SynthGetTicksPerSecond(SYNTH_VOICE* svoice);
+u32 synthGetTicksPerSecond(SYNTH_VOICE* svoice);
 
 typedef struct SYNTH_ITD {
     u8 music;
@@ -736,79 +736,79 @@ typedef struct FX_TAB {
 } FX_TAB;
 
 // synth.c
-extern u8 SynthIsMono;
-extern u8 SynthHasSurround;
-extern SYNTH_ITD SynthITDDefault[4];
-extern u8 SynthAuxAMIDI[4];
-extern u8 SynthAuxAMIDISet[4];
-extern u8 SynthAuxBMIDI[4];
-extern u8 SynthAuxBMIDISet[4];
-SND_VOICEID SynthFXStart(u16 fid, u8 vol, u8 pan, u8 studio, u32 itd);
-u32 SynthFXSetCtrl(SND_VOICEID vid, u8 ctrl, u8 value);
-u32 SynthFXSetCtrl14(SND_VOICEID vid, u8 ctrl, u16 value);
-u32 SynthSendKeyOff(SND_VOICEID vid);
-u32 SynthStartSound(u16 id, u8 priority, u8 maxVoices, u8 key, u8 volume, u8 panning, u8 midi, u8 midiSet,
+extern u8 synthIsMono;
+extern u8 synthHasSurround;
+extern SYNTH_ITD synthITDDefault[4];
+extern u8 synthAuxAMIDI[4];
+extern u8 synthAuxAMIDISet[4];
+extern u8 synthAuxBMIDI[4];
+extern u8 synthAuxBMIDISet[4];
+SND_VOICEID synthFXStart(u16 fid, u8 vol, u8 pan, u8 studio, u32 itd);
+u32 synthFXSetCtrl(SND_VOICEID vid, u8 ctrl, u8 value);
+u32 synthFXSetCtrl14(SND_VOICEID vid, u8 ctrl, u16 value);
+u32 synthSendKeyOff(SND_VOICEID vid);
+u32 synthStartSound(u16 id, u8 priority, u8 maxVoices, u8 key, u8 volume, u8 panning, u8 midi, u8 midiSet,
                       u8 section, u16 step, u16 trackId, u8 vGroup, s16 priorityOffset, u8 studio, u32 itd);
-void SynthSetBpm(u32 bpm, u8 seqId, u8 secIndex);
-u32 SynthIsFadeOutActive(u8 vGroup);
-extern u8 SynthTrackVolume[64];
-void SynthActivateStudio(u8 studio, u32 isMaster, u32 type);
-void SynthDeactivateStudio(u8 studio);
-void SynthAddStudioInput(u8 studio, SND_STUDIO_INPUT* in_desc);
-void SynthRemoveStudioInput(u8 studio, SND_STUDIO_INPUT* in_desc);
-void SynthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
-void SynthSetMusicVolumeType(u8 vGroup, u8 type);
-void SynthKillAllVoices(u8 musiconly);
-s32 VoiceKillSound(u32 vid);
-u32 VidGetInternalId(u32 vid);
-void SeqKillAllInstances(void);
-void S3dKillAllEmitter(void);
-void S3dKillEmitterByFXID(FX_TAB* fxTab, u32 num);
-FX_TAB* DataGetFX(u16 fid);
+void synthSetBpm(u32 bpm, u8 seqId, u8 secIndex);
+u32 synthIsFadeOutActive(u8 vGroup);
+extern u8 synthTrackVolume[64];
+void synthActivateStudio(u8 studio, u32 isMaster, u32 type);
+void synthDeactivateStudio(u8 studio);
+void synthAddStudioInput(u8 studio, SND_STUDIO_INPUT* in_desc);
+void synthRemoveStudioInput(u8 studio, SND_STUDIO_INPUT* in_desc);
+void synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
+void synthSetMusicVolumeType(u8 vGroup, u8 type);
+void synthKillAllVoices(u8 musiconly);
+s32 voiceKillSound(u32 vid);
+u32 vidGetInternalId(u32 vid);
+void seqKillAllInstances(void);
+void s3dKillAllEmitter(void);
+void s3dKillEmitterByFXID(FX_TAB* fxTab, u32 num);
+FX_TAB* dataGetFX(u16 fid);
 
 // Defined in the .bss of another TU, probably synth.c: snd_synthapi.c addresses them without a pooled base.
-extern s32 SynthGlobalVariable[16];
-extern SND_AUX_CALLBACK SynthAuxACallback[4];
-extern void* SynthAuxAUser[4];
-extern SND_AUX_CALLBACK SynthAuxBCallback[4];
-extern void* SynthAuxBUser[4];
+extern s32 synthGlobalVariable[16];
+extern SND_AUX_CALLBACK synthAuxACallback[4];
+extern void* synthAuxAUser[4];
+extern SND_AUX_CALLBACK synthAuxBCallback[4];
+extern void* synthAuxBUser[4];
 
 // hardware.c, hw_dspctrl.c
-u32 HwGlobalActivity(void);
-u32 HwIsActive(u32 v);
-void HwOff(u32 v);
-void HwDisableHRTF(void);
-void HwActivateStudio(u8 studio, u32 isMaster, u32 type);
-void HwDeactivateStudio(u8 studio);
-u32 HwAddInput(u8 studio, SND_STUDIO_INPUT* in_desc);
-u32 HwRemoveInput(u8 studio, SND_STUDIO_INPUT* in_desc);
-void HwSetAuxProcessingCallbacks(u8 studio, SND_AUX_CALLBACK auxA, void* userA, SND_AUX_CALLBACK auxB, void* userB);
-void HwSetPriority(u32 v, u32 prio);
-void HwRelease(u32 v);
-void HwBreak(u32 v);
+u32 hwGlobalActivity(void);
+u32 hwIsActive(u32 v);
+void hwOff(u32 v);
+void hwDisableHRTF(void);
+void hwActivateStudio(u8 studio, u32 isMaster, u32 type);
+void hwDeactivateStudio(u8 studio);
+u32 hwAddInput(u8 studio, SND_STUDIO_INPUT* in_desc);
+u32 hwRemoveInput(u8 studio, SND_STUDIO_INPUT* in_desc);
+void hwSetAUXProcessingCallbacks(u8 studio, SND_AUX_CALLBACK auxA, void* userA, SND_AUX_CALLBACK auxB, void* userB);
+void hwSetPriority(u32 v, u32 prio);
+void hwRelease(u32 v);
+void hwBreak(u32 v);
 
 // synthmacros.c, stream.c
-void MacMakeInactive(SYNTH_VOICE* svoice, s32 newState);
-void StreamKill(u32 voice);
+void macMakeInactive(SYNTH_VOICE* svoice, s32 newState);
+void streamKill(u32 voice);
 
 // synthvoice.c
-void VidInit(void);
-VID_LIST* Get_vidlist(u32 vid);
-void VidRemoveVoiceReferences(SYNTH_VOICE* svoice);
-u32 VidMakeRoot(SYNTH_VOICE* svoice);
-u32 VidMakeNew(SYNTH_VOICE* svoice, u32 isMaster);
-void VoiceRemovePriority(SYNTH_VOICE* svoice);
-void VoiceSetPriority(SYNTH_VOICE* svoice, u8 prio);
-u32 VoiceAllocate(u8 priority, u8 maxVoices, u16 allocId, u8 fxFlag);
-void VoiceFree(SYNTH_VOICE* svoice);
-void SynthInitAllocationAids(void);
-u32 VoiceBlock(u8 prio);
-void VoiceUnblock(u32 voice);
-void VoiceKill(u32 vi);
-u32 VoiceIsLastStarted(SYNTH_VOICE* svoice);
-void VoiceSetLastStarted(SYNTH_VOICE* svoice);
-void VoiceResetLastStarted(SYNTH_VOICE* svoice);
-void VoiceInitLastStarted(void);
+void vidInit(void);
+VID_LIST* get_vidlist(u32 vid);
+void vidRemoveVoiceReferences(SYNTH_VOICE* svoice);
+u32 vidMakeRoot(SYNTH_VOICE* svoice);
+u32 vidMakeNew(SYNTH_VOICE* svoice, u32 isMaster);
+void voiceRemovePriority(SYNTH_VOICE* svoice);
+void voiceSetPriority(SYNTH_VOICE* svoice, u8 prio);
+u32 voiceAllocate(u8 priority, u8 maxVoices, u16 allocId, u8 fxFlag);
+void voiceFree(SYNTH_VOICE* svoice);
+void synthInitAllocationAids(void);
+u32 voiceBlock(u8 prio);
+void voiceUnblock(u32 voice);
+void voiceKill(u32 vi);
+u32 voiceIsLastStarted(SYNTH_VOICE* svoice);
+void voiceSetLastStarted(SYNTH_VOICE* svoice);
+void voiceResetLastStarted(SYNTH_VOICE* svoice);
+void voiceInitLastStarted(void);
 
 void* salMalloc(u32 size);
 void salFree(void* addr);

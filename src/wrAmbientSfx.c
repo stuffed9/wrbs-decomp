@@ -218,7 +218,7 @@ void LoadCourseSrmData(s32 course) {
                 AuxReverbStd.time = CourseSrmData->reverb[2];
                 AuxReverbStd.damping = CourseSrmData->reverb[3];
                 AuxReverbStd.preDelay = CourseSrmData->reverb[4];
-                SndAuxCallbackUpdateSettingsReverbSTD(&AuxReverbStd);
+                sndAuxCallbackUpdateSettingsReverbSTD(&AuxReverbStd);
             }
         } else {
             CourseSrmData = NULL;

@@ -632,7 +632,7 @@ static void UpdateLightning(void) {
                 u8 vol = (rand() & 0xF) + 0x70;
                 u16 pitch = (rand() & 0x1FF) + 0x1F00;
 
-                SndFXCtrl14(PlaySfx(0x31, vol, 0xFF), 0x84, pitch);
+                sndFXCtrl14(PlaySfx(0x31, vol, 0xFF), 0x84, pitch);
             }
             DomeFlashTimer[i] = CurWeatherParams->lightningIntervalPerLap[RaceContexts[0].currentLap] + (rand() & 0x7F);
             DomeFlashStep[i] = 0;
@@ -650,7 +650,7 @@ static void UpdateLightning(void) {
                 u8 vol = (rand() & 0xF) + 0x60;
                 u16 pitch = (rand() & 0x1FF) + 0x1F00;
 
-                SndFXCtrl14(PlaySfx(0x2F, vol, 0xFF), 0x84, pitch);
+                sndFXCtrl14(PlaySfx(0x2F, vol, 0xFF), 0x84, pitch);
             }
             LightningFlashIntensity = 0.5f + (rand() & 0xFF) / 1024.0f;
             LightningBoltAlpha = 0xFF;
@@ -671,7 +671,7 @@ static void UpdateLightning(void) {
         if (LightningStrikeAlpha == 0xFF) {
             u16 pitch = (rand() & 0x1FF) + 0x1F00;
 
-            SndFXCtrl14(PlaySfx(0x2F, 0x7F, 0xFF), 0x84, pitch);
+            sndFXCtrl14(PlaySfx(0x2F, 0x7F, 0xFF), 0x84, pitch);
         }
         LightningStrikeAlpha -= 0x10;
         if (LightningStrikeAlpha <= 0) {

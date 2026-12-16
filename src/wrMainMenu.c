@@ -7614,12 +7614,12 @@ void ExitAudioSettingsMenu(void) {
     AudioVisualizerFree();
     LoadSoundStateStack(3, 0);
     PlayMusicStream(MenuMusicTrackIdMaybe, -1, 0, 1);
-    if (AudioSettingsSoundModeVoice != -1 || SndFXCheck(AudioSettingsSoundModeVoice) != -1) {
-        SndFXKeyOff(AudioSettingsSoundModeVoice);
+    if (AudioSettingsSoundModeVoice != -1 || sndFXCheck(AudioSettingsSoundModeVoice) != -1) {
+        sndFXKeyOff(AudioSettingsSoundModeVoice);
         AudioSettingsSoundModeVoice = -1;
     }
-    if (AudioSettingsSfxVolVoice != -1 || SndFXCheck(AudioSettingsSfxVolVoice) != -1) {
-        SndFXKeyOff(AudioSettingsSfxVolVoice);
+    if (AudioSettingsSfxVolVoice != -1 || sndFXCheck(AudioSettingsSfxVolVoice) != -1) {
+        sndFXKeyOff(AudioSettingsSfxVolVoice);
         AudioSettingsSfxVolVoice = -1;
     }
     StopSoundQueueHeadEntry();
@@ -7758,8 +7758,8 @@ void AudioSettingsUpdate(void) {
                         SfxVolSetting = 0;
                         PlaySfx(203, 127, 64);
                     } else {
-                        if (AudioSettingsSfxVolVoice != -1 || SndFXCheck(AudioSettingsSfxVolVoice) != -1) {
-                            SndFXKeyOff(AudioSettingsSfxVolVoice);
+                        if (AudioSettingsSfxVolVoice != -1 || sndFXCheck(AudioSettingsSfxVolVoice) != -1) {
+                            sndFXKeyOff(AudioSettingsSfxVolVoice);
                             AudioSettingsSfxVolVoice = -1;
                         }
                         AudioSettingsSfxVolVoice = PlaySfx(175, 127, 64);
@@ -7767,20 +7767,20 @@ void AudioSettingsUpdate(void) {
                     break;
                 case 4:
                     if (SoundMode > 0) {
-                        if (AudioSettingsSoundModeVoice != -1 || SndFXCheck(AudioSettingsSoundModeVoice) != -1) {
-                            SndFXKeyOff(AudioSettingsSoundModeVoice);
+                        if (AudioSettingsSoundModeVoice != -1 || sndFXCheck(AudioSettingsSoundModeVoice) != -1) {
+                            sndFXKeyOff(AudioSettingsSoundModeVoice);
                             AudioSettingsSoundModeVoice = -1;
                         }
                         SetSoundOutputMode(SoundMode - 1 + 127);
-                        SndWriteFlag(0, SoundMode);
+                        sndWriteFlag(0, SoundMode);
                         AudioSettingsSoundModeVoice = PlaySfx(197, 127, 255);
                     } else {
-                        if (AudioSettingsSoundModeVoice != -1 || SndFXCheck(AudioSettingsSoundModeVoice) != -1) {
-                            SndFXKeyOff(AudioSettingsSoundModeVoice);
+                        if (AudioSettingsSoundModeVoice != -1 || sndFXCheck(AudioSettingsSoundModeVoice) != -1) {
+                            sndFXKeyOff(AudioSettingsSoundModeVoice);
                             AudioSettingsSoundModeVoice = -1;
                         }
                         SetSoundOutputMode(129);
-                        SndWriteFlag(0, SoundMode);
+                        sndWriteFlag(0, SoundMode);
                         AudioSettingsSoundModeVoice = PlaySfx(197, 127, 255);
                     }
                     break;
@@ -7822,8 +7822,8 @@ void AudioSettingsUpdate(void) {
                         SfxVolSetting = 127;
                         PlaySfx(203, 127, 64);
                     } else {
-                        if (AudioSettingsSfxVolVoice != -1 || SndFXCheck(AudioSettingsSfxVolVoice) != -1) {
-                            SndFXKeyOff(AudioSettingsSfxVolVoice);
+                        if (AudioSettingsSfxVolVoice != -1 || sndFXCheck(AudioSettingsSfxVolVoice) != -1) {
+                            sndFXKeyOff(AudioSettingsSfxVolVoice);
                             AudioSettingsSfxVolVoice = -1;
                         }
                         AudioSettingsSfxVolVoice = PlaySfx(175, 127, 64);
@@ -7831,20 +7831,20 @@ void AudioSettingsUpdate(void) {
                     break;
                 case 4:
                     if (SoundMode < 2) {
-                        if (AudioSettingsSoundModeVoice != -1 || SndFXCheck(AudioSettingsSoundModeVoice) != -1) {
-                            SndFXKeyOff(AudioSettingsSoundModeVoice);
+                        if (AudioSettingsSoundModeVoice != -1 || sndFXCheck(AudioSettingsSoundModeVoice) != -1) {
+                            sndFXKeyOff(AudioSettingsSoundModeVoice);
                             AudioSettingsSoundModeVoice = -1;
                         }
                         SetSoundOutputMode(SoundMode + 1 + 127);
-                        SndWriteFlag(0, SoundMode);
+                        sndWriteFlag(0, SoundMode);
                         AudioSettingsSoundModeVoice = PlaySfx(197, 127, 255);
                     } else {
-                        if (AudioSettingsSoundModeVoice != -1 || SndFXCheck(AudioSettingsSoundModeVoice) != -1) {
-                            SndFXKeyOff(AudioSettingsSoundModeVoice);
+                        if (AudioSettingsSoundModeVoice != -1 || sndFXCheck(AudioSettingsSoundModeVoice) != -1) {
+                            sndFXKeyOff(AudioSettingsSoundModeVoice);
                             AudioSettingsSoundModeVoice = -1;
                         }
                         SetSoundOutputMode(127);
-                        SndWriteFlag(0, SoundMode);
+                        sndWriteFlag(0, SoundMode);
                         AudioSettingsSoundModeVoice = PlaySfx(197, 127, 255);
                     }
                     break;

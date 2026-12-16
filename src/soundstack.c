@@ -226,7 +226,7 @@ void PushAsyncLoadedSoundGroup(PendingSoundGroup* pending) {
     memcpy(SoundStack[idx]->project, data + file->projectOffset, file->projectSize);
     sampDir = SoundStack[idx]->sampDir = OSAllocFromHeap(SoundHeap, file->sampDirSize);
     memcpy(SoundStack[idx]->sampDir, data + file->sampDirOffset, file->sampDirSize);
-    SndPushGroup(project, SoundStack[idx]->groupId, samples, sampDir, pool);
+    sndPushGroup(project, SoundStack[idx]->groupId, samples, sampDir, pool);
     OSFreeToHeap(__OSCurrHeap, local.data);
 }
 
@@ -303,20 +303,20 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
         ResetSoundQueue();
     }
     RaceMusicTrack = -1;
-    SndVolume(0x7F, 0, 0xFE);
+    sndVolume(0x7F, 0, 0xFE);
     if (NextGameState == 8 || NextGameState == 2) {
-        SndVolume(0, 0, 4);
-        SndMasterVolume(0, 0x1F4, 1, 0);
+        sndVolume(0, 0, 4);
+        sndMasterVolume(0, 0x1F4, 1, 0);
     } else {
-        SndVolume(0x7F, 0, 4);
-        SndMasterVolume(MusicVolSetting, 0x1F4, 1, 0);
+        sndVolume(0x7F, 0, 4);
+        sndMasterVolume(MusicVolSetting, 0x1F4, 1, 0);
     }
     if ((kind == 7 && (!(arg & 0xFFFF0000) || ((GameKind.kind == 7 || (u16)(GameKind.kind - 4) <= 1) && NextGameState != 9))) ||
         (kind == 6 && NextGameState != 4)) {
         SetActiveVolSettingPtr(&SfxVolSetting);
     } else {
         if (OpeningStartSfx == 0xFFFFFFFF) {
-            SndSilence();
+            sndSilence();
         }
         SetActiveVolSettingPtr(&MusicVolSetting);
     }
@@ -456,8 +456,8 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
         }
         if (i != SoundStackDepth || SoundStackDepth != count) {
             if (async == 0) {
-                SndSilence();
-                while (SndIsIdle() == 0) {
+                sndSilence();
+                while (sndIsIdle() == 0) {
                 }
             }
             needFreeBank = 1;
@@ -469,7 +469,7 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
             FreeSongBank();
         }
         for (j = SoundStackDepth - 1; j >= i; j--) {
-            SndPopGroup();
+            sndPopGroup();
             if (SoundStack[j] != NULL) {
                 if (SoundStack[j]->pool != NULL) {
                     OSFreeToHeap(SoundHeap, SoundStack[j]->pool);
@@ -534,7 +534,7 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
                         SoundStack[group]->pool = NULL;
                     }
                 }
-                SndPushGroup(project, SoundStack[group]->groupId, samples, sampDir, pool);
+                sndPushGroup(project, SoundStack[group]->groupId, samples, sampDir, pool);
             }
         }
         if (async == 0 && file != NULL) {
@@ -551,7 +551,7 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
     if (state == 4) {
         s32 stream = (u32)arg >> 16;
 
-        SndSilence();
+        sndSilence();
         StopSongSeqs();
         FadeOutMusic(0);
         if (stream != 0) {

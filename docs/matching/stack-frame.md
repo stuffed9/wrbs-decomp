@@ -120,7 +120,7 @@ Used scalars of 4 bytes or less get a register and no slot; unused locals, struc
 ## Parameters
 
 - **Unused parameters get a slot**, like unused locals.
-  Seen here: SalInitDsp was 8 bytes short as `u32 SalInitDsp(void)` and matched with a `PAD_STACK(8)`; its caller HwInit passes it `flags` in `r3`, and `u32 SalInitDsp(u32 flags)` with the parameter unused matched without the pad.
+  Seen here: salInitDsp was 8 bytes short as `u32 salInitDsp(void)` and matched with a `PAD_STACK(8)`; its caller hwInit passes it `flags` in `r3`, and `u32 salInitDsp(u32 flags)` with the parameter unused matched without the pad.
   So before a `PAD_STACK` in a function with no parameters, check the callers' `r3`..`r10` for an argument it ignores.
 - **The parameters' slots are the lowest of the locals, under the optimizer's dead temps, so a parameter too many pushes those temps and every slot over them up a word.**
   The caller's argument registers can hold a value by chance: a constant that the caller loaded into `f1` for its own arithmetic is still there at the `bl`, and passing it as an argument gives the caller the same code.

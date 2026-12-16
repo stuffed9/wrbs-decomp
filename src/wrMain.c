@@ -808,8 +808,8 @@ void HandleDiscError(void) {
                     ResumeRumbleAfterPause();
                 }
                 if (paused) {
-                    SndMasterVolume(MusicVolSetting, 0, 1, 0);
-                    SndMasterVolume(127, 0, 0, 1);
+                    sndMasterVolume(MusicVolSetting, 0, 1, 0);
+                    sndMasterVolume(127, 0, 0, 1);
                 }
                 if (shownStatus != 0 && NextGameState == INTRO_MOVIE_STATE) {
                     PadStatus[0].button |= PAD_BUTTON_A;
@@ -820,7 +820,7 @@ void HandleDiscError(void) {
         PauseGame();
         if (!paused) {
             paused = TRUE;
-            SndMasterVolume(0, 0, 1, 1);
+            sndMasterVolume(0, 0, 1, 1);
         }
         DiscErrorColors[0].r = DiscErrorColors[0].g = DiscErrorColors[0].b = DiscErrorColors[0].a = 255.0f * fade / 60;
         DiscErrorColors[1].r = DiscErrorColors[1].g = DiscErrorColors[1].b = 64.0f * fade / 60;

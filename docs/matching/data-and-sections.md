@@ -32,7 +32,7 @@ Check our order with `powerpc-eabi-nm -n` on the `.o`, and the original's with `
   Declaring globals in another order changes nothing; only the first use does, even in a `static` function that nothing calls.
   Seen here: wrRaceLogic's pool starts with `PendingTurboMeterGain`, which the first function doesn't use; a `static` function that clears it, put before that function, gave the original's order (probably a function that the linker stripped).
   Until all the functions are written, a placeholder function that touches the globals in the original's order keeps the offsets right (wave.c's `PoolOrderPlaceholder`).
-  Seen here: the last 0x120 bytes of wrReplay's `.bss` are UpdateCameraMode16's and UpdateCameraMode17's `static Vec x[4]`s; `SalBuildCommandList`'s `static DSPvoice* voices[64]` follows `DspStudio` only as a function-local static (musyx/hw_dspctrl.c, 37 to 0).
+  Seen here: the last 0x120 bytes of wrReplay's `.bss` are UpdateCameraMode16's and UpdateCameraMode17's `static Vec x[4]`s; `salBuildCommandList`'s `static DSPvoice* voices[64]` follows `dspStudio` only as a function-local static (musyx/hw_dspctrl.c, 37 to 0).
   TODO: older notes recorded "declaration order" for wrPad's four `.bss` arrays, and two of wrRace's `.bss` arrays swapped against declaration order; first use or the unused-globals rule may explain each, but that was not checked.
 - **Uninitialized data in C, not pooled (`.sbss`): statics first, in declaration order, then function-local statics, then all the globals in reverse declaration order, used or not.**
   Here the first use changes nothing (GC/1.2.5 test files: globals `A` to `E` used in the order `D, B, A, C` gave `E, D, C, B, A`; the same as arrays in `.bss` gave `D, B, A, C, E`).

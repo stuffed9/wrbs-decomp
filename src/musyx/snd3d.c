@@ -7,7 +7,7 @@ extern "C" {
 // 3D emitters, listeners, rooms and doors.
 // Follows the AxioDL MusyX snd3d.c (via refs/pkmn-colosseum), but this version is older, like the SDK 1.5 header:
 // the listener has no volPosOff, the emitter no maxVoices, a start group has no numRunning,
-// there are 32 start groups instead of 64, and S3dInit takes no flags.
+// there are 32 start groups instead of 64, and s3dInit takes no flags.
 // The game doesn't use the 3D API (sndAddEmitter, sndAddListener, the rooms and doors...), so the linker stripped it.
 
 // The MSL sqrtf of MusyX's library build, as in snd_math.c.
@@ -25,14 +25,14 @@ static inline f32 sqrtf(f32 x) {
     return x;
 }
 
-static u8 S3dCallCnt;
-static SND_EMITTER* S3dEmitterRoot;
-static SND_LISTENER* S3dListenerRoot;
-static SND_ROOM* S3dRoomRoot;
-static SND_DOOR* S3dDoorRoot;
-static u32 Snd_used_studios;
-static u8 Snd_base_studio;
-static u8 Snd_max_studios;
+static u8 s3dCallCnt;
+static SND_EMITTER* s3dEmitterRoot;
+static SND_LISTENER* s3dListenerRoot;
+static SND_ROOM* s3dRoomRoot;
+static SND_DOOR* s3dDoorRoot;
+static u32 snd_used_studios;
+static u8 snd_base_studio;
+static u8 snd_max_studios;
 
 static void UpdateRoomDistances(void) {
     SND_ROOM* r;
@@ -41,14 +41,14 @@ static void UpdateRoomDistances(void) {
     u32 n;
     SND_FVECTOR d;
 
-    for (n = 0, li = S3dListenerRoot; li != NULL; li = li->next, ++n)
+    for (n = 0, li = s3dListenerRoot; li != NULL; li = li->next, ++n)
         ;
 
     if (n != 0) {
-        for (r = S3dRoomRoot; r != NULL; r = r->next) {
+        for (r = s3dRoomRoot; r != NULL; r = r->next) {
             if (r->studio != 0xFF) {
                 distance = 0.0f;
-                for (li = S3dListenerRoot; li != NULL; li = li->next) {
+                for (li = s3dListenerRoot; li != NULL; li = li->next) {
                     d.x = r->pos.x - li->pos.x;
                     d.y = r->pos.y - li->pos.y;
                     d.z = r->pos.z - li->pos.z;
@@ -77,14 +77,14 @@ static void CheckRoomStatus(void) {
 
     UpdateRoomDistances();
 
-    for (li_num = 0, li = S3dListenerRoot; li != NULL; li = li->next, ++li_num)
+    for (li_num = 0, li = s3dListenerRoot; li != NULL; li = li->next, ++li_num)
         ;
 
     if (li_num != 0) {
-        for (room = S3dRoomRoot; room != NULL; room = room->next) {
+        for (room = s3dRoomRoot; room != NULL; room = room->next) {
             if (room->studio == 0xFF) {
                 distance = 0.0f;
-                for (li = S3dListenerRoot; li != NULL; li = li->next) {
+                for (li = s3dListenerRoot; li != NULL; li = li->next) {
                     d.x = room->pos.x - li->pos.x;
                     d.y = room->pos.y - li->pos.y;
                     d.z = room->pos.z - li->pos.z;
@@ -94,28 +94,28 @@ static void CheckRoomStatus(void) {
                 distance = distance / li_num;
 
                 has_listener = FALSE;
-                for (li = S3dListenerRoot; li != NULL; li = li->next) {
+                for (li = s3dListenerRoot; li != NULL; li = li->next) {
                     if (li->room == room) {
                         has_listener = TRUE;
                         break;
                     }
                 }
 
-                mask = ~(-1 << Snd_max_studios);
+                mask = ~(-1 << snd_max_studios);
 
-                if (mask != (Snd_used_studios & mask)) {
-                    for (i = 0; i < Snd_max_studios; ++i) {
-                        if (!(Snd_used_studios & (1 << i))) {
+                if (mask != (snd_used_studios & mask)) {
+                    for (i = 0; i < snd_max_studios; ++i) {
+                        if (!(snd_used_studios & (1 << i))) {
                             break;
                         }
                     }
 
-                    Snd_used_studios |= (1 << i);
-                    room->studio = i + Snd_base_studio;
+                    snd_used_studios |= (1 << i);
+                    room->studio = i + snd_base_studio;
                 } else {
                     maxDis = -1.0f;
 
-                    for (r = S3dRoomRoot; r != NULL; r = r->next) {
+                    for (r = s3dRoomRoot; r != NULL; r = r->next) {
                         if (r->studio != 0xFF && maxDis < r->distance) {
                             maxDis = r->distance;
                             max_room = r;
@@ -123,9 +123,9 @@ static void CheckRoomStatus(void) {
                     }
 
                     if (has_listener || maxDis > distance) {
-                        for (em = S3dEmitterRoot; em != NULL; em = em->next) {
+                        for (em = s3dEmitterRoot; em != NULL; em = em->next) {
                             if (em->room == max_room) {
-                                SynthSendKeyOff(em->vid);
+                                synthSendKeyOff(em->vid);
                                 em->flags |= 0x80000;
                                 em->vid = -1;
                             }
@@ -135,7 +135,7 @@ static void CheckRoomStatus(void) {
                             max_room->deActivateReverb(max_room->studio);
                         }
 
-                        SynthDeactivateStudio(max_room->studio);
+                        synthDeactivateStudio(max_room->studio);
                         room->studio = max_room->studio;
                         max_room->studio = 0xFF;
                         max_room->flags = 0;
@@ -148,9 +148,9 @@ static void CheckRoomStatus(void) {
                 room->curMVol = has_listener ? 0x7F0000 : 0;
 
                 if (room->curMVol * (1.0f / 0x7F0000) >= 0.5) {
-                    SynthActivateStudio(room->studio, TRUE, 0);
+                    synthActivateStudio(room->studio, TRUE, 0);
                 } else {
-                    SynthActivateStudio(room->studio, FALSE, 0);
+                    synthActivateStudio(room->studio, FALSE, 0);
                 }
 
                 if (room->activateReverb != NULL) {
@@ -165,9 +165,9 @@ static void CheckRoomStatus(void) {
                     }
 
                     if (room->curMVol * (1.0f / 0x7F0000) >= 0.5) {
-                        SynthActivateStudio(room->studio, TRUE, 0);
+                        synthActivateStudio(room->studio, TRUE, 0);
                     } else {
-                        SynthActivateStudio(room->studio, FALSE, 0);
+                        synthActivateStudio(room->studio, FALSE, 0);
                     }
                 }
 
@@ -180,9 +180,9 @@ static void CheckRoomStatus(void) {
                     }
 
                     if (room->curMVol * (1.0f / 0x7F0000) >= 0.5) {
-                        SynthActivateStudio(room->studio, TRUE, 0);
+                        synthActivateStudio(room->studio, TRUE, 0);
                     } else {
-                        SynthActivateStudio(room->studio, FALSE, 0);
+                        synthActivateStudio(room->studio, FALSE, 0);
                     }
                 }
             }
@@ -204,16 +204,16 @@ static void CalcDoorParameters(SND_DOOR* door) {
 static void CheckDoorStatus(void) {
     SND_DOOR* door;
 
-    for (door = S3dDoorRoot; door != NULL; door = door->next) {
+    for (door = s3dDoorRoot; door != NULL; door = door->next) {
         if (!(door->flags & 0x80000000)) {
             if (door->a->studio != 0xFF && door->b->studio != 0xFF) {
                 CalcDoorParameters(door);
                 if (door->flags & SND_DOOR_B2A) {
                     door->input.srcStudio = door->b->studio;
-                    SynthAddStudioInput(door->a->studio, &door->input);
+                    synthAddStudioInput(door->a->studio, &door->input);
                 } else {
                     door->input.srcStudio = door->a->studio;
-                    SynthAddStudioInput(door->b->studio, &door->input);
+                    synthAddStudioInput(door->b->studio, &door->input);
                 }
 
                 door->flags |= 0x80000000;
@@ -221,7 +221,7 @@ static void CheckDoorStatus(void) {
         } else if (door->a->studio == 0xFF || door->b->studio == 0xFF) {
             if ((door->a->studio != 0xFF && door->a->studio == door->destStudio) ||
                 (door->b->studio != 0xFF && door->b->studio == door->destStudio)) {
-                SynthRemoveStudioInput(door->destStudio, &door->input);
+                synthRemoveStudioInput(door->destStudio, &door->input);
             }
 
             door->flags &= ~0x80000000;
@@ -253,14 +253,14 @@ typedef struct START_GROUP {
     RUN_LIST* running;
 } START_GROUP;
 
-// fabricated: an unknown 0x50-byte object comes before StartGroup in .bss, maybe from a stripped function.
+// fabricated: an unknown 0x50-byte object comes before startGroup in .bss, maybe from a stripped function.
 static u8 Unknown_80684CD8[0x50];
-static START_GROUP StartGroup[32];
-static u8 StartGroupNum;
-static START_LIST StartListNum[32];
-static u8 StartListNumnum;
-static RUN_LIST RunList[32];
-static u8 RunListNum;
+static START_GROUP startGroup[32];
+static u8 startGroupNum;
+static START_LIST startListNum[32];
+static u8 startListNumnum;
+static RUN_LIST runList[32];
+static u8 runListNum;
 
 // TODO: AddEmitter's static local in AxioDL, but AddEmitter was stripped, so this is a placeholder for it.
 static SND_EMITTER tmp_em;
@@ -284,7 +284,7 @@ static void CalcEmitter(SND_EMITTER* em, f32* vol, f32* doppler, f32* xPan, f32*
 
     pan.x = pan.y = pan.z = 0.0f;
 
-    for (n = 0, li = S3dListenerRoot; li != NULL; li = li->next, ++n) {
+    for (n = 0, li = s3dListenerRoot; li != NULL; li = li->next, ++n) {
         d.x = em->pos.x - li->pos.x;
         d.y = em->pos.y - li->pos.y;
         d.z = em->pos.z - li->pos.z;
@@ -329,7 +329,7 @@ static void CalcEmitter(SND_EMITTER* em, f32* vol, f32* doppler, f32* xPan, f32*
             }
 
             if (distance != 0.0f) {
-                SalApplyMatrix(&li->mat, &em->pos, &p);
+                salApplyMatrix(&li->mat, &em->pos, &p);
 
                 if (p.z <= 0.0f) {
                     pan.z += -li->surroundDisFront < p.z ? -p.z / li->surroundDisFront : 1.0f;
@@ -338,7 +338,7 @@ static void CalcEmitter(SND_EMITTER* em, f32* vol, f32* doppler, f32* xPan, f32*
                 }
 
                 if (p.x != 0.0f || p.y != 0.0f || p.z != 0.0f) {
-                    SalNormalizeVector(&p);
+                    salNormalizeVector(&p);
                 }
 
                 pan.x += p.x;
@@ -375,22 +375,22 @@ static void SetFXParameters(SND_EMITTER* em, f32 vol, f32 xPan, f32 yPan, f32 zP
 
     vid = em->vid;
     if (em->flags & 0x100000) {
-        SynthFXSetCtrl(vid, 7, clip127(em->fade * vol * 127.0f));
+        synthFXSetCtrl(vid, 7, clip127(em->fade * vol * 127.0f));
     } else {
-        SynthFXSetCtrl(vid, 7, clip127(vol * 127.0f));
+        synthFXSetCtrl(vid, 7, clip127(vol * 127.0f));
     }
 
-    SynthFXSetCtrl(vid, 10, clip127((1.0f + xPan) * 64.0f));
-    SynthFXSetCtrl(vid, 131, clip127((1.0f - zPan) * 64.0f));
-    SynthFXSetCtrl14(vid, 132, clip3FFF(doppler * 8192.0f));
+    synthFXSetCtrl(vid, 10, clip127((1.0f + xPan) * 64.0f));
+    synthFXSetCtrl(vid, 131, clip127((1.0f - zPan) * 64.0f));
+    synthFXSetCtrl14(vid, 132, clip3FFF(doppler * 8192.0f));
 
     if (em->paraInfo != NULL) {
         pPtr = em->paraInfo->paraArray;
         for (i = 0; i < em->paraInfo->numPara; ++pPtr, ++i) {
             if (pPtr->ctrl < 0x40 || pPtr->ctrl == 0x80 || pPtr->ctrl == 0x84) {
-                SynthFXSetCtrl14(vid, pPtr->ctrl, pPtr->paraData.value14);
+                synthFXSetCtrl14(vid, pPtr->ctrl, pPtr->paraData.value14);
             } else {
-                SynthFXSetCtrl(vid, pPtr->ctrl, pPtr->paraData.value7);
+                synthFXSetCtrl(vid, pPtr->ctrl, pPtr->paraData.value7);
             }
         }
     }
@@ -404,47 +404,47 @@ static void EmitterShutdown(SND_EMITTER* em) {
     if (em->prev != NULL) {
         em->prev->next = em->next;
     } else {
-        S3dEmitterRoot = em->next;
+        s3dEmitterRoot = em->next;
     }
 
     em->flags &= 0xFFFF;
     if (em->vid != -1) {
-        SynthSendKeyOff(em->vid);
+        synthSendKeyOff(em->vid);
     }
 }
 
-u32 SndRemoveEmitter(SND_EMITTER* em) {
-    if (SndActive) {
-        HwDisableIrq();
+u32 sndRemoveEmitter(SND_EMITTER* em) {
+    if (sndActive) {
+        hwDisableIrq();
         if (em->flags & 0x10000) {
             EmitterShutdown(em);
         }
-        HwEnableIrq();
+        hwEnableIrq();
         return TRUE;
     }
     return FALSE;
 }
 
-void S3dKillAllEmitter(void) {
+void s3dKillAllEmitter(void) {
     SND_EMITTER* em;
     SND_EMITTER* nem;
 
-    for (em = S3dEmitterRoot; em != NULL; em = nem) {
+    for (em = s3dEmitterRoot; em != NULL; em = nem) {
         nem = em->next;
-        SndRemoveEmitter(em);
+        sndRemoveEmitter(em);
     }
 }
 
-void S3dKillEmitterByFXID(FX_TAB* fxTab, u32 num) {
+void s3dKillEmitterByFXID(FX_TAB* fxTab, u32 num) {
     SND_EMITTER* em;
     SND_EMITTER* nem;
     u32 i;
 
-    for (em = S3dEmitterRoot; em != NULL; em = nem) {
+    for (em = s3dEmitterRoot; em != NULL; em = nem) {
         nem = em->next;
         for (i = 0; i < num; ++i) {
             if (em->fxid == fxTab[i].id) {
-                SndRemoveEmitter(em);
+                sndRemoveEmitter(em);
                 break;
             }
         }
@@ -452,9 +452,9 @@ void S3dKillEmitterByFXID(FX_TAB* fxTab, u32 num) {
 }
 
 static void ClearStartList(void) {
-    StartGroupNum = 0;
-    StartListNumnum = 0;
-    RunListNum = 0;
+    startGroupNum = 0;
+    startListNumnum = 0;
+    runListNum = 0;
 }
 
 static void AddRunningEmitter(SND_EMITTER* em, f32 vol) {
@@ -462,21 +462,21 @@ static void AddRunningEmitter(SND_EMITTER* em, f32 vol) {
     RUN_LIST* rl;
     RUN_LIST* lrl;
 
-    for (i = 0; i < StartGroupNum; ++i) {
-        if (em->group == StartGroup[i].id) {
+    for (i = 0; i < startGroupNum; ++i) {
+        if (em->group == startGroup[i].id) {
             break;
         }
     }
 
-    if (i == StartGroupNum) {
-        StartGroup[i].list = NULL;
-        StartGroup[i].running = NULL;
-        StartGroup[i].id = em->group;
-        ++StartGroupNum;
+    if (i == startGroupNum) {
+        startGroup[i].list = NULL;
+        startGroup[i].running = NULL;
+        startGroup[i].id = em->group;
+        ++startGroupNum;
     }
 
     lrl = NULL;
-    for (rl = StartGroup[i].running; rl != NULL; rl = rl->next) {
+    for (rl = startGroup[i].running; rl != NULL; rl = rl->next) {
         if (rl->vol > vol) {
             break;
         }
@@ -484,60 +484,60 @@ static void AddRunningEmitter(SND_EMITTER* em, f32 vol) {
     }
 
     if (lrl == NULL) {
-        StartGroup[i].running = &RunList[RunListNum];
+        startGroup[i].running = &runList[runListNum];
     } else {
-        lrl->next = &RunList[RunListNum];
+        lrl->next = &runList[runListNum];
     }
 
-    RunList[RunListNum].next = rl;
-    RunList[RunListNum].em = em;
-    RunList[RunListNum++].vol = vol;
+    runList[runListNum].next = rl;
+    runList[runListNum].em = em;
+    runList[runListNum++].vol = vol;
 }
 
 static u32 AddStartingEmitter(SND_EMITTER* em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 pitch) {
     s32 i;
     START_LIST* sl;
 
-    for (i = 0; i < StartGroupNum; ++i) {
-        if (em->group == StartGroup[i].id) {
+    for (i = 0; i < startGroupNum; ++i) {
+        if (em->group == startGroup[i].id) {
             break;
         }
     }
 
-    if (i == StartGroupNum) {
-        if (StartGroupNum == 32) {
+    if (i == startGroupNum) {
+        if (startGroupNum == 32) {
             return FALSE;
         }
 
-        StartGroup[i].list = NULL;
-        StartGroup[i].running = NULL;
-        StartGroup[i].id = em->group;
-        ++StartGroupNum;
+        startGroup[i].list = NULL;
+        startGroup[i].running = NULL;
+        startGroup[i].id = em->group;
+        ++startGroupNum;
     }
 
-    if (StartListNumnum == 32) {
+    if (startListNumnum == 32) {
         return FALSE;
     }
 
-    if ((sl = StartGroup[i].list) != NULL) {
+    if ((sl = startGroup[i].list) != NULL) {
         for (; sl->next != NULL; sl = sl->next) {
             if (sl->vol < vol) {
                 break;
             }
         }
-        StartListNum[StartListNumnum].next = sl->next;
-        sl->next = &StartListNum[StartListNumnum];
+        startListNum[startListNumnum].next = sl->next;
+        sl->next = &startListNum[startListNumnum];
     } else {
-        StartListNum[StartListNumnum].next = StartGroup[i].list;
-        StartGroup[i].list = &StartListNum[StartListNumnum];
+        startListNum[startListNumnum].next = startGroup[i].list;
+        startGroup[i].list = &startListNum[startListNumnum];
     }
 
-    StartListNum[StartListNumnum].em = em;
-    StartListNum[StartListNumnum].pitch = pitch;
-    StartListNum[StartListNumnum].xPan = xPan;
-    StartListNum[StartListNumnum].yPan = yPan;
-    StartListNum[StartListNumnum].zPan = zPan;
-    StartListNum[StartListNumnum++].vol = vol;
+    startListNum[startListNumnum].em = em;
+    startListNum[startListNumnum].pitch = pitch;
+    startListNum[startListNumnum].xPan = xPan;
+    startListNum[startListNumnum].yPan = yPan;
+    startListNum[startListNumnum].zPan = zPan;
+    startListNum[startListNumnum++].vol = vol;
 
     return TRUE;
 }
@@ -548,10 +548,10 @@ static void StartContinousEmitters(void) {
     SND_EMITTER* em;
     f32 dv;
 
-    for (i = 0; i < StartGroupNum; ++i) {
-        for (sl = StartGroup[i].list; sl != NULL; sl = sl->next) {
-            if (StartGroup[i].running != NULL) {
-                dv = sl->vol - StartGroup[i].running->vol;
+    for (i = 0; i < startGroupNum; ++i) {
+        for (sl = startGroup[i].list; sl != NULL; sl = sl->next) {
+            if (startGroup[i].running != NULL) {
+                dv = sl->vol - startGroup[i].running->vol;
                 if (dv <= 0.08f) {
                     continue;
                 } else if (dv <= 0.15f) {
@@ -567,7 +567,7 @@ static void StartContinousEmitters(void) {
             if (em->room != NULL && em->room->studio == 0xFF) {
                 goto failed;
             }
-            if ((em->vid = SynthFXStart(em->fxid, 127, 64, em->room != NULL ? em->room->studio : em->studio,
+            if ((em->vid = synthFXStart(em->fxid, 127, 64, em->room != NULL ? em->room->studio : em->studio,
                                         (em->flags & SND_EMITTER_ITD) != 0)) == -1) {
             failed:
                 if (!(em->flags & SND_EMITTER_RESTARTABLE)) {
@@ -583,15 +583,15 @@ static void StartContinousEmitters(void) {
                 }
                 SetFXParameters(em, sl->vol, sl->xPan, sl->yPan, sl->zPan, sl->pitch);
                 em->flags &= ~0x20000;
-                if (StartGroup[i].running != NULL) {
-                    StartGroup[i].running = StartGroup[i].running->next;
+                if (startGroup[i].running != NULL) {
+                    startGroup[i].running = startGroup[i].running->next;
                 }
             }
         }
     }
 }
 
-void S3dHandle(void) {
+void s3dHandle(void) {
     SND_EMITTER* em;
     SND_EMITTER* nem;
     f32 vol;
@@ -600,15 +600,15 @@ void S3dHandle(void) {
     f32 zPan;
     f32 pitch;
 
-    if (S3dCallCnt != 0) {
-        --S3dCallCnt;
+    if (s3dCallCnt != 0) {
+        --s3dCallCnt;
         return;
     }
 
-    S3dCallCnt = 3;
+    s3dCallCnt = 3;
     ClearStartList();
 
-    for (em = S3dEmitterRoot; em != NULL; em = nem) {
+    for (em = s3dEmitterRoot; em != NULL; em = nem) {
         nem = em->next;
         if (em->flags & 0x40000) {
             EmitterShutdown(em);
@@ -632,7 +632,7 @@ void S3dHandle(void) {
                         continue;
                     }
                 } else if (em->room == NULL || em->room->studio != 0xFF) {
-                    if ((em->vid = SynthFXStart(em->fxid, 127, 64, em->room != NULL ? em->room->studio : em->studio,
+                    if ((em->vid = synthFXStart(em->fxid, 127, 64, em->room != NULL ? em->room->studio : em->studio,
                                                 (em->flags & SND_EMITTER_ITD) != 0)) == -1) {
                     failed:
                         if (!(em->flags & SND_EMITTER_RESTARTABLE)) {
@@ -645,7 +645,7 @@ void S3dHandle(void) {
                 } else {
                     goto failed;
                 }
-            } else if ((em->vid = SndFXCheck(em->vid)) == -1) {
+            } else if ((em->vid = sndFXCheck(em->vid)) == -1) {
                 if (em->flags & SND_EMITTER_RESTARTABLE) {
                     em->flags |= 0x20000;
                 } else {
@@ -660,7 +660,7 @@ void S3dHandle(void) {
                 }
 
                 if (vol == 0.0f && (em->flags & SND_EMITTER_PAUSABLE)) {
-                    SynthSendKeyOff(em->vid);
+                    synthSendKeyOff(em->vid);
                     em->vid = -1;
                     if (em->flags & SND_EMITTER_RESTARTABLE) {
                         em->flags |= 0x80000;
@@ -689,18 +689,18 @@ void S3dHandle(void) {
     CheckDoorStatus();
 }
 
-void S3dInit(void) {
-    S3dEmitterRoot = NULL;
-    S3dListenerRoot = NULL;
-    S3dRoomRoot = NULL;
-    S3dDoorRoot = NULL;
-    Snd_used_studios = 0;
-    Snd_base_studio = 1;
-    Snd_max_studios = 3;
-    S3dCallCnt = 0;
+void s3dInit(void) {
+    s3dEmitterRoot = NULL;
+    s3dListenerRoot = NULL;
+    s3dRoomRoot = NULL;
+    s3dDoorRoot = NULL;
+    snd_used_studios = 0;
+    snd_base_studio = 1;
+    snd_max_studios = 3;
+    s3dCallCnt = 0;
 }
 
-void S3dExit(void) {
+void s3dExit(void) {
 }
 
 #ifdef __cplusplus

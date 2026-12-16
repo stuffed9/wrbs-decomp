@@ -3083,7 +3083,7 @@ void UpdateStartCountdown(void) {
     if (RaceControlModeMaybe == 1 || RaceControlModeMaybe == 2) {
         if (StartCountdownFramesLeftMaybe == StartCountdownFramesPerStep * 4 && GameKind_80690fe6 == 0) {
             if (OpeningStartSfx != 0xFFFFFFFF) {
-                SndFXKeyOff(OpeningStartSfx);
+                sndFXKeyOff(OpeningStartSfx);
             }
             OpeningStartSfx = 0xFFFFFFFF;
         }
@@ -3103,9 +3103,9 @@ void UpdateStartCountdown(void) {
             QueueVoiceSfx(0x80000085, 0, 1, 0, 0, 5);
             if (NumHumanPlayers == 1 && GameKind_80690fe6 == 0) {
                 PlaySfx(193, 127, 255);
-                SndFXAssignVolGroup2FXId(0, 4);
+                sndFXAssignVolGroup2FXId(0, 4);
                 PlaySfx(0, 127, 64);
-                SndFXAssignVolGroup2FXId(0, 254);
+                sndFXAssignVolGroup2FXId(0, 254);
             }
         }
         if (StartCountdownPhase == 0) {

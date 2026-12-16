@@ -558,9 +558,9 @@ void InitTutorial(void) {
     GameStateAfterTransition = 15;
     TutorialMemCardChecked = 0;
     if (TutorialPhase == 0) {
-        SndVolume(0, 0, 4);
+        sndVolume(0, 0, 4);
     } else {
-        SndVolume(127, 0, 4);
+        sndVolume(127, 0, 4);
     }
     TutorialAllClearedPending = 0;
     TutorialStickHoldFrames = 0;
@@ -586,9 +586,9 @@ void UpdateRaceTutorial(void) {
         TutorialPhase = TutorialPhaseRequest;
         lbl_80691C7C = 0;
         if (TutorialPhase == 0) {
-            SndVolume(0, 0, 4);
+            sndVolume(0, 0, 4);
         } else {
-            SndVolume(127, 0, 4);
+            sndVolume(127, 0, 4);
         }
         switch (TutorialPhase) {
         case 0:
@@ -678,9 +678,9 @@ static void UpdateTutorialMenu(void) {
     if (TutorialLessonClearedTimer > 0) {
         TutorialLessonClearedTimer--;
         if (TutorialLessonClearedTimer == 2) {
-            SndFXAssignVolGroup2FXId(0x90, 0xFE);
+            sndFXAssignVolGroup2FXId(0x90, 0xFE);
             PlaySfx(0x90, 127, 64);
-            SndFXAssignVolGroup2FXId(0x90, 4);
+            sndFXAssignVolGroup2FXId(0x90, 4);
             if (TutorialAllClearedPending != 0) {
                 QueueVoiceSfx(0x39, 0, 0xFFFA, 38, 0, 4);
             }
@@ -750,7 +750,7 @@ static void UpdateTutorialMenu(void) {
             TransitionStateMaybe = 12;
             ScreenTransitionFlags = 0x40000000;
             GameStateAfterTransition = 4;
-            SndSilence();
+            sndSilence();
             ResetSoundQueue();
             PlaySfx(0x17, 127, 64);
             FadeOutMusic(15);
@@ -824,7 +824,7 @@ static void UpdateTutorialMenu(void) {
         TutorialCurrentLesson = lesson;
         if (((ButtonDownBitfield[0] & PAD_BUTTON_A) || TutorialReplayDemoFromPause != 0) && TutorialMoviePlaying == 0 &&
             TutorialMenuInputLock == 0) {
-            SndSilence();
+            sndSilence();
             ResetSoundQueue();
             if (TutorialReplayDemoFromPause == 0) {
                 PlaySfx(0x18, 127, 64);
@@ -845,12 +845,12 @@ static void UpdateTutorialMenu(void) {
             }
         } else if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && TutorialMenuInputLock == 0) {
             MovieFinished = 1;
-            SndSilence();
+            sndSilence();
             ResetSoundQueue();
             PlaySfx(0x18, 127, 64);
         } else if ((ButtonDownBitfield[0] & PAD_BUTTON_B) && TutorialMenuInputLock == 0) {
             if (TutorialMoviePlaying != 0) {
-                SndSilence();
+                sndSilence();
                 ResetSoundQueue();
                 StopTHPVideoAndFree();
                 TutorialMoviePlaying = 0;
@@ -883,7 +883,7 @@ static void UpdateTutorialMenu(void) {
         } else {
             PassiveTurboRechargeEnabled = 0;
         }
-        SndSilence();
+        sndSilence();
         ResetSoundQueue();
         if (TutorialLastMovieLesson >= 15) {
             QueueVoiceSfx(0x52, rand() % 3, 0xFFFD, 30, 0, 4);
@@ -893,9 +893,9 @@ static void UpdateTutorialMenu(void) {
     } else if (TutorialMoviePlaying != 0 && TutorialMovieSfxPlayed == 0 && TutorialCurrentLesson == 4 &&
                GetTHPMovieCurrentFrame() >= 316) {
         TutorialMovieSfxPlayed = 1;
-        SndFXAssignVolGroup2FXId(0x60, 0xFE);
+        sndFXAssignVolGroup2FXId(0x60, 0xFE);
         PlaySfx(0x60, 127, 64);
-        SndFXAssignVolGroup2FXId(0x60, 4);
+        sndFXAssignVolGroup2FXId(0x60, 4);
     }
 
     TutorialPrevStickX = PadStatus[0].stickX;
@@ -963,9 +963,9 @@ static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {
         if (AllTutorialLessonsCleared == 1 && (TutorialAllClearedPending == 0 || IsSoundQueueEmpty() == TRUE) && TutorialLessonClearedTimer == 0 &&
             TutorialMenuInputLock <= 10) {
             if (TutorialAllClearedPending == 1) {
-                SndFXAssignVolGroup2FXId(0xCC, 0xFE);
+                sndFXAssignVolGroup2FXId(0xCC, 0xFE);
                 PlaySfx(0xCC, 127, 64);
-                SndFXAssignVolGroup2FXId(0xCC, 4);
+                sndFXAssignVolGroup2FXId(0xCC, 4);
                 TutorialMenuScreen = 0;
                 TutorialMenuCursor[TutorialMenuScreen] = 2;
             }
@@ -1010,9 +1010,9 @@ static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {
         if (AllTutorialLessonsCleared == 1 && (TutorialAllClearedPending == 0 || IsSoundQueueEmpty() == TRUE) && TutorialLessonClearedTimer == 0 &&
             TutorialMenuInputLock <= 10) {
             if (TutorialAllClearedPending == 1) {
-                SndFXAssignVolGroup2FXId(0xCC, 0xFE);
+                sndFXAssignVolGroup2FXId(0xCC, 0xFE);
                 PlaySfx(0xCC, 127, 64);
-                SndFXAssignVolGroup2FXId(0xCC, 4);
+                sndFXAssignVolGroup2FXId(0xCC, 4);
             }
             TutorialAllClearedPending = 0;
             TutorialMenuSprites[7].flags = 0;
@@ -1555,11 +1555,11 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
     if (TutorialReturnToMenuTimer > 1) {
         TutorialReturnToMenuTimer--;
     } else if (TutorialReturnToMenuTimer == 1) {
-        SndVolume(0, 850, 4);
+        sndVolume(0, 850, 4);
         TutorialPhaseRequest = 0;
         TutorialReturnToMenuTimer = 0;
         TransitionStateMaybe = 12;
-        SndSilence();
+        sndSilence();
     }
 
     TutorialTrickHistory[TutorialTrickHistoryPos] = JetSkis[0].trickState;

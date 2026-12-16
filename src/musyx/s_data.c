@@ -5,7 +5,7 @@ extern "C" {
 #endif
 
 // Follows the MusyX s_data.c in refs/pkmn-colosseum, in the older form of this version:
-// the group stack has no sdir entry and SndPopGroup and ScanIDListReverse are still there.
+// the group stack has no sdir entry and sndPopGroup and ScanIDListReverse are still there.
 // The static helpers and names (gs, sp) are those of the MusyX SDK's musyx.a and musyxD.a.
 
 typedef struct GROUP_DATA {
@@ -49,7 +49,7 @@ typedef struct MIDISETUP {
 static GSTACK gs[128];
 static s16 sp;
 
-void DataInitStack(void) {
+void dataInitStack(void) {
     sp = 0;
 }
 
@@ -86,46 +86,46 @@ static void InsertData(u16 id, void* data, u8 dataType, u32 remove) {
     case 0:
         if (!remove) {
             if ((m = GetMacroAddr(id, (MusyxPoolData*)data)) != NULL) {
-                DataInsertMacro(id, m->data.macros);
+                dataInsertMacro(id, m->data.macros);
             }
         } else {
-            DataRemoveMacro(id);
+            dataRemoveMacro(id);
         }
         break;
     case 2:
         id |= 0x4000;
         if (!remove) {
             if ((m = GetKeymapAddr(id, (MusyxPoolData*)data)) != NULL) {
-                DataInsertKeymap(id, m->data.keymaps);
+                dataInsertKeymap(id, m->data.keymaps);
             }
         } else {
-            DataRemoveKeymap(id);
+            dataRemoveKeymap(id);
         }
         break;
     case 3:
         id |= 0x8000;
         if (!remove) {
             if ((m = GetLayerAddr(id, (MusyxPoolData*)data)) != NULL) {
-                DataInsertLayer(id, m->data.layer.entries, m->data.layer.count);
+                dataInsertLayer(id, m->data.layer.entries, m->data.layer.count);
             }
         } else {
-            DataRemoveLayer(id);
+            dataRemoveLayer(id);
         }
         break;
     case 4:
         if (!remove) {
             if ((m = GetCurveAddr(id, (MusyxPoolData*)data)) != NULL) {
-                DataInsertCurve(id, m->data.curve);
+                dataInsertCurve(id, m->data.curve);
             }
         } else {
-            DataRemoveCurve(id);
+            dataRemoveCurve(id);
         }
         break;
     case 1:
         if (!remove) {
-            DataAddSampleReference(id);
+            dataAddSampleReference(id);
         } else {
-            DataRemoveSampleReference(id);
+            dataRemoveSampleReference(id);
         }
         break;
     }
@@ -210,8 +210,8 @@ static void RemoveLayers(u16* ref) {
 }
 
 static void InsertSamples(u16* ref, void* samples, void* sdir) {
-    samples = HwTransAddr(samples);
-    if (DataInsertSDir((SDIR_DATA*)sdir, samples)) {
+    samples = hwTransAddr(samples);
+    if (dataInsertSDir((SDIR_DATA*)sdir, samples)) {
         ScanIDList(ref, sdir, 1, 0);
     }
 }
@@ -221,21 +221,21 @@ static void RemoveSamples(u16* ref) {
 }
 
 static void InsertFXTab(SND_GROUPID gid, FX_DATA* fd) {
-    DataInsertFX(gid, fd->fx, fd->num);
+    dataInsertFX(gid, fd->fx, fd->num);
 }
 
 static void RemoveFXTab(SND_GROUPID gid) {
-    DataRemoveFX(gid);
+    dataRemoveFX(gid);
 }
 
-u32 SndPushGroup(void* prj_data, SND_GROUPID gid, void* samples, void* sdir, void* pool) {
+u32 sndPushGroup(void* prj_data, SND_GROUPID gid, void* samples, void* sdir, void* pool) {
     GROUP_DATA* g;
 
     MUSY_ASSERT_MSG(prj_data != NULL, "Project data pointer is NULL");
     MUSY_ASSERT_MSG(samples != NULL, "Sample data pointer is NULL");
     MUSY_ASSERT_MSG(sdir != NULL, "Sample directory pointer is NULL");
     MUSY_ASSERT_MSG(pool != NULL, "Pool data pointer is NULL");
-    if (SndActive && sp < 128) {
+    if (sndActive && sp < 128) {
         g = (GROUP_DATA*)prj_data;
 
         while (g->nextOff != 0xFFFFFFFF) {
@@ -250,7 +250,7 @@ u32 SndPushGroup(void* prj_data, SND_GROUPID gid, void* samples, void* sdir, voi
                 if (g->type == 1) {
                     InsertFXTab(gid, (FX_DATA*)((u8*)prj_data + g->data.fx.tableOff));
                 }
-                HwSyncSampleMem();
+                hwSyncSampleMem();
                 ++sp;
                 return TRUE;
             }
@@ -264,22 +264,22 @@ u32 SndPushGroup(void* prj_data, SND_GROUPID gid, void* samples, void* sdir, voi
     return FALSE;
 }
 
-u32 SndPopGroup(void) {
+u32 sndPopGroup(void) {
     GROUP_DATA* g;
     void* prj;
     FX_DATA* fd;
 
-    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
+    MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
     MUSY_ASSERT_MSG(sp != 0, "Soundstack is empty.");
     g = gs[--sp].gAddr;
     prj = gs[sp].prjAddr;
     if (g->type == 1) {
         fd = (FX_DATA*)((u8*)prj + g->data.fx.tableOff);
-        S3dKillEmitterByFXID(fd->fx, fd->num);
+        s3dKillEmitterByFXID(fd->fx, fd->num);
     } else {
-        SeqKillInstancesByGroupID(g->id);
+        seqKillInstancesByGroupID(g->id);
     }
-    SynthKillVoicesByMacroReferences((u16*)((u8*)prj + g->macroOff));
+    synthKillVoicesByMacroReferences((u16*)((u8*)prj + g->macroOff));
     RemoveSamples((u16*)((u8*)prj + g->sampleOff));
     RemoveMacros((u16*)((u8*)prj + g->macroOff));
     RemoveCurves((u16*)((u8*)prj + g->curveOff));
@@ -291,7 +291,7 @@ u32 SndPopGroup(void) {
     return TRUE;
 }
 
-u32 SeqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_call, u8 studio) {
+u32 seqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_call, u8 studio) {
     int i;
     GROUP_DATA* g;
     PAGE* norm;
@@ -300,7 +300,7 @@ u32 SeqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_cal
     u32 seqId;
     void* prj;
 
-    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
+    MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
     for (i = 0; i < sp; ++i) {
         if (gs[i].gAddr->id != sgid) {
             continue;
@@ -315,11 +315,11 @@ u32 SeqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_cal
             while (midiSetup->songId != 0xFFFF) {
                 if (midiSetup->songId == sid) {
                     if (irq_call != 0) {
-                        seqId = SeqStartPlay(norm, drum, midiSetup, (u32*)arrfile, para, studio, sgid);
+                        seqId = seqStartPlay(norm, drum, midiSetup, (u32*)arrfile, para, studio, sgid);
                     } else {
-                        HwDisableIrq();
-                        seqId = SeqStartPlay(norm, drum, midiSetup, (u32*)arrfile, para, studio, sgid);
-                        HwEnableIrq();
+                        hwDisableIrq();
+                        seqId = seqStartPlay(norm, drum, midiSetup, (u32*)arrfile, para, studio, sgid);
+                        hwEnableIrq();
                     }
                     return seqId;
                 }
@@ -339,8 +339,8 @@ u32 SeqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_cal
     return 0xFFFFFFFF;
 }
 
-u32 SndSeqPlayEx(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 studio) {
-    return SeqPlaySong(sgid, sid, arrfile, para, 0, studio);
+u32 sndSeqPlayEx(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 studio) {
+    return seqPlaySong(sgid, sid, arrfile, para, 0, studio);
 }
 
 #ifdef __cplusplus

@@ -95,7 +95,7 @@ void RewardStateInit(void) {
         }
         QueueVoiceSfx(0x2E, 0, 0xFFF7, 30.0f * RewardVoiceLineTimes[CourseId][8], 0, 0x14);
     }
-    SndVolume(0, 0, 4);
+    sndVolume(0, 0, 4);
 }
 
 void RewardStateEnd(void) {
@@ -106,7 +106,7 @@ void RewardStateEnd(void) {
     JetSkis[0].customColorIdx = SavedPlayerColorIdx;
     JetSkis[0].looseTight = SavedPlayerLooseTight;
     JetSkis[0].accelSpeed = SavedPlayerAccelSpeed;
-    SndSilence();
+    sndSilence();
     MenuMusicTrackIdMaybe = 0;
 }
 
@@ -116,9 +116,9 @@ void RewardStateUpdate(void) {
     RaceStateUpdate();
     RewardOverlayUpdate();
     if (FireworksActive != 0 && prevShotIndex != CurrentShotIndex[0] && CurrentShotIndex[0] == 1) {
-        SndFXAssignVolGroup2FXId(0xCF, 0xFE);
+        sndFXAssignVolGroup2FXId(0xCF, 0xFE);
         PlaySfx(0xCF, 0x54, 0x40);
-        SndFXAssignVolGroup2FXId(0xCF, 4);
+        sndFXAssignVolGroup2FXId(0xCF, 4);
     }
     if (NextGameState == 0xA && GameStateFrameCounter >= RewardStepFrameTable[RewardStepCount]) {
         if (CourseDifficulty == 2 && ChampionshipLost == 0) {
@@ -164,7 +164,7 @@ static void RewardOverlayUpdate(void) {
         RewardOverlayPhaseTimer = 0;
         RewardOverlayPodiumRank = 2 - step;
         if (RewardOverlayStep == RewardStepCount) {
-            SndVolume(0, 500, 0xFE);
+            sndVolume(0, 500, 0xFE);
         }
     }
     if (RewardOverlayFadePhase != 0) {

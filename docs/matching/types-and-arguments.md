@@ -71,7 +71,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   An int-to-float conversion right after a `bl` to a float function means a missing prototype.
   A missing `<math.h>` also turns the inline `sqrtf` into a `bl sqrtf` (WaveBGUpdateTitleScreen).
   When the arguments are pointers, `int`-sized values or constants and the result is unused or an int, the implicit declaration can compile to the same code, so a matching function can still lack a prototype.
-  Seen here: adding 12 missing prototypes (`rand`, `PlaySfx`, `SndFXCtrl14`, `UnpackTexPalette`, `StopRainSfxLoop`, `CopyJsrgeousToARAM`, `ResetGameDataToDefaults`) across 8 game TUs changed no wrong-line count.
+  Seen here: adding 12 missing prototypes (`rand`, `PlaySfx`, `sndFXCtrl14`, `UnpackTexPalette`, `StopRainSfxLoop`, `CopyJsrgeousToARAM`, `ResetGameDataToDefaults`) across 8 game TUs changed no wrong-line count.
   The default warning level doesn't report these; `configure.py --warn all` turns each one into a `function has no prototype` error (see `tools.md` for the full warning build).
 - **A `clrlwi` or `extsh` on an argument right before a `bl`, or none where the value is a wider type, shows the parameter's width.**
   Seen here: with `u8 alpha` on `DrawTexQuadOnWater`, `image.c`'s callers gained a `clrlwi` that the original doesn't have, so the parameter is `s32`.
@@ -108,7 +108,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`extsh rT, rV; sth rT` restoring a saved `s32` copy of an `s16` global, where ours stores `rV` bare, means the copy's definition was not the `lha` itself.**
   Constant propagation turns `extsh` into `mr` when the register's only reaching definition is an `lha` or an `extsh` (`GetKind` in `ConstantPropagation.c`), so the original's copy came from a CSE temp: the global was read twice, once into the copy and once in the next statement.
   Seen here: `prev = WeatherOrRaceIndex; ... WeatherOrRaceIndex = WeatherOrRaceIndex + dir;` kept the `extsh` at the later `WeatherOrRaceIndex = prev;`, where `+=` (a single read) dropped it (CourseSelectCycleWeather, 2 wrong lines to 0); `mwcc_whatif.py` showed it as a kept `mr`.
-- **A mask that the value already fits in can cost a `clrlwi` later**: with a `u16 mid`, `u16 main = (mid >> 6) & 0x3FF` gave `clrlslwi r0, r0, 16, 2` at a later index, and `s32 main = mid >> 6` gave the original's `slwi` (DataInsertMacro, 1 wrong line to 0; its sibling functions keep the `& 0x3FF` and match).
+- **A mask that the value already fits in can cost a `clrlwi` later**: with a `u16 mid`, `u16 main = (mid >> 6) & 0x3FF` gave `clrlslwi r0, r0, 16, 2` at a later index, and `s32 main = mid >> 6` gave the original's `slwi` (dataInsertMacro, 1 wrong line to 0; its sibling functions keep the `& 0x3FF` and match).
 - **`clrlwi. rV, r0, 16` (the low half tested at once in the variable's register), where ours has `clrlwi r0, r0, 16; mr. rV, r0`, is `x = arg & 0xFFFF;`, not `x = (u16)arg;`.**
   Seen here: `s32 character = arg & 0xFFFF; if (character < 0) ...` (LoadSoundStateStack, 21 to 18 in `try_variants.py`), in a function that tests the high half as `arg & 0xFFFF0000`.
 - **`cmplw` followed by `divw` on one parameter can be a signed parameter compared with an unsigned field.**

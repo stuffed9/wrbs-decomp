@@ -159,8 +159,8 @@ void OpeningStateInit(void) {
     } else {
         OpeningStartSfx = 1;
     }
-    SndWriteFlag(0xF, 0);
-    SndWriteFlag(0xE, 0);
+    sndWriteFlag(0xF, 0);
+    sndWriteFlag(0xE, 0);
     PlayMusicStream(RaceMusicTrack - 3, -1, 0, 1);
 }
 
