@@ -5274,6 +5274,17 @@ void DrawChampionshipDayWeatherTable(void) {
 // original's preheader had an independent chain about 3 cycles longer than the GameKind one, which the final code
 // doesn't show: none of the hoisted values (x sums, their xoris, the lis constants, the strength-reduced starts and
 // their copies) is longer than 3 here.
+// 2026-12-17, correction: the probe doesn't work through that slack. With it the r14 addi is still issued at cycle 2
+// (mwcc_explain's first-pass schedule); its lfs, stfd, lwz and stw take the load/store unit, which issues one
+// access a cycle, and outrank the DayTableFirst*Y loads, so these go at cycles 8, 12 and 14 instead of 7, 8 and 9.
+// The table address then stays live across the x sums, which is the colouring above. In ours no other access can
+// delay them: the preheader's only other loads are the lfd and lfs constants (height 2, issued at cycles 0 and 1),
+// and the passes after the first scheduling delete only copies, folded li and addi, and redundant stores, so the
+// original's block had the same accesses. mwcc_whatif's two picks (lis ChampionshipRaceCourse at cycle 2, x + 136
+// before its addi) give 6 masked lines, but the first can't happen in this graph: even with slack the r14 addi
+// wins it on height (7 against 3) with one dependent each. Also tried: the x sums issued before the
+// strength-reduced starts at their ties (32 to 35), and a GameKind chain one node longer (`(s8)` index, 31, the same
+// colouring).
 // Ruled out: print_probe --arith (4050 dead divisions and shifts), dead `/ 2` reads between the Y loads, a
 // `GameKindInfo* kind` or `s16* difficulty` pointer, `course`, `rank` and `points` locals in the points code, x as
 // a memory-resident local (a one-element array, 40).
@@ -5441,8 +5452,9 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
 // same first-pass pick takes it to 9 masked, and `total = 0;` after SetFont (16) and `iconX = 118;` (no change) do
 // the same here.
 // 2026-12-17: its ledger replayed in pairs on today's source finds nothing but that `total = 0;` (16).
-// The same rule as the fade-in: its diagnostic longer chain before the loop gives the preheader's registers here too
-// (the fade-in's TODO says how long the chain must be).
+// The same cause as the fade-in: its diagnostic chain before the loop gives the preheader's registers here too, and
+// in the same way (it delays the second and third DayTableFirst*Y loads to cycles 12 and 14 on the load/store unit;
+// see the fade-in's TODO).
 // `u8 _[4]` stands for the unused 4-byte local above `waves`, as in DrawChampionshipDayWeatherTable.
 // `step = t; if (10 - step < 0)` matches too (t's slot, the two conversions), but DrawWeatherSelectorFadeOut,
 // with the same slide code, has no slot for t.

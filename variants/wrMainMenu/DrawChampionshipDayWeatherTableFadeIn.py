@@ -10781,7 +10781,56 @@ VARIANTS = {'base order consts': [('    total = 0;\n'
          '    MenuFadeAlpha = (s32)(CharToCourseTransitionVal * 3.0f);\n'
          '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
          '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
-         '        if (i < WeatherOrRaceIndex) {')]}
+         '        if (i < WeatherOrRaceIndex) {')],
+ 'diag u16 index': [('    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n'
+                     '    frameY = DayTableFirstFrameY[GameKind.difficulty];\n'
+                     '    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                     '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                     '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                     '        if (i < WeatherOrRaceIndex) {\n',
+                     '    weatherY = DayTableFirstWeatherY[(u16)GameKind.difficulty];\n'
+                     '    frameY = DayTableFirstFrameY[(u16)GameKind.difficulty];\n'
+                     '    rowY = DayTableFirstRowY[(u16)GameKind.difficulty];\n'
+                     '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                     '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                     '        if (i < WeatherOrRaceIndex) {\n')],
+ 'diag u8 index': [('    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n'
+                    '    frameY = DayTableFirstFrameY[GameKind.difficulty];\n'
+                    '    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                    '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                    '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                    '        if (i < WeatherOrRaceIndex) {\n',
+                    '    weatherY = DayTableFirstWeatherY[(u8)GameKind.difficulty];\n'
+                    '    frameY = DayTableFirstFrameY[(u8)GameKind.difficulty];\n'
+                    '    rowY = DayTableFirstRowY[(u8)GameKind.difficulty];\n'
+                    '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                    '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                    '        if (i < WeatherOrRaceIndex) {\n')],
+ 'diag s8 index': [('    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n'
+                    '    frameY = DayTableFirstFrameY[GameKind.difficulty];\n'
+                    '    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                    '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                    '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                    '        if (i < WeatherOrRaceIndex) {\n',
+                    '    weatherY = DayTableFirstWeatherY[(s8)GameKind.difficulty];\n'
+                    '    frameY = DayTableFirstFrameY[(s8)GameKind.difficulty];\n'
+                    '    rowY = DayTableFirstRowY[(s8)GameKind.difficulty];\n'
+                    '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                    '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                    '        if (i < WeatherOrRaceIndex) {\n')],
+ 'diag lsu probe': [('    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n'
+                     '    frameY = DayTableFirstFrameY[GameKind.difficulty];\n'
+                     '    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                     '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                     '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                     '        if (i < WeatherOrRaceIndex) {\n',
+                     '    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n'
+                     '    frameY = DayTableFirstFrameY[GameKind.difficulty];\n'
+                     '    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                     '    MenuFadeAlpha = MenuFadeInOutVar;\n'
+                     '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                     '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                     '        if (i < WeatherOrRaceIndex) {\n')]}
 
 TRIED = {'base order consts': "2026-12-04: 28/21 against the source's 28/21; seeded from an earlier agent's scratch file",
  'if after SetFont': "2026-12-04: 32/25 against the source's 28/21; seeded from an earlier agent's scratch file",
@@ -11096,4 +11145,8 @@ TRIED = {'base order consts': "2026-12-04: 28/21 against the source's 28/21; see
  'x/2 after R': "2026-12-17: 29/27 against the source's 28/21; fakematch",
  'x/2 after W': "2026-12-17: 29/27 against the source's 28/21; fakematch",
  'f0': "2026-12-17: 49/29 against the source's 28/21; fakematch",
- 'f1': "2026-12-17: 37/40 against the source's 28/21; fakematch"}
+ 'f1': "2026-12-17: 37/40 against the source's 28/21; fakematch",
+ 'diag u16 index': "2026-12-17: 28/21 against the source's 28/21",
+ 'diag u8 index': "2026-12-17: 32/22 against the source's 28/21",
+ 'diag s8 index': "2026-12-17: 31/20 against the source's 28/21",
+ 'diag lsu probe': "2026-12-17: 30/35 against the source's 28/21"}
