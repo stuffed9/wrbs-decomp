@@ -1543,6 +1543,10 @@ void UpdateCameraMode12(void) {
 // then computes u*u again); GetCubicBezier with a local u and pos before fov, so that its u is the CSE def (117 at
 // best); a clamp helper for next (180 to 204). 1080's versions of these modes call GetCubicBezier out of line and
 // look along control point differences, so they don't show this code.
+// TODO (2026-12-16): refs/mwcc confirms the leaves must differ. IRO_CommonSubs (IroCSE.c) gives each expression the
+// first earlier one that is available and not itself a reuse, and availability is killed per variable read
+// (mark_dependent_exprs); b0 and u*u read the same variables, so pos's b0 is available to cur wherever its u*u is.
+// Nothing added since 2026-12-10 (dead prints, memorder.py) acts on the IR CSE's trees.
 void UpdateCameraMode13(void) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Mtx rot;
