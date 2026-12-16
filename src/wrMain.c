@@ -152,9 +152,13 @@ Mtx CurViewMtx;
 // (int), (long)), whose load stays the switch's tree; an OSReport guarded by a local flag, a chain of two
 // locals or a flag set before the loop (each guard is removed before the CSE); the if inside for (one trip,
 // or two with a break), while (1) or for (;;) with a break. rewrite_search finds nothing.
-// Untested lead: IRO_Optimizer runs no IRO_RemoveUnreachable between the EvaluateConditionals just before
-// the CSE and the CSE, so a block made dead there still counts as a path that doesn't compute the value;
-// but it would have to stay through both IR passes' CSE, and no guard tried lasts that long.
+// Lead tested (2026-12-16), closed: IRO_Optimizer runs no IRO_RemoveUnreachable between the EvaluateConditionals
+// just before the CSE and the CSE, so a block made dead there would leave the switch's load unavailable at the
+// join. But -O4 runs two IR passes, and the second pass's own fixpoint loop and its RemoveUnreachable come
+// before its CSE, so the condition would have to fold only after the second pass's first constant folding.
+// A constant chain of locals or a loop-computed flag before the if or in the else folds early (no reload);
+// an unrolled loop guarding a call stays in the code. IRO_CommonSubs also skips a use only when it is not a
+// candidate (not Reffed, volatile, a call): nothing in the case's plain read can make it so.
 void main(void) {
     BootInit();
     WaveRaceHWInit();

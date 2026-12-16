@@ -1064,7 +1064,59 @@ VARIANTS = {'diag_ptrstore': [('                GameStateDrawFunc = RaceStateDra
             '            if (GameKind.numPlayers - GameKind.numPlayers) { OSReport("race\\n"); }\n'
             '            GameStateEndFunc = DefaultStateEnd;\n'
             '            CurrentGameState = NextGameState;\n'
-            '            CurrentGameStateName = "RACE STATE";')]}
+            '            CurrentGameStateName = "RACE STATE";')],
+ 'lead_unroll_before': [('            GameStateInitFunc = RaceStateInit;\n'
+                         '            if (GameKind.numPlayers == 1) {\n'
+                         '                GameStateUpdateFunc = RaceStateUpdate;\n',
+                         '            GameStateInitFunc = RaceStateInit;\n'
+                         '            { int k; for (k = 0; k < 2; k++) { if (k == 5) RunGameState(); } }\n'
+                         '            if (GameKind.numPlayers == 1) {\n'
+                         '                GameStateUpdateFunc = RaceStateUpdate;\n')],
+ 'lead_unroll_else': [('                GameStateDrawFunc = RaceStateDraw;\n'
+                       '            }\n'
+                       '            GameStateEndFunc = DefaultStateEnd;\n'
+                       '            CurrentGameState = NextGameState;\n'
+                       '            CurrentGameStateName = "RACE STATE";',
+                       '                GameStateDrawFunc = RaceStateDraw;\n'
+                       '            { int k; for (k = 0; k < 2; k++) { if (k == 5) RunGameState(); } }\n'
+                       '            }\n'
+                       '            GameStateEndFunc = DefaultStateEnd;\n'
+                       '            CurrentGameState = NextGameState;\n'
+                       '            CurrentGameStateName = "RACE STATE";')],
+ 'lead_unroll3_before': [('            GameStateInitFunc = RaceStateInit;\n'
+                          '            if (GameKind.numPlayers == 1) {\n'
+                          '                GameStateUpdateFunc = RaceStateUpdate;\n',
+                          '            GameStateInitFunc = RaceStateInit;\n'
+                          '            { int k; for (k = 0; k < 3; k++) { if (k > 7) RunGameState(); } }\n'
+                          '            if (GameKind.numPlayers == 1) {\n'
+                          '                GameStateUpdateFunc = RaceStateUpdate;\n')],
+ 'lead_chain_before': [('            GameStateInitFunc = RaceStateInit;\n'
+                        '            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n',
+                        '            GameStateInitFunc = RaceStateInit;\n'
+                        '            { int a = 0; int b; int c; b = a + 1; c = b * 2; if (c == 7) RunGameState(); }\n'
+                        '            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n')],
+ 'lead_loopflag_before': [('            GameStateInitFunc = RaceStateInit;\n'
+                           '            if (GameKind.numPlayers == 1) {\n'
+                           '                GameStateUpdateFunc = RaceStateUpdate;\n',
+                           '            GameStateInitFunc = RaceStateInit;\n'
+                           '            { int k, f = 0; for (k = 0; k < 2; k++) { f += k; } if (f == 9) '
+                           'RunGameState(); }\n'
+                           '            if (GameKind.numPlayers == 1) {\n'
+                           '                GameStateUpdateFunc = RaceStateUpdate;\n')],
+ 'lead_loopflag_else': [('                GameStateDrawFunc = RaceStateDraw;\n'
+                         '            }\n'
+                         '            GameStateEndFunc = DefaultStateEnd;\n'
+                         '            CurrentGameState = NextGameState;\n'
+                         '            CurrentGameStateName = "RACE STATE";',
+                         '                GameStateDrawFunc = RaceStateDraw;\n'
+                         '            { int k, f = 0; for (k = 0; k < 2; k++) { f += k; } if (f == 9) RunGameState(); '
+                         '}\n'
+                         '            }\n'
+                         '            GameStateEndFunc = DefaultStateEnd;\n'
+                         '            CurrentGameState = NextGameState;\n'
+                         '            CurrentGameStateName = "RACE STATE";')]}
 
 TRIED = {'diag_ptrstore': "2026-12-04: 57/55 against the source's 60/56; seeded from an earlier agent's scratch file",
  'boolhelper': "2026-12-04: 60/56 against the source's 60/56; seeded from an earlier agent's scratch file",
@@ -1120,4 +1172,10 @@ TRIED = {'diag_ptrstore': "2026-12-04: 57/55 against the source's 60/56; seeded 
  'p_selfcmp': "2026-12-16: 8/4 against the source's 8/4; 2026-12-16 session",
  'p_addr': "2026-12-16: 30/10 against the source's 8/4; 2026-12-16 session",
  'p_mul0': "2026-12-16: 8/4 against the source's 8/4; 2026-12-16 session",
- 'p_sub': "2026-12-16: 8/4 against the source's 8/4; 2026-12-16 session"}
+ 'p_sub': "2026-12-16: 8/4 against the source's 8/4; 2026-12-16 session",
+ 'lead_unroll_before': "2026-12-16: 390/213 against the source's 8/4; fakematch",
+ 'lead_unroll_else': "2026-12-16: 387/213 against the source's 8/4; fakematch",
+ 'lead_unroll3_before': "2026-12-16: 390/213 against the source's 8/4; fakematch",
+ 'lead_chain_before': "2026-12-16: 262/268 against the source's 8/4; fakematch",
+ 'lead_loopflag_before': "2026-12-16: 180/211 against the source's 8/4; fakematch",
+ 'lead_loopflag_else': "2026-12-16: 180/211 against the source's 8/4; fakematch"}
