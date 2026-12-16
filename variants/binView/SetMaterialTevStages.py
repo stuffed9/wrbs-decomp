@@ -218,7 +218,195 @@ VARIANTS = {'inline_helper': [('void SetMaterialTevStages(s32 idx, s32 time) {\n
                                               '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
                                              ('    key &= 0xFF;\n',
                                               '    key &= 0xFF;\n'
-                                              '    DEBUG_PRINT("env %d\\n", (u8)env, (u8)numLayers);\n')]}
+                                              '    DEBUG_PRINT("env %d\\n", (u8)env, (u8)numLayers);\n')],
+ 'tevkey helper returns per kind': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+                                     'static inline s32 GetMaterialTevKey(Material* mat) {\n'
+                                     '    s32 key;\n'
+                                     '\n'
+                                     '    if (MATERIAL_KIND(mat->header) == 0) {\n'
+                                     '        key = mat->flags & 0xF000FF;\n'
+                                     '    } else if (MATERIAL_KIND(mat->header) == 1) {\n'
+                                     '        key = ((AnimatedMaterial*)mat)->flags & 0xF000FF;\n'
+                                     '    }\n'
+                                     '    return key;\n'
+                                     '}\n'
+                                     '\n'
+                                     'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+                                     '    Material* mat;'),
+                                    ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+                                    ('    if (MATERIAL_KIND(mat->header) == 0) {\n'
+                                     '        key = mat->flags & 0xF000FF;\n'
+                                     '    } else if (MATERIAL_KIND(mat->header) == 1) {\n'
+                                     '        key = ((AnimatedMaterial*)mat)->flags & 0xF000FF;\n'
+                                     '    }\n',
+                                     '    key = GetMaterialTevKey(mat);\n')],
+ 'tevkey helper, pad kept': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+                              'static inline s32 GetMaterialTevKey(Material* mat) {\n'
+                              '    s32 key;\n'
+                              '\n'
+                              '    if (MATERIAL_KIND(mat->header) == 0) {\n'
+                              '        key = mat->flags & 0xF000FF;\n'
+                              '    } else if (MATERIAL_KIND(mat->header) == 1) {\n'
+                              '        key = ((AnimatedMaterial*)mat)->flags & 0xF000FF;\n'
+                              '    }\n'
+                              '    return key;\n'
+                              '}\n'
+                              '\n'
+                              'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+                              '    Material* mat;'),
+                             ('    if (MATERIAL_KIND(mat->header) == 0) {\n'
+                              '        key = mat->flags & 0xF000FF;\n'
+                              '    } else if (MATERIAL_KIND(mat->header) == 1) {\n'
+                              '        key = ((AnimatedMaterial*)mat)->flags & 0xF000FF;\n'
+                              '    }\n',
+                              '    key = GetMaterialTevKey(mat);\n')],
+ 'flags helper with mask arg': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+                                 'static inline s32 GetMaterialFlags(Material* mat, s32 mask) {\n'
+                                 '    s32 flags;\n'
+                                 '\n'
+                                 '    if (MATERIAL_KIND(mat->header) == 0) {\n'
+                                 '        flags = mat->flags & mask;\n'
+                                 '    } else if (MATERIAL_KIND(mat->header) == 1) {\n'
+                                 '        flags = ((AnimatedMaterial*)mat)->flags & mask;\n'
+                                 '    }\n'
+                                 '    return flags;\n'
+                                 '}\n'
+                                 '\n'
+                                 'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+                                 '    Material* mat;'),
+                                ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+                                ('    if (MATERIAL_KIND(mat->header) == 0) {\n'
+                                 '        key = mat->flags & 0xF000FF;\n'
+                                 '    } else if (MATERIAL_KIND(mat->header) == 1) {\n'
+                                 '        key = ((AnimatedMaterial*)mat)->flags & 0xF000FF;\n'
+                                 '    }\n',
+                                 '    key = GetMaterialFlags(mat, 0xF000FF);\n')],
+ 'numLayers helper by idx': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+                              'static inline s32 GetMaterialNumLayers(s32 idx) {\n'
+                              '    return MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                              '}\n'
+                              '\n'
+                              'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+                              '    Material* mat;'),
+                             ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+                             ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                              '    numLayers = GetMaterialNumLayers(idx);\n')],
+ 'numLayers helper by idx, pad kept': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+                                        'static inline s32 GetMaterialNumLayers(s32 idx) {\n'
+                                        '    return MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                        '}\n'
+                                        '\n'
+                                        'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+                                        '    Material* mat;'),
+                                       ('    numLayers = '
+                                        'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                        '    numLayers = GetMaterialNumLayers(idx);\n')],
+ 'material helper by idx': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+                             'static inline Material* GetMaterial(s32 idx) {\n'
+                             '    return CurScenePtr->materialArray[idx];\n'
+                             '}\n'
+                             '\n'
+                             'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+                             '    Material* mat;'),
+                            ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+                            ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                             '    numLayers = MATERIAL_NUM_LAYERS(GetMaterial(idx)->header);\n')],
+ 'numLayers helper by mat ptr': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+                                  'static inline s32 GetNumLayers(Material* mat) {\n'
+                                  '    return MATERIAL_NUM_LAYERS(mat->header);\n'
+                                  '}\n'
+                                  '\n'
+                                  'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+                                  '    Material* mat;'),
+                                 ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+                                 ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                  '    numLayers = GetNumLayers(CurScenePtr->materialArray[idx]);\n')],
+ 'helper with local result, nopad': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+                                      'static inline BOOL MaterialHasEnvMap(s32 key) {\n'
+                                      '    BOOL env;\n'
+                                      '\n'
+                                      '    env = (key & 0x100000) != 0;\n'
+                                      '    return env;\n'
+                                      '}\n'
+                                      '\n'
+                                      'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+                                      '    Material* mat;'),
+                                     ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+                                     ('    env = (key & 0x100000) != 0;\n', '    env = MaterialHasEnvMap(key);\n')],
+ 'helper u8 return, nopad': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+                              'static inline u8 MaterialHasEnvMap(s32 key) {\n'
+                              '    return (key & 0x100000) != 0;\n'
+                              '}\n'
+                              '\n'
+                              'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+                              '    Material* mat;'),
+                             ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+                             ('    env = (key & 0x100000) != 0;\n', '    env = MaterialHasEnvMap(key);\n')],
+ 'helper on CurTevKey global, nopad': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+                                        'static inline BOOL TevKeyHasEnvMap(void) {\n'
+                                        '    return (CurTevKey & 0x100000) != 0;\n'
+                                        '}\n'
+                                        '\n'
+                                        'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+                                        '    Material* mat;'),
+                                       ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+                                       ('    env = (key & 0x100000) != 0;\n', '    env = TevKeyHasEnvMap();\n')],
+ 'env after numLayers, helper': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+                                  'static inline BOOL MaterialHasEnvMap(s32 key) {\n'
+                                  '    return (key & 0x100000) != 0;\n'
+                                  '}\n'
+                                  '\n'
+                                  'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+                                  '    Material* mat;'),
+                                 ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+                                 ('    env = (key & 0x100000) != 0;\n'
+                                  '    key &= 0xFF;\n'
+                                  '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                  '    key &= 0xFF;\n'
+                                  '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                  '    env = MaterialHasEnvMap(CurTevKey);\n')],
+ 'numLayers + env helper both': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+                                  'static inline BOOL MaterialHasEnvMap(s32 key) {\n'
+                                  '    return (key & 0x100000) != 0;\n'
+                                  '}\n'
+                                  'static inline s32 MaterialNumLayers(s32 idx) {\n'
+                                  '    return MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                  '}\n'
+                                  '\n'
+                                  'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+                                  '    Material* mat;'),
+                                 ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+                                 ('    env = (key & 0x100000) != 0;\n', '    env = MaterialHasEnvMap(key);\n'),
+                                 ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                  '    numLayers = MaterialNumLayers(idx);\n')],
+ 'void nl <= 8': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                   '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                   '    (void)(numLayers <= 8);\n')],
+ 'void 0 <= nl && nl <= 8': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                              '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                              '    (void)((0 <= numLayers) && (numLayers <= 8));\n')],
+ 'void nl != 0': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                   '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                   '    (void)(numLayers != 0);\n')],
+ 'void nl < 8': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                  '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                  '    (void)(numLayers < 8);\n')],
+ 'void env + nl <= 8': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                         '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                         '    (void)(numLayers + env <= 8);\n')],
+ 'void (key & 7) <= nl': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                           '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                           '    (void)((key & 7) <= numLayers);\n')],
+ 'void nl >= (key & 7)': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                           '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                           '    (void)(numLayers >= (key & 7));\n')],
+ 'void env after env': [('    env = (key & 0x100000) != 0;\n',
+                         '    env = (key & 0x100000) != 0;\n    (void)(env != 0);\n')],
+ 'void key < 0x100 after env': [('    env = (key & 0x100000) != 0;\n',
+                                 '    env = (key & 0x100000) != 0;\n    (void)(key < 0x1000000);\n')],
+ 'void nl <= 8 before': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                          '    (void)(MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header) <= 8);\n'
+                          '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n')]}
 
 TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
  'inline_helper_u32': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -296,4 +484,27 @@ TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded fro
  'print !env after numLayers': "2026-12-16: 16/4 against the source's 2/0; fakematch",
  'print env / 2 after numLayers': "2026-12-16: 16/4 against the source's 2/0; fakematch",
  'print (u8)(env & numLayers)': "2026-12-16: 2/1 against the source's 2/0; fakematch",
- 'print (u8)env, (u8)numLayers after mask': "2026-12-16: 29/0 against the source's 2/0; fakematch"}
+ 'print (u8)env, (u8)numLayers after mask': "2026-12-16: 29/0 against the source's 2/0; fakematch",
+ 'tevkey helper returns per kind': "2026-12-17: 7/5 against the source's 2/0",
+ 'tevkey helper, pad kept': "2026-12-17: 2/0 against the source's 2/0",
+ 'flags helper with mask arg': "2026-12-17: 16/6 against the source's 2/0",
+ 'numLayers helper by idx': "2026-12-17: 10/6 against the source's 2/0",
+ 'numLayers helper by idx, pad kept': "2026-12-17: 5/1 against the source's 2/0",
+ 'material helper by idx': "2026-12-17: 2/0 against the source's 2/0",
+ 'numLayers helper by mat ptr': "2026-12-17: 5/1 against the source's 2/0",
+ 'helper with local result, nopad': "2026-12-17: 7/5 against the source's 2/0",
+ 'helper u8 return, nopad': "2026-12-17: 91/3 against the source's 2/0",
+ 'helper on CurTevKey global, nopad': "2026-12-17: 2/0 against the source's 2/0",
+ 'env after numLayers, helper': "2026-12-17: 22/17 against the source's 2/0",
+ 'numLayers + env helper both': "2026-12-17: 5/1 against the source's 2/0",
+ 'void nl <= 8': "2026-12-17: 104/4 against the source's 2/0; dead compares, as stripped asserts; fakematch",
+ 'void 0 <= nl && nl <= 8': "2026-12-17: 95/13 against the source's 2/0; dead compares, as stripped asserts; fakematch",
+ 'void nl != 0': "2026-12-17: 14/4 against the source's 2/0; dead compares, as stripped asserts; fakematch",
+ 'void nl < 8': "2026-12-17: 46/0 against the source's 2/0; dead compares, as stripped asserts; fakematch",
+ 'void env + nl <= 8': "2026-12-17: 105/5 against the source's 2/0; dead compares, as stripped asserts; fakematch",
+ 'void (key & 7) <= nl': "2026-12-17: 85/3 against the source's 2/0; dead compares, as stripped asserts; fakematch",
+ 'void nl >= (key & 7)': "2026-12-17: 85/3 against the source's 2/0; dead compares, as stripped asserts; fakematch",
+ 'void env after env': "2026-12-17: 13/8 against the source's 2/0; dead compares, as stripped asserts; fakematch",
+ 'void key < 0x100 after env': "2026-12-17: 104/4 against the source's 2/0; dead compares, as stripped asserts; "
+                               'fakematch',
+ 'void nl <= 8 before': "2026-12-17: 105/5 against the source's 2/0; dead compares, as stripped asserts; fakematch"}

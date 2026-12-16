@@ -524,6 +524,14 @@ void SetMaterialRenderState(s32 idx) {
 // masks; `env = key & 0x100000; env = env != 0;` (91, registers).
 // 2026-12-16: the ledger's prints were scored with wr/debugprint.h (each entry adds it), so their counts stand.
 // 2026-12-17: the ledger replayed in pairs on today's source: no entry or pair goes below 2.
+// 2026-12-17: with this block's instructions no source order or type can make the pick: at cycle 2 neither node is
+// urgent, each makes one dependent ready (`subic`, `cmpwi`), and the test is higher (4 against 3). Moving the
+// CurTevKey store too (5 orders, all 2 or worse), a mask into a new local (the mask then issues at cycle 0, same
+// loss) and helpers for the key, the material or numLayers (by `idx`, by pointer) don't change it. The original had
+// a node that the final code lost: after the `subfe` and also waiting on something issued after cycle 5 (the `lhz`,
+// the `extrwi` or the `cmpwi`), or a cr0 writer before the test's `cmpwi`. Stripped-assert style dead compares of
+// numLayers or env (`(void)(numLayers <= 8)`) were 13 to 105. `static inline BOOL TevKeyHasEnvMap(void)` on
+// CurTevKey without PAD_STACK also keeps code and frame, like `HasEnvMap(key)`.
 void SetMaterialTevStages(s32 idx, s32 time) {
     Material* mat;
     s32 key;
