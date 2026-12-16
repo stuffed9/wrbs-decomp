@@ -91,6 +91,12 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // propagation to stop there, unlike BuildHandstandPose's offX.
 // 2026-12-17: the ledger replayed in pairs on today's source finds nothing new: 74/28 with the (s32)track
 // fakematch, and without it 80/28 at best (the pelvis sums and steps above, which swap two adds' operands).
+// Also tried 2026-12-17 (in the ledger, none below 84/28): lean * leftDir as offX/offY/offZ locals set first as in
+// LeanRiderPoseBySlipMaybe, or after the old position, d or k (123/71 and worse); the old position as a struct copy
+// of the bone's pos, or the pelvis and abdomen stored as Vec copies (word copies, 126 and worse); the moves read
+// back from the slot after the stores, or the abdomen copied from the stored pelvis (reloads, 89 and 93); the
+// pelvis block's locals declared in an inner block, in 45 declaration orders (85/29 at best): named locals in an
+// inner block stay in the named locals' band, below the common subexpressions where lean and k must be.
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
