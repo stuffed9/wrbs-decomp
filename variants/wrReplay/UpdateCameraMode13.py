@@ -2361,7 +2361,84 @@ VARIANTS = {'swap prev cur': [('        GetCubicBezier(CurrentShots[PlayerWindow
                                                             '&cur, s);\n',
                                                             '        '
                                                             'BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, '
-                                                            '&cur, s, 1.0f - s);\n')]}
+                                                            '&cur, s, 1.0f - s);\n')],
+ 'wt1: GetCubicBezier for cur (plain)': [('        Vec* ctrl;\n'
+                                          '        f32 b0;\n'
+                                          '        f32 b1;\n'
+                                          '        f32 b2;\n'
+                                          '        f32 b3;\n'
+                                          '\n',
+                                          ''),
+                                         ('        ctrl = CurrentShots[PlayerWindowToRender].ctrlPoints;\n'
+                                          '        b0 = (1.0f - s) * (1.0f - s) * u;\n'
+                                          '        b1 = 3.0f * s * u * u;\n'
+                                          '        b2 = 3.0f * s * s * (1.0f - s);\n'
+                                          '        b3 = s * s * s;\n'
+                                          '        cur.x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * '
+                                          'ctrl[3].x;\n'
+                                          '        cur.y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * '
+                                          'ctrl[3].y;\n'
+                                          '        cur.z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * '
+                                          'ctrl[3].z;\n',
+                                          '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, '
+                                          's);\n')],
+ 'wt1: hand-written cur, weights at function scope': [('        Vec* ctrl;\n'
+                                                       '        f32 b0;\n'
+                                                       '        f32 b1;\n'
+                                                       '        f32 b2;\n'
+                                                       '        f32 b3;\n'
+                                                       '\n',
+                                                       ''),
+                                                      ('    Vec cur;\n    Vec prev;\n',
+                                                       '    Vec cur;\n'
+                                                       '    f32 b0;\n'
+                                                       '    f32 b1;\n'
+                                                       '    f32 b2;\n'
+                                                       '    f32 b3;\n'
+                                                       '    Vec* ctrl;\n'
+                                                       '    Vec prev;\n')],
+ 'wt1: hand-written cur, b1 3*s*u*(1-s)': [('        b1 = 3.0f * s * u * u;\n',
+                                            '        b1 = 3.0f * s * u * (1.0f - s);\n')],
+ 'wt1: hand-written cur, b2 with u': [('        b2 = 3.0f * s * s * (1.0f - s);\n',
+                                       '        b2 = 3.0f * s * s * u;\n')],
+ 'wt1: hand-written cur, b1 3*s*(1-s)*u': [('        b1 = 3.0f * s * u * u;\n',
+                                            '        b1 = 3.0f * s * (1.0f - s) * u;\n')],
+ 'wt1: hand-written cur, copies cs, cu of s, u': [('        f32 b3;\n',
+                                                   '        f32 b3;\n        f32 cs;\n        f32 cu;\n'),
+                                                  ('        ctrl = CurrentShots[PlayerWindowToRender].ctrlPoints;\n',
+                                                   '        ctrl = CurrentShots[PlayerWindowToRender].ctrlPoints;\n'
+                                                   '        cs = s;\n'
+                                                   '        cu = u;\n'),
+                                                  ('        b0 = (1.0f - s) * (1.0f - s) * u;\n'
+                                                   '        b1 = 3.0f * s * u * u;\n'
+                                                   '        b2 = 3.0f * s * s * (1.0f - s);\n'
+                                                   '        b3 = s * s * s;\n',
+                                                   '        b0 = (1.0f - cs) * (1.0f - cs) * cu;\n'
+                                                   '        b1 = 3.0f * cs * cu * cu;\n'
+                                                   '        b2 = 3.0f * cs * cs * (1.0f - cs);\n'
+                                                   '        b3 = cs * cs * cs;\n')],
+ 'wt1: hand-written cur, ctrl initialized before prev': [('        ctrl = '
+                                                          'CurrentShots[PlayerWindowToRender].ctrlPoints;\n',
+                                                          ''),
+                                                         ('        f32 b3;\n\n',
+                                                          '        f32 b3;\n'
+                                                          '\n'
+                                                          '        ctrl = '
+                                                          'CurrentShots[PlayerWindowToRender].ctrlPoints;\n')],
+ 'wt1: hand-written cur, cur in the block': [('    Vec cur;\n    Vec prev;\n', '    Vec prev;\n'),
+                                             ('        Vec* ctrl;\n'
+                                              '        f32 b0;\n'
+                                              '        f32 b1;\n'
+                                              '        f32 b2;\n'
+                                              '        f32 b3;\n'
+                                              '\n',
+                                              '        Vec cur;\n'
+                                              '        Vec* ctrl;\n'
+                                              '        f32 b0;\n'
+                                              '        f32 b1;\n'
+                                              '        f32 b2;\n'
+                                              '        f32 b3;\n'
+                                              '\n')]}
 
 TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seeded from an earlier agent's scratch file",
  'cur CosSmoothstep(t)': "2026-12-04: 231/138 against the source's 183/44; seeded from an earlier agent's scratch file",
@@ -2563,4 +2640,20 @@ TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seede
                                              "inline return at the two positions: the original's CSE, but frame +8 and "
                                              "b0's operands swapped (the ETYPCON wrapper costs more than u); fakematch",
  'BezierU(t, u) for cur passed 1.0f - s, grouped products': "2026-12-17: 72/24 against the source's 183/44",
- 'BezierU(t, u) for cur passed 1.0f - s, plain products': "2026-12-17: 183/44 against the source's 183/44"}
+ 'BezierU(t, u) for cur passed 1.0f - s, plain products': "2026-12-17: 183/44 against the source's 183/44",
+ 'wt1: GetCubicBezier for cur (plain)': "2026-12-17: 183/44 against the source's 23/1; 2026-12-17 wt1: on the "
+                                        'hand-written cur (23/1)',
+ 'wt1: hand-written cur, weights at function scope': "2026-12-17: 17/5 against the source's 23/1; 2026-12-17 wt1: on "
+                                                     'the hand-written cur (23/1)',
+ 'wt1: hand-written cur, b1 3*s*u*(1-s)': "2026-12-17: 23/1 against the source's 23/1; 2026-12-17 wt1: on the "
+                                          'hand-written cur (23/1)',
+ 'wt1: hand-written cur, b2 with u': "2026-12-17: 140/36 against the source's 23/1; 2026-12-17 wt1: on the "
+                                     'hand-written cur (23/1)',
+ 'wt1: hand-written cur, b1 3*s*(1-s)*u': "2026-12-17: 52/16 against the source's 23/1; 2026-12-17 wt1: on the "
+                                          'hand-written cur (23/1)',
+ 'wt1: hand-written cur, copies cs, cu of s, u': "2026-12-17: 73/30 against the source's 23/1; 2026-12-17 wt1: on the "
+                                                 'hand-written cur (23/1)',
+ 'wt1: hand-written cur, ctrl initialized before prev': "2026-12-17: 186/117 against the source's 23/1; 2026-12-17 "
+                                                        'wt1: on the hand-written cur (23/1)',
+ 'wt1: hand-written cur, cur in the block': "2026-12-17: 23/1 against the source's 23/1; 2026-12-17 wt1: on the "
+                                            'hand-written cur (23/1)'}

@@ -1501,9 +1501,18 @@ void UpdateCameraMode12(void) {
 }
 
 /// Moves along the Bezier curve of ctrlPoints like cameraType 12, but looks along the curve, turned by pitch, yaw and roll.
-// TODO: 183 wrong lines. The CSE of the Bezier weights differs: for cur (s again) the original reuses u*u, 3*s, b2
-// and b3 of the pos call and computes (3*s)*u, b0 = u*(u*u) and b1 again, where ours reuses all four weights
-// (also the frame's 8 extra bytes: cur's b0 and b1 keep slots in ours).
+// TODO: 23 wrong lines (1 with registers masked: next's fmr). cur is written out with mixed weights, as if copied
+// from GetCubicBezier's body with t renamed s and some (1.0f - s) replaced by u: a guess for the user to rule on
+// (2026-12-17). It gives every instruction in the original's order and the frame; with GetCubicBezier for cur, 183
+// (44 masked). b1 may be 3*s*u*u or 3*s*u*(1-s) (same code); b2 with u gives 140, b0 all u 135. With ctrl and the
+// weights at function scope instead of in the branch, 17 (5 masked: cur's block in another order, from registers).
+// Left: the temps of pos's u*u and 3*s take each other's registers (f26/f27), which moves b0, b1 and cur's sums;
+// mwcc_explain.py --bands finds no numbering that gives them all (best 3 of 10 wrong), no declaration order does
+// (the block's 120 tried), nor copies of s or u in the block (73). The rejected helper with u (below) gives these
+// registers, probably because its inlined parameters are not the leaves s and u, so cur's 3*s and u*u are found later.
+// Notes from before 2026-12-17, when cur called GetCubicBezier: the CSE of the Bezier weights differs: for cur (s
+// again) the original reuses u*u, 3*s, b2 and b3 of the pos call and computes (3*s)*u, b0 = u*(u*u) and b1 again,
+// where GetCubicBezier reuses all four weights (also the frame's 8 extra bytes: cur's b0 and b1 keep slots).
 // Two inlines of the same body can't split like that in the IR CSE, so one of the two evaluations had other trees:
 // b0 = u * ((1-s)*(1-s)) and (3*s)*u with this function's u, the rest with (1.0f - s). An inline helper that takes
 // u, with b0 = (1.0f - t) * (1.0f - t) * u and b1 = 3.0f * t * u * (1.0f - t) (or * u), for either the pos or the
@@ -1601,8 +1610,21 @@ void UpdateCameraMode13(void) {
     GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &CurrentShots[PlayerWindowToRender].pos, s);
     KeepShotOnWaves();
     if (t >= 1.0f) {
+        Vec* ctrl;
+        f32 b0;
+        f32 b1;
+        f32 b2;
+        f32 b3;
+
         GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &prev, CosSmoothstep(t - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0)));
-        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);
+        ctrl = CurrentShots[PlayerWindowToRender].ctrlPoints;
+        b0 = (1.0f - s) * (1.0f - s) * u;
+        b1 = 3.0f * s * u * u;
+        b2 = 3.0f * s * s * (1.0f - s);
+        b3 = s * s * s;
+        cur.x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;
+        cur.y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;
+        cur.z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;
         CurrentShots[PlayerWindowToRender].lookAt.x = CurrentShots[PlayerWindowToRender].pos.x + (cur.x - prev.x);
         CurrentShots[PlayerWindowToRender].lookAt.y = CurrentShots[PlayerWindowToRender].pos.y + (cur.y - prev.y);
         CurrentShots[PlayerWindowToRender].lookAt.z = CurrentShots[PlayerWindowToRender].pos.z + (cur.z - prev.z);
