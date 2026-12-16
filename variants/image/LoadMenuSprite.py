@@ -1029,7 +1029,760 @@ VARIANTS = {'i=0 at top': [('void LoadMenuSprite(Sprite** sprite, char* path, s3
                                                ('\n    for (i = 0; i < index; i++) {\n',
                                                 '\n    for (i = 0; i < index; i++) {\n        offset += rounded;\n'),
                                                ('        offset += rounded;\n    }\n',
-                                                '    }\n    offset += rounded;\n')]}
+                                                '    }\n    offset += rounded;\n')],
+ 'round twice (CSE), no rounded local': [('    u32 rounded;\n', ''),
+                                         ('        size = file[i + 1];\n'
+                                          '        rounded = OSRoundUp32B(size);\n'
+                                          '        pad = rounded - size;\n'
+                                          '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                          '        offset += rounded;\n',
+                                          '        size = file[i + 1];\n'
+                                          '        pad = OSRoundUp32B(size) - size;\n'
+                                          '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                          '        offset += OSRoundUp32B(size);\n')],
+ 'round twice, add first': [('    u32 rounded;\n', ''),
+                            ('        size = file[i + 1];\n'
+                             '        rounded = OSRoundUp32B(size);\n'
+                             '        pad = rounded - size;\n'
+                             '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                             '        offset += rounded;\n',
+                             '        size = file[i + 1];\n'
+                             '        offset += OSRoundUp32B(size);\n'
+                             '        pad = OSRoundUp32B(size) - size;\n'
+                             '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n')],
+ 'loop-local size rounded pad': [('    u32 size;\n    u32 rounded;\n    u32 pad;\n', ''),
+                                 ('        size = file[i + 1];\n'
+                                  '        rounded = OSRoundUp32B(size);\n'
+                                  '        pad = rounded - size;\n'
+                                  '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                  '        offset += rounded;\n',
+                                  '        u32 size = file[i + 1];\n'
+                                  '        u32 rounded = OSRoundUp32B(size);\n'
+                                  '        u32 pad = rounded - size;\n'
+                                  '\n'
+                                  '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                  '        offset += rounded;\n')],
+ 'loop-local rounded pad': [('    u32 rounded;\n    u32 pad;\n', ''),
+                            ('        size = file[i + 1];\n'
+                             '        rounded = OSRoundUp32B(size);\n'
+                             '        pad = rounded - size;\n'
+                             '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                             '        offset += rounded;\n',
+                             '        u32 rounded;\n'
+                             '        u32 pad;\n'
+                             '\n'
+                             '        size = file[i + 1];\n'
+                             '        rounded = OSRoundUp32B(size);\n'
+                             '        pad = rounded - size;\n'
+                             '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                             '        offset += rounded;\n')],
+ 'loop-local rounded': [('    u32 rounded;\n', ''),
+                        ('        size = file[i + 1];\n'
+                         '        rounded = OSRoundUp32B(size);\n'
+                         '        pad = rounded - size;\n'
+                         '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                         '        offset += rounded;\n',
+                         '        u32 rounded;\n'
+                         '\n'
+                         '        size = file[i + 1];\n'
+                         '        rounded = OSRoundUp32B(size);\n'
+                         '        pad = rounded - size;\n'
+                         '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                         '        offset += rounded;\n')],
+ 'loop-local pad': [('    u32 pad;\n', ''),
+                    ('        size = file[i + 1];\n'
+                     '        rounded = OSRoundUp32B(size);\n'
+                     '        pad = rounded - size;\n'
+                     '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                     '        offset += rounded;\n',
+                     '        u32 pad;\n'
+                     '\n'
+                     '        size = file[i + 1];\n'
+                     '        rounded = OSRoundUp32B(size);\n'
+                     '        pad = rounded - size;\n'
+                     '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                     '        offset += rounded;\n')],
+ 'pad = round - size, offset += size + pad': [('    u32 rounded;\n', ''),
+                                              ('        size = file[i + 1];\n'
+                                               '        rounded = OSRoundUp32B(size);\n'
+                                               '        pad = rounded - size;\n'
+                                               '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                               '        offset += rounded;\n',
+                                               '        size = file[i + 1];\n'
+                                               '        pad = OSRoundUp32B(size) - size;\n'
+                                               '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                               '        offset += size + pad;\n')],
+ 'file[1 + i]': [('        size = file[i + 1];\n', '        size = file[1 + i];\n')],
+ '(file + 1)[i]': [('        size = file[i + 1];\n', '        size = (file + 1)[i];\n')],
+ '*(file + i + 1)': [('        size = file[i + 1];\n', '        size = *(file + i + 1);\n')],
+ 'file[i + 1] with s32 i': [('    int i;\n    u32 offset', '    s32 i;\n    u32 offset')],
+ 'u32 offset s32': [('    u32 offset = HudDataHeaderSize;\n', '    s32 offset = HudDataHeaderSize;\n')],
+ 'void* pal walk via u8 file': [('    u32* file = HudDataFile;\n', '    u32* file = (u32*)HudDataFile;\n')],
+ 'no file local, rounded = header': [('    u32* file = HudDataFile;\n', ''),
+                                     ('        size = file[i + 1];\n', '        size = HudDataFile[i + 1];\n'),
+                                     ('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n',
+                                      '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);\n'),
+                                     ('    u32 offset = HudDataHeaderSize;\n', '    u32 offset;\n'),
+                                     ('    u32 pad;\n\n    for',
+                                      '    u32 pad;\n'
+                                      '\n'
+                                      '    rounded = HudDataHeaderSize;\n'
+                                      '    offset = rounded;\n'
+                                      '    for')],
+ 'no file local, offset = header in for init': [('    u32* file = HudDataFile;\n', ''),
+                                                ('        size = file[i + 1];\n',
+                                                 '        size = HudDataFile[i + 1];\n'),
+                                                ('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n',
+                                                 '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + '
+                                                 'offset);\n'),
+                                                ('    u32 offset = HudDataHeaderSize;\n', '    u32 offset;\n'),
+                                                ('    for (i = 0; i < index; i++) {\n',
+                                                 '    for (i = 0, offset = HudDataHeaderSize; i < index; i++) {\n')],
+ 'offset = header in for init': [('    u32 offset = HudDataHeaderSize;\n', '    u32 offset;\n'),
+                                 ('    for (i = 0; i < index; i++) {\n',
+                                  '    for (i = 0, offset = HudDataHeaderSize; i < index; i++) {\n')],
+ 'no file local, offset init after decl': [('    u32* file = HudDataFile;\n', ''),
+                                           ('        size = file[i + 1];\n', '        size = HudDataFile[i + 1];\n'),
+                                           ('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n',
+                                            '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);\n'),
+                                           ('    u32 offset = HudDataHeaderSize;\n', '    u32 offset;\n'),
+                                           ('    u32 pad;\n\n    for',
+                                            '    u32 pad;\n\n    offset = HudDataHeaderSize;\n    for')],
+ 'nofile FH': [('    u32* file = HudDataFile;\n', ''),
+               ('        size = file[i + 1];\n', '        size = HudDataFile[i + 1];\n'),
+               ('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n',
+                '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);\n'),
+               ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                '        DEBUG_PRINT("hud files at %p\\n", (u8*)HudDataFile + HudDataHeaderSize);\n'
+                '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n')],
+ 'nofile FH RH': [('    u32* file = HudDataFile;\n', ''),
+                  ('        size = file[i + 1];\n', '        size = HudDataFile[i + 1];\n'),
+                  ('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n',
+                   '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);\n'),
+                  ('    u32 offset = HudDataHeaderSize;\n', '    u32 offset;\n'),
+                  ('    u32 pad;\n\n    for',
+                   '    u32 pad;\n\n    rounded = HudDataHeaderSize;\n    offset = rounded;\n    for'),
+                  ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                   '        DEBUG_PRINT("hud files at %p\\n", (u8*)HudDataFile + HudDataHeaderSize);\n'
+                   '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n')],
+ 'nofile F': [('    u32* file = HudDataFile;\n', ''),
+              ('        size = file[i + 1];\n', '        size = HudDataFile[i + 1];\n'),
+              ('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n',
+               '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);\n'),
+              ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+               '        DEBUG_PRINT("hud files at %p\\n", HudDataFile);\n'
+               '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n')],
+ 'nofile F RH': [('    u32* file = HudDataFile;\n', ''),
+                 ('        size = file[i + 1];\n', '        size = HudDataFile[i + 1];\n'),
+                 ('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n',
+                  '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);\n'),
+                 ('    u32 offset = HudDataHeaderSize;\n', '    u32 offset;\n'),
+                 ('    u32 pad;\n\n    for',
+                  '    u32 pad;\n\n    rounded = HudDataHeaderSize;\n    offset = rounded;\n    for'),
+                 ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                  '        DEBUG_PRINT("hud files at %p\\n", HudDataFile);\n'
+                  '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n')],
+ 'nofile H,F': [('    u32* file = HudDataFile;\n', ''),
+                ('        size = file[i + 1];\n', '        size = HudDataFile[i + 1];\n'),
+                ('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n',
+                 '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);\n'),
+                ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                 '        DEBUG_PRINT("hud header %d files %p\\n", HudDataHeaderSize, HudDataFile);\n'
+                 '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n')],
+ 'nofile H,F RH': [('    u32* file = HudDataFile;\n', ''),
+                   ('        size = file[i + 1];\n', '        size = HudDataFile[i + 1];\n'),
+                   ('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n',
+                    '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);\n'),
+                   ('    u32 offset = HudDataHeaderSize;\n', '    u32 offset;\n'),
+                   ('    u32 pad;\n\n    for',
+                    '    u32 pad;\n\n    rounded = HudDataHeaderSize;\n    offset = rounded;\n    for'),
+                   ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                    '        DEBUG_PRINT("hud header %d files %p\\n", HudDataHeaderSize, HudDataFile);\n'
+                    '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n')],
+ 'nofile F,H': [('    u32* file = HudDataFile;\n', ''),
+                ('        size = file[i + 1];\n', '        size = HudDataFile[i + 1];\n'),
+                ('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n',
+                 '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);\n'),
+                ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                 '        DEBUG_PRINT("hud files %p header %d\\n", HudDataFile, HudDataHeaderSize);\n'
+                 '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n')],
+ 'offset helper direct, F+call': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                   '    int i;\n'
+                                   '    u32 offset = HudDataHeaderSize;\n'
+                                   '    u32* file = HudDataFile;\n'
+                                   '    u32 size;\n'
+                                   '    u32 rounded;\n'
+                                   '    u32 pad;\n'
+                                   '\n'
+                                   '    for (i = 0; i < index; i++) {\n'
+                                   '        size = file[i + 1];\n'
+                                   '        rounded = OSRoundUp32B(size);\n'
+                                   '        pad = rounded - size;\n'
+                                   '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                   '        offset += rounded;\n'
+                                   '    }\n'
+                                   '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                                   '    UnpackTexPalette_image(*pal);\n'
+                                   '}\n',
+                                   'static inline u32 GetHudDataOffset(s32 index) {\n'
+                                   '    int i;\n'
+                                   '    u32 offset = HudDataHeaderSize;\n'
+                                   '    u32 size;\n'
+                                   '    u32 rounded;\n'
+                                   '    u32 pad;\n'
+                                   '\n'
+                                   '    for (i = 0; i < index; i++) {\n'
+                                   '        size = HudDataFile[i + 1];\n'
+                                   '        rounded = OSRoundUp32B(size);\n'
+                                   '        pad = rounded - size;\n'
+                                   '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                   '        offset += rounded;\n'
+                                   '    }\n'
+                                   '    return offset;\n'
+                                   '}\n'
+                                   '\n'
+                                   'static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                   '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + '
+                                   'GetHudDataOffset(index));\n'
+                                   '    UnpackTexPalette_image(*pal);\n'
+                                   '}\n')],
+ 'offset helper direct, filelocal outer': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                            '    int i;\n'
+                                            '    u32 offset = HudDataHeaderSize;\n'
+                                            '    u32* file = HudDataFile;\n'
+                                            '    u32 size;\n'
+                                            '    u32 rounded;\n'
+                                            '    u32 pad;\n'
+                                            '\n'
+                                            '    for (i = 0; i < index; i++) {\n'
+                                            '        size = file[i + 1];\n'
+                                            '        rounded = OSRoundUp32B(size);\n'
+                                            '        pad = rounded - size;\n'
+                                            '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                            '        offset += rounded;\n'
+                                            '    }\n'
+                                            '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                                            '    UnpackTexPalette_image(*pal);\n'
+                                            '}\n',
+                                            'static inline u32 GetHudDataOffset(s32 index) {\n'
+                                            '    int i;\n'
+                                            '    u32 offset = HudDataHeaderSize;\n'
+                                            '    u32 size;\n'
+                                            '    u32 rounded;\n'
+                                            '    u32 pad;\n'
+                                            '\n'
+                                            '    for (i = 0; i < index; i++) {\n'
+                                            '        size = HudDataFile[i + 1];\n'
+                                            '        rounded = OSRoundUp32B(size);\n'
+                                            '        pad = rounded - size;\n'
+                                            '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                            '        offset += rounded;\n'
+                                            '    }\n'
+                                            '    return offset;\n'
+                                            '}\n'
+                                            '\n'
+                                            'static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                            '    u8* file = (u8*)HudDataFile;\n'
+                                            '\n'
+                                            '    *pal = (TEXPalettePtr)OSRoundUp32B(file + GetHudDataOffset(index));\n'
+                                            '    UnpackTexPalette_image(*pal);\n'
+                                            '}\n')],
+ 'offset helper direct, call+F': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                   '    int i;\n'
+                                   '    u32 offset = HudDataHeaderSize;\n'
+                                   '    u32* file = HudDataFile;\n'
+                                   '    u32 size;\n'
+                                   '    u32 rounded;\n'
+                                   '    u32 pad;\n'
+                                   '\n'
+                                   '    for (i = 0; i < index; i++) {\n'
+                                   '        size = file[i + 1];\n'
+                                   '        rounded = OSRoundUp32B(size);\n'
+                                   '        pad = rounded - size;\n'
+                                   '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                   '        offset += rounded;\n'
+                                   '    }\n'
+                                   '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                                   '    UnpackTexPalette_image(*pal);\n'
+                                   '}\n',
+                                   'static inline u32 GetHudDataOffset(s32 index) {\n'
+                                   '    int i;\n'
+                                   '    u32 offset = HudDataHeaderSize;\n'
+                                   '    u32 size;\n'
+                                   '    u32 rounded;\n'
+                                   '    u32 pad;\n'
+                                   '\n'
+                                   '    for (i = 0; i < index; i++) {\n'
+                                   '        size = HudDataFile[i + 1];\n'
+                                   '        rounded = OSRoundUp32B(size);\n'
+                                   '        pad = rounded - size;\n'
+                                   '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                   '        offset += rounded;\n'
+                                   '    }\n'
+                                   '    return offset;\n'
+                                   '}\n'
+                                   '\n'
+                                   'static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                   '    *pal = (TEXPalettePtr)OSRoundUp32B(GetHudDataOffset(index) + '
+                                   '(u8*)HudDataFile);\n'
+                                   '    UnpackTexPalette_image(*pal);\n'
+                                   '}\n')],
+ 'offset helper direct, offset local': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                         '    int i;\n'
+                                         '    u32 offset = HudDataHeaderSize;\n'
+                                         '    u32* file = HudDataFile;\n'
+                                         '    u32 size;\n'
+                                         '    u32 rounded;\n'
+                                         '    u32 pad;\n'
+                                         '\n'
+                                         '    for (i = 0; i < index; i++) {\n'
+                                         '        size = file[i + 1];\n'
+                                         '        rounded = OSRoundUp32B(size);\n'
+                                         '        pad = rounded - size;\n'
+                                         '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                         '        offset += rounded;\n'
+                                         '    }\n'
+                                         '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                                         '    UnpackTexPalette_image(*pal);\n'
+                                         '}\n',
+                                         'static inline u32 GetHudDataOffset(s32 index) {\n'
+                                         '    int i;\n'
+                                         '    u32 offset = HudDataHeaderSize;\n'
+                                         '    u32 size;\n'
+                                         '    u32 rounded;\n'
+                                         '    u32 pad;\n'
+                                         '\n'
+                                         '    for (i = 0; i < index; i++) {\n'
+                                         '        size = HudDataFile[i + 1];\n'
+                                         '        rounded = OSRoundUp32B(size);\n'
+                                         '        pad = rounded - size;\n'
+                                         '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                         '        offset += rounded;\n'
+                                         '    }\n'
+                                         '    return offset;\n'
+                                         '}\n'
+                                         '\n'
+                                         'static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                         '    u32 offset = GetHudDataOffset(index);\n'
+                                         '\n'
+                                         '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);\n'
+                                         '    UnpackTexPalette_image(*pal);\n'
+                                         '}\n')],
+ 'offset helper filelocal, F+call': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                      '    int i;\n'
+                                      '    u32 offset = HudDataHeaderSize;\n'
+                                      '    u32* file = HudDataFile;\n'
+                                      '    u32 size;\n'
+                                      '    u32 rounded;\n'
+                                      '    u32 pad;\n'
+                                      '\n'
+                                      '    for (i = 0; i < index; i++) {\n'
+                                      '        size = file[i + 1];\n'
+                                      '        rounded = OSRoundUp32B(size);\n'
+                                      '        pad = rounded - size;\n'
+                                      '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                      '        offset += rounded;\n'
+                                      '    }\n'
+                                      '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                                      '    UnpackTexPalette_image(*pal);\n'
+                                      '}\n',
+                                      'static inline u32 GetHudDataOffset(s32 index) {\n'
+                                      '    int i;\n'
+                                      '    u32 offset = HudDataHeaderSize;\n'
+                                      '    u32* file = HudDataFile;\n'
+                                      '    u32 size;\n'
+                                      '    u32 rounded;\n'
+                                      '    u32 pad;\n'
+                                      '\n'
+                                      '    for (i = 0; i < index; i++) {\n'
+                                      '        size = file[i + 1];\n'
+                                      '        rounded = OSRoundUp32B(size);\n'
+                                      '        pad = rounded - size;\n'
+                                      '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                      '        offset += rounded;\n'
+                                      '    }\n'
+                                      '    return offset;\n'
+                                      '}\n'
+                                      '\n'
+                                      'static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                      '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + '
+                                      'GetHudDataOffset(index));\n'
+                                      '    UnpackTexPalette_image(*pal);\n'
+                                      '}\n')],
+ 'offset helper filelocal, filelocal outer': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                               '    int i;\n'
+                                               '    u32 offset = HudDataHeaderSize;\n'
+                                               '    u32* file = HudDataFile;\n'
+                                               '    u32 size;\n'
+                                               '    u32 rounded;\n'
+                                               '    u32 pad;\n'
+                                               '\n'
+                                               '    for (i = 0; i < index; i++) {\n'
+                                               '        size = file[i + 1];\n'
+                                               '        rounded = OSRoundUp32B(size);\n'
+                                               '        pad = rounded - size;\n'
+                                               '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                               '        offset += rounded;\n'
+                                               '    }\n'
+                                               '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                                               '    UnpackTexPalette_image(*pal);\n'
+                                               '}\n',
+                                               'static inline u32 GetHudDataOffset(s32 index) {\n'
+                                               '    int i;\n'
+                                               '    u32 offset = HudDataHeaderSize;\n'
+                                               '    u32* file = HudDataFile;\n'
+                                               '    u32 size;\n'
+                                               '    u32 rounded;\n'
+                                               '    u32 pad;\n'
+                                               '\n'
+                                               '    for (i = 0; i < index; i++) {\n'
+                                               '        size = file[i + 1];\n'
+                                               '        rounded = OSRoundUp32B(size);\n'
+                                               '        pad = rounded - size;\n'
+                                               '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                               '        offset += rounded;\n'
+                                               '    }\n'
+                                               '    return offset;\n'
+                                               '}\n'
+                                               '\n'
+                                               'static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                               '    u8* file = (u8*)HudDataFile;\n'
+                                               '\n'
+                                               '    *pal = (TEXPalettePtr)OSRoundUp32B(file + '
+                                               'GetHudDataOffset(index));\n'
+                                               '    UnpackTexPalette_image(*pal);\n'
+                                               '}\n')],
+ 'offset helper filelocal, call+F': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                      '    int i;\n'
+                                      '    u32 offset = HudDataHeaderSize;\n'
+                                      '    u32* file = HudDataFile;\n'
+                                      '    u32 size;\n'
+                                      '    u32 rounded;\n'
+                                      '    u32 pad;\n'
+                                      '\n'
+                                      '    for (i = 0; i < index; i++) {\n'
+                                      '        size = file[i + 1];\n'
+                                      '        rounded = OSRoundUp32B(size);\n'
+                                      '        pad = rounded - size;\n'
+                                      '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                      '        offset += rounded;\n'
+                                      '    }\n'
+                                      '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                                      '    UnpackTexPalette_image(*pal);\n'
+                                      '}\n',
+                                      'static inline u32 GetHudDataOffset(s32 index) {\n'
+                                      '    int i;\n'
+                                      '    u32 offset = HudDataHeaderSize;\n'
+                                      '    u32* file = HudDataFile;\n'
+                                      '    u32 size;\n'
+                                      '    u32 rounded;\n'
+                                      '    u32 pad;\n'
+                                      '\n'
+                                      '    for (i = 0; i < index; i++) {\n'
+                                      '        size = file[i + 1];\n'
+                                      '        rounded = OSRoundUp32B(size);\n'
+                                      '        pad = rounded - size;\n'
+                                      '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                      '        offset += rounded;\n'
+                                      '    }\n'
+                                      '    return offset;\n'
+                                      '}\n'
+                                      '\n'
+                                      'static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                      '    *pal = (TEXPalettePtr)OSRoundUp32B(GetHudDataOffset(index) + '
+                                      '(u8*)HudDataFile);\n'
+                                      '    UnpackTexPalette_image(*pal);\n'
+                                      '}\n')],
+ 'offset helper filelocal, offset local': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                            '    int i;\n'
+                                            '    u32 offset = HudDataHeaderSize;\n'
+                                            '    u32* file = HudDataFile;\n'
+                                            '    u32 size;\n'
+                                            '    u32 rounded;\n'
+                                            '    u32 pad;\n'
+                                            '\n'
+                                            '    for (i = 0; i < index; i++) {\n'
+                                            '        size = file[i + 1];\n'
+                                            '        rounded = OSRoundUp32B(size);\n'
+                                            '        pad = rounded - size;\n'
+                                            '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                            '        offset += rounded;\n'
+                                            '    }\n'
+                                            '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                                            '    UnpackTexPalette_image(*pal);\n'
+                                            '}\n',
+                                            'static inline u32 GetHudDataOffset(s32 index) {\n'
+                                            '    int i;\n'
+                                            '    u32 offset = HudDataHeaderSize;\n'
+                                            '    u32* file = HudDataFile;\n'
+                                            '    u32 size;\n'
+                                            '    u32 rounded;\n'
+                                            '    u32 pad;\n'
+                                            '\n'
+                                            '    for (i = 0; i < index; i++) {\n'
+                                            '        size = file[i + 1];\n'
+                                            '        rounded = OSRoundUp32B(size);\n'
+                                            '        pad = rounded - size;\n'
+                                            '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                                            '        offset += rounded;\n'
+                                            '    }\n'
+                                            '    return offset;\n'
+                                            '}\n'
+                                            '\n'
+                                            'static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                                            '    u32 offset = GetHudDataOffset(index);\n'
+                                            '\n'
+                                            '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + offset);\n'
+                                            '    UnpackTexPalette_image(*pal);\n'
+                                            '}\n')],
+ 'caller direct, F+call': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                            '    int i;\n'
+                            '    u32 offset = HudDataHeaderSize;\n'
+                            '    u32* file = HudDataFile;\n'
+                            '    u32 size;\n'
+                            '    u32 rounded;\n'
+                            '    u32 pad;\n'
+                            '\n'
+                            '    for (i = 0; i < index; i++) {\n'
+                            '        size = file[i + 1];\n'
+                            '        rounded = OSRoundUp32B(size);\n'
+                            '        pad = rounded - size;\n'
+                            '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                            '        offset += rounded;\n'
+                            '    }\n'
+                            '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                            '    UnpackTexPalette_image(*pal);\n'
+                            '}\n',
+                            'static inline u32 GetHudDataOffset(s32 index) {\n'
+                            '    int i;\n'
+                            '    u32 offset = HudDataHeaderSize;\n'
+                            '    u32 size;\n'
+                            '    u32 rounded;\n'
+                            '    u32 pad;\n'
+                            '\n'
+                            '    for (i = 0; i < index; i++) {\n'
+                            '        size = HudDataFile[i + 1];\n'
+                            '        rounded = OSRoundUp32B(size);\n'
+                            '        pad = rounded - size;\n'
+                            '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                            '        offset += rounded;\n'
+                            '    }\n'
+                            '    return offset;\n'
+                            '}\n'
+                            '\n'),
+                           ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n'
+                            '        (*sprite)->texNumDescriptors = (*sprite)->texPalette->numDescriptors;\n',
+                            '        (*sprite)->texPalette = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + '
+                            'GetHudDataOffset(hudIndex));\n'
+                            '        UnpackTexPalette_image((*sprite)->texPalette);\n'
+                            '        (*sprite)->texNumDescriptors = (*sprite)->texPalette->numDescriptors;\n')],
+ 'caller direct, call+F': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                            '    int i;\n'
+                            '    u32 offset = HudDataHeaderSize;\n'
+                            '    u32* file = HudDataFile;\n'
+                            '    u32 size;\n'
+                            '    u32 rounded;\n'
+                            '    u32 pad;\n'
+                            '\n'
+                            '    for (i = 0; i < index; i++) {\n'
+                            '        size = file[i + 1];\n'
+                            '        rounded = OSRoundUp32B(size);\n'
+                            '        pad = rounded - size;\n'
+                            '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                            '        offset += rounded;\n'
+                            '    }\n'
+                            '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                            '    UnpackTexPalette_image(*pal);\n'
+                            '}\n',
+                            'static inline u32 GetHudDataOffset(s32 index) {\n'
+                            '    int i;\n'
+                            '    u32 offset = HudDataHeaderSize;\n'
+                            '    u32 size;\n'
+                            '    u32 rounded;\n'
+                            '    u32 pad;\n'
+                            '\n'
+                            '    for (i = 0; i < index; i++) {\n'
+                            '        size = HudDataFile[i + 1];\n'
+                            '        rounded = OSRoundUp32B(size);\n'
+                            '        pad = rounded - size;\n'
+                            '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                            '        offset += rounded;\n'
+                            '    }\n'
+                            '    return offset;\n'
+                            '}\n'
+                            '\n'),
+                           ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n'
+                            '        (*sprite)->texNumDescriptors = (*sprite)->texPalette->numDescriptors;\n',
+                            '        (*sprite)->texPalette = (TEXPalettePtr)OSRoundUp32B(GetHudDataOffset(hudIndex) + '
+                            '(u8*)HudDataFile);\n'
+                            '        UnpackTexPalette_image((*sprite)->texPalette);\n'
+                            '        (*sprite)->texNumDescriptors = (*sprite)->texPalette->numDescriptors;\n')],
+ 'caller filelocal, F+call': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                               '    int i;\n'
+                               '    u32 offset = HudDataHeaderSize;\n'
+                               '    u32* file = HudDataFile;\n'
+                               '    u32 size;\n'
+                               '    u32 rounded;\n'
+                               '    u32 pad;\n'
+                               '\n'
+                               '    for (i = 0; i < index; i++) {\n'
+                               '        size = file[i + 1];\n'
+                               '        rounded = OSRoundUp32B(size);\n'
+                               '        pad = rounded - size;\n'
+                               '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                               '        offset += rounded;\n'
+                               '    }\n'
+                               '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                               '    UnpackTexPalette_image(*pal);\n'
+                               '}\n',
+                               'static inline u32 GetHudDataOffset(s32 index) {\n'
+                               '    int i;\n'
+                               '    u32 offset = HudDataHeaderSize;\n'
+                               '    u32* file = HudDataFile;\n'
+                               '    u32 size;\n'
+                               '    u32 rounded;\n'
+                               '    u32 pad;\n'
+                               '\n'
+                               '    for (i = 0; i < index; i++) {\n'
+                               '        size = file[i + 1];\n'
+                               '        rounded = OSRoundUp32B(size);\n'
+                               '        pad = rounded - size;\n'
+                               '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                               '        offset += rounded;\n'
+                               '    }\n'
+                               '    return offset;\n'
+                               '}\n'
+                               '\n'),
+                              ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n'
+                               '        (*sprite)->texNumDescriptors = (*sprite)->texPalette->numDescriptors;\n',
+                               '        (*sprite)->texPalette = (TEXPalettePtr)OSRoundUp32B((u8*)HudDataFile + '
+                               'GetHudDataOffset(hudIndex));\n'
+                               '        UnpackTexPalette_image((*sprite)->texPalette);\n'
+                               '        (*sprite)->texNumDescriptors = (*sprite)->texPalette->numDescriptors;\n')],
+ 'caller filelocal, call+F': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n'
+                               '    int i;\n'
+                               '    u32 offset = HudDataHeaderSize;\n'
+                               '    u32* file = HudDataFile;\n'
+                               '    u32 size;\n'
+                               '    u32 rounded;\n'
+                               '    u32 pad;\n'
+                               '\n'
+                               '    for (i = 0; i < index; i++) {\n'
+                               '        size = file[i + 1];\n'
+                               '        rounded = OSRoundUp32B(size);\n'
+                               '        pad = rounded - size;\n'
+                               '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                               '        offset += rounded;\n'
+                               '    }\n'
+                               '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                               '    UnpackTexPalette_image(*pal);\n'
+                               '}\n',
+                               'static inline u32 GetHudDataOffset(s32 index) {\n'
+                               '    int i;\n'
+                               '    u32 offset = HudDataHeaderSize;\n'
+                               '    u32* file = HudDataFile;\n'
+                               '    u32 size;\n'
+                               '    u32 rounded;\n'
+                               '    u32 pad;\n'
+                               '\n'
+                               '    for (i = 0; i < index; i++) {\n'
+                               '        size = file[i + 1];\n'
+                               '        rounded = OSRoundUp32B(size);\n'
+                               '        pad = rounded - size;\n'
+                               '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                               '        offset += rounded;\n'
+                               '    }\n'
+                               '    return offset;\n'
+                               '}\n'
+                               '\n'),
+                              ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n'
+                               '        (*sprite)->texNumDescriptors = (*sprite)->texPalette->numDescriptors;\n',
+                               '        (*sprite)->texPalette = (TEXPalettePtr)OSRoundUp32B(GetHudDataOffset(hudIndex) '
+                               '+ (u8*)HudDataFile);\n'
+                               '        UnpackTexPalette_image((*sprite)->texPalette);\n'
+                               '        (*sprite)->texNumDescriptors = (*sprite)->texPalette->numDescriptors;\n')],
+ 'do-while with guard': [('    for (i = 0; i < index; i++) {\n'
+                          '        size = file[i + 1];\n'
+                          '        rounded = OSRoundUp32B(size);\n'
+                          '        pad = rounded - size;\n'
+                          '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                          '        offset += rounded;\n'
+                          '    }\n',
+                          '    if (index > 0) {\n'
+                          '        i = 0;\n'
+                          '        do {\n'
+                          '            size = file[i + 1];\n'
+                          '            rounded = OSRoundUp32B(size);\n'
+                          '            pad = rounded - size;\n'
+                          '            DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                          '            offset += rounded;\n'
+                          '            i++;\n'
+                          '        } while (i < index);\n'
+                          '    }\n')],
+ 'while loop': [('    for (i = 0; i < index; i++) {\n'
+                 '        size = file[i + 1];\n'
+                 '        rounded = OSRoundUp32B(size);\n'
+                 '        pad = rounded - size;\n'
+                 '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                 '        offset += rounded;\n'
+                 '    }\n',
+                 '    i = 0;\n'
+                 '    while (i < index) {\n'
+                 '        size = file[i + 1];\n'
+                 '        rounded = OSRoundUp32B(size);\n'
+                 '        pad = rounded - size;\n'
+                 '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                 '        offset += rounded;\n'
+                 '        i++;\n'
+                 '    }\n')],
+ 'pad int': [('    u32 pad;\n', '    int pad;\n')],
+ 'size/rounded/pad s32': [('    u32 size;\n    u32 rounded;\n    u32 pad;\n',
+                           '    s32 size;\n    s32 rounded;\n    s32 pad;\n')],
+ 'pad before rounded': [('        size = file[i + 1];\n'
+                         '        rounded = OSRoundUp32B(size);\n'
+                         '        pad = rounded - size;\n'
+                         '        DEBUG_PRINT("file %d: size %d, padding %d\\n", i, size, pad);\n'
+                         '        offset += rounded;\n',
+                         '        size = file[i + 1];\n'
+                         '        rounded = OSRoundUp32B(size);\n'
+                         '        offset += rounded;\n'
+                         '        pad = rounded - size;\n')],
+ 'P2 file, offset params': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n',
+                             'static inline void GetHudDataPalette(TEXPalettePtr* pal, u32* file, s32 offset, s32 '
+                             'index) {\n'),
+                            ('    u32* file = HudDataFile;\n', ''),
+                            ('    u32 offset = HudDataHeaderSize;\n', ''),
+                            ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                             '        GetHudDataPalette(&(*sprite)->texPalette, HudDataFile, HudDataHeaderSize, '
+                             'hudIndex);\n')],
+ 'P3 file, header params': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n',
+                             'static inline void GetHudDataPalette(TEXPalettePtr* pal, u32* file, s32 header, s32 '
+                             'index) {\n'),
+                            ('    u32* file = HudDataFile;\n', ''),
+                            ('    u32 offset = HudDataHeaderSize;\n', '    u32 offset = header;\n'),
+                            ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                             '        GetHudDataPalette(&(*sprite)->texPalette, HudDataFile, HudDataHeaderSize, '
+                             'hudIndex);\n')],
+ 'P4 header param': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n',
+                      'static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 header, s32 index) {\n'),
+                     ('    u32 offset = HudDataHeaderSize;\n', '    u32 offset = header;\n'),
+                     ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                      '        GetHudDataPalette(&(*sprite)->texPalette, HudDataHeaderSize, hudIndex);\n')],
+ 'P5 file, header params, file local': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n',
+                                         'static inline void GetHudDataPalette(TEXPalettePtr* pal, u32* data, s32 '
+                                         'header, s32 index) {\n'),
+                                        ('    u32* file = HudDataFile;\n', '    u32* file = data;\n'),
+                                        ('    u32 offset = HudDataHeaderSize;\n', '    u32 offset = header;\n'),
+                                        ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                                         '        GetHudDataPalette(&(*sprite)->texPalette, HudDataFile, '
+                                         'HudDataHeaderSize, hudIndex);\n')],
+ 'P6 header first': [('static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {\n',
+                      'static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 header, u32* file, s32 index) {\n'),
+                     ('    u32* file = HudDataFile;\n', ''),
+                     ('    u32 offset = HudDataHeaderSize;\n', '    u32 offset = header;\n'),
+                     ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                      '        GetHudDataPalette(&(*sprite)->texPalette, HudDataHeaderSize, HudDataFile, '
+                      'hudIndex);\n')]}
 
 TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
  'i=0 at top, file local': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
@@ -1074,7 +1827,7 @@ TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded fr
                                            'session',
  'dead print of HudDataHeaderSize': "2026-12-10: 51/10 against the source's 51/10; 2026-12-10 size-variable session",
  'pad print without the pad local': "2026-12-11: 71/30 against the source's 17/0",
- 'pad after the add': "2026-12-11: 17/0 against the source's 17/0",
+ 'pad after the add': "2026-12-17: 17/0 against the source's 17/0; 2026-12-17 wt1",
  'file as a parameter': "2026-12-11: 25/0 against the source's 17/0",
  'offset as a parameter': "2026-12-11: 27/0 against the source's 17/0",
  'file declared before offset': "2026-12-11: 26/0 against the source's 17/0",
@@ -1152,4 +1905,50 @@ TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded fr
  'FH D2 rounded=0, print previous at loop top': "2026-12-16: 73/22 against the source's 17/0",
  'FH E rounded=0 printed before loop': "2026-12-16: 73/22 against the source's 17/0",
  'FH F rounded = header, offset = rounded, print': "2026-12-16: 29/5 against the source's 17/0",
- 'FH G rounded=0 init, offset+rounded final': "2026-12-16: 76/35 against the source's 17/0"}
+ 'FH G rounded=0 init, offset+rounded final': "2026-12-16: 76/35 against the source's 17/0",
+ 'round twice (CSE), no rounded local': "2026-12-17: 78/22 against the source's 17/0; 2026-12-17 wt1",
+ 'round twice, add first': "2026-12-17: 78/22 against the source's 17/0; 2026-12-17 wt1",
+ 'loop-local size rounded pad': "2026-12-17: 17/0 against the source's 17/0; 2026-12-17 wt1",
+ 'loop-local rounded pad': "2026-12-17: 17/0 against the source's 17/0; 2026-12-17 wt1",
+ 'loop-local rounded': "2026-12-17: 17/0 against the source's 17/0; 2026-12-17 wt1",
+ 'loop-local pad': "2026-12-17: 17/0 against the source's 17/0; 2026-12-17 wt1",
+ 'pad = round - size, offset += size + pad': "2026-12-17: 78/22 against the source's 17/0; 2026-12-17 wt1",
+ 'file[1 + i]': "2026-12-17: 17/0 against the source's 17/0; 2026-12-17 wt1",
+ '(file + 1)[i]': "2026-12-17: 17/0 against the source's 17/0; 2026-12-17 wt1",
+ '*(file + i + 1)': "2026-12-17: 17/0 against the source's 17/0; 2026-12-17 wt1",
+ 'file[i + 1] with s32 i': "2026-12-17: 19/2 against the source's 17/0; 2026-12-17 wt1",
+ 'u32 offset s32': "2026-12-17: 17/0 against the source's 17/0; 2026-12-17 wt1",
+ 'void* pal walk via u8 file': "2026-12-17: 17/0 against the source's 17/0; 2026-12-17 wt1",
+ 'no file local, rounded = header': "2026-12-17: 45/16 against the source's 17/0; 2026-12-17 wt1",
+ 'no file local, offset = header in for init': "2026-12-17: 45/16 against the source's 17/0; 2026-12-17 wt1",
+ 'offset = header in for init': "2026-12-17: 18/0 against the source's 17/0; 2026-12-17 wt1",
+ 'no file local, offset init after decl': "2026-12-17: 45/16 against the source's 17/0; 2026-12-17 wt1",
+ 'nofile FH': "2026-12-17: 73/22 against the source's 17/0; 2026-12-17 wt1",
+ 'nofile FH RH': "2026-12-17: 73/22 against the source's 17/0; 2026-12-17 wt1",
+ 'nofile F': "2026-12-17: 45/16 against the source's 17/0; 2026-12-17 wt1",
+ 'nofile F RH': "2026-12-17: 45/16 against the source's 17/0; 2026-12-17 wt1",
+ 'nofile H,F': "2026-12-17: 45/16 against the source's 17/0; 2026-12-17 wt1",
+ 'nofile H,F RH': "2026-12-17: 45/16 against the source's 17/0; 2026-12-17 wt1",
+ 'nofile F,H': "2026-12-17: 45/16 against the source's 17/0; 2026-12-17 wt1",
+ 'offset helper direct, F+call': "2026-12-17: 125/87 against the source's 17/0; 2026-12-17 wt1",
+ 'offset helper direct, filelocal outer': "2026-12-17: 125/84 against the source's 17/0; 2026-12-17 wt1",
+ 'offset helper direct, call+F': "2026-12-17: 125/87 against the source's 17/0; 2026-12-17 wt1",
+ 'offset helper direct, offset local': "2026-12-17: 125/87 against the source's 17/0; 2026-12-17 wt1",
+ 'offset helper filelocal, F+call': "2026-12-17: 125/87 against the source's 17/0; 2026-12-17 wt1",
+ 'offset helper filelocal, filelocal outer': "2026-12-17: 125/84 against the source's 17/0; 2026-12-17 wt1",
+ 'offset helper filelocal, call+F': "2026-12-17: 125/87 against the source's 17/0; 2026-12-17 wt1",
+ 'offset helper filelocal, offset local': "2026-12-17: 125/87 against the source's 17/0; 2026-12-17 wt1",
+ 'caller direct, F+call': "2026-12-17: 48/21 against the source's 17/0; 2026-12-17 wt1",
+ 'caller direct, call+F': "2026-12-17: 48/21 against the source's 17/0; 2026-12-17 wt1",
+ 'caller filelocal, F+call': "2026-12-17: 42/16 against the source's 17/0; 2026-12-17 wt1",
+ 'caller filelocal, call+F': "2026-12-17: 42/16 against the source's 17/0; 2026-12-17 wt1",
+ 'do-while with guard': "2026-12-17: 100/81 against the source's 17/0; 2026-12-17 wt1",
+ 'while loop': "2026-12-17: 17/0 against the source's 17/0; 2026-12-17 wt1",
+ 'pad int': "2026-12-17: 17/0 against the source's 17/0; 2026-12-17 wt1",
+ 'size/rounded/pad s32': "2026-12-17: 17/0 against the source's 17/0; 2026-12-17 wt1",
+ 'pad before rounded': "2026-12-17: 17/0 against the source's 17/0; 2026-12-17 wt1",
+ 'P2 file, offset params': "2026-12-17: 27/0 against the source's 17/0; 2026-12-17 wt1",
+ 'P3 file, header params': "2026-12-17: 30/5 against the source's 17/0; 2026-12-17 wt1",
+ 'P4 header param': "2026-12-17: 22/5 against the source's 17/0; 2026-12-17 wt1",
+ 'P5 file, header params, file local': "2026-12-17: 30/5 against the source's 17/0; 2026-12-17 wt1",
+ 'P6 header first': "2026-12-17: 30/5 against the source's 17/0; 2026-12-17 wt1"}

@@ -228,6 +228,16 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 // instruction but frames 8 bytes larger (29/5), and `rounded` holding the header reads oddly (2026-12-16).
 // --bands (2026-12-16 again): no exact order within the bands.
 // 2026-12-17: the ledger replayed in pairs on today's source finds nothing below 17 without a fakematch.
+// TODO (2026-12-17): --replay "move <offset> before <walker>; move <file> before <offset>; move <rounded> before
+// <file>" gives every register: offset, file and the first copy's rounded must all be created after the
+// strength-reduced walker, in that order (IR CSEs or later webs); the earliest web in the code keeps the name,
+// so the first copy is a later web only if rounded has a def with its own use before the loop.
+// The frame allows one unused inline local (inline locals keep a slot, the caller's don't): pad, or file
+// propagated into a CSE, not both.
+// Ruled out on today's source (ledger, 2026-12-17 wt1): the loop written in the caller (125, it loses pad's slot
+// and i's shared zero), an inline returning the offset (not inlined when nested; 42-48 called from the caller),
+// file or the header size as inline parameters (22-30), no file local with prints of the globals (45-73), all
+// 720 declaration orders of the inline's locals, loop-local declarations, while and do-while, signed types.
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {
