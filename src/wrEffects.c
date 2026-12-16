@@ -1108,6 +1108,14 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 // 2026-12-17: spread, push, alpha (and its clamp) and framesInAir written as ternaries, as waveDraw.c clamps, took
 // 104 to 86: each keeps a dead slot (4 of the 5 dead frame words, PAD_STACK(0x14) to 0x4), and spread's value moves to
 // the ternary's temp, numbered after the copies, which gives it the original's f8 and the constants their registers.
+// The head's dy as a ternary into a local (wt2, 2026-12-17) fills the fifth dead word, so PAD_STACK is gone (86, same
+// code): every dead frame word is now a ternary assigned to a local. A fresh rewrite from the asm (wt2, if/else for
+// every choice, struct copies of p0..p2) came out with this source's structure except where it was worse (494; its
+// choices one at a time on this source: if/else in place of any ternary 140 to 186, a velocity pointer 172 and 212,
+// struct copies 255, no continue the same); a widening helper by pointers gives the same code, helpers that copy the
+// triangle themselves or take Vecs by value 188 to 375, the copies made per axis just before each axis's first
+// statement 263, the nine statements in any other vertex or axis order 132 and up. mwcc_whatif: no IR decision
+// reversed brings it closer; one scheduler pick (vertex 0's z edge before its y edge) gives 76 but 9 masked.
 // What is left is the creation order of the struct member splits of p0..p2 (IRO_ScalarizeClassDataMembers makes them
 // in the order of their first use, and the later ones get the lower numbers): the original's colouring wants p0.x made
 // last and p1.z after p2.y. The copies in that order (p0.y p0.z p1.x p1.y p2.x p2.y p1.z p2.z p0.x) give 29/0, but no
@@ -1146,6 +1154,7 @@ void UpdateJetSkiNozzleJet(void) {
     f32 speed;
     f32 spread;
     f32 push;
+    f32 dy;
     f32 alpha;
     s32 framesInAir;
     Vec* prevVerts;
@@ -1155,7 +1164,6 @@ void UpdateJetSkiNozzleJet(void) {
     Vec p0;
     Vec p1;
     Vec p2;
-    PAD_STACK(0x4);
 
     head = 9 - GameStateFrameCounter % NUM_NOZZLE_SEGMENTS;
     for (i = 0; i < NumCharactersInRace; i++) {
@@ -1218,7 +1226,8 @@ void UpdateJetSkiNozzleJet(void) {
         NozzleVels[i][head].z = 0.4f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
         push = JetSkiFramesInAir[i] == 0 ? 4.0f : 10.0f;
         NozzleVels[i][head].x -= push * JetSkis[i].forwardDir.x;
-        NozzleVels[i][head].y -= JetSkis[i].forwardDir.y < 0.0f ? 4.0f * JetSkis[i].forwardDir.y : JetSkis[i].forwardDir.y;
+        dy = JetSkis[i].forwardDir.y < 0.0f ? 4.0f * JetSkis[i].forwardDir.y : JetSkis[i].forwardDir.y;
+        NozzleVels[i][head].y -= dy;
         NozzleVels[i][head].z -= push * JetSkis[i].forwardDir.z;
         verts = NozzleVerts[GameStateFrameCounter & 1][i][0];
         colors = NozzleColors[GameStateFrameCounter & 1][i][0];
