@@ -5248,6 +5248,8 @@ void DrawChampionshipDayWeatherTable(void) {
 // past-row sprites (91), the future-row branch (42), the points with buf passed in (96), the slide x (50), and the
 // whole first loop (167, frame); the last gives the first 11 preheader lines only by moving total's definition into
 // the preheader as a parameter copy, as `total = 0;` there does.
+// 2026-12-17: every pair of the ledger's 144 entries that change the code, on today's source, finds nothing below
+// 16, and every 16 or 17 moves total's `li` from the top (`total = 0;` after SetFont or before the loop).
 // `step` gives the original's unused slot above x, as in the weather fade-ins (DrawStuntModeCourseSelectWeatherFadeIn).
 // DrawChampionshipDayWeatherTable while the course select fades in: the left column slides in and the
 // points fade in.
@@ -5411,6 +5413,7 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
 // TODO: 28 lines off, the same preheader colouring as DrawChampionshipDayWeatherTableFadeIn (see its TODO); the
 // same first-pass pick takes it to 9 masked, and `total = 0;` after SetFont (16) and `iconX = 118;` (no change) do
 // the same here.
+// 2026-12-17: its ledger replayed in pairs on today's source finds nothing but that `total = 0;` (16).
 // `u8 _[4]` stands for the unused 4-byte local above `waves`, as in DrawChampionshipDayWeatherTable.
 // `step = t; if (10 - step < 0)` matches too (t's slot, the two conversions), but DrawWeatherSelectorFadeOut,
 // with the same slide code, has no slot for t.

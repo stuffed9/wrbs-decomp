@@ -1547,6 +1547,8 @@ void UpdateCameraMode12(void) {
 // first earlier one that is available and not itself a reuse, and availability is killed per variable read
 // (mark_dependent_exprs); b0 and u*u read the same variables, so pos's b0 is available to cur wherever its u*u is.
 // Nothing added since 2026-12-10 (dead prints, memorder.py) acts on the IR CSE's trees.
+// 2026-12-17: the ledger replayed in pairs on today's source finds nothing new: 0 only with the rejected
+// helper and next spellings, 17/5 with the hand-written cur's mixed weights, 135/23 otherwise.
 void UpdateCameraMode13(void) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Mtx rot;

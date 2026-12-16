@@ -89,6 +89,8 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // original too schedules the solve's DIMS address among the pelvis products. An f64 print of any pelvis local (the
 // old position, d, k, lean, the pelvis, the moves) at any statement of the block lowers no count: no expression
 // propagation to stop there, unlike BuildHandstandPose's offX.
+// 2026-12-17: the ledger replayed in pairs on today's source finds nothing new: 74/28 with the (s32)track
+// fakematch, and without it 80/28 at best (the pelvis sums and steps above, which swap two adds' operands).
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;

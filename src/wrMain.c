@@ -161,6 +161,8 @@ Mtx CurViewMtx;
 // candidate (not Reffed, volatile, a call): nothing in the case's plain read can make it so.
 // 2026-12-16: with wr/debugprint.h, print_probe (every read at every statement) lowers nothing, and the ledger's
 // one print (in a one-trip loop) is far worse stripped (262) than as a call (8): a dead read can't kill the CSE.
+// 2026-12-17: the ledger replayed in pairs on today's source finds nothing new: 0 only with the CSE-off or
+// global-optimizer-off pragmas, 5/3 only with the cast store (diag_ptrstore, the same trick as voidptr).
 void main(void) {
     BootInit();
     WaveRaceHWInit();

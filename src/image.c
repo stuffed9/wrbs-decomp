@@ -227,6 +227,7 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 // such web (73/22, the print alone); a real one, `rounded = HudDataHeaderSize; offset = rounded;`, gives every
 // instruction but frames 8 bytes larger (29/5), and `rounded` holding the header reads oddly (2026-12-16).
 // --bands (2026-12-16 again): no exact order within the bands.
+// 2026-12-17: the ledger replayed in pairs on today's source finds nothing below 17 without a fakematch.
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {

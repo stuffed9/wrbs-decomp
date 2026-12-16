@@ -366,6 +366,8 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // the bone (215); and before 2026-12-07 (other source): f32 hint locals for the IK calls; lenSq for the first sum
 // and for both arms; `fwd` as a ternary or with the pos.z store moved; the pos.z store before dz; the clamps as
 // MinF/MaxF inlines or `>=` (variants/ has them).
+// 2026-12-17: the ledger replayed alone and in pairs on today's source finds nothing new: the best are the
+// rejected x-only print of sx (13, with the nested upper arm offsets 0) and the print of sx, sy, sz (18).
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     Vec toHip;
     AnimData* anim;
