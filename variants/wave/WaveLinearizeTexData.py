@@ -2283,10 +2283,115 @@ VARIANTS = {'deref_tmp': [('= tmp[i];', '= *(tmp + i);')],
                     '        y = pixel / 8 + y * 4;\n'
                     '        data[y * width + x] = tmp[i];\n'
                     '        i++;\n'
-                    '    }\n')]}
+                    '    }\n')],
+ 'y pixel first plus-equals tile row': [('        y = tile / (width / 8);\n        y = pixel / 8 + y * 4;\n',
+                                         '        y = pixel / 8;\n        y += tile / (width / 8) * 4;\n')],
+ 'y scaled plus-equals': [('        y = tile / (width / 8);\n        y = pixel / 8 + y * 4;\n',
+                           '        y = tile / (width / 8) * 4;\n        y += pixel / 8;\n')],
+ 'y operand order': [('        y = tile / (width / 8);\n        y = pixel / 8 + y * 4;\n',
+                      '        y = tile / (width / 8);\n        y = y * 4 + pixel / 8;\n')],
+ 'src postinc': [('    s32 pixel;\n', '    s32 pixel;\n    u8* src;\n'),
+                 ('    for (i = 0; i < size; i++) {\n', '    src = tmp;\n    for (i = 0; i < size; i++) {\n'),
+                 ('= tmp[i];', '= *src++;')],
+ 'pixel minus tile times 32': [('        pixel = i % 32;\n', '        pixel = i - tile * 32;\n')],
+ 'pixel i and 31': [('        pixel = i % 32;\n', '        pixel = i & 31;\n')],
+ 'xC no tile': [('        tile = i / 32;\n'
+                 '        pixel = i % 32;\n'
+                 '        x = pixel % 8;\n'
+                 '        x += tile % (width / 8) * 8;\n'
+                 '        y = tile / (width / 8);\n'
+                 '        y = pixel / 8 + y * 4;\n',
+                 '        pixel = i % 32;\n'
+                 '        x = pixel % 8;\n'
+                 '        x += (i / 32) % (width / 8) * 8;\n'
+                 '        y = (i / 32) / (width / 8);\n'
+                 '        y = pixel / 8 + y * 4;\n')],
+ 'xC no pixel': [('        tile = i / 32;\n'
+                  '        pixel = i % 32;\n'
+                  '        x = pixel % 8;\n'
+                  '        x += tile % (width / 8) * 8;\n'
+                  '        y = tile / (width / 8);\n'
+                  '        y = pixel / 8 + y * 4;\n',
+                  '        tile = i / 32;\n'
+                  '        x = (i % 32) % 8;\n'
+                  '        x += tile % (width / 8) * 8;\n'
+                  '        y = tile / (width / 8);\n'
+                  '        y = (i % 32) / 8 + y * 4;\n')],
+ 'xC no tile no pixel': [('        tile = i / 32;\n'
+                          '        pixel = i % 32;\n'
+                          '        x = pixel % 8;\n'
+                          '        x += tile % (width / 8) * 8;\n'
+                          '        y = tile / (width / 8);\n'
+                          '        y = pixel / 8 + y * 4;\n',
+                          '        x = (i % 32) % 8;\n'
+                          '        x += (i / 32) % (width / 8) * 8;\n'
+                          '        y = (i / 32) / (width / 8);\n'
+                          '        y = (i % 32) / 8 + y * 4;\n')],
+ 'xC pixel then tile': [('        tile = i / 32;\n'
+                         '        pixel = i % 32;\n'
+                         '        x = pixel % 8;\n'
+                         '        x += tile % (width / 8) * 8;\n'
+                         '        y = tile / (width / 8);\n'
+                         '        y = pixel / 8 + y * 4;\n',
+                         '        pixel = i % 32;\n'
+                         '        tile = i / 32;\n'
+                         '        x = pixel % 8;\n'
+                         '        x += tile % (width / 8) * 8;\n'
+                         '        y = tile / (width / 8);\n'
+                         '        y = pixel / 8 + y * 4;\n')],
+ 'xC pixel before x tile before y': [('        tile = i / 32;\n'
+                                      '        pixel = i % 32;\n'
+                                      '        x = pixel % 8;\n'
+                                      '        x += tile % (width / 8) * 8;\n'
+                                      '        y = tile / (width / 8);\n'
+                                      '        y = pixel / 8 + y * 4;\n',
+                                      '        pixel = i % 32;\n'
+                                      '        x = pixel % 8;\n'
+                                      '        tile = i / 32;\n'
+                                      '        x += tile % (width / 8) * 8;\n'
+                                      '        y = tile / (width / 8);\n'
+                                      '        y = pixel / 8 + y * 4;\n')],
+ 'xC tile pixel then x2 first': [('        tile = i / 32;\n'
+                                  '        pixel = i % 32;\n'
+                                  '        x = pixel % 8;\n'
+                                  '        x += tile % (width / 8) * 8;\n'
+                                  '        y = tile / (width / 8);\n'
+                                  '        y = pixel / 8 + y * 4;\n',
+                                  '        tile = i / 32;\n'
+                                  '        pixel = i % 32;\n'
+                                  '        x = pixel % 8;\n'
+                                  '        y = tile / (width / 8);\n'
+                                  '        x += tile % (width / 8) * 8;\n'
+                                  '        y = pixel / 8 + y * 4;\n')],
+ 'xC store x plus y times w': [('data[y * width + x]', 'data[x + y * width]')],
+ 'xC store w times y': [('data[y * width + x]', 'data[width * y + x]')],
+ 'xC width over 8 as tiles local': [('    s32 pixel;\n', '    s32 pixel;\n    s32 tilesPerRow;\n'),
+                                    ('    for (i = 0; i < size; i++) {\n',
+                                     '    tilesPerRow = width / 8;\n    for (i = 0; i < size; i++) {\n'),
+                                    ('        x += tile % (width / 8) * 8;\n        y = tile / (width / 8);\n',
+                                     '        x += tile % tilesPerRow * 8;\n        y = tile / tilesPerRow;\n')],
+ 'xC int locals': [('    s32 i;\n    s32 x;\n    s32 y;\n    s32 tile;\n    s32 pixel;\n',
+                    '    int i;\n    int x;\n    int y;\n    int tile;\n    int pixel;\n')],
+ 'xC int width size': [('    s32 width;\n', '    int width;\n'), ('    s32 size;\n', '    int size;\n')],
+ 'xC memcpy to tmp from data via texobj': [('memcpy(tmp, data, size);', 'memcpy(tmp, data, (u32)size);')],
+ 'xC i lt width times height': [('i < size; i++', 'i < width * GXGetTexObjHeight(texObj); i++')],
+ 'x one statement pixel first': [('        x = pixel % 8;\n        x += tile % (width / 8) * 8;\n',
+                                  '        x = pixel % 8 + tile % (width / 8) * 8;\n')],
+ 'x one statement tile first': [('        x = pixel % 8;\n        x += tile % (width / 8) * 8;\n',
+                                 '        x = tile % (width / 8) * 8 + pixel % 8;\n')],
+ 'y one statement pixel first': [('        y = tile / (width / 8);\n        y = pixel / 8 + y * 4;\n',
+                                  '        y = pixel / 8 + tile / (width / 8) * 4;\n')],
+ 'y one statement tile first': [('        y = tile / (width / 8);\n        y = pixel / 8 + y * 4;\n',
+                                 '        y = tile / (width / 8) * 4 + pixel / 8;\n')],
+ 'y pixel first then plus-equals unscaled': [('        y = tile / (width / 8);\n        y = pixel / 8 + y * 4;\n',
+                                              '        y = tile / (width / 8);\n'
+                                              '        y *= 4;\n'
+                                              '        y += pixel / 8;\n')],
+ 'x plus-equals shift': [('        x = pixel % 8;\n        x += tile % (width / 8) * 8;\n',
+                          '        x = pixel % 8;\n        x += (tile % (width / 8)) << 3;\n')]}
 
-TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
- 'size_gt_i': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
+TRIED = {'deref_tmp': "2026-12-17: 296/0 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
+ 'size_gt_i': "2026-12-17: 296/0 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
  'preinc': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
  'void_tmp': "2026-12-04: 334/7 against the source's 327/4; seeded from an earlier agent's scratch file",
  'data_first_memcpy': "2026-12-04: 333/10 against the source's 327/4; seeded from an earlier agent's scratch file",
@@ -2485,7 +2590,7 @@ TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from
  'tiles_param2': "2026-12-09: 309/4 against the source's 309/4",
  'block_i': "2026-12-10: 354/4 against the source's 354/4",
  'print_off_before': "2026-12-10: 356/178 against the source's 354/4",
- 'register_i': "2026-12-10: 354/4 against the source's 354/4",
+ 'register_i': "2026-12-17: 296/0 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
  'register_all': "2026-12-10: 354/4 against the source's 354/4",
  'while_loop': "2026-12-10: 354/4 against the source's 354/4",
  'unsigned_char_tmp_index': "2026-12-10: 317/14 against the source's 354/4",
@@ -2500,12 +2605,12 @@ TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from
  'int_all': "2026-12-10: 354/4 against the source's 354/4",
  'int_iw': "2026-12-10: 356/7 against the source's 354/4",
  'int_is': "2026-12-10: 354/4 against the source's 354/4",
- 'u32_s': "2026-12-10: 310/240 against the source's 354/4",
+ 'u32_s': "2026-12-17: 279/240 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
  'u32_s_int_i': "2026-12-10: 310/240 against the source's 354/4",
  'phys': "2026-12-10: 354/4 against the source's 354/4",
  'u16_w_int_i': "2026-12-10: 368/9 against the source's 354/4",
  's16_w': "2026-12-17: 358/11 against the source's 354/4",
- 'u16_w': "2026-12-17: 358/11 against the source's 354/4",
+ 'u16_w': "2026-12-17: 318/2 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
  'web_height': "2026-12-10: 354/4 against the source's 354/4",
  'web_fmt': "2026-12-10: 354/4 against the source's 354/4",
  'imemcpy': "2026-12-10: 294/239 against the source's 354/4",
@@ -2607,4 +2712,41 @@ TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from
  'store width y': "2026-12-17: 339/0 against the source's 339/0; 2026-12-17 wt3 on the tile and pixel shape",
  'row pointer': "2026-12-17: 340/0 against the source's 339/0; 2026-12-17 wt3 on the tile and pixel shape",
  'pixel unsigned char': "2026-12-17: 382/92 against the source's 339/0; 2026-12-17 wt3 on the tile and pixel shape",
- 'loop do while': "2026-12-17: 339/0 against the source's 339/0; 2026-12-17 wt3 on the tile and pixel shape"}
+ 'loop do while': "2026-12-17: 339/0 against the source's 339/0; 2026-12-17 wt3 on the tile and pixel shape",
+ 'y pixel first plus-equals tile row': "2026-12-17: 308/0 against the source's 296/0; 2026-12-17 wt3 on the "
+                                       'texel-first x shape',
+ 'y scaled plus-equals': "2026-12-17: 428/6 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
+ 'y operand order': "2026-12-17: 296/0 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
+ 'src postinc': "2026-12-17: 345/156 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
+ 'pixel minus tile times 32': "2026-12-17: 346/87 against the source's 296/0; 2026-12-17 wt3 on the texel-first x "
+                              'shape',
+ 'pixel i and 31': "2026-12-17: 338/139 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
+ 'xC no tile': "2026-12-17: 376/103 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
+ 'xC no pixel': "2026-12-17: 302/5 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
+ 'xC no tile no pixel': "2026-12-17: 376/103 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
+ 'xC pixel then tile': "2026-12-17: 310/50 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
+ 'xC pixel before x tile before y': "2026-12-17: 325/98 against the source's 296/0; 2026-12-17 wt3 on the texel-first "
+                                    'x shape',
+ 'xC tile pixel then x2 first': "2026-12-17: 305/0 against the source's 296/0; 2026-12-17 wt3 on the texel-first x "
+                                'shape',
+ 'xC store x plus y times w': "2026-12-17: 296/0 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
+ 'xC store w times y': "2026-12-17: 296/0 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
+ 'xC width over 8 as tiles local': "2026-12-17: 348/15 against the source's 296/0; 2026-12-17 wt3 on the texel-first x "
+                                   'shape',
+ 'xC int locals': "2026-12-17: 298/3 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
+ 'xC int width size': "2026-12-17: 298/3 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
+ 'xC memcpy to tmp from data via texobj': "2026-12-17: 296/0 against the source's 296/0; 2026-12-17 wt3 on the "
+                                          'texel-first x shape',
+ 'xC i lt width times height': "2026-12-17: 271/235 against the source's 296/0; 2026-12-17 wt3 on the texel-first x "
+                               'shape',
+ 'x one statement pixel first': "2026-12-17: 372/98 against the source's 296/0; 2026-12-17 wt3 on the texel-first x "
+                                'shape',
+ 'x one statement tile first': "2026-12-17: 372/98 against the source's 296/0; 2026-12-17 wt3 on the texel-first x "
+                               'shape',
+ 'y one statement pixel first': "2026-12-17: 324/5 against the source's 296/0; 2026-12-17 wt3 on the texel-first x "
+                                'shape',
+ 'y one statement tile first': "2026-12-17: 324/5 against the source's 296/0; 2026-12-17 wt3 on the texel-first x "
+                               'shape',
+ 'y pixel first then plus-equals unscaled': "2026-12-17: 428/6 against the source's 296/0; 2026-12-17 wt3 on the "
+                                            'texel-first x shape',
+ 'x plus-equals shift': "2026-12-17: 296/0 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape"}

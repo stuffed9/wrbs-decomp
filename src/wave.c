@@ -2655,15 +2655,16 @@ s32 PollAsyncTexPaletteLoadsMaybe_80011350(void) {
 }
 
 // Untiles an 8-bit texture (8x4 texel tiles) into rows, so the CPU can sample it
-// TODO: same instructions and operands (0 with registers masked, tree_diff.py 0 swapped); only registers differ (339).
-// x and y each hold the tile's column or row first and the texel's after: the original's code has those values
-// (copy 0's tile column in r18, tile row in r12, tile in r21, pixel in r0), and the separate statements generate the
-// address before the load of tmp[i], which no one-statement spelling does (the old CopyTexel inline was 354/4).
-// That x and y are reused for two values is a guess that only the code supports (a hard call: tile and texel units).
-// i is now coloured in the second simplify pass, r24 where the original has r23: one callee-saved register fewer
-// is claimed before it (the y webs are also one above, r27..r25 for r26..r24). No declaration order, int/s32 types
-// or statement order fixes it (the 21 legal orders of the six statements; only this one keeps 0 masked), and
-// --bands finds no exact numbering.
+// TODO: same instructions and operands (0 with registers masked, tree_diff.py 0 swapped); only registers differ (296).
+// x and y are built in two statements each (texel column then tile column for x, tile row then texel row for y):
+// the separate statements generate the address before the load of tmp[i], which no one-statement spelling does
+// (the old CopyTexel inline was 354/4). That x and y are reused for two values is a guess that only the code
+// supports (a hard call: tile and texel units), and so is the asymmetry of x and y (x pixel first, y tile first).
+// Now i is coloured fifth (third simplify pass) in r3, where the original has r23; with
+// `x = tile % (width / 8); x = pixel % 8 + x * 8;` it was r24 (339), and with y written like x it is r3 too (308).
+// No declaration order (142 tried), int/s32 type, statement order (17 legal orders), or other two-statement form of
+// x and y (383 combinations of 8 forms each and 6 interleavings) does better; --bands and --degree-search find no
+// rewrite. mwcc_whatif's closest: y's division computed again instead of reusing x's (289/1), no spelling found.
 // Other spellings with 0 masked: without tile and pixel, x reused as here and `y = (i % 32) / 8; y += ...` (344,
 // i r24); `x = (i / 32) % (width / 8) * 8; x = (i % 32) % 8 + x;` with that y (306, but i coloured fifth in r3);
 // `x += (i % 32) % 8` swaps the add's operands (tree_diff 9 swapped). Earlier: the loop in an inline helper
@@ -2696,8 +2697,8 @@ void WaveLinearizeTexData(GXTexObj* texObj) {
     for (i = 0; i < size; i++) {
         tile = i / 32;
         pixel = i % 32;
-        x = tile % (width / 8);
-        x = pixel % 8 + x * 8;
+        x = pixel % 8;
+        x += tile % (width / 8) * 8;
         y = tile / (width / 8);
         y = pixel / 8 + y * 4;
         data[y * width + x] = tmp[i];
