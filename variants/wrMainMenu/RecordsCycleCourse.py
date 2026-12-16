@@ -312,7 +312,58 @@ VARIANTS = {'start s32': [('    s16 start;\n    s16 course;\n    s32 tries;\n   
  'diag body chain': [('        inDifficulty = CourseInDifficulty[course];\n        if (inMode == 1',
                       '        inDifficulty = CourseInDifficulty[course];\n'
                       '        MenuFadeAlpha = (s32)(CharToCourseTransitionVal * 3.0f / 7.0f);\n'
-                      '        if (inMode == 1')]}
+                      '        if (inMode == 1')],
+ 'loop-local course and flags': [('    s16 course;\n    s32 tries;\n    int inMode;\n    int inDifficulty;\n',
+                                  '    s32 tries;\n'),
+                                 ('    while (TRUE) {\n',
+                                  '    while (TRUE) {\n'
+                                  '        s16 course;\n'
+                                  '        int inMode;\n'
+                                  '        int inDifficulty;\n'
+                                  '\n')],
+ 'loop-local flags': [('    s16 course;\n    s32 tries;\n    int inMode;\n    int inDifficulty;\n',
+                       '    s16 course;\n    s32 tries;\n'),
+                      ('    while (TRUE) {\n',
+                       '    while (TRUE) {\n        int inMode;\n        int inDifficulty;\n\n')],
+ 'difficulty flag pointer': [('    s16 course;\n    s32 tries;\n    int inMode;\n    int inDifficulty;\n',
+                              '    s16 course;\n'
+                              '    s32 tries;\n'
+                              '    int inMode;\n'
+                              '    int inDifficulty;\n'
+                              '    s8* flag;\n'),
+                             ('        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        inMode = CourseInMode[course];\n'
+                              '        inDifficulty = CourseInDifficulty[course];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        flag = &CourseInDifficulty[course];\n'
+                              '        inMode = CourseInMode[course];\n'
+                              '        inDifficulty = *flag;\n')],
+ 'difficulty flag pointer before mode': [('    s16 course;\n    s32 tries;\n    int inMode;\n    int inDifficulty;\n',
+                                          '    s16 course;\n'
+                                          '    s32 tries;\n'
+                                          '    int inMode;\n'
+                                          '    int inDifficulty;\n'
+                                          '    s8* flag;\n'),
+                                         ('        course = CourseMenuOrder[state->courseSelection];\n'
+                                          '        inMode = CourseInMode[course];\n'
+                                          '        inDifficulty = CourseInDifficulty[course];\n',
+                                          '        course = CourseMenuOrder[state->courseSelection];\n'
+                                          '        inMode = CourseInMode[course];\n'
+                                          '        flag = &CourseInDifficulty[course];\n'
+                                          '        inDifficulty = *flag;\n')],
+ 'wrap as ternary': [('        if (state->courseSelection < 0) {\n'
+                      '            state->courseSelection = 7;\n'
+                      '        } else if (state->courseSelection > 7) {\n'
+                      '            state->courseSelection = 0;\n'
+                      '        }\n',
+                      '        state->courseSelection = state->courseSelection < 0 ? 7 : state->courseSelection > 7 ? '
+                      '0 : state->courseSelection;\n')],
+ 'inMode ternary flags': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        inMode = CourseInMode[course];\n'
+                           '        inDifficulty = CourseInDifficulty[course];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        inMode = CourseInMode[course] == 1 ? CourseInDifficulty[course] : 0;\n'
+                           '        inDifficulty = inMode;\n')]}
 
 TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
  'course s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
@@ -417,4 +468,10 @@ TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from a
  'nested+print_local': "2026-12-17: 21/4 against the source's 12/4",
  'diag preheader chain': "2026-12-17: 39/32 against the source's 12/4; fakematch",
  'diag preheader chain first': "2026-12-17: 39/36 against the source's 12/4; fakematch",
- 'diag body chain': "2026-12-17: 61/33 against the source's 12/4; fakematch"}
+ 'diag body chain': "2026-12-17: 61/33 against the source's 12/4; fakematch",
+ 'loop-local course and flags': "2026-12-17: 12/4 against the source's 12/4",
+ 'loop-local flags': "2026-12-17: 12/4 against the source's 12/4",
+ 'difficulty flag pointer': "2026-12-17: 12/4 against the source's 12/4",
+ 'difficulty flag pointer before mode': "2026-12-17: 12/4 against the source's 12/4",
+ 'wrap as ternary': "2026-12-17: 18/8 against the source's 12/4",
+ 'inMode ternary flags': "2026-12-17: 25/18 against the source's 12/4"}

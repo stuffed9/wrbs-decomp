@@ -361,6 +361,10 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // MinF/MaxF inlines or `>=` (variants/ has them).
 // 2026-12-17, with the swap's copies inside the `if`: the ledger replayed alone and in pairs finds nothing below 13
 // but the rejected nested offsets.
+// 2026-12-17 sweep (in the ledger): a pointer set just before the offsets, to the left or right shoulder joint
+// (`joint`) or target (a Vec*), before or after sx, or to the handlebar's dir: 19 with 4 left at best.
+// The t and up clamps as ternaries (UpdateJetSkiNozzleJet's shape, which would explain PAD_STACK(4)), with or
+// without the pad: 90 and worse.
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     Vec toHip;
     AnimData* anim;

@@ -606,6 +606,9 @@ static void InitJetSkiWake(void) {
 // both loops alike were worse), parity inside the player loop, and the loop counters.
 // operand_flow.py's "other" reads of cellZ in the switch's cases are its linear scan crossing case labels, not a
 // second copy: cellZ is one value in r28 in the original.
+// 2026-12-17 sweep (in the ledger): grid declared in the player loop with its initializer (27), the player loop's
+// or the intensity block's locals declared in their block (88); the cell helper with its coordinates as parameters
+// (WaveLinearizeTexData's substitution) is the WakeCellIndex entry above (61).
 void UpdateJetSkiWake(void) {
     s32 i;
     s32 col;

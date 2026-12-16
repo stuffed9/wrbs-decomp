@@ -1782,7 +1782,27 @@ VARIANTS = {'i=0 at top': [('void LoadMenuSprite(Sprite** sprite, char* path, s3
                      ('    u32 offset = HudDataHeaderSize;\n', '    u32 offset = header;\n'),
                      ('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
                       '        GetHudDataPalette(&(*sprite)->texPalette, HudDataHeaderSize, HudDataFile, '
-                      'hudIndex);\n')]}
+                      'hudIndex);\n')],
+ 'palette at helper(file + offset)': [('// The files of HudData are 32-byte aligned, after the header\n',
+                                       'static inline TEXPalettePtr HudPaletteAt(u8* p) {\n'
+                                       '    return (TEXPalettePtr)OSRoundUp32B(p);\n'
+                                       '}\n'
+                                       '\n'
+                                       '// The files of HudData are 32-byte aligned, after the header\n'),
+                                      ('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n',
+                                       '    *pal = HudPaletteAt((u8*)file + offset);\n')],
+ 'unpack helper(pal, file + offset)': [('// The files of HudData are 32-byte aligned, after the header\n',
+                                        'static inline void SetHudPalette(TEXPalettePtr* pal, u8* p) {\n'
+                                        '    *pal = (TEXPalettePtr)OSRoundUp32B(p);\n'
+                                        '    UnpackTexPalette_image(*pal);\n'
+                                        '}\n'
+                                        '\n'
+                                        '// The files of HudData are 32-byte aligned, after the header\n'),
+                                       ('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n'
+                                        '    UnpackTexPalette_image(*pal);\n',
+                                        '    SetHudPalette(pal, (u8*)file + offset);\n')],
+ 'rounded as a ternary on the alignment': [('        rounded = OSRoundUp32B(size);\n',
+                                            '        rounded = (size & 31) ? OSRoundUp32B(size) : size;\n')]}
 
 TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
  'i=0 at top, file local': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
@@ -1951,4 +1971,7 @@ TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded fr
  'P3 file, header params': "2026-12-17: 30/5 against the source's 17/0; 2026-12-17 wt1",
  'P4 header param': "2026-12-17: 22/5 against the source's 17/0; 2026-12-17 wt1",
  'P5 file, header params, file local': "2026-12-17: 30/5 against the source's 17/0; 2026-12-17 wt1",
- 'P6 header first': "2026-12-17: 30/5 against the source's 17/0; 2026-12-17 wt1"}
+ 'P6 header first': "2026-12-17: 30/5 against the source's 17/0; 2026-12-17 wt1",
+ 'palette at helper(file + offset)': "2026-12-17: 27/10 against the source's 17/0",
+ 'unpack helper(pal, file + offset)': "2026-12-17: 27/10 against the source's 17/0",
+ 'rounded as a ternary on the alignment': "2026-12-17: 125/77 against the source's 17/0"}

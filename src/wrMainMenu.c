@@ -8177,6 +8177,8 @@ void RecordsSetupCourseListMaybe(void) {
 // 6 and the add 4, both ready in the same cycle, so the add first needs two more cycles below it or a second
 // dependent in the block. mwcc_whatif with all three first-pass picks reversed gives every instruction in the
 // original's order (0 masked) but still 10 wrong registers, so the colouring graph differs too.
+// 2026-12-17 sweep (in the ledger): course and the flags declared in the loop, a pointer to the difficulty flag set
+// just before its read, state set just before the loop: the same 12/4; the wrap or the flags as ternaries: 18 and 25.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;

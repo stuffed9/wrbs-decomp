@@ -2856,7 +2856,150 @@ VARIANTS = {'track_inner': [('    s32 track;\n    s32 skeleton', '    s32 skelet
                                                                                        '    }\n'),
                                                                                       ('    Vec pelvis; // the '
                                                                                        "pelvis's new position\n",
-                                                                                       '')]}
+                                                                                       '')],
+ 'old ptr before reads': [('    f32 oldX;\n', '    Vec* old;\n    f32 oldX;\n'),
+                          ('    oldX = slot->bones[BONE_PELVIS].pos.x;\n'
+                           '    oldY = slot->bones[BONE_PELVIS].pos.y;\n'
+                           '    oldZ = slot->bones[BONE_PELVIS].pos.z;\n',
+                           '    old = &slot->bones[BONE_PELVIS].pos;\n'
+                           '    oldX = old->x;\n'
+                           '    oldY = old->y;\n'
+                           '    oldZ = old->z;\n')],
+ 'left ptr before pelvis': [('    f32 oldX;\n', '    Vec* left;\n    f32 oldX;\n'),
+                            ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * '
+                             'jetSki->upDir.x));\n'
+                             '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * '
+                             'jetSki->upDir.y));\n'
+                             '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * '
+                             'jetSki->upDir.z));\n',
+                             '    left = &jetSki->leftDir;\n'
+                             '    pelvis.x = dx + (lean * left->x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                             '    pelvis.y = dy + (lean * left->y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                             '    pelvis.z = dz + (lean * left->z + (jetSki->position.z + k * jetSki->upDir.z));\n')],
+ 'up ptr before k': [('    f32 oldX;\n', '    Vec* up;\n    f32 oldX;\n'),
+                     ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                      '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                      '    up = &jetSki->upDir;\n'
+                      '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                      '        (dx * up->x + dy * up->y + dz * up->z);\n'),
+                     ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                      '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                      '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+                      '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * up->x));\n'
+                      '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * up->y));\n'
+                      '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * up->z));\n')],
+ 'pos ptr before d': [('    f32 oldX;\n', '    Vec* pos;\n    f32 oldX;\n'),
+                      ('    dx = oldX - jetSki->position.x;\n',
+                       '    pos = &jetSki->position;\n    dx = oldX - pos->x;\n'),
+                      ('    dy = oldY - jetSki->position.y;\n    dz = oldZ - jetSki->position.z;\n',
+                       '    dy = oldY - pos->y;\n    dz = oldZ - pos->z;\n'),
+                      ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                       '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                       '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+                       '    pelvis.x = dx + (lean * jetSki->leftDir.x + (pos->x + k * jetSki->upDir.x));\n'
+                       '    pelvis.y = dy + (lean * jetSki->leftDir.y + (pos->y + k * jetSki->upDir.y));\n'
+                       '    pelvis.z = dz + (lean * jetSki->leftDir.z + (pos->z + k * jetSki->upDir.z));\n')],
+ 'pos ptr before pelvis': [('    f32 oldX;\n', '    Vec* pos;\n    f32 oldX;\n'),
+                           ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * '
+                            'jetSki->upDir.x));\n'
+                            '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * '
+                            'jetSki->upDir.y));\n'
+                            '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * '
+                            'jetSki->upDir.z));\n',
+                            '    pos = &jetSki->position;\n'
+                            '    pelvis.x = dx + (lean * jetSki->leftDir.x + (pos->x + k * jetSki->upDir.x));\n'
+                            '    pelvis.y = dy + (lean * jetSki->leftDir.y + (pos->y + k * jetSki->upDir.y));\n'
+                            '    pelvis.z = dz + (lean * jetSki->leftDir.z + (pos->z + k * jetSki->upDir.z));\n')],
+ 'animTrack local': [('    f32 oldX;\n', '    AnimTrack* animTrack;\n    f32 oldX;\n'),
+                     ('    if (t <= 1.0f && animData->tracks[BONE_ABDOMEN] != NULL) {\n'
+                      '        animFrame = &animData->tracks[BONE_ABDOMEN]->frames[frame];\n'
+                      '        JetSkiLocalToWorldForAnimation(jetSki, animFrame, &full);',
+                      '    animTrack = animData->tracks[BONE_ABDOMEN];\n'
+                      '    if (t <= 1.0f && animTrack != NULL) {\n'
+                      '        animFrame = &animTrack->frames[frame];\n'
+                      '        JetSkiLocalToWorldForAnimation(jetSki, animFrame, &full);'),
+                     ('        if (t <= 1.0f && animData->tracks[track] != NULL) {\n'
+                      '            animFrame = &animData->tracks[track]->frames[frame];',
+                      '        animTrack = animData->tracks[track];\n'
+                      '        if (t <= 1.0f && animTrack != NULL) {\n'
+                      '            animFrame = &animTrack->frames[frame];')],
+ 'skeleton first block': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                           '    s32 track;\n'
+                           '    s32 i;\n'
+                           '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n',
+                           '    s32 skeleton;\n    JetSki* jetSki = &JetSkis[playerId];\n    s32 track;\n    s32 i;\n'),
+                          ('    s32 trackIds[7] = { BONE_CHEST, BONE_NECK, BONE_HEAD, BONE_LEFT_UPPER_ARM, '
+                           'BONE_RIGHT_UPPER_ARM, BONE_LEFT_FOREARM, BONE_RIGHT_FOREARM };\n'
+                           '    AnimData* animData = RiderAnimSets[skeleton][ANIM_STANDING];\n',
+                           ''),
+                          ('    nextFrame = SampleAnimFrameToPoseSlot',
+                           '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                           '    {\n'
+                           '    s32 trackIds[7] = { BONE_CHEST, BONE_NECK, BONE_HEAD, BONE_LEFT_UPPER_ARM, '
+                           'BONE_RIGHT_UPPER_ARM, BONE_LEFT_FOREARM, BONE_RIGHT_FOREARM };\n'
+                           '    AnimData* animData = RiderAnimSets[skeleton][ANIM_STANDING];\n'
+                           '    nextFrame = SampleAnimFrameToPoseSlot'),
+                          ('        nextFrame = -1;\n    }\n    return nextFrame;\n}\n\ns32 BuildBackwardsPose',
+                           '        nextFrame = -1;\n'
+                           '    }\n'
+                           '    }\n'
+                           '    return nextFrame;\n'
+                           '}\n'
+                           '\n'
+                           's32 BuildBackwardsPose')],
+ 'skeleton first block, animData outer': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                           '    s32 track;\n'
+                                           '    s32 i;\n'
+                                           '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n',
+                                           '    s32 skeleton;\n'
+                                           '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                           '    s32 track;\n'
+                                           '    s32 i;\n'),
+                                          ('    s32 trackIds[7] = { BONE_CHEST, BONE_NECK, BONE_HEAD, '
+                                           'BONE_LEFT_UPPER_ARM, BONE_RIGHT_UPPER_ARM, BONE_LEFT_FOREARM, '
+                                           'BONE_RIGHT_FOREARM };\n'
+                                           '    AnimData* animData = RiderAnimSets[skeleton][ANIM_STANDING];\n',
+                                           '    AnimData* animData;\n'),
+                                          ('    nextFrame = SampleAnimFrameToPoseSlot',
+                                           '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                                           '    {\n'
+                                           '    s32 trackIds[7] = { BONE_CHEST, BONE_NECK, BONE_HEAD, '
+                                           'BONE_LEFT_UPPER_ARM, BONE_RIGHT_UPPER_ARM, BONE_LEFT_FOREARM, '
+                                           'BONE_RIGHT_FOREARM };\n'
+                                           '    animData = RiderAnimSets[skeleton][ANIM_STANDING];\n'
+                                           '    nextFrame = SampleAnimFrameToPoseSlot'),
+                                          ('        nextFrame = -1;\n'
+                                           '    }\n'
+                                           '    return nextFrame;\n'
+                                           '}\n'
+                                           '\n'
+                                           's32 BuildBackwardsPose',
+                                           '        nextFrame = -1;\n'
+                                           '    }\n'
+                                           '    }\n'
+                                           '    return nextFrame;\n'
+                                           '}\n'
+                                           '\n'
+                                           's32 BuildBackwardsPose')],
+ 'eventFrame ternary': [('    if (frame <= (eventFrame = RiderAnimEventFrames[jetSki->character][11])) {\n'
+                         '        eventFrame = RiderAnimEventFrames[jetSki->character][10];\n'
+                         '    }\n',
+                         '    eventFrame = frame > RiderAnimEventFrames[jetSki->character][11] ? '
+                         'RiderAnimEventFrames[jetSki->character][11] : '
+                         'RiderAnimEventFrames[jetSki->character][10];\n')],
+ 'eventFrame ternary le': [('    if (frame <= (eventFrame = RiderAnimEventFrames[jetSki->character][11])) {\n'
+                            '        eventFrame = RiderAnimEventFrames[jetSki->character][10];\n'
+                            '    }\n',
+                            '    eventFrame = frame <= RiderAnimEventFrames[jetSki->character][11] ? '
+                            'RiderAnimEventFrames[jetSki->character][10] : '
+                            'RiderAnimEventFrames[jetSki->character][11];\n')],
+ 'eventFrame ternary, local first': [('    if (frame <= (eventFrame = RiderAnimEventFrames[jetSki->character][11])) {\n'
+                                      '        eventFrame = RiderAnimEventFrames[jetSki->character][10];\n'
+                                      '    }\n',
+                                      '    eventFrame = RiderAnimEventFrames[jetSki->character][11];\n'
+                                      '    eventFrame = frame <= eventFrame ? '
+                                      'RiderAnimEventFrames[jetSki->character][10] : eventFrame;\n')],
+ 'weight ternary': [('    weight = 0.75f * (1.0f - t);\n', '    weight = t <= 1.0f ? 0.75f * (1.0f - t) : 0.0f;\n')]}
 
 TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded from an earlier agent's scratch file",
  'i_first': "2026-12-04: 157/33 against the source's 152/33; seeded from an earlier agent's scratch file",
@@ -3050,4 +3193,16 @@ TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded 
                                                                                  'beats the source',
  'pelvis block locals in an inner inner block 1 lean,k,dz,dy,dx,oldZ,oldY,oldX vec': '2026-12-17: 108/48 against the '
                                                                                      "source's 84/28; 2026-12-17 wt3: "
-                                                                                     'none beats the source'}
+                                                                                     'none beats the source',
+ 'old ptr before reads': "2026-12-17: 111/48 against the source's 84/28",
+ 'left ptr before pelvis': "2026-12-17: 83/27 against the source's 84/28",
+ 'up ptr before k': "2026-12-17: 83/27 against the source's 84/28",
+ 'pos ptr before d': "2026-12-17: 83/27 against the source's 84/28",
+ 'pos ptr before pelvis': "2026-12-17: 107/33 against the source's 84/28",
+ 'animTrack local': "2026-12-17: 174/40 against the source's 84/28",
+ 'skeleton first block': "2026-12-17: 112/48 against the source's 84/28",
+ 'skeleton first block, animData outer': "2026-12-17: 107/48 against the source's 84/28",
+ 'eventFrame ternary': "2026-12-17: 107/45 against the source's 84/28",
+ 'eventFrame ternary le': "2026-12-17: 84/28 against the source's 84/28",
+ 'eventFrame ternary, local first': "2026-12-17: 90/28 against the source's 84/28",
+ 'weight ternary': "2026-12-17: 119/55 against the source's 84/28"}

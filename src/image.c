@@ -238,6 +238,8 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 // and i's shared zero), an inline returning the offset (not inlined when nested; 42-48 called from the caller),
 // file or the header size as inline parameters (22-30), no file local with prints of the globals (45-73), all
 // 720 declaration orders of the inline's locals, loop-local declarations, while and do-while, signed types.
+// 2026-12-17 sweep (in the ledger): the final address given to an inline as `(u8*)file + offset` (substituted, no
+// temp: 27/10), rounded as a ternary (125).
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {

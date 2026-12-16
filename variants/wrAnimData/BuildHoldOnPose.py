@@ -2932,7 +2932,205 @@ VARIANTS = {'right leg t': [('    vz = jetSki->riderJoints[JOINT_RIGHT_ANKLE].ta
                            '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = '
                            'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y - sy;\n'
                            '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = '
-                           'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z - sz;\n')]}
+                           'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z - sz;\n')],
+ 'joint left before': [('    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;\n'
+                        '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;\n'
+                        '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;\n',
+                        '    joint = &jetSki->riderJoints[JOINT_LEFT_SHOULDER];\n'
+                        '    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = joint->targetPos.x + sx;\n'
+                        '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = joint->targetPos.y + sy;\n'
+                        '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = joint->targetPos.z + sz;\n')],
+ 'joint left and right': [('    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                           'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;\n'
+                           '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                           'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;\n'
+                           '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                           'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;\n'
+                           '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = '
+                           'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x - sx;\n'
+                           '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = '
+                           'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y - sy;\n'
+                           '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = '
+                           'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z - sz;\n',
+                           '    joint = &jetSki->riderJoints[JOINT_LEFT_SHOULDER];\n'
+                           '    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = joint->targetPos.x + sx;\n'
+                           '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = joint->targetPos.y + sy;\n'
+                           '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = joint->targetPos.z + sz;\n'
+                           '    joint = &jetSki->riderJoints[JOINT_RIGHT_SHOULDER];\n'
+                           '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = joint->targetPos.x - sx;\n'
+                           '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = joint->targetPos.y - sy;\n'
+                           '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = joint->targetPos.z - sz;\n')],
+ 'joint right before': [('    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = '
+                         'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x - sx;\n'
+                         '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = '
+                         'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y - sy;\n'
+                         '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = '
+                         'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z - sz;\n',
+                         '    joint = &jetSki->riderJoints[JOINT_RIGHT_SHOULDER];\n'
+                         '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = joint->targetPos.x - sx;\n'
+                         '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = joint->targetPos.y - sy;\n'
+                         '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = joint->targetPos.z - sz;\n')],
+ 'target left': [('    f32 sz;\n', '    f32 sz;\n    Vec* target;\n'),
+                 ('    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + '
+                  'sx;\n'
+                  '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + '
+                  'sy;\n'
+                  '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + '
+                  'sz;\n',
+                  '    target = &jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos;\n'
+                  '    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = target->x + sx;\n'
+                  '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = target->y + sy;\n'
+                  '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                  '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = target->z + sz;\n')],
+ 'target left and right': [('    f32 sz;\n', '    f32 sz;\n    Vec* target;\n'),
+                           ('    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                            '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                            'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;\n'
+                            '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                            '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                            'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;\n'
+                            '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                            '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                            'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;\n'
+                            '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = '
+                            'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x - sx;\n'
+                            '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = '
+                            'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y - sy;\n'
+                            '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = '
+                            'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z - sz;\n',
+                            '    target = &jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos;\n'
+                            '    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                            '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = target->x + sx;\n'
+                            '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                            '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = target->y + sy;\n'
+                            '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                            '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = target->z + sz;\n'
+                            '    target = &jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos;\n'
+                            '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = target->x - sx;\n'
+                            '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = target->y - sy;\n'
+                            '    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = target->z - sz;\n')],
+ 'dir ptr': [('    f32 sz;\n', '    f32 sz;\n    Vec* dir;\n'),
+             ('    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+              '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + '
+              'sx;\n'
+              '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+              '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + '
+              'sy;\n'
+              '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+              '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + '
+              'sz;\n',
+              '    dir = &slot->bones[BONE_HANDLEBAR].dir;\n'
+              '    sx = 5.0f * dir->x;\n'
+              '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + '
+              'sx;\n'
+              '    sy = 5.0f * dir->y;\n'
+              '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + '
+              'sy;\n'
+              '    sz = 5.0f * dir->z;\n'
+              '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + '
+              'sz;\n')],
+ 'target left after sx': [('    f32 sz;\n', '    f32 sz;\n    Vec* target;\n'),
+                          ('    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                           'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;\n'
+                           '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                           'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;\n'
+                           '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                           'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;\n',
+                           '    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                           '    target = &jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = target->x + sx;\n'
+                           '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = target->y + sy;\n'
+                           '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                           '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = target->z + sz;\n')],
+ 'joint left after sx': [('    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                          'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;\n'
+                          '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                          'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;\n'
+                          '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                          'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;\n',
+                          '    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                          '    joint = &jetSki->riderJoints[JOINT_LEFT_SHOULDER];\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = joint->targetPos.x + sx;\n'
+                          '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = joint->targetPos.y + sy;\n'
+                          '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = joint->targetPos.z + sz;\n')],
+ 't clamp ternary': [('    if ((t = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z) '
+                      '> -0.1f) {\n'
+                      '        t = -0.1f;\n'
+                      '    }\n',
+                      '    t = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z;\n'
+                      '    t = t > -0.1f ? -0.1f : t;\n')],
+ 't clamp ternary, no pad': [('    if ((t = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                              'jetSki->forwardDir.z) > -0.1f) {\n'
+                              '        t = -0.1f;\n'
+                              '    }\n',
+                              '    t = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                              'jetSki->forwardDir.z;\n'
+                              '    t = t > -0.1f ? -0.1f : t;\n'),
+                             ('    PAD_STACK(4);\n', '')],
+ 'up clamp ternary': [('    if ((up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * upZ) < 0.0f) {\n'
+                       '        up = 0.0f;\n'
+                       '    }\n',
+                       '    up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * upZ;\n'
+                       '    up = up < 0.0f ? 0.0f : up;\n')],
+ 'up clamp ternary, no pad': [('    if ((up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * upZ) < 0.0f) {\n'
+                               '        up = 0.0f;\n'
+                               '    }\n',
+                               '    up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * upZ;\n'
+                               '    up = up < 0.0f ? 0.0f : up;\n'),
+                              ('    PAD_STACK(4);\n', '')],
+ 'both clamps ternary': [('    if ((t = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                          'jetSki->forwardDir.z) > -0.1f) {\n'
+                          '        t = -0.1f;\n'
+                          '    }\n',
+                          '    t = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z;\n'
+                          '    t = t > -0.1f ? -0.1f : t;\n'),
+                         ('    if ((up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * upZ) < 0.0f) {\n'
+                          '        up = 0.0f;\n'
+                          '    }\n',
+                          '    up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * upZ;\n'
+                          '    up = up < 0.0f ? 0.0f : up;\n')],
+ 'both clamps ternary, no pad': [('    if ((t = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                                  'jetSki->forwardDir.z) > -0.1f) {\n'
+                                  '        t = -0.1f;\n'
+                                  '    }\n',
+                                  '    t = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                                  'jetSki->forwardDir.z;\n'
+                                  '    t = t > -0.1f ? -0.1f : t;\n'),
+                                 ('    if ((up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * upZ) < 0.0f) {\n'
+                                  '        up = 0.0f;\n'
+                                  '    }\n',
+                                  '    up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * upZ;\n'
+                                  '    up = up < 0.0f ? 0.0f : up;\n'),
+                                 ('    PAD_STACK(4);\n', '')]}
 
 TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded from an earlier agent's scratch file",
  'fwd ternary': "2026-12-04: 320/203 against the source's 246/12; seeded from an earlier agent's scratch file",
@@ -3113,4 +3311,18 @@ TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded 
  'ua targets in m first': "2026-12-17: 34/4 against the source's 13/0",
  'ua targets in m each': "2026-12-17: 31/0 against the source's 13/0",
  'ua targets in d first': "2026-12-17: 74/4 against the source's 13/0",
- 'ua targets in d each': "2026-12-17: 71/0 against the source's 13/0"}
+ 'ua targets in d each': "2026-12-17: 71/0 against the source's 13/0",
+ 'joint left before': "2026-12-17: 19/4 against the source's 13/0",
+ 'joint left and right': "2026-12-17: 19/4 against the source's 13/0",
+ 'joint right before': "2026-12-17: 19/4 against the source's 13/0",
+ 'target left': "2026-12-17: 19/4 against the source's 13/0",
+ 'target left and right': "2026-12-17: 19/4 against the source's 13/0",
+ 'dir ptr': "2026-12-17: 25/16 against the source's 13/0",
+ 'target left after sx': "2026-12-17: 19/4 against the source's 13/0",
+ 'joint left after sx': "2026-12-17: 19/4 against the source's 13/0",
+ 't clamp ternary': "2026-12-17: 116/186 against the source's 13/0",
+ 't clamp ternary, no pad': "2026-12-17: 140/207 against the source's 13/0",
+ 'up clamp ternary': "2026-12-17: 90/170 against the source's 13/0",
+ 'up clamp ternary, no pad': "2026-12-17: 114/191 against the source's 13/0",
+ 'both clamps ternary': "2026-12-17: 135/87 against the source's 13/0",
+ 'both clamps ternary, no pad': "2026-12-17: 159/108 against the source's 13/0"}

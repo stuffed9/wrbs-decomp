@@ -97,6 +97,11 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // back from the slot after the stores, or the abdomen copied from the stored pelvis (reloads, 89 and 93); the
 // pelvis block's locals declared in an inner block, in 45 declaration orders (85/29 at best): named locals in an
 // inner block stay in the named locals' band, below the common subexpressions where lean and k must be.
+// 2026-12-17 sweep (in the ledger): a Vec pointer set just before its first use (the position before dx or before
+// the pelvis, upDir before k, leftDir before the pelvis, the old position before its reads), skeleton declared first
+// with trackIds and animData in a block opened after its read, an AnimTrack* local for the tracks: 83/27 at best.
+// Also the event frame's if/else as a ternary (84/28, the same code and frame; other spellings 90 and 107), weight as a
+// ternary on t (119).
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;

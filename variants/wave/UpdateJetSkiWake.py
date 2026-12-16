@@ -5943,7 +5943,124 @@ VARIANTS = {'sep_stmts': [('            d->height = c->height = b->height = a->h
                          '                cell2 = (((z0 + 1) & JetSkiWakeArray.state.gridMask) << '
                          'JetSkiWakeArray.state.gridSizeLog2) + (cellX & JetSkiWakeArray.state.gridMask);\n'
                          '                break;\n'
-                         '            }\n')]}
+                         '            }\n')],
+ 'grid loop-local': [('    WaveCell* grid;\n', ''),
+                     ('    for (i = 0; i < NumCharactersInRace; i++) {\n        grid = JetSkiWakeArray.cells;\n',
+                      '    for (i = 0; i < NumCharactersInRace; i++) {\n'
+                      '        WaveCell* grid = JetSkiWakeArray.cells;\n'
+                      '\n')],
+ 'player loop locals': [('    s32 dx;\n', ''),
+                        ('    s32 dz;\n', ''),
+                        ('    f32 turnF;\n', ''),
+                        ('    s32 turn;\n', ''),
+                        ('    s32 intensity;\n', ''),
+                        ('    f32 scale;\n', ''),
+                        ('    s32 x;\n', ''),
+                        ('    s32 z;\n', ''),
+                        ('    s32 cellX;\n', ''),
+                        ('    s32 cellZ;\n', ''),
+                        ('    s32 cell0;\n', ''),
+                        ('    s32 cell1;\n', ''),
+                        ('    s32 cell2;\n', ''),
+                        ('    s32 amount;\n', ''),
+                        ('    WaveCell* grid;\n', ''),
+                        ('    for (i = 0; i < NumCharactersInRace; i++) {\n        grid = JetSkiWakeArray.cells;\n',
+                         '    for (i = 0; i < NumCharactersInRace; i++) {\n'
+                         '        WaveCell* grid = JetSkiWakeArray.cells;\n'
+                         '        s32 dx;\n'
+                         '        s32 dz;\n'
+                         '        f32 turnF;\n'
+                         '        s32 turn;\n'
+                         '        s32 intensity;\n'
+                         '        f32 scale;\n'
+                         '        s32 x;\n'
+                         '        s32 z;\n'
+                         '        s32 cellX;\n'
+                         '        s32 cellZ;\n'
+                         '        s32 cell0;\n'
+                         '        s32 cell1;\n'
+                         '        s32 cell2;\n'
+                         '        s32 amount;\n'
+                         '\n')],
+ 'player loop locals, grid outer': [('    s32 dx;\n', ''),
+                                    ('    s32 dz;\n', ''),
+                                    ('    f32 turnF;\n', ''),
+                                    ('    s32 turn;\n', ''),
+                                    ('    s32 intensity;\n', ''),
+                                    ('    f32 scale;\n', ''),
+                                    ('    s32 x;\n', ''),
+                                    ('    s32 z;\n', ''),
+                                    ('    s32 cellX;\n', ''),
+                                    ('    s32 cellZ;\n', ''),
+                                    ('    s32 cell0;\n', ''),
+                                    ('    s32 cell1;\n', ''),
+                                    ('    s32 cell2;\n', ''),
+                                    ('    s32 amount;\n', ''),
+                                    ('    for (i = 0; i < NumCharactersInRace; i++) {\n'
+                                     '        grid = JetSkiWakeArray.cells;\n',
+                                     '    for (i = 0; i < NumCharactersInRace; i++) {\n'
+                                     '        s32 dx;\n'
+                                     '        s32 dz;\n'
+                                     '        f32 turnF;\n'
+                                     '        s32 turn;\n'
+                                     '        s32 intensity;\n'
+                                     '        f32 scale;\n'
+                                     '        s32 x;\n'
+                                     '        s32 z;\n'
+                                     '        s32 cellX;\n'
+                                     '        s32 cellZ;\n'
+                                     '        s32 cell0;\n'
+                                     '        s32 cell1;\n'
+                                     '        s32 cell2;\n'
+                                     '        s32 amount;\n'
+                                     '\n'
+                                     '        grid = JetSkiWakeArray.cells;\n')],
+ 'intensity block locals': [('    s32 x;\n', ''),
+                            ('    s32 z;\n', ''),
+                            ('    s32 cellX;\n', ''),
+                            ('    s32 cellZ;\n', ''),
+                            ('    s32 cell0;\n', ''),
+                            ('    s32 cell1;\n', ''),
+                            ('    s32 cell2;\n', ''),
+                            ('    s32 amount;\n', ''),
+                            ('        if (intensity > 0) {\n            amount = ',
+                             '        if (intensity > 0) {\n'
+                             '            s32 x;\n'
+                             '            s32 z;\n'
+                             '            s32 cellX;\n'
+                             '            s32 cellZ;\n'
+                             '            s32 cell0;\n'
+                             '            s32 cell1;\n'
+                             '            s32 cell2;\n'
+                             '            s32 amount;\n'
+                             '\n'
+                             '            amount = ')],
+ 'intensity block locals + grid loop-local': [('    s32 x;\n', ''),
+                                              ('    s32 z;\n', ''),
+                                              ('    s32 cellX;\n', ''),
+                                              ('    s32 cellZ;\n', ''),
+                                              ('    s32 cell0;\n', ''),
+                                              ('    s32 cell1;\n', ''),
+                                              ('    s32 cell2;\n', ''),
+                                              ('    s32 amount;\n', ''),
+                                              ('    WaveCell* grid;\n', ''),
+                                              ('    for (i = 0; i < NumCharactersInRace; i++) {\n'
+                                               '        grid = JetSkiWakeArray.cells;\n',
+                                               '    for (i = 0; i < NumCharactersInRace; i++) {\n'
+                                               '        WaveCell* grid = JetSkiWakeArray.cells;\n'
+                                               '\n'),
+                                              ('        if (intensity > 0) {\n            amount = ',
+                                               '        if (intensity > 0) {\n'
+                                               '            s32 x;\n'
+                                               '            s32 z;\n'
+                                               '            s32 cellX;\n'
+                                               '            s32 cellZ;\n'
+                                               '            s32 cell0;\n'
+                                               '            s32 cell1;\n'
+                                               '            s32 cell2;\n'
+                                               '            s32 amount;\n'
+                                               '\n'
+                                               '            amount = ')]}
 
 TRIED = {'sep_stmts': "2026-12-04: 245/44 against the source's 245/44; seeded from an earlier agent's scratch file",
  'chain_one': "2026-12-04: 245/44 against the source's 245/44; seeded from an earlier agent's scratch file",
@@ -6071,4 +6188,9 @@ TRIED = {'sep_stmts': "2026-12-04: 245/44 against the source's 245/44; seeded fr
  'probe: cellZ is dz': "2026-12-17: 91/37 against the source's 23/0; fakematch",
  'probe: cellZ is k': "2026-12-17: 98/37 against the source's 23/0; fakematch",
  'probe: cellZ is turn': "2026-12-17: 91/37 against the source's 23/0; fakematch",
- 'probe: cellZ is z0': "2026-12-17: 98/37 against the source's 23/0; fakematch"}
+ 'probe: cellZ is z0': "2026-12-17: 98/37 against the source's 23/0; fakematch",
+ 'grid loop-local': "2026-12-17: 27/0 against the source's 23/0",
+ 'player loop locals': "2026-12-17: 88/0 against the source's 23/0",
+ 'player loop locals, grid outer': "2026-12-17: 88/0 against the source's 23/0",
+ 'intensity block locals': "2026-12-17: 88/0 against the source's 23/0",
+ 'intensity block locals + grid loop-local': "2026-12-17: 88/0 against the source's 23/0"}
