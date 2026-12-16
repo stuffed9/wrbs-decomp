@@ -535,6 +535,13 @@ void SetMaterialRenderState(s32 idx) {
 // 2026-12-17 (sweep): `env` as a ternary (`? TRUE : FALSE`, `? 1 : 0`) with PAD_STACK(8), (4) or none is 186;
 // `key` as a ternary of the two kinds is 18 (23 without PAD_STACK; PAD_STACK(4) gives the same frame as 8);
 // numLayers set inside the `key & 0x80` branch is 18. Ledger pairs: still 2.
+// 2026-12-17 (fresh rewrite from the asm): came out as this source but for `key = flags; key &= 0xF000FF;` (18).
+// A numLayers helper (`GetMaterialNumLayers(idx)` with a `mat` local, or `(Material*)` with an expression argument)
+// fills PAD_STACK(8)'s 8 bytes, but its return copy stays as `mr r29` (numLayers has later values) and the bit keeps
+// r4 (4 to 5); `mat = CurScenePtr->materialArray[idx];` again before numLayers: 2; a material-flags helper (here or
+// in SetMaterialRenderState) 16 to 29; the code from the `key & 0x80` test on as an inline taking key, numLayers
+// and env: 117 or worse. A copy into `env` can only vanish at colouring inside the coalesce window, so the lost
+// node is not a copy into this `env` local.
 void SetMaterialTevStages(s32 idx, s32 time) {
     Material* mat;
     s32 key;

@@ -431,7 +431,119 @@ VARIANTS = {'inline_helper': [('void SetMaterialTevStages(s32 idx, s32 time) {\n
                      '    }\n',
                      '    key = MATERIAL_KIND(mat->header) == 0 ? mat->flags & 0xF000FF : '
                      '((AnimatedMaterial*)mat)->flags & 0xF000FF;\n'),
-                    ('    PAD_STACK(8);\n', '')]}
+                    ('    PAD_STACK(8);\n', '')],
+ 'flags_helper': [('void SetMaterialTevStages(s32 idx, s32 time) {',
+                   'static inline s32 GetMaterialFlags(Material* mat) {\n'
+                   '    s32 flags;\n'
+                   '\n'
+                   '    if (MATERIAL_KIND(mat->header) == 0) {\n'
+                   '        flags = mat->flags;\n'
+                   '    } else if (MATERIAL_KIND(mat->header) == 1) {\n'
+                   '        flags = ((AnimatedMaterial*)mat)->flags;\n'
+                   '    }\n'
+                   '    return flags;\n'
+                   '}\n'
+                   '\n'
+                   'void SetMaterialTevStages(s32 idx, s32 time) {'),
+                  ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+                  ('    if (MATERIAL_KIND(mat->header) == 0) {\n'
+                   '        key = mat->flags & 0xF000FF;\n'
+                   '    } else if (MATERIAL_KIND(mat->header) == 1) {\n'
+                   '        key = ((AnimatedMaterial*)mat)->flags & 0xF000FF;\n'
+                   '    }\n'
+                   '    if (key == CurTevKey) {',
+                   '    key = GetMaterialFlags(mat) & 0xF000FF;\n    if (key == CurTevKey) {')],
+ 'tevkey_helper': [('void SetMaterialTevStages(s32 idx, s32 time) {',
+                    'static inline s32 GetMaterialTevKey(Material* mat) {\n'
+                    '    s32 key;\n'
+                    '\n'
+                    '    if (MATERIAL_KIND(mat->header) == 0) {\n'
+                    '        key = mat->flags & 0xF000FF;\n'
+                    '    } else if (MATERIAL_KIND(mat->header) == 1) {\n'
+                    '        key = ((AnimatedMaterial*)mat)->flags & 0xF000FF;\n'
+                    '    }\n'
+                    '    return key;\n'
+                    '}\n'
+                    '\n'
+                    'void SetMaterialTevStages(s32 idx, s32 time) {'),
+                   ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+                   ('    if (MATERIAL_KIND(mat->header) == 0) {\n'
+                    '        key = mat->flags & 0xF000FF;\n'
+                    '    } else if (MATERIAL_KIND(mat->header) == 1) {\n'
+                    '        key = ((AnimatedMaterial*)mat)->flags & 0xF000FF;\n'
+                    '    }\n'
+                    '    if (key == CurTevKey) {',
+                    '    key = GetMaterialTevKey(mat);\n    if (key == CurTevKey) {')],
+ 'layers_helper': [('void SetMaterialTevStages(s32 idx, s32 time) {',
+                    'static inline s32 GetMaterialNumLayers(s32 idx) {\n'
+                    '    Material* mat = CurScenePtr->materialArray[idx];\n'
+                    '\n'
+                    '    return MATERIAL_NUM_LAYERS(mat->header);\n'
+                    '}\n'
+                    '\n'
+                    'void SetMaterialTevStages(s32 idx, s32 time) {'),
+                   ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+                   ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);',
+                    '    numLayers = GetMaterialNumLayers(idx);')],
+ 'env_helper_local': [('void SetMaterialTevStages(s32 idx, s32 time) {',
+                       'static inline BOOL TevKeyHasEnvMap(s32 key) {\n'
+                       '    BOOL env = (key & 0x100000) != 0;\n'
+                       '\n'
+                       '    return env;\n'
+                       '}\n'
+                       '\n'
+                       'void SetMaterialTevStages(s32 idx, s32 time) {'),
+                      ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+                      ('    env = (key & 0x100000) != 0;', '    env = TevKeyHasEnvMap(key);')],
+ 'layersP': [('void SetMaterialTevStages(s32 idx, s32 time) {',
+              'static inline s32 GetMaterialNumLayers(Material* mat) {\n'
+              '    return MATERIAL_NUM_LAYERS(mat->header);\n'
+              '}\n'
+              '\n'
+              'void SetMaterialTevStages(s32 idx, s32 time) {'),
+             ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+             ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);',
+              '    numLayers = GetMaterialNumLayers(CurScenePtr->materialArray[idx]);')],
+ 'layersI_retu8': [('void SetMaterialTevStages(s32 idx, s32 time) {',
+                    'static inline u8 GetMaterialNumLayers(s32 idx) {\n'
+                    '    Material* mat = CurScenePtr->materialArray[idx];\n'
+                    '\n'
+                    '    return MATERIAL_NUM_LAYERS(mat->header);\n'
+                    '}\n'
+                    '\n'
+                    'void SetMaterialTevStages(s32 idx, s32 time) {'),
+                   ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n'),
+                   ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);',
+                    '    numLayers = GetMaterialNumLayers(idx);')],
+ 'remat_EKML': [('    env = (key & 0x100000) != 0;\n'
+                 '    key &= 0xFF;\n'
+                 '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                 '    env = (key & 0x100000) != 0;\n'
+                 '    key &= 0xFF;\n'
+                 '    mat = CurScenePtr->materialArray[idx];\n'
+                 '    numLayers = MATERIAL_NUM_LAYERS(mat->header);\n')],
+ 'remat_EKML_nopad': [('    env = (key & 0x100000) != 0;\n'
+                       '    key &= 0xFF;\n'
+                       '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                       '    env = (key & 0x100000) != 0;\n'
+                       '    key &= 0xFF;\n'
+                       '    mat = CurScenePtr->materialArray[idx];\n'
+                       '    numLayers = MATERIAL_NUM_LAYERS(mat->header);\n'),
+                      ('    s32 stage;\n    PAD_STACK(8);\n', '    s32 stage;\n')],
+ 'fresh_rewrite': [('    if (MATERIAL_KIND(mat->header) == 0) {\n'
+                    '        key = mat->flags & 0xF000FF;\n'
+                    '    } else if (MATERIAL_KIND(mat->header) == 1) {\n'
+                    '        key = ((AnimatedMaterial*)mat)->flags & 0xF000FF;\n'
+                    '    }\n'
+                    '    if (key == CurTevKey) {',
+                    '    if (MATERIAL_KIND(mat->header) == 0) {\n'
+                    '        key = mat->flags;\n'
+                    '    } else if (MATERIAL_KIND(mat->header) == 1) {\n'
+                    '        key = ((AnimatedMaterial*)mat)->flags;\n'
+                    '    }\n'
+                    '    key &= 0xF000FF;\n'
+                    '    if (CurTevKey == key) {')],
+ 'fresh_cmp_order': [('    if (key == CurTevKey) {', '    if (CurTevKey == key) {')]}
 
 TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
  'inline_helper_u32': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -536,4 +648,14 @@ TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded fro
  'env tern TF pad4': "2026-12-17: 186/11 against the source's 2/0",
  'key tern pad4': "2026-12-17: 18/8 against the source's 2/0",
  'numLayers in if pad4': "2026-12-17: 18/10 against the source's 2/0",
- 'key tern nopad': "2026-12-17: 23/13 against the source's 2/0"}
+ 'key tern nopad': "2026-12-17: 23/13 against the source's 2/0",
+ 'flags_helper': "2026-12-17: 29/12 against the source's 2/0",
+ 'tevkey_helper': "2026-12-17: 16/6 against the source's 2/0",
+ 'layers_helper': "2026-12-17: 5/1 against the source's 2/0",
+ 'env_helper_local': "2026-12-17: 7/5 against the source's 2/0",
+ 'layersP': "2026-12-17: 5/1 against the source's 2/0",
+ 'layersI_retu8': "2026-12-17: 4/1 against the source's 2/0",
+ 'remat_EKML': "2026-12-17: 2/0 against the source's 2/0",
+ 'remat_EKML_nopad': "2026-12-17: 7/5 against the source's 2/0",
+ 'fresh_rewrite': "2026-12-17: 18/6 against the source's 2/0",
+ 'fresh_cmp_order': "2026-12-17: 3/0 against the source's 2/0"}
