@@ -1184,7 +1184,69 @@ VARIANTS = {'block': [('    s32 notificationsDone;\n', ''),
                              '                    if (RaceContexts[RankOrder[i]].rankScoreMaybe',
                              '                for (j = i + 1; j < NumCharactersInRace; j++) {\n'
                              '                    DEBUG_PRINT("%d %d\\n", j, RankOrder[j]);\n'
-                             '                    if (RaceContexts[RankOrder[i]].rankScoreMaybe')]}
+                             '                    if (RaceContexts[RankOrder[i]].rankScoreMaybe')],
+ 'vs_time_print': [('            if (ctx->rank == 1) {\n'
+                    '                time = ctx->lapCheckpointTimes[ctx->currentLap - '
+                    '2].timesMs[ctx->nextStuntModeCheckpoint];\n',
+                    '            if (ctx->rank == 1) {\n'
+                    '                time = ctx->lapCheckpointTimes[ctx->currentLap - '
+                    '2].timesMs[ctx->nextStuntModeCheckpoint];\n'
+                    '                DEBUG_PRINT("time %d\\n", (int)time);\n')],
+ 'vs_time_print_no_score_print': [('            if (ctx->rank == 1) {\n'
+                                   '                time = ctx->lapCheckpointTimes[ctx->currentLap - '
+                                   '2].timesMs[ctx->nextStuntModeCheckpoint];\n',
+                                   '            if (ctx->rank == 1) {\n'
+                                   '                time = ctx->lapCheckpointTimes[ctx->currentLap - '
+                                   '2].timesMs[ctx->nextStuntModeCheckpoint];\n'
+                                   '                DEBUG_PRINT("time %d\\n", (int)time);\n'),
+                                  ('                DEBUG_PRINT("racer %d score %f\\n", i, '
+                                   'RaceContexts[i].rankScoreMaybe);\n',
+                                   '')],
+ 'rival_print_plain_j': [('DEBUG_PRINT("rival %d\\n", (int)j);', 'DEBUG_PRINT("rival %d\\n", j);')],
+ 'first_loop_ctx': [('            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                     '                if (RaceContexts[i].raceFinished == 0 && RaceContexts[i].retireStatus == 0) {\n'
+                     '                    RaceContexts[i].rankScoreMaybe = RaceContexts[i].buoyLapProgress;\n'
+                     '                }\n'
+                     '            }\n',
+                     '            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                     '                ctx = &RaceContexts[i];\n'
+                     '                if (ctx->raceFinished == 0 && ctx->retireStatus == 0) {\n'
+                     '                    ctx->rankScoreMaybe = ctx->buoyLapProgress;\n'
+                     '                }\n'
+                     '            }\n')],
+ 'first_loop_swap': [('            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                      '                if (RaceContexts[i].raceFinished == 0 && RaceContexts[i].retireStatus == 0) {\n'
+                      '                    RaceContexts[i].rankScoreMaybe = RaceContexts[i].buoyLapProgress;\n'
+                      '                }\n'
+                      '            }\n',
+                      '            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                      '                if (RaceContexts[i].retireStatus == 0 && RaceContexts[i].raceFinished == 0) {\n'
+                      '                    RaceContexts[i].rankScoreMaybe = RaceContexts[i].buoyLapProgress;\n'
+                      '                }\n'
+                      '            }\n')],
+ 'first_loop_nested': [('            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                        '                if (RaceContexts[i].raceFinished == 0 && RaceContexts[i].retireStatus == 0) '
+                        '{\n'
+                        '                    RaceContexts[i].rankScoreMaybe = RaceContexts[i].buoyLapProgress;\n'
+                        '                }\n'
+                        '            }\n',
+                        '            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                        '                if (RaceContexts[i].raceFinished == 0) {\n'
+                        '                    if (RaceContexts[i].retireStatus == 0) {\n'
+                        '                        RaceContexts[i].rankScoreMaybe = RaceContexts[i].buoyLapProgress;\n'
+                        '                    }\n'
+                        '                }\n'
+                        '            }\n')],
+ 'addr_carry_race_branch': [('                DEBUG_PRINT("racer %d score %f\\n", i, '
+                             'RaceContexts[i].rankScoreMaybe);\n',
+                             ''),
+                            ('    } else {\n'
+                             '        for (i = 0; i < NumCharactersInRace; i++) {\n'
+                             '            RaceContexts[i].time += 1.0f / 30;\n',
+                             '    } else {\n'
+                             '        DEBUG_PRINT("%d\\n", (s32)RaceContexts / 2);\n'
+                             '        for (i = 0; i < NumCharactersInRace; i++) {\n'
+                             '            RaceContexts[i].time += 1.0f / 30;\n')]}
 
 TRIED = {'block': "2026-12-04: 232/7 against the source's 232/7; seeded from an earlier agent's scratch file",
  's16': "2026-12-04: 232/8 against the source's 232/7; seeded from an earlier agent's scratch file",
@@ -1295,4 +1357,11 @@ TRIED = {'block': "2026-12-04: 232/7 against the source's 232/7; seeded from an 
  'h779_rank_after': "2026-12-11: 93/5 against the source's 86/5",
  'race_rank_True': "2026-12-11: 93/5 against the source's 86/5",
  'race_score_True': "2026-12-11: 93/5 against the source's 86/5",
- 'sort_print_rankorder_j': "2026-12-11: 105/6 against the source's 86/5"}
+ 'sort_print_rankorder_j': "2026-12-11: 105/6 against the source's 86/5",
+ 'vs_time_print': "2026-12-16: 10/2 against the source's 8/0",
+ 'vs_time_print_no_score_print': "2026-12-16: 2/2 against the source's 8/0",
+ 'rival_print_plain_j': "2026-12-16: 89/5 against the source's 8/0",
+ 'first_loop_ctx': "2026-12-16: 1/1 against the source's 8/0",
+ 'first_loop_swap': "2026-12-16: 8/2 against the source's 8/0",
+ 'first_loop_nested': "2026-12-16: 8/0 against the source's 8/0",
+ 'addr_carry_race_branch': "2026-12-16: 0/0 against the source's 8/0; fakematch"}

@@ -628,24 +628,30 @@ void UpdatePassiveTurboRecharge(void) {
         }                                                                                              \
     }
 
-// TODO: the instructions and the frame match; the registers differ (86 lines). The notification scan, the stunt
-// records and the VS splits loop on their own counters (`p`, `player`, `racer`, names invented): with `i`, each loop is
-// a later web of i (on the 232 source: 145, 181 and 169 when undone alone); `p` must be declared after
-// notificationsDone, allFinished before allDone (mwcc_explain's order search). TimeRecord's fields are `int`: with
-// `s32` the IR shared the lap record's two reads of ctx->bestLapTimeMs (135 to 91). The print in the empty loop after
-// the stunt ranks fixed the registers of the stunt ranks' first loop (91 to 86). Both accepted by the user (2026-12-11):
-// the original has that loop with only its counter, and only TimeRecord.timeMs has binary evidence for `int`.
-// Left: the pool base, ours r28 and the original's r31 (about 60 lines, and the split and voice loops' registers follow
-// it). It leaves the second simplify scan with 27 neighbours, where 29 keep it for a third scan (mwcc_explain --replay
-// "degree <pool base> +2" gives every register). Its number can't move (codegen loads it first, for the pool's
-// register from the trailing object list), and coalesced nodes count in the degree, so the original likely has two
-// more merged copies between @ objects, like the print's induction pointer (merged with &RaceContexts[0].rank). A
-// print of RaceContexts[i].rank, .rankScoreMaybe, .raceFinished or .curTotalTimeMs in the race branch's RankOrder loop
-// or rank loop adds one (two loops together still one); no print at the top or end of any loop adds another without
-// changing code (a print of RankOrder[j] in either sort's inner loop gives r31 but keeps an extra pointer: 32).
-// Also left: stunt case 0, where the original adds j to the row into a new register (`add r11, r24, r11`) and ours
-// into the row's (`rec += j`); every spelling with a value of its own folds the row offset into the stores like cases 1
-// and 2 (`rec = &...[j]`, `records = ...; rec = records + j`, `rec[j].`, casts: 105).
+// TODO: the instructions and the frame match; the registers differ (8 lines, asm_equiv EQUIVALENT). The notification
+// scan, the stunt records and the VS splits loop on their own counters (`p`, `player`, `racer`, names invented): with
+// `i`, each loop is a later web of i (on the 232 source: 145, 181 and 169 when undone alone); `p` must be declared
+// after notificationsDone, allFinished before allDone (mwcc_explain's order search). TimeRecord's fields are `int`:
+// with `s32` the IR shared the lap record's two reads of ctx->bestLapTimeMs (135 to 91). The print in the empty loop
+// after the stunt ranks fixed the registers of the stunt ranks' first loop (91 to 86). Both accepted by the user
+// (2026-12-11): the original has that loop with only its counter, and only TimeRecord.timeMs has binary evidence for
+// `int`.
+// 2026-12-16, three more dead prints, each possibly a fakematch (86 to 8): the pool base was r28 where the original
+// has r31, because it needed two more neighbours in the second simplify scan (mwcc_explain --replay "degree <pool base>
+// +2" gives every register). The rival print after the search for the racer ahead gives one; the score print in the
+// RankOrder loop gives the other (any read of RaceContexts[i] there, in the sorts' outer loop or in the rank loop does
+// the same; `(int)` is needed on j, a plain local in a print is dropped). The stunt record print in case 0 is why the
+// original adds j to the row into a new register (`add r11, r24, r11`) where ours did `rec += j` in place: a read of
+// the row at any index but j keeps the row a value of its own; cases 1 and 2, which fold the row offset into the
+// stores, have no such print.
+// Left: the race branch's first rank loop has NumCharactersInRace and &RaceContexts[0] in r4 and r5 swapped (the
+// score print moves those IR common subexpressions' numbers; `--bands` wants three IR temps renumbered, no single
+// source change). Other leads for the second neighbour, none kept: `DEBUG_PRINT("time %d\n", (int)time)` after the VS
+// split's time read leaves only 2 lines, every register right, but its copy of time is coalesced after the first
+// scheduling, so that block is scheduled again and `extsh.` of racer moves ahead of the currentLap load: the original
+// has no copy there. A dead carry of the &RaceContexts address (`(s32)RaceContexts / 2`) at the start of the race
+// branch, the VS branch or the time-ranking loop gives 0 with the rival and stunt record prints (print_probe --arith),
+// a fakematch: it says only that a long-lived value derived from the pool base is missing somewhere.
 // Tried 2026-12-05 (ledger): RaceResultsFinalized after ctx or last, the lap flags or weather/character swapped,
 // the flags first, the condition or store as RaceContexts[0] or lapRecords[CourseId], `rec` for the lap record,
 // the stunt case 0 pointer as `records`/`rec = &...[j]` (240, code changes).
@@ -663,6 +669,8 @@ void UpdatePassiveTurboRecharge(void) {
 // Also no better (2026-12-11, ledger): a SetRecord(record, time) inline for the record stores (only the frame changes:
 // its `time` parameters take slots below `scores`), the stunt ranks' first loop with a ctx pointer or other orders;
 // mwcc_whatif --greedy and bcopy reversals alone or in pairs find nothing for the pool base.
+// Also no better (2026-12-16, on the 8 source): the first rank loop with a ctx pointer, its tests swapped, nested or
+// with `!`; prints of other reads anywhere (print_probe, plain and --early).
 void UpdateRaceLogic(void) {
     OSTime startTime; // unused, needed for the stack frame size
     s16 i;
@@ -724,6 +732,7 @@ void UpdateRaceLogic(void) {
                             for (k = 2; k > j; k--) {
                                 StuntRecordsNormal[CourseId][k] = StuntRecordsNormal[CourseId][k - 1];
                             }
+                            DEBUG_PRINT("stunt record %d: %d\n", k, StuntRecordsNormal[CourseId][k].timeMs);
                             rec = StuntRecordsNormal[CourseId];
                             rec += j;
                             rec->timeMs = StuntModeScorePlayer1[player];
@@ -781,6 +790,7 @@ void UpdateRaceLogic(void) {
             }
             for (i = 0; i < NumCharactersInRace; i++) {
                 RankOrder[i] = i;
+                DEBUG_PRINT("racer %d score %f\n", i, RaceContexts[i].rankScoreMaybe);
             }
             for (i = 0; i < NumCharactersInRace - 1; i++) {
                 for (j = i + 1; j < NumCharactersInRace; j++) {
@@ -842,6 +852,7 @@ void UpdateRaceLogic(void) {
                         break;
                     }
                 }
+                DEBUG_PRINT("rival %d\n", (int)j);
                 rivalTime = RaceContexts[j].lapCheckpointTimes[ctx->currentLap - 2].timesMs[ctx->nextStuntModeCheckpoint];
                 if (rivalTime > 0) {
                     ctx->splitState = 1;

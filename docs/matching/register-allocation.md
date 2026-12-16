@@ -75,7 +75,7 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c`, `IROUseDef.c` and `TOC.c`
   Ties keep the first node of the `remaining` list, which the scan builds by prepending, so the highest-numbered.
   In a long function, values that live across calls are such nodes, and declaration order then does nothing.
 - **The degree counts edges to nodes that coalesced into another (`SpillCode_MaterializeGraph`), and those are never removed**, so each copy that merges beside a value raises its degree for good.
-  Seen here, not solved: UpdateRaceLogic's pool base has degree 27 where 29 keeps it for one scan more (`mwcc_explain.py --replay "degree rN +2"` gives every register), after its loops got counters of their own and a dead print's merged copy added one (86 wrong lines).
+  Seen here, partly: UpdateRaceLogic's pool base had degree 27 where 29 keeps it for one scan more (`mwcc_explain.py --replay "degree rN +2"` gave every register), after its loops got counters of their own and a dead print's merged copy added one (86 wrong lines); two more dead prints, each adding a node beside it, gave it `r31` (8 wrong lines left, see [dead-values.md](dead-values.md)).
 - **A callee-saved register is claimed only when no claimed one is free, and a node takes the lowest-numbered free one among those already claimed** (`Coloring_SelectColors`).
   So a value in `r28` although nothing in `r31` lives beside it was coloured after `r28` was claimed: it is a named local declared after the value that claimed `r28`, not a later web of a reused variable (those are coloured early and take `r31`).
   Seen here: LoadSoundBanksToAram matched (2 to 0) once the last loop's file pointer and counter were their own locals (`file` declared after `offset`, and `j` for the earlier loop's counter so that `i` starts in the last loop).
@@ -156,7 +156,7 @@ Unsolved register problems with a mechanism worth knowing; each function's `TODO
 - AddCourseOutBuoys_ByDifficulty: two IR CSE temps of globals coloured after the named locals beside them, first in the original; `--replay` with the two temps moved last gives every register.
 - BuildStandingPose: `track` needs numbering after the later animFrame webs; a diagnostic `s32 track[1]` gets close (152 to 94) but no real array holds it.
 - UpdateJetSkiLodsAndViewMatrices: the frame puts `m` and `t` under the inline slots, but the loop reading `m` needs its counter numbered after the loop's induction values.
-- UpdateRaceLogic: the pool base's degree (above).
+- UpdateRaceLogic: the pool base's degree (above), solved with prints that may be fakematches; two IR CSE temps of its first rank loop are left swapped.
 
 Solved since they were listed here (2026-12-07 audit): SetupTutorialMenuScreenSprites (the count assigned in the loop test, [regalloc-case-log-3.md](regalloc-case-log-3.md)), ComputeRiderRestOffsets (a block cut, [scheduling.md](scheduling.md)), DrawTurboHUD (a print, [dead-values.md](dead-values.md)), and GetFallenCamBehindDirMaybe below.
 AddWaterClipTevStages was solved on 2026-12-08 by a `u8` local initialised from an `int` expression ([regalloc-parameters.md](regalloc-parameters.md)).
