@@ -622,19 +622,25 @@ void DrawJetSkiWakes(void) {
 // branch, reuses it by IR CSE or value numbering), or in a loop of one iteration, whose preheader leads the hoists:
 // `for (k = 0; k < 1; k++)` around the clamp hoists /15 first, but a body the IR doesn't unroll stays a loop in the
 // code (266 to 776), and one it unrolls changes nothing. Else /10 and both /40s must all wait for the second pass.
-// Dead reads of 10.0f before `widen` in the 20/0 spelling (`speed / 10.0f`, `speed < 10.0f`, `speed * 10.0f`) give
-// 368, 74 and 64; print_probe on it finds nothing, and so do the screen box spellings in the ledger.
+// Print_probe on the 20/0 spelling finds nothing, and neither do the screen box spellings in the ledger.
 // 2026-12-11: the 20/0 spelling with a bare statement that reads 10.0f before `widen` (`speed * 10.0f;`, or with
 // `-` or `+`, after `state = 0;`) gives both the preheader and the `.sdata2` order (20 wrong lines, 0 masked): such a
 // statement survives the IR optimizer, is pooled where it stands and leaves no code. Not kept: a statement with no
 // effect and no meaning is a fakematch. But it says what the original had above `widen`: something that read 10.0f
 // and left no code. A dead store (`t = speed * 10.0f;`, `climb = 10.0f;`) or an empty `if` is removed before
-// pooling; `(void)(...)`, a parenthesised expression and the DEBUG_PRINT comma are hoisted before the loop by the IR
-// (10.0f pooled before 2.0f); a comparison or a division leaves code (41, 53); an `s32` flag set to `speed < 10.0f`
+// pooling; `(void)(...)` is hoisted before the loop by the IR (10.0f pooled before 2.0f); a comparison or a
+// division leaves code (41, 53); an `s32` flag set to `speed < 10.0f`
 // above `widen` and tested in the climb `if` gives 38. A variable set only in a branch can't be hoisted (its use is
 // reached from the loop entry), so an `else` on the climb `if` doesn't help either. On the 20/0 spelling, no single
 // reversed decision of mwcc_whatif (cse, vn, copy propagation, coalescing, scheduler picks) helps the screen box,
 // and the view-space sums written in GXProject's order (`m[0][3] + (m[0][2] * z + ...)`) give the same code.
+// 2026-12-16: earlier prints here were scored without wr/debugprint.h, as calls. With the header, the 20/0
+// spelling with `DEBUG_PRINT("speed %f\n", speed * 10.0f);` (or `10.0f * speed`, `speed - 10.0f`) after
+// `state = 0;` gives the preheader and the `.sdata2` order (20 wrong lines, 0 masked; the print is the bare
+// statement above in a comma). Not kept: speed is in units per frame, and we know no meaning for it times 10 (the
+// game's km/h is 2.7 times it); a print of the climb factor `speed / 10.0f` leaves code (53), `(f64)(speed * 10.0f)`
+// pools 10.0f before the loop, and printing `10.0f` alone pools nothing. A print of a value read with 10.0f that
+// means something would match all but the screen box.
 // The screen box block has only registers left (`p->pos.z`, `halfH` and the projected `x`, swapped pairs); no
 // declaration or statement order of `halfW`, `x`, `halfH`, `y`, `half`, `scaleX` and `scaleY` changes them.
 // The three 4-byte slots under `corners`, `v` and `right` hold locals with no code: `scaleX` and `scaleY` (read

@@ -12,6 +12,7 @@ How to apply it:
 
 - `DEBUG_PRINT(...)` (`include/wr/debugprint.h`, fabricated after pikmin's release `PRINT`) is the way to write a dead read, from the reads the function needs, also when it only brings a function closer to a match.
   Check that the unit includes `wr/debugprint.h` before you score a print: without it the print compiles as a call to an undeclared function, and its score says nothing.
+  `try_variants.py` and `variant_ledger.py` add the include to a variant that writes `DEBUG_PRINT` since 2026-12-16 (`print_probe.py` always did); ledger notes from before then on such variants scored calls.
   Seen here: BuildHoldOnPose's `(f64)sx` prints were scored as calls (40 masked wrong lines) and dropped; stripped, the same print gave 13 from 19.
   Keep it if no more plausible spelling replaces it.
 - Rejected so far (2026-12-06, 2026-12-07): InitWallCollisionGrid's `prims / 1000`, InitTerrainCollisionGrid's two values (both functions matched later with no print, below), and DrawMemCardMessageBox (accepted later, below).

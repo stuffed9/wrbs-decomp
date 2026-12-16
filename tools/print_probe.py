@@ -389,8 +389,9 @@ def probe(unit, fn, jobs, max_variants, window, top, quiet=False, src_file=None,
     src = orig
     added_at = None     # the line index of the include we add, if any: reported line numbers are the source's
     if not re.search(r"^#include\s*[<\"]wr/debugprint\.h[>\"]", src, re.M):
-        incs = list(re.finditer(r"^#include[^\n]*\n", src, re.M))
-        k = incs[-1].end() if incs else 0
+        # after the first include: a later one can be inside an initializer (wrMain's .inc files)
+        m = re.search(r"^#include[^\n]*\n", src, re.M)
+        k = m.end() if m else 0
         src = src[:k] + INCLUDE + src[k:]
         added_at = src.count("\n", 0, k)
     func = Function(src, fn)

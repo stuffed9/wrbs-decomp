@@ -3941,7 +3941,115 @@ VARIANTS = {'grow_before_climb': [('                grow = speed / 30.0f;\n', ''
                  '                state = 0;\n'
                  '                widen = speed / 15.0f;\n'
                  '                grow = speed / 30.0f;\n'),
-                ('                state = 0;\n', '                state = 0;\n                speed + 10.0f;\n')]}
+                ('                state = 0;\n', '                state = 0;\n                speed + 10.0f;\n')],
+ 'wg_p_mul10': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                 '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                ('                grow = speed / 30.0f;\n', ''),
+                ('                state = 0;\n',
+                 '                state = 0;\n'
+                 '                widen = speed / 15.0f;\n'
+                 '                grow = speed / 30.0f;\n'),
+                ('                state = 0;\n                widen',
+                 '                state = 0;\n'
+                 '                DEBUG_PRINT("speed %f\\n", speed * 10.0f);\n'
+                 '                widen')],
+ 'wg_p_10mul': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                 '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                ('                grow = speed / 30.0f;\n', ''),
+                ('                state = 0;\n',
+                 '                state = 0;\n'
+                 '                widen = speed / 15.0f;\n'
+                 '                grow = speed / 30.0f;\n'),
+                ('                state = 0;\n                widen',
+                 '                state = 0;\n'
+                 '                DEBUG_PRINT("speed %f\\n", 10.0f * speed);\n'
+                 '                widen')],
+ 'wg_p_sub10': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                 '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                ('                grow = speed / 30.0f;\n', ''),
+                ('                state = 0;\n',
+                 '                state = 0;\n'
+                 '                widen = speed / 15.0f;\n'
+                 '                grow = speed / 30.0f;\n'),
+                ('                state = 0;\n                widen',
+                 '                state = 0;\n'
+                 '                DEBUG_PRINT("%f\\n", speed - 10.0f);\n'
+                 '                widen')],
+ 'wg_p_before_n': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                   ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                    '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                   ('                grow = speed / 30.0f;\n', ''),
+                   ('                state = 0;\n',
+                    '                state = 0;\n'
+                    '                widen = speed / 15.0f;\n'
+                    '                grow = speed / 30.0f;\n'),
+                   ('                n--;\n                state = 0;\n',
+                    '                DEBUG_PRINT("speed %f\\n", speed * 10.0f);\n'
+                    '                n--;\n'
+                    '                state = 0;\n')],
+ 'wg_p_const': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                 '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                ('                grow = speed / 30.0f;\n', ''),
+                ('                state = 0;\n',
+                 '                state = 0;\n'
+                 '                widen = speed / 15.0f;\n'
+                 '                grow = speed / 30.0f;\n'),
+                ('                state = 0;\n                widen',
+                 '                state = 0;\n'
+                 '                DEBUG_PRINT("speed %f min %f\\n", speed, 10.0f);\n'
+                 '                widen')],
+ 'wg_p_onlyconst': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                    ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                     '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                    ('                grow = speed / 30.0f;\n', ''),
+                    ('                state = 0;\n',
+                     '                state = 0;\n'
+                     '                widen = speed / 15.0f;\n'
+                     '                grow = speed / 30.0f;\n'),
+                    ('                state = 0;\n                widen',
+                     '                state = 0;\n'
+                     '                DEBUG_PRINT("%f\\n", 10.0f);\n'
+                     '                widen')],
+ 'wg_p_f64mul': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                 ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                  '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                 ('                grow = speed / 30.0f;\n', ''),
+                 ('                state = 0;\n',
+                  '                state = 0;\n'
+                  '                widen = speed / 15.0f;\n'
+                  '                grow = speed / 30.0f;\n'),
+                 ('                state = 0;\n                widen',
+                  '                state = 0;\n'
+                  '                DEBUG_PRINT("speed %f\\n", (f64)(speed * 10.0f));\n'
+                  '                widen')],
+ 'wg_p_div10': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                 '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                ('                grow = speed / 30.0f;\n', ''),
+                ('                state = 0;\n',
+                 '                state = 0;\n'
+                 '                widen = speed / 15.0f;\n'
+                 '                grow = speed / 30.0f;\n'),
+                ('                state = 0;\n                widen',
+                 '                state = 0;\n'
+                 '                DEBUG_PRINT("climb %f\\n", speed / 10.0f);\n'
+                 '                widen')],
+ 'wg_p_turn_mul': [('    f32 grow;\n', '    f32 grow;\n    f32 widen;\n'),
+                   ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                    '                t = CLAMP(widen, 1.0f, 1.5f);\n'),
+                   ('                grow = speed / 30.0f;\n', ''),
+                   ('                state = 0;\n',
+                    '                state = 0;\n'
+                    '                widen = speed / 15.0f;\n'
+                    '                grow = speed / 30.0f;\n'),
+                   ('                state = 0;\n                widen',
+                    '                state = 0;\n'
+                    '                DEBUG_PRINT("turn %f\\n", JetSkiTurnDot[i] * 10.0f);\n'
+                    '                widen')]}
 
 TRIED = {'grow_before_climb': "2026-12-04: 62/33 against the source's 64/27; seeded from an earlier agent's scratch file",
  'grow_between': "2026-12-04: 62/33 against the source's 64/27; seeded from an earlier agent's scratch file",
@@ -4808,16 +4916,42 @@ TRIED = {'grow_before_climb': "2026-12-04: 62/33 against the source's 64/27; see
  't10': "2026-12-11: 61/24 against the source's 61/24",
  't10_gpre': "2026-12-11: 59/30 against the source's 61/24",
  'slow_flag': "2026-12-11: 38/14 against the source's 61/24",
- 't_mul10': "2026-12-11: 20/0 against the source's 61/24; dead store removed before pooling: 15.0f still pooled before 10.0f",
- 'climb_10': "2026-12-11: 20/0 against the source's 61/24; dead store removed before pooling: 15.0f still pooled before 10.0f",
- 'if_empty': "2026-12-11: 20/0 against the source's 61/24; empty if removed before pooling: 15.0f still pooled before 10.0f",
+ 't_mul10': "2026-12-11: 20/0 against the source's 61/24; dead store removed before pooling: 15.0f still pooled before "
+            '10.0f',
+ 'climb_10': "2026-12-11: 20/0 against the source's 61/24; dead store removed before pooling: 15.0f still pooled "
+             'before 10.0f',
+ 'if_empty': "2026-12-11: 20/0 against the source's 61/24; empty if removed before pooling: 15.0f still pooled before "
+             '10.0f',
  'if_print': "2026-12-11: 222/180 against the source's 61/24",
- 'bare_stmt_mul10': "2026-12-11: 20/0 against the source's 61/24; fakematch; a bare statement with no effect: 10.0f pooled before 15.0f, no code",
+ 'bare_stmt_mul10': "2026-12-11: 20/0 against the source's 61/24; fakematch; a bare statement with no effect: 10.0f "
+                    'pooled before 15.0f, no code',
  'bare_py10': "2026-12-11: 72/9 against the source's 61/24; fakematch",
- 'bare_sub10': "2026-12-11: 20/0 against the source's 61/24; fakematch; a bare statement with no effect: 10.0f pooled before 15.0f, no code",
+ 'bare_sub10': "2026-12-11: 20/0 against the source's 61/24; fakematch; a bare statement with no effect: 10.0f pooled "
+               'before 15.0f, no code',
  'bare_lt10': "2026-12-11: 41/0 against the source's 61/24; fakematch",
  'bare_div10': "2026-12-11: 53/30 against the source's 61/24; fakematch",
- 'bare_void_mul10': "2026-12-11: 20/0 against the source's 61/24; fakematch; the IR hoists it before the loop: 10.0f pooled before 2.0f",
- 'bare_p_paren': "2026-12-11: 43/23 against the source's 61/24; fakematch; the IR hoists it before the loop: 10.0f pooled before 2.0f",
+ 'bare_void_mul10': "2026-12-11: 20/0 against the source's 61/24; fakematch; the IR hoists it before the loop: 10.0f "
+                    'pooled before 2.0f',
+ 'bare_p_paren': "2026-12-11: 43/23 against the source's 61/24; fakematch; the IR hoists it before the loop: 10.0f "
+                 'pooled before 2.0f',
  'bare_p_n': "2026-12-11: 64/23 against the source's 61/24; fakematch",
- 'bare_add10': "2026-12-11: 20/0 against the source's 61/24; fakematch; a bare statement with no effect: 10.0f pooled before 15.0f, no code"}
+ 'bare_add10': "2026-12-11: 20/0 against the source's 61/24; fakematch; a bare statement with no effect: 10.0f pooled "
+               'before 15.0f, no code',
+ 'wg_p_mul10': "2026-12-16: 20/0 against the source's 61/24; 2026-12-16: stripped print of a 10.0f read above widen: "
+               'preheader and .sdata2 right, screen box left; no known meaning for speed*10; fakematch',
+ 'wg_p_10mul': "2026-12-16: 20/0 against the source's 61/24; 2026-12-16: stripped print of a 10.0f read above widen: "
+               'preheader and .sdata2 right, screen box left; no known meaning for speed*10; fakematch',
+ 'wg_p_sub10': "2026-12-16: 20/0 against the source's 61/24; 2026-12-16: stripped print of a 10.0f read above widen: "
+               'preheader and .sdata2 right, screen box left; no known meaning for speed*10; fakematch',
+ 'wg_p_before_n': "2026-12-16: 20/0 against the source's 61/24; 2026-12-16: stripped print of a 10.0f read above "
+                  'widen: preheader and .sdata2 right, screen box left; no known meaning for speed*10; fakematch',
+ 'wg_p_const': "2026-12-16: 20/0 against the source's 61/24; 2026-12-16: stripped prints above widen; const/f64 pool "
+               '10.0f wrong, div leaves code',
+ 'wg_p_onlyconst': "2026-12-16: 20/0 against the source's 61/24; 2026-12-16: stripped prints above widen; const/f64 "
+                   'pool 10.0f wrong, div leaves code',
+ 'wg_p_f64mul': "2026-12-16: 20/0 against the source's 61/24; 2026-12-16: stripped prints above widen; const/f64 pool "
+                '10.0f wrong, div leaves code',
+ 'wg_p_div10': "2026-12-16: 53/30 against the source's 61/24; 2026-12-16: stripped prints above widen; const/f64 pool "
+               '10.0f wrong, div leaves code',
+ 'wg_p_turn_mul': "2026-12-16: 33/13 against the source's 61/24; 2026-12-16: stripped prints above widen; const/f64 "
+                  'pool 10.0f wrong, div leaves code'}

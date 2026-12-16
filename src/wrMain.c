@@ -159,6 +159,8 @@ Mtx CurViewMtx;
 // A constant chain of locals or a loop-computed flag before the if or in the else folds early (no reload);
 // an unrolled loop guarding a call stays in the code. IRO_CommonSubs also skips a use only when it is not a
 // candidate (not Reffed, volatile, a call): nothing in the case's plain read can make it so.
+// 2026-12-16: with wr/debugprint.h, print_probe (every read at every statement) lowers nothing, and the ledger's
+// one print (in a one-trip loop) is far worse stripped (262) than as a call (8): a dead read can't kill the CSE.
 void main(void) {
     BootInit();
     WaveRaceHWInit();

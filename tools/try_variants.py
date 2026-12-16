@@ -388,6 +388,14 @@ def replace_texts(src, replacements, fn, base=None):
             a += len(new) - len(old)
         if k < e:
             e += len(new) - len(old)
+    # A variant that writes DEBUG_PRINT in a unit without its header compiles it as a call to an undeclared function,
+    # and its score says nothing about the stripped print (wrEffects' and wrMain's ledgers, 2026-12-16): add the
+    # include after the first one (a later #include can be inside an initializer, as wrMain's .inc files are).
+    if any("DEBUG_PRINT" in new for _, new in replacements) and \
+            not re.search(r"^#include\s*[<\"]wr/debugprint\.h[>\"]", src, re.M):
+        m = re.search(r"^#include[^\n]*\n", src, re.M)
+        k = m.end() if m else 0
+        src = src[:k] + "#include <wr/debugprint.h>\n" + src[k:]
     return src, None
 
 

@@ -522,6 +522,7 @@ void SetMaterialRenderState(s32 idx) {
 // Also tried: print_probe and --arith, alone and on top of that print (nothing); dead casts and compares of `env`, of
 // the bit, and of `env` with numLayers (the second input late enough) at each place; one `bit` local for both
 // masks; `env = key & 0x100000; env = env != 0;` (91, registers).
+// 2026-12-16: the ledger's prints were scored with wr/debugprint.h (each entry adds it), so their counts stand.
 void SetMaterialTevStages(s32 idx, s32 time) {
     Material* mat;
     s32 key;
