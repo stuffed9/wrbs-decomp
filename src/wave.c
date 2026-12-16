@@ -2654,48 +2654,31 @@ s32 PollAsyncTexPaletteLoadsMaybe_80011350(void) {
     return pending;
 }
 
-// fabricated: the original's mullw has the row first, which the front end gives only to a row that is a plain
-// variable or an inline's parameter when the product is parsed (optimizecomm puts the cheaper operand first), and its
-// frame has no slot for a local row; x and y given as expressions are substituted with no temp or slot
-static inline void CopyTexel(u8* dst, s32 width, s32 x, s32 y, u8* src) {
-    dst[y * width + x] = *src;
-}
-
 // Untiles an 8-bit texture (8x4 texel tiles) into rows, so the CPU can sample it
-// TODO: same instructions and operands (tree_diff.py) apart from the address of tmp + i, which the scheduler places
-// 3 lines early (a tie that it breaks by generation order), and the registers: i is in r23 in the original, r3 here.
-// The original generates the load of src[i] after the store's address. A store always generates its right side
-// first (generate_assignment), and a compiler patched to generate the address first gives the original's
-// instructions (0 masked, 304 wrong lines) but breaks 325 matched functions of the game (2026-12-17), so the source
-// does it, not the compiler. Only a one-byte struct copy loads after the address, and it walks tmp + i as a pointer.
-// The address held in a local or an inline's temp costs a frame slot (the original's 8 bytes of locals are texObj's
-// home and the unroller's iteration count), and a local kept in a register (its propagation blocked) generates its
-// statement first: y kept, 169 lines wrong with registers masked.
-// Even with the patched compiler i stays coloured fifth: after the first simplify scan it has 30 neighbours, and 28
-// or fewer would let it leave in the second scan (replay "degree r33 -2" gives i r25, 116 still wrong); no
-// declaration order, type or ledger spelling moves it there either.
-// The loop in a fabricated inline helper, Untile8(data, tmp, width, size), gives 309 wrong lines (4 with registers
-// masked): its i is numbered after the IR's CSE temps and coloured later (r10); rejected by the user (2026-12-09), as
-// the count is its only evidence (and 337 with the patched compiler).
-// Also the same or worse: locals for i / 32, i % 32, x or width / 8, size > i, ++i, a u8 local for tmp[i], a void*
-// tmp, u16 or u32 width or size, (s32)size as the bound, data fetched before width, the row term distributed, a src
-// pointer walked with *src++, a dst pointer advanced in the helper, and dead prints of the texel x and y.
-// 2026-12-17 (sweep): locals declared inside the loop body (tile, pix, width / 8, x and y, a src pointer), so
-// that the IR's loop-invariant pass leaves them to the backend: 354 to 359, or 310 with 239 masked (x, y).
-// 2026-12-17 (later-web sweep): i has no earlier value that fits its name, so it can't be a later web; i in a block
-// around the loop (354/4), with a block-local `tilesPerRow = width / 8` (347/19), width divided in place (356/11).
-// 2026-12-17 (fresh rewrite from the asm): reaches this shape, but written out, `data[x + y * width] = tmp[i]`, the
-// product comes out as width * y (354/4, tree_diff: 1 swapped): y costs 2 to the front end and width 1, so
-// optimizecomm swaps them, and only a plain variable (CopyTexel's y) ties with width. Row-major `data[y * width + x]`
-// gives 327/4 but swaps the product and each x's two terms (tree_diff: 10 swapped), so the count is register luck.
-// The helper's parameter order changes nothing (120 orders, all 354/4); a height local, or the bound written
-// width * height, is worse (365 to 372).
+// TODO: same instructions and operands (0 with registers masked, tree_diff.py 0 swapped); only registers differ (339).
+// x and y each hold the tile's column or row first and the texel's after: the original's code has those values
+// (copy 0's tile column in r18, tile row in r12, tile in r21, pixel in r0), and the separate statements generate the
+// address before the load of tmp[i], which no one-statement spelling does (the old CopyTexel inline was 354/4).
+// That x and y are reused for two values is a guess that only the code supports (a hard call: tile and texel units).
+// i is now coloured in the second simplify pass, r24 where the original has r23: one callee-saved register fewer
+// is claimed before it (the y webs are also one above, r27..r25 for r26..r24). No declaration order, int/s32 types
+// or statement order fixes it (the 21 legal orders of the six statements; only this one keeps 0 masked), and
+// --bands finds no exact numbering.
+// Other spellings with 0 masked: without tile and pixel, x reused as here and `y = (i % 32) / 8; y += ...` (344,
+// i r24); `x = (i / 32) % (width / 8) * 8; x = (i % 32) % 8 + x;` with that y (306, but i coloured fifth in r3);
+// `x += (i % 32) % 8` swaps the add's operands (tree_diff 9 swapped). Earlier: the loop in an inline helper
+// (rejected 2026-12-09), a one-byte Texel struct copy (address first, 303/4), a compiler patched to generate a
+// store's address first (0 masked, 304).
 void WaveLinearizeTexData(GXTexObj* texObj) {
     s32 width;
     u8* tmp;
     u8* data;
     s32 size;
     s32 i;
+    s32 x;
+    s32 y;
+    s32 tile;
+    s32 pixel;
 
     if (texObj == NULL) {
         OSPanic(__FILE__, 5723, "WaveLinearizeTexData: error, invalid parameters\n");
@@ -2711,8 +2694,13 @@ void WaveLinearizeTexData(GXTexObj* texObj) {
     data = (u8*)GXGetTexObjData(texObj) + 0x80000000;
     memcpy(tmp, data, size);
     for (i = 0; i < size; i++) {
-        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) / (width / 8)) * 4,
-                  tmp + i);
+        tile = i / 32;
+        pixel = i % 32;
+        x = tile % (width / 8);
+        x = pixel % 8 + x * 8;
+        y = tile / (width / 8);
+        y = pixel / 8 + y * 4;
+        data[y * width + x] = tmp[i];
     }
     OSFree(tmp);
 }

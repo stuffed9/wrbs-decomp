@@ -2041,7 +2041,125 @@ VARIANTS = {'deref_tmp': [('= tmp[i];', '= *(tmp + i);')],
                               '/ 32) / (width / 8)) * 4,\n'
                               '                  tmp + i);',
                               'CopyTexel(tmp + i, data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / '
-                              '8 + ((i / 32) / (width / 8)) * 4);')]}
+                              '8 + ((i / 32) / (width / 8)) * 4);')],
+ 'x reused y pixel first no tile': [('    s32 x;\n    s32 y;\n    s32 tile;\n    s32 pixel;\n',
+                                     '    s32 x;\n    s32 y;\n'),
+                                    ('        tile = i / 32;\n'
+                                     '        pixel = i % 32;\n'
+                                     '        x = tile % (width / 8);\n'
+                                     '        x = pixel % 8 + x * 8;\n'
+                                     '        y = tile / (width / 8);\n'
+                                     '        y = pixel / 8 + y * 4;\n'
+                                     '        data[y * width + x] = tmp[i];\n',
+                                     '        x = (i / 32) % (width / 8);\n'
+                                     '        x = (i % 32) % 8 + x * 8;\n'
+                                     '        y = (i % 32) / 8;\n'
+                                     '        y += ((i / 32) / (width / 8)) * 4;\n'
+                                     '        data[y * width + x] = tmp[i];\n')],
+ 'x tile column times 8 then pixel plus x': [('    s32 x;\n    s32 y;\n    s32 tile;\n    s32 pixel;\n',
+                                              '    s32 x;\n    s32 y;\n'),
+                                             ('        tile = i / 32;\n'
+                                              '        pixel = i % 32;\n'
+                                              '        x = tile % (width / 8);\n'
+                                              '        x = pixel % 8 + x * 8;\n'
+                                              '        y = tile / (width / 8);\n'
+                                              '        y = pixel / 8 + y * 4;\n'
+                                              '        data[y * width + x] = tmp[i];\n',
+                                              '        x = (i / 32) % (width / 8) * 8;\n'
+                                              '        x = (i % 32) % 8 + x;\n'
+                                              '        y = (i % 32) / 8;\n'
+                                              '        y += (i / 32) / (width / 8) * 4;\n'
+                                              '        data[y * width + x] = tmp[i];\n')],
+ 'x plus-equals pixel (swapped add)': [('    s32 x;\n    s32 y;\n    s32 tile;\n    s32 pixel;\n',
+                                        '    s32 x;\n    s32 y;\n'),
+                                       ('        tile = i / 32;\n'
+                                        '        pixel = i % 32;\n'
+                                        '        x = tile % (width / 8);\n'
+                                        '        x = pixel % 8 + x * 8;\n'
+                                        '        y = tile / (width / 8);\n'
+                                        '        y = pixel / 8 + y * 4;\n'
+                                        '        data[y * width + x] = tmp[i];\n',
+                                        '        x = ((i / 32) % (width / 8)) * 8;\n'
+                                        '        x += (i % 32) % 8;\n'
+                                        '        y = (i % 32) / 8;\n'
+                                        '        y += ((i / 32) / (width / 8)) * 4;\n'
+                                        '        data[y * width + x] = tmp[i];\n')],
+ 'tile without pixel': [('    s32 x;\n    s32 y;\n    s32 tile;\n    s32 pixel;\n',
+                         '    s32 x;\n    s32 y;\n    s32 tile;\n'),
+                        ('        tile = i / 32;\n'
+                         '        pixel = i % 32;\n'
+                         '        x = tile % (width / 8);\n'
+                         '        x = pixel % 8 + x * 8;\n'
+                         '        y = tile / (width / 8);\n'
+                         '        y = pixel / 8 + y * 4;\n'
+                         '        data[y * width + x] = tmp[i];\n',
+                         '        tile = i / 32;\n'
+                         '        x = tile % (width / 8);\n'
+                         '        x = (i % 32) % 8 + x * 8;\n'
+                         '        y = tile / (width / 8);\n'
+                         '        y = (i % 32) / 8 + y * 4;\n'
+                         '        data[y * width + x] = tmp[i];\n')],
+ 'tile and pixel without reuse': [('    s32 x;\n    s32 y;\n    s32 tile;\n    s32 pixel;\n',
+                                   '    s32 x;\n'
+                                   '    s32 y;\n'
+                                   '    s32 tile;\n'
+                                   '    s32 pixel;\n'
+                                   '    s32 col;\n'
+                                   '    s32 row;\n'),
+                                  ('        tile = i / 32;\n'
+                                   '        pixel = i % 32;\n'
+                                   '        x = tile % (width / 8);\n'
+                                   '        x = pixel % 8 + x * 8;\n'
+                                   '        y = tile / (width / 8);\n'
+                                   '        y = pixel / 8 + y * 4;\n'
+                                   '        data[y * width + x] = tmp[i];\n',
+                                   '        tile = i / 32;\n'
+                                   '        pixel = i % 32;\n'
+                                   '        col = tile % (width / 8);\n'
+                                   '        row = tile / (width / 8);\n'
+                                   '        x = pixel % 8 + col * 8;\n'
+                                   '        y = pixel / 8 + row * 4;\n'
+                                   '        data[y * width + x] = tmp[i];\n')],
+ 'y first': [('        tile = i / 32;\n'
+              '        pixel = i % 32;\n'
+              '        x = tile % (width / 8);\n'
+              '        x = pixel % 8 + x * 8;\n'
+              '        y = tile / (width / 8);\n'
+              '        y = pixel / 8 + y * 4;\n'
+              '        data[y * width + x] = tmp[i];\n',
+              '        tile = i / 32;\n'
+              '        pixel = i % 32;\n'
+              '        y = tile / (width / 8);\n'
+              '        y = pixel / 8 + y * 4;\n'
+              '        x = tile % (width / 8);\n'
+              '        x = pixel % 8 + x * 8;\n'
+              '        data[y * width + x] = tmp[i];\n')],
+ 'y reused with times 4 first': [('        tile = i / 32;\n'
+                                  '        pixel = i % 32;\n'
+                                  '        x = tile % (width / 8);\n'
+                                  '        x = pixel % 8 + x * 8;\n'
+                                  '        y = tile / (width / 8);\n'
+                                  '        y = pixel / 8 + y * 4;\n'
+                                  '        data[y * width + x] = tmp[i];\n',
+                                  '        tile = i / 32;\n'
+                                  '        pixel = i % 32;\n'
+                                  '        x = tile % (width / 8);\n'
+                                  '        x = pixel % 8 + x * 8;\n'
+                                  '        y = tile / (width / 8) * 4;\n'
+                                  '        y = pixel / 8 + y;\n'
+                                  '        data[y * width + x] = tmp[i];\n')],
+ 'types int int int int': [('    s32 x;\n    s32 y;\n    s32 tile;\n    s32 pixel;\n',
+                            '    int x;\n    int y;\n    int tile;\n    int pixel;\n')],
+ 'order tile pixel x y': [('    s32 x;\n    s32 y;\n    s32 tile;\n    s32 pixel;\n',
+                           '    s32 tile;\n    s32 pixel;\n    s32 x;\n    s32 y;\n')],
+ 'order pixel tile y x': [('    s32 x;\n    s32 y;\n    s32 tile;\n    s32 pixel;\n',
+                           '    s32 pixel;\n    s32 tile;\n    s32 y;\n    s32 x;\n')],
+ 'block decls': [('    s32 x;\n    s32 y;\n    s32 tile;\n    s32 pixel;\n', ''),
+                 ('        tile = i / 32;\n',
+                  '        s32 x;\n        s32 y;\n        s32 tile;\n        s32 pixel;\n\n        tile = i / 32;\n')],
+ 'block tile pixel': [('    s32 x;\n    s32 y;\n    s32 tile;\n    s32 pixel;\n', '    s32 x;\n    s32 y;\n'),
+                      ('        tile = i / 32;\n',
+                       '        s32 tile;\n        s32 pixel;\n\n        tile = i / 32;\n')]}
 
 TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
  'size_gt_i': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
@@ -2338,4 +2456,22 @@ TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from
  's16 width plain y first': "2026-12-17: 339/6 against the source's 354/4",
  'u32 width plain x first': "2026-12-17: 354/18 against the source's 354/4",
  'u32 width plain y first': "2026-12-17: 327/18 against the source's 354/4",
- 'helper params src first': "2026-12-17: 354/4 against the source's 354/4"}
+ 'helper params src first': "2026-12-17: 354/4 against the source's 354/4",
+ 'x reused y pixel first no tile': "2026-12-17: 344/0 against the source's 339/0; 2026-12-17 wt3 x/y reuse sweep",
+ 'x tile column times 8 then pixel plus x': "2026-12-17: 306/0 against the source's 339/0; 2026-12-17 wt3 x/y reuse "
+                                            'sweep',
+ 'x plus-equals pixel (swapped add)': "2026-12-17: 306/0 against the source's 339/0; 2026-12-17 wt3 x/y reuse sweep",
+ 'tile without pixel': "2026-12-17: 324/0 against the source's 339/0; 2026-12-17 wt3 x/y reuse sweep",
+ 'tile and pixel without reuse': "2026-12-17: 297/239 against the source's 339/0; 2026-12-17 wt3 x/y reuse sweep",
+ 'y first': "2026-12-17: 311/76 against the source's 339/0; 2026-12-17 wt3 x/y reuse sweep",
+ 'y reused with times 4 first': "2026-12-17: 319/6 against the source's 339/0; 2026-12-17 wt3 x/y reuse sweep",
+ 'types int int int int': "2026-12-17: 339/0 against the source's 339/0; 2026-12-17 wt3 types and declaration orders "
+                          'of the new locals',
+ 'order tile pixel x y': "2026-12-17: 339/0 against the source's 339/0; 2026-12-17 wt3 types and declaration orders of "
+                         'the new locals',
+ 'order pixel tile y x': "2026-12-17: 339/0 against the source's 339/0; 2026-12-17 wt3 types and declaration orders of "
+                         'the new locals',
+ 'block decls': "2026-12-17: 339/0 against the source's 339/0; 2026-12-17 wt3 types and declaration orders of the new "
+                'locals',
+ 'block tile pixel': "2026-12-17: 339/0 against the source's 339/0; 2026-12-17 wt3 types and declaration orders of the "
+                     'new locals'}
