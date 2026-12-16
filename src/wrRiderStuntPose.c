@@ -135,6 +135,16 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // Two causes ruled out: the original's block from the first call to the leg solve keeps 113 instructions, over the 100
 // that the merge after colouring allows, so it was one block before colouring too; and the solve's argument loads wait
 // for the thigh stores, so the solve's spelling can't change the pelvis values' live ranges.
+// 2026-12-17 (wt1, in the ledger): the explain report's best graph edits cut the old y off the dot product, as if the
+// original had two old y values with one load. Only a copy can do that: no pass after colouring merges loads, but the
+// peephole after it deletes an fmr whose two registers came out the same, and copies of a named local never coalesce
+// (named locals are below the coalescing window). The pelvis Vec loaded with the old y and copied into oldY after dy
+// (`pelvis.y = slot->...pos.y; dy = pelvis.y - ...; oldY = pelvis.y;`) does this: no fmr is left, and the old y and the
+// position's z take the original's f0 and f1. But the old x stays among the first coloured (f2, original f28), which
+// shifts the rest by one, and lean and k keep f31 and f26 (88/28; with the old x and z copied too, or z only, 87 to
+// 92). The old y read for dy straight from the slot, with oldY read again after it (an IR common subexpression), gives
+// the same f0 and f1 but leaves oldY's dead slot in the frame (108/48). Lead 2 (spill costs): k or lean scaled in place
+// (83/40, 84/33), the moves holding the old position first (106 and worse); none moves the old x out of that group.
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
