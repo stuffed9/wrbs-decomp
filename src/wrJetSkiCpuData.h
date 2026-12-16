@@ -106,7 +106,7 @@ static const f32 LateBoostThrottleBonus[3] = {0.02f, 0.04f, 0.01f};
 // Seconds to the next racer's turn when state 10 hands over, for [course]
 static const f32 CpuStartDelaySecs[10] = {12.0f, 12.0f, 12.0f, 13.5f, 12.0f, 12.0f, 15.5f, 12.0f, 13.5f, 12.0f};
 
-// Announcer timings, in seconds, for [course]; used by wrReward.c
+// When the announcer's lines play in the reward ceremony, in seconds from its start, for [course]; used by wrReward.c (heard in Dolphin)
 const f32 RewardVoiceLineTimes[10][9] = {
     {6.6f, 8.572f, 12.587f, 15.568f, 20.047f, 23.045f, 26.418f, 29.419f, 35.036f},
     {6.6f, 8.572f, 12.587f, 15.568f, 20.047f, 23.045f, 26.418f, 29.419f, 35.036f},

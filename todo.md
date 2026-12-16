@@ -68,7 +68,6 @@ Which functions are nonmatching and why belongs in the `TODO` above each functio
   `PoolOrderPlaceholder` (fabricated) puts the `.bss` globals in their order of first use.
 - **wrJetSkiCpu.c**:
   wrReward's `RewardVoiceLineTimes` (`lbl_8016E870`) sits in the middle of this file's `.rodata` pool, so it is defined here: find out why it lives here (a non-`static` `const` here or a header included here give the same bytes).
-  "Announcer timings" (seconds per course, `[10][9]`) is a deduction from wrReward's `QueueVoiceSfx` calls: check it in Dolphin.
   The rubber band tables are read at `[row][profile + 1]`, so column 0 is never read by a CPU racer.
   The `CpuRacerState` fields `unk50`, `field22_0x4f` and `field36_0x5d`..`field38_0x5f` are not renamed; see the comments in the source.
 - **wrGuiDrawText.c**: the fonts are declared as `Fonts[10]`, but `SetFont` is a switch, so they may have been ten separate statics; the bytes are the same.
