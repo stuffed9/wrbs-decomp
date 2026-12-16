@@ -1886,7 +1886,190 @@ VARIANTS = {'diag_ptrstore': [('                GameStateDrawFunc = RaceStateDra
                       '            } else {\n'
                       '                GameStateUpdateFunc = RaceStateUpdate;\n'
                       '                GameStateDrawFunc = DefaultStateDraw;\n'
-                      '            }\n')]}
+                      '            }\n')],
+ 'emptyif_after_wt2': [('#include <wr/wrWeather.h>\n', '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                       ('            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n',
+                        '            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n'
+                        '            if (GameKind.numPlayers > 4) {\n'
+                        '                DEBUG_PRINT("bad players %d\\n", GameKind.numPlayers);\n'
+                        '            }\n'),
+                       ('            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n',
+                        '            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n'
+                        '            if (GameKind.numPlayers > 4) {\n'
+                        '                DEBUG_PRINT("bad players %d\\n", GameKind.numPlayers);\n'
+                        '            }\n')],
+ 'emptyif_before_wt2': [('#include <wr/wrWeather.h>\n', '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                        ('            if (GameKind.numPlayers == 1) {\n'
+                         '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                         '                GameStateDrawFunc = DefaultStateDraw;\n'
+                         '            } else {\n'
+                         '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                         '                GameStateDrawFunc = RaceStateDraw;\n'
+                         '            }\n',
+                         '            if (GameKind.numPlayers > 4) {\n'
+                         '                DEBUG_PRINT("bad players %d\\n", GameKind.numPlayers);\n'
+                         '            }\n'
+                         '            if (GameKind.numPlayers == 1) {\n'
+                         '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                         '                GameStateDrawFunc = DefaultStateDraw;\n'
+                         '            } else {\n'
+                         '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                         '                GameStateDrawFunc = RaceStateDraw;\n'
+                         '            }\n'),
+                        ('            if (GameKind.numPlayers == 1) {\n'
+                         '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                         '                GameStateDrawFunc = DefaultStateDraw;\n'
+                         '            } else {\n'
+                         '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                         '                GameStateDrawFunc = RaceStateDraw;\n'
+                         '            }\n',
+                         '            if (GameKind.numPlayers > 4) {\n'
+                         '                DEBUG_PRINT("bad players %d\\n", GameKind.numPlayers);\n'
+                         '            }\n'
+                         '            if (GameKind.numPlayers == 1) {\n'
+                         '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                         '                GameStateDrawFunc = DefaultStateDraw;\n'
+                         '            } else {\n'
+                         '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                         '                GameStateDrawFunc = RaceStateDraw;\n'
+                         '            }\n')],
+ 'emptyif_next_after_wt2': [('#include <wr/wrWeather.h>\n', '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                            ('            if (GameKind.numPlayers == 1) {\n'
+                             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                             '                GameStateDrawFunc = DefaultStateDraw;\n'
+                             '            } else {\n'
+                             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                             '                GameStateDrawFunc = RaceStateDraw;\n'
+                             '            }\n',
+                             '            if (GameKind.numPlayers == 1) {\n'
+                             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                             '                GameStateDrawFunc = DefaultStateDraw;\n'
+                             '            } else {\n'
+                             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                             '                GameStateDrawFunc = RaceStateDraw;\n'
+                             '            }\n'
+                             '            if (NextGameState == REPLAY_STATE) {\n'
+                             '                DEBUG_PRINT("replay\\n");\n'
+                             '            }\n'),
+                            ('            if (GameKind.numPlayers == 1) {\n'
+                             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                             '                GameStateDrawFunc = DefaultStateDraw;\n'
+                             '            } else {\n'
+                             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                             '                GameStateDrawFunc = RaceStateDraw;\n'
+                             '            }\n',
+                             '            if (GameKind.numPlayers == 1) {\n'
+                             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                             '                GameStateDrawFunc = DefaultStateDraw;\n'
+                             '            } else {\n'
+                             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                             '                GameStateDrawFunc = RaceStateDraw;\n'
+                             '            }\n'
+                             '            if (NextGameState == REPLAY_STATE) {\n'
+                             '                DEBUG_PRINT("replay\\n");\n'
+                             '            }\n')],
+ 'emptyif_semicolon_after_wt2': [('#include <wr/wrWeather.h>\n',
+                                  '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                                 ('            if (GameKind.numPlayers == 1) {\n'
+                                  '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                  '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                  '            } else {\n'
+                                  '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                  '                GameStateDrawFunc = RaceStateDraw;\n'
+                                  '            }\n',
+                                  '            if (GameKind.numPlayers == 1) {\n'
+                                  '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                  '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                  '            } else {\n'
+                                  '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                  '                GameStateDrawFunc = RaceStateDraw;\n'
+                                  '            }\n'
+                                  '            if (GameKind.numPlayers > 4)\n'
+                                  '                ;\n'),
+                                 ('            if (GameKind.numPlayers == 1) {\n'
+                                  '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                  '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                  '            } else {\n'
+                                  '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                  '                GameStateDrawFunc = RaceStateDraw;\n'
+                                  '            }\n',
+                                  '            if (GameKind.numPlayers == 1) {\n'
+                                  '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                  '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                  '            } else {\n'
+                                  '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                  '                GameStateDrawFunc = RaceStateDraw;\n'
+                                  '            }\n'
+                                  '            if (GameKind.numPlayers > 4)\n'
+                                  '                ;\n')],
+ 'emptyelse_wt2': [('#include <wr/wrWeather.h>\n', '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                   ('            } else {\n'
+                    '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                    '            }\n',
+                    '            } else {\n'
+                    '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                    '                if (GameKind.numPlayers > 2) {\n'
+                    '                    DEBUG_PRINT("%d players\\n", GameKind.numPlayers);\n'
+                    '                }\n'
+                    '            }\n'),
+                   ('            } else {\n'
+                    '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                    '            }\n',
+                    '            } else {\n'
+                    '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                    '                if (GameKind.numPlayers > 2) {\n'
+                    '                    DEBUG_PRINT("%d players\\n", GameKind.numPlayers);\n'
+                    '                }\n'
+                    '            }\n')],
+ 'elseif_empty_wt2': [('#include <wr/wrWeather.h>\n', '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                      ('            if (GameKind.numPlayers == 1) {\n'
+                       '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                       '                GameStateDrawFunc = DefaultStateDraw;\n'
+                       '            } else {\n',
+                       '            if (GameKind.numPlayers == 1) {\n'
+                       '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                       '                GameStateDrawFunc = DefaultStateDraw;\n'
+                       '            } else if (GameKind.numPlayers == 0) {\n'
+                       '                DEBUG_PRINT("no players\\n");\n'
+                       '            } else {\n'),
+                      ('            if (GameKind.numPlayers == 1) {\n'
+                       '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                       '                GameStateDrawFunc = DefaultStateDraw;\n'
+                       '            } else {\n',
+                       '            if (GameKind.numPlayers == 1) {\n'
+                       '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                       '                GameStateDrawFunc = DefaultStateDraw;\n'
+                       '            } else if (GameKind.numPlayers == 0) {\n'
+                       '                DEBUG_PRINT("no players\\n");\n'
+                       '            } else {\n')]}
 
 TRIED = {'diag_ptrstore': "2026-12-04: 57/55 against the source's 60/56; seeded from an earlier agent's scratch file",
  'boolhelper': "2026-12-04: 60/56 against the source's 60/56; seeded from an earlier agent's scratch file",
@@ -1993,4 +2176,18 @@ TRIED = {'diag_ptrstore': "2026-12-04: 57/55 against the source's 60/56; seeded 
  'le1_wt2': "2026-12-17: 10/6 against the source's 8/4; wt2 2026-12-17: fresh rewrite from the asm reaches today's "
             "source (only the default's Current store moves); <= 1 and > 1 tests no better",
  'gt1_swapped_wt2': "2026-12-17: 17/5 against the source's 8/4; wt2 2026-12-17: fresh rewrite from the asm reaches "
-                    "today's source (only the default's Current store moves); <= 1 and > 1 tests no better"}
+                    "today's source (only the default's Current store moves); <= 1 and > 1 tests no better",
+ 'emptyif_after_wt2': "2026-12-17: 9/5 against the source's 8/4; wt2 2026-12-17: a stripped debug check with an empty "
+                      'body (if with DEBUG_PRINT) before or after the if, or in the else, no kill (8/4 to 12/8)',
+ 'emptyif_before_wt2': "2026-12-17: 10/6 against the source's 8/4; wt2 2026-12-17: a stripped debug check with an "
+                       'empty body (if with DEBUG_PRINT) before or after the if, or in the else, no kill (8/4 to 12/8)',
+ 'emptyif_next_after_wt2': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17: a stripped debug check with an "
+                           'empty body (if with DEBUG_PRINT) before or after the if, or in the else, no kill (8/4 to '
+                           '12/8)',
+ 'emptyif_semicolon_after_wt2': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17: a stripped debug check with "
+                                'an empty body (if with DEBUG_PRINT) before or after the if, or in the else, no kill '
+                                '(8/4 to 12/8)',
+ 'emptyelse_wt2': "2026-12-17: 10/6 against the source's 8/4; wt2 2026-12-17: a stripped debug check with an empty "
+                  'body (if with DEBUG_PRINT) before or after the if, or in the else, no kill (8/4 to 12/8)',
+ 'elseif_empty_wt2': "2026-12-17: 12/8 against the source's 8/4; wt2 2026-12-17: a stripped debug check with an empty "
+                     'body (if with DEBUG_PRINT) before or after the if, or in the else, no kill (8/4 to 12/8)'}
