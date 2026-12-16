@@ -4599,7 +4599,192 @@ VARIANTS = {'track_inner': [('    s32 track;\n    s32 skeleton', '    s32 skelet
                          '    moveY = pelvis.y - oldY;\n'
                          '    moveZ = pelvis.z - oldZ;\n'
                          '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
-                         '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n')]}
+                         '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n')],
+ 'dot xyz left swap': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                        '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                        '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                        '        (jetSki->upDir.x * dx + jetSki->upDir.y * dy + jetSki->upDir.z * dz);\n')],
+ 'dot xyz right': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                    '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dx * jetSki->upDir.x + (dy * jetSki->upDir.y + dz * jetSki->upDir.z));\n')],
+ 'dot xyz right swap': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                         '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                         '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                         '        (jetSki->upDir.x * dx + (jetSki->upDir.y * dy + jetSki->upDir.z * dz));\n')],
+ 'dot xzy left': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                   '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                   '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                   '        (dx * jetSki->upDir.x + dz * jetSki->upDir.z + dy * jetSki->upDir.y);\n')],
+ 'dot xzy left swap': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                        '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                        '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                        '        (jetSki->upDir.x * dx + jetSki->upDir.z * dz + jetSki->upDir.y * dy);\n')],
+ 'dot xzy right': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                    '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dx * jetSki->upDir.x + (dz * jetSki->upDir.z + dy * jetSki->upDir.y));\n')],
+ 'dot xzy right swap': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                         '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                         '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                         '        (jetSki->upDir.x * dx + (jetSki->upDir.z * dz + jetSki->upDir.y * dy));\n')],
+ 'dot yxz left': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                   '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                   '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                   '        (dy * jetSki->upDir.y + dx * jetSki->upDir.x + dz * jetSki->upDir.z);\n')],
+ 'dot yxz left swap': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                        '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                        '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                        '        (jetSki->upDir.y * dy + jetSki->upDir.x * dx + jetSki->upDir.z * dz);\n')],
+ 'dot yxz right': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                    '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dy * jetSki->upDir.y + (dx * jetSki->upDir.x + dz * jetSki->upDir.z));\n')],
+ 'dot yxz right swap': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                         '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                         '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                         '        (jetSki->upDir.y * dy + (jetSki->upDir.x * dx + jetSki->upDir.z * dz));\n')],
+ 'dot yzx left': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                   '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                   '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                   '        (dy * jetSki->upDir.y + dz * jetSki->upDir.z + dx * jetSki->upDir.x);\n')],
+ 'dot yzx left swap': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                        '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                        '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                        '        (jetSki->upDir.y * dy + jetSki->upDir.z * dz + jetSki->upDir.x * dx);\n')],
+ 'dot yzx right': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                    '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dy * jetSki->upDir.y + (dz * jetSki->upDir.z + dx * jetSki->upDir.x));\n')],
+ 'dot yzx right swap': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                         '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                         '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                         '        (jetSki->upDir.y * dy + (jetSki->upDir.z * dz + jetSki->upDir.x * dx));\n')],
+ 'dot zxy left': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                   '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                   '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                   '        (dz * jetSki->upDir.z + dx * jetSki->upDir.x + dy * jetSki->upDir.y);\n')],
+ 'dot zxy left swap': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                        '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                        '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                        '        (jetSki->upDir.z * dz + jetSki->upDir.x * dx + jetSki->upDir.y * dy);\n')],
+ 'dot zxy right': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                    '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dz * jetSki->upDir.z + (dx * jetSki->upDir.x + dy * jetSki->upDir.y));\n')],
+ 'dot zxy right swap': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                         '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                         '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                         '        (jetSki->upDir.z * dz + (jetSki->upDir.x * dx + jetSki->upDir.y * dy));\n')],
+ 'dot zyx left': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                   '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                   '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                   '        (dz * jetSki->upDir.z + dy * jetSki->upDir.y + dx * jetSki->upDir.x);\n')],
+ 'dot zyx left swap': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                        '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                        '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                        '        (jetSki->upDir.z * dz + jetSki->upDir.y * dy + jetSki->upDir.x * dx);\n')],
+ 'dot zyx right': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                    '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dz * jetSki->upDir.z + (dy * jetSki->upDir.y + dx * jetSki->upDir.x));\n')],
+ 'dot zyx right swap': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                         '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                         '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                         '        (jetSki->upDir.z * dz + (jetSki->upDir.y * dy + jetSki->upDir.x * dx));\n')],
+ 'fac sway first': [('(0.9f * jetSki->riderVertSwayRatio - 0.9f)', '(jetSki->riderVertSwayRatio * 0.9f - 0.9f)')],
+ 'k dot first': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                  '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                  '    k = (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z) *\n'
+                  '        (0.9f * jetSki->riderVertSwayRatio - 0.9f);\n')],
+ 'lean table first': [('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+                       '    lean = StandingSlipLean[jetSki->character] * jetSki->sideSlipMaybe;\n')],
+ 'pelvis u': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+               '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+               '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+               '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + jetSki->upDir.x * k));\n'
+               '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + jetSki->upDir.y * k));\n'
+               '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + jetSki->upDir.z * k));\n')],
+ 'pelvis l': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+               '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+               '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+               '    pelvis.x = dx + (jetSki->leftDir.x * lean + (jetSki->position.x + k * jetSki->upDir.x));\n'
+               '    pelvis.y = dy + (jetSki->leftDir.y * lean + (jetSki->position.y + k * jetSki->upDir.y));\n'
+               '    pelvis.z = dz + (jetSki->leftDir.z * lean + (jetSki->position.z + k * jetSki->upDir.z));\n')],
+ 'pelvis p': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+               '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+               '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+               '    pelvis.x = dx + (lean * jetSki->leftDir.x + (k * jetSki->upDir.x + jetSki->position.x));\n'
+               '    pelvis.y = dy + (lean * jetSki->leftDir.y + (k * jetSki->upDir.y + jetSki->position.y));\n'
+               '    pelvis.z = dz + (lean * jetSki->leftDir.z + (k * jetSki->upDir.z + jetSki->position.z));\n')],
+ 'pelvis m': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+               '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+               '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+               '    pelvis.x = dx + ((jetSki->position.x + k * jetSki->upDir.x) + lean * jetSki->leftDir.x);\n'
+               '    pelvis.y = dy + ((jetSki->position.y + k * jetSki->upDir.y) + lean * jetSki->leftDir.y);\n'
+               '    pelvis.z = dz + ((jetSki->position.z + k * jetSki->upDir.z) + lean * jetSki->leftDir.z);\n')],
+ 'pelvis o': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+               '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+               '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+               '    pelvis.x = (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x)) + dx;\n'
+               '    pelvis.y = (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y)) + dy;\n'
+               '    pelvis.z = (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z)) + dz;\n')],
+ 'pelvis ul': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+                '    pelvis.x = dx + (jetSki->leftDir.x * lean + (jetSki->position.x + jetSki->upDir.x * k));\n'
+                '    pelvis.y = dy + (jetSki->leftDir.y * lean + (jetSki->position.y + jetSki->upDir.y * k));\n'
+                '    pelvis.z = dz + (jetSki->leftDir.z * lean + (jetSki->position.z + jetSki->upDir.z * k));\n')],
+ 'pelvis pm': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+                '    pelvis.x = dx + ((k * jetSki->upDir.x + jetSki->position.x) + lean * jetSki->leftDir.x);\n'
+                '    pelvis.y = dy + ((k * jetSki->upDir.y + jetSki->position.y) + lean * jetSki->leftDir.y);\n'
+                '    pelvis.z = dz + ((k * jetSki->upDir.z + jetSki->position.z) + lean * jetSki->leftDir.z);\n')],
+ 'pelvis pmo': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                 '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                 '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+                 '    pelvis.x = ((k * jetSki->upDir.x + jetSki->position.x) + lean * jetSki->leftDir.x) + dx;\n'
+                 '    pelvis.y = ((k * jetSki->upDir.y + jetSki->position.y) + lean * jetSki->leftDir.y) + dy;\n'
+                 '    pelvis.z = ((k * jetSki->upDir.z + jetSki->position.z) + lean * jetSki->leftDir.z) + dz;\n')],
+ 'pelvis ulpmo': [('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                   '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                   '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+                   '    pelvis.x = ((jetSki->upDir.x * k + jetSki->position.x) + jetSki->leftDir.x * lean) + dx;\n'
+                   '    pelvis.y = ((jetSki->upDir.y * k + jetSki->position.y) + jetSki->leftDir.y * lean) + dy;\n'
+                   '    pelvis.z = ((jetSki->upDir.z * k + jetSki->position.z) + jetSki->leftDir.z * lean) + dz;\n')],
+ 'moves zyx': [('    moveX = pelvis.x - oldX;\n    moveY = pelvis.y - oldY;\n    moveZ = pelvis.z - oldZ;\n',
+                '    moveZ = pelvis.z - oldZ;\n    moveY = pelvis.y - oldY;\n    moveX = pelvis.x - oldX;\n')],
+ 'moves zyx after pelvis stores': [('    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                                    '    moveX = pelvis.x - oldX;\n'
+                                    '    moveY = pelvis.y - oldY;\n'
+                                    '    moveZ = pelvis.z - oldZ;\n'
+                                    '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                                    '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n',
+                                    '    slot->bones[BONE_PELVIS].pos.x = pelvis.x;\n'
+                                    '    slot->bones[BONE_PELVIS].pos.y = pelvis.y;\n'
+                                    '    slot->bones[BONE_PELVIS].pos.z = pelvis.z;\n'
+                                    '    moveZ = pelvis.z - oldZ;\n'
+                                    '    moveY = pelvis.y - oldY;\n'
+                                    '    moveX = pelvis.x - oldX;\n')],
+ 'old z x y': [('    oldX = slot->bones[BONE_PELVIS].pos.x;\n'
+                '    oldY = slot->bones[BONE_PELVIS].pos.y;\n'
+                '    oldZ = slot->bones[BONE_PELVIS].pos.z;\n',
+                '    oldZ = slot->bones[BONE_PELVIS].pos.z;\n'
+                '    oldX = slot->bones[BONE_PELVIS].pos.x;\n'
+                '    oldY = slot->bones[BONE_PELVIS].pos.y;\n')],
+ 'old each then d': [('    oldX = slot->bones[BONE_PELVIS].pos.x;\n'
+                      '    oldY = slot->bones[BONE_PELVIS].pos.y;\n'
+                      '    oldZ = slot->bones[BONE_PELVIS].pos.z;\n'
+                      '    dx = oldX - jetSki->position.x;\n'
+                      '    dy = oldY - jetSki->position.y;\n'
+                      '    dz = oldZ - jetSki->position.z;\n',
+                      '    oldX = slot->bones[BONE_PELVIS].pos.x;\n'
+                      '    dx = oldX - jetSki->position.x;\n'
+                      '    oldY = slot->bones[BONE_PELVIS].pos.y;\n'
+                      '    dy = oldY - jetSki->position.y;\n'
+                      '    oldZ = slot->bones[BONE_PELVIS].pos.z;\n'
+                      '    dz = oldZ - jetSki->position.z;\n')]}
 
 TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded from an earlier agent's scratch file",
  'i_first': "2026-12-04: 157/33 against the source's 152/33; seeded from an earlier agent's scratch file",
@@ -4817,7 +5002,7 @@ TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded 
  'k_scaled_leaninl': "2026-12-17: 80/30 against the source's 84/28",
  'kpre_leaninl': "2026-12-17: 80/30 against the source's 84/28",
  'along_k': "2026-12-17: 124/73 against the source's 84/28",
- 'oldY first': "2026-12-17: 90/38 against the source's 84/28",
+ 'oldY first': "2026-12-17: 90/38 against the source's 84/28; 2026-12-17 wt1 old-read and move orders",
  'lean between k steps': "2026-12-17: 80/41 against the source's 84/28",
  'pelvis y z x': "2026-12-17: 84/21 against the source's 84/28",
  'JP best order (oldY first, lean between k steps, pelvis y z x)': "2026-12-17: 121/35 against the source's 84/28",
@@ -5002,4 +5187,79 @@ TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded 
                             '95/34 on GWRJ01 (80/34 without), 85+ with a Vec there',
  'oldy_copy x reread': "2026-12-17: 115/58 against the source's 84/28; wt1 2026-12-17: old y copied through the pelvis "
                        'Vec (lead) with old x shapes; 84/28 at best (cse x z), and the lead itself is 95/34 on GWRJ01 '
-                       '(80/34 without), 85+ with a Vec there'}
+                       '(80/34 without), 85+ with a Vec there',
+ 'dot xyz left swap': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative "
+                      'ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'dot xyz right': "2026-12-17: 111/62 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative "
+                  'ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'dot xyz right swap': "2026-12-17: 111/62 against the source's 84/28; 2026-12-17 wt1 operand orders of the "
+                       'commutative ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'dot xzy left': "2026-12-17: 85/33 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+                 'pelvis m-type ones swap two adds (tree_diff)',
+ 'dot xzy left swap': "2026-12-17: 85/33 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative "
+                      'ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'dot xzy right': "2026-12-17: 111/62 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative "
+                  'ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'dot xzy right swap': "2026-12-17: 111/62 against the source's 84/28; 2026-12-17 wt1 operand orders of the "
+                       'commutative ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'dot yxz left': "2026-12-17: 83/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+                 'pelvis m-type ones swap two adds (tree_diff)',
+ 'dot yxz left swap': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative "
+                      'ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'dot yxz right': "2026-12-17: 85/33 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+                  'pelvis m-type ones swap two adds (tree_diff)',
+ 'dot yxz right swap': "2026-12-17: 85/33 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative "
+                       'ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'dot yzx left': "2026-12-17: 111/62 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+                 'pelvis m-type ones swap two adds (tree_diff)',
+ 'dot yzx left swap': "2026-12-17: 111/62 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative "
+                      'ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'dot yzx right': "2026-12-17: 84/33 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+                  'pelvis m-type ones swap two adds (tree_diff)',
+ 'dot yzx right swap': "2026-12-17: 85/33 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative "
+                       'ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'dot zxy left': "2026-12-17: 84/33 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+                 'pelvis m-type ones swap two adds (tree_diff)',
+ 'dot zxy left swap': "2026-12-17: 85/33 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative "
+                      'ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'dot zxy right': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+                  'pelvis m-type ones swap two adds (tree_diff)',
+ 'dot zxy right swap': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative "
+                       'ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'dot zyx left': "2026-12-17: 111/62 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+                 'pelvis m-type ones swap two adds (tree_diff)',
+ 'dot zyx left swap': "2026-12-17: 111/62 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative "
+                      'ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'dot zyx right': "2026-12-17: 83/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+                  'pelvis m-type ones swap two adds (tree_diff)',
+ 'dot zyx right swap': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative "
+                       'ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'fac sway first': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative "
+                   'ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'k dot first': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+                'pelvis m-type ones swap two adds (tree_diff)',
+ 'lean table first': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative "
+                     'ops; pelvis m-type ones swap two adds (tree_diff)',
+ 'pelvis u': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+             'pelvis m-type ones swap two adds (tree_diff)',
+ 'pelvis l': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+             'pelvis m-type ones swap two adds (tree_diff)',
+ 'pelvis p': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+             'pelvis m-type ones swap two adds (tree_diff)',
+ 'pelvis m': "2026-12-17: 80/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+             'pelvis m-type ones swap two adds (tree_diff)',
+ 'pelvis o': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+             'pelvis m-type ones swap two adds (tree_diff)',
+ 'pelvis ul': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+              'pelvis m-type ones swap two adds (tree_diff)',
+ 'pelvis pm': "2026-12-17: 80/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+              'pelvis m-type ones swap two adds (tree_diff)',
+ 'pelvis pmo': "2026-12-17: 80/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+               'pelvis m-type ones swap two adds (tree_diff)',
+ 'pelvis ulpmo': "2026-12-17: 80/28 against the source's 84/28; 2026-12-17 wt1 operand orders of the commutative ops; "
+                 'pelvis m-type ones swap two adds (tree_diff)',
+ 'moves zyx': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 old-read and move orders",
+ 'moves zyx after pelvis stores': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 old-read and move "
+                                  'orders',
+ 'old z x y': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 old-read and move orders",
+ 'old each then d': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 old-read and move orders"}

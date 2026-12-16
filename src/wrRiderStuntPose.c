@@ -154,6 +154,11 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // coalesce, named locals don't), and on GWRJ01, which has three floats and no Vec, it gives 95/34 (80/34 without);
 // with a Vec there, 85/34 and worse.
 // Since the two builds' pelvis blocks are the same code, the old y copy is probably not the original's spelling.
+// 2026-12-17 (wt1, in the ledger): the operand orders of every commutative operation (the dot product's terms in all
+// orders and groupings, each product's operands, the factor, lean, the pelvis sums) give the same instructions or
+// swapped operands: US 83/28 at best (dy's term first, tree_diff clean), JP 76/34 (dx, dz, dy), and with the two-step
+// k and lean on JP no better than 70/28. The moves after the stores, in z, y, x order or held in the old locals, and
+// the old reads in other orders or each before its d: US 84/28 and worse, JP 79/34 at best.
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
