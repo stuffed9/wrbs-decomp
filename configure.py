@@ -475,7 +475,7 @@ config.libs = [
         "game",
         [
             Object(Equivalent, "wrMain.c"),
-            Object(Equivalent, "waveBG.c"),
+            Object(Matching, "waveBG.c"),
             Object(Matching, "wrSound.c"),
             Object(Matching, "wrSongBank.c"),
             Object(Matching, "wrSndArchive.c"),

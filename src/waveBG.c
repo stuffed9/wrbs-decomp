@@ -625,6 +625,14 @@ void WaveBGSimulateRippleGrid(void) {
     }
 }
 
+// Scales a brush's dome to the ripple grid's height units. Called by nothing, so the linker strips it, but it
+// puts 64.0f in .sdata2 before the sqrtf constants of WaveBGUpdateTitleScreen, as in the original: inlined
+// there, its parameter grows both callers' frames by 8 bytes.
+// fabricated
+static f32 StrippedBrushHeight(f32 dome) {
+    return 64.0f * dome;
+}
+
 // Sets the four cells mirrored around the brush centre and stops them.
 // fabricated
 static inline void SetBrushCells(s32 x, s32 y, f32 height) {
@@ -758,8 +766,6 @@ void WaveBGUpdateTitleScreen(void) {
             if (fx + fy > 1.0f) {
                 continue;
             }
-            // TODO: the original's .sdata2 has 64.0f (0x80692584) before the 0.0f, 0.5 and 3.0 of this sqrtf, ours
-            // after them: the last thing that keeps waveBG.c from linking (one expression for the dome: same order).
             dome = sqrtf(1.0f - fx - fy);
             dome = 64.0f * ((f32)((0xFF - (u8)(WaveBGStateFlags >> 8)) / 16) + (f32)amplitude * dome);
             if (WaveBGFadingOut != 0) {
