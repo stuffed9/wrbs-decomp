@@ -5296,6 +5296,9 @@ void DrawChampionshipDayWeatherTable(void) {
 // `GameKindInfo* kind` or `s16* difficulty` pointer, `course`, `rank` and `points` locals in the points code, x as
 // a memory-resident local (a one-element array, 40).
 // `step` gives the original's unused slot above x, as in the weather fade-ins (DrawStuntModeCourseSelectWeatherFadeIn).
+// 2026-12-17: a fresh rewrite from the asm alone gives the same shape, with the x sums set before the loops (48 masked
+// with an 8-byte pad, 58 without its declaration order); x as a one-element array, whose three loads are then in the
+// first pass, keeps our preheader registers (40, the slot moves); a 2D-table cast of the three Y loads compiles the same.
 // DrawChampionshipDayWeatherTable while the course select fades in: the left column slides in and the
 // points fade in.
 void DrawChampionshipDayWeatherTableFadeIn(void) {
@@ -5465,6 +5468,7 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
 // `u8 _[4]` stands for the unused 4-byte local above `waves`, as in DrawChampionshipDayWeatherTable.
 // `step = t; if (10 - step < 0)` matches too (t's slot, the two conversions), but DrawWeatherSelectorFadeOut,
 // with the same slide code, has no slot for t.
+// 2026-12-17: the fade-in's fresh rewrite from the asm came back to the same shape (see its TODO).
 // DrawChampionshipDayWeatherTable while the course select fades out: the left column slides out and the
 // points fade out.
 void DrawChampionshipDayWeatherTableFadeOut(void) {

@@ -10830,7 +10830,66 @@ VARIANTS = {'base order consts': [('    total = 0;\n'
                      '    MenuFadeAlpha = MenuFadeInOutVar;\n'
                      '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
                      '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
-                     '        if (i < WeatherOrRaceIndex) {\n')]}
+                     '        if (i < WeatherOrRaceIndex) {\n')],
+ 'fresh rewrite (sums before the loops, u8 _[8])': [('    s16 iconX;\n    s16 frameX;\n',
+                                                     '    s32 iconX;\n    s32 frameX;\n'),
+                                                    ('    s32 x;\n    s32 step;\n    s16 waves;\n',
+                                                     '    s32 x;\n    u8 _[8];\n    s16 waves;\n'),
+                                                    ('        step = (s32)CharToCourseTransitionVal;\n'
+                                                     '        x = WeatherIconSlideX[step - 70];\n',
+                                                     '        x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - '
+                                                     '70];\n'),
+                                                    ('    iconX = 136;\n    frameX = 42;\n    labelX = 43;\n',
+                                                     '    iconX = x + 136;\n'
+                                                     '    frameX = x + 42;\n'
+                                                     '    labelX = x + 43;\n'),
+                                                    ('(CurrentMenuSpritePtr, x + iconX,',
+                                                     '(CurrentMenuSpritePtr, iconX,'),
+                                                    ('(CurrentMenuSpritePtr, x + iconX,',
+                                                     '(CurrentMenuSpritePtr, iconX,'),
+                                                    ('(CurrentMenuSpritePtr, x + iconX,',
+                                                     '(CurrentMenuSpritePtr, iconX,'),
+                                                    ('(CurrentMenuSpritePtr, x + frameX,',
+                                                     '(CurrentMenuSpritePtr, frameX,'),
+                                                    ('(CurrentMenuSpritePtr, x + frameX,',
+                                                     '(CurrentMenuSpritePtr, frameX,'),
+                                                    ('(CurrentMenuSpritePtr, x + frameX,',
+                                                     '(CurrentMenuSpritePtr, frameX,'),
+                                                    ('(CurrentMenuSpritePtr, x + frameX,',
+                                                     '(CurrentMenuSpritePtr, frameX,'),
+                                                    ('(CurrentMenuSpritePtr, x + labelX,',
+                                                     '(CurrentMenuSpritePtr, labelX,'),
+                                                    ('(CurrentMenuSpritePtr, x + labelX,',
+                                                     '(CurrentMenuSpritePtr, labelX,'),
+                                                    ('(CurrentMenuSpritePtr, x + labelX,',
+                                                     '(CurrentMenuSpritePtr, labelX,'),
+                                                    ('    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                                                     '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, '
+                                                     'frameY += 38, rowY += 38) {\n'
+                                                     '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                                                     '        if (i == WeatherOrRaceIndex) {',
+                                                     '    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                                                     '    iconX = x + 118;\n'
+                                                     '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, '
+                                                     'frameY += 38, rowY += 38) {\n'
+                                                     '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                                                     '        if (i == WeatherOrRaceIndex) {'),
+                                                    ('(CurrentMenuSpritePtr, x + 118,',
+                                                     '(CurrentMenuSpritePtr, iconX,')],
+ 'x one-element array': [('    s32 x;\n', '    s32 x[1];\n'),
+                         ('x = WeatherIconSlideX', 'x[0] = WeatherIconSlideX'),
+                         ('x = 0;', 'x[0] = 0;'),
+                         ('(CurrentMenuSpritePtr, x + ', '(CurrentMenuSpritePtr, x[0] + '),
+                         ('(CurrentMenuSpritePtr, x + ', '(CurrentMenuSpritePtr, x[0] + '),
+                         ('(CurrentMenuSpritePtr, x + ', '(CurrentMenuSpritePtr, x[0] + '),
+                         ('(CurrentMenuSpritePtr, x + ', '(CurrentMenuSpritePtr, x[0] + '),
+                         ('(CurrentMenuSpritePtr, x + ', '(CurrentMenuSpritePtr, x[0] + '),
+                         ('(CurrentMenuSpritePtr, x + ', '(CurrentMenuSpritePtr, x[0] + '),
+                         ('(CurrentMenuSpritePtr, x + ', '(CurrentMenuSpritePtr, x[0] + '),
+                         ('(CurrentMenuSpritePtr, x + ', '(CurrentMenuSpritePtr, x[0] + '),
+                         ('(CurrentMenuSpritePtr, x + ', '(CurrentMenuSpritePtr, x[0] + '),
+                         ('(CurrentMenuSpritePtr, x + ', '(CurrentMenuSpritePtr, x[0] + '),
+                         ('(CurrentMenuSpritePtr, x + ', '(CurrentMenuSpritePtr, x[0] + ')]}
 
 TRIED = {'base order consts': "2026-12-04: 28/21 against the source's 28/21; seeded from an earlier agent's scratch file",
  'if after SetFont': "2026-12-04: 32/25 against the source's 28/21; seeded from an earlier agent's scratch file",
@@ -11149,4 +11208,6 @@ TRIED = {'base order consts': "2026-12-04: 28/21 against the source's 28/21; see
  'diag u16 index': "2026-12-17: 28/21 against the source's 28/21",
  'diag u8 index': "2026-12-17: 32/22 against the source's 28/21",
  'diag s8 index': "2026-12-17: 31/20 against the source's 28/21",
- 'diag lsu probe': "2026-12-17: 30/35 against the source's 28/21"}
+ 'diag lsu probe': "2026-12-17: 30/35 against the source's 28/21",
+ 'fresh rewrite (sums before the loops, u8 _[8])': "2026-12-17: 58/50 against the source's 28/21",
+ 'x one-element array': "2026-12-17: 40/34 against the source's 28/21"}
