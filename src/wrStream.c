@@ -440,7 +440,7 @@ static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) 
 }
 
 // Decodes size bytes (32-byte frames of 28 stereo sample pairs) and returns the number of samples
-// TODO: may be a fakematch. The right channel's print and its data local are what match: the print's (u8)frame[1]
+// The right channel's print and its data local are accepted by the user (2026-12-16): the print's (u8)frame[1]
 // makes the header load an IR common subexpression (lbz r0; extsb r23, r0), its header >> 4 is reused by the
 // helper's predictor, and data, read twice, stays a named local numbered below them. But data holds frame[i + 4],
 // which the left channel still reads directly; the left can't use it (an int or s16 data loses the left's extsb).

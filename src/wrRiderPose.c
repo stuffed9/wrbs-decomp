@@ -372,10 +372,10 @@ static inline f32 LenSq(f32 x, f32 y, f32 z) {
     return x * x + y * y + z * z;
 }
 
-// TODO: the ankle pointers are a guess. Before the call to ApplyRiderBobMaybe, the original's first scheduling
-// has an integer instruction that its final code doesn't: a pointer's addi, which the peephole folds into its
-// loads, so the argument's copy issues between loads and stays `mr`. A pointer to any joint read there matches
-// (one ankle, both, the jetski joint); the ankles follow wrAnim's ankleA and ankleB.
+// The ankle pointers are accepted by the user (2026-12-16). Before the call to ApplyRiderBobMaybe, the
+// original's first scheduling has an integer instruction that its final code doesn't: a pointer's addi, which
+// the peephole folds into its loads, so the argument's copy issues between loads and stays `mr`. A pointer to
+// any joint read there matches (one ankle, both, the jetski joint); the ankles follow wrAnim's ankleA and ankleB.
 // Also guesses kept for the code: the unused length of mid2 goes to t (a local of its own is one frame slot too
 // many), and dx, dy, dz hold the pelvis's offset and then its step (accepted by the user, 2026-12-11). The
 // frame's untouched 0x50 bytes are the dead temporaries of the value inlines (AbsF, fabsf, fabs, SlipScale,
