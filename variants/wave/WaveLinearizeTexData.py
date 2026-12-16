@@ -1836,7 +1836,21 @@ VARIANTS = {'deref_tmp': [('= tmp[i];', '= *(tmp + i);')],
                   '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / '
                   '32) / (width / 8)) * 4,\n'
                   '                  src);\n'
-                  '    }\n')]}
+                  '    }\n')],
+ 'i declared in a block around the loop': [('    s32 size;\n    s32 i;\n', '    s32 size;\n'),
+                                           ('    memcpy(tmp, data, size);\n    for (i = 0; i < size; i++) {\n',
+                                            '    memcpy(tmp, data, size);\n'
+                                            '    {\n'
+                                            '        s32 i;\n'
+                                            '\n'
+                                            '    for (i = 0; i < size; i++) {\n'),
+                                           ('                  tmp + i);\n    }\n',
+                                            '                  tmp + i);\n    }\n    }\n')],
+ 'width reused as tiles per row after size': [('    memcpy(tmp, data, size);\n',
+                                               '    memcpy(tmp, data, size);\n    width /= 8;\n'),
+                                              ('(width / 8)) * 8', '(width)) * 8'),
+                                              ('(width / 8)) * 4', '(width)) * 4'),
+                                              ('CopyTexel(data, width,', 'CopyTexel(data, width * 8,')]}
 
 TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
  'size_gt_i': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
@@ -2110,4 +2124,6 @@ TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from
  'pix in loop': "2026-12-17: 358/52 against the source's 354/4",
  'tile pix tiles in loop': "2026-12-17: 359/9 against the source's 354/4",
  'x y in loop': "2026-12-17: 310/239 against the source's 354/4",
- 'src in loop': "2026-12-17: 359/9 against the source's 354/4"}
+ 'src in loop': "2026-12-17: 359/9 against the source's 354/4",
+ 'i declared in a block around the loop': "2026-12-17: 354/4 against the source's 354/4",
+ 'width reused as tiles per row after size': "2026-12-17: 356/11 against the source's 354/4"}

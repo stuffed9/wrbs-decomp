@@ -1802,7 +1802,16 @@ VARIANTS = {'i=0 at top': [('void LoadMenuSprite(Sprite** sprite, char* path, s3
                                         '    UnpackTexPalette_image(*pal);\n',
                                         '    SetHudPalette(pal, (u8*)file + offset);\n')],
  'rounded as a ternary on the alignment': [('        rounded = OSRoundUp32B(size);\n',
-                                            '        rounded = (size & 31) ? OSRoundUp32B(size) : size;\n')]}
+                                            '        rounded = (size & 31) ? OSRoundUp32B(size) : size;\n')],
+ 'rounded in place, two steps': [('        rounded = OSRoundUp32B(size);\n',
+                                  '        rounded = size + 31;\n        rounded &= ~31;\n')],
+ 'rounded loaded then rounded in place, size from it': [('        size = file[i + 1];\n'
+                                                         '        rounded = OSRoundUp32B(size);\n',
+                                                         '        rounded = size = file[i + 1];\n'
+                                                         '        rounded = OSRoundUp32B(rounded);\n')],
+ 'offset in place via rounded at end': [('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n',
+                                         '    offset += (u32)file;\n'
+                                         '    *pal = (TEXPalettePtr)OSRoundUp32B(offset);\n')]}
 
 TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
  'i=0 at top, file local': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
@@ -1974,4 +1983,7 @@ TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded fr
  'P6 header first': "2026-12-17: 30/5 against the source's 17/0; 2026-12-17 wt1",
  'palette at helper(file + offset)': "2026-12-17: 27/10 against the source's 17/0",
  'unpack helper(pal, file + offset)': "2026-12-17: 27/10 against the source's 17/0",
- 'rounded as a ternary on the alignment': "2026-12-17: 125/77 against the source's 17/0"}
+ 'rounded as a ternary on the alignment': "2026-12-17: 125/77 against the source's 17/0",
+ 'rounded in place, two steps': "2026-12-17: 78/23 against the source's 17/0",
+ 'rounded loaded then rounded in place, size from it': "2026-12-17: 51/10 against the source's 17/0",
+ 'offset in place via rounded at end': "2026-12-17: 18/2 against the source's 17/0"}

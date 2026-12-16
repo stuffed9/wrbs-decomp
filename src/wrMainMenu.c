@@ -3739,6 +3739,8 @@ void MultiplayerCharacterSelectUpdate(void) {
 // arguments are only evaluated out of order for a 64-bit or float-to-unsigned conversion (`hascall` in TOC.c).
 // 2026-12-17 (sweep): the first statement before a block holding the arrays (199), labelX/labelY declared in a
 // block around their call (127), `s32 y = labelY[port];` in a block before the call (24); ledger pairs: still 4.
+// 2026-12-17 (later-web sweep): a `y` local, and the bars' `x`, set before any subset of the four draw calls so
+// that the label's y is a later web (240 variants): the best is the label's y alone (7/8).
 // The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
 // to the character's values, and the blinking cursor.
 void DrawMultiplayerCharSelectPickPanel(s32 port) {
@@ -8196,6 +8198,9 @@ void RecordsSetupCourseListMaybe(void) {
 // original's order (0 masked) but still 10 wrong registers, so the colouring graph differs too.
 // 2026-12-17 sweep (in the ledger): course and the flags declared in the loop, a pointer to the difficulty flag set
 // just before its read, state set just before the loop: the same 12/4; the wrap or the flags as ternaries: 18 and 25.
+// 2026-12-17 (later-web sweep): not that shape: mwcc_explain wants course's load (an IR CSE) numbered after the
+// CourseMenuOrder base, above it, not below. `course = state->courseSelection; course = CourseMenuOrder[course];`
+// is propagated (12/4); the wrap done on course (14/6).
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;

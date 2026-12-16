@@ -6060,7 +6060,19 @@ VARIANTS = {'sep_stmts': [('            d->height = c->height = b->height = a->h
                                                '            s32 cell2;\n'
                                                '            s32 amount;\n'
                                                '\n'
-                                               '            amount = ')]}
+                                               '            amount = ')],
+ 'block: x': [('    s32 x;\n', ''),
+              ('        if (intensity > 0) {\n            amount =',
+               '        if (intensity > 0) {\n                s32 x;\n\n            amount =')],
+ 'block: z': [('    s32 z;\n', ''),
+              ('        if (intensity > 0) {\n            amount =',
+               '        if (intensity > 0) {\n                s32 z;\n\n            amount =')],
+ 'block: cellX': [('    s32 cellX;\n', ''),
+                  ('        if (intensity > 0) {\n            amount =',
+                   '        if (intensity > 0) {\n                s32 cellX;\n\n            amount =')],
+ 'block: cell0': [('    s32 cell0;\n', ''),
+                  ('        if (intensity > 0) {\n            amount =',
+                   '        if (intensity > 0) {\n                s32 cell0;\n\n            amount =')]}
 
 TRIED = {'sep_stmts': "2026-12-04: 245/44 against the source's 245/44; seeded from an earlier agent's scratch file",
  'chain_one': "2026-12-04: 245/44 against the source's 245/44; seeded from an earlier agent's scratch file",
@@ -6193,4 +6205,8 @@ TRIED = {'sep_stmts': "2026-12-04: 245/44 against the source's 245/44; seeded fr
  'player loop locals': "2026-12-17: 88/0 against the source's 23/0",
  'player loop locals, grid outer': "2026-12-17: 88/0 against the source's 23/0",
  'intensity block locals': "2026-12-17: 88/0 against the source's 23/0",
- 'intensity block locals + grid loop-local': "2026-12-17: 88/0 against the source's 23/0"}
+ 'intensity block locals + grid loop-local': "2026-12-17: 88/0 against the source's 23/0",
+ 'block: x': "2026-12-17: 34/0 against the source's 23/0",
+ 'block: z': "2026-12-17: 23/0 against the source's 23/0",
+ 'block: cellX': "2026-12-17: 57/0 against the source's 23/0",
+ 'block: cell0': "2026-12-17: 40/0 against the source's 23/0"}

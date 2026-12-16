@@ -363,7 +363,10 @@ VARIANTS = {'start s32': [('    s16 start;\n    s16 course;\n    s32 tries;\n   
                            '        inDifficulty = CourseInDifficulty[course];\n',
                            '        course = CourseMenuOrder[state->courseSelection];\n'
                            '        inMode = CourseInMode[course] == 1 ? CourseInDifficulty[course] : 0;\n'
-                           '        inDifficulty = inMode;\n')]}
+                           '        inDifficulty = inMode;\n')],
+ 'course mapped in place from the selection': [('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                '        course = state->courseSelection;\n'
+                                                '        course = CourseMenuOrder[course];\n')]}
 
 TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
  'course s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
@@ -474,4 +477,5 @@ TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from a
  'difficulty flag pointer': "2026-12-17: 12/4 against the source's 12/4",
  'difficulty flag pointer before mode': "2026-12-17: 12/4 against the source's 12/4",
  'wrap as ternary': "2026-12-17: 18/8 against the source's 12/4",
- 'inMode ternary flags': "2026-12-17: 25/18 against the source's 12/4"}
+ 'inMode ternary flags': "2026-12-17: 25/18 against the source's 12/4",
+ 'course mapped in place from the selection': "2026-12-17: 12/4 against the source's 12/4"}

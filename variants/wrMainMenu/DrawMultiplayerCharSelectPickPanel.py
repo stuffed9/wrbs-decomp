@@ -292,7 +292,25 @@ VARIANTS = {'x_local': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[po
                              '\n'
                              '        CurrentMenuSpritePtr->descriptor = 25;\n'
                              '        DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], y);\n'
-                             '    }\n')]}
+                             '    }\n')],
+ 'Co:y': [('    s32 x;\n    s32 step;\n', '    s32 x;\n    s32 y;\n    s32 step;\n'),
+          ('    DrawSpriteUntinted(CurrentMenuSpritePtr, colorX[port], colorY[port]);\n',
+           '    y = colorY[port];\n    DrawSpriteUntinted(CurrentMenuSpritePtr, colorX[port], y);\n')],
+ 'Cu:y': [('    s32 x;\n    s32 step;\n', '    s32 x;\n    s32 y;\n    s32 step;\n'),
+          ('    DrawSpriteTinted(CurrentMenuSpritePtr, cursorX[port], cursorY[port]);\n',
+           '    y = cursorY[port];\n    DrawSpriteTinted(CurrentMenuSpritePtr, cursorX[port], y);\n')],
+ 'P:y': [('    s32 x;\n    s32 step;\n', '    s32 x;\n    s32 y;\n    s32 step;\n'),
+         ('    DrawSpriteUntinted(CurrentMenuSpritePtr, portraitX[port], portraitY[port]);\n',
+          '    y = portraitY[port];\n    DrawSpriteUntinted(CurrentMenuSpritePtr, portraitX[port], y);\n')],
+ 'P:x Co:x L:xy': [('    s32 x;\n    s32 step;\n', '    s32 x;\n    s32 y;\n    s32 step;\n'),
+                   ('    DrawSpriteUntinted(CurrentMenuSpritePtr, portraitX[port], portraitY[port]);\n',
+                    '    x = portraitX[port];\n    DrawSpriteUntinted(CurrentMenuSpritePtr, x, portraitY[port]);\n'),
+                   ('    DrawSpriteUntinted(CurrentMenuSpritePtr, colorX[port], colorY[port]);\n',
+                    '    x = colorX[port];\n    DrawSpriteUntinted(CurrentMenuSpritePtr, x, colorY[port]);\n'),
+                   ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                    '    x = labelX[port];\n'
+                    '    y = labelY[port];\n'
+                    '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n')]}
 
 TRIED = {'x_local': "2026-12-08: 15/0 against the source's 4/0",
  'x_local_before_desc': "2026-12-08: 35/8 against the source's 4/0",
@@ -345,4 +363,8 @@ TRIED = {'x_local': "2026-12-08: 15/0 against the source's 4/0",
  'inl_desc_after': "2026-12-17: 26/13 against the source's 4/0",
  'stmt then block': "2026-12-17: 199/20 against the source's 4/0",
  'label block': "2026-12-17: 127/85 against the source's 4/0",
- 'label y first loop-ish': "2026-12-17: 24/6 against the source's 4/0"}
+ 'label y first loop-ish': "2026-12-17: 24/6 against the source's 4/0",
+ 'Co:y': "2026-12-17: 12/6 against the source's 4/0",
+ 'Cu:y': "2026-12-17: 13/6 against the source's 4/0",
+ 'P:y': "2026-12-17: 12/6 against the source's 4/0",
+ 'P:x Co:x L:xy': "2026-12-17: 11/0 against the source's 4/0"}

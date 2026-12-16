@@ -240,6 +240,9 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 // 720 declaration orders of the inline's locals, loop-local declarations, while and do-while, signed types.
 // 2026-12-17 sweep (in the ledger): the final address given to an inline as `(u8*)file + offset` (substituted, no
 // temp: 27/10), rounded as a ternary (125).
+// 2026-12-17 (later-web sweep, in the ledger): rounded computed in two steps in place (`rounded = size + 31;
+// rounded &= ~31;`, 78/23), `rounded = size; rounded = OSRoundUp32B(rounded);` (propagated: 17/0), the final
+// address through `offset += (u32)file;` (18/2); none with the ledger's entries in pairs goes below 17.
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {

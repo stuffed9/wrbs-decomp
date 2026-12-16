@@ -609,6 +609,8 @@ static void InitJetSkiWake(void) {
 // 2026-12-17 sweep (in the ledger): grid declared in the player loop with its initializer (27), the player loop's
 // or the intensity block's locals declared in their block (88); the cell helper with its coordinates as parameters
 // (WaveLinearizeTexData's substitution) is the WakeCellIndex entry above (61).
+// 2026-12-17 (block-local sweep): every subset of x, z, cellX, cellZ, cell0..cell2 and amount declared in the
+// `intensity > 0` block (255): none below 23 (cellX and cellZ there 87, the cells 46, all of them 88).
 void UpdateJetSkiWake(void) {
     s32 i;
     s32 col;
@@ -2677,6 +2679,8 @@ static inline void CopyTexel(u8* dst, s32 width, s32 x, s32 y, u8* src) {
 // pointer walked with *src++, a dst pointer advanced in the helper, and dead prints of the texel x and y.
 // 2026-12-17 (sweep): locals declared inside the loop body (tile, pix, width / 8, x and y, a src pointer), so
 // that the IR's loop-invariant pass leaves them to the backend: 354 to 359, or 310 with 239 masked (x, y).
+// 2026-12-17 (later-web sweep): i has no earlier value that fits its name, so it can't be a later web; i in a block
+// around the loop (354/4), with a block-local `tilesPerRow = width / 8` (347/19), width divided in place (356/11).
 void WaveLinearizeTexData(GXTexObj* texObj) {
     s32 width;
     u8* tmp;
