@@ -334,28 +334,26 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // `sx *= t` before mx (a tie that the original broke the other way).
 // The steering column's clamped forward component is in t, which puts the first use of t above that of vx: the
 // later webs of t are then made before those of vx, vy, vz, as the pelvis direction needs (150 to 106 wrong lines).
-// The shoulder test has its differences in sx, sy, sz (the left shoulder's side), which gives the original's
-// operand order of the products (106 to 99; written in one expression, leftDir came first either way).
-// TODO: registers only, 19 wrong lines with symbols masked: the loads of the left shoulder target x and y kept for
-// the swap (IR common subexpressions, f6/f5 where the original has f5/f6: the original made the x one first), and
-// the upper arm offsets, whose target loads the original numbers before the handlebar's dir loads:
-// `pos.x = target.x + (sx = 5.0f * dir.x)` gives that (19 to 6 on 2026-12-10), but it nests an assignment to a
-// local in arithmetic: not kept. The left target's loads are IR common subexpressions made in the reverse order of
-// the shoulder test's tree: its terms written y, x, z give them the original's registers, but swap the products
-// and the registers of sx and sy (20). No order of the shoulder lines helps (try_variants --permute-block), nor the
-// differences read from the targets or written in the test, nor the left target read inside the `if`.
-// The two clusters are separate (mwcc_whatif, mwcc_explain --bands, 2026-12-16): the shoulder test's is fixed by
-// not propagating sx's expression into its product (19 to 13), which the original does when sx has a second read
-// in the test's block, a store through a pointer between, or a global in its expression; the upper arm's needs the
-// target loads before the offsets' in the IR, which only the nested assignment gives.
-// The earlier DEBUG_PRINT tries of sx were real calls (this file doesn't include wr/debugprint.h).
-// Stripped, `DEBUG_PRINT("shoulders x %f\n", (f64)sx);` after the differences fixes the shoulder test (13; sx, sy
-// and sz printed: 18; a plain `sx` argument is dropped before the propagation: 76), and with the upper arm offsets
-// assigned inside the stores (`... targetPos.x + (sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x)`) the function
-// matches (0 with symbols masked, 2026-12-16; with sx, sy, sz printed: 5).
-// Matches with that x-only print and the nested offset assignments; rejected by the user (2026-12-16).
-// Nor do the test as a dot product inline (56, 73), the difference computed with or without cx, the offsets' operand
-// orders, or all three offsets computed first (27).
+// The shoulder test has its differences in sx, sy, sz (the left shoulder's side), read from the targets as
+// BuildPoseFromAnimWithArmIK reads them, which gives the original's operand order of the products (106 to 99;
+// written in one expression, leftDir came first either way).
+// The swap copies the left target inside the `if` (19 to 13): the IR then shares the test's loads with the copies
+// and makes its common subexpressions in the copies' order, x first, as the original's registers need (with the
+// copies made before the test, the test's tree made the y one first).
+// Once shared, the copies are dead, and a local whose every read the IR removes keeps its frame slot: three locals
+// of their own (cx, cy, cz) make the frame 8 bytes too large, so the copies are in variables used elsewhere too.
+// The code can't tell which (d, m, s and v give the same); v holds this function's other vectors.
+// TODO: registers only, 13 wrong lines with symbols masked: the upper arm offsets, whose target loads the original
+// numbers before the handlebar's dir loads. `pos.x = target.x + (sx = 5.0f * dir.x)` gives that, and with it the
+// function matches (0 with symbols masked, 2026-12-17), but it nests an assignment to a local in arithmetic:
+// rejected by the user (2026-12-16).
+// Nor do the offsets' operand orders, all three offsets computed first (27), the product written in both arms (21:
+// the stores through slot->bones kill the dir loads), the left targets read into v, m or d locals first (15 with
+// 4 instructions off) or before each offset (13, propagated into the store), the bone set to the target and the
+// offset added after (30, 130), or the offsets in v, m or d (13, 35, 75).
+// Before 2026-12-17 (copies made before the test), the shoulder test needed a print of sx alone after the
+// differences (13), rejected by the user (2026-12-16); the earlier DEBUG_PRINT tries of sx were real calls (this
+// file doesn't include wr/debugprint.h).
 // The steering's nested store (accepted by the user, 2026-12-10) is a guess backed by the compiler (mwcc_explain wanted the base as a temp made after
 // the target's) and by this function's other nested stores; the plain form, a cx local stored after dx, is 95.
 // Tried: the three jet ski bones as a loop over BONE_JETSKI..BONE_HANDLEBAR (not unrolled, 349), or with [1]
@@ -366,8 +364,8 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // the bone (215); and before 2026-12-07 (other source): f32 hint locals for the IK calls; lenSq for the first sum
 // and for both arms; `fwd` as a ternary or with the pos.z store moved; the pos.z store before dz; the clamps as
 // MinF/MaxF inlines or `>=` (variants/ has them).
-// 2026-12-17: the ledger replayed alone and in pairs on today's source finds nothing new: the best are the
-// rejected x-only print of sx (13, with the nested upper arm offsets 0) and the print of sx, sy, sz (18).
+// 2026-12-17, with the swap's copies inside the `if`: the ledger replayed alone and in pairs finds nothing below 13
+// but the rejected nested offsets.
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     Vec toHip;
     AnimData* anim;
@@ -390,9 +388,6 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     f32 vy;
     f32 vz;
     f32 t;
-    f32 cx;
-    f32 cy;
-    f32 cz;
     f32 sx;
     f32 sy;
     f32 sz;
@@ -465,17 +460,17 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     // The shoulders follow their joints, kept within reach of the hands
     SPRING_JOINT(JOINT_LEFT_SHOULDER, -4.0f);
     SPRING_JOINT(JOINT_RIGHT_SHOULDER, -4.0f);
-    cx = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x;
-    cy = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y;
-    cz = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z;
-    sx = cx - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;
-    sy = cy - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y;
-    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;
+    sx = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;
+    sy = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y;
+    sz = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;
     if (sx * jetSki->leftDir.x + sy * jetSki->leftDir.y + sz * jetSki->leftDir.z < 0.0f) {
+        vx = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x;
+        vy = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y;
+        vz = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z;
         VEC3_SET(jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos, jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos);
-        jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x = cx;
-        jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y = cy;
-        jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z = cz;
+        jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x = vx;
+        jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y = vy;
+        jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z = vz;
     }
     sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;
     slot->bones[BONE_LEFT_UPPER_ARM].pos.x = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;
