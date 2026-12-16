@@ -1860,7 +1860,33 @@ VARIANTS = {'diag_ptrstore': [('                GameStateDrawFunc = RaceStateDra
                  '            CurrentGameStateName = "RACE STATE";\n'
                  '            RunGameState();\n'
                  '            break;\n'
-                 '        case TUTORIAL')]}
+                 '        case TUTORIAL')],
+ 'fresh_rewrite_wt2': [('            GameStateInitFunc = WaveBGInit;\n'
+                        '            CurrentGameState = WAVE_STATE;\n'
+                        '            GameStateUpdateFunc = WaveBGUpdate;\n'
+                        '            GameStateDrawFunc = WaveBGDraw;\n'
+                        '            GameStateEndFunc = WaveBGEnd;\n',
+                        '            GameStateInitFunc = WaveBGInit;\n'
+                        '            GameStateUpdateFunc = WaveBGUpdate;\n'
+                        '            GameStateDrawFunc = WaveBGDraw;\n'
+                        '            GameStateEndFunc = WaveBGEnd;\n'
+                        '            CurrentGameState = WAVE_STATE;\n')],
+ 'le1_wt2': [('if (GameKind.numPlayers == 1)', 'if (GameKind.numPlayers <= 1)'),
+             ('if (GameKind.numPlayers == 1)', 'if (GameKind.numPlayers <= 1)')],
+ 'gt1_swapped_wt2': [('            if (GameKind.numPlayers == 1) {\n'
+                      '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                      '                GameStateDrawFunc = DefaultStateDraw;\n'
+                      '            } else {\n'
+                      '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                      '                GameStateDrawFunc = RaceStateDraw;\n'
+                      '            }\n',
+                      '            if (GameKind.numPlayers > 1) {\n'
+                      '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                      '                GameStateDrawFunc = RaceStateDraw;\n'
+                      '            } else {\n'
+                      '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                      '                GameStateDrawFunc = DefaultStateDraw;\n'
+                      '            }\n')]}
 
 TRIED = {'diag_ptrstore': "2026-12-04: 57/55 against the source's 60/56; seeded from an earlier agent's scratch file",
  'boolhelper': "2026-12-04: 60/56 against the source's 60/56; seeded from an earlier agent's scratch file",
@@ -1961,4 +1987,10 @@ TRIED = {'diag_ptrstore': "2026-12-04: 57/55 against the source's 60/56; seeded 
  'wt1_plusWAVE': "2026-12-17: 8/4 against the source's 8/4",
  'wt1_castint': "2026-12-17: 8/4 against the source's 8/4",
  'wt1_castenum': "2026-12-17: 8/4 against the source's 8/4",
- 'wt1_minus0': "2026-12-17: 8/4 against the source's 8/4"}
+ 'wt1_minus0': "2026-12-17: 8/4 against the source's 8/4",
+ 'fresh_rewrite_wt2': "2026-12-17: 10/4 against the source's 8/4; wt2 2026-12-17: fresh rewrite from the asm reaches "
+                      "today's source (only the default's Current store moves); <= 1 and > 1 tests no better",
+ 'le1_wt2': "2026-12-17: 10/6 against the source's 8/4; wt2 2026-12-17: fresh rewrite from the asm reaches today's "
+            "source (only the default's Current store moves); <= 1 and > 1 tests no better",
+ 'gt1_swapped_wt2': "2026-12-17: 17/5 against the source's 8/4; wt2 2026-12-17: fresh rewrite from the asm reaches "
+                    "today's source (only the default's Current store moves); <= 1 and > 1 tests no better"}

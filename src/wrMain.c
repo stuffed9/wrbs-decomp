@@ -179,6 +179,10 @@ Mtx CurViewMtx;
 // REPLAY as an inline helper taking the state as GameState or int (with or without RunGameState), and a redundant
 // else if or second if on numPlayers (10 to 14). Range propagation is per block, so nothing in a case folds on the
 // switched value.
+// 2026-12-17 (wt2): a fresh rewrite from the asm alone gives today's source, with nothing more in RACE or REPLAY (no
+// call, no store through a pointer, no macro); it only stores the default's CurrentGameState after the End store
+// like the other cases, which costs 2 lines (10/4), also with the CSE-off spelling (2/0 against 0/0), so that
+// order is the original's. <= 1, or > 1 with the branches swapped, is no better (10/6, 17/5).
 void main(void) {
     BootInit();
     WaveRaceHWInit();
