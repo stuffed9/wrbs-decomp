@@ -16,6 +16,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 MWCC keeps the slot of each temp of an expansion, even when the optimizer removes every instruction that used it (seen here in the cases below): slots are given to every object left without a register after optimization (`allocate_registers_and_local_slots`), and where they go is in "How MWCC lays out the frame" in [stack-layout.md](stack-layout.md).
 An expansion makes a temp for each argument that is an expression (not a plain variable), for the return value when there is one, and for each named local in the inlined body.
 Not every temp keeps a slot: one that lives in a register has none, and an argument that is a constant, or a local whose address is not taken, is substituted with no temp at all (`setup_inline_locals_and_arguments` in `CInline.c`).
+So is an expression of those, arithmetic on locals and constants with no memory read, call or assignment (`fn_00513910`), when the body doesn't assign the parameter or take its address.
+Seen here: `CopyTexel(data, width, x expression, y expression, tmp + i)` made no temp and no slot for `x`, `y` or `src`, where a `u8 value` parameter given `tmp[i]` (a memory read) made a 1-byte temp that changed the frame (WaveLinearizeTexData).
 A global read passed as an argument does keep one when it is converted to the parameter's type: its temp is a copy that the optimizer folds away.
 A global of the parameter's own type is substituted like a local: an inline's `s16 index` passed `WeatherOrRaceIndex` (an `s16`) made no slot (DrawExhibitionCourseSelect, measured, not kept).
 

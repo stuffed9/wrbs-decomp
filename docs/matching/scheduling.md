@@ -100,6 +100,7 @@ From `Scheduler.c`, `MachineSimulation603.c` and `PCodeInfo.c` in refs/mwcc, che
   Seen in WaveLinearizeTexData, where `tmp + i` goes 3 lines early in the unrolled body, and its remainder loop colours the loaded value before every address temp, as if emitted last (not solved; its `TODO` lists what was tried).
   The exception is a struct copy: its generic path generates both addresses and then the copy, so the load comes after the destination's address; a one-byte struct `((Texel*)data)[...] = ((Texel*)tmp)[i]` did that there (354 to 303 wrong lines), but the IR no longer reused `tmp + i` and the back end walked a pointer instead (4 to 7 with registers masked).
   A compiler patched to generate an integer store's address first gave that function the original's instructions exactly (0 with registers masked, 304 wrong lines), so the order of the load is only part of what differs there.
+  The game's compiler doesn't do that in general: the patched compiler breaks 325 of the 2545 matched functions and fixes none (measured 2026-12-17), so a load after the address is a source shape.
 
 ## Blocks
 

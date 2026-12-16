@@ -1687,7 +1687,69 @@ VARIANTS = {'deref_tmp': [('= tmp[i];', '= *(tmp + i);')],
                 '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
                 '8)) * 4) * width) = tmp[i];\n'
                 '        DEBUG_PRINT("%d %d\\n", (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) '
-                '/ (width / 8)) * 4);\n')]}
+                '/ (width / 8)) * 4);\n')],
+ 'no_helper': [('        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) '
+                '/ (width / 8)) * 4,\n'
+                '                  tmp + i);',
+                '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = tmp[i];')],
+ 'y_local': [('    s32 size;\n    s32 i;\n\n    if (texObj == NULL)',
+              '    s32 size;\n    s32 i;\n    s32 y;\n\n    if (texObj == NULL)'),
+             ('        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) / '
+              '(width / 8)) * 4,\n'
+              '                  tmp + i);',
+              '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+              '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + y * width) = tmp[i];')],
+ 'y_local_muleq': [('    s32 size;\n    s32 i;\n\n    if (texObj == NULL)',
+                    '    s32 size;\n    s32 i;\n    s32 y;\n\n    if (texObj == NULL)'),
+                   ('        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / '
+                    '32) / (width / 8)) * 4,\n'
+                    '                  tmp + i);',
+                    '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                    '        y *= width;\n'
+                    '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + y) = tmp[i];')],
+ 'xy_locals': [('    s32 size;\n    s32 i;\n\n    if (texObj == NULL)',
+                '    s32 size;\n    s32 i;\n    s32 x;\n    s32 y;\n\n    if (texObj == NULL)'),
+               ('        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) '
+                '/ (width / 8)) * 4,\n'
+                '                  tmp + i);',
+                '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                '        data[y * width + x] = tmp[i];')],
+ 'body_ptr_xy': [('    dst[y * width + x] = *src;\n', '    *(dst + x + y * width) = *src;\n')],
+ 'body_arr_xy': [('    dst[y * width + x] = *src;\n', '    dst[x + y * width] = *src;\n')],
+ 'body_ptr_yx': [('    dst[y * width + x] = *src;\n', '    *(dst + y * width + x) = *src;\n')],
+ 'body_src0': [('    dst[y * width + x] = *src;\n', '    dst[y * width + x] = src[0];\n')],
+ 'body_dst_add': [('    dst[y * width + x] = *src;\n', '    dst += y * width + x;\n    *dst = *src;\n')],
+ 'body_dst_row': [('    dst[y * width + x] = *src;\n', '    dst += y * width;\n    dst[x] = *src;\n')],
+ 'body_postinc': [('    dst[y * width + x] = *src;\n', '    dst += y * width + x;\n    *dst++ = *src++;\n')],
+ 'src_index': [('static inline void CopyTexel(u8* dst, s32 width, s32 x, s32 y, u8* src) {\n',
+                'static inline void CopyTexel(u8* dst, s32 width, s32 x, s32 y, u8* src, s32 i) {\n'),
+               ('    dst[y * width + x] = *src;\n', '    dst[y * width + x] = src[i];\n'),
+               ('tmp + i);', 'tmp, i);')],
+ 'value_param': [('static inline void CopyTexel(u8* dst, s32 width, s32 x, s32 y, u8* src) {\n',
+                  'static inline void CopyTexel(u8* dst, s32 width, s32 x, s32 y, u8 value) {\n'),
+                 ('    dst[y * width + x] = *src;\n', '    dst[y * width + x] = value;\n'),
+                 ('tmp + i);', 'tmp[i]);')],
+ 'struct_texel': [('static inline void CopyTexel(u8* dst, s32 width, s32 x, s32 y, u8* src) {\n',
+                   'typedef struct {\n'
+                   '    u8 v;\n'
+                   '} Texel;\n'
+                   '\n'
+                   'static inline void CopyTexel(Texel* dst, s32 width, s32 x, s32 y, Texel* src) {\n'),
+                  ('CopyTexel(data,', 'CopyTexel((Texel*)data,'),
+                  ('tmp + i);', '(Texel*)(tmp + i));')],
+ 'addr_helper': [('static inline void CopyTexel(u8* dst, s32 width, s32 x, s32 y, u8* src) {\n'
+                  '    dst[y * width + x] = *src;\n'
+                  '}\n',
+                  'static inline u8* TexelAddr(u8* dst, s32 width, s32 x, s32 y) {\n'
+                  '    return dst + y * width + x;\n'
+                  '}\n'),
+                 ('        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / '
+                  '32) / (width / 8)) * 4,\n'
+                  '                  tmp + i);',
+                  '        *TexelAddr(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / '
+                  '32) / (width / 8)) * 4) = tmp[i];')]}
 
 TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
  'size_gt_i': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
@@ -1924,4 +1986,34 @@ TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from
  'py': "2026-12-10: 353/174 against the source's 354/4; fakematch",
  'ptx': "2026-12-10: 359/4 against the source's 354/4; fakematch",
  'ptile': "2026-12-10: 359/4 against the source's 354/4; fakematch",
- 'pxy_after': "2026-12-10: 319/4 against the source's 354/4; fakematch"}
+ 'pxy_after': "2026-12-10: 319/4 against the source's 354/4; fakematch",
+ 'no_helper': "2026-12-17: 354/4 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
+              'CopyTexel source',
+ 'y_local': "2026-12-17: 359/9 against the source's 354/4; 2026-12-17: helper and row-local spellings on the CopyTexel "
+            'source',
+ 'y_local_muleq': "2026-12-17: 366/169 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
+                  'CopyTexel source',
+ 'xy_locals': "2026-12-17: 310/239 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
+              'CopyTexel source',
+ 'body_ptr_xy': "2026-12-17: 354/4 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
+                'CopyTexel source',
+ 'body_arr_xy': "2026-12-17: 354/4 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
+                'CopyTexel source',
+ 'body_ptr_yx': "2026-12-17: 378/162 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
+                'CopyTexel source',
+ 'body_src0': "2026-12-17: 354/4 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
+              'CopyTexel source',
+ 'body_dst_add': "2026-12-17: 375/139 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
+                 'CopyTexel source',
+ 'body_dst_row': "2026-12-17: 347/297 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
+                 'CopyTexel source',
+ 'body_postinc': "2026-12-17: 349/155 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
+                 'CopyTexel source',
+ 'src_index': "2026-12-17: 354/4 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
+              'CopyTexel source',
+ 'value_param': "2026-12-17: 359/9 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
+                'CopyTexel source',
+ 'struct_texel': "2026-12-17: 342/14 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
+                 'CopyTexel source',
+ 'addr_helper': "2026-12-17: 313/328 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
+                'CopyTexel source'}
