@@ -10763,7 +10763,25 @@ VARIANTS = {'base order consts': [('    total = 0;\n'
                   '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
                   '        if (i < WeatherOrRaceIndex) {\n')],
  'x/2 after W': [('    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n',
-                  '    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n    DEBUG_PRINT("%d\\n", x / 2);\n')]}
+                  '    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n    DEBUG_PRINT("%d\\n", x / 2);\n')],
+ 'f0': [('    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+         '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+         '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+         '        if (i < WeatherOrRaceIndex) {',
+         '    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+         '    MenuFadeAlpha = (s32)CharToCourseTransitionVal;\n'
+         '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+         '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+         '        if (i < WeatherOrRaceIndex) {')],
+ 'f1': [('    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+         '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+         '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+         '        if (i < WeatherOrRaceIndex) {',
+         '    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+         '    MenuFadeAlpha = (s32)(CharToCourseTransitionVal * 3.0f);\n'
+         '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+         '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+         '        if (i < WeatherOrRaceIndex) {')]}
 
 TRIED = {'base order consts': "2026-12-04: 28/21 against the source's 28/21; seeded from an earlier agent's scratch file",
  'if after SetFont': "2026-12-04: 32/25 against the source's 28/21; seeded from an earlier agent's scratch file",
@@ -11076,4 +11094,6 @@ TRIED = {'base order consts': "2026-12-04: 28/21 against the source's 28/21; see
  'wY/2 after W': "2026-12-17: 37/31 against the source's 28/21; fakematch",
  'x/2 after F': "2026-12-17: 29/27 against the source's 28/21; fakematch",
  'x/2 after R': "2026-12-17: 29/27 against the source's 28/21; fakematch",
- 'x/2 after W': "2026-12-17: 29/27 against the source's 28/21; fakematch"}
+ 'x/2 after W': "2026-12-17: 29/27 against the source's 28/21; fakematch",
+ 'f0': "2026-12-17: 49/29 against the source's 28/21; fakematch",
+ 'f1': "2026-12-17: 37/40 against the source's 28/21; fakematch"}

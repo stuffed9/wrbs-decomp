@@ -301,7 +301,18 @@ VARIANTS = {'start s32': [('    s16 start;\n    s16 course;\n    s32 tries;\n   
                          '                return 1;\n'
                          '            }\n'
                          '        }\n'),
-                        ('CourseInDifficulty[course]);\n        if (tries', 'inDifficulty);\n        if (tries')]}
+                        ('CourseInDifficulty[course]);\n        if (tries', 'inDifficulty);\n        if (tries')],
+ 'diag preheader chain': [('    state = &CourseSelectStates[RecordsDifficulty];\n    tries = 0;\n',
+                           '    state = &CourseSelectStates[RecordsDifficulty];\n'
+                           '    tries = 0;\n'
+                           '    MenuFadeAlpha = (s32)(CharToCourseTransitionVal * 3.0f / 7.0f);\n')],
+ 'diag preheader chain first': [('    start = CourseSelectStates[RecordsDifficulty].courseSelection;\n',
+                                 '    MenuFadeAlpha = (s32)(CharToCourseTransitionVal * 3.0f / 7.0f);\n'
+                                 '    start = CourseSelectStates[RecordsDifficulty].courseSelection;\n')],
+ 'diag body chain': [('        inDifficulty = CourseInDifficulty[course];\n        if (inMode == 1',
+                      '        inDifficulty = CourseInDifficulty[course];\n'
+                      '        MenuFadeAlpha = (s32)(CharToCourseTransitionVal * 3.0f / 7.0f);\n'
+                      '        if (inMode == 1')]}
 
 TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
  'course s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
@@ -403,4 +414,7 @@ TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from a
  'for+nested': "2026-12-17: 12/4 against the source's 12/4",
  'for+print_local': "2026-12-17: 21/4 against the source's 12/4",
  'sib_s8+print_local': "2026-12-17: 22/6 against the source's 12/4",
- 'nested+print_local': "2026-12-17: 21/4 against the source's 12/4"}
+ 'nested+print_local': "2026-12-17: 21/4 against the source's 12/4",
+ 'diag preheader chain': "2026-12-17: 39/32 against the source's 12/4; fakematch",
+ 'diag preheader chain first': "2026-12-17: 39/36 against the source's 12/4; fakematch",
+ 'diag body chain': "2026-12-17: 61/33 against the source's 12/4; fakematch"}

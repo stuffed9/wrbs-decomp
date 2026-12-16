@@ -5258,6 +5258,12 @@ void DrawChampionshipDayWeatherTable(void) {
 // the order around it and two lis constants swapped), here and in the fade-out. The original's block has the same
 // instructions as ours, so a chain longer than 9 must come from nodes deleted after the first pass, or the lha did
 // not read through the r14 addi there.
+// 2026-12-17, how long: `(s32)(CharToCourseTransitionVal * 3.0f)` (no fdivs, a chain of 14 against the GameKind
+// chain's 11 under the probe's store) does it too; `(s32)CharToCourseTransitionVal` and integer chains on
+// MenuFadeInOutVar don't, since their store waits on the table loads and only lengthens the GameKind chain. So the
+// original's preheader had an independent chain about 3 cycles longer than the GameKind one, which the final code
+// doesn't show: none of the hoisted values (x sums, their xoris, the lis constants, the strength-reduced starts and
+// their copies) is longer than 3 here.
 // Ruled out: print_probe --arith (4050 dead divisions and shifts), dead `/ 2` reads between the Y loads, a
 // `GameKindInfo* kind` or `s16* difficulty` pointer, `course`, `rank` and `points` locals in the points code, x as
 // a memory-resident local (a one-element array, 40).
@@ -5425,7 +5431,8 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
 // same first-pass pick takes it to 9 masked, and `total = 0;` after SetFont (16) and `iconX = 118;` (no change) do
 // the same here.
 // 2026-12-17: its ledger replayed in pairs on today's source finds nothing but that `total = 0;` (16).
-// The same rule as the fade-in: its diagnostic longer chain before the loop gives the preheader's registers here too.
+// The same rule as the fade-in: its diagnostic longer chain before the loop gives the preheader's registers here too
+// (the fade-in's TODO says how long the chain must be).
 // `u8 _[4]` stands for the unused 4-byte local above `waves`, as in DrawChampionshipDayWeatherTable.
 // `step = t; if (10 - step < 0)` matches too (t's slot, the two conversions), but DrawWeatherSelectorFadeOut,
 // with the same slide code, has no slot for t.
@@ -8154,6 +8161,12 @@ void RecordsSetupCourseListMaybe(void) {
 // 2026-12-17: no change from `for (tries = 0; ; tries++)` (the shape of the unit's other course loop), the sibling's
 // s8 inDifficulty with CourseInMode[course] read in the test, nested ifs, or the print of the local (21); in the
 // colored code the add must precede the lbzx since course and inMode share r0, so the first pass put the add first.
+// 2026-12-17: not the fades' urgency: a long float chain before the loop changes none of the picks. Before the loop
+// the state addi and the CourseMenuOrder addi tie (height 1 each, generation order), and the original's li before
+// the state addi (an addi wins that by rank) means its state addi was not ready yet. In the loop the lbzx has height
+// 6 and the add 4, both ready in the same cycle, so the add first needs two more cycles below it or a second
+// dependent in the block. mwcc_whatif with all three first-pass picks reversed gives every instruction in the
+// original's order (0 masked) but still 10 wrong registers, so the colouring graph differs too.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;
