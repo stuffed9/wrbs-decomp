@@ -2625,7 +2625,190 @@ VARIANTS = {'comp_012': [('                p0.x = verts[0].x;\n'
                             'JetSkis[i].prevFramePosition.z);\n'
                             '}\n'
                             '\n'
-                            'void UpdateJetSkiNozzleJet(void) {\n')]}
+                            'void UpdateJetSkiNozzleJet(void) {\n')],
+ 'want': [('                p0.x = verts[0].x;\n'
+           '                p0.y = verts[0].y;\n'
+           '                p0.z = verts[0].z;\n'
+           '                p1.x = verts[1].x;\n'
+           '                p1.y = verts[1].y;\n'
+           '                p1.z = verts[1].z;\n'
+           '                p2.x = verts[2].x;\n'
+           '                p2.y = verts[2].y;\n'
+           '                p2.z = verts[2].z;\n',
+           '                p0.y = verts[0].y;\n'
+           '                p0.z = verts[0].z;\n'
+           '                p1.x = verts[1].x;\n'
+           '                p1.y = verts[1].y;\n'
+           '                p2.x = verts[2].x;\n'
+           '                p2.y = verts[2].y;\n'
+           '                p1.z = verts[1].z;\n'
+           '                p2.z = verts[2].z;\n'
+           '                p0.x = verts[0].x;\n')],
+ 'want2': [('                p0.x = verts[0].x;\n'
+            '                p0.y = verts[0].y;\n'
+            '                p0.z = verts[0].z;\n'
+            '                p1.x = verts[1].x;\n'
+            '                p1.y = verts[1].y;\n'
+            '                p1.z = verts[1].z;\n'
+            '                p2.x = verts[2].x;\n'
+            '                p2.y = verts[2].y;\n'
+            '                p2.z = verts[2].z;\n',
+            '                p0.y = verts[0].y;\n'
+            '                p0.z = verts[0].z;\n'
+            '                p1.x = verts[1].x;\n'
+            '                p1.y = verts[1].y;\n'
+            '                p2.x = verts[2].x;\n'
+            '                p2.y = verts[2].y;\n'
+            '                p2.z = verts[2].z;\n'
+            '                p1.z = verts[1].z;\n'
+            '                p0.x = verts[0].x;\n')],
+ 'want3': [('                p0.x = verts[0].x;\n'
+            '                p0.y = verts[0].y;\n'
+            '                p0.z = verts[0].z;\n'
+            '                p1.x = verts[1].x;\n'
+            '                p1.y = verts[1].y;\n'
+            '                p1.z = verts[1].z;\n'
+            '                p2.x = verts[2].x;\n'
+            '                p2.y = verts[2].y;\n'
+            '                p2.z = verts[2].z;\n',
+            '                p1.x = verts[1].x;\n'
+            '                p0.y = verts[0].y;\n'
+            '                p0.z = verts[0].z;\n'
+            '                p1.y = verts[1].y;\n'
+            '                p2.x = verts[2].x;\n'
+            '                p2.y = verts[2].y;\n'
+            '                p1.z = verts[1].z;\n'
+            '                p2.z = verts[2].z;\n'
+            '                p0.x = verts[0].x;\n')],
+ 'vptr3': [('    Vec p0;\n', '    Vec* v0;\n    Vec* v1;\n    Vec* v2;\n    Vec p0;\n'),
+           ('                p0.x = verts[0].x;\n'
+            '                p0.y = verts[0].y;\n'
+            '                p0.z = verts[0].z;\n'
+            '                p1.x = verts[1].x;\n'
+            '                p1.y = verts[1].y;\n'
+            '                p1.z = verts[1].z;\n'
+            '                p2.x = verts[2].x;\n'
+            '                p2.y = verts[2].y;\n'
+            '                p2.z = verts[2].z;\n',
+            '                v0 = &verts[0];\n'
+            '                v1 = &verts[1];\n'
+            '                v2 = &verts[2];\n'
+            '                p0.x = v0->x;\n'
+            '                p0.y = v0->y;\n'
+            '                p0.z = v0->z;\n'
+            '                p1.x = v1->x;\n'
+            '                p1.y = v1->y;\n'
+            '                p1.z = v1->z;\n'
+            '                p2.x = v2->x;\n'
+            '                p2.y = v2->y;\n'
+            '                p2.z = v2->z;\n')],
+ 'vptr0': [('    Vec p0;\n', '    Vec* v0;\n    Vec p0;\n'),
+           ('                p0.x = verts[0].x;\n'
+            '                p0.y = verts[0].y;\n'
+            '                p0.z = verts[0].z;\n'
+            '                p1.x = verts[1].x;\n'
+            '                p1.y = verts[1].y;\n'
+            '                p1.z = verts[1].z;\n'
+            '                p2.x = verts[2].x;\n'
+            '                p2.y = verts[2].y;\n'
+            '                p2.z = verts[2].z;\n',
+            '                v0 = &verts[0];\n'
+            '                p0.x = v0->x;\n'
+            '                p0.y = v0->y;\n'
+            '                p0.z = v0->z;\n'
+            '                p1.x = verts[1].x;\n'
+            '                p1.y = verts[1].y;\n'
+            '                p1.z = verts[1].z;\n'
+            '                p2.x = verts[2].x;\n'
+            '                p2.y = verts[2].y;\n'
+            '                p2.z = verts[2].z;\n')],
+ 'vptr12': [('    Vec p0;\n', '    Vec* v1;\n    Vec* v2;\n    Vec p0;\n'),
+            ('                p0.x = verts[0].x;\n'
+             '                p0.y = verts[0].y;\n'
+             '                p0.z = verts[0].z;\n'
+             '                p1.x = verts[1].x;\n'
+             '                p1.y = verts[1].y;\n'
+             '                p1.z = verts[1].z;\n'
+             '                p2.x = verts[2].x;\n'
+             '                p2.y = verts[2].y;\n'
+             '                p2.z = verts[2].z;\n',
+             '                v1 = &verts[1];\n'
+             '                v2 = &verts[2];\n'
+             '                p0.x = verts[0].x;\n'
+             '                p0.y = verts[0].y;\n'
+             '                p0.z = verts[0].z;\n'
+             '                p1.x = v1->x;\n'
+             '                p1.y = v1->y;\n'
+             '                p1.z = v1->z;\n'
+             '                p2.x = v2->x;\n'
+             '                p2.y = v2->y;\n'
+             '                p2.z = v2->z;\n')],
+ 'store_ptrs': [('    Vec p0;\n', '    Vec* a;\n    Vec* b;\n    Vec* c;\n    Vec p0;\n'),
+                ('                verts[0].x += spread * (p2.x + (p1.x - p0.x) - p0.x) + 0.6f * (JetSkis[i].position.x '
+                 '- JetSkis[i].prevFramePosition.x);\n'
+                 '                verts[0].y += spread * (p2.y + (p1.y - p0.y) - p0.y) + JetSkis[i].position.y - '
+                 'JetSkis[i].prevFramePosition.y;\n'
+                 '                verts[0].z += spread * (p2.z + (p1.z - p0.z) - p0.z) + 0.6f * (JetSkis[i].position.z '
+                 '- JetSkis[i].prevFramePosition.z);\n'
+                 '                verts[1].x += spread * (p2.x + (p0.x - p1.x) - p1.x) + 0.6f * (JetSkis[i].position.x '
+                 '- JetSkis[i].prevFramePosition.x);\n'
+                 '                verts[1].y += spread * (p2.y + (p0.y - p1.y) - p1.y) + JetSkis[i].position.y - '
+                 'JetSkis[i].prevFramePosition.y;\n'
+                 '                verts[1].z += spread * (p2.z + (p0.z - p1.z) - p1.z) + 0.6f * (JetSkis[i].position.z '
+                 '- JetSkis[i].prevFramePosition.z);\n'
+                 '                verts[2].x += spread * (p0.x + (p1.x - p2.x) - p2.x) + 0.6f * (JetSkis[i].position.x '
+                 '- JetSkis[i].prevFramePosition.x);\n'
+                 '                verts[2].y += spread * (p0.y + (p1.y - p2.y) - p2.y) + JetSkis[i].position.y - '
+                 'JetSkis[i].prevFramePosition.y;\n'
+                 '                verts[2].z += spread * (p0.z + (p1.z - p2.z) - p2.z) + 0.6f * (JetSkis[i].position.z '
+                 '- JetSkis[i].prevFramePosition.z);\n',
+                 '                a = &verts[0];\n'
+                 '                b = &verts[1];\n'
+                 '                c = &verts[2];\n'
+                 '                a->x += spread * (p2.x + (p1.x - p0.x) - p0.x) + 0.6f * (JetSkis[i].position.x - '
+                 'JetSkis[i].prevFramePosition.x);\n'
+                 '                a->y += spread * (p2.y + (p1.y - p0.y) - p0.y) + JetSkis[i].position.y - '
+                 'JetSkis[i].prevFramePosition.y;\n'
+                 '                a->z += spread * (p2.z + (p1.z - p0.z) - p0.z) + 0.6f * (JetSkis[i].position.z - '
+                 'JetSkis[i].prevFramePosition.z);\n'
+                 '                b->x += spread * (p2.x + (p0.x - p1.x) - p1.x) + 0.6f * (JetSkis[i].position.x - '
+                 'JetSkis[i].prevFramePosition.x);\n'
+                 '                b->y += spread * (p2.y + (p0.y - p1.y) - p1.y) + JetSkis[i].position.y - '
+                 'JetSkis[i].prevFramePosition.y;\n'
+                 '                b->z += spread * (p2.z + (p0.z - p1.z) - p1.z) + 0.6f * (JetSkis[i].position.z - '
+                 'JetSkis[i].prevFramePosition.z);\n'
+                 '                c->x += spread * (p0.x + (p1.x - p2.x) - p2.x) + 0.6f * (JetSkis[i].position.x - '
+                 'JetSkis[i].prevFramePosition.x);\n'
+                 '                c->y += spread * (p0.y + (p1.y - p2.y) - p2.y) + JetSkis[i].position.y - '
+                 'JetSkis[i].prevFramePosition.y;\n'
+                 '                c->z += spread * (p0.z + (p1.z - p2.z) - p2.z) + 0.6f * (JetSkis[i].position.z - '
+                 'JetSkis[i].prevFramePosition.z);\n')],
+ 'copy_ptr2_only': [('    Vec p0;\n', '    Vec* c;\n    Vec p0;\n'),
+                    ('                p0.x = verts[0].x;\n'
+                     '                p0.y = verts[0].y;\n'
+                     '                p0.z = verts[0].z;\n'
+                     '                p1.x = verts[1].x;\n'
+                     '                p1.y = verts[1].y;\n'
+                     '                p1.z = verts[1].z;\n'
+                     '                p2.x = verts[2].x;\n'
+                     '                p2.y = verts[2].y;\n'
+                     '                p2.z = verts[2].z;\n',
+                     '                c = &verts[2];\n'
+                     '                p0.x = verts[0].x;\n'
+                     '                p0.y = verts[0].y;\n'
+                     '                p0.z = verts[0].z;\n'
+                     '                p1.x = verts[1].x;\n'
+                     '                p1.y = verts[1].y;\n'
+                     '                p1.z = verts[1].z;\n'
+                     '                p2.x = c->x;\n'
+                     '                p2.y = c->y;\n'
+                     '                p2.z = c->z;\n')],
+ 'lift_last': [('    PAD_STACK(0x4);\n', '    f32 lift;\n'),
+               ('        NozzleVels[i][head].y -= JetSkis[i].forwardDir.y < 0.0f ? 4.0f * JetSkis[i].forwardDir.y : '
+                'JetSkis[i].forwardDir.y;\n',
+                '        lift = JetSkis[i].forwardDir.y < 0.0f ? 4.0f * JetSkis[i].forwardDir.y : '
+                'JetSkis[i].forwardDir.y;\n'
+                '        NozzleVels[i][head].y -= lift;\n')]}
 
 TRIED = {'comp_012': "2026-12-04: 199/6 against the source's 108/6; seeded from an earlier agent's scratch file",
  'vec_021': "2026-12-04: 202/6 against the source's 108/6; seeded from an earlier agent's scratch file",
@@ -2649,7 +2832,7 @@ TRIED = {'comp_012': "2026-12-04: 199/6 against the source's 108/6; seeded from 
  'alpha+fclamp': "2026-12-04: 166/63 against the source's 108/6; seeded from an earlier agent's scratch file",
  'aclamp+fclamp': "2026-12-04: 172/69 against the source's 108/6; seeded from an earlier agent's scratch file",
  'push+aclamp+fclamp': "2026-12-04: 172/69 against the source's 108/6; seeded from an earlier agent's scratch file",
- 'delta_vecs': "2026-12-05: 196/87 against the source's 108/6",
+ 'delta_vecs': "2026-12-17: 102/82 against the source's 86/2",
  'no_p2_copy': "2026-12-07: 327/167 against the source's 104/2; 2026-12-07 wt5",
  'tex_ptr': "2026-12-07: 158/58 against the source's 104/2; 2026-12-07 wt5",
  'spread_as_push': "2026-12-07: 104/2 against the source's 104/2; 2026-12-07 wt5",
@@ -2706,4 +2889,13 @@ TRIED = {'comp_012': "2026-12-04: 199/6 against the source's 108/6; seeded from 
  'widen_stmts_cm_copies_cm': "2026-12-17: 235/101 against the source's 104/2",
  'widen_stmts_cm_p0x_last': "2026-12-17: 235/99 against the source's 104/2",
  'f32_climb_best': "2026-12-17: 71/0 against the source's 104/2; fakematch",
- 'inline_f32_climb_best': "2026-12-17: 78/2 against the source's 104/2; fakematch"}
+ 'inline_f32_climb_best': "2026-12-17: 78/2 against the source's 104/2; fakematch",
+ 'want': "2026-12-17: 29/0 against the source's 86/2; fakematch",
+ 'want2': "2026-12-17: 41/0 against the source's 86/2; fakematch",
+ 'want3': "2026-12-17: 29/0 against the source's 86/2; fakematch",
+ 'vptr3': "2026-12-17: 225/107 against the source's 86/2",
+ 'vptr0': "2026-12-17: 195/86 against the source's 86/2",
+ 'vptr12': "2026-12-17: 116/23 against the source's 86/2",
+ 'store_ptrs': "2026-12-17: 200/110 against the source's 86/2",
+ 'copy_ptr2_only': "2026-12-17: 88/23 against the source's 86/2",
+ 'lift_last': "2026-12-17: 86/2 against the source's 86/2"}

@@ -1105,57 +1105,22 @@ void DrawJetSkiSprayParticles(s8 opaque) {
     }
 }
 
-// TODO: 104 wrong lines, 2 with registers masked: the original loads p1.x before p0.x, and the float registers
-// of the widening (spread in f8, the copies of the vertices in other registers) differ.
-// With that load order (the scheduler's tie reversed by mwcc_whatif) every instruction matches and only the
-// registers differ (104): the colouring says p0.x's copy was numbered after the other eight, but no order of
-// the nine copies does it (4000 of them sampled, the best 82, orders no one writes); declaration order of
-// p0..p2, copying only p0 and p1 (327), and spread kept in push or alpha change nothing or are worse.
-// The three vertices copied into `Vec` locals field by field put 9 of the original's 14 dead words under texCoords
-// (a struct local keeps its slot when its fields live in registers) and gave every callee-saved FPR (128 to 108);
-// as nine f32 locals or with struct copies (`p0 = verts[0];`) they don't.
-// The original loads p1.x before p0.x: mwcc_sched finds only orders no one would write (p0.x moved before p1.z, 95),
-// and every order of the copies by vertex or by component is worse.
-// The 5 words left are dead objects made after the declarations: `push` or the framesInAir clamp written as a
-// ternary into the local each keeps one with no other change (a lowering temp that propagation empties), but
-// nothing tells them from an if; the spread and alpha ternaries change the registers.
-// Tried before: a `Widen(spread, p, a, b)` inline per coordinate (9 lowering temps, worse registers), a
-// `WidenNozzleTriangle` inline (with `i` or a `JetSki*`).
-// p1.x, p0.x, p2.x is the order MWCC loads `p2.x + (p1.x - p0.x) - p0.x` in (inner subtraction first), as if the
-// first expression read verts itself; the nine widenings computed from verts into p0..p2 first, then added, are
-// worse (196). `p1.x - p0.x + p2.x - p0.x` (the two edges) gives the same bytes; kept as is for the ledger.
-// 2026-12-07: the copies with p0.x last (p0.y, p0.z, p1, p2, p0.x) load p1.x first and leave no instruction wrong
-// (99/0), but no one writes that order, and it moves the constants' callee-saved registers; of the 72 copy orders
-// by vertex or by component with the components in any order, the best is p0 as y, x, z (99/2).
-// 2026-12-08: p0.x last is EQUIVALENT (asm_equiv), and --bands 2000 on it leaves 32 of 50 wrong at best: the hoisted
-// 0.6f, 0.5f, 0.8f and speed are coloured in the third simplify pass, before the outer loop's ten constants, where
-// the original colours them after, and no renumbering changes that ("a value has another kind").
-// No change (104/2): `Vec p[3]`, `f32 p[3][3]`, `f32 x[3], y[3], z[3]`, block-scope p0..p2, `CopyVec` and
-// `MoveVertex` inlines; worse: nine f32 locals (226), a `Widen(a, b, c)` inline (287), vertex 0's statement
-// reading verts itself (139), a copy loop (323). rewrite_search and print_probe find nothing.
-// mwcc_explain: no renumbering of the values alone gives the colouring (the best leaves 25 wrong).
-// 2026-12-09: the original's registers are a valid colouring of our graph (no edge joins two values that it puts in one
-// register), so the simplify order differs: spread must leave the simplifier in its first or second scan (it is in the
-// third), and p0.x after the other copies. Nine f32 locals declared after speed, x0 x1 x2 y0 ... (98/2), put spread in
-// the second scan (f8) but drop the 9 dead frame words; an annealing over their declaration order leaves 35 wrong.
-// Computing the nine widenings from verts first (ledger delta_vecs) gives the original's load order (p1.x first) and
-// most of the block's registers, but spills six of them and computes the last one above the block cut, unlike the original.
-// The colours written as a loop over the 3 vertices give the same code and take 1 to 3 of the 5 dead words (v reused
-// as its counter: 1, a new s16 k: 2, an s32 k: 3); the vertex update as a loop too changes the GPR spills (143/4).
-// 2026-12-10: the block of the copies and widening is scheduled once (nothing in it is removed after scheduling),
-// and the second run replayed with the original's registers on our order moves many of its instructions, so the
-// original's order is a first-run one: its code generation emitted the p1.x load before the p0.x one (a full tie).
-// Nine f32 copies with x0 declared and copied last: 97/0; tried and worse: the segment loop as an inline helper
-// (187/9, its GPRs change), the widening as an inline taking the three `Vec`s by value (215/141), struct copies
-// (216/143), spread as a ternary (233/86); no change: the four f32 locals in any order, the 0.6f term first.
-// --bands on this source: 77 values wrong, the best renumbering within the bands leaves 49 (many codegen temps of
-// the widening move), so the graph or the kinds differ, not just the declaration order.
-// 2026-12-17: tried (ledger): spread and the copies in an inline helper taking (verts, i, j) (124/2, 160/0 with x0
-// last), the copies alone in one taking spread (no change), spread from an inline returning it (233/86), spread
-// declared first, last or in the segment loop (no change, or 138); the nine sums by component (235/99).
-// Nine f32 copies: of 4 declaration orders x 5 places among speed/spread/push/alpha x 22 copy orders the best is
-// 97/7; a hill climb over both orders reaches 71/0 (and 78/2 in the inline), with orders no one writes, and
-// stalls there: no natural order of these kinds is near, so the original's code likely has another shape.
+// TODO: 86 wrong lines, 2 with registers masked: the original loads p1.x before p0.x (a first-run scheduler tie
+// broken by generation order), and the float registers of the vertex copies differ.
+// 2026-12-17: spread, push, alpha (and its clamp) and framesInAir written as ternaries, as waveDraw.c clamps, took
+// 104 to 86: each keeps a dead slot (4 of the 5 dead frame words, PAD_STACK(0x14) to 0x4), and spread's value moves to
+// the ternary's temp, numbered after the copies, which gives it the original's f8 and the constants their registers.
+// What is left is the creation order of the struct member splits of p0..p2 (IRO_ScalarizeClassDataMembers makes them
+// in the order of their first use, and the later ones get the lower numbers): the original's colouring wants p0.x made
+// last and p1.z after p2.y. The copies in that order (p0.y p0.z p1.x p1.y p2.x p2.y p1.z p2.z p0.x) give 29/0, but no
+// one writes that order; 30000 sampled copy orders do no better (36), the 72 orders by vertex or by component are
+// worse (76/2 at best, p0 as y, x, z), and nine f32 locals lose the Vec slots (131 and up).
+// Tried on this source, no better: pointer locals to the vertices for the copies or the stores (the BuildFallenPose
+// idiom: the copies all load at the block's start, so no addi delays any of them; 88/23 to 225/107), each vertex's
+// own statement reading verts (141 and up), the nine widenings computed first (102/82), a ternary into an inline
+// parameter (226 and up).
+// Before 2026-12-17 (if/else spellings, 104/2): see the ledger; the copies with p0.x last gave 99/0, nine f32 locals
+// in an order no one writes 71/0, and --bands showed the graph or the kinds differ, not just declaration order.
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
 // back along the tube with its velocity, and a new segment starts at the nozzle.
 void UpdateJetSkiNozzleJet(void) {
@@ -1176,7 +1141,7 @@ void UpdateJetSkiNozzleJet(void) {
     Vec p0;
     Vec p1;
     Vec p2;
-    PAD_STACK(0x14);
+    PAD_STACK(0x4);
 
     head = 9 - GameStateFrameCounter % NUM_NOZZLE_SEGMENTS;
     for (i = 0; i < NumCharactersInRace; i++) {
@@ -1203,11 +1168,7 @@ void UpdateJetSkiNozzleJet(void) {
                 verts[2].y = prevVerts[2].y + NozzleVels[i][v].y;
                 verts[2].z = prevVerts[2].z + NozzleVels[i][v].z;
                 // the triangle widens
-                if (JetSkiFramesInAir[i] == 0) {
-                    spread = 0.5f * NozzleJetWidenRates[j];
-                } else {
-                    spread = NozzleJetWidenRates[j];
-                }
+                spread = JetSkiFramesInAir[i] == 0 ? 0.5f * NozzleJetWidenRates[j] : NozzleJetWidenRates[j];
                 p0.x = verts[0].x;
                 p0.y = verts[0].y;
                 p0.z = verts[0].z;
@@ -1241,11 +1202,7 @@ void UpdateJetSkiNozzleJet(void) {
         NozzleVels[i][head].x = 0.4f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
         NozzleVels[i][head].y = 0.0f;
         NozzleVels[i][head].z = 0.4f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
-        if (JetSkiFramesInAir[i] == 0) {
-            push = 4.0f;
-        } else {
-            push = 10.0f;
-        }
+        push = JetSkiFramesInAir[i] == 0 ? 4.0f : 10.0f;
         NozzleVels[i][head].x -= push * JetSkis[i].forwardDir.x;
         NozzleVels[i][head].y -= JetSkis[i].forwardDir.y < 0.0f ? 4.0f * JetSkis[i].forwardDir.y : JetSkis[i].forwardDir.y;
         NozzleVels[i][head].z -= push * JetSkis[i].forwardDir.z;
@@ -1256,18 +1213,9 @@ void UpdateJetSkiNozzleJet(void) {
             PSMTXMultVec(sJetSkiViewPosMtx[i][BONE_JETSKI], &NozzleJetTriangle[j], verts);
             colors->r = colors->g = colors->b = 255;
             if (JetSkiLodLastFrame[PlayerWindowToRender][i] != -1) {
-                if (JetSkis[i].throtte != 0) {
-                    alpha = 255.0f;
-                } else {
-                    alpha = 255.0f * speed / 30.0f;
-                }
-                if (alpha > 255.0f) {
-                    alpha = 255.0f;
-                }
-                framesInAir = JetSkiFramesInAir[i];
-                if (framesInAir > 60) {
-                    framesInAir = 60;
-                }
+                alpha = JetSkis[i].throtte != 0 ? 255.0f : 255.0f * speed / 30.0f;
+                alpha = alpha > 255.0f ? 255.0f : alpha;
+                framesInAir = JetSkiFramesInAir[i] > 60 ? 60 : JetSkiFramesInAir[i];
                 colors->a = alpha * ((60 - framesInAir) / 60.0f);
             } else {
                 colors->a = 0;
