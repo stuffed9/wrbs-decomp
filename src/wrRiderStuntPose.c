@@ -145,6 +145,15 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // 92). The old y read for dy straight from the slot, with oldY read again after it (an IR common subexpression), gives
 // the same f0 and f1 but leaves oldY's dead slot in the frame (108/48). Lead 2 (spill costs): k or lean scaled in place
 // (83/40, 84/33), the moves holding the old position first (106 and worse); none moves the old x out of that group.
+// 2026-12-17 (wt1, in the ledger as oldy_copy): on the old y copy, the old x is never picked first by the second simplify
+// pass (spill cost 5 over degree 42, the old z's 5/44 is lower); in the replay only a degree 40 higher moves it, and with
+// the dz edit that goes with it 32 of 39 wrong float registers stay wrong, so the copy alone can't be the answer.
+// The old x copied through the Vec too, the copies at each point (the scheduler puts each fmr just before its move),
+// the old x loaded last or with its move first, or an IR common subexpression for the old x or z (re-read for dx or
+// dz) keep it in that group: 84/28 at best. The copy needs the pelvis as a Vec (struct members split into variables
+// coalesce, named locals don't), and on GWRJ01, which has three floats and no Vec, it gives 95/34 (80/34 without);
+// with a Vec there, 85/34 and worse.
+// Since the two builds' pelvis blocks are the same code, the old y copy is probably not the original's spelling.
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
