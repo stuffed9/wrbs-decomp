@@ -5,6 +5,7 @@
 #include <charPipeline/texPalette.h>
 #include <wr/animal.h>
 #include <wr/camera.h>
+#include <wr/debugprint.h>
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
 #include <wr/macros.h>
@@ -597,52 +598,24 @@ void DrawJetSkiWakes(void) {
     }
 }
 
-// TODO: 61 wrong lines (symbols masked), 24 with registers and r1 offsets masked too: registers and scheduling.
-// The biggest cluster is the particle loop's preheader, where code motion puts the hoisted divisions of `speed`.
-// The original has speed / 15, speed / 30, speed / 10, then the two divisions by 40; ours hoists /10, /30, /15.
-// Code motion hoists in the order it visits the loop's blocks (see loops.md), and a block is visited before every
-// block that post-dominates it, so the /10 of the `if` body always goes before the /15 and /30 of any statement
-// after the `if`, and the /40s can't wait for a second pass (their 40.0f is loaded in their own block).
-// `widen = speed / 15.0f; grow = speed / 30.0f;` right after `state = 0;`, with `t = CLAMP(widen, 1.0f, 1.5f);`,
-// gives the original's preheader and every instruction: 20 wrong lines, 0 with registers masked, only the screen
-// box registers left (ledger `w_state_g_state`; grow before widen gives 42). But it puts 15.0f before 10.0f in
-// `.sdata2`, where the original has 10.0f first, so the original's first 15.0f literal comes after the climb `if`:
-// not kept. What puts a /15 in a block visited before the `if` body, with the literal after it, is still unknown.
-// 2026-12-08: the literals are pooled from the statements after the IR optimizer, before code motion (CodeGen.c,
-// fn_0049d420), so 10.0f first means a statement reading 10.0f before the first /15; and code motion's block list
-// (compute_loop_block_sets, LoopDetection.c) puts the `if` body right after its test, before every later block
-// except the first blocks of arms of two or more blocks (the clamp's `else` side); the clamp's first test reads the
-// /15 and is in neither, so no statement order of this source gives both. Not the IR CSE of the clamp's three /15
-// either (reversed with mwcc_whatif: same hoists). In the 20/0 variant asm_equiv only flags dead values at calls,
-// and --bands 2000 finds no renumbering for the screen box (10 of 10 left); `x`, `y` not reused (371, 716) are worse.
-// A call after `climb *= speed / 10.0f;` makes the `if` body two blocks, visited before the `if`'s own block,
-// whose 10.0f the division shares, so /10 waits for the second pass and lands after the /40s (29, 6).
-// 2026-12-10: so the first hoisted /15 must sit in a block visited before the `if` body: above its test (then its
-// 15.0f is pooled before 10.0f), in a branch of two or more blocks below it (then the clamp, which dominates that
-// branch, reuses it by IR CSE or value numbering), or in a loop of one iteration, whose preheader leads the hoists:
-// `for (k = 0; k < 1; k++)` around the clamp hoists /15 first, but a body the IR doesn't unroll stays a loop in the
-// code (266 to 776), and one it unrolls changes nothing. Else /10 and both /40s must all wait for the second pass.
-// Print_probe on the 20/0 spelling finds nothing, and neither do the screen box spellings in the ledger.
-// 2026-12-11: the 20/0 spelling with a bare statement that reads 10.0f before `widen` (`speed * 10.0f;`, or with
-// `-` or `+`, after `state = 0;`) gives both the preheader and the `.sdata2` order (20 wrong lines, 0 masked): such a
-// statement survives the IR optimizer, is pooled where it stands and leaves no code. Not kept: a statement with no
-// effect and no meaning is a fakematch. But it says what the original had above `widen`: something that read 10.0f
-// and left no code. A dead store (`t = speed * 10.0f;`, `climb = 10.0f;`) or an empty `if` is removed before
-// pooling; `(void)(...)` is hoisted before the loop by the IR (10.0f pooled before 2.0f); a comparison or a
-// division leaves code (41, 53); an `s32` flag set to `speed < 10.0f`
-// above `widen` and tested in the climb `if` gives 38. A variable set only in a branch can't be hoisted (its use is
-// reached from the loop entry), so an `else` on the climb `if` doesn't help either. On the 20/0 spelling, no single
-// reversed decision of mwcc_whatif (cse, vn, copy propagation, coalescing, scheduler picks) helps the screen box,
-// and the view-space sums written in GXProject's order (`m[0][3] + (m[0][2] * z + ...)`) give the same code.
-// 2026-12-16: earlier prints here were scored without wr/debugprint.h, as calls. With the header, the 20/0
-// spelling with `DEBUG_PRINT("speed %f\n", speed * 10.0f);` (or `10.0f * speed`, `speed - 10.0f`) after
-// `state = 0;` gives the preheader and the `.sdata2` order (20 wrong lines, 0 masked; the print is the bare
-// statement above in a comma). Not kept: speed is in units per frame, and we know no meaning for it times 10 (the
-// game's km/h is 2.7 times it); a print of the climb factor `speed / 10.0f` leaves code (53), `(f64)(speed * 10.0f)`
-// pools 10.0f before the loop, and printing `10.0f` alone pools nothing. A print of a value read with 10.0f that
-// means something would match all but the screen box.
-// The screen box block has only registers left (`p->pos.z`, `halfH` and the projected `x`, swapped pairs); no
-// declaration or statement order of `halfW`, `x`, `halfH`, `y`, `half`, `scaleX` and `scaleY` changes them.
+// TODO: 20 wrong lines (symbols masked), 0 with registers and r1 offsets masked too: the screen box registers.
+// The particle loop's preheader hoists speed / 15, speed / 30, speed / 10, then the two divisions by 40, and
+// `.sdata2` has 10.0f before 15.0f. Code motion hoists in the order it visits the loop's blocks (see loops.md), and
+// the `if` body of the climb is visited right after its test, so the first /15 must be in a block above that test:
+// `widen` and `grow`, set after `state = 0;`, give the hoists (ledger `w_state_g_state`). Literals are pooled from
+// the statements after the IR optimizer, before code motion (CodeGen.c), so something above `widen` read 10.0f and
+// left no code. The print of the climb's scale above `widen` is that read: it may be a fakematch (the hard call of
+// 2026-12-17), since it reads `JetSkiHorizSpeed[i]` where the function reads `speed`; `speed / 10.0f` is the
+// climb's own division, which the IR CSE then computes at the print (53). `speed * 10.0f`, `speed - 10.0f` and
+// `JetSkiHorizSpeed[i]` with `*`, `-` or `+` also match; a compare leaves code (41), `10.0f` alone pools nothing,
+// a dead store or an empty `if` is removed before pooling, and `(void)(...)` is hoisted out of the loop by the IR.
+// Without the print the `.sdata2` order is wrong (15.0f first); the source before it had the right order and 61/24.
+// The screen box block has only registers left (`p->pos.z`, `halfH` and the projected `x`, swapped pairs);
+// asm_equiv only flags dead values at calls, mwcc_explain finds no declaration, creation order or single graph
+// edit that gives them (halfH one neighbour fewer gives 8 of 10), and no mwcc_whatif reversal helps. No order of
+// `halfW`, `x`, `halfH`, `y`, `half`, `scaleX`, `scaleY`, nor of `v`, `cam`, `z`, `dot`, changes them; neither do
+// `x`, `y` not reused (371, 716), a `Vec` for the view or screen position (700+), the view sums in GXProject's
+// order, `vp` written out, `cam` not reused, `half` as f32 or s16, or `&&` split into nested `if`s.
 // The three 4-byte slots under `corners`, `v` and `right` hold locals with no code: `scaleX` and `scaleY` (read
 // once, so propagated) fill two, `PAD_STACK` the third. `div` set in the `if` saves a copy; written before it, 122.
 // `.sdata2` puts 15.0f, 40.0f and 30.0f after the constants of the loop body, so the widening, `spread` and `grow`
@@ -673,6 +646,7 @@ void UpdateJetSkiSprayParticles(void) {
     Vec* verts;
     MtxPtr mtx;
     f32 grow;
+    f32 widen;
     f32 turn;
     f32 climb;
     f32 t;
@@ -829,6 +803,9 @@ void UpdateJetSkiSprayParticles(void) {
                 // spawn from the next emitter
                 n--;
                 state = 0;
+                DEBUG_PRINT("climb scale %f\n", JetSkiHorizSpeed[i] / 10.0f);
+                widen = speed / 15.0f;
+                grow = speed / 30.0f;
                 if (n < 4) {
                     turn = -JetSkiTurnDot[i];
                 } else if (n == 4) {
@@ -840,9 +817,8 @@ void UpdateJetSkiSprayParticles(void) {
                 if (speed < 10.0f) {
                     climb *= speed / 10.0f;
                 }
-                grow = speed / 30.0f;
                 p->player = n;
-                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);
+                t = CLAMP(widen, 1.0f, 1.5f);
                 v.x = t * SprayEmitterPos[n].x;
                 v.y = SprayEmitterPos[n].y;
                 v.z = SprayEmitterPos[n].z + (rand() % 16 - 8.0f);
