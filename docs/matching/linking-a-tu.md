@@ -64,7 +64,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    `no-target`: the start is the address in symbols.txt of any of our named objects minus its offset in our section, and every named object must agree.
    This added 17 splits (to 37.7%).
    dtk rejects a split that ends inside a symbol; when the symbol runs less than 8 bytes past our end, it is padding: shrink it.
-   A split must leave no gap without symbols before the next split, or the linker closes it and the DOL hash fails: wrRaceLogic's `.bss` starts at 0x806198A8, right after wrCamera's, with 16 bytes that our source doesn't have before `PendingTurboMeterGain`.
+   A split must leave no gap without symbols before the next split, or the linker closes it and the DOL hash fails: dtk had wrRaceLogic's `.bss` start at 0x806198A8, right after wrCamera's, with 16 bytes that our source doesn't have before `PendingTurboMeterGain`.
+   A unit's code addresses its `.bss` from the pool base at the section's start, so the base tells where the section starts: wrRaceLogic's code adds its offsets to `PendingTurboMeterGain` (0x806198B8), so the 16 bytes before it are another unit's.
+   A `static` filler in wrRaceLogic.c moved every offset by 0x10 (and made InitRaceProgressAndScores 4 bytes longer); as wrCamera.c's unreferenced last global, with both splits moved to 0x806198B8, the DOL hash passed.
    Then give the target our objects' names and sizes in symbols.txt (`tools/import_unit_symbols.py --literals`): objdiff pairs data symbols by name and scores a section by the pairs that match, so dtk's blobs (`lbl_80397F40` where our `WaveBGParticles` is, a `WaveBGStartTexObjs` of 0x3D0 that swallows the next ten arrays) leave a section unmatched even when its bytes are right.
    For each of our named objects and `@N` literals at split start + offset: the dtk symbol at that address takes our name and size and keeps its other attributes (`noreloc`, `align:`); a dtk blob that runs into it ends where it starts; a dtk label inside it goes.
    `@N` names need `scope:local` (they repeat across units, as the linked units' already do), but named objects keep their scope: wrMemCard.c has `static` `ScreenPlaneProjMtx` and `ScreenPlaneViewMtx`, which the linked wrNameEntry.c uses through `extern`, so the original had them global.
@@ -85,7 +87,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    With all of this, 79.1% of all data.
    `.sdata2` constants in another order come from the compile order (see "`.sdata2` constants and compile order" in [data-and-sections.md](data-and-sections.md)); `tools/sdata2_order.py` shows where.
    That put the `.sdata2` of wrRider, wrRiderPose, wrRiderStuntPose and wrRaceSfx in order, and they are split.
-   Left: wrMain's `.data` and wrRaceLogic's hold the jump tables of `main` and UpdatePlayerStuntModeProgress, which don't match yet; the `.sdata2` of wave, wrRaceLogic and wrMainMenu still have constants in another order; and wrRaceLogic's `.bss` misses 16 bytes before `PendingTurboMeterGain`.
+   Left: wrMain's `.data` holds the jump table of `main`, which doesn't match yet; the `.sdata2` of wave and wrMainMenu still have constants in another order.
+   wrRaceLogic's `.sdata2` came in order once its `static inline` IsWithinLine became plain `static`, compiled before UpdatePlayerRaceProgress, so its `2.0f` came before that function's `0.5f`; wrRaceLogic.c is linked (2026-12-16).
 
 ## An `Equivalent` TU
 

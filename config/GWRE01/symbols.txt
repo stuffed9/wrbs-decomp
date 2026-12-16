@@ -5546,6 +5546,7 @@ CourseOutBuoyReflViewMtx = .bss:0x806133A4; // type:object size:0x3840
 lbl_80616BE4 = .bss:0x80616BE4; // type:object size:0x2400
 CameraControllers = .bss:0x80618FE8; // type:object size:0x370 data:4byte
 Cameras = .bss:0x80619358; // type:object size:0x550 align:4 data:float
+lbl_806198A8 = .bss:0x806198A8; // type:object size:0x10
 PendingTurboMeterGain = .bss:0x806198B8; // type:object size:0x20
 RaceContexts = .bss:0x806198D8; // type:object size:0x19E0 data:2byte
 StuntModeScorePlayer1 = .bss:0x8061B2B8; // type:object size:0x10 data:4byte

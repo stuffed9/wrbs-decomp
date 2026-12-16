@@ -377,6 +377,10 @@ s16 CamProximityRepeatFrames[4] = { 0, 0, 0, 0 };
 // Bss
 static CameraController CameraControllers[4];
 Camera Cameras[4];
+// TODO: unknown, unused. The original's .bss has 16 bytes after Cameras, before wrRaceLogic.c's (whose code
+// addresses its .bss from PendingTurboMeterGain), and no code references them. wrSaveData.c, linked between the
+// two, has no .bss of its own, so they may be its instead.
+u32 lbl_806198A8[4];
 
 void ResetCameraProximities(void) {
     Cameras[0].camProximity = 1;

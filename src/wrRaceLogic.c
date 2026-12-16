@@ -1099,9 +1099,10 @@ s16 FindRacingLineBuoyIndexAheadOfPlayer(s16 player, Buoy* fromBuoys, s16 fromNu
 }
 
 // fabricated: the start line test. As an inline it explains the buoy pointer that the original computes again
-// for it, and its expansion's objects put the last sqrtf slot at the original's 0x1C.
+// for it, and its expansion's objects put the last sqrtf slot at the original's 0x1C. Plain `static`, it is
+// compiled here and pools its 2.0f before UpdatePlayerRaceProgress's 0.5f, as the original's .sdata2 has them.
 // TODO: PAD_STACK_INLINED(8) is 2 words of the expansion that x, z, dx and dz don't explain.
-static inline s16 IsWithinLine(Buoy* buoy, f32 x, f32 z) {
+static s16 IsWithinLine(Buoy* buoy, f32 x, f32 z) {
     f32 dx;
     f32 dz;
     f32 side;

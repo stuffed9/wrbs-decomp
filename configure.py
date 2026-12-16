@@ -544,7 +544,7 @@ config.libs = [
             Object(Matching, "wrRiderReward.c"),
             Object(Equivalent, "wrRiderStuntPose.c"),
             Object(Matching, "wrBuoy.c"),
-            Object(Equivalent, "wrRaceLogic.c"),
+            Object(Matching, "wrRaceLogic.c"),
             Object(Matching, "wrjetski.c"),
             Object(Equivalent, "wrMainMenu.c"),
             Object(Matching, "wrStatus.c"),
