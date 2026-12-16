@@ -2667,6 +2667,14 @@ s32 PollAsyncTexPaletteLoadsMaybe_80011350(void) {
 // rewrite. mwcc_whatif's closest: y's division computed again instead of reusing x's (289/1), no spelling found.
 // `--replay "degree r<i> -6"` gives i r23 (registers wrong 113 to 88): i leaves in the third scan, where about six
 // fewer neighbours would let it go in the second; a later web of i does part of it (web_height, rejected: 290).
+// But no set of i's edges explains it: i needs 5 fewer of the 32 neighbours left in its second scan (degree -5 is
+// the least), and the 19433 sets of 5 unlinks that give r23 leave at best 82 wrong; unlinking tmp + i (@2366) or
+// width / 8 (@2363) alone never gives r23 (95, 96). Better: y's final value of iteration 0 (@2407, the store's
+// row) 11 neighbours fewer, so it leaves in the first scan, gives i r23 with 74 wrong (iteration 1's, @2405, 8
+// fewer: 77); greedy degree edits stop at 66. The original's registers are a valid colouring of our graph (no
+// edge of ours joins two values that share a register), and mwcc_sched says our first scheduling run already
+// gives the original's final order, so the graph may be the same and the colouring order (numbering) the cause;
+// trace.force on the callee-saved values is not exact (105 wrong), so that is not settled either.
 // Also tried on this shape: the row before the column, with % or `tile - row * (width / 8)` (322), y first (339),
 // y pixel first (308), an index or a texel-copy inline helper (435, 320).
 // Other spellings with 0 masked: without tile and pixel, x reused as here and `y = (i % 32) / 8; y += ...` (344,
