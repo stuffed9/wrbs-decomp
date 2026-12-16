@@ -102,6 +102,12 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // with trackIds and animData in a block opened after its read, an AnimTrack* local for the tracks: 83/27 at best.
 // Also the event frame's if/else as a ternary (84/28, the same code and frame; other spellings 90 and 107), weight as a
 // ternary on t (119).
+// 2026-12-17 US/JP diff (`version_diff.py --show`): outside the US-only event-frame, weight and lerp code, the two
+// copies differ only in register numbers, and in the pelvis block only in which callee-saved FPR each value gets;
+// the volatile ones, lean f10 and k f6 included, are the same in both. The US frame's 16 unreferenced bytes before
+// trackIds take no part: JP compiled with today's Vec pelvis and numTracks, or with an unused Vec, keeps the same
+// registers (80/34, the frame only grows), and JP's frame is exact with three floats and no unused local (0xd0, ours
+// 0xd8 only for the extra f26 save). So the US additions don't explain lean and k; the cause is in the shared code.
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
