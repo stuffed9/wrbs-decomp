@@ -122,6 +122,12 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // wrong, also with graph edits, for JP's spelling, the two-step k and both), so JP's graph (its first schedule)
 // differs from ours. 20000 sampled orders of the block on JP: best 59/32 with the pelvis computed y, z, x (US 84/21,
 // the same registers; kept out, no reason for that order), 68/28 at best in x, y, z order; lean keeps f26 in each.
+// 2026-12-17 `mwcc_sched.py --against-version GWRJ01` (its model now predicts this block's registers): no statement
+// order gives JP's registers; its best, lean before k with the pelvis computed y, z, x, is JP 77/21 and US 85/19
+// (kept out, no reason for that order; lean moved alone is US 83/33). Our pelvis block colouring replayed with any
+// first-run order of its instructions and any numbering of its float values still leaves lean, k, old y, old x and
+// the dot product's temporaries wrong, although JP's registers are a valid colouring of our graph: so JP's block
+// holds other values or other live ranges than ours, not our values in another order.
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;

@@ -435,6 +435,7 @@ If yours is older, the tool says so: run `tools/mwcc_explain.py --build`.
 | `--no-search` | The explanations only (under a second) |
 | `--check` | The fidelity check only: exit 1 if the model doesn't reproduce the compiler on some block or graph |
 | `--src FILE` | A scratch copy of the unit's source instead (its includes still resolve) |
+| `--against-version GWRJ01 --src FILE` | Against the function's copy in another build (`GWRJ01`, `GWRP01`, `WR0925KUS`), compiling FILE, the function as that build had it, spliced into the unit (as `mwcc_explain.py --against-version` does, e.g. `variants/<unit>/<fn>.GWRJ01.c`); both sides are objdump text with `version_diff.py`'s masks, and `--compile` scores the orders against that copy |
 | `--orig-input` | Replays the second run on the original's final order instead of our first run's: a pick where it leaves that order says the original's block holds an instruction that ours doesn't (a block cut elsewhere, see [scheduling.md](scheduling.md)) |
 | `--picks N`, `--search N`, `-j N` | Picks explained per block (6), orders tried per block before a local search (5000), parallel compiles (8) |
 
@@ -485,6 +486,7 @@ How it works:
 - The search moves whole statements (the instructions of a source line), keeps every dependence between statements (a value or memory that one writes and another reads, a value one computes and others reuse, a load and a store through pointers that may alias), and for each order it predicts:
   - the first run's order, by the replay;
   - the numbers of the temporaries: codegen numbers its temporaries in statement order, so each statement keeps its range of numbers and the ranges are dealt out in the new order; the IR's own values (a struct's fields made into locals, like `rest.x`, numbered where they are first assigned; a value kept for a later statement, like `dx = @734 = ...` read by `rel.x`, numbered where it is first reused) are numbered down in the order the IR made them;
+    a value that the IR names `@n` counts as the IR's even when no earlier block holds a float, and a kept value is numbered where it is first reused whatever the order of the statements that define it (BuildStandingPose's position loads in dx, dy and dz, which the pelvis reuses: before, its block was `CAN'T TELL`);
   - the interference graph, rebuilt with the block's instructions in the new order (the other blocks' edges stay), and the coalescing of copies again;
   - the colouring, replayed on that graph with the new numbers (`mwcc_colouring.py`), which can give values other registers even when the first run's order is the same;
   - the second run, on those registers.
@@ -494,6 +496,7 @@ How it works:
 Limits:
 
 - On BuildRegularPose the predicted block (instructions and registers) was the compiler's for every order compiled: 30 of 30 random orders before the call (35a6dec^), 30 of 30 after it, 30 of 30 of the hips.
+  On BuildStandingPose's JP copy, 10 of 20: an order that moves a statement far (lean before the first statement) renumbers the IR's values of later blocks, which the model keeps, so its registers there are a guess; check its best orders with `--compile`.
 - The model doesn't see what a new order changes before code generation, so it leaves those orders out: a value that another statement would compute first (a common subexpression that moves: the model allows 2 of the 720 orders of the hips' bases and offsets that a brute force compiled), and a load moved across a store through another pointer, which changes what the IR optimizer reuses.
   Search those by compiling (with the model's best as the starting point).
 - No register prediction when the block's temporaries aren't numbered in statement order, or when a pass after colouring rewrote an instruction's registers (`mr` into `addi`): the search then scores with our registers or the original's, and says whose.

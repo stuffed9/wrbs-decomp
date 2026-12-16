@@ -50,7 +50,13 @@ the order of the first, and real registers add dependences (a register written a
 
 usage: mwcc_sched.py <unit> <function> [--src FILE] [--block N] [--search N] [--compile K] [--no-search] [--picks N]
                      [--check] [--verify K] [--orig-input]
+       mwcc_sched.py <unit> <function> --against-version V --src FILE [any of the options above]
   --src FILE    a copy of the unit's source to read instead (a scratch version; its includes still resolve)
+  --against-version V  explain the order against the function's copy in another build (GWRJ01, GWRP01, WR0925KUS)
+                instead of the US asm; --src FILE is then the function as that build had it, spliced into
+                src/<unit>.c as mwcc_explain.py --against-version does. Both sides are objdump text with
+                version_diff.py's masks (offsets, branch targets, the sda21 base register), and --compile scores
+                the orders against that copy
   --block N     only block N (as the output numbers them, B<N>), also when its order is already the original's:
                 where only registers differ, the search then scores statement orders by the registers they give
   --picks N     explain up to N differing picks per block (default 6)
@@ -95,10 +101,15 @@ TESTS = {"critical": "it is on the critical path (its latest start cycle is reac
 
 # ---------------------------------------------------------------- compiling and reading
 
-def compile_explain(unit, fn, src=None, tag="explain"):
-    """Compiles with the explain compiler; returns (report sections, our asm lines, rule, src, cflags)."""
+def compile_explain(unit, fn, src=None, tag="explain", version=None):
+    """Compiles with the explain compiler; returns (report sections, our asm lines, rule, src, cflags).
+    With VERSION, SRC is the function as that build had it, spliced into the unit, and our lines are
+    version_diff.py's word_lines."""
     rule, src0, cflags = mx.ninja_statement(unit)
-    if src and os.path.abspath(src) != os.path.abspath(src0):
+    if version:
+        src, cflags = mx.against_source(unit, fn, src0, cflags, src, version)
+        tag += "." + version
+    elif src and os.path.abspath(src) != os.path.abspath(src0):
         cflags += " -i " + (os.path.dirname(src0) or ".")   # the unit's own includes, from a copy
     src = src or src0
     os.makedirs(OUT, exist_ok=True)
@@ -107,7 +118,18 @@ def compile_explain(unit, fn, src=None, tag="explain"):
         os.remove(report)
     env = dict(os.environ, MWCC_EXPLAIN=fn, MWCC_EXPLAIN_OUT=report, MWCC_EXPLAIN_IR="0")
     obj = mx.compile_unit(mx.EXE, rule, src, cflags, os.path.abspath(os.path.join(OUT, tag)), env)
+    if version:
+        import version_diff as vd
+        return mx.read_report(report, fn), vd.object_lines(obj, fn), (rule, src, cflags), report
     return mx.read_report(report, fn), mx.disasm(obj, fn), (rule, src, cflags), report
+
+
+def original_lines(unit, fn, version=None):
+    """The original's lines of fn: the US asm, or with VERSION its copy in that build as word_lines."""
+    if version:
+        import version_diff as vd
+        return vd.word_lines(vd.copy_of(fn, version)[1])
+    return read_function(os.path.join(BUILD, "asm", unit + ".s"), fn)
 
 
 def final_blocks(body):
@@ -1191,6 +1213,10 @@ class ColourEvaluator:
                 self.last_ops[key] = {m.group(1): [int(x.split(":")[0]) for x in m.group(2).split()]
                                       for m in re.finditer(r"^  ([0-9A-F]{8}) m\d s-?\d+ ops:([^x\n]*)", body, re.M)}
         named = {("g" if c == "r" else c, v) for _, c, v, _ in mc.register_numbers(sections)}
+        # the IR's own temporaries (@n: common subexpressions, fields split into variables), numbered before codegen
+        # like the named locals, also when no earlier block brings the floor above them
+        irnamed = {(key, v) for key, g in self.graphs.items() for v, node in g.nodes.items()
+                   if str(node[0]).startswith("@")}
         floor = {"g": 0, "f": 0}
         for b in blocks:
             if b.virtual and b.index < b0.index:
@@ -1204,7 +1230,7 @@ class ColourEvaluator:
             firsts = []
             for grp in self.groups:
                 nums = [v for i in grp for c, v in self._defs(b0.nodes[i])
-                        if c == cls and (c, v) not in named and v > floor[c]]
+                        if c == cls and (c, v) not in named and (c, v) not in irnamed and v > floor[c]]
                 firsts.append(min(nums) if nums else None)
             known = [f for f in firsts if f is not None]
             if known != sorted(set(known)):
@@ -1241,7 +1267,8 @@ class ColourEvaluator:
             for gk, grp in enumerate(self.groups):
                 for i in grp:
                     for c, v in self._defs(b0.nodes[i]):
-                        if (c == cls and (c, v) not in named and v <= floor[c] and (c, v) not in earlier
+                        if (c == cls and (c, v) not in named and (v <= floor[c] or (c, v) in irnamed)
+                                and (c, v) not in earlier
                                 and v not in [x for x, _ in seen]):
                             seen.append((v, gk))
             runs = []
@@ -1253,8 +1280,10 @@ class ColourEvaluator:
             self.irvals[cls] = []
             for run in runs:
                 vals = [(v, gk) for v, gk in seen if v in run]
-                if len(vals) > 1 and [v for v, _ in vals] == run:
-                    kept = not all(names.get((cls, v)) in top for v, _ in vals)
+                kept = not all(names.get((cls, v)) in top for v, _ in vals)
+                # a kept value is numbered where it is first reused, so the order of the statements that define
+                # them doesn't matter (dx, dy, dz loading position.x, .y, .z that the pelvis reuses)
+                if len(vals) > 1 and ([v for v, _ in vals] == run or kept and any((cls, v) in irnamed for v, _ in vals)):
                     if kept:
                         for v, gk in vals:
                             self.readers[(cls, v)].discard(gk)
@@ -1322,7 +1351,7 @@ class ColourEvaluator:
             for kept, vals in self.irvals.get(cls, []):
                 nums = sorted((v for v, _ in vals), reverse=True)
                 if kept:
-                    key = lambda x: min((pos[g] for g in self.readers[(cls, x[0])]), default=len(pos))  # noqa: E731
+                    key = lambda x: (min((pos[g] for g in self.readers[(cls, x[0])]), default=len(pos)), -x[0])  # noqa: E731
                 else:
                     key = lambda x: pos[x[1]]  # noqa: E731
                 for (v, _), w in zip(sorted(vals, key=key), nums):
@@ -1774,11 +1803,11 @@ def rewrite(src_text, lines_order, all_lines, layout=None):
     return nl.join(out)
 
 
-def compile_variants(unit, fn, texts, jobs):
+def compile_variants(unit, fn, texts, jobs, version=None):
     """Compiles each source text with the real compiler; [(symbols masked count, registers masked count) or None]."""
     from concurrent.futures import ThreadPoolExecutor
     rule, src, cflags = mx.ninja_statement(unit)
-    orig = read_function(os.path.join(BUILD, "asm", unit + ".s"), fn)
+    orig = original_lines(unit, fn, version)
     om, orr = mask_symbols(orig), [mx.mask_frame(l) for l in orig]
 
     def one(k):
@@ -1792,6 +1821,10 @@ def compile_variants(unit, fn, texts, jobs):
                                   (os.path.dirname(src) or "."), d, dict(os.environ))
         except SystemExit:
             return None
+        if version:
+            import version_diff as vd
+            asm = vd.object_lines(obj, fn)
+            return wrong_lines(om, mask_symbols(asm)), wrong_lines(orr, [mx.mask_frame(l) for l in asm])
         s = os.path.join(d, "v.s")
         r = subprocess.run([os.path.abspath(os.path.join("build", "tools", "dtk.exe")), "elf", "disasm", obj, s],
                            capture_output=True, text=True)
@@ -1872,10 +1905,14 @@ def main():
             i = argv.index(name)
             opts[name] = int(argv[i + 1])
             del argv[i:i + 2]
-    if "--src" in argv:
-        i = argv.index("--src")
-        opts["--src"] = argv[i + 1]
-        del argv[i:i + 2]
+    for name in ("--src", "--against-version"):
+        if name in argv:
+            i = argv.index(name)
+            opts[name] = argv[i + 1]
+            del argv[i:i + 2]
+    version = opts.get("--against-version")
+    if version and "--src" not in opts:
+        sys.exit("--against-version needs --src FILE: the function as that build had it")
     flags = {a for a in argv if a in ("--no-search", "--check", "--orig-input")}
     argv = [a for a in argv if a not in flags]
     if len(argv) != 2:
@@ -1883,7 +1920,7 @@ def main():
     unit, fn = argv
     mx.ensure_compiler()
     t0 = time.time()
-    sections, ours, (rule, src, cflags), report = compile_explain(unit, fn, opts.get("--src"))
+    sections, ours, (rule, src, cflags), report = compile_explain(unit, fn, opts.get("--src"), version=version)
     if not any(title.startswith(("SCHEDULE ", "INTERFERENCE INPUT")) for title, _ in sections):
         sys.exit("the explain compiler predates the scheduler log (its report has no SCHEDULE sections): run"
                  " `tools/mwcc_explain.py --build`")
@@ -1921,7 +1958,9 @@ def main():
     if "--check" in flags:
         return 1 if bad or colour_bad else 0
 
-    orig = read_function(os.path.join(BUILD, "asm", unit + ".s"), fn)
+    orig = original_lines(unit, fn, version)
+    if version:
+        out(f"(against the {version} copy, both sides as objdump text with version_diff.py's masks)")
     if not orig:
         sys.exit(f"{fn} not found in the original asm of {unit}")
     ours_i = [l for l in ours if not re.match(r"L\d+:", l)]
@@ -2122,7 +2161,7 @@ def main():
                 labels.append("; ".join(f"line {lines[a]} " + (f"before line {lines[b]}" if b is not None else "last")
                                         for a, b in moves_from(cur, o, lines)))
             if texts:
-                res = compile_variants(unit, fn, texts, opts.get("-j", 8))
+                res = compile_variants(unit, fn, texts, opts.get("-j", 8), version)
                 for lab, r in zip(labels, res):
                     out(f"  {blk.name} {lab}: " + (f"{r[0]} wrong lines, {r[1]} with registers and stack offsets masked" if r else
                                                    "compile failed"))

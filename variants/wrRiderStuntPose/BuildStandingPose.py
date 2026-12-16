@@ -3127,7 +3127,24 @@ VARIANTS = {'track_inner': [('    s32 track;\n    s32 skeleton', '    s32 skelet
                                        '    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
                                        '    k = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
                                        '    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n'
-                                       '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * k;\n')]}
+                                       '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * k;\n')],
+ 'lean_after_oldZ': [('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n', ''),
+                     ('    dx = oldX - jetSki->position.x;\n',
+                      '    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n'
+                      '    dx = oldX - jetSki->position.x;\n')],
+ 'lean_after_dz_pelvis_yzx': [('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n', ''),
+                              ('    k = (0.9f',
+                               '    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n'
+                               '    k = (0.9f'),
+                              ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * '
+                               'jetSki->upDir.x));\n',
+                               ''),
+                              ('    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * '
+                               'jetSki->upDir.z));\n',
+                               '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * '
+                               'jetSki->upDir.z));\n'
+                               '    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * '
+                               'jetSki->upDir.x));\n')]}
 
 TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded from an earlier agent's scratch file",
  'i_first': "2026-12-04: 157/33 against the source's 152/33; seeded from an earlier agent's scratch file",
@@ -3164,7 +3181,7 @@ TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded 
  'numFrames': "2026-12-06: 86/37 against the source's 83/33",
  'void': "2026-12-06: 83/33 against the source's 83/33",
  'lean_after_k+steps': "2026-12-06: 80/28 against the source's 83/33",
- 'lean_first': "2026-12-06: 83/33 against the source's 83/33",
+ 'lean_first': "2026-12-17: 83/33 against the source's 84/28",
  'lean_decl_first': "2026-12-06: 83/33 against the source's 83/33",
  'k_lean_decl_first': "2026-12-06: 83/33 against the source's 83/33",
  'vecold_after_pelvis': "2026-12-06: 107/51 against the source's 83/33",
@@ -3344,4 +3361,6 @@ TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded 
  'lean between k steps': "2026-12-17: 80/41 against the source's 84/28",
  'pelvis y z x': "2026-12-17: 84/21 against the source's 84/28",
  'JP best order (oldY first, lean between k steps, pelvis y z x)': "2026-12-17: 121/35 against the source's 84/28",
- 'oldY first, lean between k steps': "2026-12-17: 104/51 against the source's 84/28"}
+ 'oldY first, lean between k steps': "2026-12-17: 104/51 against the source's 84/28",
+ 'lean_after_oldZ': "2026-12-17: 83/33 against the source's 84/28",
+ 'lean_after_dz_pelvis_yzx': "2026-12-17: 85/19 against the source's 84/28"}
