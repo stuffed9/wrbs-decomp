@@ -115,6 +115,13 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // best of 3000 orders); with lean inline 63/25 (but `left.x * lean`); k or lean as a parameter of a
 // scale-and-add helper or of a helper for the rest of the block, 80/34 to 93/38. On US all of these raise the masked
 // count (80/30 to 124/73, in the ledger), and lean and k keep callee-saved registers in each.
+// 2026-12-17 against JP's own asm (`mwcc_explain.py --against-version GWRJ01`): `lean = sideSlip; lean *= table`
+// keeps the side slip and lean in one register (an in-place fmuls), where JP has them in f12 and f10, so lean is one
+// product there; the second step of k becomes a later web, numbered below the common subexpressions. With the pelvis
+// block's 46 float values mapped to JP's registers by dataflow, no renumbering of our graph gives them (8 to 14 left
+// wrong, also with graph edits, for JP's spelling, the two-step k and both), so JP's graph (its first schedule)
+// differs from ours. 20000 sampled orders of the block on JP: best 59/32 with the pelvis computed y, z, x (US 84/21,
+// the same registers; kept out, no reason for that order), 68/28 at best in x, y, z order; lean keeps f26 in each.
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
