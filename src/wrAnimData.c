@@ -370,6 +370,11 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // constant where one renumbering (it after the constant) gives every register; m or d instead of v: 36, 76.
 // The t and up clamps as ternaries (UpdateJetSkiNozzleJet's shape, which would explain PAD_STACK(4)), with or
 // without the pad: 90 and worse.
+// 2026-12-17 fresh rewrite from the asm (in the ledger, "wt4 1217"): the nested spelling's IR is one tree per axis,
+// the target's load, then the 5.0f constant and the dir load, and no plain spelling gives that order: a statement
+// for the offset makes the dir load first (13), a target local makes it a later web numbered below the constant
+// (14, also as `vx += sx = ...`); an inline helper for both arms (13, 15), a scale helper (67), a Vec or a local
+// for the offset or for 5.0f (30, 20), the handlebar dir in a local (13, 16) don't either.
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     Vec toHip;
     AnimData* anim;
