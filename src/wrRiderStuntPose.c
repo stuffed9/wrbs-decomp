@@ -128,6 +128,13 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // first-run order of its instructions and any numbering of its float values still leaves lean, k, old y, old x and
 // the dot product's temporaries wrong, although JP's registers are a valid colouring of our graph: so JP's block
 // holds other values or other live ranges than ours, not our values in another order.
+// 2026-12-17 a fresh rewrite of the pelvis block from the asm (in the ledger): the height along up and the sway factor
+// as locals, a target point on the up axis as a Vec or three floats, the sink or the lean offset as Vecs, the pelvis Vec
+// moved in place from the old position, each move after its store. US 84/28 at best (the moves after each store, the
+// same code), 119/66 and worse for the others; JP 70/28 at best (k never named, scale * height at each use).
+// Two causes ruled out: the original's block from the first call to the leg solve keeps 113 instructions, over the 100
+// that the merge after colouring allows, so it was one block before colouring too; and the solve's argument loads wait
+// for the thigh stores, so the solve's spelling can't change the pelvis values' live ranges.
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
