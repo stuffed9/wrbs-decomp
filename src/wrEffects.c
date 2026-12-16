@@ -598,7 +598,7 @@ void DrawJetSkiWakes(void) {
     }
 }
 
-// TODO: 20 wrong lines (symbols masked), 0 with registers and r1 offsets masked too: the screen box registers.
+// TODO: matches, but with a print that may be a fakematch (below).
 // The particle loop's preheader hoists speed / 15, speed / 30, speed / 10, then the two divisions by 40, and
 // `.sdata2` has 10.0f before 15.0f. Code motion hoists in the order it visits the loop's blocks (see loops.md), and
 // the `if` body of the climb is visited right after its test, so the first /15 must be in a block above that test:
@@ -610,12 +610,8 @@ void DrawJetSkiWakes(void) {
 // `JetSkiHorizSpeed[i]` with `*`, `-` or `+` also match; a compare leaves code (41), `10.0f` alone pools nothing,
 // a dead store or an empty `if` is removed before pooling, and `(void)(...)` is hoisted out of the loop by the IR.
 // Without the print the `.sdata2` order is wrong (15.0f first); the source before it had the right order and 61/24.
-// The screen box block has only registers left (`p->pos.z`, `halfH` and the projected `x`, swapped pairs);
-// asm_equiv only flags dead values at calls, mwcc_explain finds no declaration, creation order or single graph
-// edit that gives them (halfH one neighbour fewer gives 8 of 10), and no mwcc_whatif reversal helps. No order of
-// `halfW`, `x`, `halfH`, `y`, `half`, `scaleX`, `scaleY`, nor of `v`, `cam`, `z`, `dot`, changes them; neither do
-// `x`, `y` not reused (371, 716), a `Vec` for the view or screen position (700+), the view sums in GXProject's
-// order, `vp` written out, `cam` not reused, `half` as f32 or s16, or `&&` split into nested `if`s.
+// The screen box scales `x` and `y` in place (`x *= scaleX;`), so the scaled value is a later web of `x`, numbered
+// with the locals: written inside the `sx` sum (`x * scaleX - half`) its registers were wrong (20 lines, 0 masked).
 // The three 4-byte slots under `corners`, `v` and `right` hold locals with no code: `scaleX` and `scaleY` (read
 // once, so propagated) fill two, `PAD_STACK` the third. `div` set in the `if` saves a copy; written before it, 122.
 // `.sdata2` puts 15.0f, 40.0f and 30.0f after the constants of the loop body, so the widening, `spread` and `grow`
@@ -776,9 +772,11 @@ void UpdateJetSkiSprayParticles(void) {
                         x = x * projXX + z * projXZ;
                         y = y * projYY + z * projYZ;
                         scaleX = halfW / -z;
-                        sx = CurWindowViewports[0].left + (halfW + (x * scaleX - half));
+                        x *= scaleX;
+                        sx = CurWindowViewports[0].left + (halfW + (x - half));
                         scaleY = halfH / z;
-                        sy = CurWindowViewports[0].top + (halfH + (y * scaleY - half));
+                        y *= scaleY;
+                        sy = CurWindowViewports[0].top + (halfH + (y - half));
                         sx2 = sx + radius;
                         sy2 = sy + radius;
                         vp = &CurWindowViewports[PlayerWindowToRender];
