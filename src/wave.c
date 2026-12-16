@@ -1571,16 +1571,9 @@ static inline void* WaveAlloc(s32 count, u32 size) {
     return OSAllocFromHeap(__OSCurrHeap, count * size);
 }
 
-// TODO: registers differ in the span loop (10 lines, 0 with registers masked): half * half, the loop counter and
-// the conversion's 0x4330 are in r28, r24 and r22, where the original has r22, r28 and r24.
-// mwcc_explain: ours hoists half * half in the IR optimizer (an @ temp); numbered as a codegen temp of the loop
-// body (after i + 1, before the 0x4330) it gives every register, and the band search finds no renumbering that
-// keeps its kind, so the original's IR optimizer left it in the loop and the backend hoisted it. No spelling found
-// for that: the loop counted with row (11), j (10), col or ring (38, 45); half written as dim / 2; a halfSq local
-// (15); an inline Square() or a CircleHalfWidth() helper for the width (10, 12); dz written out, block-scope dz and
-// w, an f64 cast or an unprototyped sqrt_800118d0 (10); WavePatchRowSpan* locals for the stores (10 to 12).
-// The 8 bytes above rings are unexplained: a `WavePatchRowSpan* span = &WavePatchRowSpans[i];` for the span
-// loop's stores keeps a 4-byte slot there with the same code, but nothing was found for the other 4.
+// TODO: the 8 bytes above rings are unexplained: a `WavePatchRowSpan* span = &WavePatchRowSpans[i];` for the
+// span loop's stores keeps a 4-byte slot there with the same code, but nothing was found for the other 4
+// (PAD_STACK(8) after the declarations puts it under rings: 2 lines).
 // The frame needs the six inline result temps of WaveAlloc and InvSqrtf under sqrtf's y at 0x28.
 void WavePatchInit(s32 player, s32 numPatches) {
     u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
@@ -1589,11 +1582,8 @@ void WavePatchInit(s32 player, s32 numPatches) {
     s32 size;
     s32 j;
     s32 i;
-    s32 half;
     s32 row;
     s32 col;
-    s32 dz;
-    s32 w;
     s32 ring;
 
     if (numPatches < 1) {
@@ -1657,10 +1647,11 @@ void WavePatchInit(s32 player, s32 numPatches) {
     }
 
     // The rows of the circular footprint, mirrored around the middle
-    half = dim / 2;
-    for (i = half - 1; i >= 0; i--) {
-        dz = half - (i + 1);
-        w = 0.5 + sqrt_800118d0(half * half - dz * dz);
+    for (i = dim / 2 - 1; i >= 0; i--) {
+        s32 half = dim / 2;
+        s32 dz = half - (i + 1);
+        s32 w = 0.5 + sqrt_800118d0(half * half - dz * dz);
+
         WavePatchRowSpans[i].start = WavePatchRowSpans[dim - 1 - i].start = half - w;
         WavePatchRowSpans[i].width = WavePatchRowSpans[dim - 1 - i].width = w * 2;
     }
