@@ -1174,6 +1174,12 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 // (216/143), spread as a ternary (233/86); no change: the four f32 locals in any order, the 0.6f term first.
 // --bands on this source: 77 values wrong, the best renumbering within the bands leaves 49 (many codegen temps of
 // the widening move), so the graph or the kinds differ, not just the declaration order.
+// 2026-12-17: tried (ledger): spread and the copies in an inline helper taking (verts, i, j) (124/2, 160/0 with x0
+// last), the copies alone in one taking spread (no change), spread from an inline returning it (233/86), spread
+// declared first, last or in the segment loop (no change, or 138); the nine sums by component (235/99).
+// Nine f32 copies: of 4 declaration orders x 5 places among speed/spread/push/alpha x 22 copy orders the best is
+// 97/7; a hill climb over both orders reaches 71/0 (and 78/2 in the inline), with orders no one writes, and
+// stalls there: no natural order of these kinds is near, so the original's code likely has another shape.
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
 // back along the tube with its velocity, and a new segment starts at the nozzle.
 void UpdateJetSkiNozzleJet(void) {
