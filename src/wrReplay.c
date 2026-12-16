@@ -1536,8 +1536,9 @@ void UpdateCameraMode12(void) {
 // and found the same helper. The helper with u matches; rejected by the user (2026-12-08). (The @N labels can't
 // decide it: they were imported from our object, see compiler-facts.md.) `next = t; next += step;` removes next's
 // fmr (180); rejected by the user (2026-12-08). A hand-written cur with the mixed weights gives 17 (5 masked).
-// TODO (2026-12-10): the frame matches only with an inlined call (a ctrl parameter and dead b2, b3 keep slots), so
-// cur (or pos) went through an inline function. Operand order can't split the trees: the IR compares them operand
+// TODO (2026-12-10): the frame needs named b2, b3 (dead once CSE'd, they keep slots) and ctrl, but not an inline:
+// the hand-written cur in this function, with those as locals, has the original's 0x130. Operand order can't split
+// the trees: the IR compares them operand
 // by operand, but the parser already puts the cheaper operand first in both copies. Also not it (in the ledger): a
 // (t, u) helper with u in every weight, passed u, a copy of it, or u set after fov or pos (135, 23 masked: cur
 // then computes u*u again); GetCubicBezier with a local u and pos before fov, so that its u is the CSE def (117 at
@@ -1549,6 +1550,13 @@ void UpdateCameraMode12(void) {
 // Nothing added since 2026-12-10 (dead prints, memorder.py) acts on the IR CSE's trees.
 // 2026-12-17: the ledger replayed in pairs on today's source finds nothing new: 0 only with the rejected
 // helper and next spellings, 17/5 with the hand-written cur's mixed weights, 135/23 otherwise.
+// 2026-12-17 (later): neither IR pass can share part of two evaluations that each read 1 - s one way. Pass 0
+// shares a tree only with the same leaves, so two uniform bodies share every u tree or none; pass 1 merges
+// nothing that reads a pass-0 temp (a melee-style body with a local u for cur alone: before pass 1's CSE its
+// trees equal pos's, all on the temp of 1 - s, and none is merged, 135/23), and b2 holds the 3*s temp, so b2's
+// share is from pass 0. So one evaluation reads two things for 1 - s inside b0's own statement, an expression in
+// u*u and a cheap variable (u or a local) outside it: a single-use temp there (an inline returning 1 - t) gives the
+// original's CSE, but its float ETYPCON costs more than u, which swaps b0's operands, and adds 8 bytes (54).
 void UpdateCameraMode13(void) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Mtx rot;

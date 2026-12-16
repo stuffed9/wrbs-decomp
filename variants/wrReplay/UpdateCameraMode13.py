@@ -2250,7 +2250,73 @@ VARIANTS = {'swap prev cur': [('        GetCubicBezier(CurrentShots[PlayerWindow
                                  '        }\n'
                                  '        next = CosSmoothstep(next);\n'
                                  '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
-                                 '&CurrentShots[PlayerWindowToRender].lookAt, next);\n')]}
+                                 '&CurrentShots[PlayerWindowToRender].lookAt, next);\n')],
+ 'local-u helper (melee style) for cur': [('void UpdateCameraMode13(void) {\n',
+                                           'static void GetCubicBezierL(Vec* ctrl, Vec* out, f32 t) {\n'
+                                           '    f32 u = 1.0f - t;\n'
+                                           '    f32 b0 = u * u * u;\n'
+                                           '    f32 b1 = 3.0f * t * u * u;\n'
+                                           '    f32 b2 = 3.0f * t * t * u;\n'
+                                           '    f32 b3 = t * t * t;\n'
+                                           '\n'
+                                           '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * '
+                                           'ctrl[3].x;\n'
+                                           '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * '
+                                           'ctrl[3].y;\n'
+                                           '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * '
+                                           'ctrl[3].z;\n'
+                                           '}\n'
+                                           '\n'
+                                           'void UpdateCameraMode13(void) {\n'),
+                                          ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                           '&cur, s);\n',
+                                           '        GetCubicBezierL(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                           '&cur, s);\n')],
+ 'local-u helper (melee style) for pos': [('void UpdateCameraMode13(void) {\n',
+                                           'static void GetCubicBezierL(Vec* ctrl, Vec* out, f32 t) {\n'
+                                           '    f32 u = 1.0f - t;\n'
+                                           '    f32 b0 = u * u * u;\n'
+                                           '    f32 b1 = 3.0f * t * u * u;\n'
+                                           '    f32 b2 = 3.0f * t * t * u;\n'
+                                           '    f32 b3 = t * t * t;\n'
+                                           '\n'
+                                           '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * '
+                                           'ctrl[3].x;\n'
+                                           '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * '
+                                           'ctrl[3].y;\n'
+                                           '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * '
+                                           'ctrl[3].z;\n'
+                                           '}\n'
+                                           '\n'
+                                           'void UpdateCameraMode13(void) {\n'),
+                                          ('    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                           '&CurrentShots[PlayerWindowToRender].pos, s);\n',
+                                           '    GetCubicBezierL(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                           '&CurrentShots[PlayerWindowToRender].pos, s);\n')],
+ 'OneMinus inline at b0.3 and b1.1 for cur': [('void UpdateCameraMode13(void) {\n',
+                                               'static inline f32 OneMinus(f32 x) {\n'
+                                               '    return 1.0f - x;\n'
+                                               '}\n'
+                                               '\n'
+                                               'static void GetCubicBezierW(Vec* ctrl, Vec* out, f32 t) {\n'
+                                               '    f32 b0 = (1.0f - t) * (1.0f - t) * OneMinus(t);\n'
+                                               '    f32 b1 = 3.0f * t * OneMinus(t) * (1.0f - t);\n'
+                                               '    f32 b2 = 3.0f * t * t * (1.0f - t);\n'
+                                               '    f32 b3 = t * t * t;\n'
+                                               '\n'
+                                               '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * '
+                                               'ctrl[3].x;\n'
+                                               '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * '
+                                               'ctrl[3].y;\n'
+                                               '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * '
+                                               'ctrl[3].z;\n'
+                                               '}\n'
+                                               '\n'
+                                               'void UpdateCameraMode13(void) {\n'),
+                                              ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                               '&cur, s);\n',
+                                               '        GetCubicBezierW(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                               '&cur, s);\n')]}
 
 TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seeded from an earlier agent's scratch file",
  'cur CosSmoothstep(t)': "2026-12-04: 231/138 against the source's 183/44; seeded from an earlier agent's scratch file",
@@ -2280,7 +2346,8 @@ TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seede
  'u before pos, fov first': "2026-12-05: 183/49 against the source's 183/44",
  'next in t': "2026-12-05: 184/44 against the source's 183/44",
  'next in t +=': "2026-12-05: 184/44 against the source's 183/44",
- 'local u all': "2026-12-10: 125/45 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, uu, tt, declared then assigned: best 125 (u local), none better",
+ 'local u all': "2026-12-10: 125/45 against the source's 183/44; GetCubicBezier bodies with locals u, t3 = 3t, uu, tt, "
+                'declared then assigned: best 125 (u local), none better',
  'local u all, decl first': "2026-12-05: 125/45 against the source's 183/44",
  'u2 t2': "2026-12-05: 236/80 against the source's 183/44",
  'param u reassigned': "2026-12-05: 202/70 against the source's 183/44",
@@ -2440,4 +2507,13 @@ TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seede
  'clamp helper tern, inline expr': "2026-12-10: 204/55 against the source's 183/44",
  'clamp helper if, next': "2026-12-10: 183/44 against the source's 183/44",
  'smooth next helper': "2026-12-10: 180/48 against the source's 183/44",
- 'next = CosSmoothstep(next)': "2026-12-10: 183/44 against the source's 183/44"}
+ 'next = CosSmoothstep(next)': "2026-12-10: 183/44 against the source's 183/44",
+ 'local-u helper (melee style) for cur': "2026-12-17: 135/23 against the source's 183/44; 2026-12-17: melee-style "
+                                         'GetCubicBezier body (local u) for one call: pass 0 shares only the s terms; '
+                                         "pass 1 merges nothing although cur's trees then equal pos's",
+ 'local-u helper (melee style) for pos': "2026-12-17: 135/23 against the source's 183/44; 2026-12-17: melee-style "
+                                         'GetCubicBezier body (local u) for one call: pass 0 shares only the s terms; '
+                                         "pass 1 merges nothing although cur's trees then equal pos's",
+ 'OneMinus inline at b0.3 and b1.1 for cur': "2026-12-17: 54/30 against the source's 183/44; 2026-12-17: single-use "
+                                             "inline return at the two positions: the original's CSE, but frame +8 and "
+                                             "b0's operands swapped (the ETYPCON wrapper costs more than u); fakematch"}
