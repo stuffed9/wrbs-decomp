@@ -5353,7 +5353,4968 @@ VARIANTS = {'dist0': [('    if (anim >= 26) {\n', '    dist = 0.0f;\n    if (ani
  'dx k dz dy': [('    f32 dx;\n    f32 k;\n    f32 dy;\n    f32 dz;\n    f32 lean;\n',
                  '    f32 dx;\n    f32 k;\n    f32 dz;\n    f32 dy;\n    f32 lean;\n')],
  'dx dz k dy': [('    f32 dx;\n    f32 k;\n    f32 dy;\n    f32 dz;\n    f32 lean;\n',
-                 '    f32 dx;\n    f32 dz;\n    f32 k;\n    f32 dy;\n    f32 lean;\n')]}
+                 '    f32 dx;\n    f32 dz;\n    f32 k;\n    f32 dy;\n    f32 lean;\n')],
+ 'JSHA S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                         '    AnimData* animData;\n')],
+ 'JSHA S via jetSki': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n')],
+ 'JSAH S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    AnimData* animData;\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n')],
+ 'JSAH S via jetSki': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n')],
+ 'JHSA S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    AnimData* animData;\n')],
+ 'JHSA S via jetSki': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    AnimData* animData;\n')],
+ 'JHAS S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                         '    AnimData* animData;\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')],
+ 'JHAS S via jetSki': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ 'JASH S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    AnimData* animData;\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n')],
+ 'JASH S via jetSki': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n')],
+ 'JAHS S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    AnimData* animData;\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')],
+ 'JAHS S via jetSki': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ 'SJHA S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                         '    AnimData* animData;\n')],
+ 'SJAH S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    AnimData* animData;\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n')],
+ 'SHJA S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    AnimData* animData;\n')],
+ 'SAJH S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    AnimData* animData;\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n')],
+ 'HJSA S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    AnimData* animData;\n')],
+ 'HJSA S via jetSki': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    AnimData* animData;\n')],
+ 'HSJA S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    AnimData* animData;\n')],
+ 'HASJ S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                         '    AnimData* animData;\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n')],
+ 'AJSH S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    AnimData* animData;\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n')],
+ 'AJSH S via jetSki': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n')],
+ 'ASJH S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    AnimData* animData;\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n')],
+ 'ASHJ S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    AnimData* animData;\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n')],
+ 'AHSJ S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                        ('    AnimData* animData;\n', ''),
+                        ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                         '    AnimData* animData;\n'
+                         '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    JetSki* jetSki = &JetSkis[playerId];\n')],
+ 'S stmt via jetSki before check': [('    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                     '    s32 skeleton;\n'),
+                                    ('    if (anim >= 26) {\n',
+                                     '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'S stmt via JetSkis before check': [('    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                      '    s32 skeleton;\n'),
+                                     ('    if (anim >= 26) {\n',
+                                      '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                      '    if (anim >= 26) {\n')],
+ 'S J stmts via jetSki before check': [('    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                        '    s32 skeleton;\n'),
+                                       ('    JetSki* jetSki = &JetSkis[playerId];\n', '    JetSki* jetSki;\n'),
+                                       ('    if (anim >= 26) {\n',
+                                        '    jetSki = &JetSkis[playerId];\n'
+                                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                                        '    if (anim >= 26) {\n')],
+ 'S stmt via jetSki after check': [('    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                    '    s32 skeleton;\n'),
+                                   ('    if (anim >= 26) {\n'
+                                    '        return -1;\n'
+                                    '    }\n'
+                                    '    animData = RiderAnimSets[skeleton][anim];\n',
+                                    '    if (anim >= 26) {\n'
+                                    '        return -1;\n'
+                                    '    }\n'
+                                    '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                                    '    animData = RiderAnimSets[skeleton][anim];\n')],
+ 'no skeleton, animData via jetSki': [('    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n', ''),
+                                      ('RiderAnimSets[skeleton][anim]',
+                                       'RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][anim]')],
+ 'S J stmts, J after check': [('    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                               '    s32 skeleton;\n'),
+                              ('    JetSki* jetSki = &JetSkis[playerId];\n', '    JetSki* jetSki;\n'),
+                              ('    if (anim >= 26) {\n', '    jetSki = &JetSkis[playerId];\n    if (anim >= 26) {\n'),
+                              ('    if (anim >= 26) {\n'
+                               '        return -1;\n'
+                               '    }\n'
+                               '    animData = RiderAnimSets[skeleton][anim];\n',
+                               '    if (anim >= 26) {\n'
+                               '        return -1;\n'
+                               '    }\n'
+                               '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                               '    animData = RiderAnimSets[skeleton][anim];\n')],
+ 'up left k only': [('    f32 dz;\n', '    f32 dz;\n    f32 upX;\n    f32 upY;\n    f32 upZ;\n'),
+                    ('    DEBUG_PRINT("off %f %f %f\\n", (f64)offX, (f64)offY, (f64)offZ);\n'
+                     '    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz '
+                     '* jetSki->upDir.z);\n',
+                     '    DEBUG_PRINT("off %f %f %f\\n", (f64)offX, (f64)offY, (f64)offZ);\n'
+                     '    upX = jetSki->upDir.x;\n'
+                     '    upY = jetSki->upDir.y;\n'
+                     '    upZ = jetSki->upDir.z;\n'
+                     '    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * upX + dy * upY + dz * upZ);\n')],
+ 'up left k only declK': [('    f32 k;\n', '    f32 k;\n    f32 upX;\n    f32 upY;\n    f32 upZ;\n'),
+                          ('    DEBUG_PRINT("off %f %f %f\\n", (f64)offX, (f64)offY, (f64)offZ);\n'
+                           '    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y '
+                           '+ dz * jetSki->upDir.z);\n',
+                           '    DEBUG_PRINT("off %f %f %f\\n", (f64)offX, (f64)offY, (f64)offZ);\n'
+                           '    upX = jetSki->upDir.x;\n'
+                           '    upY = jetSki->upDir.y;\n'
+                           '    upZ = jetSki->upDir.z;\n'
+                           '    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * upX + dy * upY + dz * upZ);\n')],
+ 'ShAJ S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'ShAJ S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'ShAJ S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ShAJ S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SHAj S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SHAj S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'SHAj S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SHAj S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ShAj S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'ShAj S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'ShAj S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ShAj S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SHJA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'SHJA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ShJA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'ShJA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'ShJA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ShJA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SHjA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SHjA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'SHjA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SHjA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ShjA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'ShjA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'ShjA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ShjA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SAHJ S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'SAHJ S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SAhJ S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SAhJ S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SAhJ S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SAhJ S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SAHj S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SAHj S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'SAHj S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SAHj S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SAhj S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SAhj S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'SAhj S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SAhj S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SAJH S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'SAJH S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SAJh S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SAJh S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SAJh S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SAJh S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SAjH S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SAjH S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'SAjH S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SAjH S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SAjh S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SAjh S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'SAjh S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SAjh S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SJHA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'SJHA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SJhA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SJhA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SJhA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SJhA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SjHA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SjHA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'SjHA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SjHA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SjhA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SjhA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'SjhA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SjhA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SJAH S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'SJAH S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SJAh S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SJAh S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SJAh S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SJAh S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SjAH S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SjAH S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'SjAH S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SjAH S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SjAh S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'SjAh S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'SjAh S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'SjAh S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hSAJ S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hSAJ S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hSAJ S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hSAJ S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HSAj S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'HSAj S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hSAj S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hSAj S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'hSAj S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hSAj S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HSJA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'HSJA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hSJA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hSJA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hSJA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hSJA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HSjA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'HSjA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'HSjA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HSjA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hSjA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hSjA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'hSjA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hSjA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HASJ S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'HASJ S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hASJ S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hASJ S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hASJ S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hASJ S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HASj S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'HASj S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'HASj S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HASj S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hASj S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hASj S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'hASj S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hASj S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HAJS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'HAJS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hAJS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hAJS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hAJS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hAJS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HAjS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'HAjS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'HAjS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HAjS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hAjS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hAjS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'hAjS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hAjS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HJSA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'HJSA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hJSA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hJSA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hJSA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hJSA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HjSA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'HjSA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'HjSA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HjSA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hjSA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hjSA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'hjSA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hjSA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HJAS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'HJAS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hJAS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hJAS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hJAS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hJAS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HjAS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'HjAS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'HjAS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'HjAS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hjAS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'hjAS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'hjAS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'hjAS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ASHJ S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'ASHJ S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AShJ S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AShJ S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AShJ S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AShJ S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ASHj S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'ASHj S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'ASHj S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ASHj S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AShj S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AShj S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'AShj S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AShj S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ASJH S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'ASJH S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ASJh S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'ASJh S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'ASJh S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ASJh S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ASjH S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'ASjH S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'ASjH S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ASjH S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ASjh S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'ASjh S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'ASjh S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'ASjh S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AHSJ S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'AHSJ S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AhSJ S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AhSJ S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AhSJ S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AhSJ S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AHSj S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AHSj S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'AHSj S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AHSj S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AhSj S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AhSj S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    JetSki* jetSki;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'AhSj S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AhSj S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    JetSki* jetSki;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AHJS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'AHJS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AhJS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AhJS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AhJS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AhJS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AHjS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AHjS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'AHjS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AHjS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AhjS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AhjS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'AhjS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AhjS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AJSH S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'AJSH S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AJSh S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AJSh S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AJSh S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AJSh S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AjSH S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AjSH S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'AjSH S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AjSH S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AjSh S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AjSh S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'AjSh S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AjSh S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AJHS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'AJHS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AJhS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AJhS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AJhS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AJhS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AjHS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AjHS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'AjHS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AjHS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AjhS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'AjhS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    AnimData* animData;\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'AjhS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'AjhS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JSHA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'JSHA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JShA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'JShA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'JShA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JShA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jSHA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'jSHA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'jSHA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jSHA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jShA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'jShA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'jShA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jShA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JSAH S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'JSAH S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JSAh S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'JSAh S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'JSAh S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JSAh S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jSAH S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'jSAH S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'jSAH S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jSAH S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jSAh S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'jSAh S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'jSAh S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jSAh S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JHSA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'JHSA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JhSA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'JhSA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'JhSA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JhSA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jHSA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'jHSA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'jHSA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jHSA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jhSA S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'jhSA S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'
+                        '    AnimData* animData;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'jhSA S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jhSA S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'
+                                  '    AnimData* animData;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JHAS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'JHAS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JhAS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'JhAS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'JhAS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JhAS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jHAS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'jHAS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'jHAS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jHAS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jhAS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'jhAS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'jhAS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jhAS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JASH S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'JASH S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JASh S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'JASh S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'JASh S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JASh S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jASH S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'jASH S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'jASH S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jASH S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jASh S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'jASh S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    s32 skeleton;\n'
+                        '    PoseSlot* handstand;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'jASh S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jASh S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    s32 skeleton;\n'
+                                  '    PoseSlot* handstand;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JAHS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n    if (anim >= 26) {\n')],
+ 'JAHS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JAhS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'JAhS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    if (anim >= 26) {\n')],
+ 'JAhS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'JAhS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jAHS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'jAHS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'jAHS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jAHS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jAhS S=jetSki-> a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    if (anim >= 26) {\n')],
+ 'jAhS S=jetSki-> b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                       ('    AnimData* animData;\n', ''),
+                       ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki = &JetSkis[playerId];\n'
+                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                        's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                        '    JetSki* jetSki;\n'
+                        '    AnimData* animData;\n'
+                        '    PoseSlot* handstand;\n'
+                        '    s32 skeleton;\n'),
+                       ('    if (anim >= 26) {\n',
+                        '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                        '    handstand = &HandstandPoseSlot;\n'
+                        '    jetSki = &JetSkis[playerId];\n'
+                        '    if (anim >= 26) {\n')],
+ 'jAhS S=JetSkis[playerId]. a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    if (anim >= 26) {\n')],
+ 'jAhS S=JetSkis[playerId]. b': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                 ('    AnimData* animData;\n', ''),
+                                 ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                  '    JetSki* jetSki;\n'
+                                  '    AnimData* animData;\n'
+                                  '    PoseSlot* handstand;\n'
+                                  '    s32 skeleton;\n'),
+                                 ('    if (anim >= 26) {\n',
+                                  '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                  '    handstand = &HandstandPoseSlot;\n'
+                                  '    jetSki = &JetSkis[playerId];\n'
+                                  '    if (anim >= 26) {\n')]}
 
 TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seeded from an earlier agent's scratch file",
  'jetSki last': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's scratch file",
@@ -5800,4 +10761,367 @@ TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seed
  'k after lean': "2026-12-16: 126/0 against the source's 102/0; 2026-12-16 wt5: k declaration",
  'dy dx k dz': "2026-12-16: 123/0 against the source's 102/0; 2026-12-16 wt5: k declaration",
  'dx k dz dy': "2026-12-16: 136/0 against the source's 102/0; 2026-12-16 wt5: k declaration",
- 'dx dz k dy': "2026-12-16: 142/0 against the source's 102/0; 2026-12-16 wt5: k declaration"}
+ 'dx dz k dy': "2026-12-16: 142/0 against the source's 102/0; 2026-12-16 wt5: k declaration",
+ 'JSHA S via JetSkis': "2026-12-16: 72/0 against the source's 72/0",
+ 'JSHA S via jetSki': "2026-12-16: 75/5 against the source's 72/0",
+ 'JSAH S via JetSkis': "2026-12-16: 221/0 against the source's 72/0",
+ 'JSAH S via jetSki': "2026-12-16: 224/5 against the source's 72/0",
+ 'JHSA S via JetSkis': "2026-12-16: 72/0 against the source's 72/0",
+ 'JHSA S via jetSki': "2026-12-16: 75/5 against the source's 72/0",
+ 'JHAS S via JetSkis': "2026-12-16: 92/0 against the source's 72/0",
+ 'JHAS S via jetSki': "2026-12-16: 95/5 against the source's 72/0",
+ 'JASH S via JetSkis': "2026-12-16: 231/0 against the source's 72/0",
+ 'JASH S via jetSki': "2026-12-16: 234/5 against the source's 72/0",
+ 'JAHS S via JetSkis': "2026-12-16: 92/0 against the source's 72/0",
+ 'JAHS S via jetSki': "2026-12-16: 95/5 against the source's 72/0",
+ 'SJHA S via JetSkis': "2026-12-16: 88/9 against the source's 72/0",
+ 'SJAH S via JetSkis': "2026-12-16: 243/9 against the source's 72/0",
+ 'SHJA S via JetSkis': "2026-12-16: 83/9 against the source's 72/0",
+ 'SAJH S via JetSkis': "2026-12-16: 179/9 against the source's 72/0",
+ 'HJSA S via JetSkis': "2026-12-16: 67/0 against the source's 72/0",
+ 'HJSA S via jetSki': "2026-12-16: 70/5 against the source's 72/0",
+ 'HSJA S via JetSkis': "2026-12-16: 83/9 against the source's 72/0",
+ 'HASJ S via JetSkis': "2026-12-16: 48/9 against the source's 72/0",
+ 'AJSH S via JetSkis': "2026-12-16: 231/0 against the source's 72/0",
+ 'AJSH S via jetSki': "2026-12-16: 234/5 against the source's 72/0",
+ 'ASJH S via JetSkis': "2026-12-16: 198/9 against the source's 72/0",
+ 'ASHJ S via JetSkis': "2026-12-16: 53/9 against the source's 72/0",
+ 'AHSJ S via JetSkis': "2026-12-16: 48/9 against the source's 72/0",
+ 'S stmt via jetSki before check': "2026-12-16: 250/17 against the source's 72/0",
+ 'S stmt via JetSkis before check': "2026-12-16: 92/27 against the source's 72/0",
+ 'S J stmts via jetSki before check': "2026-12-16: 274/29 against the source's 72/0",
+ 'S stmt via jetSki after check': "2026-12-16: 113/29 against the source's 72/0",
+ 'no skeleton, animData via jetSki': "2026-12-16: did not compile against the source's 72/0",
+ 'S J stmts, J after check': "2026-12-16: 141/29 against the source's 72/0",
+ 'up left k only': "2026-12-16: 142/55 against the source's 72/0",
+ 'up left k only declK': "2026-12-16: 142/55 against the source's 72/0",
+ 'ShAJ S=jetSki-> a': "2026-12-16: 38/17 against the source's 72/0",
+ 'ShAJ S=jetSki-> b': "2026-12-16: 38/17 against the source's 72/0",
+ 'ShAJ S=JetSkis[playerId]. a': "2026-12-16: 23/27 against the source's 72/0",
+ 'ShAJ S=JetSkis[playerId]. b': "2026-12-16: 23/27 against the source's 72/0",
+ 'SHAj S=jetSki-> a': "2026-12-16: 50/29 against the source's 72/0",
+ 'SHAj S=jetSki-> b': "2026-12-16: 98/29 against the source's 72/0",
+ 'SHAj S=JetSkis[playerId]. a': "2026-12-16: 33/20 against the source's 72/0",
+ 'SHAj S=JetSkis[playerId]. b': "2026-12-16: 44/21 against the source's 72/0",
+ 'ShAj S=jetSki-> a': "2026-12-16: 50/29 against the source's 72/0",
+ 'ShAj S=jetSki-> b': "2026-12-16: 98/29 against the source's 72/0",
+ 'ShAj S=JetSkis[playerId]. a': "2026-12-16: 33/20 against the source's 72/0",
+ 'ShAj S=JetSkis[playerId]. b': "2026-12-16: 44/21 against the source's 72/0",
+ 'SHJA S=jetSki-> a': "2026-12-16: 103/17 against the source's 72/0",
+ 'SHJA S=JetSkis[playerId]. a': "2026-12-16: 88/27 against the source's 72/0",
+ 'ShJA S=jetSki-> a': "2026-12-16: 103/17 against the source's 72/0",
+ 'ShJA S=jetSki-> b': "2026-12-16: 103/17 against the source's 72/0",
+ 'ShJA S=JetSkis[playerId]. a': "2026-12-16: 88/27 against the source's 72/0",
+ 'ShJA S=JetSkis[playerId]. b': "2026-12-16: 88/27 against the source's 72/0",
+ 'SHjA S=jetSki-> a': "2026-12-16: 115/29 against the source's 72/0",
+ 'SHjA S=jetSki-> b': "2026-12-16: 124/29 against the source's 72/0",
+ 'SHjA S=JetSkis[playerId]. a': "2026-12-16: 98/20 against the source's 72/0",
+ 'SHjA S=JetSkis[playerId]. b': "2026-12-16: 109/21 against the source's 72/0",
+ 'ShjA S=jetSki-> a': "2026-12-16: 115/29 against the source's 72/0",
+ 'ShjA S=jetSki-> b': "2026-12-16: 124/29 against the source's 72/0",
+ 'ShjA S=JetSkis[playerId]. a': "2026-12-16: 98/20 against the source's 72/0",
+ 'ShjA S=JetSkis[playerId]. b': "2026-12-16: 109/21 against the source's 72/0",
+ 'SAHJ S=jetSki-> a': "2026-12-16: 186/17 against the source's 72/0",
+ 'SAHJ S=JetSkis[playerId]. a': "2026-12-16: 37/27 against the source's 72/0",
+ 'SAhJ S=jetSki-> a': "2026-12-16: 186/17 against the source's 72/0",
+ 'SAhJ S=jetSki-> b': "2026-12-16: 186/17 against the source's 72/0",
+ 'SAhJ S=JetSkis[playerId]. a': "2026-12-16: 37/27 against the source's 72/0",
+ 'SAhJ S=JetSkis[playerId]. b': "2026-12-16: 37/27 against the source's 72/0",
+ 'SAHj S=jetSki-> a': "2026-12-16: 210/29 against the source's 72/0",
+ 'SAHj S=jetSki-> b': "2026-12-16: 112/29 against the source's 72/0",
+ 'SAHj S=JetSkis[playerId]. a': "2026-12-16: 48/20 against the source's 72/0",
+ 'SAHj S=JetSkis[playerId]. b': "2026-12-16: 59/21 against the source's 72/0",
+ 'SAhj S=jetSki-> a': "2026-12-16: 210/29 against the source's 72/0",
+ 'SAhj S=jetSki-> b': "2026-12-16: 112/29 against the source's 72/0",
+ 'SAhj S=JetSkis[playerId]. a': "2026-12-16: 48/20 against the source's 72/0",
+ 'SAhj S=JetSkis[playerId]. b': "2026-12-16: 59/21 against the source's 72/0",
+ 'SAJH S=jetSki-> a': "2026-12-16: 186/17 against the source's 72/0",
+ 'SAJH S=JetSkis[playerId]. a': "2026-12-16: 175/27 against the source's 72/0",
+ 'SAJh S=jetSki-> a': "2026-12-16: 186/17 against the source's 72/0",
+ 'SAJh S=jetSki-> b': "2026-12-16: 186/17 against the source's 72/0",
+ 'SAJh S=JetSkis[playerId]. a': "2026-12-16: 175/27 against the source's 72/0",
+ 'SAJh S=JetSkis[playerId]. b': "2026-12-16: 175/27 against the source's 72/0",
+ 'SAjH S=jetSki-> a': "2026-12-16: 210/29 against the source's 72/0",
+ 'SAjH S=jetSki-> b': "2026-12-16: 250/29 against the source's 72/0",
+ 'SAjH S=JetSkis[playerId]. a': "2026-12-16: 187/20 against the source's 72/0",
+ 'SAjH S=JetSkis[playerId]. b': "2026-12-16: 198/21 against the source's 72/0",
+ 'SAjh S=jetSki-> a': "2026-12-16: 210/29 against the source's 72/0",
+ 'SAjh S=jetSki-> b': "2026-12-16: 250/29 against the source's 72/0",
+ 'SAjh S=JetSkis[playerId]. a': "2026-12-16: 187/20 against the source's 72/0",
+ 'SAjh S=JetSkis[playerId]. b': "2026-12-16: 198/21 against the source's 72/0",
+ 'SJHA S=jetSki-> a': "2026-12-16: 250/17 against the source's 72/0",
+ 'SJHA S=JetSkis[playerId]. a': "2026-12-16: 92/27 against the source's 72/0",
+ 'SJhA S=jetSki-> a': "2026-12-16: 250/17 against the source's 72/0",
+ 'SJhA S=jetSki-> b': "2026-12-16: 250/17 against the source's 72/0",
+ 'SJhA S=JetSkis[playerId]. a': "2026-12-16: 92/27 against the source's 72/0",
+ 'SJhA S=JetSkis[playerId]. b': "2026-12-16: 92/27 against the source's 72/0",
+ 'SjHA S=jetSki-> a': "2026-12-16: 274/29 against the source's 72/0",
+ 'SjHA S=jetSki-> b': "2026-12-16: 129/29 against the source's 72/0",
+ 'SjHA S=JetSkis[playerId]. a': "2026-12-16: 103/20 against the source's 72/0",
+ 'SjHA S=JetSkis[playerId]. b': "2026-12-16: 114/21 against the source's 72/0",
+ 'SjhA S=jetSki-> a': "2026-12-16: 274/29 against the source's 72/0",
+ 'SjhA S=jetSki-> b': "2026-12-16: 129/29 against the source's 72/0",
+ 'SjhA S=JetSkis[playerId]. a': "2026-12-16: 103/20 against the source's 72/0",
+ 'SjhA S=JetSkis[playerId]. b': "2026-12-16: 114/21 against the source's 72/0",
+ 'SJAH S=jetSki-> a': "2026-12-16: 250/17 against the source's 72/0",
+ 'SJAH S=JetSkis[playerId]. a': "2026-12-16: 239/27 against the source's 72/0",
+ 'SJAh S=jetSki-> a': "2026-12-16: 250/17 against the source's 72/0",
+ 'SJAh S=jetSki-> b': "2026-12-16: 250/17 against the source's 72/0",
+ 'SJAh S=JetSkis[playerId]. a': "2026-12-16: 239/27 against the source's 72/0",
+ 'SJAh S=JetSkis[playerId]. b': "2026-12-16: 239/27 against the source's 72/0",
+ 'SjAH S=jetSki-> a': "2026-12-16: 274/29 against the source's 72/0",
+ 'SjAH S=jetSki-> b': "2026-12-16: 282/29 against the source's 72/0",
+ 'SjAH S=JetSkis[playerId]. a': "2026-12-16: 251/20 against the source's 72/0",
+ 'SjAH S=JetSkis[playerId]. b': "2026-12-16: 262/21 against the source's 72/0",
+ 'SjAh S=jetSki-> a': "2026-12-16: 274/29 against the source's 72/0",
+ 'SjAh S=jetSki-> b': "2026-12-16: 282/29 against the source's 72/0",
+ 'SjAh S=JetSkis[playerId]. a': "2026-12-16: 251/20 against the source's 72/0",
+ 'SjAh S=JetSkis[playerId]. b': "2026-12-16: 262/21 against the source's 72/0",
+ 'hSAJ S=jetSki-> a': "2026-12-16: 38/17 against the source's 72/0",
+ 'hSAJ S=jetSki-> b': "2026-12-16: 38/17 against the source's 72/0",
+ 'hSAJ S=JetSkis[playerId]. a': "2026-12-16: 23/27 against the source's 72/0",
+ 'hSAJ S=JetSkis[playerId]. b': "2026-12-16: 23/27 against the source's 72/0",
+ 'HSAj S=jetSki-> b': "2026-12-16: 98/29 against the source's 72/0",
+ 'HSAj S=JetSkis[playerId]. b': "2026-12-16: 44/21 against the source's 72/0",
+ 'hSAj S=jetSki-> a': "2026-12-16: 50/29 against the source's 72/0",
+ 'hSAj S=jetSki-> b': "2026-12-16: 98/29 against the source's 72/0",
+ 'hSAj S=JetSkis[playerId]. a': "2026-12-16: 33/20 against the source's 72/0",
+ 'hSAj S=JetSkis[playerId]. b': "2026-12-16: 44/21 against the source's 72/0",
+ 'HSJA S=jetSki-> a': "2026-12-16: 103/17 against the source's 72/0",
+ 'HSJA S=JetSkis[playerId]. a': "2026-12-16: 88/27 against the source's 72/0",
+ 'hSJA S=jetSki-> a': "2026-12-16: 103/17 against the source's 72/0",
+ 'hSJA S=jetSki-> b': "2026-12-16: 103/17 against the source's 72/0",
+ 'hSJA S=JetSkis[playerId]. a': "2026-12-16: 88/27 against the source's 72/0",
+ 'hSJA S=JetSkis[playerId]. b': "2026-12-16: 88/27 against the source's 72/0",
+ 'HSjA S=jetSki-> a': "2026-12-16: 115/29 against the source's 72/0",
+ 'HSjA S=jetSki-> b': "2026-12-16: 124/29 against the source's 72/0",
+ 'HSjA S=JetSkis[playerId]. a': "2026-12-16: 98/20 against the source's 72/0",
+ 'HSjA S=JetSkis[playerId]. b': "2026-12-16: 109/21 against the source's 72/0",
+ 'hSjA S=jetSki-> a': "2026-12-16: 115/29 against the source's 72/0",
+ 'hSjA S=jetSki-> b': "2026-12-16: 124/29 against the source's 72/0",
+ 'hSjA S=JetSkis[playerId]. a': "2026-12-16: 98/20 against the source's 72/0",
+ 'hSjA S=JetSkis[playerId]. b': "2026-12-16: 109/21 against the source's 72/0",
+ 'HASJ S=jetSki-> a': "2026-12-16: 68/17 against the source's 72/0",
+ 'HASJ S=JetSkis[playerId]. a': "2026-12-16: 53/27 against the source's 72/0",
+ 'hASJ S=jetSki-> a': "2026-12-16: 68/17 against the source's 72/0",
+ 'hASJ S=jetSki-> b': "2026-12-16: 68/17 against the source's 72/0",
+ 'hASJ S=JetSkis[playerId]. a': "2026-12-16: 53/27 against the source's 72/0",
+ 'hASJ S=JetSkis[playerId]. b': "2026-12-16: 53/27 against the source's 72/0",
+ 'HASj S=jetSki-> a': "2026-12-16: 80/29 against the source's 72/0",
+ 'HASj S=jetSki-> b': "2026-12-16: 89/29 against the source's 72/0",
+ 'HASj S=JetSkis[playerId]. a': "2026-12-16: 63/20 against the source's 72/0",
+ 'HASj S=JetSkis[playerId]. b': "2026-12-16: 74/21 against the source's 72/0",
+ 'hASj S=jetSki-> a': "2026-12-16: 80/29 against the source's 72/0",
+ 'hASj S=jetSki-> b': "2026-12-16: 89/29 against the source's 72/0",
+ 'hASj S=JetSkis[playerId]. a': "2026-12-16: 63/20 against the source's 72/0",
+ 'hASj S=JetSkis[playerId]. b': "2026-12-16: 74/21 against the source's 72/0",
+ 'HAJS S=jetSki-> a': "2026-12-16: 123/17 against the source's 72/0",
+ 'HAJS S=JetSkis[playerId]. a': "2026-12-16: 108/27 against the source's 72/0",
+ 'hAJS S=jetSki-> a': "2026-12-16: 123/17 against the source's 72/0",
+ 'hAJS S=jetSki-> b': "2026-12-16: 123/17 against the source's 72/0",
+ 'hAJS S=JetSkis[playerId]. a': "2026-12-16: 108/27 against the source's 72/0",
+ 'hAJS S=JetSkis[playerId]. b': "2026-12-16: 108/27 against the source's 72/0",
+ 'HAjS S=jetSki-> a': "2026-12-16: 135/29 against the source's 72/0",
+ 'HAjS S=jetSki-> b': "2026-12-16: 144/29 against the source's 72/0",
+ 'HAjS S=JetSkis[playerId]. a': "2026-12-16: 118/20 against the source's 72/0",
+ 'HAjS S=JetSkis[playerId]. b': "2026-12-16: 129/21 against the source's 72/0",
+ 'hAjS S=jetSki-> a': "2026-12-16: 135/29 against the source's 72/0",
+ 'hAjS S=jetSki-> b': "2026-12-16: 144/29 against the source's 72/0",
+ 'hAjS S=JetSkis[playerId]. a': "2026-12-16: 118/20 against the source's 72/0",
+ 'hAjS S=JetSkis[playerId]. b': "2026-12-16: 129/21 against the source's 72/0",
+ 'HJSA S=jetSki-> a': "2026-12-16: 103/17 against the source's 72/0",
+ 'HJSA S=JetSkis[playerId]. a': "2026-12-16: 88/27 against the source's 72/0",
+ 'hJSA S=jetSki-> a': "2026-12-16: 103/17 against the source's 72/0",
+ 'hJSA S=jetSki-> b': "2026-12-16: 103/17 against the source's 72/0",
+ 'hJSA S=JetSkis[playerId]. a': "2026-12-16: 88/27 against the source's 72/0",
+ 'hJSA S=JetSkis[playerId]. b': "2026-12-16: 88/27 against the source's 72/0",
+ 'HjSA S=jetSki-> a': "2026-12-16: 115/29 against the source's 72/0",
+ 'HjSA S=jetSki-> b': "2026-12-16: 124/29 against the source's 72/0",
+ 'HjSA S=JetSkis[playerId]. a': "2026-12-16: 98/20 against the source's 72/0",
+ 'HjSA S=JetSkis[playerId]. b': "2026-12-16: 109/21 against the source's 72/0",
+ 'hjSA S=jetSki-> a': "2026-12-16: 115/29 against the source's 72/0",
+ 'hjSA S=jetSki-> b': "2026-12-16: 124/29 against the source's 72/0",
+ 'hjSA S=JetSkis[playerId]. a': "2026-12-16: 98/20 against the source's 72/0",
+ 'hjSA S=JetSkis[playerId]. b': "2026-12-16: 109/21 against the source's 72/0",
+ 'HJAS S=jetSki-> a': "2026-12-16: 123/17 against the source's 72/0",
+ 'HJAS S=JetSkis[playerId]. a': "2026-12-16: 108/27 against the source's 72/0",
+ 'hJAS S=jetSki-> a': "2026-12-16: 123/17 against the source's 72/0",
+ 'hJAS S=jetSki-> b': "2026-12-16: 123/17 against the source's 72/0",
+ 'hJAS S=JetSkis[playerId]. a': "2026-12-16: 108/27 against the source's 72/0",
+ 'hJAS S=JetSkis[playerId]. b': "2026-12-16: 108/27 against the source's 72/0",
+ 'HjAS S=jetSki-> a': "2026-12-16: 135/29 against the source's 72/0",
+ 'HjAS S=jetSki-> b': "2026-12-16: 144/29 against the source's 72/0",
+ 'HjAS S=JetSkis[playerId]. a': "2026-12-16: 118/20 against the source's 72/0",
+ 'HjAS S=JetSkis[playerId]. b': "2026-12-16: 129/21 against the source's 72/0",
+ 'hjAS S=jetSki-> a': "2026-12-16: 135/29 against the source's 72/0",
+ 'hjAS S=jetSki-> b': "2026-12-16: 144/29 against the source's 72/0",
+ 'hjAS S=JetSkis[playerId]. a': "2026-12-16: 118/20 against the source's 72/0",
+ 'hjAS S=JetSkis[playerId]. b': "2026-12-16: 129/21 against the source's 72/0",
+ 'ASHJ S=jetSki-> a': "2026-12-16: 205/17 against the source's 72/0",
+ 'ASHJ S=JetSkis[playerId]. a': "2026-12-16: 57/27 against the source's 72/0",
+ 'AShJ S=jetSki-> a': "2026-12-16: 205/17 against the source's 72/0",
+ 'AShJ S=jetSki-> b': "2026-12-16: 205/17 against the source's 72/0",
+ 'AShJ S=JetSkis[playerId]. a': "2026-12-16: 57/27 against the source's 72/0",
+ 'AShJ S=JetSkis[playerId]. b': "2026-12-16: 57/27 against the source's 72/0",
+ 'ASHj S=jetSki-> a': "2026-12-16: 229/29 against the source's 72/0",
+ 'ASHj S=jetSki-> b': "2026-12-16: 94/29 against the source's 72/0",
+ 'ASHj S=JetSkis[playerId]. a': "2026-12-16: 68/20 against the source's 72/0",
+ 'ASHj S=JetSkis[playerId]. b': "2026-12-16: 79/21 against the source's 72/0",
+ 'AShj S=jetSki-> a': "2026-12-16: 229/29 against the source's 72/0",
+ 'AShj S=jetSki-> b': "2026-12-16: 94/29 against the source's 72/0",
+ 'AShj S=JetSkis[playerId]. a': "2026-12-16: 68/20 against the source's 72/0",
+ 'AShj S=JetSkis[playerId]. b': "2026-12-16: 79/21 against the source's 72/0",
+ 'ASJH S=jetSki-> a': "2026-12-16: 205/17 against the source's 72/0",
+ 'ASJH S=JetSkis[playerId]. a': "2026-12-16: 194/27 against the source's 72/0",
+ 'ASJh S=jetSki-> a': "2026-12-16: 205/17 against the source's 72/0",
+ 'ASJh S=jetSki-> b': "2026-12-16: 205/17 against the source's 72/0",
+ 'ASJh S=JetSkis[playerId]. a': "2026-12-16: 194/27 against the source's 72/0",
+ 'ASJh S=JetSkis[playerId]. b': "2026-12-16: 194/27 against the source's 72/0",
+ 'ASjH S=jetSki-> a': "2026-12-16: 229/29 against the source's 72/0",
+ 'ASjH S=jetSki-> b': "2026-12-16: 269/29 against the source's 72/0",
+ 'ASjH S=JetSkis[playerId]. a': "2026-12-16: 206/20 against the source's 72/0",
+ 'ASjH S=JetSkis[playerId]. b': "2026-12-16: 217/21 against the source's 72/0",
+ 'ASjh S=jetSki-> a': "2026-12-16: 229/29 against the source's 72/0",
+ 'ASjh S=jetSki-> b': "2026-12-16: 269/29 against the source's 72/0",
+ 'ASjh S=JetSkis[playerId]. a': "2026-12-16: 206/20 against the source's 72/0",
+ 'ASjh S=JetSkis[playerId]. b': "2026-12-16: 217/21 against the source's 72/0",
+ 'AHSJ S=jetSki-> a': "2026-12-16: 68/17 against the source's 72/0",
+ 'AHSJ S=JetSkis[playerId]. a': "2026-12-16: 53/27 against the source's 72/0",
+ 'AhSJ S=jetSki-> a': "2026-12-16: 68/17 against the source's 72/0",
+ 'AhSJ S=jetSki-> b': "2026-12-16: 68/17 against the source's 72/0",
+ 'AhSJ S=JetSkis[playerId]. a': "2026-12-16: 53/27 against the source's 72/0",
+ 'AhSJ S=JetSkis[playerId]. b': "2026-12-16: 53/27 against the source's 72/0",
+ 'AHSj S=jetSki-> a': "2026-12-16: 80/29 against the source's 72/0",
+ 'AHSj S=jetSki-> b': "2026-12-16: 89/29 against the source's 72/0",
+ 'AHSj S=JetSkis[playerId]. a': "2026-12-16: 63/20 against the source's 72/0",
+ 'AHSj S=JetSkis[playerId]. b': "2026-12-16: 74/21 against the source's 72/0",
+ 'AhSj S=jetSki-> a': "2026-12-16: 80/29 against the source's 72/0",
+ 'AhSj S=jetSki-> b': "2026-12-16: 89/29 against the source's 72/0",
+ 'AhSj S=JetSkis[playerId]. a': "2026-12-16: 63/20 against the source's 72/0",
+ 'AhSj S=JetSkis[playerId]. b': "2026-12-16: 74/21 against the source's 72/0",
+ 'AHJS S=jetSki-> a': "2026-12-16: 123/17 against the source's 72/0",
+ 'AHJS S=JetSkis[playerId]. a': "2026-12-16: 108/27 against the source's 72/0",
+ 'AhJS S=jetSki-> a': "2026-12-16: 123/17 against the source's 72/0",
+ 'AhJS S=jetSki-> b': "2026-12-16: 123/17 against the source's 72/0",
+ 'AhJS S=JetSkis[playerId]. a': "2026-12-16: 108/27 against the source's 72/0",
+ 'AhJS S=JetSkis[playerId]. b': "2026-12-16: 108/27 against the source's 72/0",
+ 'AHjS S=jetSki-> a': "2026-12-16: 135/29 against the source's 72/0",
+ 'AHjS S=jetSki-> b': "2026-12-16: 144/29 against the source's 72/0",
+ 'AHjS S=JetSkis[playerId]. a': "2026-12-16: 118/20 against the source's 72/0",
+ 'AHjS S=JetSkis[playerId]. b': "2026-12-16: 129/21 against the source's 72/0",
+ 'AhjS S=jetSki-> a': "2026-12-16: 135/29 against the source's 72/0",
+ 'AhjS S=jetSki-> b': "2026-12-16: 144/29 against the source's 72/0",
+ 'AhjS S=JetSkis[playerId]. a': "2026-12-16: 118/20 against the source's 72/0",
+ 'AhjS S=JetSkis[playerId]. b': "2026-12-16: 129/21 against the source's 72/0",
+ 'AJSH S=jetSki-> a': "2026-12-16: 260/17 against the source's 72/0",
+ 'AJSH S=JetSkis[playerId]. a': "2026-12-16: 249/27 against the source's 72/0",
+ 'AJSh S=jetSki-> a': "2026-12-16: 260/17 against the source's 72/0",
+ 'AJSh S=jetSki-> b': "2026-12-16: 260/17 against the source's 72/0",
+ 'AJSh S=JetSkis[playerId]. a': "2026-12-16: 249/27 against the source's 72/0",
+ 'AJSh S=JetSkis[playerId]. b': "2026-12-16: 249/27 against the source's 72/0",
+ 'AjSH S=jetSki-> a': "2026-12-16: 284/29 against the source's 72/0",
+ 'AjSH S=jetSki-> b': "2026-12-16: 292/29 against the source's 72/0",
+ 'AjSH S=JetSkis[playerId]. a': "2026-12-16: 261/20 against the source's 72/0",
+ 'AjSH S=JetSkis[playerId]. b': "2026-12-16: 272/21 against the source's 72/0",
+ 'AjSh S=jetSki-> a': "2026-12-16: 284/29 against the source's 72/0",
+ 'AjSh S=jetSki-> b': "2026-12-16: 292/29 against the source's 72/0",
+ 'AjSh S=JetSkis[playerId]. a': "2026-12-16: 261/20 against the source's 72/0",
+ 'AjSh S=JetSkis[playerId]. b': "2026-12-16: 272/21 against the source's 72/0",
+ 'AJHS S=jetSki-> a': "2026-12-16: 260/17 against the source's 72/0",
+ 'AJHS S=JetSkis[playerId]. a': "2026-12-16: 112/27 against the source's 72/0",
+ 'AJhS S=jetSki-> a': "2026-12-16: 260/17 against the source's 72/0",
+ 'AJhS S=jetSki-> b': "2026-12-16: 260/17 against the source's 72/0",
+ 'AJhS S=JetSkis[playerId]. a': "2026-12-16: 112/27 against the source's 72/0",
+ 'AJhS S=JetSkis[playerId]. b': "2026-12-16: 112/27 against the source's 72/0",
+ 'AjHS S=jetSki-> a': "2026-12-16: 284/29 against the source's 72/0",
+ 'AjHS S=jetSki-> b': "2026-12-16: 149/29 against the source's 72/0",
+ 'AjHS S=JetSkis[playerId]. a': "2026-12-16: 123/20 against the source's 72/0",
+ 'AjHS S=JetSkis[playerId]. b': "2026-12-16: 134/21 against the source's 72/0",
+ 'AjhS S=jetSki-> a': "2026-12-16: 284/29 against the source's 72/0",
+ 'AjhS S=jetSki-> b': "2026-12-16: 149/29 against the source's 72/0",
+ 'AjhS S=JetSkis[playerId]. a': "2026-12-16: 123/20 against the source's 72/0",
+ 'AjhS S=JetSkis[playerId]. b': "2026-12-16: 134/21 against the source's 72/0",
+ 'JSHA S=jetSki-> a': "2026-12-16: 250/17 against the source's 72/0",
+ 'JSHA S=JetSkis[playerId]. a': "2026-12-16: 92/27 against the source's 72/0",
+ 'JShA S=jetSki-> a': "2026-12-16: 250/17 against the source's 72/0",
+ 'JShA S=jetSki-> b': "2026-12-16: 250/17 against the source's 72/0",
+ 'JShA S=JetSkis[playerId]. a': "2026-12-16: 92/27 against the source's 72/0",
+ 'JShA S=JetSkis[playerId]. b': "2026-12-16: 92/27 against the source's 72/0",
+ 'jSHA S=jetSki-> a': "2026-12-16: 274/29 against the source's 72/0",
+ 'jSHA S=jetSki-> b': "2026-12-16: 129/29 against the source's 72/0",
+ 'jSHA S=JetSkis[playerId]. a': "2026-12-16: 103/20 against the source's 72/0",
+ 'jSHA S=JetSkis[playerId]. b': "2026-12-16: 114/21 against the source's 72/0",
+ 'jShA S=jetSki-> a': "2026-12-16: 274/29 against the source's 72/0",
+ 'jShA S=jetSki-> b': "2026-12-16: 129/29 against the source's 72/0",
+ 'jShA S=JetSkis[playerId]. a': "2026-12-16: 103/20 against the source's 72/0",
+ 'jShA S=JetSkis[playerId]. b': "2026-12-16: 114/21 against the source's 72/0",
+ 'JSAH S=jetSki-> a': "2026-12-16: 250/17 against the source's 72/0",
+ 'JSAH S=JetSkis[playerId]. a': "2026-12-16: 239/27 against the source's 72/0",
+ 'JSAh S=jetSki-> a': "2026-12-16: 250/17 against the source's 72/0",
+ 'JSAh S=jetSki-> b': "2026-12-16: 250/17 against the source's 72/0",
+ 'JSAh S=JetSkis[playerId]. a': "2026-12-16: 239/27 against the source's 72/0",
+ 'JSAh S=JetSkis[playerId]. b': "2026-12-16: 239/27 against the source's 72/0",
+ 'jSAH S=jetSki-> a': "2026-12-16: 274/29 against the source's 72/0",
+ 'jSAH S=jetSki-> b': "2026-12-16: 282/29 against the source's 72/0",
+ 'jSAH S=JetSkis[playerId]. a': "2026-12-16: 251/20 against the source's 72/0",
+ 'jSAH S=JetSkis[playerId]. b': "2026-12-16: 262/21 against the source's 72/0",
+ 'jSAh S=jetSki-> a': "2026-12-16: 274/29 against the source's 72/0",
+ 'jSAh S=jetSki-> b': "2026-12-16: 282/29 against the source's 72/0",
+ 'jSAh S=JetSkis[playerId]. a': "2026-12-16: 251/20 against the source's 72/0",
+ 'jSAh S=JetSkis[playerId]. b': "2026-12-16: 262/21 against the source's 72/0",
+ 'JHSA S=jetSki-> a': "2026-12-16: 107/17 against the source's 72/0",
+ 'JHSA S=JetSkis[playerId]. a': "2026-12-16: 92/27 against the source's 72/0",
+ 'JhSA S=jetSki-> a': "2026-12-16: 107/17 against the source's 72/0",
+ 'JhSA S=jetSki-> b': "2026-12-16: 107/17 against the source's 72/0",
+ 'JhSA S=JetSkis[playerId]. a': "2026-12-16: 92/27 against the source's 72/0",
+ 'JhSA S=JetSkis[playerId]. b': "2026-12-16: 92/27 against the source's 72/0",
+ 'jHSA S=jetSki-> a': "2026-12-16: 120/29 against the source's 72/0",
+ 'jHSA S=jetSki-> b': "2026-12-16: 129/29 against the source's 72/0",
+ 'jHSA S=JetSkis[playerId]. a': "2026-12-16: 103/20 against the source's 72/0",
+ 'jHSA S=JetSkis[playerId]. b': "2026-12-16: 114/21 against the source's 72/0",
+ 'jhSA S=jetSki-> a': "2026-12-16: 120/29 against the source's 72/0",
+ 'jhSA S=jetSki-> b': "2026-12-16: 129/29 against the source's 72/0",
+ 'jhSA S=JetSkis[playerId]. a': "2026-12-16: 103/20 against the source's 72/0",
+ 'jhSA S=JetSkis[playerId]. b': "2026-12-16: 114/21 against the source's 72/0",
+ 'JHAS S=jetSki-> a': "2026-12-16: 127/17 against the source's 72/0",
+ 'JHAS S=JetSkis[playerId]. a': "2026-12-16: 112/27 against the source's 72/0",
+ 'JhAS S=jetSki-> a': "2026-12-16: 127/17 against the source's 72/0",
+ 'JhAS S=jetSki-> b': "2026-12-16: 127/17 against the source's 72/0",
+ 'JhAS S=JetSkis[playerId]. a': "2026-12-16: 112/27 against the source's 72/0",
+ 'JhAS S=JetSkis[playerId]. b': "2026-12-16: 112/27 against the source's 72/0",
+ 'jHAS S=jetSki-> a': "2026-12-16: 140/29 against the source's 72/0",
+ 'jHAS S=jetSki-> b': "2026-12-16: 149/29 against the source's 72/0",
+ 'jHAS S=JetSkis[playerId]. a': "2026-12-16: 123/20 against the source's 72/0",
+ 'jHAS S=JetSkis[playerId]. b': "2026-12-16: 134/21 against the source's 72/0",
+ 'jhAS S=jetSki-> a': "2026-12-16: 140/29 against the source's 72/0",
+ 'jhAS S=jetSki-> b': "2026-12-16: 149/29 against the source's 72/0",
+ 'jhAS S=JetSkis[playerId]. a': "2026-12-16: 123/20 against the source's 72/0",
+ 'jhAS S=JetSkis[playerId]. b': "2026-12-16: 134/21 against the source's 72/0",
+ 'JASH S=jetSki-> a': "2026-12-16: 260/17 against the source's 72/0",
+ 'JASH S=JetSkis[playerId]. a': "2026-12-16: 249/27 against the source's 72/0",
+ 'JASh S=jetSki-> a': "2026-12-16: 260/17 against the source's 72/0",
+ 'JASh S=jetSki-> b': "2026-12-16: 260/17 against the source's 72/0",
+ 'JASh S=JetSkis[playerId]. a': "2026-12-16: 249/27 against the source's 72/0",
+ 'JASh S=JetSkis[playerId]. b': "2026-12-16: 249/27 against the source's 72/0",
+ 'jASH S=jetSki-> a': "2026-12-16: 284/29 against the source's 72/0",
+ 'jASH S=jetSki-> b': "2026-12-16: 292/29 against the source's 72/0",
+ 'jASH S=JetSkis[playerId]. a': "2026-12-16: 261/20 against the source's 72/0",
+ 'jASH S=JetSkis[playerId]. b': "2026-12-16: 272/21 against the source's 72/0",
+ 'jASh S=jetSki-> a': "2026-12-16: 284/29 against the source's 72/0",
+ 'jASh S=jetSki-> b': "2026-12-16: 292/29 against the source's 72/0",
+ 'jASh S=JetSkis[playerId]. a': "2026-12-16: 261/20 against the source's 72/0",
+ 'jASh S=JetSkis[playerId]. b': "2026-12-16: 272/21 against the source's 72/0",
+ 'JAHS S=jetSki-> a': "2026-12-16: 260/17 against the source's 72/0",
+ 'JAHS S=JetSkis[playerId]. a': "2026-12-16: 112/27 against the source's 72/0",
+ 'JAhS S=jetSki-> a': "2026-12-16: 260/17 against the source's 72/0",
+ 'JAhS S=jetSki-> b': "2026-12-16: 260/17 against the source's 72/0",
+ 'JAhS S=JetSkis[playerId]. a': "2026-12-16: 112/27 against the source's 72/0",
+ 'JAhS S=JetSkis[playerId]. b': "2026-12-16: 112/27 against the source's 72/0",
+ 'jAHS S=jetSki-> a': "2026-12-16: 284/29 against the source's 72/0",
+ 'jAHS S=jetSki-> b': "2026-12-16: 149/29 against the source's 72/0",
+ 'jAHS S=JetSkis[playerId]. a': "2026-12-16: 123/20 against the source's 72/0",
+ 'jAHS S=JetSkis[playerId]. b': "2026-12-16: 134/21 against the source's 72/0",
+ 'jAhS S=jetSki-> a': "2026-12-16: 284/29 against the source's 72/0",
+ 'jAhS S=jetSki-> b': "2026-12-16: 149/29 against the source's 72/0",
+ 'jAhS S=JetSkis[playerId]. a': "2026-12-16: 123/20 against the source's 72/0",
+ 'jAhS S=JetSkis[playerId]. b': "2026-12-16: 134/21 against the source's 72/0"}

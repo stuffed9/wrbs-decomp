@@ -269,17 +269,21 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // The handstand: between its first and last event frames, the jetski's tracks are sampled, the elbows lean with
 // the side slip and the vertical sway, and the arms, the spine and the legs are solved again.
 // Then it blends in and out of the plain handstand pose.
-// TODO: nonmatching, 102 wrong lines (0 with registers masked): only registers are left (`asm_equiv.py`:
-// EQUIVALENT). GPRs: jetSki (r22 in the original), handstand, animData and nextFrame. The band search of
-// `mwcc_explain.py` wants jetSki declared after animData and handstand right after skeleton, but jetSki declared after
-// animData (75/9) makes skeleton's initializer a CSE of the jetski's address and jetSki a copy of it (an `mr` in the
-// prologue), where the original computes jetSki straight into r22 and reads skeleton through it. Also tried: no
-// jetSki local (389), skeleton or jetSki assigned as statements in any order (90/20 and worse), handstand and
-// animData declared first (141/0), no handstand local or handstand set later, `register` on any of them (no change).
-// FPRs: only the right elbow's block is left (the later webs of dx, dy, k, ex, ey, ez and the position/up CSEs):
-// `mwcc_explain.py` gets every register with one more neighbour for the right arm's dy, or with that dy numbered
-// after the right arm's ex; no declaration order, statement order of the right arm's d/k lines (dy first moves
-// instructions, 78/8), or f64 print of any elbow local at any statement does it.
+// TODO: nonmatching, 72 wrong lines (0 with registers masked): only the GPRs are left (`asm_equiv.py`: EQUIVALENT).
+// GPRs: jetSki (r22 in the original), handstand, animData and nextFrame. The band search of `mwcc_explain.py`
+// wants jetSki numbered below animData and handstand, with skeleton above them (skeleton, handstand, animData,
+// jetSki), and finds only that renumbering. But skeleton is read through jetSki in the original, so jetSki's
+// initializer comes first: declared after animData (skeleton first), skeleton's initializer computes the jetski's
+// address and jetSki is a copy of it (an `mr` in the prologue, 18/9), since a copy into a named local is never
+// coalesced; skeleton assigned as a statement gets every register but its load falls after the stores of the two
+// track arrays (23/27 and worse). Also tried: no jetSki local (389), handstand and animData declared first
+// (87/0), no handstand local or handstand set later, `register` on any of them (no change); every order of
+// jetSki, skeleton, handstand and animData, with skeleton through jetSki or JetSkis[playerId], declared or assigned
+// (best without a copy: handstand first, 67/0, a renumbering that fixes none of the four).
+// The right arm has its own rdx, rk, rdy, rdz: as later webs of dx, k, dy, dz they rank like temps and took
+// other FPRs (102 wrong lines); as named locals, declared anywhere, or the same names in a block of the right arm,
+// every FPR matches. Separate locals for the left arm too match as well; separate ex, ey, ez break the structure.
+// upDir read into locals before each k, or once for both arms (2026-12-16 lead): 114/6 and worse.
 // The print of the lean offset keeps offX a variable: without it the IR's expression propagation moves
 // `lean * jetSki->leftDir.x` into the left elbow's x, offX's only read in its block, and makes it a CSE temp that
 // takes offX's register (`mwcc_whatif.py`: exprprop, 163/34 to 126/0). A bare float argument is dropped by the
@@ -296,13 +300,6 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // original's 4-byte slot at 0x54. The squared length written out in the test and the sqrtf avoids the fmr that a
 // new local for it gives around the inline sqrtf. The hints computed right after dx/dy/dz are best; the "slip
 // lean" print of HandstandSlipLean[playerId] changes nothing and was dropped. Earlier spellings are in the ledger.
-// 2026-12-16: `--bands` finds no source order, only renumberings (GPRs: jetSki numbered just below animData and
-// handstand just below skeleton, the declaration order above; FPRs: the right arm's k web numbered just after its
-// dy web, which no declaration order of dx/k/dy/dz gives). No single extra neighbour or degree change of any local,
-// parameter or early temp gives the GPRs, so a print can't fix them. CSE prints in the right arm's block (its dot
-// product or its terms, the sway factor, the shoulder or elbow position): 101 at best, no change in the structure.
-// A print of `k * jetSki->upDir.y` or `jetSki->upDir.y` after the right ex gives most FPRs (79) but loads up.y two
-// instructions early (4 left); with jetSki declared after animData, 27 masked but 13 left.
 s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
@@ -326,6 +323,10 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     f32 k;
     f32 dy;
     f32 dz;
+    f32 rdx;
+    f32 rk;
+    f32 rdy;
+    f32 rdz;
     f32 lean;
     f32 offX;
     f32 offY;
@@ -407,13 +408,13 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
         slot->bones[BONE_LEFT_FOREARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + scale * ey;
         slot->bones[BONE_LEFT_FOREARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + scale * ez;
     }
-    dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - jetSki->position.x;
-    dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - jetSki->position.y;
-    dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - jetSki->position.z;
-    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);
-    ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;
-    ey = (slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * jetSki->upDir.y)) - slot->bones[BONE_RIGHT_HAND].pos.y;
-    ez = (slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * jetSki->upDir.z)) - slot->bones[BONE_RIGHT_HAND].pos.z;
+    rdx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - jetSki->position.x;
+    rdy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - jetSki->position.y;
+    rdz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - jetSki->position.z;
+    rk = (jetSki->riderVertSwayRatio - 1.0f) * (rdx * jetSki->upDir.x + rdy * jetSki->upDir.y + rdz * jetSki->upDir.z);
+    ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + rdx + rk * jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;
+    ey = (slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + (jetSki->position.y + rdy + rk * jetSki->upDir.y)) - slot->bones[BONE_RIGHT_HAND].pos.y;
+    ez = (slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + (jetSki->position.z + rdz + rk * jetSki->upDir.z)) - slot->bones[BONE_RIGHT_HAND].pos.z;
     if (ex * ex + ey * ey + ez * ez > (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + DIMS.upperArmLength)) {
         dist = sqrtf(ex * ex + ey * ey + ez * ez);
         scale = (DIMS.forearmLength + DIMS.upperArmLength) / dist;
