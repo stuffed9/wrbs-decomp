@@ -296,6 +296,13 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // original's 4-byte slot at 0x54. The squared length written out in the test and the sqrtf avoids the fmr that a
 // new local for it gives around the inline sqrtf. The hints computed right after dx/dy/dz are best; the "slip
 // lean" print of HandstandSlipLean[playerId] changes nothing and was dropped. Earlier spellings are in the ledger.
+// 2026-12-16: `--bands` finds no source order, only renumberings (GPRs: jetSki numbered just below animData and
+// handstand just below skeleton, the declaration order above; FPRs: the right arm's k web numbered just after its
+// dy web, which no declaration order of dx/k/dy/dz gives). No single extra neighbour or degree change of any local,
+// parameter or early temp gives the GPRs, so a print can't fix them. CSE prints in the right arm's block (its dot
+// product or its terms, the sway factor, the shoulder or elbow position): 101 at best, no change in the structure.
+// A print of `k * jetSki->upDir.y` or `jetSki->upDir.y` after the right ex gives most FPRs (79) but loads up.y two
+// instructions early (4 left); with jetSki declared after animData, 27 masked but 13 left.
 s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;

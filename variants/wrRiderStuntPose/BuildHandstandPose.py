@@ -5236,7 +5236,124 @@ VARIANTS = {'dist0': [('    if (anim >= 26) {\n', '    dist = 0.0f;\n    if (ani
  'k declared after dy': [('    f32 dx;\n    f32 k;\n    f32 dy;\n    f32 dz;\n',
                           '    f32 dx;\n    f32 dy;\n    f32 k;\n    f32 dz;\n')],
  'k declared after dz': [('    f32 dx;\n    f32 k;\n    f32 dy;\n    f32 dz;\n',
-                          '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 k;\n')]}
+                          '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 k;\n')],
+ 'R dot after dz': [('    dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - jetSki->position.z;\n',
+                     '    dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - jetSki->position.z;\n'
+                     '    DEBUG_PRINT("right height %f\\n", (f64)(dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                     'jetSki->upDir.z));\n')],
+ 'R dot after k': [('    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                    'jetSki->upDir.z);\n'
+                    '    ex = (slot->bones[BONE_RIGHT_FOREARM]',
+                    '    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                    'jetSki->upDir.z);\n'
+                    '    DEBUG_PRINT("right height %f\\n", (f64)(dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                    'jetSki->upDir.z));\n'
+                    '    ex = (slot->bones[BONE_RIGHT_FOREARM]')],
+ 'R sway after dz': [('    dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - jetSki->position.z;\n',
+                      '    dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - jetSki->position.z;\n'
+                      '    DEBUG_PRINT("sway %f\\n", (f64)(jetSki->riderVertSwayRatio - 1.0f));\n')],
+ 'R sway before dx': [('    dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - jetSki->position.x;\n',
+                       '    DEBUG_PRINT("sway %f\\n", (f64)(jetSki->riderVertSwayRatio - 1.0f));\n'
+                       '    dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - jetSki->position.x;\n')],
+ 'R elbow pos after k': [('    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y '
+                          '+ dz * jetSki->upDir.z);\n'
+                          '    ex = (slot->bones[BONE_RIGHT_FOREARM]',
+                          '    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y '
+                          '+ dz * jetSki->upDir.z);\n'
+                          '    DEBUG_PRINT("right elbow %f %f %f\\n", (f64)(jetSki->position.x + dx + k * '
+                          'jetSki->upDir.x), (f64)(jetSki->position.y + dy + k * jetSki->upDir.y), '
+                          '(f64)(jetSki->position.z + dz + k * jetSki->upDir.z));\n'
+                          '    ex = (slot->bones[BONE_RIGHT_FOREARM]')],
+ 'R pos+d after dz': [('    dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - jetSki->position.z;\n',
+                       '    dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - jetSki->position.z;\n'
+                       '    DEBUG_PRINT("right shoulder %f %f %f\\n", (f64)(jetSki->position.x + dx), '
+                       '(f64)(jetSki->position.y + dy), (f64)(jetSki->position.z + dz));\n')],
+ 'R dy pos after dy': [('    dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - jetSki->position.y;\n',
+                        '    dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - jetSki->position.y;\n'
+                        '    DEBUG_PRINT("right shoulder y %f\\n", (f64)(jetSki->position.y + dy));\n')],
+ 'R elbow after ez': [('    ez = (slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * '
+                       'jetSki->upDir.z)) - slot->bones[BONE_RIGHT_HAND].pos.z;\n',
+                       '    ez = (slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * '
+                       'jetSki->upDir.z)) - slot->bones[BONE_RIGHT_HAND].pos.z;\n'
+                       '    DEBUG_PRINT("right elbow %f %f %f\\n", (f64)slot->bones[BONE_RIGHT_FOREARM].pos.x, '
+                       '(f64)slot->bones[BONE_RIGHT_FOREARM].pos.y, (f64)slot->bones[BONE_RIGHT_FOREARM].pos.z);\n')],
+ 'R len after ez': [('    ez = (slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * '
+                     'jetSki->upDir.z)) - slot->bones[BONE_RIGHT_HAND].pos.z;\n',
+                     '    ez = (slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * '
+                     'jetSki->upDir.z)) - slot->bones[BONE_RIGHT_HAND].pos.z;\n'
+                     '    DEBUG_PRINT("right reach %f\\n", (f64)(ex * ex + ey * ey + ez * ez));\n')],
+ 'R ey elbow after ey': [('    ey = (slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * '
+                          'jetSki->upDir.y)) - slot->bones[BONE_RIGHT_HAND].pos.y;\n',
+                          '    ey = (slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * '
+                          'jetSki->upDir.y)) - slot->bones[BONE_RIGHT_HAND].pos.y;\n'
+                          '    DEBUG_PRINT("right elbow y %f\\n", (f64)(jetSki->position.y + dy + k * '
+                          'jetSki->upDir.y));\n')],
+ 'R ky+dy after ex': [('    ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                       'jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;\n',
+                       '    ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                       'jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                       '    DEBUG_PRINT("y %f\\n", (f64)(jetSki->position.y + dy + k * jetSki->upDir.y));\n')],
+ 'R k after ex': [('    ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                   'jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;\n',
+                   '    ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                   'jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                   '    DEBUG_PRINT("k %f\\n", (f64)k);\n')],
+ 'R dx*up.x after dx': [('    dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - jetSki->position.x;\n',
+                         '    dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - jetSki->position.x;\n'
+                         '    DEBUG_PRINT("dx %f\\n", (f64)(dx * jetSki->upDir.x));\n')],
+ 'R dy*up.y after dy': [('    dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - jetSki->position.y;\n',
+                         '    dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - jetSki->position.y;\n'
+                         '    DEBUG_PRINT("dy %f\\n", (f64)(dy * jetSki->upDir.y));\n')],
+ 'R k*up after k': [('    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz '
+                     '* jetSki->upDir.z);\n'
+                     '    ex = (slot->bones[BONE_RIGHT_FOREARM]',
+                     '    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz '
+                     '* jetSki->upDir.z);\n'
+                     '    DEBUG_PRINT("k %f %f %f\\n", (f64)(k * jetSki->upDir.x), (f64)(k * jetSki->upDir.y), (f64)(k '
+                     '* jetSki->upDir.z));\n'
+                     '    ex = (slot->bones[BONE_RIGHT_FOREARM]')],
+ 'R ky after ex': [('    ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                    'jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;\n',
+                    '    ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                    'jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                    '    DEBUG_PRINT("ky %f\\n", (f64)(k * jetSki->upDir.y));\n')],
+ 'R ky after k': [('    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                   'jetSki->upDir.z);\n'
+                   '    ex = (slot->bones[BONE_RIGHT_FOREARM]',
+                   '    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                   'jetSki->upDir.z);\n'
+                   '    DEBUG_PRINT("ky %f\\n", (f64)(k * jetSki->upDir.y));\n'
+                   '    ex = (slot->bones[BONE_RIGHT_FOREARM]')],
+ 'R kz after ex': [('    ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                    'jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;\n',
+                    '    ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                    'jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                    '    DEBUG_PRINT("kz %f\\n", (f64)(k * jetSki->upDir.z));\n')],
+ 'R kz after ey': [('    ey = (slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * '
+                    'jetSki->upDir.y)) - slot->bones[BONE_RIGHT_HAND].pos.y;\n',
+                    '    ey = (slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * '
+                    'jetSki->upDir.y)) - slot->bones[BONE_RIGHT_HAND].pos.y;\n'
+                    '    DEBUG_PRINT("kz %f\\n", (f64)(k * jetSki->upDir.z));\n')],
+ 'R upy after ex': [('    ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                     'jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;\n',
+                     '    ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                     'jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                     '    DEBUG_PRINT("up y %f\\n", (f64)jetSki->upDir.y);\n')],
+ 'R ky ex after ex': [('    ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                       'jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;\n',
+                       '    ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * '
+                       'jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;\n'
+                       '    DEBUG_PRINT("ex %f ky %f\\n", (f64)ex, (f64)(k * jetSki->upDir.y));\n')],
+ 'k before dx': [('    f32 dx;\n    f32 k;\n    f32 dy;\n    f32 dz;\n    f32 lean;\n',
+                  '    f32 k;\n    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 lean;\n')],
+ 'k after lean': [('    f32 dx;\n    f32 k;\n    f32 dy;\n    f32 dz;\n    f32 lean;\n',
+                   '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 lean;\n    f32 k;\n')],
+ 'dy dx k dz': [('    f32 dx;\n    f32 k;\n    f32 dy;\n    f32 dz;\n    f32 lean;\n',
+                 '    f32 dy;\n    f32 dx;\n    f32 k;\n    f32 dz;\n    f32 lean;\n')],
+ 'dx k dz dy': [('    f32 dx;\n    f32 k;\n    f32 dy;\n    f32 dz;\n    f32 lean;\n',
+                 '    f32 dx;\n    f32 k;\n    f32 dz;\n    f32 dy;\n    f32 lean;\n')],
+ 'dx dz k dy': [('    f32 dx;\n    f32 k;\n    f32 dy;\n    f32 dz;\n    f32 lean;\n',
+                 '    f32 dx;\n    f32 dz;\n    f32 k;\n    f32 dy;\n    f32 lean;\n')]}
 
 TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seeded from an earlier agent's scratch file",
  'jetSki last': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's scratch file",
@@ -5655,4 +5772,32 @@ TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seed
  'offset print with lean, no casts': "2026-12-16: 175/34 against the source's 102/0",
  'offset print of x only': "2026-12-16: 102/0 against the source's 102/0",
  'k declared after dy': "2026-12-16: 123/0 against the source's 102/0",
- 'k declared after dz': "2026-12-16: 126/0 against the source's 102/0"}
+ 'k declared after dz': "2026-12-16: 126/0 against the source's 102/0",
+ 'R dot after dz': "2026-12-16: 102/0 against the source's 102/0; 2026-12-16 wt5: right-arm CSE prints",
+ 'R dot after k': "2026-12-16: 102/0 against the source's 102/0; 2026-12-16 wt5: right-arm CSE prints",
+ 'R sway after dz': "2026-12-16: 102/0 against the source's 102/0; 2026-12-16 wt5: right-arm CSE prints",
+ 'R sway before dx': "2026-12-16: 102/0 against the source's 102/0; 2026-12-16 wt5: right-arm CSE prints",
+ 'R elbow pos after k': "2026-12-16: 105/8 against the source's 102/0; 2026-12-16 wt5: right-arm CSE prints",
+ 'R pos+d after dz': "2026-12-16: 105/8 against the source's 102/0; 2026-12-16 wt5: right-arm CSE prints",
+ 'R dy pos after dy': "2026-12-16: 105/4 against the source's 102/0; 2026-12-16 wt5: right-arm CSE prints",
+ 'R elbow after ez': "2026-12-16: 134/4 against the source's 102/0; 2026-12-16 wt5: right-arm CSE prints",
+ 'R len after ez': "2026-12-16: 102/0 against the source's 102/0; 2026-12-16 wt5: right-arm CSE prints",
+ 'R ey elbow after ey': "2026-12-16: 103/4 against the source's 102/0; 2026-12-16 wt5: right-arm CSE prints",
+ 'R ky+dy after ex': "2026-12-16: 102/0 against the source's 102/0; 2026-12-16 wt5: right-arm CSE prints",
+ 'R k after ex': "2026-12-16: 102/0 against the source's 102/0; 2026-12-16 wt5: right-arm CSE prints",
+ 'R dx*up.x after dx': "2026-12-16: 101/0 against the source's 102/0; 2026-12-16 wt5: partial-product prints; "
+                       'fakematch',
+ 'R dy*up.y after dy': "2026-12-16: 101/0 against the source's 102/0; 2026-12-16 wt5: partial-product prints; "
+                       'fakematch',
+ 'R k*up after k': "2026-12-16: 104/4 against the source's 102/0; 2026-12-16 wt5: partial-product prints; fakematch",
+ 'R ky after ex': "2026-12-16: 79/4 against the source's 102/0; 2026-12-16 wt5: partial-product prints; fakematch",
+ 'R ky after k': "2026-12-16: 103/4 against the source's 102/0; 2026-12-16 wt5: partial-product prints; fakematch",
+ 'R kz after ex': "2026-12-16: 103/4 against the source's 102/0; 2026-12-16 wt5: partial-product prints; fakematch",
+ 'R kz after ey': "2026-12-16: 116/4 against the source's 102/0; 2026-12-16 wt5: partial-product prints; fakematch",
+ 'R upy after ex': "2026-12-16: 82/4 against the source's 102/0; 2026-12-16 wt5: partial-product prints; fakematch",
+ 'R ky ex after ex': "2026-12-16: 79/4 against the source's 102/0; 2026-12-16 wt5: partial-product prints; fakematch",
+ 'k before dx': "2026-12-16: 102/0 against the source's 102/0; 2026-12-16 wt5: k declaration",
+ 'k after lean': "2026-12-16: 126/0 against the source's 102/0; 2026-12-16 wt5: k declaration",
+ 'dy dx k dz': "2026-12-16: 123/0 against the source's 102/0; 2026-12-16 wt5: k declaration",
+ 'dx k dz dy': "2026-12-16: 136/0 against the source's 102/0; 2026-12-16 wt5: k declaration",
+ 'dx dz k dy': "2026-12-16: 142/0 against the source's 102/0; 2026-12-16 wt5: k declaration"}
