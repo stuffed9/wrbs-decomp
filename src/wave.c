@@ -611,6 +611,9 @@ static void InitJetSkiWake(void) {
 // (WaveLinearizeTexData's substitution) is the WakeCellIndex entry above (61).
 // 2026-12-17 (block-local sweep): every subset of x, z, cellX, cellZ, cell0..cell2 and amount declared in the
 // `intensity > 0` block (255): none below 23 (cellX and cellZ there 87, the cells 46, all of them 88).
+// 2026-12-17 (fresh rewrite of the intensity block from the asm alone): the same shape as this one, but for the
+// quarter of the cell as one expression (32, rlwinm); the quarter needs the in-place steps (every 2- or 3-statement
+// spelling 30 to 35), and cells[3], cell[2] arrays or a deposit loop over cells[3] change the code (249 to 270).
 void UpdateJetSkiWake(void) {
     s32 i;
     s32 col;
