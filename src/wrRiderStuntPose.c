@@ -108,6 +108,13 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // trackIds take no part: JP compiled with today's Vec pelvis and numTracks, or with an unused Vec, keeps the same
 // registers (80/34, the frame only grows), and JP's frame is exact with three floats and no unused local (0xd0, ours
 // 0xd8 only for the extra f26 save). So the US additions don't explain lean and k; the cause is in the shared code.
+// 2026-12-17 on JP (`mwcc_explain.py` numbering): only struct members split into variables, IR lowering temps and
+// inlined functions' parameters are numbered above the common subexpressions; named locals and their later webs are
+// below, so k and lean must be neither. k as the dot product then `k = fac * k` (or `k *= fac`), with
+// `lean = sideSlip; lean *= table`, gives the original's operand order in every product (JP 70/28, 68/23 in the
+// best of 3000 orders); with lean inline 63/25 (but `left.x * lean`); k or lean as a parameter of a
+// scale-and-add helper or of a helper for the rest of the block, 80/34 to 93/38. On US all of these raise the masked
+// count (80/30 to 124/73, in the ledger), and lean and k keep callee-saved registers in each.
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;

@@ -2999,7 +2999,75 @@ VARIANTS = {'track_inner': [('    s32 track;\n    s32 skeleton', '    s32 skelet
                                       '    eventFrame = RiderAnimEventFrames[jetSki->character][11];\n'
                                       '    eventFrame = frame <= eventFrame ? '
                                       'RiderAnimEventFrames[jetSki->character][10] : eventFrame;\n')],
- 'weight ternary': [('    weight = 0.75f * (1.0f - t);\n', '    weight = t <= 1.0f ? 0.75f * (1.0f - t) : 0.0f;\n')]}
+ 'weight ternary': [('    weight = 0.75f * (1.0f - t);\n', '    weight = t <= 1.0f ? 0.75f * (1.0f - t) : 0.0f;\n')],
+ 'k_scaled': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+               '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+               '    k = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+               '    k *= (0.9f * jetSki->riderVertSwayRatio - 0.9f);\n')],
+ 'k_lean_scaled': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                    '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                    '    k = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                    '    k *= (0.9f * jetSki->riderVertSwayRatio - 0.9f);\n'),
+                   ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+                    '    lean = jetSki->sideSlipMaybe;\n    lean *= StandingSlipLean[jetSki->character];\n')],
+ 'k_pre_lean_scaled': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                        '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                        '    k = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                        '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * k;\n'),
+                       ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n',
+                        '    lean = jetSki->sideSlipMaybe;\n    lean *= StandingSlipLean[jetSki->character];\n')],
+ 'k_scaled_leaninl': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                       '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                       '    k = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                       '    k *= (0.9f * jetSki->riderVertSwayRatio - 0.9f);\n'),
+                      ('    f32 lean;\n', ''),
+                      ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n', ''),
+                      ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                       '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                       '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+                       '    pelvis.x = dx + ((jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character]) * '
+                       'jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                       '    pelvis.y = dy + ((jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character]) * '
+                       'jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                       '    pelvis.z = dz + ((jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character]) * '
+                       'jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n')],
+ 'kpre_leaninl': [('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+                   '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+                   '    k = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                   '    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) * k;\n'),
+                  ('    f32 lean;\n', ''),
+                  ('    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];\n', ''),
+                  ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                   '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                   '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+                   '    pelvis.x = dx + ((jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character]) * '
+                   'jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+                   '    pelvis.y = dy + ((jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character]) * '
+                   'jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+                   '    pelvis.z = dz + ((jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character]) * '
+                   'jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n')],
+ 'along_k': [('s32 BuildStandingPose(s32 playerId',
+              'static inline f32 Along(f32 base, f32 dist, f32 dir) {\n'
+              '    return base + dist * dir;\n'
+              '}\n'
+              '\n'
+              's32 BuildStandingPose(s32 playerId'),
+             ('    f32 k;\n', ''),
+             ('    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *\n'
+              '        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);\n',
+              ''),
+             ('    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));\n'
+              '    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));\n'
+              '    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));\n',
+              '    pelvis.x = dx + (lean * jetSki->leftDir.x + Along(jetSki->position.x, ((0.9f * '
+              'jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+              'jetSki->upDir.z)), jetSki->upDir.x));\n'
+              '    pelvis.y = dy + (lean * jetSki->leftDir.y + Along(jetSki->position.y, ((0.9f * '
+              'jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+              'jetSki->upDir.z)), jetSki->upDir.y));\n'
+              '    pelvis.z = dz + (lean * jetSki->leftDir.z + Along(jetSki->position.z, ((0.9f * '
+              'jetSki->riderVertSwayRatio - 0.9f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+              'jetSki->upDir.z)), jetSki->upDir.z));\n')]}
 
 TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded from an earlier agent's scratch file",
  'i_first': "2026-12-04: 157/33 against the source's 152/33; seeded from an earlier agent's scratch file",
@@ -3045,7 +3113,7 @@ TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded 
  'vecold_before_pelvis': "2026-12-06: 107/51 against the source's 83/33",
  'vecold_before_pelvis+lk': "2026-12-06: 108/46 against the source's 83/33",
  'k_from_dot_mul': "2026-12-06: 83/40 against the source's 84/28",
- 'k_from_dot': "2026-12-06: 83/40 against the source's 84/28",
+ 'k_from_dot': "2026-12-17: 83/40 against the source's 84/28",
  'moveX_before_stores': "2026-12-06: 84/28 against the source's 84/28",
  'cse_oldY+early': "2026-12-06: 113/52 against the source's 84/28",
  'cse_oldZ+early': "2026-12-06: 109/48 against the source's 84/28",
@@ -3161,7 +3229,7 @@ TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded 
  'd Vec pelvis named': "2026-12-11: 89/33 against the source's 84/28",
  'XYZ_xm moves Vec': "2026-12-11: 92/28 against the source's 84/28",
  'k factor then k *= dot': "2026-12-11: 84/28 against the source's 84/28",
- 'lean = slip; lean *= table': "2026-12-11: 84/33 against the source's 84/28",
+ 'lean = slip; lean *= table': "2026-12-17: 84/33 against the source's 84/28",
  '(s32)track in the yaw-only call': "2026-12-11: 78/28 against the source's 84/28; blocks the IR CSE of track * 36 "
                                     "between the two calls: the original's r20/r21 in the track loop (84 to 78, 28 "
                                     'masked); a no-op cast, kept out; fakematch',
@@ -3205,4 +3273,10 @@ TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded 
  'eventFrame ternary': "2026-12-17: 107/45 against the source's 84/28",
  'eventFrame ternary le': "2026-12-17: 84/28 against the source's 84/28",
  'eventFrame ternary, local first': "2026-12-17: 90/28 against the source's 84/28",
- 'weight ternary': "2026-12-17: 119/55 against the source's 84/28"}
+ 'weight ternary': "2026-12-17: 119/55 against the source's 84/28",
+ 'k_scaled': "2026-12-17: 83/40 against the source's 84/28",
+ 'k_lean_scaled': "2026-12-17: 80/42 against the source's 84/28",
+ 'k_pre_lean_scaled': "2026-12-17: 80/42 against the source's 84/28",
+ 'k_scaled_leaninl': "2026-12-17: 80/30 against the source's 84/28",
+ 'kpre_leaninl': "2026-12-17: 80/30 against the source's 84/28",
+ 'along_k': "2026-12-17: 124/73 against the source's 84/28"}
