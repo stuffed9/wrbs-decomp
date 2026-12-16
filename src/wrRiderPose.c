@@ -372,40 +372,14 @@ static inline f32 LenSq(f32 x, f32 y, f32 z) {
     return x * x + y * y + z * z;
 }
 
-// TODO: nonmatching, 1 wrong line: `addi r3, r24, 0x0` where the original has `mr r3, r24` before the call to
-// ApplyRiderBobMaybe. The late peephole that makes the addi (see "addi rX, rY, 0 vs mr" in
-// docs/matching/regalloc-parameters.md) sees the copy next to the character index's rlwinm in the first scheduling.
-// mwcc_whatif.py matches the function by issuing slot->bones' load first at cycle 0, or the 250.0f load before the
-// rlwinm at cycle 2: both need the character index's chain (lwz, rlwinm, lfsx, fmuls, the gain's fdivs) off the
-// critical path, so some other chain of the original's block was longer than it, which none of the block's final
-// instructions can make (the invStiffness chain is 3 cycles shorter). No statement order of the block (all 11340),
-// and no order or inline spelling of gain, invStiffness or the sy argument, gives it.
-// 2026-12-11, from 53 (22): the pelvis's offsets from its joint in dx, dy, dz instead of rel, and the y blend
-// written back into sy between the x and z blends (1). Read again two statements later, the offsets are not moved
-// into the blends by expression propagation, so their values are numbered before the 0.1f constant and 0.1f * sx,
-// which then leave in the first simplify scan as the original's registers need (mwcc_explain.py's replay); the y
-// blend before the z blend gives sy * follow its tie against 0.9f * dz in the first scheduling. With the offsets in
-// rel (read again only after restLen's branch) the same blends give 59 (34).
-// dx, dy, dz holding the offset and then the step, both deltas of the pelvis, is accepted by the user (2026-12-11).
-// 2026-12-09, from 154: rel's pelvis-to-feet statements in x, y, z order (the CSE temps of dx, dy, dz are made at
-// their first reuse there, 154 to 151); keep declared after sz (147); both legs' IK hints in floats declared after
-// the others, like BuildRegularPoseDolphinMode's hintx, hinty, hintz, and the hips' bases and offsets in x, y, z
-// order like the shoulders' (100); `k *= k; k *= SlipScale(...)` puts k, its square and the result in one
-// register (87); the hips' offsets and the grip's centre and offsets in their own locals (65); the pelvis offset
-// from its joint in a variable assigned again, which gives the original's operand order of the y blend's
-// `* (1.0f - follow)` (63). Any variable that is assigned again does (ox, cx, rx too); a new local keeps a
-// stack slot. The declaration places of the new locals are what the count allows (see the ledger).
-// The frame matches. The 0x50 bytes under the inline slots that no instruction touches are the dead temporaries
-// of the value inlines (two for each AbsF, one for fabsf, a double for fabs, one for SlipScale, one for each
-// LenSq in the shoulder loop's two ifs) and MaxF's two parameters, nested in RiderYawBlend. Measured: LenSq for
-// the length of cx, cy, cz or of rest changes the code, and LenSq on a Vec's fields leaves a slot per field
-// among the inline slots; a ClampF for the cx and cz clamps fills 8 bytes with the same code, but not for cy (the
-// original computes -lim * spring after the first compare, a CLAMP macro or the code written out).
-// The named slots are the eight Vecs and four scalars (stiffness, upScale, restLen, len): the ternaries for
-// stiffness and upScale give the original's registers (upScale as BuildRegularPoseDolphinMode's if/else
-// doesn't), and the unused length of mid2 goes to t (an unusedLen local would be one slot too many).
-// The shoulder loop keeps the inline sqrtf's copy only with one named sum (written twice it matches), and the
-// root of the forward and left lengths needs a reused local. GC/1.0 and 1.1 give the same.
+// TODO: the ankle pointers are a guess. Before the call to ApplyRiderBobMaybe, the original's first scheduling
+// has an integer instruction that its final code doesn't: a pointer's addi, which the peephole folds into its
+// loads, so the argument's copy issues between loads and stays `mr`. A pointer to any joint read there matches
+// (one ankle, both, the jetski joint); the ankles follow wrAnim's ankleA and ankleB.
+// Also guesses kept for the code: the unused length of mid2 goes to t (a local of its own is one frame slot too
+// many), and dx, dy, dz hold the pelvis's offset and then its step (accepted by the user, 2026-12-11). The
+// frame's untouched 0x50 bytes are the dead temporaries of the value inlines (AbsF, fabsf, fabs, SlipScale,
+// LenSq) and MaxF's parameters in RiderYawBlend.
 void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     const f32 (*pelvisSpring)[8] = PelvisSpringParams; // the original sets its address up first
     f32 blend;
@@ -421,6 +395,8 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     AnimFrame* frameExtra;
     AnimFrame* frameB;
     Vec* pelvisJoint;
+    Vec* leftAnkle;
+    Vec* rightAnkle;
     BoneFrame* leftFoot;
     BoneFrame* rightFoot;
     BoneFrame* pelvis;
@@ -606,9 +582,11 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
 
     // The pelvis follows its joint like a spring
     pelvisJoint = &jetSki->riderJoints[JOINT_PELVIS].pos;
-    rest.x = pelvisJoint->x - 0.5 * (jetSki->riderJoints[JOINT_LEFT_ANKLE].pos.x + jetSki->riderJoints[JOINT_RIGHT_ANKLE].pos.x);
-    rest.y = pelvisJoint->y - 0.5 * (jetSki->riderJoints[JOINT_LEFT_ANKLE].pos.y + jetSki->riderJoints[JOINT_RIGHT_ANKLE].pos.y);
-    rest.z = pelvisJoint->z - 0.5 * (jetSki->riderJoints[JOINT_LEFT_ANKLE].pos.z + jetSki->riderJoints[JOINT_RIGHT_ANKLE].pos.z);
+    leftAnkle = &jetSki->riderJoints[JOINT_LEFT_ANKLE].pos;
+    rightAnkle = &jetSki->riderJoints[JOINT_RIGHT_ANKLE].pos;
+    rest.x = pelvisJoint->x - 0.5 * (leftAnkle->x + rightAnkle->x);
+    rest.y = pelvisJoint->y - 0.5 * (leftAnkle->y + rightAnkle->y);
+    rest.z = pelvisJoint->z - 0.5 * (leftAnkle->z + rightAnkle->z);
     gain = 20.0f * pelvisSpring[0][jetSki->character] / stiffness;
     invStiffness = 250.0f / stiffness;
     sx = gain * (mid2.x - rest.x) +

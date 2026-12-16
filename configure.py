@@ -537,7 +537,7 @@ config.libs = [
             Object(Matching, "wrAmbientSfx.c"),
             Object(Matching, "wrRider.c"),
             Object(Equivalent, "wrAnimData.c"),
-            Object(Equivalent, "wrRiderPose.c"),
+            Object(Matching, "wrRiderPose.c"),
             Object(Matching, "wrRiderAnim.c"),
             Object(Matching, "wrRiderPlayer.c"),
             Object(Matching, "wrRiderCpu.c"),
