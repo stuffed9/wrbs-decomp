@@ -1148,6 +1148,12 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 // (`b + (a - self) - self`, any parameter order, spread inside or not: its parameters add 0xA0 to the frame, 267);
 // reading verts directly wherever no store came before, with copies only of p0 and p1, or each copy just before its
 // vertex's statements (161 and up); the copies chained into the vertex update (`verts[0].x = p0.x = ...`, 281).
+// Later (wt2): p0 or p1 and p2 as struct copies with the rest field-wise (218 and up); vertex 1 (the apex) copied
+// first, `p1 p0 p2` (88/8: p1.x's load comes first, but the colouring is worse), in any vertex statement order (90 and
+// up); vertex 0 updated last with p0 read from verts (276); `p2 + p1 - p0 - p0` (85/4 on vertex 0's x alone, 120 on
+// all nine). mwcc_whatif: a copy read only once in its block moves its load into the read (expression propagation),
+// so the original's p1.x, p0.x, p2.x is the Sethi-Ullman order of `p2.x + (p1.x - p0.x)`: the loads look generated in
+// vertex 0's x statement, but every copy here is read 3 or 4 times.
 // Before 2026-12-17 (if/else spellings, 104/2): see the ledger; the copies with p0.x last gave 99/0, nine f32 locals
 // in an order no one writes 71/0, and --bands showed the graph or the kinds differ, not just declaration order.
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
