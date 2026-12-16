@@ -44,6 +44,9 @@ From refs/mwcc; each rule was checked in the source.
 - **Not inside an inlined function**: a print in the body of a `static` helper that the caller expands leaves the caller's code as it is without it, even when it reads memory through a parameter (`DEBUG_PRINT("header %02x\n", (u8)*hdr);` in AdpDecodeStereo's `AdpDecodeNibble`, the same code as without it); put the read in the caller.
 - **A cast of a float local to `f64` keeps the read and leaves no code**, where the plain local is dropped and `(int)` leaves an `fctiwz`: `DEBUG_PRINT("perp %f %f %f d %f %f %f\n", (f64)perpX, ...)` matched SolveHandlebarPoleJointsMaybe (65 masked wrong lines to 0), and `(f32)` casts did the same.
   A print of the test's own sum, `dx * perpX + dy * perpY + dz * perpZ`, changed nothing there (65).
+  The cast read is a second read that keeps the IR's expression propagation from moving a local read once in its block into that read.
+  Seen here: BuildHandstandPose's `offX = lean * jetSki->leftDir.x;` is read once before the elbow's reach test (its other read is past the branch), so its expression went into the elbow's x as a common subexpression that took offX's register; `DEBUG_PRINT("off %f %f %f\n", (f64)offX, (f64)offY, (f64)offZ);` after it took 163 wrong lines (34 with registers masked) to 126 (0).
+  `mwcc_whatif.py` names it as its best `exprprop` reversal, and `mwcc_explain.py` shows the symptom: the named local is coloured late with "original ?" while an `IR common subexpression` holds its value.
 - **A float cast can stay as real code**: `(int)` of a float local leaves an `fctiwz` and a `stfd` (FFTStereo's `(int)toSinIdx`, 66 to 28 masked wrong lines but 4 to 6 with registers masked).
   Check the diff of a float cast for added instructions before trusting its score.
   `(int)track` and `(void)track` on an `s32` did the same in BuildStandingPose (152 to 94).

@@ -84,6 +84,11 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // The re-read old position in all 2700 legal orders of the block: best 75/20, but with the pelvis computed z, y, x.
 // Our graph rebuilt with the original's final order as the first scheduling run's still leaves 35 defs wrong, and
 // no renumbering found gets k, lean and the old x right, so the original's first-run order isn't its final order.
+// 2026-12-16: no block cut to move: the pelvis block and the first leg solve's arguments are one block of 120
+// generated instructions (89 from the old position to the solve, `mwcc_explain.py --blocks` and `--count`), and the
+// original too schedules the solve's DIMS address among the pelvis products. An f64 print of any pelvis local (the
+// old position, d, k, lean, the pelvis, the moves) at any statement of the block lowers no count: no expression
+// propagation to stop there, unlike BuildHandstandPose's offX.
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
@@ -264,13 +269,22 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // The handstand: between its first and last event frames, the jetski's tracks are sampled, the elbows lean with
 // the side slip and the vertical sway, and the arms, the spine and the legs are solved again.
 // Then it blends in and out of the plain handstand pose.
-// TODO: nonmatching, 163 wrong lines (34 with registers masked): only registers are left.
-// The instructions are the original's (1011, 70 blocks in order, `tree_diff.py` finds no difference) and so is the
-// frame; `mwcc_sched.py` puts the one block in another order (the left elbow's z and reach test) down to registers.
-// GPRs: jetSki (r22 in the original), handstand, animData and nextFrame. jetSki declared after animData gives every
-// GPR but 139/43: the original computes jetSki straight into r22 and reads skeleton through it, ours copies it in
-// the prologue (jetSki and skeleton spellings in the ledger). FPRs: k, the hints and ex/ey/ez; the declaration
-// search of `mwcc_explain.py` finds no exact order.
+// TODO: nonmatching, 102 wrong lines (0 with registers masked): only registers are left (`asm_equiv.py`:
+// EQUIVALENT). GPRs: jetSki (r22 in the original), handstand, animData and nextFrame. The band search of
+// `mwcc_explain.py` wants jetSki declared after animData and handstand right after skeleton, but jetSki declared after
+// animData (75/9) makes skeleton's initializer a CSE of the jetski's address and jetSki a copy of it (an `mr` in the
+// prologue), where the original computes jetSki straight into r22 and reads skeleton through it. Also tried: no
+// jetSki local (389), skeleton or jetSki assigned as statements in any order (90/20 and worse), handstand and
+// animData declared first (141/0), no handstand local or handstand set later, `register` on any of them (no change).
+// FPRs: only the right elbow's block is left (the later webs of dx, dy, k, ex, ey, ez and the position/up CSEs):
+// `mwcc_explain.py` gets every register with one more neighbour for the right arm's dy, or with that dy numbered
+// after the right arm's ex; no declaration order, statement order of the right arm's d/k lines (dy first moves
+// instructions, 78/8), or f64 print of any elbow local at any statement does it.
+// The print of the lean offset keeps offX a variable: without it the IR's expression propagation moves
+// `lean * jetSki->leftDir.x` into the left elbow's x, offX's only read in its block, and makes it a CSE temp that
+// takes offX's register (`mwcc_whatif.py`: exprprop, 163/34 to 126/0). A bare float argument is dropped by the
+// front end, hence the f64 casts, as in SolveHandlebarPoleJointsMaybe; `(int)` casts leave an fctiwz. k declared
+// right after dx then gives the left elbow's registers (126 to 102).
 // The elbow is stored inside the expression for ex, ey and ez, as BuildHoldOnPose stores its steering base: the
 // original's first elbow block runs from dx through ey's load of the hand (cut before z), and the compiler cuts a
 // block at a statement start only once it has generated over 100 instructions (`mwcc_explain.py --count`). With
@@ -280,9 +294,8 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // the ey line and 96 kept, the original's block. The nested stores are accepted by the user (2026-12-11).
 // dist holds the distance until its one use, so it keeps a frame slot: declared between the arrays it is the
 // original's 4-byte slot at 0x54. The squared length written out in the test and the sqrtf avoids the fmr that a
-// new local for it gives around the inline sqrtf. The hints computed right after dx/dy/dz and the
-// f32 locals in the order of first use are best (163/34); the "slip lean" print of
-// HandstandSlipLean[playerId] no longer changes anything and was dropped. Earlier spellings are in the ledger.
+// new local for it gives around the inline sqrtf. The hints computed right after dx/dy/dz are best; the "slip
+// lean" print of HandstandSlipLean[playerId] changes nothing and was dropped. Earlier spellings are in the ledger.
 s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
@@ -303,9 +316,9 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     s32 i;
     s32 id;
     f32 dx;
+    f32 k;
     f32 dy;
     f32 dz;
-    f32 k;
     f32 lean;
     f32 offX;
     f32 offY;
@@ -375,6 +388,7 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     offX = lean * jetSki->leftDir.x;
     offY = lean * jetSki->leftDir.y;
     offZ = lean * jetSki->leftDir.z;
+    DEBUG_PRINT("off %f %f %f\n", (f64)offX, (f64)offY, (f64)offZ);
     k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);
     ex = (slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * jetSki->upDir.x)) - slot->bones[BONE_LEFT_HAND].pos.x;
     ey = (slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * jetSki->upDir.y)) - slot->bones[BONE_LEFT_HAND].pos.y;

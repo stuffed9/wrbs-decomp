@@ -1939,7 +1939,22 @@ VARIANTS = {'right leg t': [('    vz = jetSki->riderJoints[JOINT_RIGHT_ANKLE].ta
                                 '    slot->bones[BONE_STEERING_COLUMN].pos.z = cz;\n')],
  'shoulder dot y x z': [('    if (sx * jetSki->leftDir.x + sy * jetSki->leftDir.y + sz * jetSki->leftDir.z < 0.0f) {\n',
                          '    if (sy * jetSki->leftDir.y + sx * jetSki->leftDir.x + sz * jetSki->leftDir.z < 0.0f) '
-                         '{\n')]}
+                         '{\n')],
+ 'print s xyz': [('    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n',
+                  '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                  '    DEBUG_PRINT("shoulders %f %f %f\\n", (f64)sx, (f64)sy, (f64)sz);\n')],
+ 'print s x': [('    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n',
+                '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                '    DEBUG_PRINT("shoulders x %f\\n", (f64)sx);\n')],
+ 'print s x after sx': [('    sx = cx - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;\n',
+                         '    sx = cx - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;\n'
+                         '    DEBUG_PRINT("shoulders x %f\\n", (f64)sx);\n')],
+ 'print s xy': [('    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n',
+                 '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                 '    DEBUG_PRINT("shoulders %f %f\\n", (f64)sx, (f64)sy);\n')],
+ 'print s xz': [('    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n',
+                 '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                 '    DEBUG_PRINT("shoulders %f %f\\n", (f64)sx, (f64)sz);\n')]}
 
 TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded from an earlier agent's scratch file",
  'fwd ternary': "2026-12-04: 320/203 against the source's 246/12; seeded from an earlier agent's scratch file",
@@ -2065,4 +2080,14 @@ TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded 
  'steering plain c locals': "2026-12-10: 95/0 against the source's 19/0; 2026-12-10",
  'steering base written twice': "2026-12-10: 35/0 against the source's 19/0; 2026-12-10",
  'steering base nested in c': "2026-12-10: 35/0 against the source's 19/0; 2026-12-10",
- 'shoulder dot y x z': "2026-12-10: 20/0 against the source's 19/0; 2026-12-10"}
+ 'shoulder dot y x z': "2026-12-10: 20/0 against the source's 19/0; 2026-12-10",
+ 'print s xyz': "2026-12-16: 42/18 against the source's 19/0; 2026-12-16: f64 prints of the shoulder difference, after "
+                "mwcc_whatif's exprprop of sx (19 to 13 reversed alone)",
+ 'print s x': "2026-12-16: 40/17 against the source's 19/0; 2026-12-16: f64 prints of the shoulder difference, after "
+              "mwcc_whatif's exprprop of sx (19 to 13 reversed alone)",
+ 'print s x after sx': "2026-12-16: 40/16 against the source's 19/0; 2026-12-16: f64 prints of the shoulder "
+                       "difference, after mwcc_whatif's exprprop of sx (19 to 13 reversed alone)",
+ 'print s xy': "2026-12-16: 40/17 against the source's 19/0; 2026-12-16: f64 prints of the shoulder difference, after "
+               "mwcc_whatif's exprprop of sx (19 to 13 reversed alone)",
+ 'print s xz': "2026-12-16: 40/22 against the source's 19/0; 2026-12-16: f64 prints of the shoulder difference, after "
+               "mwcc_whatif's exprprop of sx (19 to 13 reversed alone)"}

@@ -4734,7 +4734,509 @@ VARIANTS = {'dist0': [('    if (anim >= 26) {\n', '    dist = 0.0f;\n    if (ani
                                                                  '    jetSki = &JetSkis[playerId];\n'
                                                                  '    skeleton = '
                                                                  'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
-                                                                 '    if (anim >= 26) {')]}
+                                                                 '    if (anim >= 26) {')],
+ '2026-12-16 no jetSki local': [('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                 '    JetSki* jetSki = &JetSkis[playerId];\n',
+                                 '#define jetSki (&JetSkis[playerId])\n'
+                                 's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'),
+                                ('s32 BuildHeelClickerPose(', '#undef jetSki\ns32 BuildHeelClickerPose(')],
+ '2026-12-16 no jetSki local, skel via': [('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 '
+                                           'frame) {\n'
+                                           '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                           '    s32 skeleton = JetSkis[playerId].e00',
+                                           '#define jetSki (&JetSkis[playerId])\n'
+                                           's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 '
+                                           'frame) {\n'
+                                           '    s32 skeleton = jetSki->e00'),
+                                          ('s32 BuildHeelClickerPose(', '#undef jetSki\ns32 BuildHeelClickerPose(')],
+ '2026-12-16 J after animData, S after track': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                                 '    s32 skeleton = '
+                                                 'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                 ''),
+                                                ('    AnimData* animData;\n',
+                                                 '    AnimData* animData;\n    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                                ('    AnimTrack* track;\n',
+                                                 '    AnimTrack* track;\n'
+                                                 '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 J after animData, S after animFrame': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                                     '    s32 skeleton = '
+                                                     'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                     ''),
+                                                    ('    AnimData* animData;\n',
+                                                     '    AnimData* animData;\n'
+                                                     '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                                    ('    AnimFrame* animFrame;\n',
+                                                     '    AnimFrame* animFrame;\n'
+                                                     '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 J after animData, S after nextFrame': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                                     '    s32 skeleton = '
+                                                     'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                     ''),
+                                                    ('    AnimData* animData;\n',
+                                                     '    AnimData* animData;\n'
+                                                     '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                                    ('    s32 nextFrame;\n',
+                                                     '    s32 nextFrame;\n'
+                                                     '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 J after animData, S after i': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                             '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                             ''),
+                                            ('    AnimData* animData;\n',
+                                             '    AnimData* animData;\n    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                            ('    s32 i;\n',
+                                             '    s32 i;\n'
+                                             '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 J after animData, S after id': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                              '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                              ''),
+                                             ('    AnimData* animData;\n',
+                                              '    AnimData* animData;\n    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                             ('    s32 id;\n',
+                                              '    s32 id;\n'
+                                              '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 J after track, S after animFrame': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                                  '    s32 skeleton = '
+                                                  'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                  ''),
+                                                 ('    AnimTrack* track;\n',
+                                                  '    AnimTrack* track;\n    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                                 ('    AnimFrame* animFrame;\n',
+                                                  '    AnimFrame* animFrame;\n'
+                                                  '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 J after track, S after nextFrame': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                                  '    s32 skeleton = '
+                                                  'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                  ''),
+                                                 ('    AnimTrack* track;\n',
+                                                  '    AnimTrack* track;\n    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                                 ('    s32 nextFrame;\n',
+                                                  '    s32 nextFrame;\n'
+                                                  '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 J after track, S after i': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                          '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                          ''),
+                                         ('    AnimTrack* track;\n',
+                                          '    AnimTrack* track;\n    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                         ('    s32 i;\n',
+                                          '    s32 i;\n    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 J after track, S after id': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                           '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                           ''),
+                                          ('    AnimTrack* track;\n',
+                                           '    AnimTrack* track;\n    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                          ('    s32 id;\n',
+                                           '    s32 id;\n    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 J after animFrame, S after nextFrame': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                                      '    s32 skeleton = '
+                                                      'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                      ''),
+                                                     ('    AnimFrame* animFrame;\n',
+                                                      '    AnimFrame* animFrame;\n'
+                                                      '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                                     ('    s32 nextFrame;\n',
+                                                      '    s32 nextFrame;\n'
+                                                      '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 J after animFrame, S after i': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                              '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                              ''),
+                                             ('    AnimFrame* animFrame;\n',
+                                              '    AnimFrame* animFrame;\n    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                             ('    s32 i;\n',
+                                              '    s32 i;\n'
+                                              '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 J after animFrame, S after id': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                               '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                               ''),
+                                              ('    AnimFrame* animFrame;\n',
+                                               '    AnimFrame* animFrame;\n    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                              ('    s32 id;\n',
+                                               '    s32 id;\n'
+                                               '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 J after nextFrame, S after i': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                              '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                              ''),
+                                             ('    s32 nextFrame;\n',
+                                              '    s32 nextFrame;\n    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                             ('    s32 i;\n',
+                                              '    s32 i;\n'
+                                              '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 J after nextFrame, S after id': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                               '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                               ''),
+                                              ('    s32 nextFrame;\n',
+                                               '    s32 nextFrame;\n    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                              ('    s32 id;\n',
+                                               '    s32 id;\n'
+                                               '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 J after i, S after id': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                       '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                       ''),
+                                      ('    s32 i;\n', '    s32 i;\n    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                      ('    s32 id;\n',
+                                       '    s32 id;\n    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 S first, J+init after range, S = jetSki-> stmt': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                                                '    s32 skeleton = '
+                                                                'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                                '    s32 skeleton;\n'),
+                                                               ('    f32 range;\n',
+                                                                '    f32 range;\n'
+                                                                '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                                               ('    if (anim >= 26) {\n'
+                                                                '        return -1;\n'
+                                                                '    }\n'
+                                                                '    animData = RiderAnimSets',
+                                                                '    skeleton = '
+                                                                'jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                                                                '    if (anim >= 26) {\n'
+                                                                '        return -1;\n'
+                                                                '    }\n'
+                                                                '    animData = RiderAnimSets')],
+ '2026-12-16 S first, J after range, both stmts, S = jetSki->': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                                                  '    s32 skeleton = '
+                                                                  'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                                  '    s32 skeleton;\n'),
+                                                                 ('    f32 range;\n',
+                                                                  '    f32 range;\n    JetSki* jetSki;\n'),
+                                                                 ('    if (anim >= 26) {\n'
+                                                                  '        return -1;\n'
+                                                                  '    }\n'
+                                                                  '    animData = RiderAnimSets',
+                                                                  '    jetSki = &JetSkis[playerId];\n'
+                                                                  '    skeleton = '
+                                                                  'jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                                                                  '    if (anim >= 26) {\n'
+                                                                  '        return -1;\n'
+                                                                  '    }\n'
+                                                                  '    animData = RiderAnimSets')],
+ '2026-12-16 S first, J+init after range, S = JetSkis[playerId]. stmt': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                                                          '    s32 skeleton = '
+                                                                          'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                                          '    s32 skeleton;\n'),
+                                                                         ('    f32 range;\n',
+                                                                          '    f32 range;\n'
+                                                                          '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                                                         ('    if (anim >= 26) {\n'
+                                                                          '        return -1;\n'
+                                                                          '    }\n'
+                                                                          '    animData = RiderAnimSets',
+                                                                          '    skeleton = '
+                                                                          'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                                                          '    if (anim >= 26) {\n'
+                                                                          '        return -1;\n'
+                                                                          '    }\n'
+                                                                          '    animData = RiderAnimSets')],
+ '2026-12-16 S first, J after range, both stmts, S = JetSkis[playerId].': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                                                            '    s32 skeleton = '
+                                                                            'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                                            '    s32 skeleton;\n'),
+                                                                           ('    f32 range;\n',
+                                                                            '    f32 range;\n    JetSki* jetSki;\n'),
+                                                                           ('    if (anim >= 26) {\n'
+                                                                            '        return -1;\n'
+                                                                            '    }\n'
+                                                                            '    animData = RiderAnimSets',
+                                                                            '    jetSki = &JetSkis[playerId];\n'
+                                                                            '    skeleton = '
+                                                                            'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                                                            '    if (anim >= 26) {\n'
+                                                                            '        return -1;\n'
+                                                                            '    }\n'
+                                                                            '    animData = RiderAnimSets')],
+ '2026-12-16 HAJS S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n', ''),
+                                   ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                    '{\n'
+                                    '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                    '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                    's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                    '{\n'
+                                    '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                    '    AnimData* animData;\n'
+                                    '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                    '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 AHJS S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n', ''),
+                                   ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                    '{\n'
+                                    '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                    '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                    's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                    '{\n'
+                                    '    AnimData* animData;\n'
+                                    '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                    '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                    '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 SHAJ S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n', ''),
+                                   ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                    '{\n'
+                                    '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                    '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                    's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                    '{\n'
+                                    '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                    '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                    '    AnimData* animData;\n'
+                                    '    JetSki* jetSki = &JetSkis[playerId];\n')],
+ '2026-12-16 HSAJ S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n', ''),
+                                   ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                    '{\n'
+                                    '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                    '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                    's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                    '{\n'
+                                    '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                    '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                    '    AnimData* animData;\n'
+                                    '    JetSki* jetSki = &JetSkis[playerId];\n')],
+ '2026-12-16 HJAS S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n', ''),
+                                   ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                    '{\n'
+                                    '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                    '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                    's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                    '{\n'
+                                    '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                    '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                    '    AnimData* animData;\n'
+                                    '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 AJHS S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n', ''),
+                                   ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                    '{\n'
+                                    '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                    '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                    's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                    '{\n'
+                                    '    AnimData* animData;\n'
+                                    '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                    '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                    '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 SAHJ S via JetSkis': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n', ''),
+                                   ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                    '{\n'
+                                    '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                    '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                    's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) '
+                                    '{\n'
+                                    '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                    '    AnimData* animData;\n'
+                                    '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                    '    JetSki* jetSki = &JetSkis[playerId];\n')],
+ '2026-12-16 HAJS S via jetSki': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n', ''),
+                                  ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                   '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                   '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                   's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                   '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                   '    AnimData* animData;\n'
+                                   '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                   '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 AHJS S via jetSki': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n', ''),
+                                  ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                   '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                   '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                   's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                   '    AnimData* animData;\n'
+                                   '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                   '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                   '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 HJAS S via jetSki': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n', ''),
+                                  ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                   '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                   '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                   's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                   '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                   '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                   '    AnimData* animData;\n'
+                                   '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 AJHS S via jetSki': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n', ''),
+                                  ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                   '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                   '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                   's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                   '    AnimData* animData;\n'
+                                   '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                   '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                   '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ '2026-12-16 H S A J, S stmt jetSki->': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n',
+                                          ''),
+                                         ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 '
+                                          'frame) {\n'
+                                          '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                          '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                          's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 '
+                                          'frame) {\n'
+                                          '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                          '    s32 skeleton;\n'
+                                          '    AnimData* animData;\n'
+                                          '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                         ('    if (anim >= 26) {\n'
+                                          '        return -1;\n'
+                                          '    }\n'
+                                          '    animData = RiderAnimSets',
+                                          '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                                          '    if (anim >= 26) {\n'
+                                          '        return -1;\n'
+                                          '    }\n'
+                                          '    animData = RiderAnimSets')],
+ '2026-12-16 H S A J, S J stmts jetSki->': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n',
+                                             ''),
+                                            ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 '
+                                             'frame) {\n'
+                                             '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                             '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                             's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 '
+                                             'frame) {\n'
+                                             '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                             '    s32 skeleton;\n'
+                                             '    AnimData* animData;\n'
+                                             '    JetSki* jetSki;\n'),
+                                            ('    if (anim >= 26) {\n'
+                                             '        return -1;\n'
+                                             '    }\n'
+                                             '    animData = RiderAnimSets',
+                                             '    jetSki = &JetSkis[playerId];\n'
+                                             '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                                             '    if (anim >= 26) {\n'
+                                             '        return -1;\n'
+                                             '    }\n'
+                                             '    animData = RiderAnimSets')],
+ '2026-12-16 S H A J, S stmt jetSki->': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n',
+                                          ''),
+                                         ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 '
+                                          'frame) {\n'
+                                          '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                          '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                          's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 '
+                                          'frame) {\n'
+                                          '    s32 skeleton;\n'
+                                          '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                          '    AnimData* animData;\n'
+                                          '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                         ('    if (anim >= 26) {\n'
+                                          '        return -1;\n'
+                                          '    }\n'
+                                          '    animData = RiderAnimSets',
+                                          '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                                          '    if (anim >= 26) {\n'
+                                          '        return -1;\n'
+                                          '    }\n'
+                                          '    animData = RiderAnimSets')],
+ '2026-12-16 H S A J, S stmt JetSkis[playerId].': [('    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                                    '    AnimData* animData;\n',
+                                                    ''),
+                                                   ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim '
+                                                    'anim, s32 frame) {\n'
+                                                    '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                                    '    s32 skeleton = '
+                                                    'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                    's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim '
+                                                    'anim, s32 frame) {\n'
+                                                    '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                                    '    s32 skeleton;\n'
+                                                    '    AnimData* animData;\n'
+                                                    '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                                   ('    if (anim >= 26) {\n'
+                                                    '        return -1;\n'
+                                                    '    }\n'
+                                                    '    animData = RiderAnimSets',
+                                                    '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                                    '    if (anim >= 26) {\n'
+                                                    '        return -1;\n'
+                                                    '    }\n'
+                                                    '    animData = RiderAnimSets')],
+ '2026-12-16 H S A J, S J stmts JetSkis[playerId].': [('    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                                       '    AnimData* animData;\n',
+                                                       ''),
+                                                      ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim '
+                                                       'anim, s32 frame) {\n'
+                                                       '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                                       '    s32 skeleton = '
+                                                       'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                       's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim '
+                                                       'anim, s32 frame) {\n'
+                                                       '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                                       '    s32 skeleton;\n'
+                                                       '    AnimData* animData;\n'
+                                                       '    JetSki* jetSki;\n'),
+                                                      ('    if (anim >= 26) {\n'
+                                                       '        return -1;\n'
+                                                       '    }\n'
+                                                       '    animData = RiderAnimSets',
+                                                       '    jetSki = &JetSkis[playerId];\n'
+                                                       '    skeleton = '
+                                                       'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                                       '    if (anim >= 26) {\n'
+                                                       '        return -1;\n'
+                                                       '    }\n'
+                                                       '    animData = RiderAnimSets')],
+ '2026-12-16 S H A J, S stmt JetSkis[playerId].': [('    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                                    '    AnimData* animData;\n',
+                                                    ''),
+                                                   ('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim '
+                                                    'anim, s32 frame) {\n'
+                                                    '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                                    '    s32 skeleton = '
+                                                    'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                    's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim '
+                                                    'anim, s32 frame) {\n'
+                                                    '    s32 skeleton;\n'
+                                                    '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                                    '    AnimData* animData;\n'
+                                                    '    JetSki* jetSki = &JetSkis[playerId];\n'),
+                                                   ('    if (anim >= 26) {\n'
+                                                    '        return -1;\n'
+                                                    '    }\n'
+                                                    '    animData = RiderAnimSets',
+                                                    '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                                    '    if (anim >= 26) {\n'
+                                                    '        return -1;\n'
+                                                    '    }\n'
+                                                    '    animData = RiderAnimSets')],
+ '2026-12-16 no handstand local': [('    PoseSlot* handstand = &HandstandPoseSlot;\n', ''),
+                                   ('SampleAnimFrameToPoseSlot(playerId, handstand, ANIM_HANDSTAND, frame)',
+                                    'SampleAnimFrameToPoseSlot(playerId, &HandstandPoseSlot, ANIM_HANDSTAND, frame)'),
+                                   ('BlendPoseSlotsMaybe(slot, handstand, slot,',
+                                    'BlendPoseSlotsMaybe(slot, &HandstandPoseSlot, slot,'),
+                                   ('SampleAnimFrameToPoseSlot(playerId, handstand, ANIM_HANDSTAND, frame)',
+                                    'SampleAnimFrameToPoseSlot(playerId, &HandstandPoseSlot, ANIM_HANDSTAND, frame)'),
+                                   ('BlendPoseSlotsMaybe(slot, slot, handstand,',
+                                    'BlendPoseSlotsMaybe(slot, slot, &HandstandPoseSlot,')],
+ '2026-12-16 handstand no init, set before blend': [('    PoseSlot* handstand = &HandstandPoseSlot;\n',
+                                                     '    PoseSlot* handstand;\n'),
+                                                    ('    // Blend in from the handstand pose until the middle event '
+                                                     'frame, then back out to it\n',
+                                                     '    // Blend in from the handstand pose until the middle event '
+                                                     'frame, then back out to it\n'
+                                                     '    handstand = &HandstandPoseSlot;\n')],
+ '2026-12-16 handstand no init, set first': [('    PoseSlot* handstand = &HandstandPoseSlot;\n',
+                                              '    PoseSlot* handstand;\n'),
+                                             ('    if (anim >= 26) {\n        return -1;\n    }\n    animData =',
+                                              '    handstand = &HandstandPoseSlot;\n'
+                                              '    if (anim >= 26) {\n'
+                                              '        return -1;\n'
+                                              '    }\n'
+                                              '    animData =')],
+ '2026-12-16 register jetSki': [('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                 '    JetSki* jetSki',
+                                 's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                                 '    register JetSki* jetSki')],
+ '2026-12-16 register handstand': [('    PoseSlot* handstand = &HandstandPoseSlot;\n',
+                                    '    register PoseSlot* handstand = &HandstandPoseSlot;\n')],
+ '2026-12-16 register animData': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n',
+                                   '    PoseSlot* handstand = &HandstandPoseSlot;\n'
+                                   '    register AnimData* animData;\n')],
+ '2026-12-16 register h+a': [('    PoseSlot* handstand = &HandstandPoseSlot;\n    AnimData* animData;\n',
+                              '    register PoseSlot* handstand = &HandstandPoseSlot;\n'
+                              '    register AnimData* animData;\n')],
+ 'no offset print': [('    DEBUG_PRINT("off %f %f %f\\n", (f64)offX, (f64)offY, (f64)offZ);\n', '')],
+ 'offset print without the f64 casts': [('    DEBUG_PRINT("off %f %f %f\\n", (f64)offX, (f64)offY, (f64)offZ);\n',
+                                         '    DEBUG_PRINT("off %f %f %f\\n", offX, offY, offZ);\n')],
+ 'offset print with lean, no casts': [('    DEBUG_PRINT("off %f %f %f\\n", (f64)offX, (f64)offY, (f64)offZ);\n',
+                                       '    DEBUG_PRINT("lean %f off %f %f %f\\n", lean, offX, offY, offZ);\n')],
+ 'offset print of x only': [('    DEBUG_PRINT("off %f %f %f\\n", (f64)offX, (f64)offY, (f64)offZ);\n',
+                             '    DEBUG_PRINT("off x %f\\n", (f64)offX);\n')],
+ 'k declared after dy': [('    f32 dx;\n    f32 k;\n    f32 dy;\n    f32 dz;\n',
+                          '    f32 dx;\n    f32 dy;\n    f32 k;\n    f32 dz;\n')],
+ 'k declared after dz': [('    f32 dx;\n    f32 k;\n    f32 dy;\n    f32 dz;\n',
+                          '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 k;\n')]}
 
 TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seeded from an earlier agent's scratch file",
  'jetSki last': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's scratch file",
@@ -4784,23 +5286,23 @@ TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seed
                                           "agent's scratch file",
  'skel init via jetSki? no; jetSki stmt, decl after i': "2026-12-04: 284/80 against the source's 301/71; seeded from "
                                                         "an earlier agent's scratch file",
- 'J+S(jetSki) after animData': "2026-12-06: 358/96 against the source's 296/67",
+ 'J+S(jetSki) after animData': "2026-12-16: 165/29 against the source's 102/0",
  'J+S(JetSkis) after animData': "2026-12-06: 341/87 against the source's 296/67",
  'J after animData, S(jetSki) first': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's "
                                       'scratch file',
- 'J+S(jetSki) after track': "2026-12-06: 358/96 against the source's 296/67",
+ 'J+S(jetSki) after track': "2026-12-16: 165/29 against the source's 102/0",
  'J+S(JetSkis) after track': "2026-12-06: 341/87 against the source's 296/67",
  'J after track, S(jetSki) first': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's "
                                    'scratch file',
- 'J+S(jetSki) after nextFrame': "2026-12-06: 327/96 against the source's 296/67",
+ 'J+S(jetSki) after nextFrame': "2026-12-16: 128/29 against the source's 102/0",
  'J+S(JetSkis) after nextFrame': "2026-12-06: 310/87 against the source's 296/67",
  'J after nextFrame, S(jetSki) first': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's "
                                        'scratch file',
- 'J+S(jetSki) after i': "2026-12-04: 337/100 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'J+S(jetSki) after i': "2026-12-16: 128/29 against the source's 102/0",
  'J+S(JetSkis) after i': "2026-12-04: 320/91 against the source's 301/71; seeded from an earlier agent's scratch file",
  'J after i, S(jetSki) first': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's scratch "
                                'file',
- 'J+S(jetSki) after id': "2026-12-04: 337/100 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'J+S(jetSki) after id': "2026-12-16: 128/29 against the source's 102/0",
  'J+S(JetSkis) after id': "2026-12-04: 320/91 against the source's 301/71; seeded from an earlier agent's scratch file",
  'J after id, S(jetSki) first': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's "
                                 'scratch file',
@@ -4838,7 +5340,7 @@ TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seed
  'S(JetSkis) stays, J after AnimFrame* animFrame;, skel via ptr no': "2026-12-11: 139/43 against the source's 163/34; "
                                                                      'On base5.c/base6.c: where jetSki (and skeleton) '
                                                                      'are declared and assigned',
- 'J+S(jetSki) after AnimFrame* animFrame;': "2026-12-06: 358/96 against the source's 296/67",
+ 'J+S(jetSki) after AnimFrame* animFrame;': "2026-12-16: 165/29 against the source's 102/0",
  'diag: ey in y statement (cut before z)': "2026-12-06: 308/97 against the source's 296/67; fakematch",
  'diag: ex in x statement': "2026-12-06: 296/67 against the source's 296/67; fakematch",
  'diag: both': "2026-12-06: 308/97 against the source's 296/67; fakematch",
@@ -5101,4 +5603,56 @@ TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seed
                                                       'declared later',
  'S first no init, J after id, J then S assigned via JetSkis': "2026-12-11: 340/54 against the source's 163/34; On "
                                                                'base7.c: skeleton declared first and assigned after '
-                                                               'jetSki, jetSki declared later'}
+                                                               'jetSki, jetSki declared later',
+ '2026-12-16 no jetSki local': "2026-12-16: 384/195 against the source's 102/0",
+ '2026-12-16 no jetSki local, skel via': "2026-12-16: 384/195 against the source's 102/0",
+ '2026-12-16 J after animData, S after track': "2026-12-16: 165/29 against the source's 102/0",
+ '2026-12-16 J after animData, S after animFrame': "2026-12-16: 165/29 against the source's 102/0",
+ '2026-12-16 J after animData, S after nextFrame': "2026-12-16: 162/29 against the source's 102/0",
+ '2026-12-16 J after animData, S after i': "2026-12-16: 162/29 against the source's 102/0",
+ '2026-12-16 J after animData, S after id': "2026-12-16: 162/29 against the source's 102/0",
+ '2026-12-16 J after track, S after animFrame': "2026-12-16: 165/29 against the source's 102/0",
+ '2026-12-16 J after track, S after nextFrame': "2026-12-16: 162/29 against the source's 102/0",
+ '2026-12-16 J after track, S after i': "2026-12-16: 162/29 against the source's 102/0",
+ '2026-12-16 J after track, S after id': "2026-12-16: 162/29 against the source's 102/0",
+ '2026-12-16 J after animFrame, S after nextFrame': "2026-12-16: 162/29 against the source's 102/0",
+ '2026-12-16 J after animFrame, S after i': "2026-12-16: 162/29 against the source's 102/0",
+ '2026-12-16 J after animFrame, S after id': "2026-12-16: 162/29 against the source's 102/0",
+ '2026-12-16 J after nextFrame, S after i': "2026-12-16: 128/29 against the source's 102/0",
+ '2026-12-16 J after nextFrame, S after id': "2026-12-16: 128/29 against the source's 102/0",
+ '2026-12-16 J after i, S after id': "2026-12-16: 128/29 against the source's 102/0",
+ '2026-12-16 S first, J+init after range, S = jetSki-> stmt': "2026-12-16: 323/29 against the source's 102/0",
+ '2026-12-16 S first, J after range, both stmts, S = jetSki->': "2026-12-16: 323/29 against the source's 102/0",
+ '2026-12-16 S first, J+init after range, S = JetSkis[playerId]. stmt': "2026-12-16: 300/20 against the source's 102/0",
+ '2026-12-16 S first, J after range, both stmts, S = JetSkis[playerId].': "2026-12-16: 300/20 against the source's "
+                                                                          '102/0',
+ '2026-12-16 HAJS S via JetSkis': "2026-12-16: 117/0 against the source's 102/0",
+ '2026-12-16 AHJS S via JetSkis': "2026-12-16: 117/0 against the source's 102/0",
+ '2026-12-16 SHAJ S via JetSkis': "2026-12-16: 75/9 against the source's 102/0",
+ '2026-12-16 HSAJ S via JetSkis': "2026-12-16: 75/9 against the source's 102/0",
+ '2026-12-16 HJAS S via JetSkis': "2026-12-16: 117/0 against the source's 102/0",
+ '2026-12-16 AJHS S via JetSkis': "2026-12-16: 122/0 against the source's 102/0",
+ '2026-12-16 SAHJ S via JetSkis': "2026-12-16: 90/9 against the source's 102/0",
+ '2026-12-16 HAJS S via jetSki': "2026-12-16: 120/5 against the source's 102/0",
+ '2026-12-16 AHJS S via jetSki': "2026-12-16: 120/5 against the source's 102/0",
+ '2026-12-16 HJAS S via jetSki': "2026-12-16: 120/5 against the source's 102/0",
+ '2026-12-16 AJHS S via jetSki': "2026-12-16: 125/5 against the source's 102/0",
+ '2026-12-16 H S A J, S stmt jetSki->': "2026-12-16: 95/17 against the source's 102/0",
+ '2026-12-16 H S A J, S J stmts jetSki->': "2026-12-16: 107/29 against the source's 102/0",
+ '2026-12-16 S H A J, S stmt jetSki->': "2026-12-16: 95/17 against the source's 102/0",
+ '2026-12-16 H S A J, S stmt JetSkis[playerId].': "2026-12-16: 80/27 against the source's 102/0",
+ '2026-12-16 H S A J, S J stmts JetSkis[playerId].': "2026-12-16: 90/20 against the source's 102/0",
+ '2026-12-16 S H A J, S stmt JetSkis[playerId].': "2026-12-16: 80/27 against the source's 102/0",
+ '2026-12-16 no handstand local': "2026-12-16: 313/17 against the source's 102/0",
+ '2026-12-16 handstand no init, set before blend': "2026-12-16: 188/14 against the source's 102/0",
+ '2026-12-16 handstand no init, set first': "2026-12-16: 102/0 against the source's 102/0",
+ '2026-12-16 register jetSki': "2026-12-16: 102/0 against the source's 102/0",
+ '2026-12-16 register handstand': "2026-12-16: 102/0 against the source's 102/0",
+ '2026-12-16 register animData': "2026-12-16: 102/0 against the source's 102/0",
+ '2026-12-16 register h+a': "2026-12-16: 102/0 against the source's 102/0",
+ 'no offset print': "2026-12-16: 175/34 against the source's 102/0",
+ 'offset print without the f64 casts': "2026-12-16: 175/34 against the source's 102/0",
+ 'offset print with lean, no casts': "2026-12-16: 175/34 against the source's 102/0",
+ 'offset print of x only': "2026-12-16: 102/0 against the source's 102/0",
+ 'k declared after dy': "2026-12-16: 123/0 against the source's 102/0",
+ 'k declared after dz': "2026-12-16: 126/0 against the source's 102/0"}
