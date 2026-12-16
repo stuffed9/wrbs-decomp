@@ -213,6 +213,13 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 // alone (dead prints don't count as reads there), they are propagated in every copy or none.
 // TODO: `pad` may be a fakematch, kept by the user's decision (2026-12-11): a local that only a stripped print
 // reads, like wrAnimal's `skipped`.
+// TODO: mwcc_explain --bands (2026-12-16): the 4 registers need `rounded` (first copy) numbered below `file`, and
+// `file` below `offset`, both below the walker. As inline objects they can't be; `file` and `offset` as IR CSE
+// temps in that order fit, and a print before the call of `(u8*)HudDataFile + HudDataHeaderSize` gives exactly
+// that (the locals propagate into the CSEs), but `rounded` stays an inline object above them (73/22; with it
+// renumbered below them the replay gives every register). It would have to be a later web, a CSE or a named
+// local of the caller: no plausible spelling found (prints of the rounding, rounded reused or set before the
+// loop, size rounded in place; see the ledger).
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {
