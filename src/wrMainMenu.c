@@ -8164,74 +8164,18 @@ void RecordsSetupCourseListMaybe(void) {
     }
 }
 
-// TODO: 13 lines, 4 with registers masked: the scheduling of the setup before the loop and of the course lookup.
-// The DEBUG_PRINT of CourseInDifficulty[course] and start read before the state pointer give 25 -> 12 masked (8 -> 4
-// with registers masked; the print alone 21 and 8, start alone 21 and 4); CourseSelectCycleCourse has an OSReport.
-// Left: ours issues the courseSelection address (state + 0x13C) before the CourseMenuOrder base, which the
-// original issues right after start's lha (a scheduler tie broken by the order the loop's hoisted code is
-// generated in: mwcc_sched can't tell from statement orders), and the lbzx of CourseInMode[course] before the add of
-// &CourseInDifficulty[course] (its critical path: lbzx's latest start is 6, the add's 8); the original has course in
-// r0, ours r7. print_probe on top of the print finds no second read; no declaration order helps; course s8/u8 gives
-// 9 masked but adds an extsb (wrong code).
-// Earlier notes: int locals for the two flags give the original's loads and extsb order (s8 locals delay the second
-// extsb, s32 is worse). mwcc_whatif (before the print): the original keeps the copy of `start` made for the ==
-// compare; a named copy of the selection for the compare keeps it (not kept: invents a local). Code motion hoists
-// the compare's `extsh` of start out of the loop and constant propagation removes it (unique_definitions in
-// ConstantPropagation.c); the original's copy could be that extsh left by a second definition of start.
-// 2026-12-06: with no state local the address is hoisted too, but still issued before the CourseMenuOrder base
-// (19 masked); state after tries = 0 changes nothing; state set in the loop or start read through state is worse.
-// The original also issues tries = 0 (an li, which ranks after an addi) before the state addi, so its state addi
-// was not ready yet or not an addi before colouring; and the original reuses the row register for state.
-// mwcc_whatif (2026-12-08): the first pass's tie is state's addi, generated before the loop, against the hoisted
-// CourseMenuOrder addi; code motion hoists the then-blocks' invariants first and then the main path in order
-// (docs/matching/scheduling.md), so a state address hoisted from the loop's first block still comes first.
-// 2026-12-08: mwcc_sched attributes the lbzx to the if: inMode is propagated into the test, so the inDifficulty
-// add and lbz are generated first and the lbzx wins on the critical path. CourseSelectCycleCourse's trace before
-// inDifficulty is set (s8 or int, which would keep it live over the loop and so out of r4) is worse (14 to 23);
-// reading the flags as `*(CourseInMode + course)`, through `&CourseInMode[course]` or as a [2][12] view is no
-// better (12, 13).
-// The ledger has the types, loop shapes and orders tried.
-// 2026-12-17: no change from `for (tries = 0; ; tries++)` (the shape of the unit's other course loop), the sibling's
-// s8 inDifficulty with CourseInMode[course] read in the test, nested ifs, or the print of the local (21); in the
-// colored code the add must precede the lbzx since course and inMode share r0, so the first pass put the add first.
-// 2026-12-17: not the fades' urgency: a long float chain before the loop changes none of the picks. Before the loop
-// the state addi and the CourseMenuOrder addi tie (height 1 each, generation order), and the original's li before
-// the state addi (an addi wins that by rank) means its state addi was not ready yet. In the loop the lbzx has height
-// 6 and the add 4, both ready in the same cycle, so the add first needs two more cycles below it or a second
-// dependent in the block. mwcc_whatif with all three first-pass picks reversed gives every instruction in the
-// original's order (0 masked) but still 10 wrong registers, so the colouring graph differs too.
-// 2026-12-17 sweep (in the ledger): course and the flags declared in the loop, a pointer to the difficulty flag set
-// just before its read, state set just before the loop: the same 12/4; the wrap or the flags as ternaries: 18 and 25.
-// 2026-12-17 (later-web sweep): not that shape: mwcc_explain wants course's load (an IR CSE) numbered after the
-// CourseMenuOrder base, above it, not below. `course = state->courseSelection; course = CourseMenuOrder[course];`
-// is propagated (12/4); the wrap done on course (14/6).
-// 2026-12-17 (blind rewrite from the asm): it came out as this loop with s8 flags and no print (26). Two facts from
-// the registers: the original's row address (add r8) and state (addi r8, r8, 0x13c) share one register, which only
-// start read through state gives (state set first, start = state->courseSelection: the row and state coalesce and the
-// state addi lands after the li, as in the original, but 21 with the print, 25 without); and its band r5..r10
-// (inDifficulty, CourseMenuOrder base, CourseInMode base, state, start, tries) needs inDifficulty live across the
-// loop: with start through state, a trace of `inDifficulty != 0` at the loop's top (diagnostic only, not source) gives
-// state, start, tries and the CourseInMode base their registers (14/8). A bare int read, `(int)`, `+ 1` or `== 1` at the
-// top keeps nothing. Still unexplained with both: the original loads the difficulty flag into a temp (lbz r4) and
-// sign-extends it into the variable (extsb r5), where ours loads it into the variable. An inline helper over the
-// state or the difficulty, a CourseMenuOrder pointer local (11/7) and a difficulty local are in the ledger.
-// 2026-12-17 (on top of start through state, 21/8): mwcc_whatif's best reversal is state propagated into start's read
-// (a second read of state in that block keeps it: a print of state->courseSelection after start gives 13/8). `u8` or
-// `s8` course then gives the original's whole setup block and base registers (5/3) but adds a clrlwi/extsb (wrong
-// code): the original's r5 is a value coloured before the bases, so a late-numbered temp (high vreg numbers colour
-// first), not a named local; a CSE temp of the difficulty load would be one, but no read spelling made it (ledger).
-// No gain from: the sibling's trace (s8 or int, any place), prints of course or the local, inline helpers for the
-// selected course or the availability test, a found flag, a s8 cast of the load, or a nested/negated condition.
+// TODO: possibly a fakematch: the trace of `inDifficulty == 1` is a dead print, the only spelling found that
+// sign-extends the flag before the first test (the original's extsb r5), as the test then reuses it; without it 25.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;
     s16 course;
     s32 tries;
     int inMode;
-    int inDifficulty;
+    s8 inDifficulty;
 
-    start = CourseSelectStates[RecordsDifficulty].courseSelection;
     state = &CourseSelectStates[RecordsDifficulty];
+    start = state->courseSelection;
     tries = 0;
     while (TRUE) {
         state->courseSelection += dir;
@@ -8246,10 +8190,10 @@ s32 RecordsCycleCourse(s16 dir) {
         course = CourseMenuOrder[state->courseSelection];
         inMode = CourseInMode[course];
         inDifficulty = CourseInDifficulty[course];
+        DEBUG_PRINT("course %d in difficulty %d\n", course, inDifficulty == 1);
         if (inMode == 1 && inDifficulty == 1) {
             return 1;
         }
-        DEBUG_PRINT("skipped course, in difficulty: %d\n", CourseInDifficulty[course]);
         if (tries > 8) {
             return 0;
         }
