@@ -183,6 +183,18 @@ Mtx CurViewMtx;
 // call, no store through a pointer, no macro); it only stores the default's CurrentGameState after the End store
 // like the other cases, which costs 2 lines (10/4), also with the CSE-off spelling (2/0 against 0/0), so that
 // order is the original's. <= 1, or > 1 with the branches swapped, is no better (10/6, 17/5).
+// 2026-12-17 (wt2, the predecessor-less block lead, read in refs/mwcc): a block has no linear nodes (first == NULL) only
+// after the pass-0 loop-invariant motion moves out a block that is one expression statement (IroUtil_MoveExprBefore);
+// a reachable empty block passes its predecessors' expressions through, so only a block left with no predecessors
+// can stop the CSE, and the last RemoveUnreachable before pass 0's CSE leaves one only if the "Second pass"
+// EvaluateConditionals folds its branch. Nothing tried folds there: constant chains of 1 to 5 locals, unrolled loops
+// that set a flag (each folds earlier or after the CSE, and each local adds 8 bytes of frame). A branch folded after
+// that RemoveUnreachable keeps its code (`b L; bl OSReport` stays, from a one-trip loop with a call, which the unroller
+// skips and whose call is the kill), so such a block would also have to hold no code. No change (8/4), in both cases:
+// a comma expression in each branch, an empty statement, {} or do {} while (0) after the if, a block or if (1) around
+// it, labels (unused, or a goto to the join or to the else), dead code after a goto, an empty else statement,
+// stripped prints of constants, an address, a function or NextGameState in the branches or under if (numPlayers > 4);
+// worse: the ternary as a statement (258), switch (numPlayers) (29/8), if (!= 1) ; else (14/8).
 void main(void) {
     BootInit();
     WaveRaceHWInit();

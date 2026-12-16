@@ -2069,7 +2069,690 @@ VARIANTS = {'diag_ptrstore': [('                GameStateDrawFunc = RaceStateDra
                        '                GameStateDrawFunc = DefaultStateDraw;\n'
                        '            } else if (GameKind.numPlayers == 0) {\n'
                        '                DEBUG_PRINT("no players\\n");\n'
-                       '            } else {\n')]}
+                       '            } else {\n')],
+ 'after if print addr wt2b': [('#include <wr/wrWeather.h>\n',
+                               '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                              ('                GameStateDrawFunc = RaceStateDraw;\n            }\n',
+                               '                GameStateDrawFunc = RaceStateDraw;\n'
+                               '            }\n'
+                               '            if (GameKind.numPlayers > 4) {\n'
+                               '                DEBUG_PRINT("bad players %p\\n", &GameKind);\n'
+                               '            }\n'),
+                              ('                GameStateDrawFunc = RaceStateDraw;\n            }\n',
+                               '                GameStateDrawFunc = RaceStateDraw;\n'
+                               '            }\n'
+                               '            if (GameKind.numPlayers > 4) {\n'
+                               '                DEBUG_PRINT("bad players %p\\n", &GameKind);\n'
+                               '            }\n')],
+ 'after if print func wt2b': [('#include <wr/wrWeather.h>\n',
+                               '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                              ('                GameStateDrawFunc = RaceStateDraw;\n            }\n',
+                               '                GameStateDrawFunc = RaceStateDraw;\n'
+                               '            }\n'
+                               '            if (GameKind.numPlayers > 4) {\n'
+                               '                DEBUG_PRINT("bad players %p\\n", RaceStateDraw);\n'
+                               '            }\n'),
+                              ('                GameStateDrawFunc = RaceStateDraw;\n            }\n',
+                               '                GameStateDrawFunc = RaceStateDraw;\n'
+                               '            }\n'
+                               '            if (GameKind.numPlayers > 4) {\n'
+                               '                DEBUG_PRINT("bad players %p\\n", RaceStateDraw);\n'
+                               '            }\n')],
+ 'after if print invariant wt2b': [('#include <wr/wrWeather.h>\n',
+                                    '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                                   ('                GameStateDrawFunc = RaceStateDraw;\n            }\n',
+                                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                                    '            }\n'
+                                    '            if (GameKind.numPlayers > 4) {\n'
+                                    '                DEBUG_PRINT("bad players\\n");\n'
+                                    '            }\n'),
+                                   ('                GameStateDrawFunc = RaceStateDraw;\n            }\n',
+                                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                                    '            }\n'
+                                    '            if (GameKind.numPlayers > 4) {\n'
+                                    '                DEBUG_PRINT("bad players\\n");\n'
+                                    '            }\n')],
+ 'after if print next wt2b': [('#include <wr/wrWeather.h>\n',
+                               '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                              ('                GameStateDrawFunc = RaceStateDraw;\n            }\n',
+                               '                GameStateDrawFunc = RaceStateDraw;\n'
+                               '            }\n'
+                               '            if (GameKind.numPlayers > 4) {\n'
+                               '                DEBUG_PRINT("bad players %d\\n", NextGameState);\n'
+                               '            }\n'),
+                              ('                GameStateDrawFunc = RaceStateDraw;\n            }\n',
+                               '                GameStateDrawFunc = RaceStateDraw;\n'
+                               '            }\n'
+                               '            if (GameKind.numPlayers > 4) {\n'
+                               '                DEBUG_PRINT("bad players %d\\n", NextGameState);\n'
+                               '            }\n')],
+ 'after print name wt2b': [('#include <wr/wrWeather.h>\n', '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                           ('                GameStateDrawFunc = RaceStateDraw;\n            }\n',
+                            '                GameStateDrawFunc = RaceStateDraw;\n'
+                            '            }\n'
+                            '            DEBUG_PRINT("%s\\n", "RACE STATE");\n'),
+                           ('                GameStateDrawFunc = RaceStateDraw;\n            }\n',
+                            '                GameStateDrawFunc = RaceStateDraw;\n'
+                            '            }\n'
+                            '            DEBUG_PRINT("%s\\n", "RACE STATE");\n')],
+ 'before if print next wt2b': [('#include <wr/wrWeather.h>\n',
+                                '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                               ('            if (GameKind.numPlayers == 1) {\n'
+                                '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                '            } else {\n'
+                                '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                '                GameStateDrawFunc = RaceStateDraw;\n'
+                                '            }\n',
+                                '            if (GameKind.numPlayers > 4) {\n'
+                                '                DEBUG_PRINT("bad players %d\\n", NextGameState);\n'
+                                '            }\n'
+                                '            if (GameKind.numPlayers == 1) {\n'
+                                '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                '            } else {\n'
+                                '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                '                GameStateDrawFunc = RaceStateDraw;\n'
+                                '            }\n'),
+                               ('            if (GameKind.numPlayers == 1) {\n'
+                                '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                '            } else {\n'
+                                '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                '                GameStateDrawFunc = RaceStateDraw;\n'
+                                '            }\n',
+                                '            if (GameKind.numPlayers > 4) {\n'
+                                '                DEBUG_PRINT("bad players %d\\n", NextGameState);\n'
+                                '            }\n'
+                                '            if (GameKind.numPlayers == 1) {\n'
+                                '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                '            } else {\n'
+                                '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                '                GameStateDrawFunc = RaceStateDraw;\n'
+                                '            }\n')],
+ 'block around wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n',
+                        '            {\n'
+                        '            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n'
+                        '            }\n'),
+                       ('            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n',
+                        '            {\n'
+                        '            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n'
+                        '            }\n')],
+ 'comma if wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                    '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                    '                GameStateDrawFunc = DefaultStateDraw;\n'
+                    '            } else {\n'
+                    '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                    '            }\n',
+                    '            if (GameKind.numPlayers == 1)\n'
+                    '                GameStateUpdateFunc = RaceStateUpdate, GameStateDrawFunc = DefaultStateDraw;\n'
+                    '            else\n'
+                    '                GameStateUpdateFunc = DefaultStateUpdate, GameStateDrawFunc = RaceStateDraw;\n'),
+                   ('            if (GameKind.numPlayers == 1) {\n'
+                    '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                    '                GameStateDrawFunc = DefaultStateDraw;\n'
+                    '            } else {\n'
+                    '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                    '            }\n',
+                    '            if (GameKind.numPlayers == 1)\n'
+                    '                GameStateUpdateFunc = RaceStateUpdate, GameStateDrawFunc = DefaultStateDraw;\n'
+                    '            else\n'
+                    '                GameStateUpdateFunc = DefaultStateUpdate, GameStateDrawFunc = RaceStateDraw;\n')],
+ 'dead after goto label wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                                 '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                 '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                 '            } else {\n'
+                                 '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                 '                GameStateDrawFunc = RaceStateDraw;\n'
+                                 '            }\n',
+                                 '            if (GameKind.numPlayers == 1) {\n'
+                                 '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                 '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                 '                goto race_end;\n'
+                                 '                ;\n'
+                                 '            } else {\n'
+                                 '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                 '                GameStateDrawFunc = RaceStateDraw;\n'
+                                 '            }\n'
+                                 '        race_end:\n'),
+                                ('            if (GameKind.numPlayers == 1) {\n'
+                                 '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                 '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                 '            } else {\n'
+                                 '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                 '                GameStateDrawFunc = RaceStateDraw;\n'
+                                 '            }\n',
+                                 '            if (GameKind.numPlayers == 1) {\n'
+                                 '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                 '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                 '                goto replay_end;\n'
+                                 '                ;\n'
+                                 '            } else {\n'
+                                 '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                 '                GameStateDrawFunc = RaceStateDraw;\n'
+                                 '            }\n'
+                                 '        replay_end:\n')],
+ 'dowhile0 after wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                          '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                          '                GameStateDrawFunc = DefaultStateDraw;\n'
+                          '            } else {\n'
+                          '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                          '                GameStateDrawFunc = RaceStateDraw;\n'
+                          '            }\n',
+                          '            if (GameKind.numPlayers == 1) {\n'
+                          '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                          '                GameStateDrawFunc = DefaultStateDraw;\n'
+                          '            } else {\n'
+                          '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                          '                GameStateDrawFunc = RaceStateDraw;\n'
+                          '            }\n'
+                          '            do {} while (0);\n'),
+                         ('            if (GameKind.numPlayers == 1) {\n'
+                          '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                          '                GameStateDrawFunc = DefaultStateDraw;\n'
+                          '            } else {\n'
+                          '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                          '                GameStateDrawFunc = RaceStateDraw;\n'
+                          '            }\n',
+                          '            if (GameKind.numPlayers == 1) {\n'
+                          '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                          '                GameStateDrawFunc = DefaultStateDraw;\n'
+                          '            } else {\n'
+                          '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                          '                GameStateDrawFunc = RaceStateDraw;\n'
+                          '            }\n'
+                          '            do {} while (0);\n')],
+ 'else empty after return wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                                   '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                   '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                   '            } else {\n'
+                                   '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                   '                GameStateDrawFunc = RaceStateDraw;\n'
+                                   '            }\n',
+                                   '            if (GameKind.numPlayers == 1) {\n'
+                                   '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                   '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                   '            } else {\n'
+                                   '                ;\n'
+                                   '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                   '                GameStateDrawFunc = RaceStateDraw;\n'
+                                   '            }\n'),
+                                  ('            if (GameKind.numPlayers == 1) {\n'
+                                   '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                   '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                   '            } else {\n'
+                                   '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                   '                GameStateDrawFunc = RaceStateDraw;\n'
+                                   '            }\n',
+                                   '            if (GameKind.numPlayers == 1) {\n'
+                                   '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                                   '                GameStateDrawFunc = DefaultStateDraw;\n'
+                                   '            } else {\n'
+                                   '                ;\n'
+                                   '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                                   '                GameStateDrawFunc = RaceStateDraw;\n'
+                                   '            }\n')],
+ 'else print str wt2b': [('#include <wr/wrWeather.h>\n', '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                         ('                GameStateDrawFunc = RaceStateDraw;\n            }\n',
+                          '                GameStateDrawFunc = RaceStateDraw;\n'
+                          '                DEBUG_PRINT("%d players\\n", GameKind.numPlayers);\n'
+                          '            }\n'),
+                         ('                GameStateDrawFunc = RaceStateDraw;\n            }\n',
+                          '                GameStateDrawFunc = RaceStateDraw;\n'
+                          '                DEBUG_PRINT("%d players\\n", GameKind.numPlayers);\n'
+                          '            }\n')],
+ 'empty block after wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                             '                GameStateDrawFunc = DefaultStateDraw;\n'
+                             '            } else {\n'
+                             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                             '                GameStateDrawFunc = RaceStateDraw;\n'
+                             '            }\n',
+                             '            if (GameKind.numPlayers == 1) {\n'
+                             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                             '                GameStateDrawFunc = DefaultStateDraw;\n'
+                             '            } else {\n'
+                             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                             '                GameStateDrawFunc = RaceStateDraw;\n'
+                             '            }\n'
+                             '            {}\n'),
+                            ('            if (GameKind.numPlayers == 1) {\n'
+                             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                             '                GameStateDrawFunc = DefaultStateDraw;\n'
+                             '            } else {\n'
+                             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                             '                GameStateDrawFunc = RaceStateDraw;\n'
+                             '            }\n',
+                             '            if (GameKind.numPlayers == 1) {\n'
+                             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                             '                GameStateDrawFunc = DefaultStateDraw;\n'
+                             '            } else {\n'
+                             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                             '                GameStateDrawFunc = RaceStateDraw;\n'
+                             '            }\n'
+                             '            {}\n')],
+ 'empty stmt after wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                            '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                            '                GameStateDrawFunc = DefaultStateDraw;\n'
+                            '            } else {\n'
+                            '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                            '                GameStateDrawFunc = RaceStateDraw;\n'
+                            '            }\n',
+                            '            if (GameKind.numPlayers == 1) {\n'
+                            '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                            '                GameStateDrawFunc = DefaultStateDraw;\n'
+                            '            } else {\n'
+                            '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                            '                GameStateDrawFunc = RaceStateDraw;\n'
+                            '            }\n'
+                            '            ;\n'),
+                           ('            if (GameKind.numPlayers == 1) {\n'
+                            '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                            '                GameStateDrawFunc = DefaultStateDraw;\n'
+                            '            } else {\n'
+                            '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                            '                GameStateDrawFunc = RaceStateDraw;\n'
+                            '            }\n',
+                            '            if (GameKind.numPlayers == 1) {\n'
+                            '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                            '                GameStateDrawFunc = DefaultStateDraw;\n'
+                            '            } else {\n'
+                            '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                            '                GameStateDrawFunc = RaceStateDraw;\n'
+                            '            }\n'
+                            '            ;\n')],
+ 'for ever break wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                          '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                          '                GameStateDrawFunc = DefaultStateDraw;\n'
+                          '            } else {\n'
+                          '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                          '                GameStateDrawFunc = RaceStateDraw;\n'
+                          '            }\n',
+                          '            for (;;) {\n'
+                          '            if (GameKind.numPlayers == 1) {\n'
+                          '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                          '                GameStateDrawFunc = DefaultStateDraw;\n'
+                          '            } else {\n'
+                          '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                          '                GameStateDrawFunc = RaceStateDraw;\n'
+                          '            }\n'
+                          '                break;\n'
+                          '            }\n'),
+                         ('            if (GameKind.numPlayers == 1) {\n'
+                          '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                          '                GameStateDrawFunc = DefaultStateDraw;\n'
+                          '            } else {\n'
+                          '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                          '                GameStateDrawFunc = RaceStateDraw;\n'
+                          '            }\n',
+                          '            for (;;) {\n'
+                          '            if (GameKind.numPlayers == 1) {\n'
+                          '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                          '                GameStateDrawFunc = DefaultStateDraw;\n'
+                          '            } else {\n'
+                          '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                          '                GameStateDrawFunc = RaceStateDraw;\n'
+                          '            }\n'
+                          '                break;\n'
+                          '            }\n')],
+ 'goto else wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            } else {\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '            }\n',
+                     '            if (GameKind.numPlayers != 1) goto race_multi;\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '                goto race_end;\n'
+                     '        race_multi:\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '        race_end:\n'),
+                    ('            if (GameKind.numPlayers == 1) {\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            } else {\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '            }\n',
+                     '            if (GameKind.numPlayers != 1) goto replay_multi;\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '                goto replay_end;\n'
+                     '        replay_multi:\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '        replay_end:\n')],
+ 'goto join wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            } else {\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '            }\n',
+                     '            if (GameKind.numPlayers == 1) {\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '                goto race_end;\n'
+                     '            } else {\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '            }\n'
+                     '        race_end:\n'),
+                    ('            if (GameKind.numPlayers == 1) {\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            } else {\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '            }\n',
+                     '            if (GameKind.numPlayers == 1) {\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '                goto replay_end;\n'
+                     '            } else {\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '            }\n'
+                     '        replay_end:\n')],
+ 'if semicolon else wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                             '                GameStateDrawFunc = DefaultStateDraw;\n'
+                             '            } else {\n'
+                             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                             '                GameStateDrawFunc = RaceStateDraw;\n'
+                             '            }\n',
+                             '            if (GameKind.numPlayers != 1) ; else {\n'
+                             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                             '                GameStateDrawFunc = DefaultStateDraw;\n'
+                             '            }\n'
+                             '            if (GameKind.numPlayers != 1) {\n'
+                             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                             '                GameStateDrawFunc = RaceStateDraw;\n'
+                             '            }\n'),
+                            ('            if (GameKind.numPlayers == 1) {\n'
+                             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                             '                GameStateDrawFunc = DefaultStateDraw;\n'
+                             '            } else {\n'
+                             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                             '                GameStateDrawFunc = RaceStateDraw;\n'
+                             '            }\n',
+                             '            if (GameKind.numPlayers != 1) ; else {\n'
+                             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                             '                GameStateDrawFunc = DefaultStateDraw;\n'
+                             '            }\n'
+                             '            if (GameKind.numPlayers != 1) {\n'
+                             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                             '                GameStateDrawFunc = RaceStateDraw;\n'
+                             '            }\n')],
+ 'if0 after wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            } else {\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '            }\n',
+                     '            if (GameKind.numPlayers == 1) {\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            } else {\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '            }\n'
+                     '            if (0) {}\n'),
+                    ('            if (GameKind.numPlayers == 1) {\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            } else {\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '            }\n',
+                     '            if (GameKind.numPlayers == 1) {\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            } else {\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '            }\n'
+                     '            if (0) {}\n')],
+ 'if1 wrap wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                    '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                    '                GameStateDrawFunc = DefaultStateDraw;\n'
+                    '            } else {\n'
+                    '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                    '            }\n',
+                    '            if (1) {\n'
+                    '            if (GameKind.numPlayers == 1) {\n'
+                    '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                    '                GameStateDrawFunc = DefaultStateDraw;\n'
+                    '            } else {\n'
+                    '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                    '            }\n'
+                    '            }\n'),
+                   ('            if (GameKind.numPlayers == 1) {\n'
+                    '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                    '                GameStateDrawFunc = DefaultStateDraw;\n'
+                    '            } else {\n'
+                    '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                    '            }\n',
+                    '            if (1) {\n'
+                    '            if (GameKind.numPlayers == 1) {\n'
+                    '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                    '                GameStateDrawFunc = DefaultStateDraw;\n'
+                    '            } else {\n'
+                    '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                    '            }\n'
+                    '            }\n')],
+ 'label after wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                       '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                       '                GameStateDrawFunc = DefaultStateDraw;\n'
+                       '            } else {\n'
+                       '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                       '                GameStateDrawFunc = RaceStateDraw;\n'
+                       '            }\n',
+                       '            if (GameKind.numPlayers == 1) {\n'
+                       '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                       '                GameStateDrawFunc = DefaultStateDraw;\n'
+                       '            } else {\n'
+                       '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                       '                GameStateDrawFunc = RaceStateDraw;\n'
+                       '            }\n'
+                       '        race_end:\n'),
+                      ('            if (GameKind.numPlayers == 1) {\n'
+                       '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                       '                GameStateDrawFunc = DefaultStateDraw;\n'
+                       '            } else {\n'
+                       '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                       '                GameStateDrawFunc = RaceStateDraw;\n'
+                       '            }\n',
+                       '            if (GameKind.numPlayers == 1) {\n'
+                       '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                       '                GameStateDrawFunc = DefaultStateDraw;\n'
+                       '            } else {\n'
+                       '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                       '                GameStateDrawFunc = RaceStateDraw;\n'
+                       '            }\n'
+                       '        replay_end:\n')],
+ 'label before if wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                           '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                           '                GameStateDrawFunc = DefaultStateDraw;\n'
+                           '            } else {\n'
+                           '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                           '                GameStateDrawFunc = RaceStateDraw;\n'
+                           '            }\n',
+                           '        race_top:\n'
+                           '            if (GameKind.numPlayers == 1) {\n'
+                           '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                           '                GameStateDrawFunc = DefaultStateDraw;\n'
+                           '            } else {\n'
+                           '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                           '                GameStateDrawFunc = RaceStateDraw;\n'
+                           '            }\n'),
+                          ('            if (GameKind.numPlayers == 1) {\n'
+                           '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                           '                GameStateDrawFunc = DefaultStateDraw;\n'
+                           '            } else {\n'
+                           '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                           '                GameStateDrawFunc = RaceStateDraw;\n'
+                           '            }\n',
+                           '        replay_top:\n'
+                           '            if (GameKind.numPlayers == 1) {\n'
+                           '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                           '                GameStateDrawFunc = DefaultStateDraw;\n'
+                           '            } else {\n'
+                           '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                           '                GameStateDrawFunc = RaceStateDraw;\n'
+                           '            }\n')],
+ 'switch np wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            } else {\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '            }\n',
+                     '            switch (GameKind.numPlayers) {\n'
+                     '            case 1:\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '                break;\n'
+                     '            default:\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '                break;\n'
+                     '            }\n'),
+                    ('            if (GameKind.numPlayers == 1) {\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            } else {\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '            }\n',
+                     '            switch (GameKind.numPlayers) {\n'
+                     '            case 1:\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '                break;\n'
+                     '            default:\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '                break;\n'
+                     '            }\n')],
+ 'ternary stmt void wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                             '                GameStateDrawFunc = DefaultStateDraw;\n'
+                             '            } else {\n'
+                             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                             '                GameStateDrawFunc = RaceStateDraw;\n'
+                             '            }\n',
+                             '            (void)(GameKind.numPlayers == 1 ? (GameStateUpdateFunc = RaceStateUpdate, '
+                             'GameStateDrawFunc = DefaultStateDraw)\n'
+                             '                                     : (GameStateUpdateFunc = DefaultStateUpdate, '
+                             'GameStateDrawFunc = RaceStateDraw));\n'),
+                            ('            if (GameKind.numPlayers == 1) {\n'
+                             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                             '                GameStateDrawFunc = DefaultStateDraw;\n'
+                             '            } else {\n'
+                             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                             '                GameStateDrawFunc = RaceStateDraw;\n'
+                             '            }\n',
+                             '            (void)(GameKind.numPlayers == 1 ? (GameStateUpdateFunc = RaceStateUpdate, '
+                             'GameStateDrawFunc = DefaultStateDraw)\n'
+                             '                                     : (GameStateUpdateFunc = DefaultStateUpdate, '
+                             'GameStateDrawFunc = RaceStateDraw));\n')],
+ 'ternary stmt wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n',
+                        '            GameKind.numPlayers == 1 ? (GameStateUpdateFunc = RaceStateUpdate, '
+                        'GameStateDrawFunc = DefaultStateDraw)\n'
+                        '                                     : (GameStateUpdateFunc = DefaultStateUpdate, '
+                        'GameStateDrawFunc = RaceStateDraw);\n'),
+                       ('            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n',
+                        '            GameKind.numPlayers == 1 ? (GameStateUpdateFunc = RaceStateUpdate, '
+                        'GameStateDrawFunc = DefaultStateDraw)\n'
+                        '                                     : (GameStateUpdateFunc = DefaultStateUpdate, '
+                        'GameStateDrawFunc = RaceStateDraw);\n')],
+ 'then print str wt2b': [('#include <wr/wrWeather.h>\n', '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                         ('                GameStateDrawFunc = DefaultStateDraw;\n            } else {\n',
+                          '                GameStateDrawFunc = DefaultStateDraw;\n'
+                          '                DEBUG_PRINT("1 player\\n");\n'
+                          '            } else {\n'),
+                         ('                GameStateDrawFunc = DefaultStateDraw;\n            } else {\n',
+                          '                GameStateDrawFunc = DefaultStateDraw;\n'
+                          '                DEBUG_PRINT("1 player\\n");\n'
+                          '            } else {\n')],
+ 'while0 print wt2b': [('            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n',
+                        '            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n'
+                        '            while (0) {}\n'),
+                       ('            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n',
+                        '            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n'
+                        '            while (0) {}\n')]}
 
 TRIED = {'diag_ptrstore': "2026-12-04: 57/55 against the source's 60/56; seeded from an earlier agent's scratch file",
  'boolhelper': "2026-12-04: 60/56 against the source's 60/56; seeded from an earlier agent's scratch file",
@@ -2190,4 +2873,58 @@ TRIED = {'diag_ptrstore': "2026-12-04: 57/55 against the source's 60/56; seeded 
  'emptyelse_wt2': "2026-12-17: 10/6 against the source's 8/4; wt2 2026-12-17: a stripped debug check with an empty "
                   'body (if with DEBUG_PRINT) before or after the if, or in the else, no kill (8/4 to 12/8)',
  'elseif_empty_wt2': "2026-12-17: 12/8 against the source's 8/4; wt2 2026-12-17: a stripped debug check with an empty "
-                     'body (if with DEBUG_PRINT) before or after the if, or in the else, no kill (8/4 to 12/8)'}
+                     'body (if with DEBUG_PRINT) before or after the if, or in the else, no kill (8/4 to 12/8)',
+ 'after if print addr wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                             'predecessor-less block at the join',
+ 'after if print func wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                             'predecessor-less block at the join',
+ 'after if print invariant wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                                  'predecessor-less block at the join',
+ 'after if print next wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                             'predecessor-less block at the join',
+ 'after print name wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                          'predecessor-less block at the join',
+ 'before if print next wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                              'predecessor-less block at the join',
+ 'block around wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                      'predecessor-less block at the join',
+ 'comma if wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a predecessor-less "
+                  'block at the join',
+ 'dead after goto label wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                               'predecessor-less block at the join',
+ 'dowhile0 after wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                        'predecessor-less block at the join',
+ 'else empty after return wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                                 'predecessor-less block at the join',
+ 'else print str wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                        'predecessor-less block at the join',
+ 'empty block after wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                           'predecessor-less block at the join',
+ 'empty stmt after wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                          'predecessor-less block at the join',
+ 'for ever break wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                        'predecessor-less block at the join',
+ 'goto else wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                   'predecessor-less block at the join',
+ 'goto join wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                   'predecessor-less block at the join',
+ 'if semicolon else wt2b': "2026-12-17: 14/8 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                           'predecessor-less block at the join',
+ 'if0 after wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                   'predecessor-less block at the join',
+ 'if1 wrap wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a predecessor-less "
+                  'block at the join',
+ 'label after wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                     'predecessor-less block at the join',
+ 'label before if wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                         'predecessor-less block at the join',
+ 'switch np wt2b': "2026-12-17: 29/8 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                   'predecessor-less block at the join',
+ 'ternary stmt void wt2b': "2026-12-17: 381/256 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                           'predecessor-less block at the join',
+ 'ternary stmt wt2b': "2026-12-17: 258/271 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                      'predecessor-less block at the join',
+ 'then print str wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                        'predecessor-less block at the join',
+ 'while0 print wt2b': "2026-12-17: 8/4 against the source's 8/4; wt2 2026-12-17 control-flow shapes for a "
+                      'predecessor-less block at the join'}
