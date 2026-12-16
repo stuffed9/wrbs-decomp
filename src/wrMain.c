@@ -127,8 +127,8 @@ Mtx CurViewMtx;
 // Only a store whose address has a pointer cast gives the kill (*(void**)&GameStateDrawFunc, *(s32*)&...:
 // 5 lines, 3 masked, for the RACE case alone); *&x, (&x)[0], a pointer local, an inline helper taking
 // the slot's address, do/while(0) and dead code after a goto are folded first and change nothing.
-// The straight cases' store order is free (the scheduler moves the Current store first), but no struct
-// can hold NextGameState and a stored pointer: .sbss objects are at most 8 bytes and they are 0x20 apart.
+// No struct can hold NextGameState and a stored pointer: .sbss objects are at most 8 bytes and they are
+// 0x20 apart.
 // The PAL main (GWRP01) reloads NextGameState in every case, and is otherwise the same: this source with
 // #pragma opt_common_subs off around main, or with a cast store in every case's first line, gives every
 // PAL instruction and register. So PAL had no CSE of it in any case; the change from US is in each case
@@ -163,6 +163,13 @@ Mtx CurViewMtx;
 // one print (in a one-trip loop) is far worse stripped (262) than as a call (8): a dead read can't kill the CSE.
 // 2026-12-17: the ledger replayed in pairs on today's source finds nothing new: 0 only with the CSE-off or
 // global-optimizer-off pragmas, 5/3 only with the cast store (diag_ptrstore, the same trick as voidptr).
+// 2026-12-17 (wt3): no other pragma around main changes it (opt_propagation, loop_invariants, lifetimes, dead_code,
+// unroll, strength_reduction, side_effects, optimization_level 3/4: 8/4; levels 0-2 and optimize_for_size: hundreds);
+// GC/1.1p1 and 1.3 and later give hundreds of lines. The straight cases' Current store is not free to move: first
+// in each case it gives 117. One RunGameState after the switch is not duplicated into the cases (424). A pointer local set
+// before the if and stored through in both branches does give the reload (the IR folds *p only inside one block),
+// but the stores stay li rX, sym@sda21; stw 0(rX) (6/6): only an address cast is folded back after the IR. An inline
+// helper taking the slots' addresses (any parameter type) is folded by the inliner first: no change.
 void main(void) {
     BootInit();
     WaveRaceHWInit();

@@ -1116,7 +1116,98 @@ VARIANTS = {'diag_ptrstore': [('                GameStateDrawFunc = RaceStateDra
                          '            }\n'
                          '            GameStateEndFunc = DefaultStateEnd;\n'
                          '            CurrentGameState = NextGameState;\n'
-                         '            CurrentGameStateName = "RACE STATE";')]}
+                         '            CurrentGameStateName = "RACE STATE";')],
+ 'slothelper_proto': [('void main(void) {\n',
+                       'static void SetRaceStateFuncs(void (**update)(void), void (**draw)(void)) {\n'
+                       '    if (GameKind.numPlayers == 1) {\n'
+                       '        *update = RaceStateUpdate;\n'
+                       '        *draw = DefaultStateDraw;\n'
+                       '    } else {\n'
+                       '        *update = DefaultStateUpdate;\n'
+                       '        *draw = RaceStateDraw;\n'
+                       '    }\n'
+                       '}\n'
+                       '\n'
+                       'void main(void) {\n'),
+                      ('            if (GameKind.numPlayers == 1) {\n'
+                       '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                       '                GameStateDrawFunc = DefaultStateDraw;\n'
+                       '            } else {\n'
+                       '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                       '                GameStateDrawFunc = RaceStateDraw;\n'
+                       '            }\n',
+                       '            SetRaceStateFuncs(&GameStateUpdateFunc, &GameStateDrawFunc);\n'),
+                      ('            if (GameKind.numPlayers == 1) {\n'
+                       '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                       '                GameStateDrawFunc = DefaultStateDraw;\n'
+                       '            } else {\n'
+                       '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                       '                GameStateDrawFunc = RaceStateDraw;\n'
+                       '            }\n',
+                       '            SetRaceStateFuncs(&GameStateUpdateFunc, &GameStateDrawFunc);\n')],
+ 'slothelper_unproto': [('void main(void) {\n',
+                         'static void SetRaceStateFuncs(void (**update)(), void (**draw)()) {\n'
+                         '    if (GameKind.numPlayers == 1) {\n'
+                         '        *update = RaceStateUpdate;\n'
+                         '        *draw = DefaultStateDraw;\n'
+                         '    } else {\n'
+                         '        *update = DefaultStateUpdate;\n'
+                         '        *draw = RaceStateDraw;\n'
+                         '    }\n'
+                         '}\n'
+                         '\n'
+                         'void main(void) {\n'),
+                        ('            if (GameKind.numPlayers == 1) {\n'
+                         '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                         '                GameStateDrawFunc = DefaultStateDraw;\n'
+                         '            } else {\n'
+                         '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                         '                GameStateDrawFunc = RaceStateDraw;\n'
+                         '            }\n',
+                         '            SetRaceStateFuncs(&GameStateUpdateFunc, &GameStateDrawFunc);\n'),
+                        ('            if (GameKind.numPlayers == 1) {\n'
+                         '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                         '                GameStateDrawFunc = DefaultStateDraw;\n'
+                         '            } else {\n'
+                         '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                         '                GameStateDrawFunc = RaceStateDraw;\n'
+                         '            }\n',
+                         '            SetRaceStateFuncs(&GameStateUpdateFunc, &GameStateDrawFunc);\n')],
+ 'ptrlocal_both': [('void main(void) {\n', 'void main(void) {\n    void (**update)(void);\n'),
+                   ('            GameStateInitFunc = RaceStateInit;\n'
+                    '            if (GameKind.numPlayers == 1) {\n'
+                    '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                    '                GameStateDrawFunc = DefaultStateDraw;\n'
+                    '            } else {\n'
+                    '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                    '            }\n',
+                    '            GameStateInitFunc = RaceStateInit;\n'
+                    '            update = &GameStateUpdateFunc;\n'
+                    '            if (GameKind.numPlayers == 1) {\n'
+                    '                *update = RaceStateUpdate;\n'
+                    '                GameStateDrawFunc = DefaultStateDraw;\n'
+                    '            } else {\n'
+                    '                *update = DefaultStateUpdate;\n'
+                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                    '            }\n'),
+                   ('            GameStateInitFunc = RaceStateInit;\n'
+                    '            if (GameKind.numPlayers == 1) {\n'
+                    '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                    '                GameStateDrawFunc = DefaultStateDraw;\n'
+                    '            } else {\n'
+                    '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                    '            }\n',
+                    '            GameStateInitFunc = RaceStateInit;\n'
+                    '            update = &GameStateUpdateFunc;\n'
+                    '            if (GameKind.numPlayers == 1) {\n'
+                    '                *update = RaceStateUpdate;\n'
+                    '                GameStateDrawFunc = DefaultStateDraw;\n'
+                    '            } else {\n'
+                    '                *update = DefaultStateUpdate;\n'
+                    '                GameStateDrawFunc = RaceStateDraw;\n'
+                    '            }\n')]}
 
 TRIED = {'diag_ptrstore': "2026-12-04: 57/55 against the source's 60/56; seeded from an earlier agent's scratch file",
  'boolhelper': "2026-12-04: 60/56 against the source's 60/56; seeded from an earlier agent's scratch file",
@@ -1178,4 +1269,11 @@ TRIED = {'diag_ptrstore': "2026-12-04: 57/55 against the source's 60/56; seeded 
  'lead_unroll3_before': "2026-12-16: 390/213 against the source's 8/4; fakematch",
  'lead_chain_before': "2026-12-16: 262/268 against the source's 8/4; fakematch",
  'lead_loopflag_before': "2026-12-16: 180/211 against the source's 8/4; fakematch",
- 'lead_loopflag_else': "2026-12-16: 180/211 against the source's 8/4; fakematch"}
+ 'lead_loopflag_else': "2026-12-16: 180/211 against the source's 8/4; fakematch",
+ 'slothelper_proto': "2026-12-17: 8/4 against the source's 8/4; inline helper taking the two slots' addresses, the if "
+                     'inside it: the inliner substitutes &x and folds *&x before the IR, no change (2026-12-17)',
+ 'slothelper_unproto': "2026-12-17: 8/4 against the source's 8/4; inline helper taking the two slots' addresses, the "
+                       'if inside it: the inliner substitutes &x and folds *&x before the IR, no change (2026-12-17)',
+ 'ptrlocal_both': "2026-12-17: 6/6 against the source's 8/4; pointer local set before the if, stored through in both "
+                  'branches: the IR keeps the indirect store (PropagateExpressions folds only within a block), so the '
+                  'reload appears, but the backend keeps li rX,sym@sda21; stw 0(rX) (6/6) (2026-12-17); fakematch'}
