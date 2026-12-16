@@ -591,6 +591,7 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
     }
 }
 
+// In this TU by meaning, not by the binary: LoadSoundStateStack reads its table, no wrRaceSfx.c code does.
 void SetWeatherSoundParams(u8* params) {
     s32 i;
 

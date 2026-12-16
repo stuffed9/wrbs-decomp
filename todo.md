@@ -8,7 +8,6 @@ Which functions are nonmatching and why belongs in the `TODO` above each functio
 
 - Several file names are guesses (any name without a file name string in the DOL).
   Only the names in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
-- **`SetWeatherSoundParams`** could be on either side of the soundstack.c/wrRaceSfx.c boundary by address, and it stays in `soundstack.c` by meaning: it writes the music selection table `lbl_806906EC`, which `LoadSoundStateStack` reads and no `wrRaceSfx.c` code touches.
 - **The code before soundstack.c is three files**, split by their `.bss` pool bases: wrSound.c, wrSongBank.c and wrSndArchive.c; the names are guesses.
   wrSongBank.c starts somewhere from `PlaySfx` to `AllocUnusedSoundBuffers`; the split is at `AllocUnusedSoundBuffers` for now, and nothing in the data tells them apart.
 - **`log10f.c`** (`log10f`, `tanf`) has no reference; its name is a guess.
