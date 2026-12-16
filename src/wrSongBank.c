@@ -9,8 +9,8 @@
 // The song bank: MusyX songs whose sample banks are copied to ARAM.
 // No state stack in this build has a song bank, so LoadSongBank is never called.
 // The file name is a guess.
-// TODO: this TU starts somewhere from PlaySfx to AllocUnusedSoundBuffers: only the .bss pool base of the song bank
-// functions shows that they are a separate TU from InitSound.
+// The binary allows this TU to start anywhere from PlaySfx to AllocUnusedSoundBuffers. They stay in wrSound.c by
+// meaning: the song bank calls none of them, and in 1080 UploadToAram and ReadFromAram follow the wrSound.c code.
 
 #define SOUND_ARAM_BASE 0x868000
 

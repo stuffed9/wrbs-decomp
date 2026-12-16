@@ -9,7 +9,6 @@ Which functions are nonmatching and why belongs in the `TODO` above each functio
 - Several file names are guesses (any name without a file name string in the DOL).
   Only the names in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
 - **The code before soundstack.c is three files**, split by their `.bss` pool bases: wrSound.c, wrSongBank.c and wrSndArchive.c; the names are guesses.
-  wrSongBank.c starts somewhere from `PlaySfx` to `AllocUnusedSoundBuffers`; the split is at `AllocUnusedSoundBuffers` for now, and nothing in the data tells them apart.
 - **`log10f.c`** (`log10f`, `tanf`) has no reference; its name is a guess.
 - **The old wrAnimData.c range is eight TUs**: every name but wrAnimData.c is a guess.
   The functions with no `.sdata2` at the edges were placed by meaning: BuildUnusedAnimPoseStub with the other pose builders in wrAnimData.c, SetRiderJointModesForAnimFrame next to the anchor.
