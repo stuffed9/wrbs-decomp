@@ -173,6 +173,7 @@ void InitSound(void) {
 }
 
 DgnGroupDesc RainDgnGroup = { "rain.dgn", 1, 2, 2, 0, 0x25, 0x4B };
+// The 4th entry is never read: SetSoundOutputMode turns any mode above 2 into mono before it indexes this.
 SND_OUTPUTMODE OutputModes[4] = { SND_OUTPUTMODE_MONO, SND_OUTPUTMODE_STEREO, SND_OUTPUTMODE_SURROUND, SND_OUTPUTMODE_MONO };
 // TODO: what this is: MusicFileDefaultVolumes points here, but the bytes don't look like volumes
 u8 lbl_8025AFA8[0xF8] = {

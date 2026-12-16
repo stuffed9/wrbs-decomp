@@ -58,7 +58,8 @@ static s16 JetSkiGroundTracksRunTex[MAX_PLAYERS][MAX_POINTS];
 static s16 JetSkiGroundTracksRunHead[MAX_PLAYERS];
 static Vec JetSkiGroundTracksLastPos[MAX_PLAYERS];
 
-// Which pair of hull points the last point of this player's ribbon came from, or 0xFF if none
+// Which pair of hull points the last point of this player's ribbon came from, or 0xFF if none.
+// Only written: no code in the game reads it.
 u8 JetSkiGroundTracksSource[MAX_PLAYERS];
 TEXPalettePtr JetSkiGroundTracksTexPalette;
 

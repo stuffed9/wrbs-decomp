@@ -40,7 +40,6 @@ Which functions are nonmatching and why belongs in the `TODO` above each functio
   `lbl_80631E80`'s `u8[0x1E]` is a guess, and code outside the TU uses it too.
   Some `.rodata` objects in `tools/gen_mainmenu_data.py` are still "layout unknown": split them in the generator's list (and in symbols.txt) as the functions that read them are understood.
   `WeatherDebugNames` and `StrippedPrintWeatherName` are fabricated, for a debug function that the linker stripped.
-  `CourseVariantUnlocked` is compared with `cmpwi` after `lbz`, so it is plain `char` here, but `u8` in wrResult.c and wrSaveData.c.
 - **wrAnimal.c**: `AnimalDefinition.collisionShapes` is a union whose first member is `obbs`, so the prism definitions need a `(WorldOBB*)` cast in the initializer; maybe the original field was a `void*`.
 - **`MTHPMain.c` THP prototypes**: it still declares the `THP*` functions itself, because its `MTHPDecodeDesc` has the same layout as `thp.h`'s fabricated `THPVideoDesc` but a different name.
   One struct should replace both, with the real field names.
@@ -73,7 +72,6 @@ Which functions are nonmatching and why belongs in the `TODO` above each functio
 - **wrGuiDrawText.c**: the fonts are declared as `Fonts[10]`, but `SetFont` is a switch, so they may have been ten separate statics; the bytes are the same.
 - **wrSound.c**:
   `lbl_8025AFA8` (0xF8 bytes, what `MusicFileDefaultVolumes` points to) doesn't look like volumes: find out what it is.
-  The 4th entry of `OutputModes` (0, mono) is in the DOL; nothing seen indexes it.
   `RainDgnGroup` and the other `.data` objects are defined after `InitSound`, so that `InitSound`'s string literal comes before them; a header would declare `RainDgnGroup`.
 - **image.c**:
   `.sbss` has 0x1C bytes between `Menu2DYOffset` and `HudDataFile` that nothing references, so we don't know what they are.
@@ -101,7 +99,6 @@ Which functions are nonmatching and why belongs in the `TODO` above each functio
 - MusyX functions are named `SndWriteFlag`, `SndFXKeyOff`... in our symbols, but the real API is `sndWriteFlag`... (refs/MusyX/MusyXSDK_1.5/include/musyx.h).
   Library names should be kept exactly.
 - **wrGroundTracks.c**:
-  `JetSkiGroundTracksSource` is written but its readers (if any) are not checked.
   The `HullPointLeavesTrack` / `StartTrackRun` helpers are guesses.
   `HullPointTrackBit` is a fabricated copy of `HullPointLeavesTrack` that returns the bit, used for the four tests on the second index array: the match needs a result temp for test 7, and a wrapper that calls `HullPointLeavesTrack` is too big to expand nested.
   With one bit helper for all eight tests every instruction matches but the frame is 0x10 too big (four more dead `b` locals).
@@ -111,7 +108,7 @@ Which functions are nonmatching and why belongs in the `TODO` above each functio
   The listeners are `Cameras`, the only caller passes it; `field13_0x70` and `field14_0x74` are used as a direction there.
 - **wrParticleTypes.c**:
   `lbl_802DFB80` and `lbl_802DFBD0` are 0x88 bytes that nothing else uses, the second with a pointer to itself.
-  `PSParticle.unk1C` is only set to 0x20, by `RespawnTumblingParticles`.
+  `PSParticle.unk1C` is only set to 0x20, by `RespawnTumblingParticles`, and no source reads it; a read through another struct type would not show, so it is not proven write-only.
   `ParticleSystem` is flat in Ghidra, but `PSCreate` copies the descriptor with one struct copy, so `include/wr/particle.h` nests a `PSDescriptor` by hand.
 - **wrPause.c**:
   The linker stripping its inlined helpers is not checked yet.
