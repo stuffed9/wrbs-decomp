@@ -171,7 +171,88 @@ VARIANTS = {'x_local': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[po
                     ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
                      '    x = labelX[port];\n'
                      '    y = labelY[port];\n'
-                     '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n')]}
+                     '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n')],
+ 'inl_xy': [('void DrawMultiplayerCharSelectPickPanel(s32 port) {\n',
+             'static inline void DrawPanelSprite(s32 x, s32 y) {\n'
+             '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n'
+             '}\n'
+             '\n'
+             'void DrawMultiplayerCharSelectPickPanel(s32 port) {\n'),
+            ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+             '    DrawPanelSprite(labelX[port], labelY[port]);\n')],
+ 'inl_x_ys': [('void DrawMultiplayerCharSelectPickPanel(s32 port) {\n',
+               'static inline void DrawPanelSprite(s32 x, s32* ys, s32 port) {\n'
+               '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, ys[port]);\n'
+               '}\n'
+               '\n'
+               'void DrawMultiplayerCharSelectPickPanel(s32 port) {\n'),
+              ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+               '    DrawPanelSprite(labelX[port], labelY, port);\n')],
+ 'inl_xs_y': [('void DrawMultiplayerCharSelectPickPanel(s32 port) {\n',
+               'static inline void DrawPanelSprite(s32* xs, s32 port, s32 y) {\n'
+               '    DrawSpriteUntinted(CurrentMenuSpritePtr, xs[port], y);\n'
+               '}\n'
+               '\n'
+               'void DrawMultiplayerCharSelectPickPanel(s32 port) {\n'),
+              ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+               '    DrawPanelSprite(labelX, port, labelY[port]);\n')],
+ 'ptr_y': [('    s32 step;\n', '    s32 step;\n    s32* ys;\n'),
+           ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+            '    ys = labelY;\n    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], ys[port]);\n')],
+ 'ptr_x': [('    s32 step;\n', '    s32 step;\n    s32* xs;\n'),
+           ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+            '    xs = labelX;\n    DrawSpriteUntinted(CurrentMenuSpritePtr, xs[port], labelY[port]);\n')],
+ 'ptr_xy': [('    s32 step;\n', '    s32 step;\n    s32* xs;\n    s32* ys;\n'),
+            ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+             '    xs = labelX;\n'
+             '    ys = labelY;\n'
+             '    DrawSpriteUntinted(CurrentMenuSpritePtr, xs[port], ys[port]);\n')],
+ 'ptr_y_elem': [('    s32 step;\n', '    s32 step;\n    s32* ys;\n'),
+                ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                 '    ys = &labelY[port];\n    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], *ys);\n')],
+ 'ptr_x_elem': [('    s32 step;\n', '    s32 step;\n    s32* xs;\n'),
+                ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                 '    xs = &labelX[port];\n    DrawSpriteUntinted(CurrentMenuSpritePtr, *xs, labelY[port]);\n')],
+ 'ptr_y_before_desc': [('    s32 step;\n', '    s32 step;\n    s32* ys;\n'),
+                       ('    CurrentMenuSpritePtr->descriptor = 25;\n'
+                        '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                        '    ys = &labelY[port];\n'
+                        '    CurrentMenuSpritePtr->descriptor = 25;\n'
+                        '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], *ys);\n')],
+ 'inl_xy_spr': [('void DrawMultiplayerCharSelectPickPanel(s32 port) {\n',
+                 'static inline void DrawPanelSprite(s32 x, s32 y, Sprite* sprite) {\n'
+                 '    DrawSpriteUntinted(sprite, x, y);\n'
+                 '}\n'
+                 '\n'
+                 'void DrawMultiplayerCharSelectPickPanel(s32 port) {\n'),
+                ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                 '    DrawPanelSprite(labelX[port], labelY[port], CurrentMenuSpritePtr);\n')],
+ 'inl_x_only': [('void DrawMultiplayerCharSelectPickPanel(s32 port) {\n',
+                 'static inline void DrawPanelSprite(s32 x, f32 y) {\n'
+                 '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n'
+                 '}\n'
+                 '\n'
+                 'void DrawMultiplayerCharSelectPickPanel(s32 port) {\n'),
+                ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                 '    DrawPanelSprite(labelX[port], labelY[port]);\n')],
+ 'inl_y_only': [('void DrawMultiplayerCharSelectPickPanel(s32 port) {\n',
+                 'static inline void DrawPanelSprite(f32 x, s32 y) {\n'
+                 '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n'
+                 '}\n'
+                 '\n'
+                 'void DrawMultiplayerCharSelectPickPanel(s32 port) {\n'),
+                ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                 '    DrawPanelSprite(labelX[port], labelY[port]);\n')],
+ 'inl_desc_after': [('void DrawMultiplayerCharSelectPickPanel(s32 port) {\n',
+                     'static inline void DrawPanelSprite(s32 x, s32 y, s16 desc) {\n'
+                     '    CurrentMenuSpritePtr->descriptor = desc;\n'
+                     '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n'
+                     '}\n'
+                     '\n'
+                     'void DrawMultiplayerCharSelectPickPanel(s32 port) {\n'),
+                    ('    CurrentMenuSpritePtr->descriptor = 25;\n'
+                     '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                     '    DrawPanelSprite(labelX[port], labelY[port], 25);\n')]}
 
 TRIED = {'x_local': "2026-12-08: 15/0 against the source's 4/0",
  'x_local_before_desc': "2026-12-08: 35/8 against the source's 4/0",
@@ -208,4 +289,17 @@ TRIED = {'x_local': "2026-12-08: 15/0 against the source's 4/0",
  'y_last+xy+cxy': "2026-12-17: 15/0 against the source's 4/0",
  'y_first+xy': "2026-12-17: 15/0 against the source's 4/0",
  'y_first+y': "2026-12-17: 7/8 against the source's 4/0",
- 'y_first+xy+cxy': "2026-12-17: 11/0 against the source's 4/0"}
+ 'y_first+xy+cxy': "2026-12-17: 11/0 against the source's 4/0",
+ 'inl_xy': "2026-12-17: 7/8 against the source's 4/0",
+ 'inl_x_ys': "2026-12-17: 4/0 against the source's 4/0",
+ 'inl_xs_y': "2026-12-17: 7/8 against the source's 4/0",
+ 'ptr_y': "2026-12-17: 6/4 against the source's 4/0",
+ 'ptr_x': "2026-12-17: 4/0 against the source's 4/0",
+ 'ptr_xy': "2026-12-17: 5/0 against the source's 4/0",
+ 'ptr_y_elem': "2026-12-17: 7/6 against the source's 4/0",
+ 'ptr_x_elem': "2026-12-17: 5/2 against the source's 4/0",
+ 'ptr_y_before_desc': "2026-12-17: 7/6 against the source's 4/0",
+ 'inl_xy_spr': "2026-12-17: 6/8 against the source's 4/0",
+ 'inl_x_only': "2026-12-17: 12/10 against the source's 4/0",
+ 'inl_y_only': "2026-12-17: 25/6 against the source's 4/0",
+ 'inl_desc_after': "2026-12-17: 26/13 against the source's 4/0"}

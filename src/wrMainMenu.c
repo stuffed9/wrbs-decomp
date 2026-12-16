@@ -2507,6 +2507,10 @@ static void DrawCharacterSelectArrow(void) {
 // 2026-12-17: a `color` (or descriptor, x, y, sprite) parameter of the helper is propagated like a constant and loses
 // the color's frame slot (32 masked); int, s32, unsigned long color, the color set after or before the descriptor
 // line, or `CurrentMenuSpritePtr[0]` change nothing.
+// In the first scheduling run the 13's li (height 23) beats the color's lis (20) at the first cycle, and the sth
+// (22, through the second load of CurrentMenuSpritePtr to the color store) beats the color's addi (19) two cycles
+// later; for the 13 to be live at the addi, the lis must issue first or the sth later. mwcc_whatif's scheduler
+// alternatives (`--kinds sched --alts`) find no single pick that helps.
 void DrawCharacterSelect(void) {
     s32 fadeAlpha;
     s32 i;
@@ -3724,6 +3728,12 @@ void MultiplayerCharacterSelectUpdate(void) {
 // 2026-12-17: mwcc_explain's annealing wants labelY's load numbered right after JetSkis[port]'s address of the
 // color descriptor line, or after the 0x43300000 constant; a named `y` (declared anywhere among the locals) with
 // `x = labelX[port]; y = labelY[port];` gives 11 to 15, `y = labelY[port];` alone 7, the color call the same way too.
+// The original creates x's conversion slot first (0xD0 above y's 0xC8, as in the color call) and issues x's load
+// first, but numbers y's load first. An inline `(s32 x, s32 y)` assigns its arguments last to first
+// (setup_inline_locals_and_arguments builds the initializers in reverse), which numbers y's load first and keeps
+// x's slot first, but issues y's load first too (7). Pointer locals to the arrays or elements, alone (4 to 7) or
+// with that inline (44), an inline taking (x, ys, port) (4), (s32 x, f32 y) (12) or (f32 x, s32 y) (25) don't help;
+// arguments are only evaluated out of order for a 64-bit or float-to-unsigned conversion (`hascall` in TOC.c).
 // The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
 // to the character's values, and the blinking cursor.
 void DrawMultiplayerCharSelectPickPanel(s32 port) {
