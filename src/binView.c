@@ -512,6 +512,16 @@ void SetMaterialRenderState(s32 idx) {
 // `== 0x100000` (18), `env = FALSE; if (...) env = TRUE;` (92). The scheduler (select_ready_coloring_node in
 // refs/mwcc Scheduler.c) compares the latest start cycle first, then how many conflicting nodes are already
 // scheduled, and the height only after that, so a spelling that changes either of the first two also helps.
+// 2026-12-16: asm_equiv proves it equivalent; mwcc_explain --bands finds no renumbering (best 1 of 1 wrong, no link
+// set of up to 3 values), so the graph differs, as above. The pick rule leaves one shape: one cycle more on the
+// `env` chain, so that the `neg` ties with the test at cycle 2 and wins by source order, while the `subfe` gets no
+// dependent that is ready before the test's `cmpwi`. A dead `DEBUG_PRINT("env %d\n", (u8)env);` after numLayers
+// (a `clrlwi` that the first scheduling sees and the colouring deletes) gives the bit r0, but the `subfe` then wins
+// cycle 5 over the `cmpwi` by its count of dependents and the `lhz` of numLayers loses r0 (still 2 lines; matches with
+// that one pick reversed). A copy into `env` that coalesces would make the same graph. Not kept: a fakematch.
+// Also tried: print_probe and --arith, alone and on top of that print (nothing); dead casts and compares of `env`, of
+// the bit, and of `env` with numLayers (the second input late enough) at each place; one `bit` local for both
+// masks; `env = key & 0x100000; env = env != 0;` (91, registers).
 void SetMaterialTevStages(s32 idx, s32 time) {
     Material* mat;
     s32 key;

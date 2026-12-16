@@ -144,7 +144,7 @@ From `Scheduler.c`, `MachineSimulation603.c` and `PCodeInfo.c` in refs/mwcc, che
 
 Each function's `TODO` lists what was tried.
 
-- SetMaterialTevStages: the original's graph needs the `env` chain one longer; for a 32-bit value there is no conversion that the peephole removes, only a copy that coalesces.
+- SetMaterialTevStages: the original's graph needs the `env` chain one longer, without giving the `subfe` a dependent that is ready before the test's `cmpwi`; a node after the `subfe` (a dead `(u8)env` measured; a copy that coalesces would make the same graph) gives the bit its register but makes the `subfe` win over the `cmpwi` by its count of dependents, and the `lhz` after it then loses `r0`.
 - DrawChampionshipDayWeatherTableFadeIn and FadeOut: the address of the three `DayTableFirst*Y` entries needs one more neighbour after the spill round; `mwcc_whatif.py --greedy` gives every register with two first-pass picks reversed, one over the 9-cycle `GameKind` chain of the merged preheader, so the original's first pass had a node or edge that the final code doesn't show.
 - WaveLinearizeTexData: a store's address before its value's load (above).
 - WaveBGDrawVariantA: the first pass must end dyA's value before the mask scale's `MAX_ZERO` (above); no input order of our graph does.

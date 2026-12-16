@@ -183,7 +183,42 @@ VARIANTS = {'inline_helper': [('void SetMaterialTevStages(s32 idx, s32 time) {\n
  'zero first': [('    env = (key & 0x100000) != 0;\n', '    env = 0 != (key & 0x100000);\n')],
  'env if': [('    env = (key & 0x100000) != 0;\n',
              '    env = FALSE;\n    if (key & 0x100000) {\n        env = TRUE;\n    }\n')],
- 'env shift u32': [('    env = (key & 0x100000) != 0;\n', '    env = (u32)(key & 0x100000) >> 20;\n')]}
+ 'env shift u32': [('    env = (key & 0x100000) != 0;\n', '    env = (u32)(key & 0x100000) >> 20;\n')],
+ 'bit local both masks': [('    s32 env;\n', '    s32 env;\n    s32 bit;\n'),
+                          ('    env = (key & 0x100000) != 0;\n', '    bit = key & 0x100000;\n    env = bit != 0;\n'),
+                          ('    if (key & 0x80) {\n        numBase',
+                           '    bit = key & 0x80;\n    if (bit) {\n        numBase')],
+ 'env bit then env != 0': [('    env = (key & 0x100000) != 0;\n', '    env = key & 0x100000;\n    env = env != 0;\n')],
+ 'numBase holds test': [('    if (key & 0x80) {\n        numBase',
+                         '    numBase = key & 0x80;\n    if (numBase) {\n        numBase')],
+ 'print (u8)env after numLayers': [('#include <wr/wrWeather.h>\n',
+                                    '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                    '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                    '    DEBUG_PRINT("env %d\\n", (u8)env);\n')],
+ 'print (u8)env after mask': [('#include <wr/wrWeather.h>\n',
+                               '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                              ('    key &= 0xFF;\n', '    key &= 0xFF;\n    DEBUG_PRINT("env %d\\n", (u8)env);\n')],
+ 'print !env after numLayers': [('#include <wr/wrWeather.h>\n',
+                                 '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                                ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                 '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                 '    DEBUG_PRINT("env %d\\n", !env);\n')],
+ 'print env / 2 after numLayers': [('#include <wr/wrWeather.h>\n',
+                                    '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                                   ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                    '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                    '    DEBUG_PRINT("env %d\\n", env / 2);\n')],
+ 'print (u8)(env & numLayers)': [('#include <wr/wrWeather.h>\n',
+                                  '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                                 ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                  '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                  '    DEBUG_PRINT("env %d\\n", (u8)(env & numLayers));\n')],
+ 'print (u8)env, (u8)numLayers after mask': [('#include <wr/wrWeather.h>\n',
+                                              '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                                             ('    key &= 0xFF;\n',
+                                              '    key &= 0xFF;\n'
+                                              '    DEBUG_PRINT("env %d\\n", (u8)env, (u8)numLayers);\n')]}
 
 TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
  'inline_helper_u32': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -252,4 +287,13 @@ TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded fro
  'env bit 1<<20': "2026-12-05: 2/0 against the source's 2/0",
  'zero first': "2026-12-06: 2/0 against the source's 2/0",
  'env if': "2026-12-06: 92/10 against the source's 2/0",
- 'env shift u32': "2026-12-06: 10/4 against the source's 2/0"}
+ 'env shift u32': "2026-12-06: 10/4 against the source's 2/0",
+ 'bit local both masks': "2026-12-16: 2/0 against the source's 2/0",
+ 'env bit then env != 0': "2026-12-16: 91/0 against the source's 2/0",
+ 'numBase holds test': "2026-12-16: 2/0 against the source's 2/0",
+ 'print (u8)env after numLayers': "2026-12-16: 2/0 against the source's 2/0; fakematch",
+ 'print (u8)env after mask': "2026-12-16: 2/0 against the source's 2/0; fakematch",
+ 'print !env after numLayers': "2026-12-16: 16/4 against the source's 2/0; fakematch",
+ 'print env / 2 after numLayers': "2026-12-16: 16/4 against the source's 2/0; fakematch",
+ 'print (u8)(env & numLayers)': "2026-12-16: 2/1 against the source's 2/0; fakematch",
+ 'print (u8)env, (u8)numLayers after mask': "2026-12-16: 29/0 against the source's 2/0; fakematch"}
