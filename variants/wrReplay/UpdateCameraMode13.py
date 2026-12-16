@@ -2438,7 +2438,218 @@ VARIANTS = {'swap prev cur': [('        GetCubicBezier(CurrentShots[PlayerWindow
                                               '        f32 b1;\n'
                                               '        f32 b2;\n'
                                               '        f32 b3;\n'
-                                              '\n')]}
+                                              '\n')],
+ 'wt1b: weights in an array b[4]': [('        Vec* ctrl;\n'
+                                     '        f32 b0;\n'
+                                     '        f32 b1;\n'
+                                     '        f32 b2;\n'
+                                     '        f32 b3;\n',
+                                     '        Vec* ctrl;\n        f32 b[4];\n'),
+                                    ('        b0 = (1.0f - s) * (1.0f - s) * u;\n'
+                                     '        b1 = 3.0f * s * u * u;\n'
+                                     '        b2 = 3.0f * s * s * (1.0f - s);\n'
+                                     '        b3 = s * s * s;\n',
+                                     '        b[0] = (1.0f - s) * (1.0f - s) * u;\n'
+                                     '        b[1] = 3.0f * s * u * u;\n'
+                                     '        b[2] = 3.0f * s * s * (1.0f - s);\n'
+                                     '        b[3] = s * s * s;\n'),
+                                    ('        cur.x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * '
+                                     'ctrl[3].x;\n'
+                                     '        cur.y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * '
+                                     'ctrl[3].y;\n'
+                                     '        cur.z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * '
+                                     'ctrl[3].z;\n',
+                                     '        cur.x = b[0] * ctrl[0].x + b[1] * ctrl[1].x + b[2] * ctrl[2].x + b[3] * '
+                                     'ctrl[3].x;\n'
+                                     '        cur.y = b[0] * ctrl[0].y + b[1] * ctrl[1].y + b[2] * ctrl[2].y + b[3] * '
+                                     'ctrl[3].y;\n'
+                                     '        cur.z = b[0] * ctrl[0].z + b[1] * ctrl[1].z + b[2] * ctrl[2].z + b[3] * '
+                                     'ctrl[3].z;\n')],
+ 'wt1b: hand-written cur with the weights written in each sum': [('        Vec* ctrl;\n'
+                                                                  '        f32 b0;\n'
+                                                                  '        f32 b1;\n'
+                                                                  '        f32 b2;\n'
+                                                                  '        f32 b3;\n',
+                                                                  '        Vec* ctrl;\n'),
+                                                                 ('        b0 = (1.0f - s) * (1.0f - s) * u;\n'
+                                                                  '        b1 = 3.0f * s * u * u;\n'
+                                                                  '        b2 = 3.0f * s * s * (1.0f - s);\n'
+                                                                  '        b3 = s * s * s;\n',
+                                                                  ''),
+                                                                 ('        cur.x = b0 * ctrl[0].x + b1 * ctrl[1].x + '
+                                                                  'b2 * ctrl[2].x + b3 * ctrl[3].x;\n'
+                                                                  '        cur.y = b0 * ctrl[0].y + b1 * ctrl[1].y + '
+                                                                  'b2 * ctrl[2].y + b3 * ctrl[3].y;\n'
+                                                                  '        cur.z = b0 * ctrl[0].z + b1 * ctrl[1].z + '
+                                                                  'b2 * ctrl[2].z + b3 * ctrl[3].z;\n',
+                                                                  '        cur.x = (1.0f - s) * (1.0f - s) * u * '
+                                                                  'ctrl[0].x + 3.0f * s * u * u * ctrl[1].x + 3.0f * s '
+                                                                  '* s * (1.0f - s) * ctrl[2].x + s * s * s * '
+                                                                  'ctrl[3].x;\n'
+                                                                  '        cur.y = (1.0f - s) * (1.0f - s) * u * '
+                                                                  'ctrl[0].y + 3.0f * s * u * u * ctrl[1].y + 3.0f * s '
+                                                                  '* s * (1.0f - s) * ctrl[2].y + s * s * s * '
+                                                                  'ctrl[3].y;\n'
+                                                                  '        cur.z = (1.0f - s) * (1.0f - s) * u * '
+                                                                  'ctrl[0].z + 3.0f * s * u * u * ctrl[1].z + 3.0f * s '
+                                                                  '* s * (1.0f - s) * ctrl[2].z + s * s * s * '
+                                                                  'ctrl[3].z;\n')],
+ 'wt1b: BlendCtrlPoints(ctrl out b0..b3) passed the weights': [('void GetCubicBezier(Vec* ctrl, Vec* out, f32 t) {\n',
+                                                                'static inline void BlendCtrlPoints(Vec* ctrl, Vec* '
+                                                                'out, f32 b0, f32 b1, f32 b2, f32 b3) {\n'
+                                                                '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * '
+                                                                'ctrl[2].x + b3 * ctrl[3].x;\n'
+                                                                '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * '
+                                                                'ctrl[2].y + b3 * ctrl[3].y;\n'
+                                                                '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * '
+                                                                'ctrl[2].z + b3 * ctrl[3].z;\n'
+                                                                '}\n'
+                                                                '\n'
+                                                                'void GetCubicBezier(Vec* ctrl, Vec* out, f32 t) {\n'),
+                                                               ('        Vec* ctrl;\n'
+                                                                '        f32 b0;\n'
+                                                                '        f32 b1;\n'
+                                                                '        f32 b2;\n'
+                                                                '        f32 b3;\n'
+                                                                '\n'
+                                                                '        '
+                                                                'GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                                                '&prev, CosSmoothstep(t - 1.0f / (30.0f * '
+                                                                'CurrentShots[PlayerWindowToRender].segDurationSecs0)));\n'
+                                                                '        ctrl = '
+                                                                'CurrentShots[PlayerWindowToRender].ctrlPoints;\n'
+                                                                '        b0 = (1.0f - s) * (1.0f - s) * u;\n'
+                                                                '        b1 = 3.0f * s * u * u;\n'
+                                                                '        b2 = 3.0f * s * s * (1.0f - s);\n'
+                                                                '        b3 = s * s * s;\n'
+                                                                '        cur.x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 '
+                                                                '* ctrl[2].x + b3 * ctrl[3].x;\n'
+                                                                '        cur.y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 '
+                                                                '* ctrl[2].y + b3 * ctrl[3].y;\n'
+                                                                '        cur.z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 '
+                                                                '* ctrl[2].z + b3 * ctrl[3].z;\n',
+                                                                '        '
+                                                                'GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                                                '&prev, CosSmoothstep(t - 1.0f / (30.0f * '
+                                                                'CurrentShots[PlayerWindowToRender].segDurationSecs0)));\n'
+                                                                '        '
+                                                                'BlendCtrlPoints(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                                                '&cur, (1.0f - s) * (1.0f - s) * u, 3.0f * s * u * u, '
+                                                                '3.0f * s * s * (1.0f - s), s * s * s);\n')],
+ 'wt1b: BlendCtrlPoints passed the weights and used by GetCubicBezier': [('void GetCubicBezier(Vec* ctrl, Vec* out, '
+                                                                          'f32 t) {\n',
+                                                                          'static inline void BlendCtrlPoints(Vec* '
+                                                                          'ctrl, Vec* out, f32 b0, f32 b1, f32 b2, f32 '
+                                                                          'b3) {\n'
+                                                                          '    out->x = b0 * ctrl[0].x + b1 * '
+                                                                          'ctrl[1].x + b2 * ctrl[2].x + b3 * '
+                                                                          'ctrl[3].x;\n'
+                                                                          '    out->y = b0 * ctrl[0].y + b1 * '
+                                                                          'ctrl[1].y + b2 * ctrl[2].y + b3 * '
+                                                                          'ctrl[3].y;\n'
+                                                                          '    out->z = b0 * ctrl[0].z + b1 * '
+                                                                          'ctrl[1].z + b2 * ctrl[2].z + b3 * '
+                                                                          'ctrl[3].z;\n'
+                                                                          '}\n'
+                                                                          '\n'
+                                                                          'void GetCubicBezier(Vec* ctrl, Vec* out, '
+                                                                          'f32 t) {\n'),
+                                                                         ('    out->x = b0 * ctrl[0].x + b1 * '
+                                                                          'ctrl[1].x + b2 * ctrl[2].x + b3 * '
+                                                                          'ctrl[3].x;\n'
+                                                                          '    out->y = b0 * ctrl[0].y + b1 * '
+                                                                          'ctrl[1].y + b2 * ctrl[2].y + b3 * '
+                                                                          'ctrl[3].y;\n'
+                                                                          '    out->z = b0 * ctrl[0].z + b1 * '
+                                                                          'ctrl[1].z + b2 * ctrl[2].z + b3 * '
+                                                                          'ctrl[3].z;\n'
+                                                                          '}\n',
+                                                                          '    BlendCtrlPoints(ctrl, out, b0, b1, b2, '
+                                                                          'b3);\n'
+                                                                          '}\n'),
+                                                                         ('        Vec* ctrl;\n'
+                                                                          '        f32 b0;\n'
+                                                                          '        f32 b1;\n'
+                                                                          '        f32 b2;\n'
+                                                                          '        f32 b3;\n'
+                                                                          '\n'
+                                                                          '        '
+                                                                          'GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                                                          '&prev, CosSmoothstep(t - 1.0f / (30.0f * '
+                                                                          'CurrentShots[PlayerWindowToRender].segDurationSecs0)));\n'
+                                                                          '        ctrl = '
+                                                                          'CurrentShots[PlayerWindowToRender].ctrlPoints;\n'
+                                                                          '        b0 = (1.0f - s) * (1.0f - s) * u;\n'
+                                                                          '        b1 = 3.0f * s * u * u;\n'
+                                                                          '        b2 = 3.0f * s * s * (1.0f - s);\n'
+                                                                          '        b3 = s * s * s;\n'
+                                                                          '        cur.x = b0 * ctrl[0].x + b1 * '
+                                                                          'ctrl[1].x + b2 * ctrl[2].x + b3 * '
+                                                                          'ctrl[3].x;\n'
+                                                                          '        cur.y = b0 * ctrl[0].y + b1 * '
+                                                                          'ctrl[1].y + b2 * ctrl[2].y + b3 * '
+                                                                          'ctrl[3].y;\n'
+                                                                          '        cur.z = b0 * ctrl[0].z + b1 * '
+                                                                          'ctrl[1].z + b2 * ctrl[2].z + b3 * '
+                                                                          'ctrl[3].z;\n',
+                                                                          '        '
+                                                                          'GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                                                          '&prev, CosSmoothstep(t - 1.0f / (30.0f * '
+                                                                          'CurrentShots[PlayerWindowToRender].segDurationSecs0)));\n'
+                                                                          '        '
+                                                                          'BlendCtrlPoints(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                                                          '&cur, (1.0f - s) * (1.0f - s) * u, 3.0f * s '
+                                                                          '* u * u, 3.0f * s * s * (1.0f - s), s * s * '
+                                                                          's);\n')],
+ 'wt1b: BlendCtrlPoints passed named b0..b3': [('void GetCubicBezier(Vec* ctrl, Vec* out, f32 t) {\n',
+                                                'static inline void BlendCtrlPoints(Vec* ctrl, Vec* out, f32 b0, f32 '
+                                                'b1, f32 b2, f32 b3) {\n'
+                                                '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * '
+                                                'ctrl[3].x;\n'
+                                                '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * '
+                                                'ctrl[3].y;\n'
+                                                '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * '
+                                                'ctrl[3].z;\n'
+                                                '}\n'
+                                                '\n'
+                                                'void GetCubicBezier(Vec* ctrl, Vec* out, f32 t) {\n'),
+                                               ('        Vec* ctrl;\n'
+                                                '        f32 b0;\n'
+                                                '        f32 b1;\n'
+                                                '        f32 b2;\n'
+                                                '        f32 b3;\n'
+                                                '\n'
+                                                '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                                '&prev, CosSmoothstep(t - 1.0f / (30.0f * '
+                                                'CurrentShots[PlayerWindowToRender].segDurationSecs0)));\n'
+                                                '        ctrl = CurrentShots[PlayerWindowToRender].ctrlPoints;\n'
+                                                '        b0 = (1.0f - s) * (1.0f - s) * u;\n'
+                                                '        b1 = 3.0f * s * u * u;\n'
+                                                '        b2 = 3.0f * s * s * (1.0f - s);\n'
+                                                '        b3 = s * s * s;\n'
+                                                '        cur.x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 '
+                                                '* ctrl[3].x;\n'
+                                                '        cur.y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 '
+                                                '* ctrl[3].y;\n'
+                                                '        cur.z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 '
+                                                '* ctrl[3].z;\n',
+                                                '        Vec* ctrl;\n'
+                                                '        f32 b0;\n'
+                                                '        f32 b1;\n'
+                                                '        f32 b2;\n'
+                                                '        f32 b3;\n'
+                                                '\n'
+                                                '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                                '&prev, CosSmoothstep(t - 1.0f / (30.0f * '
+                                                'CurrentShots[PlayerWindowToRender].segDurationSecs0)));\n'
+                                                '        ctrl = CurrentShots[PlayerWindowToRender].ctrlPoints;\n'
+                                                '        b0 = (1.0f - s) * (1.0f - s) * u;\n'
+                                                '        b1 = 3.0f * s * u * u;\n'
+                                                '        b2 = 3.0f * s * s * (1.0f - s);\n'
+                                                '        b3 = s * s * s;\n'
+                                                '        BlendCtrlPoints(ctrl, &cur, b0, b1, b2, b3);\n')],
+ 'wt1b: register b0 b1': [('        f32 b0;\n        f32 b1;\n',
+                           '        register f32 b0;\n        register f32 b1;\n')]}
 
 TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seeded from an earlier agent's scratch file",
  'cur CosSmoothstep(t)': "2026-12-04: 231/138 against the source's 183/44; seeded from an earlier agent's scratch file",
@@ -2656,4 +2867,32 @@ TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seede
  'wt1: hand-written cur, ctrl initialized before prev': "2026-12-17: 186/117 against the source's 23/1; 2026-12-17 "
                                                         'wt1: on the hand-written cur (23/1)',
  'wt1: hand-written cur, cur in the block': "2026-12-17: 23/1 against the source's 23/1; 2026-12-17 wt1: on the "
-                                            'hand-written cur (23/1)'}
+                                            'hand-written cur (23/1)',
+ 'wt1b: weights in an array b[4]': "2026-12-17: 68/39 against the source's 23/1; 2026-12-17 wt1b: cur's b0 and b1 must "
+                                   "be numbered above the IR temps (as an inline's locals or params that survive): "
+                                   "named locals of Mode13 can't; the weights passed to an inline are propagated into "
+                                   'CSE temps',
+ 'wt1b: hand-written cur with the weights written in each sum': "2026-12-17: 73/33 against the source's 23/1; "
+                                                                "2026-12-17 wt1b: cur's b0 and b1 must be numbered "
+                                                                "above the IR temps (as an inline's locals or params "
+                                                                "that survive): named locals of Mode13 can't; the "
+                                                                'weights passed to an inline are propagated into CSE '
+                                                                'temps',
+ 'wt1b: BlendCtrlPoints(ctrl out b0..b3) passed the weights': "2026-12-17: 67/33 against the source's 23/1; 2026-12-17 "
+                                                              "wt1b: cur's b0 and b1 must be numbered above the IR "
+                                                              "temps (as an inline's locals or params that survive): "
+                                                              "named locals of Mode13 can't; the weights passed to an "
+                                                              'inline are propagated into CSE temps',
+ 'wt1b: BlendCtrlPoints passed the weights and used by GetCubicBezier': "2026-12-17: 186/97 against the source's 23/1; "
+                                                                        "2026-12-17 wt1b: cur's b0 and b1 must be "
+                                                                        "numbered above the IR temps (as an inline's "
+                                                                        'locals or params that survive): named locals '
+                                                                        "of Mode13 can't; the weights passed to an "
+                                                                        'inline are propagated into CSE temps',
+ 'wt1b: BlendCtrlPoints passed named b0..b3': "2026-12-17: 23/1 against the source's 23/1; 2026-12-17 wt1b: cur's b0 "
+                                              "and b1 must be numbered above the IR temps (as an inline's locals or "
+                                              "params that survive): named locals of Mode13 can't; the weights passed "
+                                              'to an inline are propagated into CSE temps',
+ 'wt1b: register b0 b1': "2026-12-17: 23/1 against the source's 23/1; 2026-12-17 wt1b: cur's b0 and b1 must be "
+                         "numbered above the IR temps (as an inline's locals or params that survive): named locals of "
+                         "Mode13 can't; the weights passed to an inline are propagated into CSE temps"}

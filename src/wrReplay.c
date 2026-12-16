@@ -1509,7 +1509,15 @@ void UpdateCameraMode12(void) {
 // Left: the temps of pos's u*u and 3*s take each other's registers (f26/f27), which moves b0, b1 and cur's sums;
 // mwcc_explain.py --bands finds no numbering that gives them all (best 3 of 10 wrong), no declaration order does
 // (the block's 120 tried), nor copies of s or u in the block (73). The rejected helper with u (below) gives these
-// registers, probably because its inlined parameters are not the leaves s and u, so cur's 3*s and u*u are found later.
+// registers, and not from the CSE: its IR trees and its temps' creation order are the hand-written cur's (2026-12-17).
+// It differs only in where b0 and b1 are numbered: as the inline's locals (@ objects made at the expansion) above
+// the IR's temps, where Mode13's named b0 and b1 are numbered below them. Renumbering only those two above the 1 - s
+// temp (mwcc_explain.py --replay) fixes the swap (10 wrong to 3, the 3 being the scheduling the replay doesn't
+// model). So the registers say cur's b0 and b1 were an inline's variables, not this function's locals: evidence
+// for a helper over the hand-written cur, not for its body. Not it (in the ledger): an array b[4] (68), the weights
+// written in each sum (73), `register` b0 b1 (23), a BlendCtrlPoints(ctrl, out, b0..b3) inline passed the weights
+// (67/33: the parameters are propagated away and the weights become CSE temps, still swapped, frame 8 short; used
+// by GetCubicBezier too, 186) or passed named b0..b3 (23).
 // Notes from before 2026-12-17, when cur called GetCubicBezier: the CSE of the Bezier weights differs: for cur (s
 // again) the original reuses u*u, 3*s, b2 and b3 of the pos call and computes (3*s)*u, b0 = u*(u*u) and b1 again,
 // where GetCubicBezier reuses all four weights (also the frame's 8 extra bytes: cur's b0 and b1 keep slots).
