@@ -127,20 +127,14 @@ static inline void SetJointLength(RiderJoint* joint, RiderJoint* parent, f32 len
 // lengths of the bones, and the bones take the joints' positions.
 // The three jet ski bones take their tracks through a `track` local, and skeleton is declared first: together they
 // give every register (150 wrong lines to 2), where each alone gave 696 (skeleton read once, before the lookup).
-// TODO: every register matches; what is left is the first load (2 wrong lines): the original reads position.x before
-// riderJoints[JOINT_PELVIS].pos.x. `mwcc_whatif.py` names it a scheduler tie broken by generation order, so the
-// original generated position.x first, though a float subtraction generates its left operand first.
-// `dx = jetSki->position.x; dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - dx;` gives that order (dx is read again
-// in its block, so its first value keeps a statement of its own), but puts position.x in f3 and the pelvis in f1
-// (3 wrong lines, all registers), and reads oddly; the same for y and z, or the value in another float local, is worse.
-// Not it: the three statements in any order, the position or the pelvis copied into a Vec or read through a pointer,
-// VEC3_SUB into a Vec, the differences written in the sqrt, the sum's order, sqrtf, `dx -=`, `-position.x + pelvis.x`
-// (an fneg), casts, stripped prints of the position (variants/ has them).
+// The pelvis is read through a pointer, as in wrAnim's leg functions: its `addi` makes the pelvis loads wait in the
+// first scheduling, so the position's x is loaded first, as in the original.
 void BuildFallenPose(s32 playerId, PoseSlot* slot) {
     s32 skeleton;
     AnimData* anim;
     JetSki* jetSki;
     RiderJoint* joint;
+    Vec* pelvis;
     AnimTrack* track;
     int i;
     f32 dx;
@@ -163,9 +157,10 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
     JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_STEERING_COLUMN]);
     track = anim->tracks[BONE_HANDLEBAR];
     JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_HANDLEBAR]);
-    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;
-    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;
-    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;
+    pelvis = &jetSki->riderJoints[JOINT_PELVIS].pos;
+    dx = pelvis->x - jetSki->position.x;
+    dy = pelvis->y - jetSki->position.y;
+    dz = pelvis->z - jetSki->position.z;
     t = sqrt(dx * dx + dy * dy + dz * dz);
     if (t > 999999.0f) {
         return;
