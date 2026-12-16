@@ -2489,34 +2489,15 @@ static void DrawCharacterSelectArrow(void) {
 
 // The character select: the rider's movie in the frame, the name, the icon row and the stat bars, which grow or shrink
 // one point per frame towards the selected character's values.
-// TODO: 1 register left: the arrow's descriptor 13 is in r5 in the original, r0 in ours, the only arrow of the 14
-// in this unit written with r5, so this arrow's source differs from the others'; mwcc_explain finds no renumbering or
-// graph edit that gives r5 and mwcc_whatif no decision.
-// The arrow helper puts its `color`'s 4 bytes below white, like the original's frame (6 to 2 lines, 4 to 0 with
-// registers masked); a local or parameter for the descriptor or the position (s16, s32, int) changes nothing, and
-// local x/y, alpha or color-first store orders are worse.
-// The other code that differs from DrawCharacterSelectTransitionToCustomize is the dim of the stats: a
-// `static s32 ScaleAlpha(s32 alpha) { return (f32)(alpha * MenuMovieDimAlpha) / 255.0f; }` puts its result temp
-// below white too, but the sibling's same line only matches written out (28 masked lines with it).
+// The print of the cursor stands for the original's dead load: in the first scheduling run it takes the first load
+// slot of the arrow's block, so the sprite pointer's load and the 13's store come a cycle later, after the color's
+// addi; the 13 is then live beside the color, which has r0, and gets r5 as in the original (without the print, r0).
+// Any dead load of a global there does the same; the cursor is what a developer would print on this screen.
+// The arrow helper puts its `color`'s 4 bytes below white, like the original's frame.
 // PAD_STACK(8) stands for 12 bytes between the color's argument copy and the conversion slots: named locals that
 // propagation empties (they sit with the named locals), and a single-use local fits: a named dimmed alpha
-// replaces 4 bytes of it with no other change.
-// Why: the first scheduling run issues the descriptor's sth and the color's addi in the same cycle, the sth first
-// (its memory chain to the color store makes it higher), so the 13 is dead before the color is set; `--replay
-// "link"` of the two values gives r5. So in the original the color was computed before the descriptor's store.
-// 2026-12-17: a `color` (or descriptor, x, y, sprite) parameter of the helper is propagated like a constant and loses
-// the color's frame slot (32 masked); int, s32, unsigned long color, the color set after or before the descriptor
-// line, or `CurrentMenuSpritePtr[0]` change nothing.
-// In the first scheduling run the 13's li (height 23) beats the color's lis (20) at the first cycle, and the sth
-// (22, through the second load of CurrentMenuSpritePtr to the color store) beats the color's addi (19) two cycles
-// later; for the 13 to be live at the addi, the lis must issue first or the sth later. mwcc_whatif's scheduler
-// alternatives (`--kinds sched --alts`) find no single pick that helps.
-// 2026-12-17 (sweep): `step` as a nested ternary explains 4 of PAD_STACK(8)'s bytes (PAD_STACK(4), same code,
-// 2), but the three sibling screens with the same stat bar loop match only with the if/else (24 to 30 with the
-// ternary), so not kept. The arrow written inline in a bare block after Setup2DRenderState: 6 at best.
-// 2026-12-17 (fresh rewrite from the asm): the same code with the arrow written out and no pad (frame 0x10 short,
-// same r0); the arrow with UpdateMenuJetSki to Setup2DRenderState in one helper, Setup2DRenderState inside the
-// arrow helper, or the descriptor as its parameter: still 2.
+// replaces 4 bytes of it with no other change. A `step` nested ternary explains 4 of them, but the three sibling
+// screens with the same stat bar loop match only with the if/else.
 void DrawCharacterSelect(void) {
     s32 fadeAlpha;
     s32 i;
@@ -2600,6 +2581,7 @@ void DrawCharacterSelect(void) {
     UpdateMenuJetSki();
     DrawMenuJetSki();
     Setup2DRenderState();
+    DEBUG_PRINT("cursor %d\n", (int)CharSelectCursor);
     DrawCharacterSelectArrow();
 }
 
