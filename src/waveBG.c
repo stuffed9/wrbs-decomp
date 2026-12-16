@@ -59,7 +59,7 @@ typedef struct SplashParticle {
 
 #define WAVEBG_EMITTER_MAX 64
 
-extern u32 RngState;
+u32 RngState = 123456;
 
 // This unit's .bss, in address order. The statics are reached from one pooled base register.
 static Mtx44 WaveBGProjMtx;
@@ -758,6 +758,8 @@ void WaveBGUpdateTitleScreen(void) {
             if (fx + fy > 1.0f) {
                 continue;
             }
+            // TODO: the original's .sdata2 has 64.0f (0x80692584) before the 0.0f, 0.5 and 3.0 of this sqrtf, ours
+            // after them: the last thing that keeps waveBG.c from linking (one expression for the dome: same order).
             dome = sqrtf(1.0f - fx - fy);
             dome = 64.0f * ((f32)((0xFF - (u8)(WaveBGStateFlags >> 8)) / 16) + (f32)amplitude * dome);
             if (WaveBGFadingOut != 0) {
@@ -1843,25 +1845,6 @@ static inline void LoadWaveBGTexMtxs(Mtx scale, Mtx rot) {
 
 // The title screen: the ripple grid drawn like WaveBG_DrawWaterMeshMaybe, with the ripples of each cell scaled
 // by a 4-bit mask (two masks per byte) that fades in or out with WaveBGTitleMaskFade.
-// TODO: every instruction and stack slot matches; 11 wrong lines, registers only: r9 and r10 swap between the
-// first row's dyA height difference and its hx load and mask byte. `m += offset; m = 15 - m;` in both rows
-// fixed the second row's mask add (13 before; in one row only 12, in neither with `15 - (m + offset)` 13).
-// `a = ...; dyA = a;` (reusing the alpha's `a`, like `m`, which gives the same 11) is likely not the original:
-// the plain `dyA = (...) >> 1;` is 155 wrong lines (4 masked, a preheader order from the registers), because
-// the plain value, with degree 32 of 29 colours, is coloured early in the second simplify pass by its high
-// number. The original's graph differs (2026-12-10, mwcc_explain --replay): dyA's value with 4 fewer neighbours
-// (any 4 of the mask and k temps it overlaps: `degree rA -4`) gives every register, as a named local or as a
-// temp numbered at its own `srawi`; so does the one extra edge to the zero of GXPosition3s16(x, 0, y). Both
-// need another first scheduling pass of the row's block: dyA's conversion before the k chain's MAX_ZERO, or the
-// zero's li before that conversion. The pass can't give either with our dependence graph: the replay of 5000
-// random legal input orders of the block (mwcc_schedmodel, XER and volatile orders kept) never does, since the
-// k chain is urgent from the mask load on and the conversion's height is 45 to its 51. So the original's block
-// had another node or edge before colouring (an instruction that a later pass removes, as ours removes the
-// alpha's u8 `rlwinm`), not another statement or declaration order.
-// Also tried: dyA's int in a fresh local, `u` or `t` (155-282), ints for both rows (282+), s16 x/y/y1 (95+),
-// a masks pointer, other mask sums and k spellings (`m = MAX_ZERO(m)`, `16 - MAX_ZERO(m)` in m: 11), k before
-// the slopes (180+), slope and mask-scale inline helpers (186+), `dyA = a * k` (30), dxA via `a` (22) or `m`
-// (25); mwcc_explain --bands: no renumbering within the value bands.
 void WaveBGDrawVariantA(void) {
     Mtx scale;
     Mtx rot;
@@ -2019,9 +2002,9 @@ void WaveBGDrawVariantA(void) {
             for (col = 0, x = 0; col < RIPPLE_GRID_W; col++, x += 0x40) {
                 fx = (f32)x / 8192.0f;
                 dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;
-                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;
-                dyA = a;
-                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;
+                dyA = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;
+                m = WaveBGTitleMasks[(row << 7) + col] >> shift;
+                m &= 0xF;
                 m += offset;
                 m = 15 - m;
                 k = (16 - MAX_ZERO(m)) / 16.0f;
@@ -2035,7 +2018,8 @@ void WaveBGDrawVariantA(void) {
                 GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxA + 0.04f * SinTable[(WaveBGWobblePhase[0] + y) & 0xFFF]), 16384.0f * (t0 - (1.0f / 32768) * dyA + 0.025f * SinTable[(WaveBGWobblePhase[1] + x) & 0xFFF]));
                 dxB = (below[col - 1].height - below[col + 1].height) >> 1;
                 dyB = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> 1;
-                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;
+                m = WaveBGTitleMasks[((row + 1) << 7) + col] >> shift;
+                m &= 0xF;
                 m += offset;
                 m = 15 - m;
                 k = (16 - MAX_ZERO(m)) / 16.0f;

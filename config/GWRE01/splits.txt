@@ -29,6 +29,8 @@ waveBG.c:
 	.rodata     start:0x801535F0 end:0x80153618
 	.data       start:0x80250888 end:0x80250AC8
 	.bss        start:0x80397A20 end:0x80399780
+	.sdata      start:0x806906A0 end:0x806906A8
+	.sdata2     start:0x80692548 end:0x80692630
 
 waveJetSkiShadow.c:
 	.text       start:0x8001D2E0 end:0x8001DEE4
