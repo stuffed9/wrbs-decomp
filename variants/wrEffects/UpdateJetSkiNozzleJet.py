@@ -2808,7 +2808,449 @@ VARIANTS = {'comp_012': [('                p0.x = verts[0].x;\n'
                 'JetSkis[i].forwardDir.y;\n',
                 '        lift = JetSkis[i].forwardDir.y < 0.0f ? 4.0f * JetSkis[i].forwardDir.y : '
                 'JetSkis[i].forwardDir.y;\n'
-                '        NozzleVels[i][head].y -= lift;\n')]}
+                '        NozzleVels[i][head].y -= lift;\n')],
+ 'v0x_from_copy': [('                verts[0].x += spread * (p2.x + (p1.x - p0.x) - p0.x) + 0.6f * '
+                    '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n',
+                    '                verts[0].x = p0.x + spread * (p2.x + (p1.x - p0.x) - p0.x) + 0.6f * '
+                    '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n')],
+ 'v0x_reads_verts': [('                verts[0].x += spread * (p2.x + (p1.x - p0.x) - p0.x) + 0.6f * '
+                      '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n',
+                      '                verts[0].x += spread * (p2.x + (p1.x - verts[0].x) - verts[0].x) + 0.6f * '
+                      '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n')],
+ 'p0x_copy_after_v0x_reads': [('                p0.x = verts[0].x;\n', ''),
+                              ('                verts[0].x += spread * (p2.x + (p1.x - p0.x) - p0.x) + 0.6f * '
+                               '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n',
+                               '                p0.x = verts[0].x;\n'
+                               '                verts[0].x += spread * (p2.x + (p1.x - verts[0].x) - verts[0].x) + '
+                               '0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n')],
+ 'copy012': [('    Vec p0;\n    Vec p1;\n    Vec p2;\n', ''),
+             ('                p0.x = verts[0].x;\n'
+              '                p0.y = verts[0].y;\n'
+              '                p0.z = verts[0].z;\n'
+              '                p1.x = verts[1].x;\n'
+              '                p1.y = verts[1].y;\n'
+              '                p1.z = verts[1].z;\n'
+              '                p2.x = verts[2].x;\n'
+              '                p2.y = verts[2].y;\n'
+              '                p2.z = verts[2].z;\n',
+              '                {\n'
+              '                    Vec p0 = verts[0];\n'
+              '                    Vec p1 = verts[1];\n'
+              '                    Vec p2 = verts[2];\n'
+              '\n'),
+             ('                verts[2].z += spread * (p0.z + (p1.z - p2.z) - p2.z) + 0.6f * (JetSkis[i].position.z - '
+              'JetSkis[i].prevFramePosition.z);\n',
+              '                verts[2].z += spread * (p0.z + (p1.z - p2.z) - p2.z) + 0.6f * (JetSkis[i].position.z - '
+              'JetSkis[i].prevFramePosition.z);\n'
+              '                }\n')],
+ 'd_product': [('    Vec p2;\n', '    Vec p2;\n    f32 d;\n'),
+               ('                verts[0].x += spread * (p2.x + (p1.x - p0.x) - p0.x) + 0.6f * (JetSkis[i].position.x '
+                '- JetSkis[i].prevFramePosition.x);\n'
+                '                verts[0].y += spread * (p2.y + (p1.y - p0.y) - p0.y) + JetSkis[i].position.y - '
+                'JetSkis[i].prevFramePosition.y;\n'
+                '                verts[0].z += spread * (p2.z + (p1.z - p0.z) - p0.z) + 0.6f * (JetSkis[i].position.z '
+                '- JetSkis[i].prevFramePosition.z);\n'
+                '                verts[1].x += spread * (p2.x + (p0.x - p1.x) - p1.x) + 0.6f * (JetSkis[i].position.x '
+                '- JetSkis[i].prevFramePosition.x);\n'
+                '                verts[1].y += spread * (p2.y + (p0.y - p1.y) - p1.y) + JetSkis[i].position.y - '
+                'JetSkis[i].prevFramePosition.y;\n'
+                '                verts[1].z += spread * (p2.z + (p0.z - p1.z) - p1.z) + 0.6f * (JetSkis[i].position.z '
+                '- JetSkis[i].prevFramePosition.z);\n'
+                '                verts[2].x += spread * (p0.x + (p1.x - p2.x) - p2.x) + 0.6f * (JetSkis[i].position.x '
+                '- JetSkis[i].prevFramePosition.x);\n'
+                '                verts[2].y += spread * (p0.y + (p1.y - p2.y) - p2.y) + JetSkis[i].position.y - '
+                'JetSkis[i].prevFramePosition.y;\n'
+                '                verts[2].z += spread * (p0.z + (p1.z - p2.z) - p2.z) + 0.6f * (JetSkis[i].position.z '
+                '- JetSkis[i].prevFramePosition.z);\n',
+                '                d = spread * (p2.x + (p1.x - p0.x) - p0.x);\n'
+                '                verts[0].x += d + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                '                d = spread * (p2.y + (p1.y - p0.y) - p0.y);\n'
+                '                verts[0].y += d + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;\n'
+                '                d = spread * (p2.z + (p1.z - p0.z) - p0.z);\n'
+                '                verts[0].z += d + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n'
+                '                d = spread * (p2.x + (p0.x - p1.x) - p1.x);\n'
+                '                verts[1].x += d + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                '                d = spread * (p2.y + (p0.y - p1.y) - p1.y);\n'
+                '                verts[1].y += d + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;\n'
+                '                d = spread * (p2.z + (p0.z - p1.z) - p1.z);\n'
+                '                verts[1].z += d + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n'
+                '                d = spread * (p0.x + (p1.x - p2.x) - p2.x);\n'
+                '                verts[2].x += d + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                '                d = spread * (p0.y + (p1.y - p2.y) - p2.y);\n'
+                '                verts[2].y += d + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;\n'
+                '                d = spread * (p0.z + (p1.z - p2.z) - p2.z);\n'
+                '                verts[2].z += d + 0.6f * (JetSkis[i].position.z - '
+                'JetSkis[i].prevFramePosition.z);\n')],
+ 'd_product+want': [('    Vec p2;\n', '    Vec p2;\n    f32 d;\n'),
+                    ('                p0.x = verts[0].x;\n'
+                     '                p0.y = verts[0].y;\n'
+                     '                p0.z = verts[0].z;\n'
+                     '                p1.x = verts[1].x;\n'
+                     '                p1.y = verts[1].y;\n'
+                     '                p1.z = verts[1].z;\n'
+                     '                p2.x = verts[2].x;\n'
+                     '                p2.y = verts[2].y;\n'
+                     '                p2.z = verts[2].z;\n',
+                     '                p0.y = verts[0].y;\n'
+                     '                p0.z = verts[0].z;\n'
+                     '                p1.x = verts[1].x;\n'
+                     '                p1.y = verts[1].y;\n'
+                     '                p2.x = verts[2].x;\n'
+                     '                p2.y = verts[2].y;\n'
+                     '                p1.z = verts[1].z;\n'
+                     '                p2.z = verts[2].z;\n'
+                     '                p0.x = verts[0].x;\n'),
+                    ('                verts[0].x += spread * (p2.x + (p1.x - p0.x) - p0.x) + 0.6f * '
+                     '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                     '                verts[0].y += spread * (p2.y + (p1.y - p0.y) - p0.y) + JetSkis[i].position.y - '
+                     'JetSkis[i].prevFramePosition.y;\n'
+                     '                verts[0].z += spread * (p2.z + (p1.z - p0.z) - p0.z) + 0.6f * '
+                     '(JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n'
+                     '                verts[1].x += spread * (p2.x + (p0.x - p1.x) - p1.x) + 0.6f * '
+                     '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                     '                verts[1].y += spread * (p2.y + (p0.y - p1.y) - p1.y) + JetSkis[i].position.y - '
+                     'JetSkis[i].prevFramePosition.y;\n'
+                     '                verts[1].z += spread * (p2.z + (p0.z - p1.z) - p1.z) + 0.6f * '
+                     '(JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n'
+                     '                verts[2].x += spread * (p0.x + (p1.x - p2.x) - p2.x) + 0.6f * '
+                     '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                     '                verts[2].y += spread * (p0.y + (p1.y - p2.y) - p2.y) + JetSkis[i].position.y - '
+                     'JetSkis[i].prevFramePosition.y;\n'
+                     '                verts[2].z += spread * (p0.z + (p1.z - p2.z) - p2.z) + 0.6f * '
+                     '(JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n',
+                     '                d = spread * (p2.x + (p1.x - p0.x) - p0.x);\n'
+                     '                verts[0].x += d + 0.6f * (JetSkis[i].position.x - '
+                     'JetSkis[i].prevFramePosition.x);\n'
+                     '                d = spread * (p2.y + (p1.y - p0.y) - p0.y);\n'
+                     '                verts[0].y += d + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;\n'
+                     '                d = spread * (p2.z + (p1.z - p0.z) - p0.z);\n'
+                     '                verts[0].z += d + 0.6f * (JetSkis[i].position.z - '
+                     'JetSkis[i].prevFramePosition.z);\n'
+                     '                d = spread * (p2.x + (p0.x - p1.x) - p1.x);\n'
+                     '                verts[1].x += d + 0.6f * (JetSkis[i].position.x - '
+                     'JetSkis[i].prevFramePosition.x);\n'
+                     '                d = spread * (p2.y + (p0.y - p1.y) - p1.y);\n'
+                     '                verts[1].y += d + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;\n'
+                     '                d = spread * (p2.z + (p0.z - p1.z) - p1.z);\n'
+                     '                verts[1].z += d + 0.6f * (JetSkis[i].position.z - '
+                     'JetSkis[i].prevFramePosition.z);\n'
+                     '                d = spread * (p0.x + (p1.x - p2.x) - p2.x);\n'
+                     '                verts[2].x += d + 0.6f * (JetSkis[i].position.x - '
+                     'JetSkis[i].prevFramePosition.x);\n'
+                     '                d = spread * (p0.y + (p1.y - p2.y) - p2.y);\n'
+                     '                verts[2].y += d + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;\n'
+                     '                d = spread * (p0.z + (p1.z - p2.z) - p2.z);\n'
+                     '                verts[2].z += d + 0.6f * (JetSkis[i].position.z - '
+                     'JetSkis[i].prevFramePosition.z);\n')],
+ 'd_inplace': [('    Vec p2;\n', '    Vec p2;\n    f32 d;\n'),
+               ('                verts[0].x += spread * (p2.x + (p1.x - p0.x) - p0.x) + 0.6f * (JetSkis[i].position.x '
+                '- JetSkis[i].prevFramePosition.x);\n'
+                '                verts[0].y += spread * (p2.y + (p1.y - p0.y) - p0.y) + JetSkis[i].position.y - '
+                'JetSkis[i].prevFramePosition.y;\n'
+                '                verts[0].z += spread * (p2.z + (p1.z - p0.z) - p0.z) + 0.6f * (JetSkis[i].position.z '
+                '- JetSkis[i].prevFramePosition.z);\n'
+                '                verts[1].x += spread * (p2.x + (p0.x - p1.x) - p1.x) + 0.6f * (JetSkis[i].position.x '
+                '- JetSkis[i].prevFramePosition.x);\n'
+                '                verts[1].y += spread * (p2.y + (p0.y - p1.y) - p1.y) + JetSkis[i].position.y - '
+                'JetSkis[i].prevFramePosition.y;\n'
+                '                verts[1].z += spread * (p2.z + (p0.z - p1.z) - p1.z) + 0.6f * (JetSkis[i].position.z '
+                '- JetSkis[i].prevFramePosition.z);\n'
+                '                verts[2].x += spread * (p0.x + (p1.x - p2.x) - p2.x) + 0.6f * (JetSkis[i].position.x '
+                '- JetSkis[i].prevFramePosition.x);\n'
+                '                verts[2].y += spread * (p0.y + (p1.y - p2.y) - p2.y) + JetSkis[i].position.y - '
+                'JetSkis[i].prevFramePosition.y;\n'
+                '                verts[2].z += spread * (p0.z + (p1.z - p2.z) - p2.z) + 0.6f * (JetSkis[i].position.z '
+                '- JetSkis[i].prevFramePosition.z);\n',
+                '                d = p2.x + (p1.x - p0.x) - p0.x;\n'
+                '                d *= spread;\n'
+                '                verts[0].x += d + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                '                d = p2.y + (p1.y - p0.y) - p0.y;\n'
+                '                d *= spread;\n'
+                '                verts[0].y += d + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;\n'
+                '                d = p2.z + (p1.z - p0.z) - p0.z;\n'
+                '                d *= spread;\n'
+                '                verts[0].z += d + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n'
+                '                d = p2.x + (p0.x - p1.x) - p1.x;\n'
+                '                d *= spread;\n'
+                '                verts[1].x += d + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                '                d = p2.y + (p0.y - p1.y) - p1.y;\n'
+                '                d *= spread;\n'
+                '                verts[1].y += d + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;\n'
+                '                d = p2.z + (p0.z - p1.z) - p1.z;\n'
+                '                d *= spread;\n'
+                '                verts[1].z += d + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n'
+                '                d = p0.x + (p1.x - p2.x) - p2.x;\n'
+                '                d *= spread;\n'
+                '                verts[2].x += d + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                '                d = p0.y + (p1.y - p2.y) - p2.y;\n'
+                '                d *= spread;\n'
+                '                verts[2].y += d + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;\n'
+                '                d = p0.z + (p1.z - p2.z) - p2.z;\n'
+                '                d *= spread;\n'
+                '                verts[2].z += d + 0.6f * (JetSkis[i].position.z - '
+                'JetSkis[i].prevFramePosition.z);\n')],
+ 'd_inplace+want': [('    Vec p2;\n', '    Vec p2;\n    f32 d;\n'),
+                    ('                p0.x = verts[0].x;\n'
+                     '                p0.y = verts[0].y;\n'
+                     '                p0.z = verts[0].z;\n'
+                     '                p1.x = verts[1].x;\n'
+                     '                p1.y = verts[1].y;\n'
+                     '                p1.z = verts[1].z;\n'
+                     '                p2.x = verts[2].x;\n'
+                     '                p2.y = verts[2].y;\n'
+                     '                p2.z = verts[2].z;\n',
+                     '                p0.y = verts[0].y;\n'
+                     '                p0.z = verts[0].z;\n'
+                     '                p1.x = verts[1].x;\n'
+                     '                p1.y = verts[1].y;\n'
+                     '                p2.x = verts[2].x;\n'
+                     '                p2.y = verts[2].y;\n'
+                     '                p1.z = verts[1].z;\n'
+                     '                p2.z = verts[2].z;\n'
+                     '                p0.x = verts[0].x;\n'),
+                    ('                verts[0].x += spread * (p2.x + (p1.x - p0.x) - p0.x) + 0.6f * '
+                     '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                     '                verts[0].y += spread * (p2.y + (p1.y - p0.y) - p0.y) + JetSkis[i].position.y - '
+                     'JetSkis[i].prevFramePosition.y;\n'
+                     '                verts[0].z += spread * (p2.z + (p1.z - p0.z) - p0.z) + 0.6f * '
+                     '(JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n'
+                     '                verts[1].x += spread * (p2.x + (p0.x - p1.x) - p1.x) + 0.6f * '
+                     '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                     '                verts[1].y += spread * (p2.y + (p0.y - p1.y) - p1.y) + JetSkis[i].position.y - '
+                     'JetSkis[i].prevFramePosition.y;\n'
+                     '                verts[1].z += spread * (p2.z + (p0.z - p1.z) - p1.z) + 0.6f * '
+                     '(JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n'
+                     '                verts[2].x += spread * (p0.x + (p1.x - p2.x) - p2.x) + 0.6f * '
+                     '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                     '                verts[2].y += spread * (p0.y + (p1.y - p2.y) - p2.y) + JetSkis[i].position.y - '
+                     'JetSkis[i].prevFramePosition.y;\n'
+                     '                verts[2].z += spread * (p0.z + (p1.z - p2.z) - p2.z) + 0.6f * '
+                     '(JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n',
+                     '                d = p2.x + (p1.x - p0.x) - p0.x;\n'
+                     '                d *= spread;\n'
+                     '                verts[0].x += d + 0.6f * (JetSkis[i].position.x - '
+                     'JetSkis[i].prevFramePosition.x);\n'
+                     '                d = p2.y + (p1.y - p0.y) - p0.y;\n'
+                     '                d *= spread;\n'
+                     '                verts[0].y += d + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;\n'
+                     '                d = p2.z + (p1.z - p0.z) - p0.z;\n'
+                     '                d *= spread;\n'
+                     '                verts[0].z += d + 0.6f * (JetSkis[i].position.z - '
+                     'JetSkis[i].prevFramePosition.z);\n'
+                     '                d = p2.x + (p0.x - p1.x) - p1.x;\n'
+                     '                d *= spread;\n'
+                     '                verts[1].x += d + 0.6f * (JetSkis[i].position.x - '
+                     'JetSkis[i].prevFramePosition.x);\n'
+                     '                d = p2.y + (p0.y - p1.y) - p1.y;\n'
+                     '                d *= spread;\n'
+                     '                verts[1].y += d + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;\n'
+                     '                d = p2.z + (p0.z - p1.z) - p1.z;\n'
+                     '                d *= spread;\n'
+                     '                verts[1].z += d + 0.6f * (JetSkis[i].position.z - '
+                     'JetSkis[i].prevFramePosition.z);\n'
+                     '                d = p0.x + (p1.x - p2.x) - p2.x;\n'
+                     '                d *= spread;\n'
+                     '                verts[2].x += d + 0.6f * (JetSkis[i].position.x - '
+                     'JetSkis[i].prevFramePosition.x);\n'
+                     '                d = p0.y + (p1.y - p2.y) - p2.y;\n'
+                     '                d *= spread;\n'
+                     '                verts[2].y += d + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;\n'
+                     '                d = p0.z + (p1.z - p2.z) - p2.z;\n'
+                     '                d *= spread;\n'
+                     '                verts[2].z += d + 0.6f * (JetSkis[i].position.z - '
+                     'JetSkis[i].prevFramePosition.z);\n')],
+ 'd_mul_in_sum': [('    Vec p2;\n', '    Vec p2;\n    f32 d;\n'),
+                  ('                verts[0].x += spread * (p2.x + (p1.x - p0.x) - p0.x) + 0.6f * '
+                   '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                   '                verts[0].y += spread * (p2.y + (p1.y - p0.y) - p0.y) + JetSkis[i].position.y - '
+                   'JetSkis[i].prevFramePosition.y;\n'
+                   '                verts[0].z += spread * (p2.z + (p1.z - p0.z) - p0.z) + 0.6f * '
+                   '(JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n'
+                   '                verts[1].x += spread * (p2.x + (p0.x - p1.x) - p1.x) + 0.6f * '
+                   '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                   '                verts[1].y += spread * (p2.y + (p0.y - p1.y) - p1.y) + JetSkis[i].position.y - '
+                   'JetSkis[i].prevFramePosition.y;\n'
+                   '                verts[1].z += spread * (p2.z + (p0.z - p1.z) - p1.z) + 0.6f * '
+                   '(JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n'
+                   '                verts[2].x += spread * (p0.x + (p1.x - p2.x) - p2.x) + 0.6f * '
+                   '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                   '                verts[2].y += spread * (p0.y + (p1.y - p2.y) - p2.y) + JetSkis[i].position.y - '
+                   'JetSkis[i].prevFramePosition.y;\n'
+                   '                verts[2].z += spread * (p0.z + (p1.z - p2.z) - p2.z) + 0.6f * '
+                   '(JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n',
+                   '                d = p2.x + (p1.x - p0.x) - p0.x;\n'
+                   '                verts[0].x += spread * d + 0.6f * (JetSkis[i].position.x - '
+                   'JetSkis[i].prevFramePosition.x);\n'
+                   '                d = p2.y + (p1.y - p0.y) - p0.y;\n'
+                   '                verts[0].y += spread * d + JetSkis[i].position.y - '
+                   'JetSkis[i].prevFramePosition.y;\n'
+                   '                d = p2.z + (p1.z - p0.z) - p0.z;\n'
+                   '                verts[0].z += spread * d + 0.6f * (JetSkis[i].position.z - '
+                   'JetSkis[i].prevFramePosition.z);\n'
+                   '                d = p2.x + (p0.x - p1.x) - p1.x;\n'
+                   '                verts[1].x += spread * d + 0.6f * (JetSkis[i].position.x - '
+                   'JetSkis[i].prevFramePosition.x);\n'
+                   '                d = p2.y + (p0.y - p1.y) - p1.y;\n'
+                   '                verts[1].y += spread * d + JetSkis[i].position.y - '
+                   'JetSkis[i].prevFramePosition.y;\n'
+                   '                d = p2.z + (p0.z - p1.z) - p1.z;\n'
+                   '                verts[1].z += spread * d + 0.6f * (JetSkis[i].position.z - '
+                   'JetSkis[i].prevFramePosition.z);\n'
+                   '                d = p0.x + (p1.x - p2.x) - p2.x;\n'
+                   '                verts[2].x += spread * d + 0.6f * (JetSkis[i].position.x - '
+                   'JetSkis[i].prevFramePosition.x);\n'
+                   '                d = p0.y + (p1.y - p2.y) - p2.y;\n'
+                   '                verts[2].y += spread * d + JetSkis[i].position.y - '
+                   'JetSkis[i].prevFramePosition.y;\n'
+                   '                d = p0.z + (p1.z - p2.z) - p2.z;\n'
+                   '                verts[2].z += spread * d + 0.6f * (JetSkis[i].position.z - '
+                   'JetSkis[i].prevFramePosition.z);\n')],
+ 'd_mul_in_sum+want': [('    Vec p2;\n', '    Vec p2;\n    f32 d;\n'),
+                       ('                p0.x = verts[0].x;\n'
+                        '                p0.y = verts[0].y;\n'
+                        '                p0.z = verts[0].z;\n'
+                        '                p1.x = verts[1].x;\n'
+                        '                p1.y = verts[1].y;\n'
+                        '                p1.z = verts[1].z;\n'
+                        '                p2.x = verts[2].x;\n'
+                        '                p2.y = verts[2].y;\n'
+                        '                p2.z = verts[2].z;\n',
+                        '                p0.y = verts[0].y;\n'
+                        '                p0.z = verts[0].z;\n'
+                        '                p1.x = verts[1].x;\n'
+                        '                p1.y = verts[1].y;\n'
+                        '                p2.x = verts[2].x;\n'
+                        '                p2.y = verts[2].y;\n'
+                        '                p1.z = verts[1].z;\n'
+                        '                p2.z = verts[2].z;\n'
+                        '                p0.x = verts[0].x;\n'),
+                       ('                verts[0].x += spread * (p2.x + (p1.x - p0.x) - p0.x) + 0.6f * '
+                        '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                        '                verts[0].y += spread * (p2.y + (p1.y - p0.y) - p0.y) + JetSkis[i].position.y '
+                        '- JetSkis[i].prevFramePosition.y;\n'
+                        '                verts[0].z += spread * (p2.z + (p1.z - p0.z) - p0.z) + 0.6f * '
+                        '(JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n'
+                        '                verts[1].x += spread * (p2.x + (p0.x - p1.x) - p1.x) + 0.6f * '
+                        '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                        '                verts[1].y += spread * (p2.y + (p0.y - p1.y) - p1.y) + JetSkis[i].position.y '
+                        '- JetSkis[i].prevFramePosition.y;\n'
+                        '                verts[1].z += spread * (p2.z + (p0.z - p1.z) - p1.z) + 0.6f * '
+                        '(JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n'
+                        '                verts[2].x += spread * (p0.x + (p1.x - p2.x) - p2.x) + 0.6f * '
+                        '(JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);\n'
+                        '                verts[2].y += spread * (p0.y + (p1.y - p2.y) - p2.y) + JetSkis[i].position.y '
+                        '- JetSkis[i].prevFramePosition.y;\n'
+                        '                verts[2].z += spread * (p0.z + (p1.z - p2.z) - p2.z) + 0.6f * '
+                        '(JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);\n',
+                        '                d = p2.x + (p1.x - p0.x) - p0.x;\n'
+                        '                verts[0].x += spread * d + 0.6f * (JetSkis[i].position.x - '
+                        'JetSkis[i].prevFramePosition.x);\n'
+                        '                d = p2.y + (p1.y - p0.y) - p0.y;\n'
+                        '                verts[0].y += spread * d + JetSkis[i].position.y - '
+                        'JetSkis[i].prevFramePosition.y;\n'
+                        '                d = p2.z + (p1.z - p0.z) - p0.z;\n'
+                        '                verts[0].z += spread * d + 0.6f * (JetSkis[i].position.z - '
+                        'JetSkis[i].prevFramePosition.z);\n'
+                        '                d = p2.x + (p0.x - p1.x) - p1.x;\n'
+                        '                verts[1].x += spread * d + 0.6f * (JetSkis[i].position.x - '
+                        'JetSkis[i].prevFramePosition.x);\n'
+                        '                d = p2.y + (p0.y - p1.y) - p1.y;\n'
+                        '                verts[1].y += spread * d + JetSkis[i].position.y - '
+                        'JetSkis[i].prevFramePosition.y;\n'
+                        '                d = p2.z + (p0.z - p1.z) - p1.z;\n'
+                        '                verts[1].z += spread * d + 0.6f * (JetSkis[i].position.z - '
+                        'JetSkis[i].prevFramePosition.z);\n'
+                        '                d = p0.x + (p1.x - p2.x) - p2.x;\n'
+                        '                verts[2].x += spread * d + 0.6f * (JetSkis[i].position.x - '
+                        'JetSkis[i].prevFramePosition.x);\n'
+                        '                d = p0.y + (p1.y - p2.y) - p2.y;\n'
+                        '                verts[2].y += spread * d + JetSkis[i].position.y - '
+                        'JetSkis[i].prevFramePosition.y;\n'
+                        '                d = p0.z + (p1.z - p2.z) - p2.z;\n'
+                        '                verts[2].z += spread * d + 0.6f * (JetSkis[i].position.z - '
+                        'JetSkis[i].prevFramePosition.z);\n')],
+ 'copies_full_expr': [('                p0.x = verts[0].x;\n'
+                       '                p0.y = verts[0].y;\n'
+                       '                p0.z = verts[0].z;\n'
+                       '                p1.x = verts[1].x;\n'
+                       '                p1.y = verts[1].y;\n'
+                       '                p1.z = verts[1].z;\n'
+                       '                p2.x = verts[2].x;\n'
+                       '                p2.y = verts[2].y;\n'
+                       '                p2.z = verts[2].z;\n',
+                       '                p0.x = NozzleVerts[GameStateFrameCounter & 1][i][j][0].x;\n'
+                       '                p0.y = NozzleVerts[GameStateFrameCounter & 1][i][j][0].y;\n'
+                       '                p0.z = NozzleVerts[GameStateFrameCounter & 1][i][j][0].z;\n'
+                       '                p1.x = NozzleVerts[GameStateFrameCounter & 1][i][j][1].x;\n'
+                       '                p1.y = NozzleVerts[GameStateFrameCounter & 1][i][j][1].y;\n'
+                       '                p1.z = NozzleVerts[GameStateFrameCounter & 1][i][j][1].z;\n'
+                       '                p2.x = NozzleVerts[GameStateFrameCounter & 1][i][j][2].x;\n'
+                       '                p2.y = NozzleVerts[GameStateFrameCounter & 1][i][j][2].y;\n'
+                       '                p2.z = NozzleVerts[GameStateFrameCounter & 1][i][j][2].z;\n')],
+ 'copies_ptr_arith': [('                p0.x = verts[0].x;\n'
+                       '                p0.y = verts[0].y;\n'
+                       '                p0.z = verts[0].z;\n'
+                       '                p1.x = verts[1].x;\n'
+                       '                p1.y = verts[1].y;\n'
+                       '                p1.z = verts[1].z;\n'
+                       '                p2.x = verts[2].x;\n'
+                       '                p2.y = verts[2].y;\n'
+                       '                p2.z = verts[2].z;\n',
+                       '                p0.x = (verts + 0)->x;\n'
+                       '                p0.y = (verts + 0)->y;\n'
+                       '                p0.z = (verts + 0)->z;\n'
+                       '                p1.x = (verts + 1)->x;\n'
+                       '                p1.y = (verts + 1)->y;\n'
+                       '                p1.z = (verts + 1)->z;\n'
+                       '                p2.x = (verts + 2)->x;\n'
+                       '                p2.y = (verts + 2)->y;\n'
+                       '                p2.z = (verts + 2)->z;\n')],
+ 'copies_vptr': [('    Vec p2;\n', '    Vec p2;\n    Vec* v0;\n'),
+                 ('                p0.x = verts[0].x;\n'
+                  '                p0.y = verts[0].y;\n'
+                  '                p0.z = verts[0].z;\n'
+                  '                p1.x = verts[1].x;\n'
+                  '                p1.y = verts[1].y;\n'
+                  '                p1.z = verts[1].z;\n'
+                  '                p2.x = verts[2].x;\n'
+                  '                p2.y = verts[2].y;\n'
+                  '                p2.z = verts[2].z;\n',
+                  '                v0 = verts;\n'
+                  '                p0.x = v0[0].x;\n'
+                  '                p0.y = v0[0].y;\n'
+                  '                p0.z = v0[0].z;\n'
+                  '                p1.x = v0[1].x;\n'
+                  '                p1.y = v0[1].y;\n'
+                  '                p1.z = v0[1].z;\n'
+                  '                p2.x = v0[2].x;\n'
+                  '                p2.y = v0[2].y;\n'
+                  '                p2.z = v0[2].z;\n')],
+ 'decl021': [('    Vec p0;\n    Vec p1;\n    Vec p2;\n', '    Vec p0;\n    Vec p2;\n    Vec p1;\n')],
+ 'decl102': [('    Vec p0;\n    Vec p1;\n    Vec p2;\n', '    Vec p1;\n    Vec p0;\n    Vec p2;\n')],
+ 'decl120': [('    Vec p0;\n    Vec p1;\n    Vec p2;\n', '    Vec p1;\n    Vec p2;\n    Vec p0;\n')],
+ 'decl201': [('    Vec p0;\n    Vec p1;\n    Vec p2;\n', '    Vec p2;\n    Vec p0;\n    Vec p1;\n')],
+ 'decl210': [('    Vec p0;\n    Vec p1;\n    Vec p2;\n', '    Vec p2;\n    Vec p1;\n    Vec p0;\n')],
+ 'one_line': [('    Vec p0;\n    Vec p1;\n    Vec p2;\n', '    Vec p0, p1, p2;\n')],
+ 'at_top': [('    Vec p0;\n    Vec p1;\n    Vec p2;\n', ''),
+            ('    s16 i;\n', '    Vec p0;\n    Vec p1;\n    Vec p2;\n    s16 i;\n')],
+ 'yz_then_x': [('                p0.x = verts[0].x;\n'
+                '                p0.y = verts[0].y;\n'
+                '                p0.z = verts[0].z;\n'
+                '                p1.x = verts[1].x;\n'
+                '                p1.y = verts[1].y;\n'
+                '                p1.z = verts[1].z;\n'
+                '                p2.x = verts[2].x;\n'
+                '                p2.y = verts[2].y;\n'
+                '                p2.z = verts[2].z;\n',
+                '                p0.y = verts[0].y;\n'
+                '                p0.z = verts[0].z;\n'
+                '                p1.y = verts[1].y;\n'
+                '                p1.z = verts[1].z;\n'
+                '                p2.y = verts[2].y;\n'
+                '                p2.z = verts[2].z;\n'
+                '                p1.x = verts[1].x;\n'
+                '                p2.x = verts[2].x;\n'
+                '                p0.x = verts[0].x;\n')]}
 
 TRIED = {'comp_012': "2026-12-04: 199/6 against the source's 108/6; seeded from an earlier agent's scratch file",
  'vec_021': "2026-12-04: 202/6 against the source's 108/6; seeded from an earlier agent's scratch file",
@@ -2838,7 +3280,7 @@ TRIED = {'comp_012': "2026-12-04: 199/6 against the source's 108/6; seeded from 
  'spread_as_push': "2026-12-07: 104/2 against the source's 104/2; 2026-12-07 wt5",
  'block_vec': "2026-12-07: 104/2 against the source's 104/2",
  'f32_locals': "2026-12-07: 226/88 against the source's 104/2",
- 'p0x_last': "2026-12-07: 99/0 against the source's 104/2",
+ 'p0x_last': "2026-12-17: 160/0 against the source's 86/2; 2026-12-17 wt3: copy orders no one writes; fakematch",
  'vec_array': "2026-12-07: 104/2 against the source's 104/2",
  'cm_012_yxz': "2026-12-07: 101/2 against the source's 104/2",
  'vm_012_yxz': "2026-12-07: 99/2 against the source's 104/2",
@@ -2891,11 +3333,32 @@ TRIED = {'comp_012': "2026-12-04: 199/6 against the source's 108/6; seeded from 
  'f32_climb_best': "2026-12-17: 71/0 against the source's 104/2; fakematch",
  'inline_f32_climb_best': "2026-12-17: 78/2 against the source's 104/2; fakematch",
  'want': "2026-12-17: 29/0 against the source's 86/2; fakematch",
- 'want2': "2026-12-17: 41/0 against the source's 86/2; fakematch",
+ 'want2': "2026-12-17: 41/0 against the source's 86/2; 2026-12-17 wt3: copy orders no one writes; fakematch",
  'want3': "2026-12-17: 29/0 against the source's 86/2; fakematch",
  'vptr3': "2026-12-17: 225/107 against the source's 86/2",
  'vptr0': "2026-12-17: 195/86 against the source's 86/2",
  'vptr12': "2026-12-17: 116/23 against the source's 86/2",
  'store_ptrs': "2026-12-17: 200/110 against the source's 86/2",
  'copy_ptr2_only': "2026-12-17: 88/23 against the source's 86/2",
- 'lift_last': "2026-12-17: 86/2 against the source's 86/2"}
+ 'lift_last': "2026-12-17: 86/2 against the source's 86/2",
+ 'v0x_from_copy': "2026-12-17: 120/17 against the source's 86/2; 2026-12-17 wt3",
+ 'v0x_reads_verts': "2026-12-17: 161/2 against the source's 86/2; 2026-12-17 wt3",
+ 'p0x_copy_after_v0x_reads': "2026-12-17: 160/0 against the source's 86/2; 2026-12-17 wt3",
+ 'copy012': "2026-12-17: 255/142 against the source's 86/2; 2026-12-17 wt3",
+ 'd_product': "2026-12-17: 182/2 against the source's 86/2; 2026-12-17 wt3",
+ 'd_product+want': "2026-12-17: 181/0 against the source's 86/2; 2026-12-17 wt3",
+ 'd_inplace': "2026-12-17: 179/2 against the source's 86/2; 2026-12-17 wt3",
+ 'd_inplace+want': "2026-12-17: 179/0 against the source's 86/2; 2026-12-17 wt3",
+ 'd_mul_in_sum': "2026-12-17: 221/2 against the source's 86/2; 2026-12-17 wt3",
+ 'd_mul_in_sum+want': "2026-12-17: 223/0 against the source's 86/2; 2026-12-17 wt3",
+ 'copies_full_expr': "2026-12-17: 371/161 against the source's 86/2; 2026-12-17 wt3",
+ 'copies_ptr_arith': "2026-12-17: 86/2 against the source's 86/2; 2026-12-17 wt3",
+ 'copies_vptr': "2026-12-17: 195/86 against the source's 86/2; 2026-12-17 wt3",
+ 'decl021': "2026-12-17: 86/2 against the source's 86/2; 2026-12-17 wt3",
+ 'decl102': "2026-12-17: 86/2 against the source's 86/2; 2026-12-17 wt3",
+ 'decl120': "2026-12-17: 86/2 against the source's 86/2; 2026-12-17 wt3",
+ 'decl201': "2026-12-17: 86/2 against the source's 86/2; 2026-12-17 wt3",
+ 'decl210': "2026-12-17: 86/2 against the source's 86/2; 2026-12-17 wt3",
+ 'one_line': "2026-12-17: 86/2 against the source's 86/2; 2026-12-17 wt3",
+ 'at_top': "2026-12-17: 86/2 against the source's 86/2; 2026-12-17 wt3",
+ 'yz_then_x': "2026-12-17: 198/0 against the source's 86/2; 2026-12-17 wt3: copy orders no one writes; fakematch"}

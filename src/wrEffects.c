@@ -1117,6 +1117,15 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 // idiom: the copies all load at the block's start, so no addi delays any of them; 88/23 to 225/107), each vertex's
 // own statement reading verts (141 and up), the nine widenings computed first (102/82), a ternary into an inline
 // parameter (226 and up).
+// Also tried 2026-12-17 (wt3), none better: vertex 0's x as `= p0.x + ...` (120) or reading verts[0].x in its own
+// formula (161); a widening value `d` as its own statement, scaled in place or not (179 and up, also with the `want`
+// copies); struct copies in a block (255); copies through the array expression (371) or a pointer local (195); the
+// Vec declarations in any order or at the top (86, no change). Copy orders alone are touchy: p0.x last alone gives
+// 160/0, with p1.z also after p2.z 41/0. With the `want` copies every instruction is in the original's order and the
+// vertex copies get their registers, but the temps of the first four widening statements still differ, and no single
+// renumbering fixes them (mwcc_explain), so the colouring graph itself differs there: the `want` order is not the
+// whole answer either. p0.x as a later web of a variable (numbered with the @ objects) alone is ruled out too:
+// mwcc_explain's creation order search finds no single value whose move gives the registers.
 // Before 2026-12-17 (if/else spellings, 104/2): see the ledger; the copies with p0.x last gave 99/0, nine f32 locals
 // in an order no one writes 71/0, and --bands showed the graph or the kinds differ, not just declaration order.
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
