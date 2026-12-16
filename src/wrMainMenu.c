@@ -2514,6 +2514,9 @@ static void DrawCharacterSelectArrow(void) {
 // 2026-12-17 (sweep): `step` as a nested ternary explains 4 of PAD_STACK(8)'s bytes (PAD_STACK(4), same code,
 // 2), but the three sibling screens with the same stat bar loop match only with the if/else (24 to 30 with the
 // ternary), so not kept. The arrow written inline in a bare block after Setup2DRenderState: 6 at best.
+// 2026-12-17 (fresh rewrite from the asm): the same code with the arrow written out and no pad (frame 0x10 short,
+// same r0); the arrow with UpdateMenuJetSki to Setup2DRenderState in one helper, Setup2DRenderState inside the
+// arrow helper, or the descriptor as its parameter: still 2.
 void DrawCharacterSelect(void) {
     s32 fadeAlpha;
     s32 i;
@@ -3741,6 +3744,9 @@ void MultiplayerCharacterSelectUpdate(void) {
 // block around their call (127), `s32 y = labelY[port];` in a block before the call (24); ledger pairs: still 4.
 // 2026-12-17 (later-web sweep): a `y` local, and the bars' `x`, set before any subset of the four draw calls so
 // that the label's y is a later web (240 variants): the best is the label's y alone (7/8).
+// 2026-12-17 (fresh rewrite from the asm): the same code but `port < 2` (cmpwi 2, so the original has `<= 1`),
+// the if/else step (116) and the scalars after the arrays (61); the label and bars as an inline taking
+// (port, arrays...) in either order: still 4.
 // The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
 // to the character's values, and the blinking cursor.
 void DrawMultiplayerCharSelectPickPanel(s32 port) {

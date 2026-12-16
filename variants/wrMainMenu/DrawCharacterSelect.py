@@ -372,7 +372,55 @@ VARIANTS = {'pad first': [('void DrawCharacterSelect(void) {\n    s32 fadeAlpha;
                            '    }\n'
                            '}\n'),
                           ('    PAD_STACK(8);\n\n    if (MenuMovieState',
-                           '    PAD_STACK(8);\n\n    if (MenuMovieState')]}
+                           '    PAD_STACK(8);\n\n    if (MenuMovieState')],
+ 'jetski_and_arrow_inline': [('static void DrawCharacterSelectArrow(void) {\n',
+                              'static void DrawCharacterSelectArrow(void);\n'
+                              '\n'
+                              'static void DrawMenuJetSkiAndArrow(void) {\n'
+                              '    UpdateMenuJetSki();\n'
+                              '    DrawMenuJetSki();\n'
+                              '    Setup2DRenderState();\n'
+                              '    DrawCharacterSelectArrow();\n'
+                              '}\n'
+                              '\n'
+                              'static void DrawCharacterSelectArrow(void) {\n'),
+                             ('    UpdateMenuJetSki();\n'
+                              '    DrawMenuJetSki();\n'
+                              '    Setup2DRenderState();\n'
+                              '    DrawCharacterSelectArrow();\n'
+                              '}\n',
+                              '    DrawMenuJetSkiAndArrow();\n}\n')],
+ 'arrow_with_setup': [('static void DrawCharacterSelectArrow(void) {\n    u32 color = 0xFFC800FF;\n\n',
+                       'static void DrawCharacterSelectArrow(void) {\n'
+                       '    u32 color = 0xFFC800FF;\n'
+                       '\n'
+                       '    Setup2DRenderState();\n'),
+                      ('    UpdateMenuJetSki();\n'
+                       '    DrawMenuJetSki();\n'
+                       '    Setup2DRenderState();\n'
+                       '    DrawCharacterSelectArrow();\n'
+                       '}\n',
+                       '    UpdateMenuJetSki();\n    DrawMenuJetSki();\n    DrawCharacterSelectArrow();\n}\n')],
+ 'fresh_rewrite_2026_12_17': [('    s32 step;\n'
+                               '    PAD_STACK(8);\n'
+                               '\n'
+                               '    if (MenuMovieState != 0 && MenuMovieState != 9) {\n'
+                               '        u8 alpha = MenuTransitionOpacityR.a;\n'
+                               '\n',
+                               '    s32 step;\n'
+                               '\n'
+                               '    if (MenuMovieState != 0 && MenuMovieState != 9) {\n'
+                               '        alpha = MenuTransitionOpacityR.a;\n'),
+                              ('void DrawCharacterSelect(void) {\n    s32 fadeAlpha;\n',
+                               'void DrawCharacterSelect(void) {\n    u8 alpha;\n    s32 fadeAlpha;\n'),
+                              ('    Setup2DRenderState();\n    DrawCharacterSelectArrow();\n}\n',
+                               '    Setup2DRenderState();\n'
+                               '    CurrentMenuSpritePtr->descriptor = 13;\n'
+                               '    CurrentMenuSpritePtr->color1 = 0xFFC800FF;\n'
+                               '    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+                               '    DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);\n'
+                               '    CurrentMenuSpritePtr->alpha = 255;\n'
+                               '}\n')]}
 
 TRIED = {'pad first': "2026-12-04: 6/4 against the source's 6/4; seeded from an earlier agent's scratch file",
  'block pad': "2026-12-04: 6/4 against the source's 6/4; seeded from an earlier agent's scratch file",
@@ -410,4 +458,7 @@ TRIED = {'pad first': "2026-12-04: 6/4 against the source's 6/4; seeded from an 
  'step half tern pad8': "2026-12-17: 15/11 against the source's 2/0",
  'step tern pad4': "2026-12-17: 2/0 against the source's 2/0",
  'blk pad8': "2026-12-17: 6/4 against the source's 2/0",
- 'blk color first pad8': "2026-12-17: 10/11 against the source's 2/0"}
+ 'blk color first pad8': "2026-12-17: 10/11 against the source's 2/0",
+ 'jetski_and_arrow_inline': "2026-12-17: 2/0 against the source's 2/0",
+ 'arrow_with_setup': "2026-12-17: 2/0 against the source's 2/0",
+ 'fresh_rewrite_2026_12_17': "2026-12-17: 32/30 against the source's 2/0"}

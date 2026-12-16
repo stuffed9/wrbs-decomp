@@ -310,7 +310,163 @@ VARIANTS = {'x_local': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[po
                    ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
                     '    x = labelX[port];\n'
                     '    y = labelY[port];\n'
-                    '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n')]}
+                    '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n')],
+ 'inl_stats_port_first': [('void DrawMultiplayerCharSelectPickPanel(s32 port) {\n',
+                           'static inline void DrawMultiplayerStatBars(s32 port, s32* labelX, s32* labelY, s32* barX, '
+                           's32* barYTop, s32* barYBottom) {\n'
+                           '    s32 i;\n'
+                           '    s32 j;\n'
+                           '    s32 x;\n'
+                           '    s32 step;\n'
+                           '\n'
+                           '    CurrentMenuSpritePtr->descriptor = 25;\n'
+                           '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n'
+                           '    CurrentMenuSpritePtr->descriptor = 37;\n'
+                           '    for (i = 0; i < 5; i++) {\n'
+                           '        step = MultiplayerCharSelectStatBarsShown[port][i] < '
+                           'CharacterStatBarValues[JetSkis[port].character][i] ? 1\n'
+                           '             : MultiplayerCharSelectStatBarsShown[port][i] > '
+                           'CharacterStatBarValues[JetSkis[port].character][i] ? -1\n'
+                           '             : 0;\n'
+                           '        MultiplayerCharSelectStatBarsShown[port][i] += step;\n'
+                           '        for (j = 0, x = barX[port]; j < MultiplayerCharSelectStatBarsShown[port][i]; j++, '
+                           'x += 10) {\n'
+                           '            if (port <= 1) {\n'
+                           '                DrawSpriteUntinted(CurrentMenuSpritePtr, x, barYTop[i]);\n'
+                           '            } else {\n'
+                           '                DrawSpriteUntinted(CurrentMenuSpritePtr, x, barYBottom[i]);\n'
+                           '            }\n'
+                           '        }\n'
+                           '    }\n'
+                           '}\n'
+                           '\n'
+                           'void DrawMultiplayerCharSelectPickPanel(s32 port) {\n'),
+                          ('    CurrentMenuSpritePtr->descriptor = 25;\n'
+                           '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n'
+                           '    CurrentMenuSpritePtr->descriptor = 37;\n'
+                           '    for (i = 0; i < 5; i++) {\n'
+                           '        step = MultiplayerCharSelectStatBarsShown[port][i] < '
+                           'CharacterStatBarValues[JetSkis[port].character][i] ? 1\n'
+                           '             : MultiplayerCharSelectStatBarsShown[port][i] > '
+                           'CharacterStatBarValues[JetSkis[port].character][i] ? -1\n'
+                           '             : 0;\n'
+                           '        MultiplayerCharSelectStatBarsShown[port][i] += step;\n'
+                           '        for (j = 0, x = barX[port]; j < MultiplayerCharSelectStatBarsShown[port][i]; j++, '
+                           'x += 10) {\n'
+                           '            if (port <= 1) {\n'
+                           '                DrawSpriteUntinted(CurrentMenuSpritePtr, x, barYTop[i]);\n'
+                           '            } else {\n'
+                           '                DrawSpriteUntinted(CurrentMenuSpritePtr, x, barYBottom[i]);\n'
+                           '            }\n'
+                           '        }\n'
+                           '    }\n',
+                           '    DrawMultiplayerStatBars(port, labelX, labelY, barX, barYTop, barYBottom);\n')],
+ 'inl_stats_port_last': [('void DrawMultiplayerCharSelectPickPanel(s32 port) {\n',
+                          'static inline void DrawMultiplayerStatBars(s32* labelX, s32* labelY, s32* barX, s32* '
+                          'barYTop, s32* barYBottom, s32 port) {\n'
+                          '    s32 i;\n'
+                          '    s32 j;\n'
+                          '    s32 x;\n'
+                          '    s32 step;\n'
+                          '\n'
+                          '    CurrentMenuSpritePtr->descriptor = 25;\n'
+                          '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n'
+                          '    CurrentMenuSpritePtr->descriptor = 37;\n'
+                          '    for (i = 0; i < 5; i++) {\n'
+                          '        step = MultiplayerCharSelectStatBarsShown[port][i] < '
+                          'CharacterStatBarValues[JetSkis[port].character][i] ? 1\n'
+                          '             : MultiplayerCharSelectStatBarsShown[port][i] > '
+                          'CharacterStatBarValues[JetSkis[port].character][i] ? -1\n'
+                          '             : 0;\n'
+                          '        MultiplayerCharSelectStatBarsShown[port][i] += step;\n'
+                          '        for (j = 0, x = barX[port]; j < MultiplayerCharSelectStatBarsShown[port][i]; j++, x '
+                          '+= 10) {\n'
+                          '            if (port <= 1) {\n'
+                          '                DrawSpriteUntinted(CurrentMenuSpritePtr, x, barYTop[i]);\n'
+                          '            } else {\n'
+                          '                DrawSpriteUntinted(CurrentMenuSpritePtr, x, barYBottom[i]);\n'
+                          '            }\n'
+                          '        }\n'
+                          '    }\n'
+                          '}\n'
+                          '\n'
+                          'void DrawMultiplayerCharSelectPickPanel(s32 port) {\n'),
+                         ('    CurrentMenuSpritePtr->descriptor = 25;\n'
+                          '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n'
+                          '    CurrentMenuSpritePtr->descriptor = 37;\n'
+                          '    for (i = 0; i < 5; i++) {\n'
+                          '        step = MultiplayerCharSelectStatBarsShown[port][i] < '
+                          'CharacterStatBarValues[JetSkis[port].character][i] ? 1\n'
+                          '             : MultiplayerCharSelectStatBarsShown[port][i] > '
+                          'CharacterStatBarValues[JetSkis[port].character][i] ? -1\n'
+                          '             : 0;\n'
+                          '        MultiplayerCharSelectStatBarsShown[port][i] += step;\n'
+                          '        for (j = 0, x = barX[port]; j < MultiplayerCharSelectStatBarsShown[port][i]; j++, x '
+                          '+= 10) {\n'
+                          '            if (port <= 1) {\n'
+                          '                DrawSpriteUntinted(CurrentMenuSpritePtr, x, barYTop[i]);\n'
+                          '            } else {\n'
+                          '                DrawSpriteUntinted(CurrentMenuSpritePtr, x, barYBottom[i]);\n'
+                          '            }\n'
+                          '        }\n'
+                          '    }\n',
+                          '    DrawMultiplayerStatBars(labelX, labelY, barX, barYTop, barYBottom, port);\n')],
+ 'label_xy_locals_block': [('    CurrentMenuSpritePtr->descriptor = 25;\n'
+                            '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                            '    {\n'
+                            '        s32 lx = labelX[port];\n'
+                            '        s32 ly = labelY[port];\n'
+                            '\n'
+                            '        CurrentMenuSpritePtr->descriptor = 25;\n'
+                            '        DrawSpriteUntinted(CurrentMenuSpritePtr, lx, ly);\n'
+                            '    }\n')],
+ 'if_chain': [('        step = MultiplayerCharSelectStatBarsShown[port][i] < '
+               'CharacterStatBarValues[JetSkis[port].character][i] ? 1\n'
+               '             : MultiplayerCharSelectStatBarsShown[port][i] > '
+               'CharacterStatBarValues[JetSkis[port].character][i] ? -1\n'
+               '             : 0;\n',
+               '        if (MultiplayerCharSelectStatBarsShown[port][i] < '
+               'CharacterStatBarValues[JetSkis[port].character][i]) {\n'
+               '            step = 1;\n'
+               '        } else if (MultiplayerCharSelectStatBarsShown[port][i] > '
+               'CharacterStatBarValues[JetSkis[port].character][i]) {\n'
+               '            step = -1;\n'
+               '        } else {\n'
+               '            step = 0;\n'
+               '        }\n')],
+ 'ski_local': [('    s32 step;\n', '    s32 step;\n    JetSki* ski = &JetSkis[port];\n'),
+               ('JetSkis[port].character * 4 + JetSkis[port].customColorIdx',
+                'ski->character * 4 + ski->customColorIdx')],
+ 'fresh_rewrite_2026_12_17': [('    s32 i;\n    s32 j;\n    s32 x;\n    s32 step;\n    s32 portraitX[4]',
+                               '    s32 portraitX[4]'),
+                              ('    s32 cursorY[4] = { 154, 154, 337, 337 };\n',
+                               '    s32 cursorY[4] = { 154, 154, 337, 337 };\n'
+                               '    s32 i;\n'
+                               '    s32 j;\n'
+                               '    s32 x;\n'
+                               '    s32 step;\n'),
+                              ('        step = MultiplayerCharSelectStatBarsShown[port][i] < '
+                               'CharacterStatBarValues[JetSkis[port].character][i] ? 1\n'
+                               '             : MultiplayerCharSelectStatBarsShown[port][i] > '
+                               'CharacterStatBarValues[JetSkis[port].character][i] ? -1\n'
+                               '             : 0;\n',
+                               '        if (MultiplayerCharSelectStatBarsShown[port][i] < '
+                               'CharacterStatBarValues[JetSkis[port].character][i]) {\n'
+                               '            step = 1;\n'
+                               '        } else if (MultiplayerCharSelectStatBarsShown[port][i] > '
+                               'CharacterStatBarValues[JetSkis[port].character][i]) {\n'
+                               '            step = -1;\n'
+                               '        } else {\n'
+                               '            step = 0;\n'
+                               '        }\n')],
+ 'scalars_after_arrays': [('    s32 i;\n    s32 j;\n    s32 x;\n    s32 step;\n    s32 portraitX[4]',
+                           '    s32 portraitX[4]'),
+                          ('    s32 cursorY[4] = { 154, 154, 337, 337 };\n',
+                           '    s32 cursorY[4] = { 154, 154, 337, 337 };\n'
+                           '    s32 i;\n'
+                           '    s32 j;\n'
+                           '    s32 x;\n'
+                           '    s32 step;\n')]}
 
 TRIED = {'x_local': "2026-12-08: 15/0 against the source's 4/0",
  'x_local_before_desc': "2026-12-08: 35/8 against the source's 4/0",
@@ -367,4 +523,11 @@ TRIED = {'x_local': "2026-12-08: 15/0 against the source's 4/0",
  'Co:y': "2026-12-17: 12/6 against the source's 4/0",
  'Cu:y': "2026-12-17: 13/6 against the source's 4/0",
  'P:y': "2026-12-17: 12/6 against the source's 4/0",
- 'P:x Co:x L:xy': "2026-12-17: 11/0 against the source's 4/0"}
+ 'P:x Co:x L:xy': "2026-12-17: 11/0 against the source's 4/0",
+ 'inl_stats_port_first': "2026-12-17: 4/0 against the source's 4/0",
+ 'inl_stats_port_last': "2026-12-17: 4/0 against the source's 4/0",
+ 'label_xy_locals_block': "2026-12-17: 26/12 against the source's 4/0",
+ 'if_chain': "2026-12-17: 116/0 against the source's 4/0",
+ 'ski_local': "2026-12-17: 285/24 against the source's 4/0",
+ 'fresh_rewrite_2026_12_17': "2026-12-17: 116/0 against the source's 4/0",
+ 'scalars_after_arrays': "2026-12-17: 61/57 against the source's 4/0"}
