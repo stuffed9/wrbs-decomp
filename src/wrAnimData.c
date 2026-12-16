@@ -363,6 +363,11 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // but the rejected nested offsets.
 // 2026-12-17 sweep (in the ledger): a pointer set just before the offsets, to the left or right shoulder joint
 // (`joint`) or target (a Vec*), before or after sx, or to the handlebar's dir: 19 with 4 left at best.
+// 2026-12-17, UpdateJetSkiSprayParticles' in-place lead (in the ledger): the replay needs the target loads numbered
+// before the dir loads, not a later web, and the product is already sz's later web. The offset scaled in place
+// (`sx = dir.x; sx *= 5.0f;`, or `sx = 5.0f; sx *= dir.x;`): 16, 17. The target accumulated in place,
+// `vx = target.x; sx = 5.0f * dir.x; vx += sx; pos.x = vx;`: 14, the target's later web numbered before the 5.0f
+// constant where one renumbering (it after the constant) gives every register; m or d instead of v: 36, 76.
 // The t and up clamps as ternaries (UpdateJetSkiNozzleJet's shape, which would explain PAD_STACK(4)), with or
 // without the pad: 90 and worse.
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
