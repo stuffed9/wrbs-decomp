@@ -507,7 +507,7 @@ config.libs = [
             Object(Matching, "wrGroundTracks.c"),
             Object(Matching, "wrFreeRoam.c"),
             Object(Matching, "wrSpatialSound.c"),
-            Object(Equivalent, "wrStream.c"),
+            Object(Matching, "wrStream.c"),
             Object(Matching, "wrLighthouse.c"),
             Object(Matching, "wrViewport.c"),
             Object(Matching, "wrGhost.c"),
