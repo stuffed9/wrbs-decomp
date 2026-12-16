@@ -125,64 +125,23 @@ static inline void SetJointLength(RiderJoint* joint, RiderJoint* parent, f32 len
 
 // The rider has fallen off: the joints fall and drift with their velocities, are pushed apart and kept at the
 // lengths of the bones, and the bones take the joints' positions.
-// TODO: every instruction matches but the first load (position.x before riderJoints[JOINT_PELVIS].pos.x), and the
-// callee-saved registers rotate: the original has jetSki in r31, slot in r30, anim in r24 and skeleton in r23,
-// ours has skeleton in r30 and slot in r29 (150 wrong lines, 2 with registers masked).
-// skeleton read through JetSkis[playerId] and the anim lookup through jetSki keep MWCC from propagating
-// skeleton's expression into the lookup (skeleton is no longer read in its block), which `mwcc_whatif.py` named
-// as the original's decision: with skeleton read in both, it became a CSE temp in r31 (696 masked to 150).
-// The two reads of one field are odd; `anim = RiderAnimSets[skeleton = ...][1]` does the same but is a fakematch.
-// What is left: replaying the colouring with skeleton numbered as a codegen temp after the anim lookup's
-// (`--replay "move r35 after r100"`) gives every register, but a named local and every @ object are numbered
-// before all codegen temps, and skeleton is loaded before them, so no spelling we know gives that.
-// As a named local it has 33 neighbours, too many to be coloured late; as a later web of playerId (fakematch)
-// it took r29.
-// Not it: declaration order, initializers, the type of skeleton (s16 adds an extsh, u8 a clrlwi, int and u32 change
-// nothing), skeleton assigned before jetSki, an `anims` local, a pelvis joint pointer, other float locals
-// or no t for the first distance, block-local PUSH_JOINT, SET_JOINT_LENGTH as a macro, the anim lookup and its
-// three calls as an inline helper (no change); the permuter (5 min) gave noise.
-// Replaying the colouring, skeleton has to be numbered after the temp of the anim lookup's `mulli` exactly: just
-// after the @ objects or the lookup's first temps leaves jetSki in r30.
-// `mwcc_whatif.py` (2026-12) finds only the first load's order and recomputing JetSkis@ha for skeleton's line
-// (19 wrong lines, 10 masked: an extra lis).
-// Also not it: skeleton assigned after the anim lookup (696), after the three calls or before the neck (a second
-// load, 10 masked), no skeleton local with DIMS through jetSki (228), the anim lookup written in each call, skeleton
-// as a block local, any mix of jetSki-> and JetSkis[playerId]. in the two lookups, i or playerId reused for it;
-// for the first load, `-position.x + pelvis.x`, `-(position.x - pelvis.x)`, JetSkis[playerId] in either operand.
-// The anim lookup before skeleton's own read (any order of jetSki, the lookup and skeleton, 696 or 698): the
-// backend's value numbering turns skeleton's load into a copy of the lookup's, and copy propagation then keeps
-// skeleton in the lookup's load temp (named locals aren't protected from it), but that temp is numbered just before
-// the lookup's mulli and takes r31; one number later would give every register.
-// The first load: a float subtraction generates its left operand first unless the right one has a call
-// (emit_binary_fpr_instruction), so the original read position.x before the subtraction; also not it: `dx -=`,
-// position read into dx, dy, dz first, sqrtf or the sum in t (variants/ has them); `register` on skeleton or jetSki
-// (no change).
-// 2026-12-09 replays: skeleton numbered anywhere from just after the lookup's mulli to before the tail loop's temps
-// gives every register; so does skeleton as an @ object with the lookup's RiderAnimSets lis, addi and mulli numbered
-// below it, or skeleton not live beside those three (`unlink`, also with the add for the mulli). So the original's
-// long-lived e00 value seems to start after the lookup has computed its address, yet in the same register as the
-// one load the lookup reads: two values that colouring gave r23 and whose copy the peephole deleted, or a value
-// created in a way we don't know. Both anim and skeleton numbered after the mulli (anim first) works too, which is
-// what BuildHoldOnPose wants for its jet ski anim.
-// Also not it: skeleton declared first (696), a `track` local for the three calls, the three calls as a loop (not
-// unrolled), the joint loop with an index, BuildHoldOnPose's `anim = RiderAnimSets[skeleton][0];` after the calls
-// (a dead store, removed), the lookup or e00 read through inline getters (62 wrong lines with registers masked).
-// 2026-12-10, why the copy route fails: skeleton has 33 neighbours (12 machine registers, slot, joint, jetSki, anim,
-// the lookup's and the calls' temps, the joint loop's), and a node leaves the first simplify scan only below 29.
-// Replays also give every register with skeleton numbered just above anim (declared before it) and 5 neighbours
-// fewer: the joint loop's 5 values or the lookup's 4 temps and the first slot->bones load. A second value for the
-// lookup alone (a temp or local that dies at the mulli) gets a volatile register (r0, as `skeleton` re-read after the
-// first call shows: 10 wrong lines, 3 masked, skeleton r24 and anim r23), so the original's mulli reads the long-lived
-// value itself, from its one load at the top. Only a number after the mulli gives that, and named locals and @
-// objects are all numbered before the codegen temps.
-// Also not it (2026-12-10): `int`, `u32`, `long`, `unsigned` skeleton in the plain form (696) or the current one
-// (150); the lookup as `*(RiderAnimSets[x] + 1)` or `RiderAnimSets[0][x * 26 + 1]`; `anim = ...` inside the first
-// call's argument; `jetSki = JetSkis + playerId` (variants/ has them).
+// The three jet ski bones take their tracks through a `track` local, and skeleton is declared first: together they
+// give every register (150 wrong lines to 2), where each alone gave 696 (skeleton read once, before the lookup).
+// TODO: every register matches; what is left is the first load (2 wrong lines): the original reads position.x before
+// riderJoints[JOINT_PELVIS].pos.x. `mwcc_whatif.py` names it a scheduler tie broken by generation order, so the
+// original generated position.x first, though a float subtraction generates its left operand first.
+// `dx = jetSki->position.x; dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - dx;` gives that order (dx is read again
+// in its block, so its first value keeps a statement of its own), but puts position.x in f3 and the pelvis in f1
+// (3 wrong lines, all registers), and reads oddly; the same for y and z, or the value in another float local, is worse.
+// Not it: the three statements in any order, the position or the pelvis copied into a Vec or read through a pointer,
+// VEC3_SUB into a Vec, the differences written in the sqrt, the sum's order, sqrtf, `dx -=`, `-position.x + pelvis.x`
+// (an fneg), casts, stripped prints of the position (variants/ has them).
 void BuildFallenPose(s32 playerId, PoseSlot* slot) {
+    s32 skeleton;
     AnimData* anim;
     JetSki* jetSki;
     RiderJoint* joint;
-    s32 skeleton;
+    AnimTrack* track;
     int i;
     f32 dx;
     f32 dy;
@@ -196,11 +155,14 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
     f32 t;
 
     jetSki = &JetSkis[playerId];
-    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
-    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];
-    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, &slot->bones[BONE_JETSKI]);
-    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_STEERING_COLUMN]->frames, &slot->bones[BONE_STEERING_COLUMN]);
-    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, &slot->bones[BONE_HANDLEBAR]);
+    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    anim = RiderAnimSets[skeleton][1];
+    track = anim->tracks[BONE_JETSKI];
+    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_JETSKI]);
+    track = anim->tracks[BONE_STEERING_COLUMN];
+    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_STEERING_COLUMN]);
+    track = anim->tracks[BONE_HANDLEBAR];
+    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_HANDLEBAR]);
     dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;
     dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;
     dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;

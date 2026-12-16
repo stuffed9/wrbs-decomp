@@ -2241,7 +2241,38 @@ VARIANTS = {'right leg t': [('    vz = jetSki->riderJoints[JOINT_RIGHT_ANKLE].ta
                                         'slot->bones[BONE_HANDLEBAR].dir.y);\n'
                                         '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
                                         'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + (sz = 5.0f * '
-                                        'slot->bones[BONE_HANDLEBAR].dir.z);\n')]}
+                                        'slot->bones[BONE_HANDLEBAR].dir.z);\n')],
+ 'hold_track': [('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, '
+                 '&slot->bones[BONE_JETSKI]);\n'
+                 '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_STEERING_COLUMN]->frames, '
+                 '&slot->bones[BONE_STEERING_COLUMN]);\n'
+                 '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+                 '&slot->bones[BONE_HANDLEBAR]);\n',
+                 '    track = anim->tracks[BONE_JETSKI];\n'
+                 '    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_JETSKI]);\n'
+                 '    track = anim->tracks[BONE_STEERING_COLUMN];\n'
+                 '    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_STEERING_COLUMN]);\n'
+                 '    track = anim->tracks[BONE_HANDLEBAR];\n'
+                 '    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_HANDLEBAR]);\n')],
+ 'hold_track_skfirst': [('    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, '
+                         '&slot->bones[BONE_JETSKI]);\n'
+                         '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_STEERING_COLUMN]->frames, '
+                         '&slot->bones[BONE_STEERING_COLUMN]);\n'
+                         '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+                         '&slot->bones[BONE_HANDLEBAR]);\n',
+                         '    track = anim->tracks[BONE_JETSKI];\n'
+                         '    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_JETSKI]);\n'
+                         '    track = anim->tracks[BONE_STEERING_COLUMN];\n'
+                         '    JetSkiLocalToWorldForAnimation(jetSki, track->frames, '
+                         '&slot->bones[BONE_STEERING_COLUMN]);\n'
+                         '    track = anim->tracks[BONE_HANDLEBAR];\n'
+                         '    JetSkiLocalToWorldForAnimation(jetSki, track->frames, &slot->bones[BONE_HANDLEBAR]);\n'),
+                        ('    RiderJoint* joint;\n    s32 skeleton;\n', '    RiderJoint* joint;\n'),
+                        ('    Vec toHip;\n    AnimData* anim;\n',
+                         '    s32 skeleton;\n    Vec toHip;\n    AnimData* anim;\n')],
+ 'hold_skfirst': [('    RiderJoint* joint;\n    s32 skeleton;\n', '    RiderJoint* joint;\n'),
+                  ('    Vec toHip;\n    AnimData* anim;\n',
+                   '    s32 skeleton;\n    Vec toHip;\n    AnimData* anim;\n')]}
 
 TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded from an earlier agent's scratch file",
  'fwd ternary': "2026-12-04: 320/203 against the source's 246/12; seeded from an earlier agent's scratch file",
@@ -2398,4 +2429,7 @@ TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded 
  'print s x f64 + upper arm nested': "2026-12-16: 0/0 against the source's 19/0; fakematch",
  'print s x f64 after sx + upper arm nested': "2026-12-16: 0/0 against the source's 19/0; fakematch",
  'print s xy f64 + upper arm nested': "2026-12-16: 5/0 against the source's 19/0; fakematch",
- 'print s xz f64 + upper arm nested': "2026-12-16: 6/0 against the source's 19/0; fakematch"}
+ 'print s xz f64 + upper arm nested': "2026-12-16: 6/0 against the source's 19/0; fakematch",
+ 'hold_track': "2026-12-17: 19/0 against the source's 19/0",
+ 'hold_track_skfirst': "2026-12-17: 19/0 against the source's 19/0",
+ 'hold_skfirst': "2026-12-17: 19/0 against the source's 19/0"}

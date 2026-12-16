@@ -746,7 +746,161 @@ VARIANTS = {'after_anim': [('    skeleton = JetSkis[playerId].e00_riderOrSkeleto
                      '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n'
                      '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, '
                      '&slot->bones[BONE_JETSKI]);\n'
-                     '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')]}
+                     '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')],
+ 'pos_vec': [('    f32 t;\n', '    f32 t;\n    Vec pos;\n'),
+             ('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n'
+              '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;\n'
+              '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;\n',
+              '    pos = jetSki->position;\n'
+              '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - pos.x;\n'
+              '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - pos.y;\n'
+              '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - pos.z;\n')],
+ 'pelvis_vec': [('    f32 t;\n', '    f32 t;\n    Vec pelvis;\n'),
+                ('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n'
+                 '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;\n'
+                 '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;\n',
+                 '    pelvis = jetSki->riderJoints[JOINT_PELVIS].pos;\n'
+                 '    dx = pelvis.x - jetSki->position.x;\n'
+                 '    dy = pelvis.y - jetSki->position.y;\n'
+                 '    dz = pelvis.z - jetSki->position.z;\n')],
+ 'vec_sub': [('    f32 t;\n', '    f32 t;\n    Vec d;\n'),
+             ('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n'
+              '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;\n'
+              '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;\n',
+              '    VEC3_SUB(d, jetSki->riderJoints[JOINT_PELVIS].pos, jetSki->position);\n'
+              '    dx = d.x;\n'
+              '    dy = d.y;\n'
+              '    dz = d.z;\n')],
+ 'pos_ptr': [('    f32 t;\n', '    f32 t;\n    Vec* pos;\n'),
+             ('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n'
+              '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;\n'
+              '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;\n',
+              '    pos = &jetSki->position;\n'
+              '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - pos->x;\n'
+              '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - pos->y;\n'
+              '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - pos->z;\n')],
+ 'dx_first_load': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n'
+                    '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;\n'
+                    '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;\n',
+                    '    dx = -jetSki->position.x;\n'
+                    '    dx += jetSki->riderJoints[JOINT_PELVIS].pos.x;\n'
+                    '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;\n'
+                    '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;\n')],
+ 'in_sqrt': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n'
+              '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;\n'
+              '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;\n'
+              '    t = sqrt(dx * dx + dy * dy + dz * dz);\n',
+              '    t = sqrt((jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x) * '
+              '(jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x) + '
+              '(jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y) * '
+              '(jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y) + '
+              '(jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z) * '
+              '(jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z));\n')],
+ 'zyx': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n'
+          '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;\n'
+          '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;\n',
+          '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;\n'
+          '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;\n'
+          '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n')],
+ 'sum_order_xyz': [('    t = sqrt(dx * dx + dy * dy + dz * dz);\n', '    t = sqrt(dx * dx + (dy * dy + dz * dz));\n')],
+ 'sum_order_zyx': [('    t = sqrt(dx * dx + dy * dy + dz * dz);\n', '    t = sqrt(dz * dz + dy * dy + dx * dx);\n')],
+ 'x_two': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+            '    dx = jetSki->position.x;\n    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - dx;\n')],
+ 'x_t': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+          '    t = jetSki->position.x;\n    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - t;\n')],
+ 'unsigned_cast': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+                    '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - (f32)jetSki->position.x;\n')],
+ 'double_cast': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+                  '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - (f64)jetSki->position.x;\n')],
+ 'all_two': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n'
+              '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;\n'
+              '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;\n',
+              '    dx = jetSki->position.x;\n'
+              '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - dx;\n'
+              '    dy = jetSki->position.y;\n'
+              '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - dy;\n'
+              '    dz = jetSki->position.z;\n'
+              '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - dz;\n')],
+ 'xy_two': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n'
+             '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;\n',
+             '    dx = jetSki->position.x;\n'
+             '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - dx;\n'
+             '    dy = jetSki->position.y;\n'
+             '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - dy;\n')],
+ 'xz_two': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+             '    dx = jetSki->position.x;\n    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - dx;\n'),
+            ('    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;\n',
+             '    dz = jetSki->position.z;\n    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - dz;\n')],
+ 'pre_dy': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+             '    dy = jetSki->position.x;\n    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - dy;\n')],
+ 'pre_dz': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+             '    dz = jetSki->position.x;\n    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - dz;\n')],
+ 'pre_mx': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+             '    mx = jetSki->position.x;\n    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - mx;\n')],
+ 'pre_my': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+             '    my = jetSki->position.x;\n    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - my;\n')],
+ 'pre_mz': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+             '    mz = jetSki->position.x;\n    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - mz;\n')],
+ 'pre_sx': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+             '    sx = jetSki->position.x;\n    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - sx;\n')],
+ 'pre_sy': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+             '    sy = jetSki->position.x;\n    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - sy;\n')],
+ 'pre_sz': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+             '    sz = jetSki->position.x;\n    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - sz;\n')],
+ 'x_two_dydx': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+                 '    dx = jetSki->position.x;\n    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - dx;\n'),
+                ('    f32 dx;\n    f32 dy;\n', '    f32 dy;\n    f32 dx;\n')],
+ 'x_two_sum': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+                '    dx = jetSki->position.x;\n    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - dx;\n'),
+               ('    t = sqrt(dx * dx + dy * dy + dz * dz);\n',
+                '    t = dx * dx + dy * dy;\n    t = sqrt(t + dz * dz);\n')],
+ 'x_two_dydx_sum': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+                     '    dx = jetSki->position.x;\n    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - dx;\n'),
+                    ('    f32 dx;\n    f32 dy;\n', '    f32 dy;\n    f32 dx;\n'),
+                    ('    t = sqrt(dx * dx + dy * dy + dz * dz);\n',
+                     '    t = dx * dx + dy * dy;\n    t = sqrt(t + dz * dz);\n')],
+ 'p_posx': [('#include <wr/vecmacros.h>\n', '#include <wr/vecmacros.h>\n#include <wr/debugprint.h>\n'),
+            ('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+             '    DEBUG_PRINT("pos %f\\n", jetSki->position.x);\n'
+             '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n')],
+ 'p_posxyz': [('#include <wr/vecmacros.h>\n', '#include <wr/vecmacros.h>\n#include <wr/debugprint.h>\n'),
+              ('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+               '    DEBUG_PRINT("pos %f %f %f\\n", jetSki->position.x, jetSki->position.y, jetSki->position.z);\n'
+               '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n')],
+ 'p_posx_after': [('#include <wr/vecmacros.h>\n', '#include <wr/vecmacros.h>\n#include <wr/debugprint.h>\n'),
+                  ('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+                   '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n'
+                   '    DEBUG_PRINT("pos %f\\n", jetSki->position.x);\n')],
+ 'px_after_skeleton': [('#include <wr/vecmacros.h>\n', '#include <wr/vecmacros.h>\n#include <wr/debugprint.h>\n'),
+                       ('    s32 skeleton;\n', '    s32 skeleton;\n    f32 px;\n'),
+                       ('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+                        '    px = jetSki->position.x;\n'
+                        '    DEBUG_PRINT("%f\\n", px);\n'
+                        '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - px;\n')],
+ 'px_after_anim': [('#include <wr/vecmacros.h>\n', '#include <wr/vecmacros.h>\n#include <wr/debugprint.h>\n'),
+                   ('    AnimData* anim;\n', '    AnimData* anim;\n    f32 px;\n'),
+                   ('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+                    '    px = jetSki->position.x;\n'
+                    '    DEBUG_PRINT("%f\\n", px);\n'
+                    '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - px;\n')],
+ 'px_after_i': [('#include <wr/vecmacros.h>\n', '#include <wr/vecmacros.h>\n#include <wr/debugprint.h>\n'),
+                ('    int i;\n', '    int i;\n    f32 px;\n'),
+                ('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+                 '    px = jetSki->position.x;\n'
+                 '    DEBUG_PRINT("%f\\n", px);\n'
+                 '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - px;\n')],
+ 'px_after_dx': [('#include <wr/vecmacros.h>\n', '#include <wr/vecmacros.h>\n#include <wr/debugprint.h>\n'),
+                 ('    f32 dx;\n', '    f32 dx;\n    f32 px;\n'),
+                 ('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+                  '    px = jetSki->position.x;\n'
+                  '    DEBUG_PRINT("%f\\n", px);\n'
+                  '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - px;\n')],
+ 'px_after_t': [('#include <wr/vecmacros.h>\n', '#include <wr/vecmacros.h>\n#include <wr/debugprint.h>\n'),
+                ('    f32 t;\n', '    f32 t;\n    f32 px;\n'),
+                ('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+                 '    px = jetSki->position.x;\n'
+                 '    DEBUG_PRINT("%f\\n", px);\n'
+                 '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - px;\n')]}
 
 TRIED = {'after_anim': "2026-12-04: 696/2 against the source's 150/2; seeded from an earlier agent's scratch file",
  'after_anim_js': "2026-12-04: 696/2 against the source's 150/2; seeded from an earlier agent's scratch file",
@@ -804,7 +958,7 @@ TRIED = {'after_anim': "2026-12-04: 696/2 against the source's 150/2; seeded fro
  'all_minuseq_inter': "2026-12-05: 158/2 against the source's 150/2",
  'pos_first_neg': "2026-12-05: 160/5 against the source's 150/2",
  'sum_t': "2026-12-05: 544/392 against the source's 150/2",
- 'sqrtf': "2026-12-05: 155/7 against the source's 150/2",
+ 'sqrtf': "2026-12-17: 7/7 against the source's 2/2",
  'register skeleton': "2026-12-05: 150/2 against the source's 150/2",
  'register skeleton, one read': "2026-12-05: 696/2 against the source's 150/2",
  'register jetSki': "2026-12-05: 150/2 against the source's 150/2",
@@ -860,4 +1014,39 @@ TRIED = {'after_anim': "2026-12-04: 696/2 against the source's 150/2; seeded fro
  'nat_flat_js': "2026-12-10: 150/2 against the source's 150/2",
  'flat_sk_after': "2026-12-10: 696/2 against the source's 150/2",
  'pair_after': "2026-12-10: 696/2 against the source's 150/2",
- 'sk_after_call1': "2026-12-10: 10/3 against the source's 150/2"}
+ 'sk_after_call1': "2026-12-10: 10/3 against the source's 150/2",
+ 'pos_vec': "2026-12-17: 718/16 against the source's 2/2",
+ 'pelvis_vec': "2026-12-17: 718/17 against the source's 2/2",
+ 'vec_sub': "2026-12-17: 7/7 against the source's 2/2",
+ 'pos_ptr': "2026-12-17: 2/2 against the source's 2/2",
+ 'dx_first_load': "2026-12-17: 13/7 against the source's 2/2",
+ 'in_sqrt': "2026-12-17: 11/6 against the source's 2/2",
+ 'zyx': "2026-12-17: 1045/10 against the source's 2/2",
+ 'sum_order_xyz': "2026-12-17: 14/6 against the source's 2/2",
+ 'sum_order_zyx': "2026-12-17: 13/6 against the source's 2/2",
+ 'x_two': "2026-12-17: 3/0 against the source's 2/2",
+ 'x_t': "2026-12-17: 2/2 against the source's 2/2",
+ 'unsigned_cast': "2026-12-17: 2/2 against the source's 2/2",
+ 'double_cast': "2026-12-17: 15/9 against the source's 2/2",
+ 'all_two': "2026-12-17: 12/5 against the source's 2/2",
+ 'xy_two': "2026-12-17: 10/2 against the source's 2/2",
+ 'xz_two': "2026-12-17: 10/4 against the source's 2/2",
+ 'pre_dy': "2026-12-17: 111/6 against the source's 2/2",
+ 'pre_dz': "2026-12-17: 167/6 against the source's 2/2",
+ 'pre_mx': "2026-12-17: 2/2 against the source's 2/2",
+ 'pre_my': "2026-12-17: 11/2 against the source's 2/2",
+ 'pre_mz': "2026-12-17: 14/2 against the source's 2/2",
+ 'pre_sx': "2026-12-17: 60/2 against the source's 2/2",
+ 'pre_sy': "2026-12-17: 60/2 against the source's 2/2",
+ 'pre_sz': "2026-12-17: 104/2 against the source's 2/2",
+ 'x_two_dydx': "2026-12-17: 3/0 against the source's 2/2",
+ 'x_two_sum': "2026-12-17: 4/0 against the source's 2/2",
+ 'x_two_dydx_sum': "2026-12-17: 4/0 against the source's 2/2",
+ 'p_posx': "2026-12-17: 2/2 against the source's 2/2; fakematch",
+ 'p_posxyz': "2026-12-17: 2/2 against the source's 2/2; fakematch",
+ 'p_posx_after': "2026-12-17: 2/2 against the source's 2/2; fakematch",
+ 'px_after_skeleton': "2026-12-17: 2/2 against the source's 2/2; fakematch",
+ 'px_after_anim': "2026-12-17: 2/2 against the source's 2/2; fakematch",
+ 'px_after_i': "2026-12-17: 2/2 against the source's 2/2; fakematch",
+ 'px_after_dx': "2026-12-17: 2/2 against the source's 2/2; fakematch",
+ 'px_after_t': "2026-12-17: 2/2 against the source's 2/2; fakematch"}
