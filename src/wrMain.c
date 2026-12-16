@@ -170,6 +170,15 @@ Mtx CurViewMtx;
 // before the if and stored through in both branches does give the reload (the IR folds *p only inside one block),
 // but the stores stay li rX, sym@sda21; stw 0(rX) (6/6): only an address cast is folded back after the IR. An inline
 // helper taking the slots' addresses (any parameter type) is folded by the inliner first: no change.
+// 2026-12-17 (wt1): the back end can't be what reuses the switch's value: its value numbering forgets global loads at
+// the bctr, so with the IR CSE off every case reloads (PAL, variants/wrMain/main.GWRP01.c). So the original's IR did
+// CSE the straight cases and not RACE and REPLAY. Written as an if/else-if chain, main reloads in RACE and REPLAY like
+// the original (the compares retype the load to int, so only the back end shares it, within single-predecessor
+// blocks), but keeps no jump table (284). No change: the switch on (int), (u32) or (GameState), an int or GameState
+// local switched on, CurrentGameState or NextGameState as int or GameState, RACE's read as + 0, | 0 or a cast, RACE and
+// REPLAY as an inline helper taking the state as GameState or int (with or without RunGameState), and a redundant
+// else if or second if on numPlayers (10 to 14). Range propagation is per block, so nothing in a case folds on the
+// switched value.
 void main(void) {
     BootInit();
     WaveRaceHWInit();

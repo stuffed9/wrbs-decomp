@@ -31,7 +31,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: ProcessJetSkiInput_800948e0 (223 to 39), DrawCourseIcons (67 to 16), and InitJetSkiWaterEffects, whose chain ends with an `else` that repeats the last case (106 to 0).
 - **`cmpwi 0; blt out; cmpwi 3; ble next; b out` with an `if` chain after it whose last case has no compare is `if (x < 0 || x > 3) return;` then `if`/`else if`/`else`** (CopyJsrgeousToARAM).
 - **Not solved: the switched global loaded again after an `if`/`else` join inside a case (`lwz r0, NextGameState` before `stw r0, CurrentGameState`), where ours keeps the switch's register.**
-  Ours CSEs the global in the IR across the join; the original reuses it only where the back end's per-block value numbering can (main, whose `TODO` lists what was tried).
+  Ours CSEs the global in the IR across the join, and the original's IR didn't there, though it did in the cases without an `if` (main, whose `TODO` lists what was tried).
+- **After a jump table nothing but the IR CSE can reuse the switched value in a case: the back end's value numbering forgets every global load at the `bctr`.**
+  `value_number_block` treats `bctr` like a call (`invalidate_register_values`), so with the IR CSE off (or the switch's load of another type than the cases' reads) every case loads the global again, as PAL's main does in all 14 cases.
+  An `if`/`else if` chain on the same global keeps no jump table, and there the back end does reuse the first test's load in each arm (its compares retype the `s32` load to `int`, so the IR doesn't), but not after a join inside an arm: main written as a chain reloads in RACE and REPLAY as the original does, with compares for a table (284 lines).
 
 ## Range checks
 
