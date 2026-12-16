@@ -8,7 +8,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-16 functions: 2 open, 7 improved, 7 stuck, 0 data-blocked.
+22 functions: 2 open, 7 improved, 13 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -25,6 +25,12 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrEffects | UpdateJetSkiNozzleJet | 104 | struct | 2 |  | 0x8A0 | 13 | 2026-12-10 | stuck |  |  | registers only: original's load order is a first-run codegen tie; --bands leaves 49, graph or kinds differ |
 | wave | WaveLinearizeTexData | 354 | struct | 4 |  | 0x4B4 | 10 | 2026-12-10 | stuck |  |  | registers plus a tie: patched compiler (address first) matches instructions but i still has 2 extra neighbours |
 | wrMain | main | 8 | struct | 4 |  | 0x600 | 10 | 2026-12-10 | stuck |  |  | NextGameState reload in RACE/REPLAY: no CSE kill in the asm; only pragma global_optimizer off + odd local matches (fakematch) |
+| wrMainMenu | RecordsCycleCourse | 12 | struct | 4 |  | 0xC4 | 11 | 2026-12-08 | stuck |  |  | first-pass tie of the pre-loop state addi vs the hoisted CourseMenuOrder addi, lbzx/add critical path (12, 4) |
+| wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 |  | 0xA14 | 8 | 2026-12-07 | stuck | day-table-fades |  | registers only, preheader colouring after the spill round: a first-pass node the final code lost |
+| wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 |  | 0xA3C | 9 | 2026-12-07 | stuck | day-table-fades |  | same as FadeIn |
 | wrEffects | UpdateJetSkiSprayParticles | 61 | struct | 24 |  | 0x1D10 | 12 | 2026-12-11 | stuck |  |  | 61/24: preheader order needs a bare no-op statement reading 10.0f (fakematch); screen box registers |
 | wrReplay | UpdateCameraMode13 | 183 | struct | 44 |  | 0x92C | 12 | 2026-12-10 | stuck |  |  | 183/44: frame says cur went through an inline; only the rejected u-factor helper gives the weight CSE |
+| wrMainMenu | DrawCharacterSelect | 2 | regs |  | equiv | 0x4B4 | 8 | 2026-12-05 | stuck |  |  | registers only, 1 register (descriptor r5): colour computed before the descriptor store in the original |
+| binView | SetMaterialTevStages | 2 | regs |  | equiv | 0xE2C | 8 | 2026-12-06 | stuck |  |  | registers only: env bit r4 vs r0; scheduler pick (start cycle, conflicts, height), no spelling found |
+| wrMainMenu | DrawMultiplayerCharSelectPickPanel | 4 | regs |  | equiv | 0x478 | 9 | 2026-12-08 | stuck |  |  | registers only, 4 lines: labelY load must be numbered first; args generate in order, no call |
 | waveBG | WaveBGDrawVariantA | 11 | regs |  | equiv | 0x1244 | 11 | 2026-12-10 | stuck |  |  | registers only, 11; dyA's value needs 4 fewer neighbours, which no first-pass input order of our graph gives: the original's block had another node before colouring |

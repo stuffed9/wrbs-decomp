@@ -3,7 +3,7 @@
 
 usage: rewrite_batch.py [--min N] [--max N] [<unit>...]
 
-Without units it takes every game unit marked NonMatching in configure.py (not wrMain, whose data isn't split).
+Without units it takes every game unit marked NonMatching or Equivalent in configure.py (not wrMain, whose data isn't split).
 It scores them with score_unit.py, then searches each function with between --min and --max wrong lines (default
 1 to 40), smallest first. The full output of each search goes to build/rewrite_batch.txt, and stdout gets one
 block per improved function with its candidates, leaving out those marked STRUCTURE WORSE.
@@ -22,7 +22,7 @@ PY = sys.executable
 
 def nonmatching_game_units():
     text = open(os.path.join(ROOT, "configure.py"), encoding="utf-8").read()
-    units = re.findall(r'Object\(NonMatching, "([A-Za-z0-9_]+)\.c"\)', text)
+    units = re.findall(r'Object\((?:NonMatching|Equivalent), "([A-Za-z0-9_]+)\.c"\)', text)
     return [u for u in units if u != "wrMain"]
 
 

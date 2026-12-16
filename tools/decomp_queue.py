@@ -13,7 +13,7 @@ Stuck functions are parked: pick never returns them. One goes back to open only 
 to try it again that its last attempt didn't have (a new rule, tool or sweep hit, another function's fix, a
 change of its count). Retrying a stuck function with nothing new is the round robin that stopped paying off.
 
-refresh  scans every game unit marked NonMatching in configure.py (with near_misses.py's scan), updates the
+refresh  scans every game unit marked NonMatching or Equivalent in configure.py (with near_misses.py's scan), updates the
          wrong-line counts, adds the nonmatching functions that aren't queued yet, and drops the ones that match.
          A new function with a TODO comment right above its definition starts at 1 attempt (earlier work).
          A stuck or data-blocked function whose count changed goes back to open, with the change as its lead.
@@ -188,7 +188,7 @@ def cmd_refresh(entries):
     for k in gone:
         del entries[k]
     save(entries)
-    print("%d queued; %d added, %d removed (matching, renamed or moved out of a NonMatching unit)"
+    print("%d queued; %d added, %d removed (matching, renamed or moved out of a NonMatching or Equivalent unit)"
           % (len(entries), len(added), len(gone)))
     if gone:
         print("removed:", ", ".join("%s:%s" % k for k in gone))

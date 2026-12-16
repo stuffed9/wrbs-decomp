@@ -3,7 +3,8 @@
 
 usage: near_misses.py [--max N] [--kind K] [--no-build] [<unit>...]
 
-Without units it takes every game unit marked NonMatching in configure.py.
+Without units it takes every game unit marked NonMatching or Equivalent in configure.py (an Equivalent unit is
+linked only in --non-matching builds, so it can still hold functions that don't match).
 It builds them with one ninja call, disassembles each .o once, and diffs every function in-process (much faster
 than score_unit.py, which starts func_diff.py per function).
 For each function with 1 to --max wrong lines (symbol names masked, default 40), it prints the count and a kind:
@@ -38,7 +39,7 @@ FRAME = re.compile(r"^(stwu r1, |addi r1, r1, )\S+")
 
 def nonmatching_game_units():
     text = open(os.path.join(ROOT, "configure.py"), encoding="utf-8").read()
-    return re.findall(r'Object\(NonMatching, "([A-Za-z0-9_]+)\.c"\)', text)
+    return re.findall(r'Object\((?:NonMatching|Equivalent), "([A-Za-z0-9_]+)\.c"\)', text)
 
 
 def fn_sizes(asm):
