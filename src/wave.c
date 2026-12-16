@@ -2684,6 +2684,12 @@ static inline void CopyTexel(u8* dst, s32 width, s32 x, s32 y, u8* src) {
 // that the IR's loop-invariant pass leaves them to the backend: 354 to 359, or 310 with 239 masked (x, y).
 // 2026-12-17 (later-web sweep): i has no earlier value that fits its name, so it can't be a later web; i in a block
 // around the loop (354/4), with a block-local `tilesPerRow = width / 8` (347/19), width divided in place (356/11).
+// 2026-12-17 (fresh rewrite from the asm): reaches this shape, but written out, `data[x + y * width] = tmp[i]`, the
+// product comes out as width * y (354/4, tree_diff: 1 swapped): y costs 2 to the front end and width 1, so
+// optimizecomm swaps them, and only a plain variable (CopyTexel's y) ties with width. Row-major `data[y * width + x]`
+// gives 327/4 but swaps the product and each x's two terms (tree_diff: 10 swapped), so the count is register luck.
+// The helper's parameter order changes nothing (120 orders, all 354/4); a height local, or the bound written
+// width * height, is worse (365 to 372).
 void WaveLinearizeTexData(GXTexObj* texObj) {
     s32 width;
     u8* tmp;

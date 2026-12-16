@@ -1850,7 +1850,198 @@ VARIANTS = {'deref_tmp': [('= tmp[i];', '= *(tmp + i);')],
                                                '    memcpy(tmp, data, size);\n    width /= 8;\n'),
                                               ('(width / 8)) * 8', '(width)) * 8'),
                                               ('(width / 8)) * 4', '(width)) * 4'),
-                                              ('CopyTexel(data, width,', 'CopyTexel(data, width * 8,')]}
+                                              ('CopyTexel(data, width,', 'CopyTexel(data, width * 8,')],
+ 'fresh flat x plus y times w': [('    for (i = 0; i < size; i++) {\n'
+                                  '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % '
+                                  '32) / 8 + ((i / 32) / (width / 8)) * 4,\n'
+                                  '                  tmp + i);\n'
+                                  '    }',
+                                  '    for (i = 0; i < size; i++) {\n'
+                                  '        data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / '
+                                  '32) / (width / 8)) * 4) * width] = tmp[i];\n'
+                                  '    }')],
+ 'fresh flat y times w plus x': [('    for (i = 0; i < size; i++) {\n'
+                                  '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % '
+                                  '32) / 8 + ((i / 32) / (width / 8)) * 4,\n'
+                                  '                  tmp + i);\n'
+                                  '    }',
+                                  '    for (i = 0; i < size; i++) {\n'
+                                  '        data[((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) * width + (i % 32) % 8 + '
+                                  '((i / 32) % (width / 8)) * 8] = tmp[i];\n'
+                                  '    }')],
+ 'fresh flat w times y plus x': [('    for (i = 0; i < size; i++) {\n'
+                                  '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % '
+                                  '32) / 8 + ((i / 32) / (width / 8)) * 4,\n'
+                                  '                  tmp + i);\n'
+                                  '    }',
+                                  '    for (i = 0; i < size; i++) {\n'
+                                  '        data[width * ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) + (i % 32) % 8 + '
+                                  '((i / 32) % (width / 8)) * 8] = tmp[i];\n'
+                                  '    }')],
+ 'fresh flat x plus w times y': [('    for (i = 0; i < size; i++) {\n'
+                                  '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % '
+                                  '32) / 8 + ((i / 32) / (width / 8)) * 4,\n'
+                                  '                  tmp + i);\n'
+                                  '    }',
+                                  '    for (i = 0; i < size; i++) {\n'
+                                  '        data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + width * ((i % 32) / 8 + '
+                                  '((i / 32) / (width / 8)) * 4)] = tmp[i];\n'
+                                  '    }')],
+ 'fresh ptr deref': [('    for (i = 0; i < size; i++) {\n'
+                      '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i '
+                      '/ 32) / (width / 8)) * 4,\n'
+                      '                  tmp + i);\n'
+                      '    }',
+                      '    for (i = 0; i < size; i++) {\n'
+                      '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                      '(width / 8)) * 4) * width) = *(tmp + i);\n'
+                      '    }')],
+ 'fresh countdown n': [('    s32 i;\n', '    s32 i;\n    s32 n;\n'),
+                       ('    for (i = 0; i < size; i++) {\n'
+                        '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + '
+                        '((i / 32) / (width / 8)) * 4,\n'
+                        '                  tmp + i);\n'
+                        '    }',
+                        '    for (i = 0, n = size; n > 0; n--, i++) {\n'
+                        '        data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width '
+                        '/ 8)) * 4) * width] = tmp[i];\n'
+                        '    }')],
+ 'fresh i lt size swapped': [('    for (i = 0; i < size; i++) {\n'
+                              '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / '
+                              '8 + ((i / 32) / (width / 8)) * 4,\n'
+                              '                  tmp + i);\n'
+                              '    }',
+                              '    for (i = 0; size > i; i++) {\n'
+                              '        data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                              '(width / 8)) * 4) * width] = tmp[i];\n'
+                              '    }')],
+ 'fresh texel local u8': [('    s32 i;\n', '    s32 i;\n    u8 texel;\n'),
+                          ('    for (i = 0; i < size; i++) {\n'
+                           '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + '
+                           '((i / 32) / (width / 8)) * 4,\n'
+                           '                  tmp + i);\n'
+                           '    }',
+                           '    for (i = 0; i < size; i++) {\n'
+                           '        texel = tmp[i];\n'
+                           '        data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                           '(width / 8)) * 4) * width] = texel;\n'
+                           '    }')],
+ 'height no size helper': [('    s32 size;\n', '    s32 height;\n'),
+                           ('    size = width * GXGetTexObjHeight(texObj);\n',
+                            '    height = GXGetTexObjHeight(texObj);\n'),
+                           ('OSAlloc(size)', 'OSAlloc(width * height)'),
+                           ('memcpy(tmp, data, size)', 'memcpy(tmp, data, width * height)'),
+                           ('    for (i = 0; i < size; i++) {\n'
+                            '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 '
+                            '+ ((i / 32) / (width / 8)) * 4,\n'
+                            '                  tmp + i);\n'
+                            '    }',
+                            '    for (i = 0; i < width * height; i++) {\n'
+                            '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 '
+                            '+ ((i / 32) / (width / 8)) * 4,\n'
+                            '                  tmp + i);\n'
+                            '    }')],
+ 'height no size plain': [('    s32 size;\n', '    s32 height;\n'),
+                          ('    size = width * GXGetTexObjHeight(texObj);\n',
+                           '    height = GXGetTexObjHeight(texObj);\n'),
+                          ('OSAlloc(size)', 'OSAlloc(width * height)'),
+                          ('memcpy(tmp, data, size)', 'memcpy(tmp, data, width * height)'),
+                          ('    for (i = 0; i < size; i++) {\n'
+                           '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + '
+                           '((i / 32) / (width / 8)) * 4,\n'
+                           '                  tmp + i);\n'
+                           '    }',
+                           '    for (i = 0; i < width * height; i++) {\n'
+                           '        data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                           '(width / 8)) * 4) * width] = tmp[i];\n'
+                           '    }')],
+ 'height and size helper': [('    s32 size;\n', '    s32 height;\n    s32 size;\n'),
+                            ('    size = width * GXGetTexObjHeight(texObj);\n',
+                             '    height = GXGetTexObjHeight(texObj);\n    size = width * height;\n')],
+ 'height and size plain': [('    s32 size;\n', '    s32 height;\n    s32 size;\n'),
+                           ('    size = width * GXGetTexObjHeight(texObj);\n',
+                            '    height = GXGetTexObjHeight(texObj);\n    size = width * height;\n'),
+                           ('    for (i = 0; i < size; i++) {\n'
+                            '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 '
+                            '+ ((i / 32) / (width / 8)) * 4,\n'
+                            '                  tmp + i);\n'
+                            '    }',
+                            '    for (i = 0; i < size; i++) {\n'
+                            '        data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                            '(width / 8)) * 4) * width] = tmp[i];\n'
+                            '    }')],
+ 'height size bound wh helper': [('    s32 size;\n', '    s32 height;\n    s32 size;\n'),
+                                 ('    size = width * GXGetTexObjHeight(texObj);\n',
+                                  '    height = GXGetTexObjHeight(texObj);\n    size = width * height;\n'),
+                                 ('    for (i = 0; i < size; i++) {\n'
+                                  '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % '
+                                  '32) / 8 + ((i / 32) / (width / 8)) * 4,\n'
+                                  '                  tmp + i);\n'
+                                  '    }',
+                                  '    for (i = 0; i < width * height; i++) {\n'
+                                  '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % '
+                                  '32) / 8 + ((i / 32) / (width / 8)) * 4,\n'
+                                  '                  tmp + i);\n'
+                                  '    }')],
+ 'size bound wh plain': [('    s32 size;\n', '    s32 height;\n    s32 size;\n'),
+                         ('    size = width * GXGetTexObjHeight(texObj);\n',
+                          '    height = GXGetTexObjHeight(texObj);\n    size = width * height;\n'),
+                         ('    for (i = 0; i < size; i++) {\n'
+                          '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + '
+                          '((i / 32) / (width / 8)) * 4,\n'
+                          '                  tmp + i);\n'
+                          '    }',
+                          '    for (i = 0; i < width * height; i++) {\n'
+                          '        data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                          '(width / 8)) * 4) * width] = tmp[i];\n'
+                          '    }')],
+ 'u16 width plain x first': [('    s32 width;\n', '    u16 width;\n'),
+                             ('        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / '
+                              '8 + ((i / 32) / (width / 8)) * 4,\n'
+                              '                  tmp + i);',
+                              '        data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                              '(width / 8)) * 4) * width] = tmp[i];')],
+ 'u16 width plain y first': [('    s32 width;\n', '    u16 width;\n'),
+                             ('        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / '
+                              '8 + ((i / 32) / (width / 8)) * 4,\n'
+                              '                  tmp + i);',
+                              '        data[((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) * width + (i % 32) % 8 + ((i '
+                              '/ 32) % (width / 8)) * 8] = tmp[i];')],
+ 's16 width plain x first': [('    s32 width;\n', '    s16 width;\n'),
+                             ('        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / '
+                              '8 + ((i / 32) / (width / 8)) * 4,\n'
+                              '                  tmp + i);',
+                              '        data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                              '(width / 8)) * 4) * width] = tmp[i];')],
+ 's16 width plain y first': [('    s32 width;\n', '    s16 width;\n'),
+                             ('        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / '
+                              '8 + ((i / 32) / (width / 8)) * 4,\n'
+                              '                  tmp + i);',
+                              '        data[((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) * width + (i % 32) % 8 + ((i '
+                              '/ 32) % (width / 8)) * 8] = tmp[i];')],
+ 'u32 width plain x first': [('    s32 width;\n', '    u32 width;\n'),
+                             ('        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / '
+                              '8 + ((i / 32) / (width / 8)) * 4,\n'
+                              '                  tmp + i);',
+                              '        data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                              '(width / 8)) * 4) * width] = tmp[i];')],
+ 'u32 width plain y first': [('    s32 width;\n', '    u32 width;\n'),
+                             ('        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / '
+                              '8 + ((i / 32) / (width / 8)) * 4,\n'
+                              '                  tmp + i);',
+                              '        data[((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) * width + (i % 32) % 8 + ((i '
+                              '/ 32) % (width / 8)) * 8] = tmp[i];')],
+ 'helper params src first': [('static inline void CopyTexel(u8* dst, s32 width, s32 x, s32 y, u8* src) {\n'
+                              '    dst[y * width + x] = *src;\n'
+                              '}',
+                              'static inline void CopyTexel(u8* src, u8* dst, s32 width, s32 x, s32 y) {\n'
+                              '    dst[y * width + x] = *src;\n'
+                              '}'),
+                             ('CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i '
+                              '/ 32) / (width / 8)) * 4,\n'
+                              '                  tmp + i);',
+                              'CopyTexel(tmp + i, data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / '
+                              '8 + ((i / 32) / (width / 8)) * 4);')]}
 
 TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
  'size_gt_i': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
@@ -1928,7 +2119,7 @@ TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from
  'ptr_BAR': "2026-12-05: 327/4 against the source's 354/4",
  'ptr_width_first': "2026-12-05: 354/4 against the source's 354/4",
  'src pointer walk': "2026-12-05: 423/127 against the source's 354/4",
- 'u32 width': "2026-12-05: 354/18 against the source's 354/4",
+ 'u32 width': "2026-12-17: 358/18 against the source's 354/4",
  'tiles local': "2026-12-05: 347/19 against the source's 354/4",
  'row distributed': "2026-12-05: 413/92 against the source's 354/4",
  'xy_ptr_x_yw_xy_top_ixy': "2026-12-09: 297/239 against the source's 309/4",
@@ -2071,8 +2262,8 @@ TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from
  'u32_s_int_i': "2026-12-10: 310/240 against the source's 354/4",
  'phys': "2026-12-10: 354/4 against the source's 354/4",
  'u16_w_int_i': "2026-12-10: 368/9 against the source's 354/4",
- 's16_w': "2026-12-10: 366/6 against the source's 354/4",
- 'u16_w': "2026-12-10: 366/6 against the source's 354/4",
+ 's16_w': "2026-12-17: 358/11 against the source's 354/4",
+ 'u16_w': "2026-12-17: 358/11 against the source's 354/4",
  'web_height': "2026-12-10: 354/4 against the source's 354/4",
  'web_fmt': "2026-12-10: 354/4 against the source's 354/4",
  'imemcpy': "2026-12-10: 294/239 against the source's 354/4",
@@ -2126,4 +2317,25 @@ TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from
  'x y in loop': "2026-12-17: 310/239 against the source's 354/4",
  'src in loop': "2026-12-17: 359/9 against the source's 354/4",
  'i declared in a block around the loop': "2026-12-17: 354/4 against the source's 354/4",
- 'width reused as tiles per row after size': "2026-12-17: 356/11 against the source's 354/4"}
+ 'width reused as tiles per row after size': "2026-12-17: 356/11 against the source's 354/4",
+ 'fresh flat x plus y times w': "2026-12-17: 354/4 against the source's 354/4",
+ 'fresh flat y times w plus x': "2026-12-17: 327/4 against the source's 354/4",
+ 'fresh flat w times y plus x': "2026-12-17: 327/4 against the source's 354/4",
+ 'fresh flat x plus w times y': "2026-12-17: 354/4 against the source's 354/4",
+ 'fresh ptr deref': "2026-12-17: 354/4 against the source's 354/4",
+ 'fresh countdown n': "2026-12-17: 310/240 against the source's 354/4",
+ 'fresh i lt size swapped': "2026-12-17: 354/4 against the source's 354/4",
+ 'fresh texel local u8': "2026-12-17: 359/9 against the source's 354/4",
+ 'height no size helper': "2026-12-17: 365/4 against the source's 354/4",
+ 'height no size plain': "2026-12-17: 365/4 against the source's 354/4",
+ 'height and size helper': "2026-12-17: 354/4 against the source's 354/4",
+ 'height and size plain': "2026-12-17: 354/4 against the source's 354/4",
+ 'height size bound wh helper': "2026-12-17: 372/5 against the source's 354/4",
+ 'size bound wh plain': "2026-12-17: 372/5 against the source's 354/4",
+ 'u16 width plain x first': "2026-12-17: 366/6 against the source's 354/4",
+ 'u16 width plain y first': "2026-12-17: 339/6 against the source's 354/4",
+ 's16 width plain x first': "2026-12-17: 366/6 against the source's 354/4",
+ 's16 width plain y first': "2026-12-17: 339/6 against the source's 354/4",
+ 'u32 width plain x first': "2026-12-17: 354/18 against the source's 354/4",
+ 'u32 width plain y first': "2026-12-17: 327/18 against the source's 354/4",
+ 'helper params src first': "2026-12-17: 354/4 against the source's 354/4"}
