@@ -1246,7 +1246,270 @@ VARIANTS = {'block': [('    s32 notificationsDone;\n', ''),
                              '    } else {\n'
                              '        DEBUG_PRINT("%d\\n", (s32)RaceContexts / 2);\n'
                              '        for (i = 0; i < NumCharactersInRace; i++) {\n'
-                             '            RaceContexts[i].time += 1.0f / 30;\n')]}
+                             '            RaceContexts[i].time += 1.0f / 30;\n')],
+ 's2_race_loop_ctx': [('            RaceContexts[i].time += 1.0f / 30;\n',
+                       '            ctx = &RaceContexts[i];\n            ctx->time += 1.0f / 30;\n')],
+ 's2_race_loop_ctxpp': [('        for (i = 0; i < NumCharactersInRace; i++) {\n'
+                         '            RaceContexts[i].time += 1.0f / 30;\n',
+                         '        ctx = RaceContexts;\n'
+                         '        for (i = 0; i < NumCharactersInRace; i++, ctx++) {\n'
+                         '            ctx->time += 1.0f / 30;\n')],
+ 's2_cond_ctx': [('        if (RaceResultsFinalized == 0 && RaceContexts[0].raceFinished != 0 && NumHumanPlayers == 1 '
+                  '&&\n'
+                  '            RecordsEnabled != 0) {\n'
+                  '            RaceResultsFinalized = 1;\n'
+                  '            ctx = &RaceContexts[0];\n',
+                  '        ctx = &RaceContexts[0];\n'
+                  '        if (RaceResultsFinalized == 0 && ctx->raceFinished != 0 && NumHumanPlayers == 1 &&\n'
+                  '            RecordsEnabled != 0) {\n'
+                  '            RaceResultsFinalized = 1;\n')],
+ 's2_cond_ctx+first': [('        if (RaceResultsFinalized == 0 && RaceContexts[0].raceFinished != 0 && NumHumanPlayers '
+                        '== 1 &&\n'
+                        '            RecordsEnabled != 0) {\n'
+                        '            RaceResultsFinalized = 1;\n'
+                        '            ctx = &RaceContexts[0];\n',
+                        '        ctx = &RaceContexts[0];\n'
+                        '        if (RaceResultsFinalized == 0 && ctx->raceFinished != 0 && NumHumanPlayers == 1 &&\n'
+                        '            RecordsEnabled != 0) {\n'
+                        '            RaceResultsFinalized = 1;\n'),
+                       ('                if (RaceContexts[i].raceFinished == 0 && RaceContexts[i].retireStatus == 0) '
+                        '{\n'
+                        '                    RaceContexts[i].rankScoreMaybe = RaceContexts[i].buoyLapProgress;\n',
+                        '                ctx = &RaceContexts[i];\n'
+                        '                if (ctx->raceFinished == 0 && ctx->retireStatus == 0) {\n'
+                        '                    ctx->rankScoreMaybe = ctx->buoyLapProgress;\n')],
+ 's2_rb_ctx_index': [('        for (i = 0; i < NumCharactersInRace; i++) {\n'
+                      '            RaceContexts[i].time += 1.0f / 30;\n',
+                      '        ctx = RaceContexts;\n'
+                      '        for (i = 0; i < NumCharactersInRace; i++) {\n'
+                      '            ctx[i].time += 1.0f / 30;\n')],
+ 's2_fl_ctx_index': [('        if (IsStuntMode == 0) {\n'
+                      '            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                      '                if (RaceContexts[i].raceFinished == 0 && RaceContexts[i].retireStatus == 0) {\n'
+                      '                    RaceContexts[i].rankScoreMaybe = RaceContexts[i].buoyLapProgress;\n',
+                      '        if (IsStuntMode == 0) {\n'
+                      '            ctx = RaceContexts;\n'
+                      '            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                      '                if (ctx[i].raceFinished == 0 && ctx[i].retireStatus == 0) {\n'
+                      '                    ctx[i].rankScoreMaybe = ctx[i].buoyLapProgress;\n')],
+ 's2_lap_time': [('    if (ctx->bestLapTimeMs < records->timeMs) '
+                  '{                                                        \\\n'
+                  '        records->timeMs = '
+                  'ctx->bestLapTimeMs;                                                          \\\n',
+                  '    time = '
+                  'ctx->bestLapTimeMs;                                                                         \\\n'
+                  '    if (time < records->timeMs) '
+                  '{                                                                      \\\n'
+                  '        records->timeMs = '
+                  'time;                                                                        \\\n')],
+ 's2_total_time': [('    records = '
+                    'timeRecords[CourseId];                                                                   \\\n',
+                    '    records = '
+                    'timeRecords[CourseId];                                                                   \\\n'
+                    '    time = '
+                    'ctx->curTotalTimeMs;                                                                        \\\n'),
+                   ('        if (ctx->curTotalTimeMs < records[j].timeMs) '
+                    '{                                                 \\\n',
+                    '        if (time < records[j].timeMs) '
+                    '{                                                                \\\n'),
+                   ('            rec->timeMs = '
+                    'ctx->curTotalTimeMs;                                                         \\\n',
+                    '            rec->timeMs = '
+                    'time;                                                                        \\\n')],
+ 's2_pp_ctx_first': [('        for (i = 0; i < NumCharactersInRace; i++) {\n'
+                      '            RaceContexts[i].time += 1.0f / 30;\n'
+                      '            UpdatePlayerCoursePosition(i);\n'
+                      '            UpdatePlayerRaceProgress(i);\n'
+                      '        }\n',
+                      '        for (i = 0, ctx = RaceContexts; i < NumCharactersInRace; ctx++, i++) {\n'
+                      '            ctx->time += 1.0f / 30;\n'
+                      '            UpdatePlayerCoursePosition(i);\n'
+                      '            UpdatePlayerRaceProgress(i);\n'
+                      '        }\n')],
+ 's2_pp_body_end': [('        for (i = 0; i < NumCharactersInRace; i++) {\n'
+                     '            RaceContexts[i].time += 1.0f / 30;\n'
+                     '            UpdatePlayerCoursePosition(i);\n'
+                     '            UpdatePlayerRaceProgress(i);\n'
+                     '        }\n',
+                     '        ctx = RaceContexts;\n'
+                     '        for (i = 0; i < NumCharactersInRace; i++) {\n'
+                     '            ctx->time += 1.0f / 30;\n'
+                     '            UpdatePlayerCoursePosition(i);\n'
+                     '            UpdatePlayerRaceProgress(i);\n'
+                     '            ctx++;\n'
+                     '        }\n')],
+ 's2_fl_pp': [('            for (i = 0; i < NumCharactersInRace; i++) {\n'
+               '                if (RaceContexts[i].raceFinished == 0 && RaceContexts[i].retireStatus == 0) {\n'
+               '                    RaceContexts[i].rankScoreMaybe = RaceContexts[i].buoyLapProgress;\n'
+               '                }\n'
+               '            }\n',
+               '            for (i = 0, ctx = RaceContexts; i < NumCharactersInRace; ctx++, i++) {\n'
+               '                if (ctx->raceFinished == 0 && ctx->retireStatus == 0) {\n'
+               '                    ctx->rankScoreMaybe = ctx->buoyLapProgress;\n'
+               '                }\n'
+               '            }\n')],
+ 's2_rival_ptr': [('    s16 racer;\n', '    s16 racer;\n    RaceContext* rival;\n'),
+                  ('                for (j = 0; j < NumCharactersInRace; j++) {\n'
+                   '                    if (ctx->rank - 1 == RaceContexts[j].rank) {\n'
+                   '                        break;\n'
+                   '                    }\n'
+                   '                }\n'
+                   '                DEBUG_PRINT("rival %d\\n", (int)j);\n'
+                   '                rivalTime = RaceContexts[j].lapCheckpointTimes[ctx->currentLap - '
+                   '2].timesMs[ctx->nextStuntModeCheckpoint];\n',
+                   '                for (j = 0; j < NumCharactersInRace; j++) {\n'
+                   '                    if (ctx->rank - 1 == RaceContexts[j].rank) {\n'
+                   '                        break;\n'
+                   '                    }\n'
+                   '                }\n'
+                   '                rival = &RaceContexts[j];\n'
+                   '                rivalTime = rival->lapCheckpointTimes[ctx->currentLap - '
+                   '2].timesMs[ctx->nextStuntModeCheckpoint];\n')],
+ 's2_rival_ptr_print': [('    s16 racer;\n', '    s16 racer;\n    RaceContext* rival;\n'),
+                        ('                for (j = 0; j < NumCharactersInRace; j++) {\n'
+                         '                    if (ctx->rank - 1 == RaceContexts[j].rank) {\n'
+                         '                        break;\n'
+                         '                    }\n'
+                         '                }\n'
+                         '                DEBUG_PRINT("rival %d\\n", (int)j);\n'
+                         '                rivalTime = RaceContexts[j].lapCheckpointTimes[ctx->currentLap - '
+                         '2].timesMs[ctx->nextStuntModeCheckpoint];\n',
+                         '                for (j = 0; j < NumCharactersInRace; j++) {\n'
+                         '                    if (ctx->rank - 1 == RaceContexts[j].rank) {\n'
+                         '                        break;\n'
+                         '                    }\n'
+                         '                }\n'
+                         '                rival = &RaceContexts[j];\n'
+                         '                DEBUG_PRINT("rival %d\\n", (int)j);\n'
+                         '                rivalTime = rival->lapCheckpointTimes[ctx->currentLap - '
+                         '2].timesMs[ctx->nextStuntModeCheckpoint];\n')],
+ 's2_for_cond': [('                for (j = 0; j < NumCharactersInRace; j++) {\n'
+                  '                    if (ctx->rank - 1 == RaceContexts[j].rank) {\n'
+                  '                        break;\n'
+                  '                    }\n'
+                  '                }\n'
+                  '                DEBUG_PRINT("rival %d\\n", (int)j);\n'
+                  '                rivalTime = RaceContexts[j].lapCheckpointTimes[ctx->currentLap - '
+                  '2].timesMs[ctx->nextStuntModeCheckpoint];\n',
+                  '                for (j = 0; j < NumCharactersInRace && ctx->rank - 1 != RaceContexts[j].rank; j++) '
+                  '{\n'
+                  '                }\n'
+                  '                rivalTime = RaceContexts[j].lapCheckpointTimes[ctx->currentLap - '
+                  '2].timesMs[ctx->nextStuntModeCheckpoint];\n')],
+ 's2_for_cond_ne': [('                for (j = 0; j < NumCharactersInRace; j++) {\n'
+                     '                    if (ctx->rank - 1 == RaceContexts[j].rank) {\n'
+                     '                        break;\n'
+                     '                    }\n'
+                     '                }\n'
+                     '                DEBUG_PRINT("rival %d\\n", (int)j);\n'
+                     '                rivalTime = RaceContexts[j].lapCheckpointTimes[ctx->currentLap - '
+                     '2].timesMs[ctx->nextStuntModeCheckpoint];\n',
+                     '                for (j = 0; j < NumCharactersInRace; j++) {\n'
+                     '                    if (RaceContexts[j].rank == ctx->rank - 1) {\n'
+                     '                        break;\n'
+                     '                    }\n'
+                     '                }\n'
+                     '                rivalTime = RaceContexts[j].lapCheckpointTimes[ctx->currentLap - '
+                     '2].timesMs[ctx->nextStuntModeCheckpoint];\n')],
+ 's2_print_rank': [('                for (j = 0; j < NumCharactersInRace; j++) {\n'
+                    '                    if (ctx->rank - 1 == RaceContexts[j].rank) {\n'
+                    '                        break;\n'
+                    '                    }\n'
+                    '                }\n'
+                    '                DEBUG_PRINT("rival %d\\n", (int)j);\n'
+                    '                rivalTime = RaceContexts[j].lapCheckpointTimes[ctx->currentLap - '
+                    '2].timesMs[ctx->nextStuntModeCheckpoint];\n',
+                    '                for (j = 0; j < NumCharactersInRace; j++) {\n'
+                    '                    if (ctx->rank - 1 == RaceContexts[j].rank) {\n'
+                    '                        break;\n'
+                    '                    }\n'
+                    '                }\n'
+                    '                DEBUG_PRINT("rival %d rank %d\\n", (int)j, (int)RaceContexts[j].rank);\n'
+                    '                rivalTime = RaceContexts[j].lapCheckpointTimes[ctx->currentLap - '
+                    '2].timesMs[ctx->nextStuntModeCheckpoint];\n')],
+ 's2_r0arrow_all': [('    rank0 = RaceContexts[0].rank;\n', '    rank0 = RaceContexts->rank;\n'),
+                    ('            if (rank0 > RaceContexts[0].rank) {\n',
+                     '            if (rank0 > RaceContexts->rank) {\n'),
+                    ('            } else if (rank0 < RaceContexts[0].rank) {\n',
+                     '            } else if (rank0 < RaceContexts->rank) {\n'),
+                    ('RaceContexts[0].rankDelta = 1;', 'RaceContexts->rankDelta = 1;'),
+                    ('RaceContexts[0].rankDelta = 2;', 'RaceContexts->rankDelta = 2;'),
+                    ('RaceContexts[0].rankDelta = 0;', 'RaceContexts->rankDelta = 0;')],
+ 's2_keepSP_arrcond_ctxbody': [('                if (RaceContexts[i].raceFinished == 0 && RaceContexts[i].retireStatus '
+                                '== 0) {\n'
+                                '                    RaceContexts[i].rankScoreMaybe = '
+                                'RaceContexts[i].buoyLapProgress;\n'
+                                '                }\n'
+                                '            }\n',
+                                '                if (RaceContexts[i].raceFinished == 0 && RaceContexts[i].retireStatus '
+                                '== 0) {\n'
+                                '                    ctx = &RaceContexts[i];\n'
+                                '                    ctx->rankScoreMaybe = ctx->buoyLapProgress;\n'
+                                '                }\n'
+                                '            }\n')],
+ 's2_keepSP_ctx_printinbody': [('                if (RaceContexts[i].raceFinished == 0 && RaceContexts[i].retireStatus '
+                                '== 0) {\n'
+                                '                    RaceContexts[i].rankScoreMaybe = '
+                                'RaceContexts[i].buoyLapProgress;\n'
+                                '                }\n'
+                                '            }\n',
+                                '                ctx = &RaceContexts[i];\n'
+                                '                if (ctx->raceFinished == 0 && ctx->retireStatus == 0) {\n'
+                                '                    ctx->rankScoreMaybe = ctx->buoyLapProgress;\n'
+                                '                    DEBUG_PRINT("racer %d score %f\\n", i, ctx->rankScoreMaybe);\n'
+                                '                }\n'
+                                '            }\n')],
+ 's2_noSP_ctx_printinbody': [('                DEBUG_PRINT("racer %d score %f\\n", i, '
+                              'RaceContexts[i].rankScoreMaybe);\n',
+                              ''),
+                             ('                if (RaceContexts[i].raceFinished == 0 && RaceContexts[i].retireStatus '
+                              '== 0) {\n'
+                              '                    RaceContexts[i].rankScoreMaybe = RaceContexts[i].buoyLapProgress;\n'
+                              '                }\n'
+                              '            }\n',
+                              '                ctx = &RaceContexts[i];\n'
+                              '                if (ctx->raceFinished == 0 && ctx->retireStatus == 0) {\n'
+                              '                    ctx->rankScoreMaybe = ctx->buoyLapProgress;\n'
+                              '                    DEBUG_PRINT("racer %d score %f\\n", i, ctx->rankScoreMaybe);\n'
+                              '                }\n'
+                              '            }\n')],
+ 's2_noscore_747_u8': [('                DEBUG_PRINT("racer %d score %f\\n", i, RaceContexts[i].rankScoreMaybe);\n',
+                        ''),
+                       ('    } else {\n'
+                        '        for (i = 0; i < NumCharactersInRace; i++) {\n'
+                        '            RaceContexts[i].time',
+                        '    } else {\n'
+                        '        DEBUG_PRINT("x %d\\n", (u8)RaceContexts);\n'
+                        '        for (i = 0; i < NumCharactersInRace; i++) {\n'
+                        '            RaceContexts[i].time')],
+ 's2_noscore_778_u8': [('                DEBUG_PRINT("racer %d score %f\\n", i, RaceContexts[i].rankScoreMaybe);\n',
+                        ''),
+                       ('        if (IsStuntMode == 0) {\n'
+                        '            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                        '                if (RaceContexts[i].raceFinished == 0',
+                        '        if (IsStuntMode == 0) {\n'
+                        '            DEBUG_PRINT("x %d\\n", (u8)RaceContexts);\n'
+                        '            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                        '                if (RaceContexts[i].raceFinished == 0')],
+ 's2_noscore_747_s32ne0': [('                DEBUG_PRINT("racer %d score %f\\n", i, RaceContexts[i].rankScoreMaybe);\n',
+                            ''),
+                           ('    } else {\n'
+                            '        for (i = 0; i < NumCharactersInRace; i++) {\n'
+                            '            RaceContexts[i].time',
+                            '    } else {\n'
+                            '        DEBUG_PRINT("x %d\\n", RaceContexts != 0);\n'
+                            '        for (i = 0; i < NumCharactersInRace; i++) {\n'
+                            '            RaceContexts[i].time')],
+ 's2_noscore_778_s32div2': [('                DEBUG_PRINT("racer %d score %f\\n", i, '
+                             'RaceContexts[i].rankScoreMaybe);\n',
+                             ''),
+                            ('        if (IsStuntMode == 0) {\n'
+                             '            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                             '                if (RaceContexts[i].raceFinished == 0',
+                             '        if (IsStuntMode == 0) {\n'
+                             '            DEBUG_PRINT("x %d\\n", (s32)RaceContexts / 2);\n'
+                             '            for (i = 0; i < NumCharactersInRace; i++) {\n'
+                             '                if (RaceContexts[i].raceFinished == 0')]}
 
 TRIED = {'block': "2026-12-04: 232/7 against the source's 232/7; seeded from an earlier agent's scratch file",
  's16': "2026-12-04: 232/8 against the source's 232/7; seeded from an earlier agent's scratch file",
@@ -1364,4 +1627,28 @@ TRIED = {'block': "2026-12-04: 232/7 against the source's 232/7; seeded from an 
  'first_loop_ctx': "2026-12-16: 1/1 against the source's 8/0",
  'first_loop_swap': "2026-12-16: 8/2 against the source's 8/0",
  'first_loop_nested': "2026-12-16: 8/0 against the source's 8/0",
- 'addr_carry_race_branch': "2026-12-16: 0/0 against the source's 8/0; fakematch"}
+ 'addr_carry_race_branch': "2026-12-16: 0/0 against the source's 8/0; fakematch",
+ 's2_race_loop_ctx': "2026-12-16: 8/0 against the source's 8/0",
+ 's2_race_loop_ctxpp': "2026-12-16: 17/2 against the source's 8/0",
+ 's2_cond_ctx': "2026-12-16: 11/3 against the source's 8/0",
+ 's2_cond_ctx+first': "2026-12-16: 4/4 against the source's 8/0",
+ 's2_rb_ctx_index': "2026-12-16: 8/0 against the source's 8/0",
+ 's2_fl_ctx_index': "2026-12-16: 83/6 against the source's 8/0",
+ 's2_lap_time': "2026-12-16: 133/5 against the source's 8/0",
+ 's2_total_time': "2026-12-16: 50/24 against the source's 8/0",
+ 's2_pp_ctx_first': "2026-12-16: 17/0 against the source's 8/0",
+ 's2_pp_body_end': "2026-12-16: 17/0 against the source's 8/0",
+ 's2_fl_pp': "2026-12-16: 91/6 against the source's 8/0",
+ 's2_rival_ptr': "2026-12-16: 91/7 against the source's 8/0",
+ 's2_rival_ptr_print': "2026-12-16: 10/2 against the source's 8/0",
+ 's2_for_cond': "2026-12-16: 100/16 against the source's 8/0",
+ 's2_for_cond_ne': "2026-12-16: 89/5 against the source's 8/0",
+ 's2_print_rank': "2026-12-16: 13/3 against the source's 8/0",
+ 's2_r0arrow_all': "2026-12-16: 8/0 against the source's 8/0",
+ 's2_keepSP_arrcond_ctxbody': "2026-12-16: 1/1 against the source's 8/0",
+ 's2_keepSP_ctx_printinbody': "2026-12-16: 1/1 against the source's 8/0",
+ 's2_noSP_ctx_printinbody': "2026-12-16: 83/6 against the source's 8/0",
+ 's2_noscore_747_u8': "2026-12-16: 0/0 against the source's 8/0; fakematch",
+ 's2_noscore_778_u8': "2026-12-16: 0/0 against the source's 8/0; fakematch",
+ 's2_noscore_747_s32ne0': "2026-12-16: 0/0 against the source's 8/0; fakematch",
+ 's2_noscore_778_s32div2': "2026-12-16: 0/0 against the source's 8/0; fakematch"}

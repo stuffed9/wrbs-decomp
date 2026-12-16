@@ -671,6 +671,20 @@ void UpdatePassiveTurboRecharge(void) {
 // mwcc_whatif --greedy and bcopy reversals alone or in pairs find nothing for the pool base.
 // Also no better (2026-12-16, on the 8 source): the first rank loop with a ctx pointer, its tests swapped, nested or
 // with `!`; prints of other reads anywhere (print_probe, plain and --early).
+// 2026-12-16, second session: the score print is likely not the original's. It makes the first rank loop's start
+// address (&RaceContexts[0]) an IR common subexpression shared with the print's loop, numbered below the codegen
+// temps, so it is coloured after NumCharactersInRace (the r4/r5 swap); without the print that address is a codegen
+// temp numbered after the bound, as in the original, and only the pool base is wrong (82, 5 with registers masked).
+// On that source mwcc_whatif finds 15 kept copies that each give 0 (the lap record's reuse of ctx->bestLapTimeMs,
+// `records` in cases 1 and 2, CourseNewLapRecord's address, the sorts' `j = i + 1` and loop pointers), and so does a
+// dead use of the bare address RaceContexts at the head of the race branch, the rank blocks, the VS split or the time
+// ranking (`(u8)RaceContexts`, `(s32)RaceContexts / 2`: value numbering makes the next loop's start pointer a copy of
+// it), each only with the rival print: the original has one more copy or value of that kind, not found. No better
+// (ledger, s2_*): the race or first rank loop on `ctx[i]` or ctx++ (either step order), ctx set before the race
+// records' condition, `time` locals in INSERT_TIME_RECORDS, a `rival` pointer, the rival search in the loop
+// condition, RaceContexts->rank, other types for the locals; prints of `ctx - RaceContexts`, of a time in the
+// announce loop (`RaceContexts[0].curTotalTimeMs / 1000` gives 3: its divisor's constant is hoisted) or of the VS
+// split's values (only `(int)time` after its read, 2).
 void UpdateRaceLogic(void) {
     OSTime startTime; // unused, needed for the stack frame size
     s16 i;
