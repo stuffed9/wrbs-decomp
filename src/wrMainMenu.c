@@ -8201,6 +8201,16 @@ void RecordsSetupCourseListMaybe(void) {
 // 2026-12-17 (later-web sweep): not that shape: mwcc_explain wants course's load (an IR CSE) numbered after the
 // CourseMenuOrder base, above it, not below. `course = state->courseSelection; course = CourseMenuOrder[course];`
 // is propagated (12/4); the wrap done on course (14/6).
+// 2026-12-17 (blind rewrite from the asm): it came out as this loop with s8 flags and no print (26). Two facts from
+// the registers: the original's row address (add r8) and state (addi r8, r8, 0x13c) share one register, which only
+// start read through state gives (state set first, start = state->courseSelection: the row and state coalesce and the
+// state addi lands after the li, as in the original, but 21 with the print, 25 without); and its band r5..r10
+// (inDifficulty, CourseMenuOrder base, CourseInMode base, state, start, tries) needs inDifficulty live across the
+// loop: with start through state, a trace of `inDifficulty != 0` at the loop's top (diagnostic only, not source) gives
+// state, start, tries and the CourseInMode base their registers (14/8). A bare int read, `(int)`, `+ 1` or `== 1` at the
+// top keeps nothing. Still unexplained with both: the original loads the difficulty flag into a temp (lbz r4) and
+// sign-extends it into the variable (extsb r5), where ours loads it into the variable. An inline helper over the
+// state or the difficulty, a CourseMenuOrder pointer local (11/7) and a difficulty local are in the ledger.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;
