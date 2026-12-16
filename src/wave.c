@@ -2665,6 +2665,10 @@ s32 PollAsyncTexPaletteLoadsMaybe_80011350(void) {
 // No declaration order (142 tried), int/s32 type, statement order (17 legal orders), or other two-statement form of
 // x and y (383 combinations of 8 forms each and 6 interleavings) does better; --bands and --degree-search find no
 // rewrite. mwcc_whatif's closest: y's division computed again instead of reusing x's (289/1), no spelling found.
+// `--replay "degree r<i> -6"` gives i r23 (registers wrong 113 to 88): i leaves in the third scan, where about six
+// fewer neighbours would let it go in the second; a later web of i does part of it (web_height, rejected: 290).
+// Also tried on this shape: the row before the column, with % or `tile - row * (width / 8)` (322), y first (339),
+// y pixel first (308), an index or a texel-copy inline helper (435, 320).
 // Other spellings with 0 masked: without tile and pixel, x reused as here and `y = (i % 32) / 8; y += ...` (344,
 // i r24); `x = (i / 32) % (width / 8) * 8; x = (i % 32) % 8 + x;` with that y (306, but i coloured fifth in r3);
 // `x += (i % 32) % 8` swaps the add's operands (tree_diff 9 swapped). Earlier: the loop in an inline helper

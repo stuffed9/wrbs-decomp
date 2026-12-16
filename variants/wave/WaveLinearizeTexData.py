@@ -2388,7 +2388,173 @@ VARIANTS = {'deref_tmp': [('= tmp[i];', '= *(tmp + i);')],
                                               '        y *= 4;\n'
                                               '        y += pixel / 8;\n')],
  'x plus-equals shift': [('        x = pixel % 8;\n        x += tile % (width / 8) * 8;\n',
-                          '        x = pixel % 8;\n        x += (tile % (width / 8)) << 3;\n')]}
+                          '        x = pixel % 8;\n        x += (tile % (width / 8)) << 3;\n')],
+ 'row first then column by subtraction': [('        x = pixel % 8;\n'
+                                           '        x += tile % (width / 8) * 8;\n'
+                                           '        y = tile / (width / 8);\n'
+                                           '        y = pixel / 8 + y * 4;\n',
+                                           '        y = tile / (width / 8);\n'
+                                           '        x = pixel % 8;\n'
+                                           '        x += (tile - y * (width / 8)) * 8;\n'
+                                           '        y = pixel / 8 + y * 4;\n')],
+ 'row first then column by subtraction y4 first': [('        x = pixel % 8;\n'
+                                                    '        x += tile % (width / 8) * 8;\n'
+                                                    '        y = tile / (width / 8);\n'
+                                                    '        y = pixel / 8 + y * 4;\n',
+                                                    '        y = tile / (width / 8);\n'
+                                                    '        x = pixel % 8;\n'
+                                                    '        x += (tile - y * (width / 8)) * 8;\n'
+                                                    '        y = y * 4 + pixel / 8;\n')],
+ 'row first modulo kept': [('        x = pixel % 8;\n'
+                            '        x += tile % (width / 8) * 8;\n'
+                            '        y = tile / (width / 8);\n'
+                            '        y = pixel / 8 + y * 4;\n',
+                            '        y = tile / (width / 8);\n'
+                            '        x = pixel % 8;\n'
+                            '        x += tile % (width / 8) * 8;\n'
+                            '        y = pixel / 8 + y * 4;\n')],
+ 'column by subtraction x first': [('        x = pixel % 8;\n'
+                                    '        x += tile % (width / 8) * 8;\n'
+                                    '        y = tile / (width / 8);\n'
+                                    '        y = pixel / 8 + y * 4;\n',
+                                    '        x = pixel % 8;\n'
+                                    '        x += (tile - tile / (width / 8) * (width / 8)) * 8;\n'
+                                    '        y = tile / (width / 8);\n'
+                                    '        y = pixel / 8 + y * 4;\n')],
+ 'row first subtraction tile reused': [('        x = pixel % 8;\n'
+                                        '        x += tile % (width / 8) * 8;\n'
+                                        '        y = tile / (width / 8);\n'
+                                        '        y = pixel / 8 + y * 4;\n',
+                                        '        y = tile / (width / 8);\n'
+                                        '        tile -= y * (width / 8);\n'
+                                        '        x = pixel % 8;\n'
+                                        '        x += tile * 8;\n'
+                                        '        y = pixel / 8 + y * 4;\n')],
+ 'row first modulo tile reused': [('        x = pixel % 8;\n'
+                                   '        x += tile % (width / 8) * 8;\n'
+                                   '        y = tile / (width / 8);\n'
+                                   '        y = pixel / 8 + y * 4;\n',
+                                   '        y = tile / (width / 8);\n'
+                                   '        tile %= width / 8;\n'
+                                   '        x = pixel % 8;\n'
+                                   '        x += tile * 8;\n'
+                                   '        y = pixel / 8 + y * 4;\n')],
+ 'y first x after': [('        x = pixel % 8;\n'
+                      '        x += tile % (width / 8) * 8;\n'
+                      '        y = tile / (width / 8);\n'
+                      '        y = pixel / 8 + y * 4;\n',
+                      '        y = tile / (width / 8);\n'
+                      '        y = pixel / 8 + y * 4;\n'
+                      '        x = pixel % 8;\n'
+                      '        x += tile % (width / 8) * 8;\n')],
+ 'i lt size store via index local': [('        data[y * width + x] = tmp[i];\n',
+                                      '        x += y * width;\n        data[x] = tmp[i];\n')],
+ 'index helper init decls': [('    s32 x;\n    s32 y;\n    s32 tile;\n    s32 pixel;\n', ''),
+                             ('void WaveLinearizeTexData(GXTexObj* texObj) {\n',
+                              '// fabricated\n'
+                              'static inline s32 LinearTexelIndex(s32 i, s32 width) {\n'
+                              '    s32 tile = i / 32;\n'
+                              '    s32 pixel = i % 32;\n'
+                              '    s32 x;\n'
+                              '    s32 y;\n'
+                              '\n'
+                              '    x = pixel % 8;\n'
+                              '    x += tile % (width / 8) * 8;\n'
+                              '    y = tile / (width / 8);\n'
+                              '    y = pixel / 8 + y * 4;\n'
+                              '    return y * width + x;\n'
+                              '}\n'
+                              '\n'
+                              'void WaveLinearizeTexData(GXTexObj* texObj) {\n'),
+                             ('        tile = i / 32;\n'
+                              '        pixel = i % 32;\n'
+                              '        x = pixel % 8;\n'
+                              '        x += tile % (width / 8) * 8;\n'
+                              '        y = tile / (width / 8);\n'
+                              '        y = pixel / 8 + y * 4;\n'
+                              '        data[y * width + x] = tmp[i];\n',
+                              '        data[LinearTexelIndex(i, width)] = tmp[i];\n')],
+ 'index helper stmt decls': [('    s32 x;\n    s32 y;\n    s32 tile;\n    s32 pixel;\n', ''),
+                             ('void WaveLinearizeTexData(GXTexObj* texObj) {\n',
+                              '// fabricated\n'
+                              'static inline s32 LinearTexelIndex(s32 i, s32 width) {\n'
+                              '    s32 tile;\n'
+                              '    s32 pixel;\n'
+                              '    s32 x;\n'
+                              '    s32 y;\n'
+                              '\n'
+                              '    tile = i / 32;\n'
+                              '    pixel = i % 32;\n'
+                              '    x = pixel % 8;\n'
+                              '    x += tile % (width / 8) * 8;\n'
+                              '    y = tile / (width / 8);\n'
+                              '    y = pixel / 8 + y * 4;\n'
+                              '    return y * width + x;\n'
+                              '}\n'
+                              '\n'
+                              'void WaveLinearizeTexData(GXTexObj* texObj) {\n'),
+                             ('        tile = i / 32;\n'
+                              '        pixel = i % 32;\n'
+                              '        x = pixel % 8;\n'
+                              '        x += tile % (width / 8) * 8;\n'
+                              '        y = tile / (width / 8);\n'
+                              '        y = pixel / 8 + y * 4;\n'
+                              '        data[y * width + x] = tmp[i];\n',
+                              '        data[LinearTexelIndex(i, width)] = tmp[i];\n')],
+ 'index helper with offset local': [('    s32 x;\n    s32 y;\n    s32 tile;\n    s32 pixel;\n', '    s32 offset;\n'),
+                                    ('void WaveLinearizeTexData(GXTexObj* texObj) {\n',
+                                     '// fabricated\n'
+                                     'static inline s32 LinearTexelIndex(s32 i, s32 width) {\n'
+                                     '    s32 tile;\n'
+                                     '    s32 pixel;\n'
+                                     '    s32 x;\n'
+                                     '    s32 y;\n'
+                                     '\n'
+                                     '    tile = i / 32;\n'
+                                     '    pixel = i % 32;\n'
+                                     '    x = pixel % 8;\n'
+                                     '    x += tile % (width / 8) * 8;\n'
+                                     '    y = tile / (width / 8);\n'
+                                     '    y = pixel / 8 + y * 4;\n'
+                                     '    return y * width + x;\n'
+                                     '}\n'
+                                     '\n'
+                                     'void WaveLinearizeTexData(GXTexObj* texObj) {\n'),
+                                    ('        tile = i / 32;\n'
+                                     '        pixel = i % 32;\n'
+                                     '        x = pixel % 8;\n'
+                                     '        x += tile % (width / 8) * 8;\n'
+                                     '        y = tile / (width / 8);\n'
+                                     '        y = pixel / 8 + y * 4;\n'
+                                     '        data[y * width + x] = tmp[i];\n',
+                                     '        offset = LinearTexelIndex(i, width);\n        data[offset] = tmp[i];\n')],
+ 'copy helper two statement': [('    s32 x;\n    s32 y;\n    s32 tile;\n    s32 pixel;\n', ''),
+                               ('void WaveLinearizeTexData(GXTexObj* texObj) {\n',
+                                '// fabricated\n'
+                                'static inline void CopyTexel(u8* dst, u8* src, s32 i, s32 width) {\n'
+                                '    s32 tile;\n'
+                                '    s32 pixel;\n'
+                                '    s32 x;\n'
+                                '    s32 y;\n'
+                                '\n'
+                                '    tile = i / 32;\n'
+                                '    pixel = i % 32;\n'
+                                '    x = pixel % 8;\n'
+                                '    x += tile % (width / 8) * 8;\n'
+                                '    y = tile / (width / 8);\n'
+                                '    y = pixel / 8 + y * 4;\n'
+                                '    dst[y * width + x] = src[i];\n'
+                                '}\n'
+                                '\n'
+                                'void WaveLinearizeTexData(GXTexObj* texObj) {\n'),
+                               ('        tile = i / 32;\n'
+                                '        pixel = i % 32;\n'
+                                '        x = pixel % 8;\n'
+                                '        x += tile % (width / 8) * 8;\n'
+                                '        y = tile / (width / 8);\n'
+                                '        y = pixel / 8 + y * 4;\n'
+                                '        data[y * width + x] = tmp[i];\n',
+                                '        CopyTexel(data, tmp, i, width);\n')]}
 
 TRIED = {'deref_tmp': "2026-12-17: 296/0 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
  'size_gt_i': "2026-12-17: 296/0 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
@@ -2749,4 +2915,16 @@ TRIED = {'deref_tmp': "2026-12-17: 296/0 against the source's 296/0; 2026-12-17 
                                'shape',
  'y pixel first then plus-equals unscaled': "2026-12-17: 428/6 against the source's 296/0; 2026-12-17 wt3 on the "
                                             'texel-first x shape',
- 'x plus-equals shift': "2026-12-17: 296/0 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape"}
+ 'x plus-equals shift': "2026-12-17: 296/0 against the source's 296/0; 2026-12-17 wt3 on the texel-first x shape",
+ 'row first then column by subtraction': "2026-12-17: 322/6 against the source's 296/0",
+ 'row first then column by subtraction y4 first': "2026-12-17: 322/6 against the source's 296/0",
+ 'row first modulo kept': "2026-12-17: 322/0 against the source's 296/0",
+ 'column by subtraction x first': "2026-12-17: 332/11 against the source's 296/0",
+ 'row first subtraction tile reused': "2026-12-17: 322/6 against the source's 296/0",
+ 'row first modulo tile reused': "2026-12-17: 323/0 against the source's 296/0",
+ 'y first x after': "2026-12-17: 339/83 against the source's 296/0",
+ 'i lt size store via index local': "2026-12-17: 296/16 against the source's 296/0",
+ 'index helper init decls': "2026-12-17: 435/27 against the source's 296/0",
+ 'index helper stmt decls': "2026-12-17: 435/27 against the source's 296/0",
+ 'index helper with offset local': "2026-12-17: 435/27 against the source's 296/0",
+ 'copy helper two statement': "2026-12-17: 320/0 against the source's 296/0"}
