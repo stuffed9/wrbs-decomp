@@ -581,6 +581,16 @@ static void InitJetSkiWake(void) {
 // Tried for it: statement orders in cases 0 and 3, the switch on one expression, fracX/fracZ or a corner local,
 // cellX/cellZ written out in the cases, an inline cell index helper, block locals in the intensity block, amount as
 // an expression or intensity scaled in place (all worse, the ledger has them).
+// The graph must differ, not the numbering: the case temps leave the simplifier in its first scan (degree 24), so
+// they are coloured after cellZ (degree 41, second scan) whatever the numbering, and the original colours them
+// first. mwcc_explain's --degree-search gives every register when cellZ, amount and grid leave in the first scan
+// (fewer neighbours: 13, 47 and 62 fewer) with amount numbered above grid; moves of the three alone (to any band)
+// don't, and --bands says a value has another kind (a named local where the original has an expression, or the
+// reverse). Tried for it on 2026-12-17 (all worse, in the ledger): amount moved after x/z, cellX/cellZ, before or
+// after the switch; inline helpers for the cells and deposits (frame grows); all 24 case orders and all 1296
+// statement orders of the four cases; the 700 orders of the block before the switch; row or column locals for the
+// cells' shared terms; mask/shift locals; a JetSkiWakeState pointer; a JetSki pointer; the isWet test wrapping the
+// body; x or z shifted in place into the cell coordinates; print_probe (plain, --arith, --early): nothing.
 // Three spellings rest on the count alone:
 // - the 1-player column loop's own counter col, declared between i and j (or before i), and its own above/below
 //   pair (86 to 23): every register of that loop. A pair shared with the row loop gives 345; counting with j and i
