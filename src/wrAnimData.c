@@ -391,7 +391,7 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // and sz printed: 18; a plain `sx` argument is dropped before the propagation: 76), and with the upper arm offsets
 // assigned inside the stores (`... targetPos.x + (sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x)`) the function
 // matches (0 with symbols masked, 2026-12-16; with sx, sy, sz printed: 5).
-// Not kept: the nested assignment is to a local in arithmetic, and a print of the x alone is a weak reason.
+// Matches with that x-only print and the nested offset assignments; rejected by the user (2026-12-16).
 // Nor do the test as a dot product inline (56, 73), the difference computed with or without cx, the offsets' operand
 // orders, or all three offsets computed first (27).
 // The steering's nested store (accepted by the user, 2026-12-10) is a guess backed by the compiler (mwcc_explain wanted the base as a temp made after
