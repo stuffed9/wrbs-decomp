@@ -827,7 +827,244 @@ VARIANTS = {'diag_ptrstore': [('                GameStateDrawFunc = RaceStateDra
                                   '            GameStateUpdateFunc = PasswordEntryUpdate;\n'
                                   '            GameStateDrawFunc = PasswordEntryDraw;\n'
                                   '            GameStateEndFunc = PasswordEntryEnd;\n'
-                                  '            CurrentGameState = state;\n')]}
+                                  '            CurrentGameState = state;\n')],
+ 'c_u32': [('            GameStateEndFunc = DefaultStateEnd;\n'
+            '            CurrentGameState = NextGameState;\n'
+            '            CurrentGameStateName = "RACE STATE";',
+            '            GameStateEndFunc = DefaultStateEnd;\n'
+            '            CurrentGameState = (u32)NextGameState;\n'
+            '            CurrentGameStateName = "RACE STATE";'),
+           ('            GameStateEndFunc = DefaultStateEnd;\n'
+            '            CurrentGameState = NextGameState;\n'
+            '            CurrentGameStateName = "REPLAY STATE";',
+            '            GameStateEndFunc = DefaultStateEnd;\n'
+            '            CurrentGameState = (u32)NextGameState;\n'
+            '            CurrentGameStateName = "REPLAY STATE";')],
+ 'c_enum': [('            GameStateEndFunc = DefaultStateEnd;\n'
+             '            CurrentGameState = NextGameState;\n'
+             '            CurrentGameStateName = "RACE STATE";',
+             '            GameStateEndFunc = DefaultStateEnd;\n'
+             '            CurrentGameState = (GameState)NextGameState;\n'
+             '            CurrentGameStateName = "RACE STATE";'),
+            ('            GameStateEndFunc = DefaultStateEnd;\n'
+             '            CurrentGameState = NextGameState;\n'
+             '            CurrentGameStateName = "REPLAY STATE";',
+             '            GameStateEndFunc = DefaultStateEnd;\n'
+             '            CurrentGameState = (GameState)NextGameState;\n'
+             '            CurrentGameStateName = "REPLAY STATE";')],
+ 'c_int': [('            GameStateEndFunc = DefaultStateEnd;\n'
+            '            CurrentGameState = NextGameState;\n'
+            '            CurrentGameStateName = "RACE STATE";',
+            '            GameStateEndFunc = DefaultStateEnd;\n'
+            '            CurrentGameState = (int)NextGameState;\n'
+            '            CurrentGameStateName = "RACE STATE";'),
+           ('            GameStateEndFunc = DefaultStateEnd;\n'
+            '            CurrentGameState = NextGameState;\n'
+            '            CurrentGameStateName = "REPLAY STATE";',
+            '            GameStateEndFunc = DefaultStateEnd;\n'
+            '            CurrentGameState = (int)NextGameState;\n'
+            '            CurrentGameStateName = "REPLAY STATE";')],
+ 'c_long': [('            GameStateEndFunc = DefaultStateEnd;\n'
+             '            CurrentGameState = NextGameState;\n'
+             '            CurrentGameStateName = "RACE STATE";',
+             '            GameStateEndFunc = DefaultStateEnd;\n'
+             '            CurrentGameState = (long)NextGameState;\n'
+             '            CurrentGameStateName = "RACE STATE";'),
+            ('            GameStateEndFunc = DefaultStateEnd;\n'
+             '            CurrentGameState = NextGameState;\n'
+             '            CurrentGameStateName = "REPLAY STATE";',
+             '            GameStateEndFunc = DefaultStateEnd;\n'
+             '            CurrentGameState = (long)NextGameState;\n'
+             '            CurrentGameStateName = "REPLAY STATE";')],
+ 'c_ulong': [('            GameStateEndFunc = DefaultStateEnd;\n'
+              '            CurrentGameState = NextGameState;\n'
+              '            CurrentGameStateName = "RACE STATE";',
+              '            GameStateEndFunc = DefaultStateEnd;\n'
+              '            CurrentGameState = (unsigned long)NextGameState;\n'
+              '            CurrentGameStateName = "RACE STATE";'),
+             ('            GameStateEndFunc = DefaultStateEnd;\n'
+              '            CurrentGameState = NextGameState;\n'
+              '            CurrentGameStateName = "REPLAY STATE";',
+              '            GameStateEndFunc = DefaultStateEnd;\n'
+              '            CurrentGameState = (unsigned long)NextGameState;\n'
+              '            CurrentGameStateName = "REPLAY STATE";')],
+ 'l_for1': [('            if (GameKind.numPlayers == 1) {\n'
+             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+             '                GameStateDrawFunc = DefaultStateDraw;\n'
+             '            } else {\n'
+             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+             '                GameStateDrawFunc = RaceStateDraw;\n'
+             '            }\n',
+             '            { s32 i; for (i = 0; i < 1; i++) {\n'
+             '            if (GameKind.numPlayers == 1) {\n'
+             '                GameStateUpdateFunc = RaceStateUpdate;\n'
+             '                GameStateDrawFunc = DefaultStateDraw;\n'
+             '            } else {\n'
+             '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+             '                GameStateDrawFunc = RaceStateDraw;\n'
+             '            }\n'
+             '            } }\n')],
+ 'l_for1_both': [('            if (GameKind.numPlayers == 1) {\n'
+                  '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                  '                GameStateDrawFunc = DefaultStateDraw;\n'
+                  '            } else {\n'
+                  '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                  '                GameStateDrawFunc = RaceStateDraw;\n'
+                  '            }\n',
+                  '            { s32 i; for (i = 0; i < 1; i++) {\n'
+                  '            if (GameKind.numPlayers == 1) {\n'
+                  '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                  '                GameStateDrawFunc = DefaultStateDraw;\n'
+                  '            } else {\n'
+                  '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                  '                GameStateDrawFunc = RaceStateDraw;\n'
+                  '            }\n'
+                  '            } }\n'),
+                 ('            if (GameKind.numPlayers == 1) {\n'
+                  '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                  '                GameStateDrawFunc = DefaultStateDraw;\n'
+                  '            } else {\n'
+                  '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                  '                GameStateDrawFunc = RaceStateDraw;\n'
+                  '            }\n',
+                  '            { s32 i; for (i = 0; i < 1; i++) {\n'
+                  '            if (GameKind.numPlayers == 1) {\n'
+                  '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                  '                GameStateDrawFunc = DefaultStateDraw;\n'
+                  '            } else {\n'
+                  '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                  '                GameStateDrawFunc = RaceStateDraw;\n'
+                  '            }\n'
+                  '            } }\n')],
+ 'l_for2_brk': [('            if (GameKind.numPlayers == 1) {\n'
+                 '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                 '                GameStateDrawFunc = DefaultStateDraw;\n'
+                 '            } else {\n'
+                 '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                 '                GameStateDrawFunc = RaceStateDraw;\n'
+                 '            }\n',
+                 '            { s32 i; for (i = 0; i < 2; i++) {\n'
+                 '            if (GameKind.numPlayers == 1) {\n'
+                 '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                 '                GameStateDrawFunc = DefaultStateDraw;\n'
+                 '            } else {\n'
+                 '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                 '                GameStateDrawFunc = RaceStateDraw;\n'
+                 '            }\n'
+                 '            break; } }\n')],
+ 'l_while1_brk': [('            if (GameKind.numPlayers == 1) {\n'
+                   '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                   '                GameStateDrawFunc = DefaultStateDraw;\n'
+                   '            } else {\n'
+                   '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                   '                GameStateDrawFunc = RaceStateDraw;\n'
+                   '            }\n',
+                   '            while (1) {\n'
+                   '            if (GameKind.numPlayers == 1) {\n'
+                   '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                   '                GameStateDrawFunc = DefaultStateDraw;\n'
+                   '            } else {\n'
+                   '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                   '                GameStateDrawFunc = RaceStateDraw;\n'
+                   '            }\n'
+                   '            break; }\n')],
+ 'l_for_ever_brk': [('            if (GameKind.numPlayers == 1) {\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            } else {\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '            }\n',
+                     '            for (;;) {\n'
+                     '            if (GameKind.numPlayers == 1) {\n'
+                     '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                     '                GameStateDrawFunc = DefaultStateDraw;\n'
+                     '            } else {\n'
+                     '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                     '                GameStateDrawFunc = RaceStateDraw;\n'
+                     '            }\n'
+                     '            break; }\n')],
+ 'l_dead_after_loop': [('            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n',
+                        '            { s32 i; for (i = 0; i < 1; i++) { }\n'
+                        '            if (GameKind.numPlayers == 1) {\n'
+                        '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                        '                GameStateDrawFunc = DefaultStateDraw;\n'
+                        '            } else {\n'
+                        '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                        '                GameStateDrawFunc = RaceStateDraw;\n'
+                        '            }\n'
+                        '            }\n')],
+ 'l_trip_after': [('            if (GameKind.numPlayers == 1) {\n'
+                   '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                   '                GameStateDrawFunc = DefaultStateDraw;\n'
+                   '            } else {\n'
+                   '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                   '                GameStateDrawFunc = RaceStateDraw;\n'
+                   '            }\n',
+                   '            if (GameKind.numPlayers == 1) {\n'
+                   '                GameStateUpdateFunc = RaceStateUpdate;\n'
+                   '                GameStateDrawFunc = DefaultStateDraw;\n'
+                   '            } else {\n'
+                   '                GameStateUpdateFunc = DefaultStateUpdate;\n'
+                   '                GameStateDrawFunc = RaceStateDraw;\n'
+                   '            }\n'
+                   '            { s32 i; for (i = 0; i < 1; i++) { DEBUG_PRINT("%d", i); } }\n')],
+ 'p_localflag': [('            GameStateEndFunc = DefaultStateEnd;\n'
+                  '            CurrentGameState = NextGameState;\n'
+                  '            CurrentGameStateName = "RACE STATE";',
+                  '            { s32 dbg = 0; if (dbg) { OSReport("race\\n"); } }\n'
+                  '            GameStateEndFunc = DefaultStateEnd;\n'
+                  '            CurrentGameState = NextGameState;\n'
+                  '            CurrentGameStateName = "RACE STATE";')],
+ 'p_chain': [('            GameStateEndFunc = DefaultStateEnd;\n'
+              '            CurrentGameState = NextGameState;\n'
+              '            CurrentGameStateName = "RACE STATE";',
+              '            { s32 a = 0; s32 b; b = a; if (b) { OSReport("race\\n"); } }\n'
+              '            GameStateEndFunc = DefaultStateEnd;\n'
+              '            CurrentGameState = NextGameState;\n'
+              '            CurrentGameStateName = "RACE STATE";')],
+ 'p_outerflag': [('    BootInit();\n', '    BOOL debug;\n    debug = FALSE;\n    BootInit();\n'),
+                 ('            GameStateEndFunc = DefaultStateEnd;\n'
+                  '            CurrentGameState = NextGameState;\n'
+                  '            CurrentGameStateName = "RACE STATE";',
+                  '            if (debug) { OSReport("race\\n"); }\n'
+                  '            GameStateEndFunc = DefaultStateEnd;\n'
+                  '            CurrentGameState = NextGameState;\n'
+                  '            CurrentGameStateName = "RACE STATE";')],
+ 'p_selfcmp': [('            GameStateEndFunc = DefaultStateEnd;\n'
+                '            CurrentGameState = NextGameState;\n'
+                '            CurrentGameStateName = "RACE STATE";',
+                '            if (GameKind.numPlayers != GameKind.numPlayers) { OSReport("race\\n"); }\n'
+                '            GameStateEndFunc = DefaultStateEnd;\n'
+                '            CurrentGameState = NextGameState;\n'
+                '            CurrentGameStateName = "RACE STATE";')],
+ 'p_addr': [('            GameStateEndFunc = DefaultStateEnd;\n'
+             '            CurrentGameState = NextGameState;\n'
+             '            CurrentGameStateName = "RACE STATE";',
+             '            if (&GameKind == NULL) { OSReport("race\\n"); }\n'
+             '            GameStateEndFunc = DefaultStateEnd;\n'
+             '            CurrentGameState = NextGameState;\n'
+             '            CurrentGameStateName = "RACE STATE";')],
+ 'p_mul0': [('            GameStateEndFunc = DefaultStateEnd;\n'
+             '            CurrentGameState = NextGameState;\n'
+             '            CurrentGameStateName = "RACE STATE";',
+             '            if (GameKind.numPlayers * 0) { OSReport("race\\n"); }\n'
+             '            GameStateEndFunc = DefaultStateEnd;\n'
+             '            CurrentGameState = NextGameState;\n'
+             '            CurrentGameStateName = "RACE STATE";')],
+ 'p_sub': [('            GameStateEndFunc = DefaultStateEnd;\n'
+            '            CurrentGameState = NextGameState;\n'
+            '            CurrentGameStateName = "RACE STATE";',
+            '            if (GameKind.numPlayers - GameKind.numPlayers) { OSReport("race\\n"); }\n'
+            '            GameStateEndFunc = DefaultStateEnd;\n'
+            '            CurrentGameState = NextGameState;\n'
+            '            CurrentGameStateName = "RACE STATE";')]}
 
 TRIED = {'diag_ptrstore': "2026-12-04: 57/55 against the source's 60/56; seeded from an earlier agent's scratch file",
  'boolhelper': "2026-12-04: 60/56 against the source's 60/56; seeded from an earlier agent's scratch file",
@@ -864,4 +1101,23 @@ TRIED = {'diag_ptrstore': "2026-12-04: 57/55 against the source's 60/56; seeded 
  'loop_if': "2026-12-10: 134/59 against the source's 8/4; 2026-12-10 session",
  'fnnull': "2026-12-10: 35/10 against the source's 8/4; 2026-12-10 session",
  'globaloptoff_local_straight': "2026-12-10: 0/0 against the source's 8/4; matches with #pragma global_optimizer off "
-                                'around main; fakematch'}
+                                'around main; fakematch',
+ 'c_u32': "2026-12-16: 8/4 against the source's 8/4; 2026-12-16 session",
+ 'c_enum': "2026-12-16: 8/4 against the source's 8/4; 2026-12-16 session",
+ 'c_int': "2026-12-16: 8/4 against the source's 8/4; 2026-12-16 session",
+ 'c_long': "2026-12-16: 8/4 against the source's 8/4; 2026-12-16 session",
+ 'c_ulong': "2026-12-16: 8/4 against the source's 8/4; 2026-12-16 session",
+ 'l_for1': "2026-12-16: 134/59 against the source's 8/4; 2026-12-16 session",
+ 'l_for1_both': "2026-12-16: 143/59 against the source's 8/4; 2026-12-16 session",
+ 'l_for2_brk': "2026-12-16: 31/8 against the source's 8/4; 2026-12-16 session",
+ 'l_while1_brk': "2026-12-16: 8/4 against the source's 8/4; 2026-12-16 session",
+ 'l_for_ever_brk': "2026-12-16: 8/4 against the source's 8/4; 2026-12-16 session",
+ 'l_dead_after_loop': "2026-12-16: 262/268 against the source's 8/4; 2026-12-16 session",
+ 'l_trip_after': "2026-12-16: 8/6 against the source's 8/4; 2026-12-16 session",
+ 'p_localflag': "2026-12-16: 170/227 against the source's 8/4; 2026-12-16 session",
+ 'p_chain': "2026-12-16: 165/199 against the source's 8/4; 2026-12-16 session",
+ 'p_outerflag': "2026-12-16: 170/227 against the source's 8/4; 2026-12-16 session",
+ 'p_selfcmp': "2026-12-16: 8/4 against the source's 8/4; 2026-12-16 session",
+ 'p_addr': "2026-12-16: 30/10 against the source's 8/4; 2026-12-16 session",
+ 'p_mul0': "2026-12-16: 8/4 against the source's 8/4; 2026-12-16 session",
+ 'p_sub': "2026-12-16: 8/4 against the source's 8/4; 2026-12-16 session"}

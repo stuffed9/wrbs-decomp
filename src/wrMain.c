@@ -148,6 +148,13 @@ Mtx CurViewMtx;
 // second pass would redo a CSE that the first missed). if (RaceStateDraw == NULL) is folded by neither
 // the IR nor the back end (35/10). The permuter (8 minutes) found only logic changes: RunGameState moved,
 // and REPLAY storing a local that is never set.
+// Also tried (2026-12-16), no change to the reuse: casts on the RACE and REPLAY read ((u32), (GameState),
+// (int), (long)), whose load stays the switch's tree; an OSReport guarded by a local flag, a chain of two
+// locals or a flag set before the loop (each guard is removed before the CSE); the if inside for (one trip,
+// or two with a break), while (1) or for (;;) with a break. rewrite_search finds nothing.
+// Untested lead: IRO_Optimizer runs no IRO_RemoveUnreachable between the EvaluateConditionals just before
+// the CSE and the CSE, so a block made dead there still counts as a path that doesn't compute the value;
+// but it would have to stay through both IR passes' CSE, and no guard tried lasts that long.
 void main(void) {
     BootInit();
     WaveRaceHWInit();
