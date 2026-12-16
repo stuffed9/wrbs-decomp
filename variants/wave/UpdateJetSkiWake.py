@@ -371,7 +371,150 @@ VARIANTS = {'sep_stmts': [('            d->height = c->height = b->height = a->h
                                 ('        } else {\n            if (FrameCounterMaybe == 0) {\n',
                                  '        } else {\n'
                                  '            grid = JetSkiWakeArray.state.grid[i];\n'
-                                 '            if (FrameCounterMaybe == 0) {\n')]}
+                                 '            if (FrameCounterMaybe == 0) {\n')],
+ "1-player column loop shares the row loop's prev/cur (col counter kept)": [('        for (col = 0; col < 128; col++) '
+                                                                             '{\n'
+                                                                             '            below = '
+                                                                             '&JetSkiWakeArray.cells[WAKE_CELL(x0 + '
+                                                                             'col, z0 - 1)];\n'
+                                                                             '            for (j = 0; j <= 128; j++) '
+                                                                             '{\n'
+                                                                             '                above = below;\n'
+                                                                             '                below = '
+                                                                             '&JetSkiWakeArray.cells[WAKE_CELL(x0 + '
+                                                                             'col, z0 + j)];\n'
+                                                                             '                COUPLE_WAVE_CELLS(above, '
+                                                                             'below, JetSkiWakeArray.state.diffShift, '
+                                                                             'JetSkiWakeArray.state.sumShift);\n'
+                                                                             '            }\n'
+                                                                             '        }\n',
+                                                                             '        for (col = 0; col < 128; col++) '
+                                                                             '{\n'
+                                                                             '            cur = '
+                                                                             '&JetSkiWakeArray.cells[WAKE_CELL(x0 + '
+                                                                             'col, z0 - 1)];\n'
+                                                                             '            for (j = 0; j <= 128; j++) '
+                                                                             '{\n'
+                                                                             '                prev = cur;\n'
+                                                                             '                cur = '
+                                                                             '&JetSkiWakeArray.cells[WAKE_CELL(x0 + '
+                                                                             'col, z0 + j)];\n'
+                                                                             '                COUPLE_WAVE_CELLS(prev, '
+                                                                             'cur, JetSkiWakeArray.state.diffShift, '
+                                                                             'JetSkiWakeArray.state.sumShift);\n'
+                                                                             '            }\n'
+                                                                             '        }\n'),
+                                                                            ('    WaveCell* above;\n'
+                                                                             '    WaveCell* below;\n',
+                                                                             '')],
+ '1-player column loop counts with j and i, own pair kept': [('        for (col = 0; col < 128; col++) {\n'
+                                                              '            below = &JetSkiWakeArray.cells[WAKE_CELL(x0 '
+                                                              '+ col, z0 - 1)];\n'
+                                                              '            for (j = 0; j <= 128; j++) {\n'
+                                                              '                above = below;\n'
+                                                              '                below = '
+                                                              '&JetSkiWakeArray.cells[WAKE_CELL(x0 + col, z0 + j)];\n'
+                                                              '                COUPLE_WAVE_CELLS(above, below, '
+                                                              'JetSkiWakeArray.state.diffShift, '
+                                                              'JetSkiWakeArray.state.sumShift);\n'
+                                                              '            }\n'
+                                                              '        }\n',
+                                                              '        for (j = 0; j < 128; j++) {\n'
+                                                              '            below = &JetSkiWakeArray.cells[WAKE_CELL(x0 '
+                                                              '+ j, z0 - 1)];\n'
+                                                              '            for (i = 0; i <= 128; i++) {\n'
+                                                              '                above = below;\n'
+                                                              '                below = '
+                                                              '&JetSkiWakeArray.cells[WAKE_CELL(x0 + j, z0 + i)];\n'
+                                                              '                COUPLE_WAVE_CELLS(above, below, '
+                                                              'JetSkiWakeArray.state.diffShift, '
+                                                              'JetSkiWakeArray.state.sumShift);\n'
+                                                              '            }\n'
+                                                              '        }\n'),
+                                                             ('    s32 i;\n    s32 col;\n    s32 j;\n',
+                                                              '    s32 i;\n    s32 j;\n')],
+ '1-player column loop counts with k and j, own pair kept': [('        for (col = 0; col < 128; col++) {\n'
+                                                              '            below = &JetSkiWakeArray.cells[WAKE_CELL(x0 '
+                                                              '+ col, z0 - 1)];\n'
+                                                              '            for (j = 0; j <= 128; j++) {\n'
+                                                              '                above = below;\n'
+                                                              '                below = '
+                                                              '&JetSkiWakeArray.cells[WAKE_CELL(x0 + col, z0 + j)];\n'
+                                                              '                COUPLE_WAVE_CELLS(above, below, '
+                                                              'JetSkiWakeArray.state.diffShift, '
+                                                              'JetSkiWakeArray.state.sumShift);\n'
+                                                              '            }\n'
+                                                              '        }\n',
+                                                              '        for (k = 0; k < 128; k++) {\n'
+                                                              '            below = &JetSkiWakeArray.cells[WAKE_CELL(x0 '
+                                                              '+ k, z0 - 1)];\n'
+                                                              '            for (j = 0; j <= 128; j++) {\n'
+                                                              '                above = below;\n'
+                                                              '                below = '
+                                                              '&JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 + j)];\n'
+                                                              '                COUPLE_WAVE_CELLS(above, below, '
+                                                              'JetSkiWakeArray.state.diffShift, '
+                                                              'JetSkiWakeArray.state.sumShift);\n'
+                                                              '            }\n'
+                                                              '        }\n'),
+                                                             ('    s32 i;\n    s32 col;\n    s32 j;\n',
+                                                              '    s32 i;\n    s32 j;\n')],
+ '1-player column loop counts with n and j, own pair kept': [('        for (col = 0; col < 128; col++) {\n'
+                                                              '            below = &JetSkiWakeArray.cells[WAKE_CELL(x0 '
+                                                              '+ col, z0 - 1)];\n'
+                                                              '            for (j = 0; j <= 128; j++) {\n'
+                                                              '                above = below;\n'
+                                                              '                below = '
+                                                              '&JetSkiWakeArray.cells[WAKE_CELL(x0 + col, z0 + j)];\n'
+                                                              '                COUPLE_WAVE_CELLS(above, below, '
+                                                              'JetSkiWakeArray.state.diffShift, '
+                                                              'JetSkiWakeArray.state.sumShift);\n'
+                                                              '            }\n'
+                                                              '        }\n',
+                                                              '        for (n = 0; n < 128; n++) {\n'
+                                                              '            below = &JetSkiWakeArray.cells[WAKE_CELL(x0 '
+                                                              '+ n, z0 - 1)];\n'
+                                                              '            for (j = 0; j <= 128; j++) {\n'
+                                                              '                above = below;\n'
+                                                              '                below = '
+                                                              '&JetSkiWakeArray.cells[WAKE_CELL(x0 + n, z0 + j)];\n'
+                                                              '                COUPLE_WAVE_CELLS(above, below, '
+                                                              'JetSkiWakeArray.state.diffShift, '
+                                                              'JetSkiWakeArray.state.sumShift);\n'
+                                                              '            }\n'
+                                                              '        }\n'),
+                                                             ('    s32 i;\n    s32 col;\n    s32 j;\n',
+                                                              '    s32 i;\n    s32 j;\n')],
+ 'col declared after j': [('    s32 i;\n    s32 col;\n    s32 j;\n', '    s32 i;\n    s32 j;\n    s32 col;\n')],
+ 'col declared before i': [('    s32 i;\n    s32 col;\n', '    s32 col;\n    s32 i;\n')],
+ 'amount as an expression at its three uses': [('            amount = intensity * JetSkiWakeArray.state.intensityScale '
+                                                '/ 10;\n',
+                                                ''),
+                                               ('    s32 amount;\n', ''),
+                                               ('grid[cell0].height += amount;',
+                                                'grid[cell0].height += intensity * '
+                                                'JetSkiWakeArray.state.intensityScale / 10;'),
+                                               ('grid[cell1].height += amount;',
+                                                'grid[cell1].height += intensity * '
+                                                'JetSkiWakeArray.state.intensityScale / 10;'),
+                                               ('grid[cell2].height += amount;',
+                                                'grid[cell2].height += intensity * '
+                                                'JetSkiWakeArray.state.intensityScale / 10;')],
+ 'intensity scaled in place instead of amount': [('            amount = intensity * '
+                                                  'JetSkiWakeArray.state.intensityScale / 10;\n',
+                                                  '            intensity = intensity * '
+                                                  'JetSkiWakeArray.state.intensityScale / 10;\n'),
+                                                 ('    s32 amount;\n', ''),
+                                                 ('grid[cell0].height += amount;', 'grid[cell0].height += intensity;'),
+                                                 ('grid[cell1].height += amount;', 'grid[cell1].height += intensity;'),
+                                                 ('grid[cell2].height += amount;', 'grid[cell2].height += intensity;')],
+ 'switch on one expression': [('            x &= 0x1F;\n'
+                               '            z &= 0x1F;\n'
+                               '            x >>= 4;\n'
+                               '            z >>= 4;\n'
+                               '            x |= z << 1;\n'
+                               '            switch (x) {\n',
+                               '            switch (((x & 0x1F) >> 4) | (((z & 0x1F) >> 4) << 1)) {\n')]}
 
 TRIED = {'sep_stmts': "2026-12-04: 245/44 against the source's 245/44; seeded from an earlier agent's scratch file",
  'chain_one': "2026-12-04: 245/44 against the source's 245/44; seeded from an earlier agent's scratch file",
@@ -428,4 +571,14 @@ TRIED = {'sep_stmts': "2026-12-04: 245/44 against the source's 245/44; seeded fr
                           'loop, case statement orders, split into static inlines: all worse or tied)',
  'grid set first in the else': "2026-12-10: 93/5 against the source's 86/0; 2026-12-10 session (inline helpers, "
                                'JetSki*/state pointers, col/row and x/z counters, block-scoped declarations in the '
-                               'jetski loop, case statement orders, split into static inlines: all worse or tied)'}
+                               'jetski loop, case statement orders, split into static inlines: all worse or tied)',
+ "1-player column loop shares the row loop's prev/cur (col counter kept)": "2026-12-17: 345/0 against the source's "
+                                                                           '23/0',
+ '1-player column loop counts with j and i, own pair kept': "2026-12-17: 87/0 against the source's 23/0",
+ '1-player column loop counts with k and j, own pair kept': "2026-12-17: 64/0 against the source's 23/0",
+ '1-player column loop counts with n and j, own pair kept': "2026-12-17: 49/0 against the source's 23/0",
+ 'col declared after j': "2026-12-17: 35/0 against the source's 23/0",
+ 'col declared before i': "2026-12-17: 23/0 against the source's 23/0",
+ 'amount as an expression at its three uses': "2026-12-17: 113/38 against the source's 23/0",
+ 'intensity scaled in place instead of amount': "2026-12-17: 96/0 against the source's 23/0",
+ 'switch on one expression': "2026-12-17: 32/10 against the source's 23/0"}

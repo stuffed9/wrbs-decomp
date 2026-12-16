@@ -574,26 +574,31 @@ static void InitJetSkiWake(void) {
 // A cell of the 256x256 jetski wake grid of single player, wrapping around
 #define WAKE_CELL(x, z) ((((z) & 0xFF) << 8) + ((x) & 0xFF))
 
-// TODO: registers only (95 lines, 86 with symbol names masked, 0 with registers masked too). Left: the switch's
-// CSE temps, grid and cellZ (r28 in the original: coloured after case 0's gridSizeLog2 load, which takes r24), and
-// the 1-player column coupling loop's i, cur and diff webs (the original colours its i web after r24 is claimed).
-// Two spellings rest on the count alone (both: 109 to 86; n alone 95, diff and sum alone 100):
-// - n, the 4-player column loop's own counter declared after line, where j (a later web) has line and j's r9 and
-//   r10 swapped; k (with the second border loop counting with i or j), x, z, col and row were worse.
+// TODO: registers only (32 lines, 23 with symbol names masked, 0 with registers masked too). Left: cellZ (r28 in
+// the original), grid (r30) and case 0's and case 3's CSE temps. The original's gridSizeLog2 loads in cases 0 and 3
+// take r24, which cellZ holds in ours: mwcc_explain's graph edits get the temps with cellZ not live beside those
+// loads, but cellZ and grid stay wrong; no declaration order, renumbering in the bands (--bands) or link set does it.
+// Tried for it: statement orders in cases 0 and 3, the switch on one expression, fracX/fracZ or a corner local,
+// cellX/cellZ written out in the cases, an inline cell index helper, block locals in the intensity block, amount as
+// an expression or intensity scaled in place (all worse, the ledger has them).
+// Three spellings rest on the count alone:
+// - the 1-player column loop's own counter col, declared between i and j (or before i), and its own above/below
+//   pair (86 to 23): every register of that loop. A pair shared with the row loop gives 345; counting with j and i
+//   87, with n or k and j 49 and 64 (the outer counter coloured after j). UpdateOceanRippleSim gives its two
+//   coupling passes pairs of their own too.
+// - n, the 4-player column loop's own counter declared after line (j there: 37).
 // - diff and sum declared in the function, as UpdateWaveZones does, for every coupling but the 1-player column
-//   loop's, which keeps COUPLE_WAVE_CELLS's block locals (the 1-player row loop instead ties). The 4-player row
-//   loop's diff must be a later web of a function local and exactly one 1-player loop must have its own: all six
-//   from the function's diff and sum give 102, the macro everywhere 109.
+//   loop's, which keeps COUPLE_WAVE_CELLS's block locals. The 1-player row loop must keep the function's diff and
+//   sum (the macro there: 32); the 4-player loops tie with the macro in some couplings but not all of them.
 // The float turnF converted after the prevForward stores gives the original's FPRs (turn = 999.0f - 1000.0f * dot
 // there: 91); the clamp in two statements and `intensity +=` give the turn web and intensity their registers.
 // The structure came from three changes: the first border loop indexes the cells (the second keeps its pointers,
 // both loops alike were worse), parity inside the player loop, and the loop counters.
-// No declaration order, statement order before the switch, counter sharing or pointer pairing among the coupling
-// loops gets more (try_variants over each; mwcc_explain --anneal moves the column loop's cur webs among i's and j's).
 // operand_flow.py's "other" reads of cellZ in the switch's cases are its linear scan crossing case labels, not a
 // second copy: cellZ is one value in r28 in the original.
 void UpdateJetSkiWake(void) {
     s32 i;
+    s32 col;
     s32 j;
     s32 line;
     s32 n;
@@ -626,6 +631,8 @@ void UpdateJetSkiWake(void) {
     s32 z0;
     s32 parity;
     s32 k;
+    WaveCell* above;
+    WaveCell* below;
 
     for (i = 0; i < NumCharactersInRace; i++) {
         grid = JetSkiWakeArray.cells;
@@ -725,12 +732,12 @@ void UpdateJetSkiWake(void) {
             JetSkiWakeArray.cells[WAKE_CELL(x0 + i, z0 + 128)].velocity = 0;
             JetSkiWakeArray.cells[WAKE_CELL(x0 + i, z0 - 1)].velocity = 0;
         }
-        for (j = 0; j < 128; j++) {
-            cur = &JetSkiWakeArray.cells[WAKE_CELL(x0 + j, z0 - 1)];
-            for (i = 0; i <= 128; i++) {
-                prev = cur;
-                cur = &JetSkiWakeArray.cells[WAKE_CELL(x0 + j, z0 + i)];
-                COUPLE_WAVE_CELLS(prev, cur, JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);
+        for (col = 0; col < 128; col++) {
+            below = &JetSkiWakeArray.cells[WAKE_CELL(x0 + col, z0 - 1)];
+            for (j = 0; j <= 128; j++) {
+                above = below;
+                below = &JetSkiWakeArray.cells[WAKE_CELL(x0 + col, z0 + j)];
+                COUPLE_WAVE_CELLS(above, below, JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);
             }
         }
         for (j = 0; j < 128; j++) {
