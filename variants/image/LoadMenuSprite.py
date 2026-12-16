@@ -966,7 +966,70 @@ VARIANTS = {'i=0 at top': [('void LoadMenuSprite(Sprite** sprite, char* path, s3
                                                  '    for (i = 0; i < index; i++) {\n')],
  'before FH': [('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
                 '        DEBUG_PRINT("hud data %p, header %d\\n", (void*)HudDataFile, (int)HudDataHeaderSize);\n'
-                '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n')]}
+                '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n')],
+ 'FH A rounded=0, print last after loop': [('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                                            '        DEBUG_PRINT("hud files at %p\\n", (u8*)HudDataFile + '
+                                            'HudDataHeaderSize);\n'
+                                            '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n'),
+                                           ('    u32 rounded;\n', '    u32 rounded = 0;\n'),
+                                           ('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n',
+                                            '    DEBUG_PRINT("hud file %d at %d, last padded size %d\\n", index, '
+                                            'offset, rounded);\n'
+                                            '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n')],
+ 'FH A2 print last after loop (no init)': [('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                                            '        DEBUG_PRINT("hud files at %p\\n", (u8*)HudDataFile + '
+                                            'HudDataHeaderSize);\n'
+                                            '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n'),
+                                           ('    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n',
+                                            '    DEBUG_PRINT("hud file %d at %d, last padded size %d\\n", index, '
+                                            'offset, rounded);\n'
+                                            '    *pal = (TEXPalettePtr)OSRoundUp32B((u8*)file + offset);\n')],
+ 'FH D print previous at loop top': [('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                                      '        DEBUG_PRINT("hud files at %p\\n", (u8*)HudDataFile + '
+                                      'HudDataHeaderSize);\n'
+                                      '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n'),
+                                     ('        size = file[i + 1];\n        rounded',
+                                      '        DEBUG_PRINT("previous %d\\n", rounded);\n'
+                                      '        size = file[i + 1];\n'
+                                      '        rounded')],
+ 'FH D2 rounded=0, print previous at loop top': [('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                                                  '        DEBUG_PRINT("hud files at %p\\n", (u8*)HudDataFile + '
+                                                  'HudDataHeaderSize);\n'
+                                                  '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n'),
+                                                 ('    u32 rounded;\n', '    u32 rounded = 0;\n'),
+                                                 ('        size = file[i + 1];\n        rounded',
+                                                  '        DEBUG_PRINT("previous %d\\n", rounded);\n'
+                                                  '        size = file[i + 1];\n'
+                                                  '        rounded')],
+ 'FH E rounded=0 printed before loop': [('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                                         '        DEBUG_PRINT("hud files at %p\\n", (u8*)HudDataFile + '
+                                         'HudDataHeaderSize);\n'
+                                         '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n'),
+                                        ('    u32 rounded;\n', '    u32 rounded = 0;\n'),
+                                        ('\n    for (i = 0; i < index; i++) {\n',
+                                         '\n'
+                                         '    DEBUG_PRINT("offset %d rounded %d\\n", offset, rounded);\n'
+                                         '    for (i = 0; i < index; i++) {\n')],
+ 'FH F rounded = header, offset = rounded, print': [('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                                                     '        DEBUG_PRINT("hud files at %p\\n", (u8*)HudDataFile + '
+                                                     'HudDataHeaderSize);\n'
+                                                     '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n'),
+                                                    ('    u32 offset = HudDataHeaderSize;\n', '    u32 offset;\n'),
+                                                    ('\n    for (i = 0; i < index; i++) {\n',
+                                                     '\n'
+                                                     '    rounded = HudDataHeaderSize;\n'
+                                                     '    DEBUG_PRINT("header %d\\n", rounded);\n'
+                                                     '    offset = rounded;\n'
+                                                     '    for (i = 0; i < index; i++) {\n')],
+ 'FH G rounded=0 init, offset+rounded final': [('        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n',
+                                                '        DEBUG_PRINT("hud files at %p\\n", (u8*)HudDataFile + '
+                                                'HudDataHeaderSize);\n'
+                                                '        GetHudDataPalette(&(*sprite)->texPalette, hudIndex);\n'),
+                                               ('    u32 rounded;\n', '    u32 rounded = 0;\n'),
+                                               ('\n    for (i = 0; i < index; i++) {\n',
+                                                '\n    for (i = 0; i < index; i++) {\n        offset += rounded;\n'),
+                                               ('        offset += rounded;\n    }\n',
+                                                '    }\n    offset += rounded;\n')]}
 
 TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
  'i=0 at top, file local': "2026-12-04: 140/82 against the source's 65/16; seeded from an earlier agent's scratch file",
@@ -1082,4 +1145,11 @@ TRIED = {'i=0 at top': "2026-12-04: 140/82 against the source's 65/16; seeded fr
                                             'def of rounded read only by a print; fakematch',
  'FH M4 rounded = OSRoundUp32B(offset) print': "2026-12-16: 77/22 against the source's 17/0; 2026-12-16 wt2: dead "
                                                'pre-loop def of rounded read only by a print; fakematch',
- 'before FH': "2026-12-16: 73/22 against the source's 17/0; 2026-12-16 wt2: (int)/(void*) casts on the globals"}
+ 'before FH': "2026-12-16: 73/22 against the source's 17/0; 2026-12-16 wt2: (int)/(void*) casts on the globals",
+ 'FH A rounded=0, print last after loop': "2026-12-16: 73/22 against the source's 17/0",
+ 'FH A2 print last after loop (no init)': "2026-12-16: 73/22 against the source's 17/0",
+ 'FH D print previous at loop top': "2026-12-16: 73/22 against the source's 17/0",
+ 'FH D2 rounded=0, print previous at loop top': "2026-12-16: 73/22 against the source's 17/0",
+ 'FH E rounded=0 printed before loop': "2026-12-16: 73/22 against the source's 17/0",
+ 'FH F rounded = header, offset = rounded, print': "2026-12-16: 29/5 against the source's 17/0",
+ 'FH G rounded=0 init, offset+rounded final': "2026-12-16: 76/35 against the source's 17/0"}

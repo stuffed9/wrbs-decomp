@@ -220,6 +220,13 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 // renumbered below them the replay gives every register). It would have to be a later web, a CSE or a named
 // local of the caller: no plausible spelling found (prints of the rounding, rounded reused or set before the
 // loop, size rounded in place; see the ledger).
+// TODO: with that print, --replay "move <rounded's first copy> before <the file CSE>" leaves 1 wrong register
+// (22 -> 1), so the first copy has to be a later web of `rounded`, numbered after the CSEs: that needs a web of
+// `rounded` above the loop with a real use (`split_variable_range` keeps the name in the first web in the code).
+// A stripped print that reads `rounded` (after the loop, at the loop top, before it, with `rounded = 0`) makes no
+// such web (73/22, the print alone); a real one, `rounded = HudDataHeaderSize; offset = rounded;`, gives every
+// instruction but frames 8 bytes larger (29/5), and `rounded` holding the header reads oddly (2026-12-16).
+// --bands (2026-12-16 again): no exact order within the bands.
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {
