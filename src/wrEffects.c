@@ -1123,9 +1123,16 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 // Vec declarations in any order or at the top (86, no change). Copy orders alone are touchy: p0.x last alone gives
 // 160/0, with p1.z also after p2.z 41/0. With the `want` copies every instruction is in the original's order and the
 // vertex copies get their registers, but the temps of the first four widening statements still differ, and no single
-// renumbering fixes them (mwcc_explain), so the colouring graph itself differs there: the `want` order is not the
-// whole answer either. p0.x as a later web of a variable (numbered with the @ objects) alone is ruled out too:
-// mwcc_explain's creation order search finds no single value whose move gives the registers.
+// renumbering fixes them (mwcc_explain): the `want` order is not the whole answer either. p0.x as a later web of a
+// variable (numbered with the @ objects) alone is ruled out too: mwcc_explain's creation order search finds no single
+// value whose move gives the registers.
+// The widening block is scheduled only before colouring (no second run), so with the `want` copies its live ranges
+// are the original's, and only the numbering of its codegen temps differs: --bands finds renumberings that give every
+// register, but each moves 8 values far (vertex 0's x temps after vertex 0's z ones, vertex 0's z and vertex 1's x
+// before the vertex update), which no statement shape explains. Also tried (wt3, 2026-12-17), none better plain or with
+// `want`: `(...) * spread` (no change), `p2 - (p0 - p1) - p0` (87/12), edges as `(p1 - p0) + (p2 - p0)` (159),
+// `+ (pos.y - prev.y)` (155), a JetSki pointer for the movement (103/12 and up), a pointer to the velocity in the
+// vertex update (166 and up), the 0.6 factor in a local (195).
 // Before 2026-12-17 (if/else spellings, 104/2): see the ledger; the copies with p0.x last gave 99/0, nine f32 locals
 // in an order no one writes 71/0, and --bands showed the graph or the kinds differ, not just declaration order.
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
