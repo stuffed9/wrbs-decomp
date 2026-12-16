@@ -243,6 +243,9 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 // 2026-12-17 (later-web sweep, in the ledger): rounded computed in two steps in place (`rounded = size + 31;
 // rounded &= ~31;`, 78/23), `rounded = size; rounded = OSRoundUp32B(rounded);` (propagated: 17/0), the final
 // address through `offset += (u32)file;` (18/2); none with the ledger's entries in pairs goes below 17.
+// 2026-12-17 fresh rewrite from the asm: it gives the same shape (both branches set texNumDescriptors, a file
+// local in the inline), without pad 86/22; a per-file inline returning the rounded size (64-83) and a header
+// struct with a sizes array (17/0 with pad, 86/22 without) don't help either (in the ledger).
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {
