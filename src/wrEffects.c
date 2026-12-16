@@ -1141,6 +1141,13 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 // `want`: `(...) * spread` (no change), `p2 - (p0 - p1) - p0` (87/12), edges as `(p1 - p0) + (p2 - p0)` (159),
 // `+ (pos.y - prev.y)` (155), a JetSki pointer for the movement (103/12 and up), a pointer to the velocity in the
 // vertex update (166 and up), the 0.6 factor in a local (195).
+// wt2's leads (2026-12-17, later): mwcc_whatif's best reversal is a vertex 1 edge (z before y, 76 but 9 masked), and
+// a cycle 0 tie (p1.x's load before p0.x's, 85/0): every instruction is then in the original's order, so the tie is the
+// only non-register difference, and it says p0.x's load is generated after p1.x's, as with the `want` copies. None
+// better: each vertex's axes as x z y, y z x or z y x (123 and up, also with `want`); a scalar widening helper
+// (`b + (a - self) - self`, any parameter order, spread inside or not: its parameters add 0xA0 to the frame, 267);
+// reading verts directly wherever no store came before, with copies only of p0 and p1, or each copy just before its
+// vertex's statements (161 and up); the copies chained into the vertex update (`verts[0].x = p0.x = ...`, 281).
 // Before 2026-12-17 (if/else spellings, 104/2): see the ledger; the copies with p0.x last gave 99/0, nine f32 locals
 // in an order no one writes 71/0, and --bands showed the graph or the kinds differ, not just declaration order.
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
