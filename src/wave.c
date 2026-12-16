@@ -614,6 +614,7 @@ static void InitJetSkiWake(void) {
 // 2026-12-17 (fresh rewrite of the intensity block from the asm alone): the same shape as this one, but for the
 // quarter of the cell as one expression (32, rlwinm); the quarter needs the in-place steps (every 2- or 3-statement
 // spelling 30 to 35), and cells[3], cell[2] arrays or a deposit loop over cells[3] change the code (249 to 270).
+// TODO (2026-12-17): print_probe --casts --more-globals (cast reads of globals, window 4): nothing.
 void UpdateJetSkiWake(void) {
     s32 i;
     s32 col;

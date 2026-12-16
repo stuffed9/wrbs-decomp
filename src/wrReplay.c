@@ -1577,6 +1577,7 @@ void UpdateCameraMode12(void) {
 // 2026-12-17 (sweep): a (t, u) Bezier helper for cur passed the expression `1.0f - s`, which an inline substitutes
 // with no temp: 183 with plain products, 72/24 at best over 96 groupings of its weights (b1 `3 * t * (u * u)`, b2
 // `3 * t * (t * u)`), worse than the hand-written cur's 17/5.
+// TODO (2026-12-17): print_probe --casts --more-globals (cast reads of globals, window 4): nothing.
 void UpdateCameraMode13(void) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Mtx rot;

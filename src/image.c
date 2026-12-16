@@ -246,6 +246,7 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 // 2026-12-17 fresh rewrite from the asm: it gives the same shape (both branches set texNumDescriptors, a file
 // local in the inline), without pad 86/22; a per-file inline returning the rounded size (64-83) and a header
 // struct with a sizes array (17/0 with pad, 86/22 without) don't help either (in the ledger).
+// TODO (2026-12-17): print_probe --casts --more-globals (cast reads of globals): nothing.
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {

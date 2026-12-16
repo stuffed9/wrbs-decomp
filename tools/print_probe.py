@@ -32,6 +32,12 @@ division by a constant leaves a carry instruction that is deleted only after col
 had a dead value there, not which one: the printed value is a stand-in until something plausible fits.
 Results go to build/print_probe_arith/ instead.
 
+With --casts it tries cast reads of globals instead: `(int)`, `(u8)`, `(s16)` and the global's own type (when known
+and different) of each read that starts at a global. The front end drops a plain read of a global in a dead
+expression, but keeps a cast one, whose load then takes a slot in the first scheduling run before colouring deletes
+it (docs/matching/dead-values.md; DrawCharacterSelect). With --more-globals it also tries the scalar and pointer
+globals that the unit names but the function doesn't read. Results go to build/print_probe_casts/ instead.
+
 Options:
   -j N              parallel compiles (default: half the logical CPUs)
   --arith           arithmetic of locals and reads instead of plain reads (see above)
@@ -44,6 +50,8 @@ Options:
   --only-unit U     with --queue, only this unit (repeatable)
   --src FILE        probe FILE instead of src/<unit>.c, compiled as src/<unit>.c would be
   --early           also reads of a local before its first appearance (see above)
+  --casts           cast reads of globals instead of plain reads (see above)
+  --more-globals    with --casts, also the unit's globals that the function doesn't read
 
 It prints the variants that lower the masked count (try_variants.py's `masked`), best first, with `left` (registers
 and r1 offsets masked too). The best 3 are compiled again with the whole unit when the other bodies were left out.
@@ -66,6 +74,7 @@ import try_variants as tv  # noqa: E402
 ROOT = tv.ROOT
 OUT = os.path.join(ROOT, "build", "print_probe")
 OUT_ARITH = os.path.join(ROOT, "build", "print_probe_arith")
+OUT_CASTS = os.path.join(ROOT, "build", "print_probe_casts")
 EARLY = False  # --early: also reads of a local before its first appearance
 INCLUDE = "#include <wr/debugprint.h>\n"
 
@@ -75,6 +84,7 @@ SIGNED_SCALARS = {"s8", "s16", "s32", "s64", "int", "short", "char", "long", "BO
 INT_SCALARS = SIGNED_SCALARS | {"u8", "u16", "u32", "u64", "unsigned", "size_t", "vu8", "vu16", "vu32"}
 ARITH_LOCAL = ("/ 2", "/ 10", "/ 1000", "% 10")     # --arith, on integer locals and parameters
 ARITH_READ = ("/ 2", "/ 10")                        # --arith, on memory reads (cast: their type isn't known)
+CASTS = ("int", "u8", "s16")                        # --casts, on reads that start at a global
 KEYWORDS = tv.C_KEYWORDS | tv.CONTROL | {"sizeof", "return", "typedef"}
 DECL = re.compile(r"^\s*(?:(?:const|static|volatile|register|unsigned|signed|struct|union|enum)\s+)*"
                   r"([A-Za-z_]\w*)\b\s*((?:\*\s*)*)([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*(?:=|,|;)")
@@ -317,6 +327,45 @@ class Function:
                 found.setdefault("(s32)%s %s" % (expr, op), set()).update(uses)
         return {k: sorted(v) for k, v in found.items()}
 
+    def cast_reads(self, globals_, volatiles, types_, unit_globals=()):
+        """{expression: [line indices]}: casts of the reads that start at a global, for --casts. The front end
+        drops a plain read of a global in a dead expression, but keeps a cast one, so its load reaches the first
+        scheduling run (docs/matching/dead-values.md, DrawCharacterSelect). Each read gets (int), (u8), (s16) and
+        its own type if known and different. With unit_globals, also the scalar and pointer globals that the
+        unit names but this function doesn't read; in window mode they are tried near the function's global reads."""
+        found = {}
+        own = set(self.locals) | set(self.params)
+
+        def casts(expr):
+            out = list(CASTS)
+            t = types_.get(expr)
+            if t and t[0] in SCALARS and not t[1] and t[0] not in out:
+                out.append(t[0])
+            return out
+        read_roots, global_uses = set(), set()
+        for expr, uses in self.reads(globals_, volatiles).items():
+            if expr.startswith("(int)"):
+                continue
+            root = re.match(r"[A-Za-z_]\w*", expr).group()
+            if root in own or root not in globals_:
+                continue
+            read_roots.add(root)
+            global_uses.update(uses)
+            t = types_.get(expr)
+            if expr == root and t and not (t[0] in SCALARS or t[1]):
+                continue        # a struct or an array named whole: not a load
+            for c in casts(expr):
+                found.setdefault("(%s)%s" % (c, expr), set()).update(uses)
+        for name in sorted(unit_globals):
+            if name in read_roots or name in own or name in volatiles or name == self.fn:
+                continue
+            t = types_.get(name)
+            if not t or not (t[0] in SCALARS or t[1]) or t[2]:
+                continue
+            for c in casts(name):
+                found.setdefault("(%s)%s" % (c, name), set()).update(global_uses)
+        return {k: sorted(v) for k, v in found.items()}
+
     def ids_ready(self, expr, line):
         """Every local that expr names has appeared before line."""
         if EARLY:
@@ -371,6 +420,37 @@ def project_names():
     return g, v
 
 
+GLOBAL_DECL = re.compile(r"^(?:extern\s+|static\s+)?(?:(?:const|volatile|struct|union|enum)\s+)*"
+                         r"((?:(?:unsigned|signed)\s+)?\w+)\s*((?:\*\s*)*)([A-Za-z_]\w*)\s*(\[)?[^;(]*;", re.M)
+
+
+def global_types(first_text=""):
+    """{name: (type, is_pointer, is_array)} of the file-scope declarations, from first_text (the unit) first,
+    then the headers and the other sources."""
+    out = {}
+    texts = [first_text]
+    for d in ("include", "src"):
+        for dp, _, fs in os.walk(os.path.join(ROOT, d)):
+            for x in fs:
+                if x.endswith((".h", ".c")):
+                    try:
+                        texts.append(open(os.path.join(dp, x), encoding="utf-8", errors="replace").read())
+                    except OSError:
+                        pass
+    for text in texts:
+        for m in GLOBAL_DECL.finditer(blank_comments(text)):
+            if m.group(1) in ("typedef", "return") or m.group(1) in KEYWORDS - SCALARS:
+                continue
+            out.setdefault(m.group(3), (m.group(1).split()[-1], bool(m.group(2)), bool(m.group(4))))
+    return out
+
+
+def unit_globals(src, globals_):
+    """The globals that the unit's code names (not called)."""
+    code = blank_comments(src)
+    return {m.group(1) for m in re.finditer(r"\b([A-Za-z_]\w*)\b(?!\s*\()", code) if m.group(1) in globals_}
+
+
 # ---------------------------------------------------------------------------------------------
 # The sweep
 
@@ -378,7 +458,8 @@ def fmt_for(expr):
     return expr.replace("\\", "").replace('"', "'") + " %d\\n"
 
 
-def probe(unit, fn, jobs, max_variants, window, top, quiet=False, src_file=None, arith=False):
+def probe(unit, fn, jobs, max_variants, window, top, quiet=False, src_file=None, arith=False, casts=False,
+          more_globals=False):
     t0 = time.time()
     args = types.SimpleNamespace(unit=unit, function=fn, mw_version=None, version=None, full=False, no_cache=False, jobs=jobs)
     os.chdir(ROOT)
@@ -397,7 +478,13 @@ def probe(unit, fn, jobs, max_variants, window, top, quiet=False, src_file=None,
     func = Function(src, fn)
     globals_, volatiles = project_names()
     bounds = func.boundaries()
-    reads = func.arith_reads(globals_, volatiles) if arith else func.reads(globals_, volatiles)
+    if casts:
+        reads = func.cast_reads(globals_, volatiles, global_types(src),
+                                unit_globals(src, globals_) if more_globals else ())
+    elif arith:
+        reads = func.arith_reads(globals_, volatiles)
+    else:
+        reads = func.reads(globals_, volatiles)
     pairs = []
     for expr, uses in reads.items():
         for x, ind in bounds:
@@ -459,7 +546,7 @@ def probe(unit, fn, jobs, max_variants, window, top, quiet=False, src_file=None,
                     "context": orig.split("\n")[variants[n][1] - 1].strip() if variants[n][1] > 0 else "",
                     "masked": s["masked"], "left": s["left"]} for s, n, _ in better[:200]],
     }
-    out_dir = OUT_ARITH if arith else OUT
+    out_dir = out_dir_for(arith, casts)
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "%s.%s.json" % (unit.replace("/", "_"), fn)), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1)
@@ -469,6 +556,10 @@ def probe(unit, fn, jobs, max_variants, window, top, quiet=False, src_file=None,
         for b in out["better"][:top]:
             print("  %6d %6d  %s    (after: %s)" % (b["masked"], b["left"], b["name"], b["context"]))
     return out
+
+
+def out_dir_for(arith, casts):
+    return OUT_CASTS if casts else OUT_ARITH if arith else OUT
 
 
 def queue_functions(statuses=None):
@@ -483,8 +574,8 @@ def queue_functions(statuses=None):
     return rows
 
 
-def write_summary(results, arith=False):
-    lines = ["# Print-probe sweep" + (" (--arith)" if arith else ""), "",
+def write_summary(results, arith=False, casts=False):
+    lines = ["# Print-probe sweep" + (" (--casts)" if casts else " (--arith)" if arith else ""), "",
              "| unit | function | before | best | left before | left after | variants | best variant |",
              "|---|---|---|---|---|---|---|---|"]
     for r in results:
@@ -495,7 +586,7 @@ def write_summary(results, arith=False):
         lines.append("| %s | %s | %d | %s | %d | %s | %d | %s |" % (
             r["unit"], r["function"], r["before"]["masked"], b["masked"] if b else "-", r["before"]["left"],
             b["left"] if b else "-", r["variants"], ("`%s`" % b["name"]) if b else ""))
-    with open(os.path.join(OUT_ARITH if arith else OUT, "summary.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir_for(arith, casts), "summary.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
 
@@ -513,40 +604,49 @@ def main():
     ap.add_argument("--src", help="probe this file instead of src/<unit>.c, compiled as it would be")
     ap.add_argument("--arith", action="store_true")
     ap.add_argument("--early", action="store_true")
+    ap.add_argument("--casts", action="store_true")
+    ap.add_argument("--more-globals", action="store_true")
     ap.add_argument("--status", help="with --queue, only these statuses (comma-separated)")
     args = ap.parse_args()
     if args.early:
-        global EARLY, OUT, OUT_ARITH
+        global EARLY, OUT, OUT_ARITH, OUT_CASTS
         EARLY = True
         OUT += "_early"
         OUT_ARITH += "_early"
+        OUT_CASTS += "_early"
+    if args.more_globals and not args.casts:
+        ap.error("--more-globals goes with --casts")
+    if args.casts and args.arith:
+        ap.error("--casts and --arith are separate sweeps")
     if args.queue == bool(args.function):
         ap.error("pass <unit> <function> or --queue")
     if not args.queue:
         probe(args.unit, args.function, args.jobs, args.max_variants, args.window, args.top,
-              src_file=os.path.abspath(args.src) if args.src else None, arith=args.arith)
+              src_file=os.path.abspath(args.src) if args.src else None, arith=args.arith, casts=args.casts,
+              more_globals=args.more_globals)
         return
     results = []
     todo = queue_functions(args.status.split(",") if args.status else None)
     if args.only_unit:
         todo = [t for t in todo if t[0] in args.only_unit]
     for n, (unit, fn) in enumerate(todo):
-        jpath = os.path.join(OUT_ARITH if args.arith else OUT, "%s.%s.json" % (unit.replace("/", "_"), fn))
+        jpath = os.path.join(out_dir_for(args.arith, args.casts), "%s.%s.json" % (unit.replace("/", "_"), fn))
         print("[%d/%d] " % (n + 1, len(todo)), end="", flush=True)
         if args.resume and os.path.exists(jpath):
             print("%s %s: done before" % (unit, fn))
             results.append(json.load(open(jpath, encoding="utf-8")))
             continue
         try:
-            results.append(probe(unit, fn, args.jobs, args.max_variants, args.window, args.top, arith=args.arith))
+            results.append(probe(unit, fn, args.jobs, args.max_variants, args.window, args.top, arith=args.arith,
+                                 casts=args.casts, more_globals=args.more_globals))
         except (Exception, SystemExit) as e:
             msg = "%s: %s" % (type(e).__name__, e)
             print("%s %s: FAILED %s" % (unit, fn, msg), flush=True)
             traceback.print_exc()
             results.append({"unit": unit, "function": fn, "error": msg})
-        write_summary(results, args.arith)
-    write_summary(results, args.arith)
-    print("summary: %s" % os.path.relpath(os.path.join(OUT_ARITH if args.arith else OUT, "summary.md")))
+        write_summary(results, args.arith, args.casts)
+    write_summary(results, args.arith, args.casts)
+    print("summary: %s" % os.path.relpath(os.path.join(out_dir_for(args.arith, args.casts), "summary.md")))
 
 
 if __name__ == "__main__":

@@ -375,6 +375,7 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // for the offset makes the dir load first (13), a target local makes it a later web numbered below the constant
 // (14, also as `vx += sx = ...`); an inline helper for both arms (13, 15), a scale helper (67), a Vec or a local
 // for the offset or for 5.0f (30, 20), the handlebar dir in a local (13, 16) don't either.
+// TODO (2026-12-17): print_probe --casts --more-globals (cast reads of globals, 14523 variants): nothing.
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     Vec toHip;
     AnimData* anim;

@@ -550,6 +550,7 @@ void SetMaterialRenderState(s32 idx) {
 // `!!` turns `env` into a temp (91, registers only), still with the test's `rlwinm` first. Without PAD_STACK both
 // `HasEnvMap(key)` and the parameter-assigning one give the original frame (one or two unused 4-byte slots), so
 // PAD_STACK(8) may stand for such a helper; it isn't swapped in, as it changes nothing else.
+// TODO (2026-12-17): print_probe --casts --more-globals (cast reads of globals, 14100 variants): nothing.
 void SetMaterialTevStages(s32 idx, s32 time) {
     Material* mat;
     s32 key;

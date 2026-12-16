@@ -3729,6 +3729,7 @@ void MultiplayerCharacterSelectUpdate(void) {
 // 2026-12-17 (fresh rewrite from the asm): the same code but `port < 2` (cmpwi 2, so the original has `<= 1`),
 // the if/else step (116) and the scalars after the arrays (61); the label and bars as an inline taking
 // (port, arrays...) in either order: still 4.
+// TODO (2026-12-17): print_probe --casts --more-globals (cast reads of globals, window 4): nothing.
 // The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
 // to the character's values, and the blinking cursor.
 void DrawMultiplayerCharSelectPickPanel(s32 port) {
@@ -5287,6 +5288,7 @@ void DrawChampionshipDayWeatherTable(void) {
 // 2026-12-17: a fresh rewrite from the asm alone gives the same shape, with the x sums set before the loops (48 masked
 // with an 8-byte pad, 58 without its declaration order); x as a one-element array, whose three loads are then in the
 // first pass, keeps our preheader registers (40, the slot moves); a 2D-table cast of the three Y loads compiles the same.
+// TODO (2026-12-17): print_probe --casts --more-globals (cast reads of globals, 48758 variants, window 4): nothing.
 // DrawChampionshipDayWeatherTable while the course select fades in: the left column slides in and the
 // points fade in.
 void DrawChampionshipDayWeatherTableFadeIn(void) {
@@ -5457,6 +5459,7 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
 // `step = t; if (10 - step < 0)` matches too (t's slot, the two conversions), but DrawWeatherSelectorFadeOut,
 // with the same slide code, has no slot for t.
 // 2026-12-17: the fade-in's fresh rewrite from the asm came back to the same shape (see its TODO).
+// TODO (2026-12-17): print_probe --casts (cast reads of globals, window 4; --more-globals not run, the fade-in's 48758 found nothing): nothing.
 // DrawChampionshipDayWeatherTable while the course select fades out: the left column slides out and the
 // points fade out.
 void DrawChampionshipDayWeatherTableFadeOut(void) {
