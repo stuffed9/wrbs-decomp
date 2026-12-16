@@ -1954,7 +1954,294 @@ VARIANTS = {'right leg t': [('    vz = jetSki->riderJoints[JOINT_RIGHT_ANKLE].ta
                  '    DEBUG_PRINT("shoulders %f %f\\n", (f64)sx, (f64)sy);\n')],
  'print s xz': [('    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n',
                  '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
-                 '    DEBUG_PRINT("shoulders %f %f\\n", (f64)sx, (f64)sz);\n')]}
+                 '    DEBUG_PRINT("shoulders %f %f\\n", (f64)sx, (f64)sz);\n')],
+ 'stripped print s xyz f32': [('#include <wr/rideranim.h>\n',
+                               '#include <wr/debugprint.h>\n#include <wr/rideranim.h>\n'),
+                              ('    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n',
+                               '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                               '    DEBUG_PRINT("shoulders %f %f %f\\n", sx, sy, sz);\n')],
+ 'stripped print s x f32': [('#include <wr/rideranim.h>\n', '#include <wr/debugprint.h>\n#include <wr/rideranim.h>\n'),
+                            ('    sx = cx - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;\n',
+                             '    sx = cx - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;\n'
+                             '    DEBUG_PRINT("shoulders x %f\\n", sx);\n')],
+ 'stripped print s x f32 after sz': [('#include <wr/rideranim.h>\n',
+                                      '#include <wr/debugprint.h>\n#include <wr/rideranim.h>\n'),
+                                     ('    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n',
+                                      '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                                      '    DEBUG_PRINT("shoulders x %f\\n", sx);\n')],
+ 'upper arm s first operand': [('    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                                '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                                'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;\n'
+                                '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                                '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                                'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;\n'
+                                '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                                '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                                'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;\n',
+                                '    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                                '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = sx + '
+                                'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x;\n'
+                                '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                                '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = sy + '
+                                'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y;\n'
+                                '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                                '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = sz + '
+                                'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z;\n')],
+ 'upper arm dir first': [('    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                          'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;\n'
+                          '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                          'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;\n'
+                          '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                          'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;\n',
+                          '    sx = slot->bones[BONE_HANDLEBAR].dir.x * 5.0f;\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                          'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;\n'
+                          '    sy = slot->bones[BONE_HANDLEBAR].dir.y * 5.0f;\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                          'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;\n'
+                          '    sz = slot->bones[BONE_HANDLEBAR].dir.z * 5.0f;\n'
+                          '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                          'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;\n')],
+ 'upper arm offsets first': [('    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                              '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                              'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;\n'
+                              '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                              '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                              'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;\n'
+                              '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                              '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                              'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;\n',
+                              '    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                              '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                              '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                              '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                              'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;\n'
+                              '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                              'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;\n'
+                              '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                              'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;\n')],
+ 'c inside swap': [('    cx = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x;\n'
+                    '    cy = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y;\n'
+                    '    cz = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z;\n'
+                    '    sx = cx - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;\n'
+                    '    sy = cy - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y;\n'
+                    '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                    '    if (sx * jetSki->leftDir.x + sy * jetSki->leftDir.y + sz * jetSki->leftDir.z < 0.0f) {\n'
+                    '        VEC3_SET(jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos, '
+                    'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos);\n',
+                    '    sx = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x - '
+                    'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;\n'
+                    '    sy = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y - '
+                    'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y;\n'
+                    '    sz = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z - '
+                    'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                    '    if (sx * jetSki->leftDir.x + sy * jetSki->leftDir.y + sz * jetSki->leftDir.z < 0.0f) {\n'
+                    '        cx = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x;\n'
+                    '        cy = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y;\n'
+                    '        cz = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z;\n'
+                    '        VEC3_SET(jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos, '
+                    'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos);\n')],
+ 's before c': [('    cx = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x;\n'
+                 '    cy = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y;\n'
+                 '    cz = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z;\n'
+                 '    sx = cx - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;\n'
+                 '    sy = cy - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y;\n'
+                 '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                 '    if (sx * jetSki->leftDir.x + sy * jetSki->leftDir.y + sz * jetSki->leftDir.z < 0.0f) {\n'
+                 '        VEC3_SET(jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos, '
+                 'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos);\n',
+                 '    sx = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x - '
+                 'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;\n'
+                 '    sy = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y - '
+                 'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y;\n'
+                 '    sz = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z - '
+                 'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                 '    cx = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x;\n'
+                 '    cy = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y;\n'
+                 '    cz = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z;\n'
+                 '    if (sx * jetSki->leftDir.x + sy * jetSki->leftDir.y + sz * jetSki->leftDir.z < 0.0f) {\n'
+                 '        VEC3_SET(jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos, '
+                 'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos);\n')],
+ 'c interleaved': [('    cx = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x;\n'
+                    '    cy = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y;\n'
+                    '    cz = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z;\n'
+                    '    sx = cx - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;\n'
+                    '    sy = cy - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y;\n'
+                    '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                    '    if (sx * jetSki->leftDir.x + sy * jetSki->leftDir.y + sz * jetSki->leftDir.z < 0.0f) {\n'
+                    '        VEC3_SET(jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos, '
+                    'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos);\n',
+                    '    cx = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x;\n'
+                    '    sx = cx - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;\n'
+                    '    cy = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y;\n'
+                    '    sy = cy - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y;\n'
+                    '    cz = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z;\n'
+                    '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                    '    if (sx * jetSki->leftDir.x + sy * jetSki->leftDir.y + sz * jetSki->leftDir.z < 0.0f) {\n'
+                    '        VEC3_SET(jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos, '
+                    'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos);\n')],
+ 'shoulder dot inline vec': [('void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {\n',
+                              '// fabricated\n'
+                              'static inline f32 DotV(f32 x, f32 y, f32 z, Vec* v) {\n'
+                              '    return x * v->x + y * v->y + z * v->z;\n'
+                              '}\n'
+                              '\n'
+                              'void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {\n'),
+                             ('    if (sx * jetSki->leftDir.x + sy * jetSki->leftDir.y + sz * jetSki->leftDir.z < '
+                              '0.0f) {\n',
+                              '    if (DotV(sx, sy, sz, &jetSki->leftDir) < 0.0f) {\n')],
+ 'shoulder dot inline 6': [('void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {\n',
+                            '// fabricated\n'
+                            'static inline f32 Dot3(f32 x, f32 y, f32 z, f32 a, f32 b, f32 c) {\n'
+                            '    return x * a + y * b + z * c;\n'
+                            '}\n'
+                            '\n'
+                            'void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {\n'),
+                           ('    if (sx * jetSki->leftDir.x + sy * jetSki->leftDir.y + sz * jetSki->leftDir.z < 0.0f) '
+                            '{\n',
+                            '    if (Dot3(sx, sy, sz, jetSki->leftDir.x, jetSki->leftDir.y, jetSki->leftDir.z) < 0.0f) '
+                            '{\n')],
+ 'stripped print s xyz f64': [('#include <wr/rideranim.h>\n',
+                               '#include <wr/debugprint.h>\n#include <wr/rideranim.h>\n'),
+                              ('    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n',
+                               '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                               '    DEBUG_PRINT("shoulders %f %f %f\\n", (f64)sx, (f64)sy, (f64)sz);\n')],
+ 'stripped print s xy f64': [('#include <wr/rideranim.h>\n', '#include <wr/debugprint.h>\n#include <wr/rideranim.h>\n'),
+                             ('    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n',
+                              '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                              '    DEBUG_PRINT("shoulders %f %f\\n", (f64)sx, (f64)sy);\n')],
+ 'stripped print s xz f64': [('#include <wr/rideranim.h>\n', '#include <wr/debugprint.h>\n#include <wr/rideranim.h>\n'),
+                             ('    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n',
+                              '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                              '    DEBUG_PRINT("shoulders %f %f\\n", (f64)sx, (f64)sz);\n')],
+ 'stripped print s x f64': [('#include <wr/rideranim.h>\n', '#include <wr/debugprint.h>\n#include <wr/rideranim.h>\n'),
+                            ('    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n',
+                             '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                             '    DEBUG_PRINT("shoulders x %f\\n", (f64)sx);\n')],
+ 'stripped print s x f64 after sx': [('#include <wr/rideranim.h>\n',
+                                      '#include <wr/debugprint.h>\n#include <wr/rideranim.h>\n'),
+                                     ('    sx = cx - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;\n',
+                                      '    sx = cx - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;\n'
+                                      '    DEBUG_PRINT("shoulders x %f\\n", (f64)sx);\n')],
+ 'print s xyz f64 + upper arm nested': [('#include <wr/rideranim.h>\n',
+                                         '#include <wr/debugprint.h>\n#include <wr/rideranim.h>\n'),
+                                        ('    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n',
+                                         '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                                         '    DEBUG_PRINT("shoulders %f %f %f\\n", (f64)sx, (f64)sy, (f64)sz);\n'),
+                                        ('    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                                         '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                                         'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;\n'
+                                         '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                                         '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                                         'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;\n'
+                                         '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                                         '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                                         'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;\n',
+                                         '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                                         'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + (sx = 5.0f * '
+                                         'slot->bones[BONE_HANDLEBAR].dir.x);\n'
+                                         '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                                         'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + (sy = 5.0f * '
+                                         'slot->bones[BONE_HANDLEBAR].dir.y);\n'
+                                         '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                                         'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + (sz = 5.0f * '
+                                         'slot->bones[BONE_HANDLEBAR].dir.z);\n')],
+ 'print s x f64 + upper arm nested': [('#include <wr/rideranim.h>\n',
+                                       '#include <wr/debugprint.h>\n#include <wr/rideranim.h>\n'),
+                                      ('    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n',
+                                       '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                                       '    DEBUG_PRINT("shoulders x %f\\n", (f64)sx);\n'),
+                                      ('    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                                       '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                                       'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;\n'
+                                       '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                                       '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                                       'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;\n'
+                                       '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                                       '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                                       'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;\n',
+                                       '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                                       'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + (sx = 5.0f * '
+                                       'slot->bones[BONE_HANDLEBAR].dir.x);\n'
+                                       '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                                       'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + (sy = 5.0f * '
+                                       'slot->bones[BONE_HANDLEBAR].dir.y);\n'
+                                       '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                                       'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + (sz = 5.0f * '
+                                       'slot->bones[BONE_HANDLEBAR].dir.z);\n')],
+ 'print s x f64 after sx + upper arm nested': [('#include <wr/rideranim.h>\n',
+                                                '#include <wr/debugprint.h>\n#include <wr/rideranim.h>\n'),
+                                               ('    sx = cx - '
+                                                'jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;\n',
+                                                '    sx = cx - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x;\n'
+                                                '    DEBUG_PRINT("shoulders x %f\\n", (f64)sx);\n'),
+                                               ('    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                                                '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                                                'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;\n'
+                                                '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                                                '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                                                'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;\n'
+                                                '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                                                '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                                                'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;\n',
+                                                '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                                                'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + (sx = 5.0f * '
+                                                'slot->bones[BONE_HANDLEBAR].dir.x);\n'
+                                                '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                                                'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + (sy = 5.0f * '
+                                                'slot->bones[BONE_HANDLEBAR].dir.y);\n'
+                                                '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                                                'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + (sz = 5.0f * '
+                                                'slot->bones[BONE_HANDLEBAR].dir.z);\n')],
+ 'print s xy f64 + upper arm nested': [('#include <wr/rideranim.h>\n',
+                                        '#include <wr/debugprint.h>\n#include <wr/rideranim.h>\n'),
+                                       ('    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n',
+                                        '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                                        '    DEBUG_PRINT("shoulders %f %f\\n", (f64)sx, (f64)sy);\n'),
+                                       ('    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;\n'
+                                        '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;\n'
+                                        '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;\n',
+                                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + (sx = 5.0f * '
+                                        'slot->bones[BONE_HANDLEBAR].dir.x);\n'
+                                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + (sy = 5.0f * '
+                                        'slot->bones[BONE_HANDLEBAR].dir.y);\n'
+                                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + (sz = 5.0f * '
+                                        'slot->bones[BONE_HANDLEBAR].dir.z);\n')],
+ 'print s xz f64 + upper arm nested': [('#include <wr/rideranim.h>\n',
+                                        '#include <wr/debugprint.h>\n#include <wr/rideranim.h>\n'),
+                                       ('    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n',
+                                        '    sz = cz - jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z;\n'
+                                        '    DEBUG_PRINT("shoulders %f %f\\n", (f64)sx, (f64)sz);\n'),
+                                       ('    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;\n'
+                                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;\n'
+                                        '    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;\n'
+                                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;\n'
+                                        '    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;\n'
+                                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;\n',
+                                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = '
+                                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + (sx = 5.0f * '
+                                        'slot->bones[BONE_HANDLEBAR].dir.x);\n'
+                                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = '
+                                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + (sy = 5.0f * '
+                                        'slot->bones[BONE_HANDLEBAR].dir.y);\n'
+                                        '    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = '
+                                        'jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + (sz = 5.0f * '
+                                        'slot->bones[BONE_HANDLEBAR].dir.z);\n')]}
 
 TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded from an earlier agent's scratch file",
  'fwd ternary': "2026-12-04: 320/203 against the source's 246/12; seeded from an earlier agent's scratch file",
@@ -2090,4 +2377,25 @@ TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded 
  'print s xy': "2026-12-16: 40/17 against the source's 19/0; 2026-12-16: f64 prints of the shoulder difference, after "
                "mwcc_whatif's exprprop of sx (19 to 13 reversed alone)",
  'print s xz': "2026-12-16: 40/22 against the source's 19/0; 2026-12-16: f64 prints of the shoulder difference, after "
-               "mwcc_whatif's exprprop of sx (19 to 13 reversed alone)"}
+               "mwcc_whatif's exprprop of sx (19 to 13 reversed alone)",
+ 'stripped print s xyz f32': "2026-12-16: 76/4 against the source's 19/0",
+ 'stripped print s x f32': "2026-12-16: 76/4 against the source's 19/0",
+ 'stripped print s x f32 after sz': "2026-12-16: 76/4 against the source's 19/0",
+ 'upper arm s first operand': "2026-12-16: 19/0 against the source's 19/0",
+ 'upper arm dir first': "2026-12-16: 19/0 against the source's 19/0",
+ 'upper arm offsets first': "2026-12-16: 27/13 against the source's 19/0",
+ 'c inside swap': "2026-12-16: 37/20 against the source's 19/0",
+ 's before c': "2026-12-16: 19/0 against the source's 19/0",
+ 'c interleaved': "2026-12-16: 19/0 against the source's 19/0",
+ 'shoulder dot inline vec': "2026-12-16: 56/37 against the source's 19/0",
+ 'shoulder dot inline 6': "2026-12-16: 73/54 against the source's 19/0",
+ 'stripped print s xyz f64': "2026-12-16: 18/0 against the source's 19/0",
+ 'stripped print s xy f64': "2026-12-16: 18/0 against the source's 19/0",
+ 'stripped print s xz f64': "2026-12-16: 19/0 against the source's 19/0",
+ 'stripped print s x f64': "2026-12-16: 13/0 against the source's 19/0; fakematch",
+ 'stripped print s x f64 after sx': "2026-12-16: 13/0 against the source's 19/0; fakematch",
+ 'print s xyz f64 + upper arm nested': "2026-12-16: 5/0 against the source's 19/0; fakematch",
+ 'print s x f64 + upper arm nested': "2026-12-16: 0/0 against the source's 19/0; fakematch",
+ 'print s x f64 after sx + upper arm nested': "2026-12-16: 0/0 against the source's 19/0; fakematch",
+ 'print s xy f64 + upper arm nested': "2026-12-16: 5/0 against the source's 19/0; fakematch",
+ 'print s xz f64 + upper arm nested': "2026-12-16: 6/0 against the source's 19/0; fakematch"}

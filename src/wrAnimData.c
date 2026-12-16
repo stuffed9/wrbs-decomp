@@ -382,6 +382,18 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // the shoulder test's tree: its terms written y, x, z give them the original's registers, but swap the products
 // and the registers of sx and sy (20). No order of the shoulder lines helps (try_variants --permute-block), nor the
 // differences read from the targets or written in the test, nor the left target read inside the `if`.
+// The two clusters are separate (mwcc_whatif, mwcc_explain --bands, 2026-12-16): the shoulder test's is fixed by
+// not propagating sx's expression into its product (19 to 13), which the original does when sx has a second read
+// in the test's block, a store through a pointer between, or a global in its expression; the upper arm's needs the
+// target loads before the offsets' in the IR, which only the nested assignment gives.
+// The earlier DEBUG_PRINT tries of sx were real calls (this file doesn't include wr/debugprint.h).
+// Stripped, `DEBUG_PRINT("shoulders x %f\n", (f64)sx);` after the differences fixes the shoulder test (13; sx, sy
+// and sz printed: 18; a plain `sx` argument is dropped before the propagation: 76), and with the upper arm offsets
+// assigned inside the stores (`... targetPos.x + (sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x)`) the function
+// matches (0 with symbols masked, 2026-12-16; with sx, sy, sz printed: 5).
+// Not kept: the nested assignment is to a local in arithmetic, and a print of the x alone is a weak reason.
+// Nor do the test as a dot product inline (56, 73), the difference computed with or without cx, the offsets' operand
+// orders, or all three offsets computed first (27).
 // The steering's nested store (accepted by the user, 2026-12-10) is a guess backed by the compiler (mwcc_explain wanted the base as a temp made after
 // the target's) and by this function's other nested stores; the plain form, a cx local stored after dx, is 95.
 // Tried: the three jet ski bones as a loop over BONE_JETSKI..BONE_HANDLEBAR (not unrolled, 349), or with [1]
