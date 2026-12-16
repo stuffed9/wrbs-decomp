@@ -934,7 +934,56 @@ VARIANTS = {'start s32': [('    s16 start;\n    s16 course;\n    s32 tries;\n   
                                                                                          '        }\n'
                                                                                          '        tries++;\n'
                                                                                          '    }\n'
-                                                                                         '}\n')]}
+                                                                                         '}\n')],
+ 'start via state + print of state->courseSelection': [('    start = '
+                                                        'CourseSelectStates[RecordsDifficulty].courseSelection;\n'
+                                                        '    state = &CourseSelectStates[RecordsDifficulty];\n',
+                                                        '    state = &CourseSelectStates[RecordsDifficulty];\n'
+                                                        '    start = state->courseSelection;\n'
+                                                        '    DEBUG_PRINT("start at %d\\n", '
+                                                        'state->courseSelection);\n')],
+ 'start via state + sibling trace after course': [('    start = '
+                                                   'CourseSelectStates[RecordsDifficulty].courseSelection;\n'
+                                                   '    state = &CourseSelectStates[RecordsDifficulty];\n',
+                                                   '    state = &CourseSelectStates[RecordsDifficulty];\n'
+                                                   '    start = state->courseSelection;\n'),
+                                                  ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                                   '        DEBUG_PRINT("course %d difficulty %d\\n", course, '
+                                                   '(int)inDifficulty);\n')],
+ 'start via state + skipped print of s8 local': [('    start = CourseSelectStates[RecordsDifficulty].courseSelection;\n'
+                                                  '    state = &CourseSelectStates[RecordsDifficulty];\n',
+                                                  '    state = &CourseSelectStates[RecordsDifficulty];\n'
+                                                  '    start = state->courseSelection;\n'),
+                                                 ('    int inDifficulty;\n', '    s8 inDifficulty;\n'),
+                                                 ('        DEBUG_PRINT("skipped course, in difficulty: %d\\n", '
+                                                  'CourseInDifficulty[course]);\n',
+                                                  '        DEBUG_PRINT("skipped course, in difficulty: %d\\n", '
+                                                  '(int)inDifficulty);\n')],
+ 'start via state + SelectedCourse inline': [('    start = CourseSelectStates[RecordsDifficulty].courseSelection;\n'
+                                              '    state = &CourseSelectStates[RecordsDifficulty];\n',
+                                              '    state = &CourseSelectStates[RecordsDifficulty];\n'
+                                              '    start = state->courseSelection;\n'),
+                                             ('s32 RecordsCycleCourse(s16 dir) {\n',
+                                              'static inline s16 SelectedCourse(CourseSelectDifficultyState* state) {\n'
+                                              '    return CourseMenuOrder[state->courseSelection];\n'
+                                              '}\n'
+                                              '\n'
+                                              's32 RecordsCycleCourse(s16 dir) {\n'),
+                                             ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                              '        course = SelectedCourse(state);\n')],
+ 'start via state + course u8 (wrong code)': [('    start = CourseSelectStates[RecordsDifficulty].courseSelection;\n'
+                                               '    state = &CourseSelectStates[RecordsDifficulty];\n',
+                                               '    state = &CourseSelectStates[RecordsDifficulty];\n'
+                                               '    start = state->courseSelection;\n'),
+                                              ('    s16 course;\n', '    u8 course;\n')],
+ 'start via state + print + course s8 (wrong code)': [('    start = '
+                                                       'CourseSelectStates[RecordsDifficulty].courseSelection;\n'
+                                                       '    state = &CourseSelectStates[RecordsDifficulty];\n',
+                                                       '    state = &CourseSelectStates[RecordsDifficulty];\n'
+                                                       '    start = state->courseSelection;\n'
+                                                       '    DEBUG_PRINT("start at %d\\n", state->courseSelection);\n'),
+                                                      ('    s16 course;\n', '    s8 course;\n')]}
 
 TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
  'course s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
@@ -1057,4 +1106,12 @@ TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from a
  'start through state without print': "2026-12-17: 25/8 against the source's 12/4",
  'no state with order local': "2026-12-17: 18/7 against the source's 12/4",
  'diag: start through state + inDifficulty kept live by a trace of inDifficulty != 0': '2026-12-17: 14/8 against the '
-                                                                                       "source's 12/4; fakematch"}
+                                                                                       "source's 12/4; fakematch",
+ 'start via state + print of state->courseSelection': "2026-12-17: 13/8 against the source's 12/4",
+ 'start via state + sibling trace after course': "2026-12-17: 21/8 against the source's 12/4",
+ 'start via state + skipped print of s8 local': "2026-12-17: 26/10 against the source's 12/4",
+ 'start via state + SelectedCourse inline': "2026-12-17: 21/8 against the source's 12/4",
+ 'start via state + course u8 (wrong code)': "2026-12-17: 5/3 against the source's 12/4; wrong code: adds a "
+                                             'clrlwi/extsb of course; fakematch',
+ 'start via state + print + course s8 (wrong code)': "2026-12-17: 5/3 against the source's 12/4; wrong code: adds a "
+                                                     'clrlwi/extsb of course; fakematch'}

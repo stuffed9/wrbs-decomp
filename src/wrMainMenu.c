@@ -8215,6 +8215,13 @@ void RecordsSetupCourseListMaybe(void) {
 // top keeps nothing. Still unexplained with both: the original loads the difficulty flag into a temp (lbz r4) and
 // sign-extends it into the variable (extsb r5), where ours loads it into the variable. An inline helper over the
 // state or the difficulty, a CourseMenuOrder pointer local (11/7) and a difficulty local are in the ledger.
+// 2026-12-17 (on top of start through state, 21/8): mwcc_whatif's best reversal is state propagated into start's read
+// (a second read of state in that block keeps it: a print of state->courseSelection after start gives 13/8). `u8` or
+// `s8` course then gives the original's whole setup block and base registers (5/3) but adds a clrlwi/extsb (wrong
+// code): the original's r5 is a value coloured before the bases, so a late-numbered temp (high vreg numbers colour
+// first), not a named local; a CSE temp of the difficulty load would be one, but no read spelling made it (ledger).
+// No gain from: the sibling's trace (s8 or int, any place), prints of course or the local, inline helpers for the
+// selected course or the availability test, a found flag, a s8 cast of the load, or a nested/negated condition.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;
