@@ -269,51 +269,20 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // The handstand: between its first and last event frames, the jetski's tracks are sampled, the elbows lean with
 // the side slip and the vertical sway, and the arms, the spine and the legs are solved again.
 // Then it blends in and out of the plain handstand pose.
-// TODO: nonmatching, 72 wrong lines (0 with registers masked): only the GPRs are left (`asm_equiv.py`: EQUIVALENT).
-// GPRs: jetSki (r22 in the original), handstand, animData and nextFrame. The band search of `mwcc_explain.py`
-// wants jetSki numbered below animData and handstand, with skeleton above them (skeleton, handstand, animData,
-// jetSki), and finds only that renumbering. But skeleton is read through jetSki in the original, so jetSki's
-// initializer comes first: declared after animData (skeleton first), skeleton's initializer computes the jetski's
-// address and jetSki is a copy of it (an `mr` in the prologue, 18/9), since a copy into a named local is never
-// coalesced; skeleton assigned as a statement gets every register but its load falls after the stores of the two
-// track arrays (23/27 and worse). Also tried: no jetSki local (389), handstand and animData declared first
-// (87/0), no handstand local or handstand set later, `register` on any of them (no change); every order of
-// jetSki, skeleton, handstand and animData, with skeleton through jetSki or JetSkis[playerId], declared or assigned
-// (best without a copy: handstand first, 67/0, a renumbering that fixes none of the four).
-// The right arm has its own rdx, rk, rdy, rdz: as later webs of dx, k, dy, dz they rank like temps and took
-// other FPRs (102 wrong lines); as named locals, declared anywhere, or the same names in a block of the right arm,
-// every FPR matches. Separate locals for the left arm too match as well; separate ex, ey, ez break the structure.
-// upDir read into locals before each k, or once for both arms (2026-12-16 lead): 114/6 and worse.
+// skeleton is read before the track arrays are filled, and jetSki is declared after handstand and animData: the
+// original numbers jetSki's register below theirs, so the arrays and dist are declared in a block after the read.
 // The print of the lean offset keeps offX a variable: without it the IR's expression propagation moves
-// `lean * jetSki->leftDir.x` into the left elbow's x, offX's only read in its block, and makes it a CSE temp that
-// takes offX's register (`mwcc_whatif.py`: exprprop, 163/34 to 126/0). A bare float argument is dropped by the
-// front end, hence the f64 casts, as in SolveHandlebarPoleJointsMaybe; `(int)` casts leave an fctiwz. k declared
-// right after dx then gives the left elbow's registers (126 to 102).
-// The elbow is stored inside the expression for ex, ey and ez, as BuildHoldOnPose stores its steering base: the
-// original's first elbow block runs from dx through ey's load of the hand (cut before z), and the compiler cuts a
-// block at a statement start only once it has generated over 100 instructions (`mwcc_explain.py --count`). With
-// the stores as separate statements it generated 106 to the start of ey (93 kept) and the cut fell before the store
-// of y (296/67); no spelling found that way got under 101 with the original's 93 kept (the hints without the
-// pointers generate 100 but keep 91: the original reloads the shoulder's y and z). Nested, 100 are generated to
-// the ey line and 96 kept, the original's block. The nested stores are accepted by the user (2026-12-11).
-// dist holds the distance until its one use, so it keeps a frame slot: declared between the arrays it is the
-// original's 4-byte slot at 0x54. The squared length written out in the test and the sqrtf avoids the fmr that a
-// new local for it gives around the inline sqrtf. The hints computed right after dx/dy/dz are best; the "slip
-// lean" print of HandstandSlipLean[playerId] changes nothing and was dropped. Earlier spellings are in the ledger.
+// `lean * jetSki->leftDir.x` into the left elbow's x and makes it a CSE temp that takes offX's register.
+// The elbow is stored inside the expressions for ex, ey and ez, as BuildHoldOnPose stores its steering base, which
+// cuts the scheduler's block where the original's is (accepted by the user, 2026-12-11).
 s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
+    s32 skeleton;
+    PoseSlot* handstand = &HandstandPoseSlot;
+    AnimData* animData;
     JetSki* jetSki = &JetSkis[playerId];
-    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
-    s32 fullTracks[11] = { BONE_LEFT_HAND, BONE_LEFT_FOREARM, BONE_LEFT_UPPER_ARM, BONE_RIGHT_HAND,
-                           BONE_RIGHT_FOREARM, BONE_RIGHT_UPPER_ARM, BONE_CHEST, BONE_NECK,
-                           BONE_JETSKI, BONE_STEERING_COLUMN, BONE_HANDLEBAR };
     BoneFrame* shoulder;
     BoneFrame* elbow;
     BoneFrame* hand;
-    f32 dist;
-    s32 yawOnlyTracks[9] = { BONE_LEFT_FOOT, BONE_LEFT_SHIN, BONE_LEFT_THIGH, BONE_RIGHT_FOOT, BONE_RIGHT_SHIN,
-                             BONE_RIGHT_THIGH, BONE_PELVIS, BONE_ABDOMEN, BONE_HEAD };
-    PoseSlot* handstand = &HandstandPoseSlot;
-    AnimData* animData;
     AnimTrack* track;
     AnimFrame* animFrame;
     s32 nextFrame;
@@ -347,80 +316,90 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     s32 start;
     f32 range;
 
-    if (anim >= 26) {
-        return -1;
-    }
-    animData = RiderAnimSets[skeleton][anim];
-    if (frame < RiderAnimEventFrames[jetSki->character][0] || frame > RiderAnimEventFrames[jetSki->character][2]) {
-        return SampleAnimFrameToPoseSlot(playerId, slot, anim, frame);
-    }
-    for (i = 0; i < 11; i++) {
-        id = fullTracks[i];
-        track = animData->tracks[id];
-        if (track != NULL) {
-            animFrame = &track->frames[frame];
-            JetSkiLocalToWorldForAnimation(jetSki, animFrame, &slot->bones[id]);
-        }
-    }
-    for (i = 0; i < 9; i++) {
-        id = yawOnlyTracks[i];
-        track = animData->tracks[id];
-        if (track != NULL) {
-            animFrame = &track->frames[frame];
-            AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &slot->bones[id]);
-        }
-    }
-    nextFrame = frame + 1;
-    if (nextFrame >= animData->tracks[0]->numFrames) {
-        nextFrame = -1;
-    }
+    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
+    {
+        s32 fullTracks[11] = { BONE_LEFT_HAND, BONE_LEFT_FOREARM, BONE_LEFT_UPPER_ARM, BONE_RIGHT_HAND,
+                               BONE_RIGHT_FOREARM, BONE_RIGHT_UPPER_ARM, BONE_CHEST, BONE_NECK,
+                               BONE_JETSKI, BONE_STEERING_COLUMN, BONE_HANDLEBAR };
+        f32 dist;
+        s32 yawOnlyTracks[9] = { BONE_LEFT_FOOT, BONE_LEFT_SHIN, BONE_LEFT_THIGH, BONE_RIGHT_FOOT, BONE_RIGHT_SHIN,
+                                 BONE_RIGHT_THIGH, BONE_PELVIS, BONE_ABDOMEN, BONE_HEAD };
 
-    // The elbows lean with the side slip, and lose their height along the jetski's up direction as the
-    // vertical sway drops; they stay within reach of the hands
-    dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - jetSki->position.x;
-    dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - jetSki->position.y;
-    dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - jetSki->position.z;
-    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];
-    elbow = &slot->bones[BONE_LEFT_FOREARM];
-    hand = &slot->bones[BONE_LEFT_HAND];
-    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);
-    hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);
-    hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);
-    shoulder = &slot->bones[BONE_RIGHT_UPPER_ARM];
-    elbow = &slot->bones[BONE_RIGHT_FOREARM];
-    hand = &slot->bones[BONE_RIGHT_HAND];
-    hint1x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);
-    hint1y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);
-    hint1z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);
-    lean = jetSki->sideSlipMaybe * HandstandSlipLean[jetSki->character];
-    offX = lean * jetSki->leftDir.x;
-    offY = lean * jetSki->leftDir.y;
-    offZ = lean * jetSki->leftDir.z;
-    DEBUG_PRINT("off %f %f %f\n", (f64)offX, (f64)offY, (f64)offZ);
-    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);
-    ex = (slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * jetSki->upDir.x)) - slot->bones[BONE_LEFT_HAND].pos.x;
-    ey = (slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * jetSki->upDir.y)) - slot->bones[BONE_LEFT_HAND].pos.y;
-    ez = (slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * jetSki->upDir.z)) - slot->bones[BONE_LEFT_HAND].pos.z;
-    if (ex * ex + ey * ey + ez * ez > (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + DIMS.upperArmLength)) {
-        dist = sqrtf(ex * ex + ey * ey + ez * ez);
-        scale = (DIMS.forearmLength + DIMS.upperArmLength) / dist;
-        slot->bones[BONE_LEFT_FOREARM].pos.x = slot->bones[BONE_LEFT_HAND].pos.x + scale * ex;
-        slot->bones[BONE_LEFT_FOREARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + scale * ey;
-        slot->bones[BONE_LEFT_FOREARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + scale * ez;
-    }
-    rdx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - jetSki->position.x;
-    rdy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - jetSki->position.y;
-    rdz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - jetSki->position.z;
-    rk = (jetSki->riderVertSwayRatio - 1.0f) * (rdx * jetSki->upDir.x + rdy * jetSki->upDir.y + rdz * jetSki->upDir.z);
-    ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + rdx + rk * jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;
-    ey = (slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + (jetSki->position.y + rdy + rk * jetSki->upDir.y)) - slot->bones[BONE_RIGHT_HAND].pos.y;
-    ez = (slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + (jetSki->position.z + rdz + rk * jetSki->upDir.z)) - slot->bones[BONE_RIGHT_HAND].pos.z;
-    if (ex * ex + ey * ey + ez * ez > (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + DIMS.upperArmLength)) {
-        dist = sqrtf(ex * ex + ey * ey + ez * ez);
-        scale = (DIMS.forearmLength + DIMS.upperArmLength) / dist;
-        slot->bones[BONE_RIGHT_FOREARM].pos.x = slot->bones[BONE_RIGHT_HAND].pos.x + scale * ex;
-        slot->bones[BONE_RIGHT_FOREARM].pos.y = slot->bones[BONE_RIGHT_HAND].pos.y + scale * ey;
-        slot->bones[BONE_RIGHT_FOREARM].pos.z = slot->bones[BONE_RIGHT_HAND].pos.z + scale * ez;
+        if (anim >= 26) {
+            return -1;
+        }
+        animData = RiderAnimSets[skeleton][anim];
+        if (frame < RiderAnimEventFrames[jetSki->character][0] || frame > RiderAnimEventFrames[jetSki->character][2]) {
+            return SampleAnimFrameToPoseSlot(playerId, slot, anim, frame);
+        }
+        for (i = 0; i < 11; i++) {
+            id = fullTracks[i];
+            track = animData->tracks[id];
+            if (track != NULL) {
+                animFrame = &track->frames[frame];
+                JetSkiLocalToWorldForAnimation(jetSki, animFrame, &slot->bones[id]);
+            }
+        }
+        for (i = 0; i < 9; i++) {
+            id = yawOnlyTracks[i];
+            track = animData->tracks[id];
+            if (track != NULL) {
+                animFrame = &track->frames[frame];
+                AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &slot->bones[id]);
+            }
+        }
+        nextFrame = frame + 1;
+        if (nextFrame >= animData->tracks[0]->numFrames) {
+            nextFrame = -1;
+        }
+
+        // The elbows lean with the side slip, and lose their height along the jetski's up direction as the
+        // vertical sway drops; they stay within reach of the hands
+        dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - jetSki->position.x;
+        dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - jetSki->position.y;
+        dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - jetSki->position.z;
+        shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];
+        elbow = &slot->bones[BONE_LEFT_FOREARM];
+        hand = &slot->bones[BONE_LEFT_HAND];
+        hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);
+        hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);
+        hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);
+        shoulder = &slot->bones[BONE_RIGHT_UPPER_ARM];
+        elbow = &slot->bones[BONE_RIGHT_FOREARM];
+        hand = &slot->bones[BONE_RIGHT_HAND];
+        hint1x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);
+        hint1y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);
+        hint1z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);
+        lean = jetSki->sideSlipMaybe * HandstandSlipLean[jetSki->character];
+        offX = lean * jetSki->leftDir.x;
+        offY = lean * jetSki->leftDir.y;
+        offZ = lean * jetSki->leftDir.z;
+        DEBUG_PRINT("off %f %f %f\n", (f64)offX, (f64)offY, (f64)offZ);
+        k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);
+        ex = (slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * jetSki->upDir.x)) - slot->bones[BONE_LEFT_HAND].pos.x;
+        ey = (slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * jetSki->upDir.y)) - slot->bones[BONE_LEFT_HAND].pos.y;
+        ez = (slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * jetSki->upDir.z)) - slot->bones[BONE_LEFT_HAND].pos.z;
+        if (ex * ex + ey * ey + ez * ez > (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + DIMS.upperArmLength)) {
+            dist = sqrtf(ex * ex + ey * ey + ez * ez);
+            scale = (DIMS.forearmLength + DIMS.upperArmLength) / dist;
+            slot->bones[BONE_LEFT_FOREARM].pos.x = slot->bones[BONE_LEFT_HAND].pos.x + scale * ex;
+            slot->bones[BONE_LEFT_FOREARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + scale * ey;
+            slot->bones[BONE_LEFT_FOREARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + scale * ez;
+        }
+        rdx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - jetSki->position.x;
+        rdy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - jetSki->position.y;
+        rdz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - jetSki->position.z;
+        rk = (jetSki->riderVertSwayRatio - 1.0f) * (rdx * jetSki->upDir.x + rdy * jetSki->upDir.y + rdz * jetSki->upDir.z);
+        ex = (slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + rdx + rk * jetSki->upDir.x)) - slot->bones[BONE_RIGHT_HAND].pos.x;
+        ey = (slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + (jetSki->position.y + rdy + rk * jetSki->upDir.y)) - slot->bones[BONE_RIGHT_HAND].pos.y;
+        ez = (slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + (jetSki->position.z + rdz + rk * jetSki->upDir.z)) - slot->bones[BONE_RIGHT_HAND].pos.z;
+        if (ex * ex + ey * ey + ez * ez > (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + DIMS.upperArmLength)) {
+            dist = sqrtf(ex * ex + ey * ey + ez * ez);
+            scale = (DIMS.forearmLength + DIMS.upperArmLength) / dist;
+            slot->bones[BONE_RIGHT_FOREARM].pos.x = slot->bones[BONE_RIGHT_HAND].pos.x + scale * ex;
+            slot->bones[BONE_RIGHT_FOREARM].pos.y = slot->bones[BONE_RIGHT_HAND].pos.y + scale * ey;
+            slot->bones[BONE_RIGHT_FOREARM].pos.z = slot->bones[BONE_RIGHT_HAND].pos.z + scale * ez;
+        }
     }
 
     // The shoulders follow the elbows halfway

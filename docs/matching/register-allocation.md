@@ -134,6 +134,10 @@ Seen here: `p` among the loop's `vt` and `invVt` (UpdateWeatherByLapProgress, 11
 - **A float updated in a loop (a running best) that gets a low register is declared last** (UpdateCameraShotTriggers, `f32 bestT = 2.0f;`, 92 to 40).
 - **A declaration with an initializer counts by its place in the declarations**: `AudioStream* s; s32 size; int done; BOOL enabled;` matched wrStream's callbacks where `int done = 0; AudioStream* s = ...` did not.
   When the saved registers follow another order than the computations, declare the locals without initializers in the register order and assign them in the computation order (UpdateBirdAnimal, six saved float registers).
+- **When that assignment must come before an array's initializer copy, declare the array in a block that starts after it.**
+  Initializers run before the first statement, and the scheduler doesn't move a load through a pointer above a store to a local array or struct (`add_memory_dependencies` in `Scheduler.c`), so an assignment after the initialized arrays loads late.
+  A block's locals are numbered after the outer ones in text order, so the registers stay; its locals go below the outer ones in the frame, so a scalar whose slot sits between the arrays goes into the block with them.
+  Seen here: BuildHandstandPose needs `skeleton, handstand, animData, jetSki` in that order and the load of skeleton before the copies of its two track arrays; `jetSki` initialized, `skeleton = JetSkis[playerId].e00...;` as the first statement, then a block declaring `fullTracks`, `dist` and `yawOnlyTracks` over the tracks and the elbows matched (72 wrong lines to 0, registers only), where `skeleton = jetSki->...` keeps a copy of the address (5).
 - **The order of declarations also moves the stack locals**, even of locals that live in registers: see [stack-layout.md](stack-layout.md).
 - When no order works, the value is probably not a named local in the original (a temp, a reused variable, a parameter, an inline's local): see the case logs.
 
