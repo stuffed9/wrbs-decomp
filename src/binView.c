@@ -542,6 +542,14 @@ void SetMaterialRenderState(s32 idx) {
 // in SetMaterialRenderState) 16 to 29; the code from the `key & 0x80` test on as an inline taking key, numLayers
 // and env: 117 or worse. A copy into `env` can only vanish at colouring inside the coalesce window, so the lost
 // node is not a copy into this `env` local.
+// 2026-12-17 (inline temps): no `env` helper leaves a copy in the first schedule. The IR moves a single-read result
+// or local into `env` (`return`, a `BOOL` local, the parameter assigned in the body, `*out =` through a pointer all
+// give `subfe` straight into `env`, 2), and `key &= 0xFF` folded into such a helper is 8 to 13. Making `env` a
+// parameter of an inline holding the code from the test on copies only parameters that the body assigns
+// (numLayers), keeps the bit in r4, and its switch cases then copy `numTexGens = numStages` (117; 8 with registers masked).
+// `!!` turns `env` into a temp (91, registers only), still with the test's `rlwinm` first. Without PAD_STACK both
+// `HasEnvMap(key)` and the parameter-assigning one give the original frame (one or two unused 4-byte slots), so
+// PAD_STACK(8) may stand for such a helper; it isn't swapped in, as it changes nothing else.
 void SetMaterialTevStages(s32 idx, s32 time) {
     Material* mat;
     s32 key;

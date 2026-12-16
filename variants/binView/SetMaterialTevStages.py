@@ -543,7 +543,54 @@ VARIANTS = {'inline_helper': [('void SetMaterialTevStages(s32 idx, s32 time) {\n
                     '    }\n'
                     '    key &= 0xF000FF;\n'
                     '    if (CurTevKey == key) {')],
- 'fresh_cmp_order': [('    if (key == CurTevKey) {', '    if (CurTevKey == key) {')]}
+ 'fresh_cmp_order': [('    if (key == CurTevKey) {', '    if (CurTevKey == key) {')],
+ 'local': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+            'static inline BOOL HasEnvMap(s32 key) {\n'
+            '    BOOL env;\n'
+            '\n'
+            '    env = (key & 0x100000) != 0;\n'
+            '    return env;\n'
+            '}\n'
+            '\n'
+            'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+            '    Material* mat;'),
+           ('    env = (key & 0x100000) != 0;\n', '    env = HasEnvMap(key);\n')],
+ 'param_mod nopad': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+                      'static inline BOOL HasEnvMap(s32 key) {\n'
+                      '    key &= 0x100000;\n'
+                      '    return key != 0;\n'
+                      '}\n'
+                      '\n'
+                      'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+                      '    Material* mat;'),
+                     ('    env = (key & 0x100000) != 0;\n', '    env = HasEnvMap(key);\n'),
+                     ('    PAD_STACK(8);\n', '')],
+ 'split ptr nopad': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+                      'static inline s32 SplitTevKey(s32 key, s32* env) {\n'
+                      '    *env = (key & 0x100000) != 0;\n'
+                      '    return key & 0xFF;\n'
+                      '}\n'
+                      '\n'
+                      'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+                      '    Material* mat;'),
+                     ('    env = (key & 0x100000) != 0;\n    key &= 0xFF;\n', '    key = SplitTevKey(key, &env);\n'),
+                     ('    PAD_STACK(8);\n', '')],
+ 'envptr': [('void SetMaterialTevStages(s32 idx, s32 time) {\n    Material* mat;',
+             'static inline void GetTevKeyEnv(s32 key, s32* env) {\n'
+             '    *env = (key & 0x100000) != 0;\n'
+             '}\n'
+             '\n'
+             'void SetMaterialTevStages(s32 idx, s32 time) {\n'
+             '    Material* mat;'),
+            ('    env = (key & 0x100000) != 0;\n', '    GetTevKeyEnv(key, &env);\n')],
+ 'nl+env after nl': [('#include <wr/wrWeather.h>\n', '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                     ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                      '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                      '    DEBUG_PRINT("tev key %x layers %d\\n", key, numLayers + env);\n')],
+ 'env|nl after nl': [('#include <wr/wrWeather.h>\n', '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
+                     ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                      '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                      '    DEBUG_PRINT("tev key %x layers %d\\n", key, env | numLayers);\n')]}
 
 TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
  'inline_helper_u32': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -658,4 +705,10 @@ TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded fro
  'remat_EKML': "2026-12-17: 2/0 against the source's 2/0",
  'remat_EKML_nopad': "2026-12-17: 7/5 against the source's 2/0",
  'fresh_rewrite': "2026-12-17: 18/6 against the source's 2/0",
- 'fresh_cmp_order': "2026-12-17: 3/0 against the source's 2/0"}
+ 'fresh_cmp_order': "2026-12-17: 3/0 against the source's 2/0",
+ 'local': "2026-12-17: 2/0 against the source's 2/0",
+ 'param_mod nopad': "2026-12-17: 2/0 against the source's 2/0",
+ 'split ptr nopad': "2026-12-17: 8/3 against the source's 2/0",
+ 'envptr': "2026-12-17: 2/0 against the source's 2/0",
+ 'nl+env after nl': "2026-12-17: 4/1 against the source's 2/0; fakematch",
+ 'env|nl after nl': "2026-12-17: 2/1 against the source's 2/0; fakematch"}
