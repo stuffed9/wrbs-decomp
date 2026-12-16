@@ -2504,6 +2504,9 @@ static void DrawCharacterSelectArrow(void) {
 // Why: the first scheduling run issues the descriptor's sth and the color's addi in the same cycle, the sth first
 // (its memory chain to the color store makes it higher), so the 13 is dead before the color is set; `--replay
 // "link"` of the two values gives r5. So in the original the color was computed before the descriptor's store.
+// 2026-12-17: a `color` (or descriptor, x, y, sprite) parameter of the helper is propagated like a constant and loses
+// the color's frame slot (32 masked); int, s32, unsigned long color, the color set after or before the descriptor
+// line, or `CurrentMenuSpritePtr[0]` change nothing.
 void DrawCharacterSelect(void) {
     s32 fadeAlpha;
     s32 i;
@@ -3718,6 +3721,9 @@ void MultiplayerCharacterSelectUpdate(void) {
 // subexpression of doesn't: after the call no change, before it 6 to 8; `x = labelX[port];` (the bars' x) 15,
 // `step = labelY[port];` 7. The call's arguments are generated in order unless one has a call
 // (FunctionCalls_GenerateCall), so the original numbered labelY's load first by some other route.
+// 2026-12-17: mwcc_explain's annealing wants labelY's load numbered right after JetSkis[port]'s address of the
+// color descriptor line, or after the 0x43300000 constant; a named `y` (declared anywhere among the locals) with
+// `x = labelX[port]; y = labelY[port];` gives 11 to 15, `y = labelY[port];` alone 7, the color call the same way too.
 // The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
 // to the character's values, and the blinking cursor.
 void DrawMultiplayerCharSelectPickPanel(s32 port) {
@@ -8130,6 +8136,9 @@ void RecordsSetupCourseListMaybe(void) {
 // reading the flags as `*(CourseInMode + course)`, through `&CourseInMode[course]` or as a [2][12] view is no
 // better (12, 13).
 // The ledger has the types, loop shapes and orders tried.
+// 2026-12-17: no change from `for (tries = 0; ; tries++)` (the shape of the unit's other course loop), the sibling's
+// s8 inDifficulty with CourseInMode[course] read in the test, nested ifs, or the print of the local (21); in the
+// colored code the add must precede the lbzx since course and inMode share r0, so the first pass put the add first.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;

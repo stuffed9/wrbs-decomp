@@ -243,7 +243,65 @@ VARIANTS = {'start s32': [('    s16 start;\n    s16 course;\n    s32 tries;\n   
           '        inDifficulty = *(CourseInDifficulty + course);\n')],
  'ptr_local': [('        inMode = CourseInMode[course];\n', '        inMode = (&CourseInMode[course])[0];\n'),
                ('        inDifficulty = CourseInDifficulty[course];\n',
-                '        inDifficulty = (&CourseInMode[course])[12];\n')]}
+                '        inDifficulty = (&CourseInMode[course])[12];\n')],
+ 'for_tries': [('    tries = 0;\n    while (TRUE) {\n', '    for (tries = 0; ; tries++) {\n'),
+               ('        if (tries > 8) {\n            return 0;\n        }\n        tries++;\n    }\n',
+                '        if (tries > 8) {\n            return 0;\n        }\n    }\n')],
+ 'sib_s8': [('    int inMode;\n    int inDifficulty;\n', '    s8 inDifficulty;\n'),
+            ('        inMode = CourseInMode[course];\n'
+             '        inDifficulty = CourseInDifficulty[course];\n'
+             '        if (inMode == 1 && inDifficulty == 1) {\n',
+             '        inDifficulty = CourseInDifficulty[course];\n'
+             '        if (CourseInMode[course] == 1 && inDifficulty == 1) {\n')],
+ 'sib_int': [('    int inMode;\n    int inDifficulty;\n', '    int inDifficulty;\n'),
+             ('        inMode = CourseInMode[course];\n'
+              '        inDifficulty = CourseInDifficulty[course];\n'
+              '        if (inMode == 1 && inDifficulty == 1) {\n',
+              '        inDifficulty = CourseInDifficulty[course];\n'
+              '        if (CourseInMode[course] == 1 && inDifficulty == 1) {\n')],
+ 'nested_if': [('        if (inMode == 1 && inDifficulty == 1) {\n            return 1;\n        }\n',
+                '        if (inMode == 1) {\n'
+                '            if (inDifficulty == 1) {\n'
+                '                return 1;\n'
+                '            }\n'
+                '        }\n')],
+ 'print_local': [('CourseInDifficulty[course]);\n        if (tries', 'inDifficulty);\n        if (tries')],
+ 'for+sib_s8': [('    tries = 0;\n    while (TRUE) {\n', '    for (tries = 0; ; tries++) {\n'),
+                ('        if (tries > 8) {\n            return 0;\n        }\n        tries++;\n    }\n',
+                 '        if (tries > 8) {\n            return 0;\n        }\n    }\n'),
+                ('    int inMode;\n    int inDifficulty;\n', '    s8 inDifficulty;\n'),
+                ('        inMode = CourseInMode[course];\n'
+                 '        inDifficulty = CourseInDifficulty[course];\n'
+                 '        if (inMode == 1 && inDifficulty == 1) {\n',
+                 '        inDifficulty = CourseInDifficulty[course];\n'
+                 '        if (CourseInMode[course] == 1 && inDifficulty == 1) {\n')],
+ 'for+nested': [('    tries = 0;\n    while (TRUE) {\n', '    for (tries = 0; ; tries++) {\n'),
+                ('        if (tries > 8) {\n            return 0;\n        }\n        tries++;\n    }\n',
+                 '        if (tries > 8) {\n            return 0;\n        }\n    }\n'),
+                ('        if (inMode == 1 && inDifficulty == 1) {\n            return 1;\n        }\n',
+                 '        if (inMode == 1) {\n'
+                 '            if (inDifficulty == 1) {\n'
+                 '                return 1;\n'
+                 '            }\n'
+                 '        }\n')],
+ 'for+print_local': [('    tries = 0;\n    while (TRUE) {\n', '    for (tries = 0; ; tries++) {\n'),
+                     ('        if (tries > 8) {\n            return 0;\n        }\n        tries++;\n    }\n',
+                      '        if (tries > 8) {\n            return 0;\n        }\n    }\n'),
+                     ('CourseInDifficulty[course]);\n        if (tries', 'inDifficulty);\n        if (tries')],
+ 'sib_s8+print_local': [('    int inMode;\n    int inDifficulty;\n', '    s8 inDifficulty;\n'),
+                        ('        inMode = CourseInMode[course];\n'
+                         '        inDifficulty = CourseInDifficulty[course];\n'
+                         '        if (inMode == 1 && inDifficulty == 1) {\n',
+                         '        inDifficulty = CourseInDifficulty[course];\n'
+                         '        if (CourseInMode[course] == 1 && inDifficulty == 1) {\n'),
+                        ('CourseInDifficulty[course]);\n        if (tries', 'inDifficulty);\n        if (tries')],
+ 'nested+print_local': [('        if (inMode == 1 && inDifficulty == 1) {\n            return 1;\n        }\n',
+                         '        if (inMode == 1) {\n'
+                         '            if (inDifficulty == 1) {\n'
+                         '                return 1;\n'
+                         '            }\n'
+                         '        }\n'),
+                        ('CourseInDifficulty[course]);\n        if (tries', 'inDifficulty);\n        if (tries')]}
 
 TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
  'course s32': "2026-12-04: 25/8 against the source's 25/8; seeded from an earlier agent's scratch file",
@@ -335,4 +393,14 @@ TRIED = {'start s32': "2026-12-04: 25/8 against the source's 25/8; seeded from a
  'end_print_s8': "2026-12-08: 22/6 against the source's 12/4",
  'twod': "2026-12-08: 13/4 against the source's 12/4",
  'ptr': "2026-12-08: 12/4 against the source's 12/4",
- 'ptr_local': "2026-12-08: 13/4 against the source's 12/4"}
+ 'ptr_local': "2026-12-08: 13/4 against the source's 12/4",
+ 'for_tries': "2026-12-17: 12/4 against the source's 12/4",
+ 'sib_s8': "2026-12-17: 13/6 against the source's 12/4",
+ 'sib_int': "2026-12-17: 12/4 against the source's 12/4",
+ 'nested_if': "2026-12-17: 12/4 against the source's 12/4",
+ 'print_local': "2026-12-17: 21/4 against the source's 12/4",
+ 'for+sib_s8': "2026-12-17: 13/6 against the source's 12/4",
+ 'for+nested': "2026-12-17: 12/4 against the source's 12/4",
+ 'for+print_local': "2026-12-17: 21/4 against the source's 12/4",
+ 'sib_s8+print_local': "2026-12-17: 22/6 against the source's 12/4",
+ 'nested+print_local': "2026-12-17: 21/4 against the source's 12/4"}

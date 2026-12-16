@@ -105,7 +105,73 @@ VARIANTS = {'x_local': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[po
                       '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n')],
  'print_y_top': [('    CurrentMenuSpritePtr->descriptor = MultiplayerCharNameDescriptors',
                   '    DEBUG_PRINT("label y %d\\n", labelY[port]);\n'
-                  '    CurrentMenuSpritePtr->descriptor = MultiplayerCharNameDescriptors')]}
+                  '    CurrentMenuSpritePtr->descriptor = MultiplayerCharNameDescriptors')],
+ 'y_after_x+xy': [('    s32 x;\n    s32 step;\n', '    s32 x;\n    s32 y;\n    s32 step;\n'),
+                  ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                   '    x = labelX[port];\n'
+                   '    y = labelY[port];\n'
+                   '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n')],
+ 'y_after_x+y': [('    s32 x;\n    s32 step;\n', '    s32 x;\n    s32 y;\n    s32 step;\n'),
+                 ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                  '    y = labelY[port];\n    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], y);\n')],
+ 'y_after_x+xy+cxy': [('    s32 x;\n    s32 step;\n', '    s32 x;\n    s32 y;\n    s32 step;\n'),
+                      ('    DrawSpriteUntinted(CurrentMenuSpritePtr, colorX[port], colorY[port]);\n',
+                       '    x = colorX[port];\n'
+                       '    y = colorY[port];\n'
+                       '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n'),
+                      ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                       '    x = labelX[port];\n'
+                       '    y = labelY[port];\n'
+                       '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n')],
+ 'y_before_x+xy': [('    s32 x;\n    s32 step;\n', '    s32 y;\n    s32 x;\n    s32 step;\n'),
+                   ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                    '    x = labelX[port];\n'
+                    '    y = labelY[port];\n'
+                    '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n')],
+ 'y_before_x+y': [('    s32 x;\n    s32 step;\n', '    s32 y;\n    s32 x;\n    s32 step;\n'),
+                  ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                   '    y = labelY[port];\n    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], y);\n')],
+ 'y_before_x+xy+cxy': [('    s32 x;\n    s32 step;\n', '    s32 y;\n    s32 x;\n    s32 step;\n'),
+                       ('    DrawSpriteUntinted(CurrentMenuSpritePtr, colorX[port], colorY[port]);\n',
+                        '    x = colorX[port];\n'
+                        '    y = colorY[port];\n'
+                        '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n'),
+                       ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                        '    x = labelX[port];\n'
+                        '    y = labelY[port];\n'
+                        '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n')],
+ 'y_last+xy': [('    s32 x;\n    s32 step;\n', '    s32 x;\n    s32 step;\n    s32 y;\n'),
+               ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                '    x = labelX[port];\n    y = labelY[port];\n    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n')],
+ 'y_last+y': [('    s32 x;\n    s32 step;\n', '    s32 x;\n    s32 step;\n    s32 y;\n'),
+              ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+               '    y = labelY[port];\n    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], y);\n')],
+ 'y_last+xy+cxy': [('    s32 x;\n    s32 step;\n', '    s32 x;\n    s32 step;\n    s32 y;\n'),
+                   ('    DrawSpriteUntinted(CurrentMenuSpritePtr, colorX[port], colorY[port]);\n',
+                    '    x = colorX[port];\n'
+                    '    y = colorY[port];\n'
+                    '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n'),
+                   ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                    '    x = labelX[port];\n'
+                    '    y = labelY[port];\n'
+                    '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n')],
+ 'y_first+xy': [('    s32 i;\n    s32 j;\n', '    s32 y;\n    s32 i;\n    s32 j;\n'),
+                ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                 '    x = labelX[port];\n'
+                 '    y = labelY[port];\n'
+                 '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n')],
+ 'y_first+y': [('    s32 i;\n    s32 j;\n', '    s32 y;\n    s32 i;\n    s32 j;\n'),
+               ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                '    y = labelY[port];\n    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], y);\n')],
+ 'y_first+xy+cxy': [('    s32 i;\n    s32 j;\n', '    s32 y;\n    s32 i;\n    s32 j;\n'),
+                    ('    DrawSpriteUntinted(CurrentMenuSpritePtr, colorX[port], colorY[port]);\n',
+                     '    x = colorX[port];\n'
+                     '    y = colorY[port];\n'
+                     '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n'),
+                    ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                     '    x = labelX[port];\n'
+                     '    y = labelY[port];\n'
+                     '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n')]}
 
 TRIED = {'x_local': "2026-12-08: 15/0 against the source's 4/0",
  'x_local_before_desc': "2026-12-08: 35/8 against the source's 4/0",
@@ -130,4 +196,16 @@ TRIED = {'x_local': "2026-12-08: 15/0 against the source's 4/0",
  'print_y_before': "2026-12-08: 6/4 against the source's 4/0; fakematch",
  'print_xy_before': "2026-12-08: 8/0 against the source's 4/0; fakematch",
  'print_yx_before': "2026-12-08: 6/4 against the source's 4/0; fakematch",
- 'print_y_top': "2026-12-08: 70/7 against the source's 4/0; fakematch"}
+ 'print_y_top': "2026-12-08: 70/7 against the source's 4/0; fakematch",
+ 'y_after_x+xy': "2026-12-17: 11/0 against the source's 4/0",
+ 'y_after_x+y': "2026-12-17: 7/8 against the source's 4/0",
+ 'y_after_x+xy+cxy': "2026-12-17: 15/0 against the source's 4/0",
+ 'y_before_x+xy': "2026-12-17: 15/0 against the source's 4/0",
+ 'y_before_x+y': "2026-12-17: 7/8 against the source's 4/0",
+ 'y_before_x+xy+cxy': "2026-12-17: 11/0 against the source's 4/0",
+ 'y_last+xy': "2026-12-17: 11/0 against the source's 4/0",
+ 'y_last+y': "2026-12-17: 7/8 against the source's 4/0",
+ 'y_last+xy+cxy': "2026-12-17: 15/0 against the source's 4/0",
+ 'y_first+xy': "2026-12-17: 15/0 against the source's 4/0",
+ 'y_first+y': "2026-12-17: 7/8 against the source's 4/0",
+ 'y_first+xy+cxy': "2026-12-17: 11/0 against the source's 4/0"}

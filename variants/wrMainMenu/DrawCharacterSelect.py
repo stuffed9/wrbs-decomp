@@ -178,7 +178,141 @@ VARIANTS = {'pad first': [('void DrawCharacterSelect(void) {\n    s32 fadeAlpha;
                        'static void DrawCharacterSelectArrow(s32 x, s32 y) {'),
                       ('DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);\n    CurrentMenuSpritePtr->alpha = 255;\n}',
                        'DrawSpriteTinted(CurrentMenuSpritePtr, x, y);\n    CurrentMenuSpritePtr->alpha = 255;\n}'),
-                      ('    DrawCharacterSelectArrow();', '    DrawCharacterSelectArrow(67, 311);')]}
+                      ('    DrawCharacterSelectArrow();', '    DrawCharacterSelectArrow(67, 311);')],
+ 'p_color': [('static void DrawCharacterSelectArrow(void) {\n'
+              '    u32 color = 0xFFC800FF;\n'
+              '\n'
+              '    CurrentMenuSpritePtr->descriptor = 13;\n'
+              '    CurrentMenuSpritePtr->color1 = color;\n'
+              '    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+              '    DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);\n'
+              '    CurrentMenuSpritePtr->alpha = 255;\n'
+              '}',
+              'static void DrawCharacterSelectArrow(u32 color) {\n'
+              '    CurrentMenuSpritePtr->descriptor = 13;\n'
+              '    CurrentMenuSpritePtr->color1 = color;\n'
+              '    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+              '    DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);\n'
+              '    CurrentMenuSpritePtr->alpha = 255;\n'
+              '}'),
+             ('    DrawCharacterSelectArrow();', '    DrawCharacterSelectArrow(0xFFC800FF);')],
+ 'p_color_desc': [('static void DrawCharacterSelectArrow(void) {\n'
+                   '    u32 color = 0xFFC800FF;\n'
+                   '\n'
+                   '    CurrentMenuSpritePtr->descriptor = 13;\n'
+                   '    CurrentMenuSpritePtr->color1 = color;\n'
+                   '    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+                   '    DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);\n'
+                   '    CurrentMenuSpritePtr->alpha = 255;\n'
+                   '}',
+                   'static void DrawCharacterSelectArrow(u32 color, s16 descriptor) {\n'
+                   '    CurrentMenuSpritePtr->descriptor = descriptor;\n'
+                   '    CurrentMenuSpritePtr->color1 = color;\n'
+                   '    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+                   '    DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);\n'
+                   '    CurrentMenuSpritePtr->alpha = 255;\n'
+                   '}'),
+                  ('    DrawCharacterSelectArrow();', '    DrawCharacterSelectArrow(0xFFC800FF, 13);')],
+ 'p_desc_color': [('static void DrawCharacterSelectArrow(void) {\n'
+                   '    u32 color = 0xFFC800FF;\n'
+                   '\n'
+                   '    CurrentMenuSpritePtr->descriptor = 13;\n'
+                   '    CurrentMenuSpritePtr->color1 = color;\n'
+                   '    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+                   '    DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);\n'
+                   '    CurrentMenuSpritePtr->alpha = 255;\n'
+                   '}',
+                   'static void DrawCharacterSelectArrow(s16 descriptor, u32 color) {\n'
+                   '    CurrentMenuSpritePtr->descriptor = descriptor;\n'
+                   '    CurrentMenuSpritePtr->color1 = color;\n'
+                   '    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+                   '    DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);\n'
+                   '    CurrentMenuSpritePtr->alpha = 255;\n'
+                   '}'),
+                  ('    DrawCharacterSelectArrow();', '    DrawCharacterSelectArrow(13, 0xFFC800FF);')],
+ 'p_all': [('static void DrawCharacterSelectArrow(void) {\n'
+            '    u32 color = 0xFFC800FF;\n'
+            '\n'
+            '    CurrentMenuSpritePtr->descriptor = 13;\n'
+            '    CurrentMenuSpritePtr->color1 = color;\n'
+            '    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+            '    DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);\n'
+            '    CurrentMenuSpritePtr->alpha = 255;\n'
+            '}',
+            'static void DrawCharacterSelectArrow(s16 descriptor, u32 color, s32 x, s32 y) {\n'
+            '    CurrentMenuSpritePtr->descriptor = descriptor;\n'
+            '    CurrentMenuSpritePtr->color1 = color;\n'
+            '    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+            '    DrawSpriteTinted(CurrentMenuSpritePtr, x, y);\n'
+            '    CurrentMenuSpritePtr->alpha = 255;\n'
+            '}'),
+           ('    DrawCharacterSelectArrow();', '    DrawCharacterSelectArrow(13, 0xFFC800FF, 67, 311);')],
+ 'p_all_int': [('static void DrawCharacterSelectArrow(void) {\n'
+                '    u32 color = 0xFFC800FF;\n'
+                '\n'
+                '    CurrentMenuSpritePtr->descriptor = 13;\n'
+                '    CurrentMenuSpritePtr->color1 = color;\n'
+                '    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+                '    DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);\n'
+                '    CurrentMenuSpritePtr->alpha = 255;\n'
+                '}',
+                'static void DrawCharacterSelectArrow(int descriptor, u32 color, int x, int y) {\n'
+                '    CurrentMenuSpritePtr->descriptor = descriptor;\n'
+                '    CurrentMenuSpritePtr->color1 = color;\n'
+                '    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+                '    DrawSpriteTinted(CurrentMenuSpritePtr, x, y);\n'
+                '    CurrentMenuSpritePtr->alpha = 255;\n'
+                '}'),
+               ('    DrawCharacterSelectArrow();', '    DrawCharacterSelectArrow(13, 0xFFC800FF, 67, 311);')],
+ 'p_spr_all': [('static void DrawCharacterSelectArrow(void) {\n'
+                '    u32 color = 0xFFC800FF;\n'
+                '\n'
+                '    CurrentMenuSpritePtr->descriptor = 13;\n'
+                '    CurrentMenuSpritePtr->color1 = color;\n'
+                '    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+                '    DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);\n'
+                '    CurrentMenuSpritePtr->alpha = 255;\n'
+                '}',
+                'static void DrawCharacterSelectArrow(Sprite* sprite, s16 descriptor, u32 color, s32 x, s32 y) {\n'
+                '    sprite->descriptor = descriptor;\n'
+                '    sprite->color1 = color;\n'
+                '    sprite->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+                '    DrawSpriteTinted(sprite, x, y);\n'
+                '    sprite->alpha = 255;\n'
+                '}'),
+               ('    DrawCharacterSelectArrow();',
+                '    DrawCharacterSelectArrow(CurrentMenuSpritePtr, 13, 0xFFC800FF, 67, 311);')],
+ 'p_color_xy_desc': [('static void DrawCharacterSelectArrow(void) {\n'
+                      '    u32 color = 0xFFC800FF;\n'
+                      '\n'
+                      '    CurrentMenuSpritePtr->descriptor = 13;\n'
+                      '    CurrentMenuSpritePtr->color1 = color;\n'
+                      '    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+                      '    DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);\n'
+                      '    CurrentMenuSpritePtr->alpha = 255;\n'
+                      '}',
+                      'static void DrawCharacterSelectArrow(s32 x, s32 y, s16 descriptor, u32 color) {\n'
+                      '    CurrentMenuSpritePtr->descriptor = descriptor;\n'
+                      '    CurrentMenuSpritePtr->color1 = color;\n'
+                      '    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+                      '    DrawSpriteTinted(CurrentMenuSpritePtr, x, y);\n'
+                      '    CurrentMenuSpritePtr->alpha = 255;\n'
+                      '}'),
+                     ('    DrawCharacterSelectArrow();', '    DrawCharacterSelectArrow(67, 311, 13, 0xFFC800FF);')],
+ 'int': [('    u32 color = 0xFFC800FF;\n', '    int color = 0xFFC800FF;\n')],
+ 's32': [('    u32 color = 0xFFC800FF;\n', '    s32 color = 0xFFC800FF;\n')],
+ 'ulong': [('    u32 color = 0xFFC800FF;\n', '    unsigned long color = 0xFFC800FF;\n')],
+ 'const': [('    u32 color = 0xFFC800FF;\n', '    const u32 color = 0xFFC800FF;\n')],
+ 'assign_later': [('    u32 color = 0xFFC800FF;\n', '    u32 color;\n'),
+                  ('    CurrentMenuSpritePtr->descriptor = 13;\n',
+                   '    color = 0xFFC800FF;\n    CurrentMenuSpritePtr->descriptor = 13;\n')],
+ 'assign_after_desc': [('    u32 color = 0xFFC800FF;\n', '    u32 color;\n'),
+                       ('    CurrentMenuSpritePtr->descriptor = 13;\n',
+                        '    CurrentMenuSpritePtr->descriptor = 13;\n    color = 0xFFC800FF;\n')],
+ 'arrow_desc_idx': [('    CurrentMenuSpritePtr->descriptor = 13;\n', '    CurrentMenuSpritePtr[0].descriptor = 13;\n')],
+ 'desc_s32_local': [('    u32 color = 0xFFC800FF;\n', '    u32 color = 0xFFC800FF;\n    s32 descriptor = 13;\n'),
+                    ('    CurrentMenuSpritePtr->descriptor = 13;\n',
+                     '    CurrentMenuSpritePtr->descriptor = descriptor;\n')]}
 
 TRIED = {'pad first': "2026-12-04: 6/4 against the source's 6/4; seeded from an earlier agent's scratch file",
  'block pad': "2026-12-04: 6/4 against the source's 6/4; seeded from an earlier agent's scratch file",
@@ -197,4 +331,19 @@ TRIED = {'pad first': "2026-12-04: 6/4 against the source's 6/4; seeded from an 
  'color_xy4': "2026-12-05: 28/24 against the source's 2/0",
  'helper_color_first': "2026-12-05: 6/7 against the source's 2/0",
  'helper_desc_param': "2026-12-05: 2/0 against the source's 2/0",
- 'helper_xy_params': "2026-12-05: 2/0 against the source's 2/0"}
+ 'helper_xy_params': "2026-12-05: 2/0 against the source's 2/0",
+ 'p_color': "2026-12-17: 32/28 against the source's 2/0",
+ 'p_color_desc': "2026-12-17: 32/28 against the source's 2/0",
+ 'p_desc_color': "2026-12-17: 32/28 against the source's 2/0",
+ 'p_all': "2026-12-17: 32/28 against the source's 2/0",
+ 'p_all_int': "2026-12-17: 32/28 against the source's 2/0",
+ 'p_spr_all': "2026-12-17: 42/35 against the source's 2/0",
+ 'p_color_xy_desc': "2026-12-17: 32/28 against the source's 2/0",
+ 'int': "2026-12-17: 2/0 against the source's 2/0",
+ 's32': "2026-12-17: 2/0 against the source's 2/0",
+ 'ulong': "2026-12-17: 2/0 against the source's 2/0",
+ 'const': "2026-12-17: 32/28 against the source's 2/0",
+ 'assign_later': "2026-12-17: 2/0 against the source's 2/0",
+ 'assign_after_desc': "2026-12-17: 2/0 against the source's 2/0",
+ 'arrow_desc_idx': "2026-12-17: 2/0 against the source's 2/0",
+ 'desc_s32_local': "2026-12-17: 6/4 against the source's 2/0"}
