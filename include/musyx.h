@@ -230,8 +230,59 @@ void SndSeqSpeed(SND_SEQID seqId, u16 speed);
 void SndSeqContinue(SND_SEQID seqId);
 void SndSeqMute(SND_SEQID seqId, u32 mask1, u32 mask2);
 void SndSeqVolume(u8 volume, u16 time, SND_SEQID seqId, u8 mode);
-struct SND_PLAYPARA;
-u32 SndSeqPlayEx(u16 sgid, u16 sid, void* arrfile, struct SND_PLAYPARA* para, u8 studio);
+typedef struct SND_SEQVOLDEF {
+    u8 track;
+    u8 volGroup;
+} SND_SEQVOLDEF;
+
+typedef struct SND_PLAYPARA {
+    u32 flags;
+    u32 trackMute[2];
+    u16 speed;
+    struct {
+        u16 time;
+        u8 target;
+    } volume;
+    u8 numSeqVolDef;
+    SND_SEQVOLDEF* seqVolDef;
+    u8 numFaded;
+    u8* faded;
+} SND_PLAYPARA;
+
+#define SND_PLAYPARA_DEFAULT 0
+#define SND_PLAYPARA_TRACKMUTE 1
+#define SND_PLAYPARA_SPEED 2
+#define SND_PLAYPARA_VOLUME 4
+#define SND_PLAYPARA_SEQVOLDEF 8
+#define SND_PLAYPARA_PAUSE 0x10
+
+typedef struct SND_CROSSFADE {
+    SND_SEQID seqId1;  // 0x0
+    u16 time1;         // 0x4
+    SND_SEQID seqId2;  // 0x8
+    u16 time2;         // 0xC
+    void* arr2;        // 0x10
+    SND_GROUPID gid2;  // 0x14
+    u16 sid2;          // 0x16
+    u8 vol2;           // 0x18
+    u8 studio2;        // 0x19
+    u32 trackMute2[2]; // 0x1C
+    u16 speed2;        // 0x24
+    u8 flags;          // 0x26
+} SND_CROSSFADE; // size 0x28
+
+#define SND_CROSSFADE_STOP 0
+#define SND_CROSSFADE_PAUSE 1
+#define SND_CROSSFADE_CONTINUE 2
+#define SND_CROSSFADE_START 0
+#define SND_CROSSFADE_SYNC 4
+#define SND_CROSSFADE_PAUSENEW 8
+#define SND_CROSSFADE_TRACKMUTE 16
+#define SND_CROSSFADE_SPEED 32
+#define SND_CROSSFADE_MUTE 64
+#define SND_CROSSFADE_MUTENEW 128
+
+u32 SndSeqPlayEx(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 studio);
 SND_VOICEID SndFXStartParaInfo(SND_FXID fid, u8 vol, u8 pan, u8 studio, SND_PARAMETER_INFO* paraInfo);
 SND_VOICEID SndFXCheck(SND_VOICEID vid);
 u32 SndRemoveEmitter(SND_EMITTER* em);

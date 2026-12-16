@@ -71,7 +71,6 @@ Which functions are nonmatching and why belongs in the `TODO` above each functio
   The `CpuRacerState` fields `unk50`, `field22_0x4f` and `field36_0x5d`..`field38_0x5f` are not renamed; see the comments in the source.
 - **wrGuiDrawText.c**: the fonts are declared as `Fonts[10]`, but `SetFont` is a switch, so they may have been ten separate statics; the bytes are the same.
 - **wrSound.c**:
-  `lbl_8025AFA8` (0xF8 bytes, what `MusicFileDefaultVolumes` points to) doesn't look like volumes: find out what it is.
   `RainDgnGroup` and the other `.data` objects are defined after `InitSound`, so that `InitSound`'s string literal comes before them; a header would declare `RainDgnGroup`.
 - **image.c**:
   `.sbss` has 0x1C bytes between `Menu2DYOffset` and `HudDataFile` that nothing references, so we don't know what they are.
