@@ -10622,7 +10622,148 @@ VARIANTS = {'base order consts': [('    total = 0;\n'
                                 '                    CurrentMenuSpritePtr->descriptor = 82;\n'
                                 '                    DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, rowY + 8);\n'
                                 '                }\n',
-                                '                total += DrawDayTablePoints(i, rowY, pointsX, buf);\n')]}
+                                '                total += DrawDayTablePoints(i, rowY, pointsX, buf);\n')],
+ 'course local s16': [('    s32 left;\n\n    total = 0;\n', '    s32 left;\n    s16 course;\n\n    total = 0;\n'),
+                      ('                if (ChampionshipCourseRank[ChampionshipRaceCourse[i]] < 0 || '
+                       'ChampionshipRaceCourse[i] < 0) {\n',
+                       '                course = ChampionshipRaceCourse[i];\n'
+                       '                if (ChampionshipCourseRank[course] < 0 || course < 0) {\n'),
+                      ('                    total += '
+                       'ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]];\n'
+                       '                    sprintf(buf, "%d", '
+                       'ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]]);\n',
+                       '                    total += ChampionshipPointsPerRank[ChampionshipCourseRank[course]];\n'
+                       '                    sprintf(buf, "%d", '
+                       'ChampionshipPointsPerRank[ChampionshipCourseRank[course]]);\n')],
+ 'course local s32': [('    s32 left;\n\n    total = 0;\n', '    s32 left;\n    s32 course;\n\n    total = 0;\n'),
+                      ('                if (ChampionshipCourseRank[ChampionshipRaceCourse[i]] < 0 || '
+                       'ChampionshipRaceCourse[i] < 0) {\n',
+                       '                course = ChampionshipRaceCourse[i];\n'
+                       '                if (ChampionshipCourseRank[course] < 0 || course < 0) {\n'),
+                      ('                    total += '
+                       'ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]];\n'
+                       '                    sprintf(buf, "%d", '
+                       'ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]]);\n',
+                       '                    total += ChampionshipPointsPerRank[ChampionshipCourseRank[course]];\n'
+                       '                    sprintf(buf, "%d", '
+                       'ChampionshipPointsPerRank[ChampionshipCourseRank[course]]);\n')],
+ 'points local': [('    s32 left;\n\n    total = 0;\n', '    s32 left;\n    s32 points;\n\n    total = 0;\n'),
+                  ('                    total += '
+                   'ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]];\n'
+                   '                    sprintf(buf, "%d", '
+                   'ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]]);\n',
+                   '                    points = '
+                   'ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]];\n'
+                   '                    total += points;\n'
+                   '                    sprintf(buf, "%d", points);\n')],
+ 'points local s16': [('    s32 left;\n\n    total = 0;\n', '    s32 left;\n    s16 points;\n\n    total = 0;\n'),
+                      ('                    total += '
+                       'ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]];\n'
+                       '                    sprintf(buf, "%d", '
+                       'ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]]);\n',
+                       '                    points = '
+                       'ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]];\n'
+                       '                    total += points;\n'
+                       '                    sprintf(buf, "%d", points);\n')],
+ 'rank local': [('    s32 left;\n\n    total = 0;\n', '    s32 left;\n    s16 rank;\n\n    total = 0;\n'),
+                ('                if (ChampionshipCourseRank[ChampionshipRaceCourse[i]] < 0 || '
+                 'ChampionshipRaceCourse[i] < 0) {\n',
+                 '                rank = ChampionshipCourseRank[ChampionshipRaceCourse[i]];\n'
+                 '                if (rank < 0 || ChampionshipRaceCourse[i] < 0) {\n'),
+                ('                    total += '
+                 'ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]];\n'
+                 '                    sprintf(buf, "%d", '
+                 'ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]]);\n',
+                 '                    total += ChampionshipPointsPerRank[rank];\n'
+                 '                    sprintf(buf, "%d", ChampionshipPointsPerRank[rank]);\n')],
+ 'course+rank': [('    s32 left;\n\n    total = 0;\n',
+                  '    s32 left;\n    s16 course;\n    s16 rank;\n\n    total = 0;\n'),
+                 ('                if (ChampionshipCourseRank[ChampionshipRaceCourse[i]] < 0 || '
+                  'ChampionshipRaceCourse[i] < 0) {\n',
+                  '                course = ChampionshipRaceCourse[i];\n'
+                  '                rank = ChampionshipCourseRank[course];\n'
+                  '                if (rank < 0 || course < 0) {\n'),
+                 ('                    total += '
+                  'ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]];\n'
+                  '                    sprintf(buf, "%d", '
+                  'ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]]);\n',
+                  '                    total += ChampionshipPointsPerRank[rank];\n'
+                  '                    sprintf(buf, "%d", ChampionshipPointsPerRank[rank]);\n')],
+ 'diff/2 after F': [('    frameY = DayTableFirstFrameY[GameKind.difficulty];\n',
+                     '    frameY = DayTableFirstFrameY[GameKind.difficulty];\n'
+                     '    DEBUG_PRINT("%d\\n", GameKind.difficulty / 2);\n')],
+ 'diff/2 after W': [('    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n',
+                     '    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n'
+                     '    DEBUG_PRINT("%d\\n", GameKind.difficulty / 2);\n')],
+ 'frameY/2 after R': [('    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                       '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                       '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                       '        if (i < WeatherOrRaceIndex) {\n',
+                       '    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                       '    DEBUG_PRINT("%d\\n", frameY / 2);\n'
+                       '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                       '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                       '        if (i < WeatherOrRaceIndex) {\n')],
+ 'pointsX/2 after F': [('    frameY = DayTableFirstFrameY[GameKind.difficulty];\n',
+                        '    frameY = DayTableFirstFrameY[GameKind.difficulty];\n'
+                        '    DEBUG_PRINT("%d\\n", pointsX / 2);\n')],
+ 'pointsX/2 after W': [('    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n',
+                        '    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n'
+                        '    DEBUG_PRINT("%d\\n", pointsX / 2);\n')],
+ 'rowY/2 after R': [('    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                     '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                     '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                     '        if (i < WeatherOrRaceIndex) {\n',
+                     '    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                     '    DEBUG_PRINT("%d\\n", rowY / 2);\n'
+                     '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                     '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                     '        if (i < WeatherOrRaceIndex) {\n')],
+ 'srawi x after F': [('    frameY = DayTableFirstFrameY[GameKind.difficulty];\n',
+                      '    frameY = DayTableFirstFrameY[GameKind.difficulty];\n    DEBUG_PRINT("%d\\n", x >> 1);\n')],
+ 'srawi x after W': [('    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n',
+                      '    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n'
+                      '    DEBUG_PRINT("%d\\n", x >> 1);\n')],
+ 'total/2 after F': [('    frameY = DayTableFirstFrameY[GameKind.difficulty];\n',
+                      '    frameY = DayTableFirstFrameY[GameKind.difficulty];\n'
+                      '    DEBUG_PRINT("%d\\n", total / 2);\n')],
+ 'total/2 after W': [('    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n',
+                      '    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n'
+                      '    DEBUG_PRINT("%d\\n", total / 2);\n')],
+ 'wY/10 after F': [('    frameY = DayTableFirstFrameY[GameKind.difficulty];\n',
+                    '    frameY = DayTableFirstFrameY[GameKind.difficulty];\n'
+                    '    DEBUG_PRINT("%d\\n", weatherY / 10);\n')],
+ 'wY/10 after W': [('    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n',
+                    '    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n'
+                    '    DEBUG_PRINT("%d\\n", weatherY / 10);\n')],
+ 'wY/2 after F': [('    frameY = DayTableFirstFrameY[GameKind.difficulty];\n',
+                   '    frameY = DayTableFirstFrameY[GameKind.difficulty];\n'
+                   '    DEBUG_PRINT("%d\\n", weatherY / 2);\n')],
+ 'wY/2 after R': [('    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                   '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                   '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                   '        if (i < WeatherOrRaceIndex) {\n',
+                   '    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                   '    DEBUG_PRINT("%d\\n", weatherY / 2);\n'
+                   '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                   '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                   '        if (i < WeatherOrRaceIndex) {\n')],
+ 'wY/2 after W': [('    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n',
+                   '    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n'
+                   '    DEBUG_PRINT("%d\\n", weatherY / 2);\n')],
+ 'x/2 after F': [('    frameY = DayTableFirstFrameY[GameKind.difficulty];\n',
+                  '    frameY = DayTableFirstFrameY[GameKind.difficulty];\n    DEBUG_PRINT("%d\\n", x / 2);\n')],
+ 'x/2 after R': [('    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                  '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                  '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                  '        if (i < WeatherOrRaceIndex) {\n',
+                  '    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                  '    DEBUG_PRINT("%d\\n", x / 2);\n'
+                  '    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {\n'
+                  '        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);\n'
+                  '        if (i < WeatherOrRaceIndex) {\n')],
+ 'x/2 after W': [('    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n',
+                  '    weatherY = DayTableFirstWeatherY[GameKind.difficulty];\n    DEBUG_PRINT("%d\\n", x / 2);\n')]}
 
 TRIED = {'base order consts': "2026-12-04: 28/21 against the source's 28/21; seeded from an earlier agent's scratch file",
  'if after SetFont': "2026-12-04: 32/25 against the source's 28/21; seeded from an earlier agent's scratch file",
@@ -10911,4 +11052,28 @@ TRIED = {'base order consts': "2026-12-04: 28/21 against the source's 28/21; see
  'points inline ret s32 s32': "2026-12-07: 121/54 against the source's 28/21",
  'points inline ret s32 s16': "2026-12-07: 96/48 against the source's 28/21",
  'points inline ret s16 s32': "2026-12-07: 121/54 against the source's 28/21",
- 'points inline ret s16 s16': "2026-12-07: 96/48 against the source's 28/21"}
+ 'points inline ret s16 s16': "2026-12-07: 96/48 against the source's 28/21",
+ 'course local s16': "2026-12-17: 42/25 against the source's 28/21",
+ 'course local s32': "2026-12-17: 43/26 against the source's 28/21",
+ 'points local': "2026-12-17: 28/21 against the source's 28/21",
+ 'points local s16': "2026-12-17: 28/21 against the source's 28/21",
+ 'rank local': "2026-12-17: 28/21 against the source's 28/21",
+ 'course+rank': "2026-12-17: 28/21 against the source's 28/21",
+ 'diff/2 after F': "2026-12-17: 32/31 against the source's 28/21; fakematch",
+ 'diff/2 after W': "2026-12-17: 29/27 against the source's 28/21; fakematch",
+ 'frameY/2 after R': "2026-12-17: 37/31 against the source's 28/21; fakematch",
+ 'pointsX/2 after F': "2026-12-17: 28/21 against the source's 28/21; fakematch",
+ 'pointsX/2 after W': "2026-12-17: 28/21 against the source's 28/21; fakematch",
+ 'rowY/2 after R': "2026-12-17: 37/31 against the source's 28/21; fakematch",
+ 'srawi x after F': "2026-12-17: 28/21 against the source's 28/21; fakematch",
+ 'srawi x after W': "2026-12-17: 28/21 against the source's 28/21; fakematch",
+ 'total/2 after F': "2026-12-17: 28/21 against the source's 28/21; fakematch",
+ 'total/2 after W': "2026-12-17: 28/21 against the source's 28/21; fakematch",
+ 'wY/10 after F': "2026-12-17: 32/33 against the source's 28/21; fakematch",
+ 'wY/10 after W': "2026-12-17: 32/33 against the source's 28/21; fakematch",
+ 'wY/2 after F': "2026-12-17: 37/31 against the source's 28/21; fakematch",
+ 'wY/2 after R': "2026-12-17: 37/31 against the source's 28/21; fakematch",
+ 'wY/2 after W': "2026-12-17: 37/31 against the source's 28/21; fakematch",
+ 'x/2 after F': "2026-12-17: 29/27 against the source's 28/21; fakematch",
+ 'x/2 after R': "2026-12-17: 29/27 against the source's 28/21; fakematch",
+ 'x/2 after W': "2026-12-17: 29/27 against the source's 28/21; fakematch"}

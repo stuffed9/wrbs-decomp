@@ -5250,6 +5250,17 @@ void DrawChampionshipDayWeatherTable(void) {
 // the preheader as a parameter copy, as `total = 0;` there does.
 // 2026-12-17: every pair of the ledger's 144 entries that change the code, on today's source, finds nothing below
 // 16, and every 16 or 17 moves total's `li` from the top (`total = 0;` after SetFont or before the loop).
+// 2026-12-17, the rule: the first pass issues the address of the GameKind.difficulty load (the r14 addi) at cycle 2
+// because the GameKind chain (lis, addi, addi, lha, slwi, add, lha: 9 cycles) is the block's longest, and an urgent
+// node is never passed over; the original's picks before it need that chain to have slack. A diagnostic chain longer
+// than it in the preheader (`MenuFadeAlpha = (s32)(CharToCourseTransitionVal * 3.0f / 7.0f);` before the loop) gives
+// the original's registers for the address, the reloads of x and ChampionshipRaceCourse (35 masked: the added code,
+// the order around it and two lis constants swapped), here and in the fade-out. The original's block has the same
+// instructions as ours, so a chain longer than 9 must come from nodes deleted after the first pass, or the lha did
+// not read through the r14 addi there.
+// Ruled out: print_probe --arith (4050 dead divisions and shifts), dead `/ 2` reads between the Y loads, a
+// `GameKindInfo* kind` or `s16* difficulty` pointer, `course`, `rank` and `points` locals in the points code, x as
+// a memory-resident local (a one-element array, 40).
 // `step` gives the original's unused slot above x, as in the weather fade-ins (DrawStuntModeCourseSelectWeatherFadeIn).
 // DrawChampionshipDayWeatherTable while the course select fades in: the left column slides in and the
 // points fade in.
@@ -5414,6 +5425,7 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
 // same first-pass pick takes it to 9 masked, and `total = 0;` after SetFont (16) and `iconX = 118;` (no change) do
 // the same here.
 // 2026-12-17: its ledger replayed in pairs on today's source finds nothing but that `total = 0;` (16).
+// The same rule as the fade-in: its diagnostic longer chain before the loop gives the preheader's registers here too.
 // `u8 _[4]` stands for the unused 4-byte local above `waves`, as in DrawChampionshipDayWeatherTable.
 // `step = t; if (10 - step < 0)` matches too (t's slot, the two conversions), but DrawWeatherSelectorFadeOut,
 // with the same slide code, has no slot for t.
