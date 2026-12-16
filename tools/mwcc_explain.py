@@ -43,11 +43,17 @@ usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections |
                        [--no-solve] [--exhaustive]
                        [--edits K,...] [--anneal N] [--seed S] [--replay EDITS | --degree-search | --bands [N]]
        mwcc_explain.py <unit> <function> --diff [N] [--frame]
+       mwcc_explain.py <unit> <function> --against-version V --src FILE [any of the options above]
        mwcc_explain.py --build | --verify
   --diff [N]    the annotated diff, with N lines of context (default 2), registers, symbols and r1 offsets masked;
                 then the differing instructions counted by source line. A bare address in the original pairs with our
                 symbol at that address, and branches compare by where they go, not by label number
   --frame       with --diff, keep the r1 offsets (a wrong stack local passed to a call hides behind them)
+  --against-version V  compare with the function's copy in another build (GWRJ01, GWRP01, WR0925KUS) instead of
+                the US asm, compiling --src FILE: the function as that build had it, spliced into src/<unit>.c as
+                version_diff.py --against does (a file with an #include is a whole unit). Both sides are then
+                objdump text with version_diff.py's masks (offsets, branch targets, the sda21 base register), so
+                --diff loses symbols and offsets, and the frame is compared from the stwu words
   --ir N        0: no IR; 1 (default): IR optimizer messages and statement trees; 2: also the IR after every pass
   --section S   print the report sections whose title contains S (e.g. "REGISTER COLORING", "STATEMENTS", "FRAME")
   --sections    list the report's sections
@@ -297,6 +303,33 @@ def disasm(obj, fn):
     return read_function(s, fn)
 
 
+def against_source(unit, fn, src, cflags, path, version):
+    """(source path, cflags) for --against-version: FILE's function spliced into the unit, written under OUT
+    with the unit's file name (so the object keeps its name), and the unit's directories put first in the
+    include path, where -cwd source would look."""
+    import version_diff as vd
+    with open(src, encoding="utf-8") as f:
+        unit_text = f.read()
+    with open(path, encoding="utf-8") as f:
+        text = vd.splice(unit_text, f.read(), fn)
+    out = os.path.join(OUT, "against", version, os.path.basename(src))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    return out, f"-i {os.path.dirname(src) or '.'} -i src " + cflags
+
+
+def orig_and_ours(unit, fn, ours_obj, version):
+    """The original's lines of fn and ours, and (with a version) the two frame sizes from the stwu words.
+    Against another build both sides are version_diff.py's word_lines, so that they pair on the same text."""
+    if not version:
+        return read_function(os.path.join(BUILD, "asm", unit + ".s"), fn), disasm(ours_obj, fn), None
+    import version_diff as vd
+    words = vd.copy_of(fn, version)[1]
+    mine = vd.elf_function(ours_obj, fn) or []
+    return vd.word_lines(words), vd.word_lines(mine), tuple(int(s, 0) if s != "none" else 0 for s in (vd.stwu(words), vd.stwu(mine)))
+
+
 def frame_size(asm):
     for line in asm:
         m = re.match(r"stwu r1, -(0x[0-9a-f]+|\d+)\(r1\)", line)
@@ -406,10 +439,10 @@ def declarator_names(text):
     return names
 
 
-def source_blocks(unit, fn, named):
+def source_blocks(unit, fn, named, path=None):
     """Group the named locals (vreg, name), highest number first, by the block that declares them in src/<unit>.c.
     Returns a list of groups (lists of vregs) or None when the declarations can't be matched to the locals."""
-    path = os.path.join("src", unit + ".c")
+    path = path or os.path.join("src", unit + ".c")
     try:
         text = open(path, encoding="utf-8", errors="replace").read()
     except OSError:
@@ -1461,7 +1494,7 @@ def main():
             sys.exit(f"{EXE} not found: run `mwcc_explain.py --build` first")
         return verify()
     opts = {}
-    for name in ("--ir", "--section", "--edits", "--replay", "--anneal", "--seed"):
+    for name in ("--ir", "--section", "--edits", "--replay", "--anneal", "--seed", "--against-version", "--src"):
         if name in argv:
             i = argv.index(name)
             opts[name] = argv[i + 1]
@@ -1503,10 +1536,15 @@ def main():
             replay = mwcc_colouring.parse_edits(opts["--replay"])
         except ValueError as e:
             sys.exit(f"--replay: {e}")
+    version = opts.get("--against-version")
+    if bool(version) != ("--src" in opts):
+        sys.exit("--against-version and --src go together")
     ensure_compiler()
 
     rule, src, cflags = ninja_statement(unit)
-    report = os.path.abspath(os.path.join(OUT, f"{unit}.{fn}.txt"))
+    if version:
+        src, cflags = against_source(unit, fn, src, cflags, opts["--src"], version)
+    report = os.path.abspath(os.path.join(OUT, f"{unit}.{fn}" + (f".{version}" if version else "") + ".txt"))
     os.makedirs(OUT, exist_ok=True)
     if os.path.exists(report):
         os.remove(report)
@@ -1542,8 +1580,8 @@ def main():
         for title, body in sections:
             if title.startswith(("BLOCKS", "BLOCK MERGES")):
                 print(f"=== {title} ===\n{body.rstrip()}\n")
-        orig = read_function(os.path.join(BUILD, "asm", unit + ".s"), fn)
-        lines = differing_lines(report, fn, disasm(ours_obj, fn), orig) if orig else None
+        orig, ours, _ = orig_and_ours(unit, fn, ours_obj, version)
+        lines = differing_lines(report, fn, ours, orig) if orig else None
         if lines:
             print("source lines where our code differs from the original's: "
                   + ", ".join(str(n) for n in sorted(lines)))
@@ -1552,8 +1590,9 @@ def main():
         return 0
 
     print(f"{fn} ({unit}): full report {os.path.relpath(report)}")
-    ours = disasm(ours_obj, fn)
-    orig = read_function(os.path.join(BUILD, "asm", unit + ".s"), fn)
+    orig, ours, frames = orig_and_ours(unit, fn, ours_obj, version)
+    if version:
+        print(f"(against the {version} copy, both sides as objdump text with version_diff.py's masks)")
     if not orig:
         sys.exit(f"{fn} not found in the original asm")
     ours_i = [l for l in ours if not re.match(r"L\d+:", l)]
@@ -1706,7 +1745,7 @@ def main():
             continue
         if "--no-solve" not in flags:
             verdict = solve_declarations(cls_name, cls, gs, named, target, structure,
-                                         "--exhaustive" in flags, source_blocks(unit, fn, named))
+                                         "--exhaustive" in flags, source_blocks(unit, fn, named, src))
             if verdict == "none":
                 solve_force(cls_name, gs[-1], target)
                 solve_creation_order(cls_name, cls, gs, target, numbers, defs, def_lines)
@@ -1734,8 +1773,7 @@ def main():
 
     frame = [b for t, b in sections if t == "FRAME"]
     if frame:
-        size_o = frame_size(orig_i)
-        size_u = frame_size(ours_i)
+        size_o, size_u = frames or (frame_size(orig_i), frame_size(ours_i))
         print(f"\nframe: ours 0x{size_u:X}, original 0x{size_o:X}" + ("" if size_o == size_u else
                                                                       f" ({size_u - size_o:+d})"))
         print("\n".join(frame[-1].strip("\n").splitlines()))

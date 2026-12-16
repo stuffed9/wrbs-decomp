@@ -37,6 +37,8 @@ usage: mwcc_whatif.py <unit> <function> [options]
   --show F,...    compile with these reversals and print the diff against the original, like func_diff.py
   --top N         how many reversals to list (default 15)
   -j N            parallel compiles (default: the number of CPUs)
+  --against-version V --src FILE
+                  against the function's copy in another build, compiling FILE (see mwcc_explain.py)
 Run from wrbs-decomp. Numbers are per kind, in the order the compiler decides; a reversal can renumber the decisions
 after it, so with --with, take the numbers from that run's own list (--list --with ...).
 """
@@ -67,10 +69,15 @@ def line_of(text):
 
 
 class Unit:
-    def __init__(self, unit, fn):
-        self.unit, self.fn = unit, fn
+    def __init__(self, unit, fn, version=None, src=None):
+        self.unit, self.fn, self.version = unit, fn, version
         self.rule, self.src, self.cflags = mx.ninja_statement(unit)
-        self.orig = read_function(os.path.join(BUILD, "asm", unit + ".s"), fn)
+        if version:
+            import version_diff as vd
+            self.src, self.cflags = mx.against_source(unit, fn, self.src, self.cflags, src, version)
+            self.orig = vd.word_lines(vd.copy_of(fn, version)[1])
+        else:
+            self.orig = read_function(os.path.join(BUILD, "asm", unit + ".s"), fn)
         if not self.orig:
             sys.exit(f"{fn} not found in the original asm of {unit}")
         self.orig_sym = mask_symbols(self.orig)
@@ -96,12 +103,27 @@ class Unit:
         obj = os.path.join(d, os.path.splitext(os.path.basename(self.src))[0] + ".o")
         if r.returncode or not os.path.exists(obj):
             return None, [], (r.stdout + r.stderr).strip()[-400:] or f"compiler exit code {r.returncode}"
+        if self.version:
+            import version_diff as vd
+            words = vd.elf_function(obj, self.fn)
+            asm = vd.word_lines(words) if words else []
+        else:
+            asm = self.dtk_function(d, obj)
+            if isinstance(asm, str):
+                return None, [], asm
+        return self.read_log(tag, log, log_path, asm)
+
+    def dtk_function(self, d, obj):
+        """Our lines of the function, or an error text."""
         s = os.path.join(d, "ours.s")
         r = subprocess.run([os.path.abspath(os.path.join("build", "tools", "dtk.exe")), "elf", "disasm", obj, s],
                            capture_output=True, text=True)
         if r.returncode:
-            return None, [], f"dtk failed: {r.stdout}{r.stderr}"
-        asm = read_function(s, self.fn)
+            return f"dtk failed: {r.stdout}{r.stderr}"
+        return read_function(s, self.fn)
+
+    def read_log(self, tag, log, log_path, asm):
+        """(asm, decisions, ""), keeping the compile's notes (why each decision went its way, near misses)."""
         decisions = []
         why, near = {}, {}
         if log and os.path.exists(log_path):
@@ -282,7 +304,7 @@ def show(u, flips):
 def main():
     argv = sys.argv[1:]
     opts = {}
-    for name in ("--kinds", "--with", "--show", "--top", "-j"):
+    for name in ("--kinds", "--with", "--show", "--top", "-j", "--against-version", "--src"):
         if name in argv:
             i = argv.index(name)
             opts[name] = argv[i + 1]
@@ -292,7 +314,9 @@ def main():
     if len(argv) != 2 or not flags <= {"--list", "--alts", "--greedy", "--near"}:
         sys.exit(__doc__)
     mx.ensure_compiler()
-    u = Unit(*argv)
+    if bool(opts.get("--against-version")) != ("--src" in opts):
+        sys.exit("--against-version and --src go together")
+    u = Unit(*argv, opts.get("--against-version"), opts.get("--src"))
     base = parse_flips(opts.get("--with"))
     kinds = set(parse_flips(opts.get("--kinds")) or KINDS)
     if kinds - set(KINDS):
