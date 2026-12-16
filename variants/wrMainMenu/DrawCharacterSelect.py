@@ -312,7 +312,67 @@ VARIANTS = {'pad first': [('void DrawCharacterSelect(void) {\n    s32 fadeAlpha;
  'arrow_desc_idx': [('    CurrentMenuSpritePtr->descriptor = 13;\n', '    CurrentMenuSpritePtr[0].descriptor = 13;\n')],
  'desc_s32_local': [('    u32 color = 0xFFC800FF;\n', '    u32 color = 0xFFC800FF;\n    s32 descriptor = 13;\n'),
                     ('    CurrentMenuSpritePtr->descriptor = 13;\n',
-                     '    CurrentMenuSpritePtr->descriptor = descriptor;\n')]}
+                     '    CurrentMenuSpritePtr->descriptor = descriptor;\n')],
+ 'step half tern pad8': [('        if (SmthTopSpeedPoints[i] < CharacterStatBarValues[JetSkis[0].character][i]) {\n'
+                          '            step = 1;\n'
+                          '        } else if (SmthTopSpeedPoints[i] > CharacterStatBarValues[JetSkis[0].character][i]) '
+                          '{\n'
+                          '            step = -1;\n'
+                          '        } else {\n'
+                          '            step = 0;\n'
+                          '        }\n',
+                          '        if (SmthTopSpeedPoints[i] < CharacterStatBarValues[JetSkis[0].character][i]) {\n'
+                          '            step = 1;\n'
+                          '        } else {\n'
+                          '            step = SmthTopSpeedPoints[i] > CharacterStatBarValues[JetSkis[0].character][i] '
+                          '? -1 : 0;\n'
+                          '        }\n'),
+                         ('    PAD_STACK(8);\n'
+                          '\n'
+                          '    if (MenuMovieState != 0 && MenuMovieState != 9) {\n'
+                          '        u8 alpha',
+                          '    PAD_STACK(8);\n'
+                          '\n'
+                          '    if (MenuMovieState != 0 && MenuMovieState != 9) {\n'
+                          '        u8 alpha')],
+ 'step tern pad4': [('        if (SmthTopSpeedPoints[i] < CharacterStatBarValues[JetSkis[0].character][i]) {\n'
+                     '            step = 1;\n'
+                     '        } else if (SmthTopSpeedPoints[i] > CharacterStatBarValues[JetSkis[0].character][i]) {\n'
+                     '            step = -1;\n'
+                     '        } else {\n'
+                     '            step = 0;\n'
+                     '        }\n',
+                     '        step = SmthTopSpeedPoints[i] < CharacterStatBarValues[JetSkis[0].character][i] ? 1 : '
+                     'SmthTopSpeedPoints[i] > CharacterStatBarValues[JetSkis[0].character][i] ? -1 : 0;\n'),
+                    ('    PAD_STACK(8);\n\n    if (MenuMovieState != 0 && MenuMovieState != 9) {\n        u8 alpha',
+                     '    PAD_STACK(4);\n\n    if (MenuMovieState != 0 && MenuMovieState != 9) {\n        u8 alpha')],
+ 'blk pad8': [('    Setup2DRenderState();\n    DrawCharacterSelectArrow();\n}\n',
+               '    Setup2DRenderState();\n'
+               '    {\n'
+               '        u32 color = 0xFFC800FF;\n'
+               '\n'
+               '        CurrentMenuSpritePtr->descriptor = 13;\n'
+               '        CurrentMenuSpritePtr->color1 = color;\n'
+               '        CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+               '        DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);\n'
+               '        CurrentMenuSpritePtr->alpha = 255;\n'
+               '    }\n'
+               '}\n'),
+              ('    PAD_STACK(8);\n\n    if (MenuMovieState', '    PAD_STACK(8);\n\n    if (MenuMovieState')],
+ 'blk color first pad8': [('    Setup2DRenderState();\n    DrawCharacterSelectArrow();\n}\n',
+                           '    Setup2DRenderState();\n'
+                           '    {\n'
+                           '        u32 color = 0xFFC800FF;\n'
+                           '\n'
+                           '        CurrentMenuSpritePtr->color1 = color;\n'
+                           '        CurrentMenuSpritePtr->descriptor = 13;\n'
+                           '        CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;\n'
+                           '        DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);\n'
+                           '        CurrentMenuSpritePtr->alpha = 255;\n'
+                           '    }\n'
+                           '}\n'),
+                          ('    PAD_STACK(8);\n\n    if (MenuMovieState',
+                           '    PAD_STACK(8);\n\n    if (MenuMovieState')]}
 
 TRIED = {'pad first': "2026-12-04: 6/4 against the source's 6/4; seeded from an earlier agent's scratch file",
  'block pad': "2026-12-04: 6/4 against the source's 6/4; seeded from an earlier agent's scratch file",
@@ -346,4 +406,8 @@ TRIED = {'pad first': "2026-12-04: 6/4 against the source's 6/4; seeded from an 
  'assign_later': "2026-12-17: 2/0 against the source's 2/0",
  'assign_after_desc': "2026-12-17: 2/0 against the source's 2/0",
  'arrow_desc_idx': "2026-12-17: 2/0 against the source's 2/0",
- 'desc_s32_local': "2026-12-17: 6/4 against the source's 2/0"}
+ 'desc_s32_local': "2026-12-17: 6/4 against the source's 2/0",
+ 'step half tern pad8': "2026-12-17: 15/11 against the source's 2/0",
+ 'step tern pad4': "2026-12-17: 2/0 against the source's 2/0",
+ 'blk pad8': "2026-12-17: 6/4 against the source's 2/0",
+ 'blk color first pad8': "2026-12-17: 10/11 against the source's 2/0"}

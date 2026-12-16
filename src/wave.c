@@ -2675,6 +2675,8 @@ static inline void CopyTexel(u8* dst, s32 width, s32 x, s32 y, u8* src) {
 // Also the same or worse: locals for i / 32, i % 32, x or width / 8, size > i, ++i, a u8 local for tmp[i], a void*
 // tmp, u16 or u32 width or size, (s32)size as the bound, data fetched before width, the row term distributed, a src
 // pointer walked with *src++, a dst pointer advanced in the helper, and dead prints of the texel x and y.
+// 2026-12-17 (sweep): locals declared inside the loop body (tile, pix, width / 8, x and y, a src pointer), so
+// that the IR's loop-invariant pass leaves them to the backend: 354 to 359, or 310 with 239 masked (x, y).
 void WaveLinearizeTexData(GXTexObj* texObj) {
     s32 width;
     u8* tmp;

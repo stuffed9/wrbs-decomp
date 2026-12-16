@@ -2316,7 +2316,52 @@ VARIANTS = {'swap prev cur': [('        GetCubicBezier(CurrentShots[PlayerWindow
                                               ('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
                                                '&cur, s);\n',
                                                '        GetCubicBezierW(CurrentShots[PlayerWindowToRender].ctrlPoints, '
-                                               '&cur, s);\n')]}
+                                               '&cur, s);\n')],
+ 'BezierU(t, u) for cur passed 1.0f - s, grouped products': [('void UpdateCameraMode13(void) {\n',
+                                                              'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) '
+                                                              '{\n'
+                                                              '    f32 b0 = u * u * u;\n'
+                                                              '    f32 b1 = 3.0f * t * (u * u);\n'
+                                                              '    f32 b2 = 3.0f * t * (t * u);\n'
+                                                              '    f32 b3 = t * t * t;\n'
+                                                              '\n'
+                                                              '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * '
+                                                              'ctrl[2].x + b3 * ctrl[3].x;\n'
+                                                              '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * '
+                                                              'ctrl[2].y + b3 * ctrl[3].y;\n'
+                                                              '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * '
+                                                              'ctrl[2].z + b3 * ctrl[3].z;\n'
+                                                              '}\n'
+                                                              '\n'
+                                                              'void UpdateCameraMode13(void) {\n'),
+                                                             ('        '
+                                                              'GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                                              '&cur, s);\n',
+                                                              '        '
+                                                              'BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                                              '&cur, s, 1.0f - s);\n')],
+ 'BezierU(t, u) for cur passed 1.0f - s, plain products': [('void UpdateCameraMode13(void) {\n',
+                                                            'static void BezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {\n'
+                                                            '    f32 b0 = u * u * u;\n'
+                                                            '    f32 b1 = 3.0f * t * u * u;\n'
+                                                            '    f32 b2 = 3.0f * t * t * u;\n'
+                                                            '    f32 b3 = t * t * t;\n'
+                                                            '\n'
+                                                            '    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * '
+                                                            'ctrl[2].x + b3 * ctrl[3].x;\n'
+                                                            '    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * '
+                                                            'ctrl[2].y + b3 * ctrl[3].y;\n'
+                                                            '    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * '
+                                                            'ctrl[2].z + b3 * ctrl[3].z;\n'
+                                                            '}\n'
+                                                            '\n'
+                                                            'void UpdateCameraMode13(void) {\n'),
+                                                           ('        '
+                                                            'GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                                            '&cur, s);\n',
+                                                            '        '
+                                                            'BezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                                                            '&cur, s, 1.0f - s);\n')]}
 
 TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seeded from an earlier agent's scratch file",
  'cur CosSmoothstep(t)': "2026-12-04: 231/138 against the source's 183/44; seeded from an earlier agent's scratch file",
@@ -2516,4 +2561,6 @@ TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seede
                                          "pass 1 merges nothing although cur's trees then equal pos's",
  'OneMinus inline at b0.3 and b1.1 for cur': "2026-12-17: 54/30 against the source's 183/44; 2026-12-17: single-use "
                                              "inline return at the two positions: the original's CSE, but frame +8 and "
-                                             "b0's operands swapped (the ETYPCON wrapper costs more than u); fakematch"}
+                                             "b0's operands swapped (the ETYPCON wrapper costs more than u); fakematch",
+ 'BezierU(t, u) for cur passed 1.0f - s, grouped products': "2026-12-17: 72/24 against the source's 183/44",
+ 'BezierU(t, u) for cur passed 1.0f - s, plain products': "2026-12-17: 183/44 against the source's 183/44"}

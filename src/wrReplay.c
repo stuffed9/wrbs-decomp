@@ -1557,6 +1557,9 @@ void UpdateCameraMode12(void) {
 // share is from pass 0. So one evaluation reads two things for 1 - s inside b0's own statement, an expression in
 // u*u and a cheap variable (u or a local) outside it: a single-use temp there (an inline returning 1 - t) gives the
 // original's CSE, but its float ETYPCON costs more than u, which swaps b0's operands, and adds 8 bytes (54).
+// 2026-12-17 (sweep): a (t, u) Bezier helper for cur passed the expression `1.0f - s`, which an inline substitutes
+// with no temp: 183 with plain products, 72/24 at best over 96 groupings of its weights (b1 `3 * t * (u * u)`, b2
+// `3 * t * (t * u)`), worse than the hand-written cur's 17/5.
 void UpdateCameraMode13(void) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Mtx rot;

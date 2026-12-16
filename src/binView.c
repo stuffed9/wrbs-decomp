@@ -532,6 +532,9 @@ void SetMaterialRenderState(s32 idx) {
 // the `extrwi` or the `cmpwi`), or a cr0 writer before the test's `cmpwi`. Stripped-assert style dead compares of
 // numLayers or env (`(void)(numLayers <= 8)`) were 13 to 105. `static inline BOOL TevKeyHasEnvMap(void)` on
 // CurTevKey without PAD_STACK also keeps code and frame, like `HasEnvMap(key)`.
+// 2026-12-17 (sweep): `env` as a ternary (`? TRUE : FALSE`, `? 1 : 0`) with PAD_STACK(8), (4) or none is 186;
+// `key` as a ternary of the two kinds is 18 (23 without PAD_STACK; PAD_STACK(4) gives the same frame as 8);
+// numLayers set inside the `key & 0x80` branch is 18. Ledger pairs: still 2.
 void SetMaterialTevStages(s32 idx, s32 time) {
     Material* mat;
     s32 key;

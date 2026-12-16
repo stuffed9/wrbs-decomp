@@ -252,7 +252,47 @@ VARIANTS = {'x_local': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[po
                      'void DrawMultiplayerCharSelectPickPanel(s32 port) {\n'),
                     ('    CurrentMenuSpritePtr->descriptor = 25;\n'
                      '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
-                     '    DrawPanelSprite(labelX[port], labelY[port], 25);\n')]}
+                     '    DrawPanelSprite(labelX[port], labelY[port], 25);\n')],
+ 'stmt then block': [('    s32 portraitX[4] = { 10, 320, 10, 320 };\n',
+                      '\n'
+                      '    CurrentMenuSpritePtr->descriptor = '
+                      'MultiplayerCharNameDescriptors[JetSkis[port].character];\n'
+                      '    {\n'
+                      '    s32 portraitX[4] = { 10, 320, 10, 320 };\n'),
+                     ('    s32 cursorY[4] = { 154, 154, 337, 337 };\n'
+                      '\n'
+                      '    CurrentMenuSpritePtr->descriptor = '
+                      'MultiplayerCharNameDescriptors[JetSkis[port].character];\n',
+                      '    s32 cursorY[4] = { 154, 154, 337, 337 };\n\n'),
+                     ('                DrawSpriteUntinted(CurrentMenuSpritePtr, x, barYBottom[i]);\n'
+                      '            }\n'
+                      '        }\n'
+                      '    }\n'
+                      '}\n',
+                      '                DrawSpriteUntinted(CurrentMenuSpritePtr, x, barYBottom[i]);\n'
+                      '            }\n'
+                      '        }\n'
+                      '    }\n'
+                      '    }\n'
+                      '}\n')],
+ 'label block': [('    s32 labelX[4] = { 189, 499, 189, 499 };\n    s32 labelY[4] = { 97, 97, 280, 280 };\n', ''),
+                 ('    CurrentMenuSpritePtr->descriptor = 25;\n'
+                  '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                  '    {\n'
+                  '        s32 labelX[4] = { 189, 499, 189, 499 };\n'
+                  '        s32 labelY[4] = { 97, 97, 280, 280 };\n'
+                  '\n'
+                  '        CurrentMenuSpritePtr->descriptor = 25;\n'
+                  '        DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n'
+                  '    }\n')],
+ 'label y first loop-ish': [('    CurrentMenuSpritePtr->descriptor = 25;\n'
+                             '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                             '    {\n'
+                             '        s32 y = labelY[port];\n'
+                             '\n'
+                             '        CurrentMenuSpritePtr->descriptor = 25;\n'
+                             '        DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], y);\n'
+                             '    }\n')]}
 
 TRIED = {'x_local': "2026-12-08: 15/0 against the source's 4/0",
  'x_local_before_desc': "2026-12-08: 35/8 against the source's 4/0",
@@ -302,4 +342,7 @@ TRIED = {'x_local': "2026-12-08: 15/0 against the source's 4/0",
  'inl_xy_spr': "2026-12-17: 6/8 against the source's 4/0",
  'inl_x_only': "2026-12-17: 12/10 against the source's 4/0",
  'inl_y_only': "2026-12-17: 25/6 against the source's 4/0",
- 'inl_desc_after': "2026-12-17: 26/13 against the source's 4/0"}
+ 'inl_desc_after': "2026-12-17: 26/13 against the source's 4/0",
+ 'stmt then block': "2026-12-17: 199/20 against the source's 4/0",
+ 'label block': "2026-12-17: 127/85 against the source's 4/0",
+ 'label y first loop-ish': "2026-12-17: 24/6 against the source's 4/0"}

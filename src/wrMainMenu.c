@@ -2511,6 +2511,9 @@ static void DrawCharacterSelectArrow(void) {
 // (22, through the second load of CurrentMenuSpritePtr to the color store) beats the color's addi (19) two cycles
 // later; for the 13 to be live at the addi, the lis must issue first or the sth later. mwcc_whatif's scheduler
 // alternatives (`--kinds sched --alts`) find no single pick that helps.
+// 2026-12-17 (sweep): `step` as a nested ternary explains 4 of PAD_STACK(8)'s bytes (PAD_STACK(4), same code,
+// 2), but the three sibling screens with the same stat bar loop match only with the if/else (24 to 30 with the
+// ternary), so not kept. The arrow written inline in a bare block after Setup2DRenderState: 6 at best.
 void DrawCharacterSelect(void) {
     s32 fadeAlpha;
     s32 i;
@@ -3734,6 +3737,8 @@ void MultiplayerCharacterSelectUpdate(void) {
 // x's slot first, but issues y's load first too (7). Pointer locals to the arrays or elements, alone (4 to 7) or
 // with that inline (44), an inline taking (x, ys, port) (4), (s32 x, f32 y) (12) or (f32 x, s32 y) (25) don't help;
 // arguments are only evaluated out of order for a 64-bit or float-to-unsigned conversion (`hascall` in TOC.c).
+// 2026-12-17 (sweep): the first statement before a block holding the arrays (199), labelX/labelY declared in a
+// block around their call (127), `s32 y = labelY[port];` in a block before the call (24); ledger pairs: still 4.
 // The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
 // to the character's values, and the blinking cursor.
 void DrawMultiplayerCharSelectPickPanel(s32 port) {

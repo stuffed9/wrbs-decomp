@@ -406,7 +406,32 @@ VARIANTS = {'inline_helper': [('void SetMaterialTevStages(s32 idx, s32 time) {\n
                                  '    env = (key & 0x100000) != 0;\n    (void)(key < 0x1000000);\n')],
  'void nl <= 8 before': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
                           '    (void)(MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header) <= 8);\n'
-                          '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n')]}
+                          '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n')],
+ 'env tern TF pad4': [('    env = (key & 0x100000) != 0;\n', '    env = (key & 0x100000) ? TRUE : FALSE;\n'),
+                      ('    PAD_STACK(8);\n', '    PAD_STACK(4);\n')],
+ 'key tern pad4': [('    if (MATERIAL_KIND(mat->header) == 0) {\n'
+                    '        key = mat->flags & 0xF000FF;\n'
+                    '    } else if (MATERIAL_KIND(mat->header) == 1) {\n'
+                    '        key = ((AnimatedMaterial*)mat)->flags & 0xF000FF;\n'
+                    '    }\n',
+                    '    key = MATERIAL_KIND(mat->header) == 0 ? mat->flags & 0xF000FF : '
+                    '((AnimatedMaterial*)mat)->flags & 0xF000FF;\n'),
+                   ('    PAD_STACK(8);\n', '    PAD_STACK(4);\n')],
+ 'numLayers in if pad4': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                           '\n'
+                           '    if (key & 0x80) {\n',
+                           '\n'
+                           '    if (key & 0x80) {\n'
+                           '        numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'),
+                          ('    PAD_STACK(8);\n', '    PAD_STACK(4);\n')],
+ 'key tern nopad': [('    if (MATERIAL_KIND(mat->header) == 0) {\n'
+                     '        key = mat->flags & 0xF000FF;\n'
+                     '    } else if (MATERIAL_KIND(mat->header) == 1) {\n'
+                     '        key = ((AnimatedMaterial*)mat)->flags & 0xF000FF;\n'
+                     '    }\n',
+                     '    key = MATERIAL_KIND(mat->header) == 0 ? mat->flags & 0xF000FF : '
+                     '((AnimatedMaterial*)mat)->flags & 0xF000FF;\n'),
+                    ('    PAD_STACK(8);\n', '')]}
 
 TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
  'inline_helper_u32': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -507,4 +532,8 @@ TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded fro
  'void env after env': "2026-12-17: 13/8 against the source's 2/0; dead compares, as stripped asserts; fakematch",
  'void key < 0x100 after env': "2026-12-17: 104/4 against the source's 2/0; dead compares, as stripped asserts; "
                                'fakematch',
- 'void nl <= 8 before': "2026-12-17: 105/5 against the source's 2/0; dead compares, as stripped asserts; fakematch"}
+ 'void nl <= 8 before': "2026-12-17: 105/5 against the source's 2/0; dead compares, as stripped asserts; fakematch",
+ 'env tern TF pad4': "2026-12-17: 186/11 against the source's 2/0",
+ 'key tern pad4': "2026-12-17: 18/8 against the source's 2/0",
+ 'numLayers in if pad4': "2026-12-17: 18/10 against the source's 2/0",
+ 'key tern nopad': "2026-12-17: 23/13 against the source's 2/0"}

@@ -1749,7 +1749,94 @@ VARIANTS = {'deref_tmp': [('= tmp[i];', '= *(tmp + i);')],
                   '32) / (width / 8)) * 4,\n'
                   '                  tmp + i);',
                   '        *TexelAddr(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / '
-                  '32) / (width / 8)) * 4) = tmp[i];')]}
+                  '32) / (width / 8)) * 4) = tmp[i];')],
+ 'tiles in loop': [('    for (i = 0; i < size; i++) {\n'
+                    '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / '
+                    '32) / (width / 8)) * 4,\n'
+                    '                  tmp + i);\n'
+                    '    }\n',
+                    '    for (i = 0; i < size; i++) {\n'
+                    '        s32 tiles = width / 8;\n'
+                    '\n'
+                    '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % tiles) * 8, (i % 32) / 8 + ((i / 32) / '
+                    'tiles) * 4,\n'
+                    '                  tmp + i);\n'
+                    '    }\n')],
+ 'tile pix in loop': [('    for (i = 0; i < size; i++) {\n'
+                       '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i '
+                       '/ 32) / (width / 8)) * 4,\n'
+                       '                  tmp + i);\n'
+                       '    }\n',
+                       '    for (i = 0; i < size; i++) {\n'
+                       '        s32 tile = i / 32;\n'
+                       '        s32 pix = i % 32;\n'
+                       '\n'
+                       '        CopyTexel(data, width, pix % 8 + (tile % (width / 8)) * 8, pix / 8 + (tile / (width / '
+                       '8)) * 4,\n'
+                       '                  tmp + i);\n'
+                       '    }\n')],
+ 'tile in loop': [('    for (i = 0; i < size; i++) {\n'
+                   '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / '
+                   '32) / (width / 8)) * 4,\n'
+                   '                  tmp + i);\n'
+                   '    }\n',
+                   '    for (i = 0; i < size; i++) {\n'
+                   '        s32 tile = i / 32;\n'
+                   '\n'
+                   '        CopyTexel(data, width, (i % 32) % 8 + (tile % (width / 8)) * 8, (i % 32) / 8 + (tile / '
+                   '(width / 8)) * 4,\n'
+                   '                  tmp + i);\n'
+                   '    }\n')],
+ 'pix in loop': [('    for (i = 0; i < size; i++) {\n'
+                  '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / '
+                  '32) / (width / 8)) * 4,\n'
+                  '                  tmp + i);\n'
+                  '    }\n',
+                  '    for (i = 0; i < size; i++) {\n'
+                  '        s32 pix = i % 32;\n'
+                  '\n'
+                  '        CopyTexel(data, width, pix % 8 + ((i / 32) % (width / 8)) * 8, pix / 8 + ((i / 32) / (width '
+                  '/ 8)) * 4,\n'
+                  '                  tmp + i);\n'
+                  '    }\n')],
+ 'tile pix tiles in loop': [('    for (i = 0; i < size; i++) {\n'
+                             '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 '
+                             '+ ((i / 32) / (width / 8)) * 4,\n'
+                             '                  tmp + i);\n'
+                             '    }\n',
+                             '    for (i = 0; i < size; i++) {\n'
+                             '        s32 tiles = width / 8;\n'
+                             '        s32 tile = i / 32;\n'
+                             '        s32 pix = i % 32;\n'
+                             '\n'
+                             '        CopyTexel(data, width, pix % 8 + (tile % tiles) * 8, pix / 8 + (tile / tiles) * '
+                             '4,\n'
+                             '                  tmp + i);\n'
+                             '    }\n')],
+ 'x y in loop': [('    for (i = 0; i < size; i++) {\n'
+                  '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / '
+                  '32) / (width / 8)) * 4,\n'
+                  '                  tmp + i);\n'
+                  '    }\n',
+                  '    for (i = 0; i < size; i++) {\n'
+                  '        s32 x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+                  '        s32 y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                  '\n'
+                  '        CopyTexel(data, width, x, y,\n'
+                  '                  tmp + i);\n'
+                  '    }\n')],
+ 'src in loop': [('    for (i = 0; i < size; i++) {\n'
+                  '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / '
+                  '32) / (width / 8)) * 4,\n'
+                  '                  tmp + i);\n'
+                  '    }\n',
+                  '    for (i = 0; i < size; i++) {\n'
+                  '        u8* src = tmp + i;\n'
+                  '\n'
+                  '        CopyTexel(data, width, (i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / '
+                  '32) / (width / 8)) * 4,\n'
+                  '                  src);\n'
+                  '    }\n')]}
 
 TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
  'size_gt_i': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
@@ -2016,4 +2103,11 @@ TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from
  'struct_texel': "2026-12-17: 342/14 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
                  'CopyTexel source',
  'addr_helper': "2026-12-17: 313/328 against the source's 354/4; 2026-12-17: helper and row-local spellings on the "
-                'CopyTexel source'}
+                'CopyTexel source',
+ 'tiles in loop': "2026-12-17: 359/9 against the source's 354/4",
+ 'tile pix in loop': "2026-12-17: 354/4 against the source's 354/4",
+ 'tile in loop': "2026-12-17: 355/4 against the source's 354/4",
+ 'pix in loop': "2026-12-17: 358/52 against the source's 354/4",
+ 'tile pix tiles in loop': "2026-12-17: 359/9 against the source's 354/4",
+ 'x y in loop': "2026-12-17: 310/239 against the source's 354/4",
+ 'src in loop': "2026-12-17: 359/9 against the source's 354/4"}
