@@ -91,7 +91,7 @@ typedef struct MaterialLayer {
 } MaterialLayer;
 
 #define MATERIAL_KIND(header) ((header) & 3)
-#define MATERIAL_NUM_LAYERS(header) (((header) >> 4) & 0xF)
+#define MATERIAL_NUM_LAYERS(header) (((header) & 0xF0) >> 4)
 
 // Material kind 0
 typedef struct Material {
