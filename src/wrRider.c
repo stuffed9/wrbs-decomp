@@ -18,6 +18,7 @@
 #include <wr/wrRiderJointModes.h>
 #include <wr/wrRiderPose.h>
 #include <wr/wrRiderStuntPose.h>
+#include <version.h>
 
 // The rider's joints: the springs and links between them, the pose sampled for the current animation,
 // and the per-frame update that blends the pose and solves the joints against the jetski.
@@ -226,7 +227,11 @@ s32 SampleAnimToPoseSlot(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame
         if (jetSki->dolphinMode == 0) {
             SampleAnimFrameToPoseSlot(playerId, slot, ANIM_JANKY, 9);
         } else {
+#if VERSION >= VERSION_USA
             BuildRegularPoseDolphinMode(playerId, slot);
+#else
+            SampleAnimFrameToPoseSlot(playerId, slot, ANIM_JANKY, 8);
+#endif
         }
         return 0;
     case ANIM_BACKWARDS:
@@ -476,7 +481,11 @@ void UpdateRiderJointSpringsMaybe(s32 playerId) {
             joint->pos = joint->targetPos;
             break;
         case 1:
+#if VERSION >= VERSION_USA
             if (jetSki->anim == ANIM_REGULAR && jetSki->dolphinMode == 0) {
+#else
+            if (jetSki->anim == ANIM_REGULAR) {
+#endif
                 joint->pos = joint->targetPos;
                 break;
             }
@@ -502,7 +511,11 @@ void UpdateRiderJointSpringsMaybe(s32 playerId) {
                 jetSki->anim != ANIM_STANDING) {
                 k *= 0.7f;
             }
+#if VERSION >= VERSION_USA
             if (jetSki->anim == ANIM_BACKWARDS || jetSki->anim == ANIM_FLIP_SUB || jetSki->dolphinMode == 1) {
+#else
+            if (jetSki->anim == ANIM_BACKWARDS || jetSki->anim == ANIM_FLIP_SUB) {
+#endif
                 k *= 0.7f;
                 if (joint == &jetSki->riderJoints[JOINT_SPINE]) {
                     k *= 0.4f;
@@ -862,7 +875,11 @@ void TriggerRivalBumpDodgeMaybe(s32 playerId) {
     PAD_STACK(8);
 
     if ((GameKind_80690fe6 != 0 && GameKind_80690fe6 != 3) || jetSki->impactMagWithOtherJetSki < 0.1f * jetSki->crashThresholdOtherJetSki ||
+#if VERSION >= VERSION_USA
         jetSki->impactMagWithOtherJetSki > 1.5f * jetSki->crashThresholdOtherJetSki || jetSki->curSpeed < KMH_TO_UNITS(60.0f) || jetSki->dolphinMode ||
+#else
+        jetSki->impactMagWithOtherJetSki > 1.5f * jetSki->crashThresholdOtherJetSki || jetSki->curSpeed < KMH_TO_UNITS(60.0f) ||
+#endif
         jetSki->overtakeWaveState != 0 || jetSki->dodgeAnimState != 0) {
         return;
     }
@@ -941,7 +958,11 @@ void UpdateRiderPoseAndJoints(s32 playerId) {
     LevelBasisRollWhenSlow(playerId);
     LevelBasisPitchWhenSlow(playerId);
     UpdateAvgSpeedRingBuffer(playerId);
+#if VERSION >= VERSION_USA
     if ((GameKind_80690fe6 == 0 || GameKind_80690fe6 == 3) && jetSki->dolphinMode == 0 && RaceContexts[playerId].rank == 1) {
+#else
+    if ((GameKind_80690fe6 == 0 || GameKind_80690fe6 == 3) && RaceContexts[playerId].rank == 1) {
+#endif
         for (i = 0; i < NumCharactersInRace; i++) {
             if (RaceContexts[i].rank == 0) {
                 TriggerOvertakeWaveMaybe(jetSki, &JetSkis[i]);

@@ -10,6 +10,7 @@
 #include <wr/wrjetski.h>
 #include <wr/wrRider.h>
 #include <wr/wrRiderStuntPose.h>
+#include <version.h>
 
 // The rider's stunt poses: the animation sampled into the pose slot, then bent by the jetski's side slip
 // around an event frame of the animation.
@@ -45,12 +46,17 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     s32 id;
     s32 i;
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+#if VERSION >= VERSION_USA
     s32 numTracks;
     u8 _[12]; // TODO: unexplained frame space, like PAD_STACK
     s32 trackIds[7] = { BONE_CHEST, BONE_NECK, BONE_HEAD, BONE_LEFT_UPPER_ARM, BONE_RIGHT_UPPER_ARM, BONE_LEFT_FOREARM, BONE_RIGHT_FOREARM };
+#else
+    s32 trackIds[4] = { BONE_NECK, BONE_HEAD, BONE_LEFT_UPPER_ARM, BONE_RIGHT_UPPER_ARM };
+#endif
     AnimData* animData = RiderAnimSets[skeleton][ANIM_STANDING];
     BoneFrame full;
     BoneFrame yawOnly;
+#if VERSION >= VERSION_USA
     BoneFrame trackFull;
     BoneFrame trackYawOnly;
     BoneFrame full2;
@@ -58,9 +64,12 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     AnimTrack* track;
     AnimFrame* animFrame2;
     AnimFrame* trackFrame;
+#endif
     AnimFrame* animFrame;
     s32 nextFrame;
+#if VERSION >= VERSION_USA
     u16 eventFrame;
+#endif
     f32 pelvisX;
     f32 pelvisY;
     f32 pelvisZ;
@@ -72,7 +81,9 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     f32 moveX;
     f32 moveY;
     f32 moveZ;
+#if VERSION >= VERSION_USA
     f32 t;
+#endif
 
     nextFrame = SampleAnimFrameToPoseSlot(playerId, slot, anim, frame);
     pelvisX = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;
@@ -122,6 +133,7 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     OrthonormalizeBoneFrame(&slot->bones[BONE_LEFT_SHIN]);
     OrthonormalizeBoneFrame(&slot->bones[BONE_RIGHT_SHIN]);
 
+#if VERSION >= VERSION_USA
     // Around the event frames, the abdomen and the upper body keep part of the jetski's yaw only
     if (frame <= (eventFrame = RiderAnimEventFrames[jetSki->character][11])) {
         eventFrame = RiderAnimEventFrames[jetSki->character][10];
@@ -160,6 +172,31 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
         AnimFrameLocalToWorldYawOnly(jetSki, animFrame2, &yawOnly2);
         LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full2, &yawOnly2, 0.5f * weight);
     }
+#else
+    // The upper body keeps the jetski's yaw only, on the abdomen
+    animFrame = &animData->tracks[BONE_CHEST]->frames[frame];
+    AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &slot->bones[BONE_CHEST]);
+    moveX = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_ABDOMEN].dir.x * DIMS.abdomenLength - slot->bones[BONE_CHEST].pos.x;
+    moveY = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_ABDOMEN].dir.y * DIMS.abdomenLength - slot->bones[BONE_CHEST].pos.y;
+    moveZ = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_ABDOMEN].dir.z * DIMS.abdomenLength - slot->bones[BONE_CHEST].pos.z;
+    slot->bones[BONE_CHEST].pos.x += moveX;
+    slot->bones[BONE_CHEST].pos.y += moveY;
+    slot->bones[BONE_CHEST].pos.z += moveZ;
+    for (i = 0; i < 4; i++) {
+        id = trackIds[i];
+        animFrame = &animData->tracks[id]->frames[frame];
+        AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &slot->bones[id]);
+        slot->bones[id].pos.x += moveX;
+        slot->bones[id].pos.y += moveY;
+        slot->bones[id].pos.z += moveZ;
+    }
+    if (animData->tracks[BONE_ABDOMEN] != NULL) {
+        animFrame = &animData->tracks[BONE_ABDOMEN]->frames[frame];
+        JetSkiLocalToWorldForAnimation(jetSki, animFrame, &full);
+        AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &yawOnly);
+        LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full, &yawOnly, 0.5f);
+    }
+#endif
 
     // The arms, bent away from the up direction of the upper arms
     SolveTwoBoneIkMaybe(&slot->bones[BONE_LEFT_FOREARM].pos.x, &slot->bones[BONE_LEFT_FOREARM].pos.y, &slot->bones[BONE_LEFT_FOREARM].pos.z, slot->bones[BONE_LEFT_UPPER_ARM].pos.x,

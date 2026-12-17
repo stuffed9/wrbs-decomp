@@ -13,6 +13,7 @@
 #include <wr/wrjetski.h>
 #include <wr/wrMain.h>
 #include <wr/wrRider.h>
+#include <version.h>
 
 // The rider's poses built from the animations, and the copies of the animations between ARAM and main memory.
 
@@ -679,6 +680,7 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     OrthonormalizeBoneFrame(&slot->bones[BONE_RIGHT_FOOT]);
 }
 
+#if VERSION >= VERSION_USA
 // The rider on a dolphin: the body follows one frame of the dolphin's animation and the hands another.
 void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
     u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
@@ -841,6 +843,51 @@ void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
         }
     }
 }
+#else
+// JP's version: the rider only blends two poses by the side slip, and the head turns with the stick
+void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
+    JetSki* jetSki;
+    s32 key;
+    PoseSlot* blendSlot;
+    s32 angle;
+    f32 blend;
+    f32 fwdLenSq;
+    f32 sinA;
+    f32 leftLenSq;
+    f32 cosA;
+
+    jetSki = &JetSkis[playerId];
+    blendSlot = &DolphinBlendPoseSlot;
+    if (jetSki->sideSlipMaybe < 0.0f) {
+        key = 7;
+        blend = -1.5f * jetSki->sideSlipMaybe;
+    } else {
+        key = 6;
+        blend = 1.5f * jetSki->sideSlipMaybe;
+    }
+    if (blend > 1.0f) {
+        blend = 1.0f;
+    }
+    SampleAnimFrameToPoseSlot(playerId, slot, ANIM_JANKY, 5);
+    SampleAnimFrameToPoseSlot(playerId, blendSlot, ANIM_JANKY, key);
+    BlendPoseSlotsMaybe(slot, slot, blendSlot, blend);
+
+    // The head turns with the stick
+    angle = roundToInt(1.2f * jetSki->smoothedStickX) + 0x400;
+    fwdLenSq = jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z;
+    leftLenSq = jetSki->leftDir.x * jetSki->leftDir.x + jetSki->leftDir.z * jetSki->leftDir.z;
+    if (fwdLenSq != 0.0f && leftLenSq != 0.0f) {
+        sinA = SinTable[angle & 0xFFF] / sqrtf(fwdLenSq);
+        cosA = SinTable[(angle + 0x400) & 0xFFF] / sqrtf(leftLenSq);
+        slot->bones[BONE_HEAD].dir.x = sinA * jetSki->forwardDir.x + cosA * jetSki->leftDir.x;
+        slot->bones[BONE_HEAD].dir.y = 0.0f;
+        slot->bones[BONE_HEAD].dir.z = sinA * jetSki->forwardDir.z + cosA * jetSki->leftDir.z;
+        slot->bones[BONE_HEAD].up.x = 0.0f;
+        slot->bones[BONE_HEAD].up.y = 1.0f;
+        slot->bones[BONE_HEAD].up.z = 0.0f;
+    }
+}
+#endif
 
 // Samples the animation; with blendA/blendB, the arms are pulled within reach of the chest and solved with IK.
 // The legs are solved with IK too. With levelArms, the thighs and the bones from the pelvis up keep only the jet
