@@ -529,7 +529,7 @@ config.libs = [
             Object(Matching, "wave.c"),
             Object(Matching, "waveJetSkiShadow.c"),
             Object(Matching, "waveDraw.c"),
-            Object(Equivalent, "wrReplay.c"),
+            Object(Matching, "wrReplay.c"),
             Object(Matching, "wrRainDroplets.c"),
             Object(Matching, "wrEffects.c"),
             Object(Matching, "soundstack.c"),
