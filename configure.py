@@ -494,7 +494,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "wrSndArchive.c"),
             Object(MatchingFor("GWRE01", "GWRP01"), "wrSoundQueue.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "wrMusic.c"),
-            Object(Matching, "wrAnimal.c"),
+            Object(MatchingFor("GWRE01", "GWRP01"), "wrAnimal.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "wrRiderSkeleton.c"),
             Object(MatchingFor("GWRE01", "GWRP01"), "wrAnim.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "wrJetSkiCpu.c"),
