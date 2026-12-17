@@ -311,6 +311,11 @@ def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     }
 
 
+# PAL's later SDK (Nov 2001) built a few files with -char signed, as pikmin's builds of the
+# Oct to Dec 2001 SDKs do (OSUartExi.c, dvdfs.c, fstload.c).
+PAL_CHAR_SIGNED = ["-char signed"] if config.version == "GWRP01" else []
+
+
 # Metrowerks runtime (Runtime.PPCEABI.H)
 def RuntimeLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
@@ -593,12 +598,12 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSMutex.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSReboot.c"),
             Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/os/OSReset.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/os/OSResetSW.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/os/OSRtc.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSResetSW.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSRtc.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSSync.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSThread.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSTime.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/os/OSUartExi.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSUartExi.c", extra_cflags=PAL_CHAR_SIGNED),
             Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/os/__start.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/__ppc_eabi_init.cpp"),
         ],

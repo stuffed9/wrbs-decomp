@@ -2,9 +2,11 @@
 #include <dolphin/os.h>
 
 #include "__os.h"
+#include <version.h>
 
 // This file is newer than the 2001-05 SDK: it is pikmin's OSResetSW.c
-// (same OS revision), with its macros resolved for OS_BUILD_VERSION 20010719.
+// (same OS revision), with its macros resolved for OS_BUILD_VERSION 20010719,
+// and 20011112 in the VERSION_PAL blocks.
 
 static OSResetCallback ResetCallback;
 static BOOL Down;
@@ -49,6 +51,67 @@ OSResetCallback OSSetResetCallback(OSResetCallback callback) {
     return prevCallback;
 }
 
+#if VERSION == VERSION_PAL
+extern OSTime __OSStartTime;
+u8 GameChoice : 0x800030E3;
+
+BOOL OSGetResetButtonState(void) {
+    BOOL enabled;
+    BOOL state;
+    u32 reg;
+    OSTime now;
+
+    enabled = OSDisableInterrupts();
+
+    now = __OSGetSystemTime();
+
+    reg = __PIRegs[0];
+    if (!(reg & 0x10000)) {
+        if (!Down) {
+            Down = TRUE;
+            state = HoldUp ? TRUE : FALSE;
+            HoldDown = now;
+        } else {
+            state = (HoldUp || (OSMicrosecondsToTicks(100) < now - HoldDown)) ? TRUE : FALSE;
+        }
+    } else if (Down) {
+        Down = FALSE;
+        state = LastState;
+        if (state) {
+            HoldUp = now;
+        } else {
+            HoldUp = 0;
+        }
+    } else if (HoldUp && (now - HoldUp < OSMillisecondsToTicks(40))) {
+        state = TRUE;
+    } else {
+        state = FALSE;
+        HoldUp = 0;
+    }
+
+    LastState = state;
+    if (GameChoice & 0x3F) {
+        OSTime fire = (GameChoice & 0x3F) * 60;
+        fire = __OSStartTime + OSSecondsToTicks(fire);
+        if (fire < now) {
+            now -= fire;
+            now = OSTicksToSeconds(now) / 2;
+            if ((now & 1) == 0) {
+                state = TRUE;
+            } else {
+                state = FALSE;
+            }
+        }
+    }
+
+    OSRestoreInterrupts(enabled);
+    return state;
+}
+
+BOOL OSGetResetSwitchState(void) {
+    return OSGetResetButtonState();
+}
+#else
 BOOL OSGetResetSwitchState(void) {
     BOOL enabled;
     BOOL state;
@@ -83,3 +146,4 @@ BOOL OSGetResetSwitchState(void) {
     OSRestoreInterrupts(enabled);
     return state;
 }
+#endif

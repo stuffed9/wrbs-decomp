@@ -649,7 +649,7 @@ dolphin/os/OSReset.c:
 
 dolphin/os/OSResetSW.c:
 	.text       start:0x8010D45C end:0x8010D808
-	.sbss       start:0x80694C78 end:0x80694CA8
+	.sbss       start:0x80694C78 end:0x80694C98
 
 dolphin/os/OSRtc.c:
 	.text       start:0x8010D808 end:0x8010E234
@@ -659,6 +659,7 @@ dolphin/si/SIBios.c:
 	.text       start:0x8010E234 end:0x8010F8F8
 	.data       start:0x80343108 end:0x803431D0
 	.bss        start:0x8066A118 end:0x8066A318
+	.sbss       start:0x80694C98 end:0x80694CA8
 
 dolphin/os/OSSync.c:
 	.text       start:0x8010F8F8 end:0x8010F97C
