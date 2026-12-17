@@ -315,7 +315,11 @@ void OSSetSoundMode(unsigned long mode) {
 // Not in the 2001-05 SDK: written like the sound mode functions (pikmin has them too).
 unsigned long OSGetProgressiveMode() {
     struct OSSram * sram = __OSLockSram();
+#if VERSION == VERSION_PAL
+    unsigned long mode = (sram->flags & 0x80) >> 7;
+#else
     unsigned long mode = (sram->flags & 0x80) ? 1 : 0;
+#endif
 
     __OSUnlockSram(0);
     return mode;
@@ -403,3 +407,29 @@ void __OSSetBootMode(unsigned char ntd) {
     sram->ntd |= ntd;
     __OSUnlockSram(1);
 }
+
+#if VERSION == VERSION_PAL
+// The later SDK moved these from Pad.c (pikmin's OSRtc.c)
+u16 OSGetWirelessID(s32 channel) {
+    OSSramEx* sram;
+    u16 id;
+
+    sram = __OSLockSramEx();
+    id = sram->wirelessPadID[channel];
+    __OSUnlockSramEx(FALSE);
+    return id;
+}
+
+void OSSetWirelessID(s32 channel, u16 id) {
+    OSSramEx* sram;
+
+    sram = __OSLockSramEx();
+    if (sram->wirelessPadID[channel] != id) {
+        sram->wirelessPadID[channel] = id;
+        __OSUnlockSramEx(TRUE);
+        return;
+    }
+
+    __OSUnlockSramEx(FALSE);
+}
+#endif

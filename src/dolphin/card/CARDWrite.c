@@ -3,6 +3,7 @@
 
 // internal includes
 #include "__card.h"
+#include <version.h>
 
 // functions
 static void WriteCallback(long chan, long result);
@@ -99,7 +100,11 @@ long CARDWriteAsync(struct CARDFileInfo * fileInfo, void * buf, long length, lon
 
     dir = __CARDGetDirBlock(card);
     ent = &dir[fileInfo->fileNo];
+#if VERSION == VERSION_PAL
+    result = __CARDAccess(card, ent);
+#else
     result = __CARDAccess(ent);
+#endif
     if (result < 0)
         return __CARDPutControlBlock(card, result);
 

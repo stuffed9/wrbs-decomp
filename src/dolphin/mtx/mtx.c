@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <dolphin/mtx.h>
 #include "fake_tgmath.h"
+#include <version.h>
 
 #define qr0 0
 
@@ -313,10 +314,14 @@ asm u32 PSMTXInverse(register Mtx src, register Mtx inv) {
     li r3, 0
     blr
 skip_return:
+#if VERSION == VERSION_PAL
+    fres f0, f7
+#else
     ps_res f0, f7
     ps_add f6, f0, f0
     ps_mul f5, f0, f0
     ps_nmsub f0, f7, f5, f6
+#endif
     ps_add f6, f0, f0
     ps_mul f5, f0, f0
     ps_nmsub f0, f7, f5, f6
@@ -461,7 +466,72 @@ void MTXRotRad(Mtx m, char axis, f32 rad) {
     MTXRotTrig(m, axis, sinA, cosA);
 }
 
+#if VERSION == VERSION_PAL
+// The later SDK's paired-single versions, from melee's mtx.c: mtx.h maps MTXRotTrig, MTXTrans
+// and MTXScale to them, and the C versions become C_MTXRotTrig, C_MTXTrans and C_MTXScale.
+void PSMTXRotTrig(register Mtx m, register char axis, register f32 sinA, register f32 cosA) {
+    register f32 fc0;
+    register f32 fc1;
+    register f32 nsinA;
+    register f32 fw0, fw1, fw2, fw3;
+
+    fc0 = 0.0f;
+    fc1 = 1.0f;
+
+    asm {
+        ori         axis, axis, 0x20
+        ps_neg      nsinA, sinA
+        cmplwi      axis, 'x'
+        beq         _case_x
+        cmplwi      axis, 'y'
+        beq         _case_y
+        cmplwi      axis, 'z'
+        beq         _case_z
+        b           _end
+
+_case_x:
+        psq_st      fc1,  0(m), 1, qr0
+        psq_st      fc0,  4(m), 0, qr0
+        ps_merge00  fw0, sinA, cosA
+        psq_st      fc0, 12(m), 0, qr0
+        ps_merge00  fw1, cosA, nsinA
+        psq_st      fc0, 28(m), 0, qr0
+        psq_st      fc0, 44(m), 1, qr0
+        psq_st      fw0, 36(m), 0, qr0
+        psq_st      fw1, 20(m), 0, qr0
+        b           _end;
+
+_case_y:
+        ps_merge00  fw0, cosA, fc0
+        ps_merge00  fw1, fc0, fc1
+        psq_st      fc0, 24(m), 0, qr0
+        psq_st      fw0,  0(m), 0, qr0
+        ps_merge00  fw2, nsinA, fc0
+        ps_merge00  fw3, sinA, fc0
+        psq_st      fw0, 40(m), 0, qr0
+        psq_st      fw1, 16(m), 0, qr0
+        psq_st      fw3,  8(m), 0, qr0
+        psq_st      fw2, 32(m), 0, qr0
+        b           _end;
+
+_case_z:
+        psq_st      fc0,  8(m), 0, qr0
+        ps_merge00  fw0, sinA, cosA
+        ps_merge00  fw2, cosA, nsinA
+        psq_st      fc0, 24(m), 0, qr0
+        psq_st      fc0, 32(m), 0, qr0
+        ps_merge00  fw1, fc1, fc0
+        psq_st      fw0, 16(m), 0, qr0
+        psq_st      fw2,  0(m), 0, qr0
+        psq_st      fw1, 40(m), 0, qr0
+_end:
+    }
+}
+
+void C_MTXRotTrig(Mtx m, char axis, f32 sinA, f32 cosA) {
+#else
 void MTXRotTrig(Mtx m, char axis, f32 sinA, f32 cosA) {
+#endif
     ASSERTMSGLINE(0x4AF, m, "MTXRotTrig():  NULL MtxPtr 'm' ");
     switch(axis) {
         case 120:
@@ -554,7 +624,29 @@ void MTXRotAxisRad(Mtx m, Vec *axis, f32 rad) {
     m[2][3] = 0;
 }
 
+#if VERSION == VERSION_PAL
+void PSMTXTrans(register Mtx m, register f32 xT, register f32 yT, register f32 zT) {
+    register f32 c0 = 0.0F;
+    register f32 c1 = 1.0F;
+
+    m[0][3] = xT;
+    m[1][3] = yT;
+    asm {
+        psq_st c0,  4(m), 0, qr0
+        psq_st c0, 32(m), 0, qr0
+    }
+    m[1][0] = c0;
+    m[1][1] = c1;
+    m[1][2] = c0;
+    m[2][2] = c1;
+    m[2][3] = zT;
+    m[0][0] = c1;
+}
+
+void C_MTXTrans(Mtx m, f32 xT, f32 yT, f32 zT) {
+#else
 void MTXTrans(Mtx m, f32 xT, f32 yT, f32 zT) {
+#endif
     ASSERTMSGLINE(0x547, m, "MTXTrans():  NULL MtxPtr 'm' ");
     m[0][0] = 1;
     m[0][1] = 0;
@@ -590,7 +682,25 @@ void MTXTransApply(Mtx src, Mtx dst, f32 xT, f32 yT, f32 zT) {
     dst[2][3] = (src[2][3] + zT);
 }
 
+#if VERSION == VERSION_PAL
+asm void PSMTXScale(register Mtx m, register f32 xS, register f32 yS, register f32 zS) {
+    nofralloc
+    lfs f0, 0.0F
+    stfs f1, 0x0(r3)
+    psq_st f0, 0x4(r3), 0, qr0
+    psq_st f0, 0xc(r3), 0, qr0
+    stfs f2, 0x14(r3)
+    psq_st f0, 0x18(r3), 0, qr0
+    psq_st f0, 0x20(r3), 0, qr0
+    stfs f3, 0x28(r3)
+    stfs f0, 0x2c(r3)
+    blr
+}
+
+void C_MTXScale(Mtx m, f32 xS, f32 yS, f32 zS) {
+#else
 void MTXScale(Mtx m, f32 xS, f32 yS, f32 zS) {
+#endif
     ASSERTMSGLINE(0x58A, m, "MTXScale():  NULL MtxPtr 'm' ");
     m[0][0] = xS;
     m[0][1] = 0;

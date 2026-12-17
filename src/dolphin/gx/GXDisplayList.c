@@ -83,7 +83,11 @@ void GXCallDisplayList(void *list, u32 nbytes)
 #if DEBUG
     __GXShadowDispList(list, nbytes);
 #endif
+#if VERSION >= VERSION_DEMO
+    if (*(u32 *)&gx->vNumNot == 0) {  // checks both vNumNot and bpSentNot
+#else
     if (*(u32 *)&gx->vNum != 0) {  // checks both vNum and bpSent
+#endif
         __GXSendFlushPrim();
     }
     GX_WRITE_U8(0x40);

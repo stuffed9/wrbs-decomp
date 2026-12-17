@@ -3,6 +3,7 @@
 #include <dolphin/dvd.h>
 
 #include "__os.h"
+#include <version.h>
 
 // Not in the 2001-05 SDK: from pikmin's OSReboot.c (same OS revision), with
 // its macros resolved for OS_BUILD_VERSION 20010719.
@@ -16,6 +17,10 @@ typedef void (*voidfunctionptr)(void);
 u32 OS_UNK_CODE : 0x817FFFF8;
 u32 OS_HOT_RESET_CODE : 0x817FFFFC;
 volatile u8 OS_REBOOT_BOOL : 0x800030E2;
+#if VERSION == VERSION_PAL
+void *OS_BOOT_REGION_START : 0x812FDFF0;
+void *OS_BOOT_REGION_END : 0x812FDFEC;
+#endif
 
 typedef struct ApploaderHeader {
     char date[16];  // 0x0
@@ -24,6 +29,11 @@ typedef struct ApploaderHeader {
     u32 rebootSize; // 0x18
     u32 reserved2;  // 0x1C
 } ApploaderHeader;
+
+#if VERSION == VERSION_PAL
+static void *SaveStart = NULL;
+static void *SaveEnd = NULL;
+#endif
 
 static volatile BOOL Prepared = FALSE;
 
@@ -87,9 +97,16 @@ void __OSReboot(u32 resetCode, u32 bootDol) {
     OS_HOT_RESET_CODE = resetCode;
     OS_UNK_CODE = 0;
     OS_REBOOT_BOOL = TRUE;
+#if VERSION == VERSION_PAL
+    OS_BOOT_REGION_START = SaveStart;
+    OS_BOOT_REGION_END = SaveEnd;
+#endif
     OSClearContext(&exceptionContext);
     OSSetCurrentContext(&exceptionContext);
     DVDInit();
+#if VERSION == VERSION_PAL
+    DVDSetAutoInvalidation(TRUE);
+#endif
 
     __DVDPrepareResetAsync(Callback);
 

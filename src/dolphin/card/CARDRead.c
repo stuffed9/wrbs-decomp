@@ -3,6 +3,7 @@
 #include <dolphin/card.h>
 
 #include "__card.h"
+#include <version.h>
 
 #define TRUNC(n, a) (((u32)(n)) & ~((a)-1))
 
@@ -130,7 +131,11 @@ s32 CARDReadAsync(CARDFileInfo *fileInfo, void *buf, s32 length, s32 offset, CAR
 
     dir = __CARDGetDirBlock(card);
     ent = &dir[fileInfo->fileNo];
+#if VERSION == VERSION_PAL
+    result = __CARDAccess(card, ent);
+#else
     result = __CARDAccess(ent);
+#endif
     if (result == CARD_RESULT_NOPERM)
         result = __CARDIsPublic(ent);
     if (result < 0)

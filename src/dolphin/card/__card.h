@@ -1,6 +1,7 @@
 #ifndef _DOLPHIN_CARD_INTERNAL_H_
 #define _DOLPHIN_CARD_INTERNAL_H_
 
+#include <version.h>
 #include <dolphin/card.h>
 #include <dolphin/exi.h>
 
@@ -25,7 +26,14 @@ long __CARDRawRead(long chan, void * buf, long length, long offset);
 
 // CARDOpen.c
 BOOL __CARDCompareFileName(CARDDir *ent, const char *fileName);
+// The later SDK (PAL's) keeps the disk ID in each card's CARDControl, and __CARDAccess takes the card
+#if VERSION == VERSION_PAL
+#define __CARD_DISK_ID(card) ((card)->diskID)
+s32 __CARDAccess(CARDControl *card, CARDDir *ent);
+#else
+#define __CARD_DISK_ID(card) __CARDDiskID
 s32 __CARDAccess(CARDDir *ent);
+#endif
 s32 __CARDIsPublic(CARDDir *ent);
 s32 __CARDGetFileNo(CARDControl* card, const char* fileName, s32* pfileNo);
 BOOL __CARDIsOpened(CARDControl *card, s32 fileNo);

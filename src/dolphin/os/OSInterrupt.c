@@ -2,6 +2,7 @@
 #include <dolphin/os.h>
 
 #include "__os.h"
+#include <version.h>
 
 static asm void ExternalInterruptHandler(register __OSException exception,
                                          register OSContext* context);
@@ -168,6 +169,9 @@ static u32 SetInterruptMask(OSInterruptMask mask, OSInterruptMask current) {
   case __OS_INTERRUPT_MEM_1:
   case __OS_INTERRUPT_MEM_2:
   case __OS_INTERRUPT_MEM_3:
+#if VERSION >= VERSION_DEMO
+  case __OS_INTERRUPT_MEM_ADDRESS:
+#endif
     reg = 0;
     if (!(current & OS_INTERRUPTMASK_MEM_0))
       reg |= 0x1;
@@ -356,6 +360,12 @@ OSInterruptMask __OSUnmaskInterrupts(OSInterruptMask global) {
   return prev;
 }
 
+#if VERSION == VERSION_PAL
+volatile OSTime __OSLastInterruptTime;
+volatile __OSInterrupt __OSLastInterrupt;
+volatile u32 __OSLastInterruptSrr0;
+#endif
+
 void __OSDispatchInterrupt(__OSException exception, OSContext* context) {
   u32 intsr;
   u32 reg;
@@ -473,6 +483,13 @@ void __OSDispatchInterrupt(__OSException exception, OSContext* context) {
 
     handler = __OSGetInterruptHandler(interrupt);
     if (handler) {
+#if VERSION == VERSION_PAL
+      if (__OS_INTERRUPT_MEM_ADDRESS < interrupt) {
+        __OSLastInterrupt = interrupt;
+        __OSLastInterruptTime = OSGetTime();
+        __OSLastInterruptSrr0 = context->srr0;
+      }
+#endif
       OSDisableScheduler();
       handler(interrupt, context);
       OSEnableScheduler();

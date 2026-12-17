@@ -17,6 +17,8 @@
 // The directory of the menu TPLs on the disc
 #if VERSION == VERSION_JPN
 #define MENUS_DIR "MenusJP"
+#elif VERSION == VERSION_PAL
+#define MENUS_DIR "MenusEU"
 #else
 #define MENUS_DIR "Menus"
 #endif
@@ -411,13 +413,13 @@ s32 DrawSpriteUntintedCenteredX(Sprite* sprite, f32 x, f32 y) {
         return 0;
     }
     bottom = y + height;
-    if (bottom < 0.0f || y >= pRenderMode->xfbHeight) {
+    if (bottom < 0.0f || y >= RENDER_HEIGHT) {
         return 0;
     }
     if (x >= pRenderMode->fbWidth || right - 1.0f < 0.0f) {
         return 0;
     }
-    if (y >= pRenderMode->xfbHeight || bottom - 1.0f < 0.0f) {
+    if (y >= RENDER_HEIGHT || bottom - 1.0f < 0.0f) {
         return 0;
     }
 
@@ -471,13 +473,13 @@ s32 DrawSpriteTintedCenteredX(Sprite* sprite, f32 x, f32 y) {
         return 0;
     }
     bottom = y + height;
-    if (bottom < 0.0f || y >= pRenderMode->xfbHeight) {
+    if (bottom < 0.0f || y >= RENDER_HEIGHT) {
         return 0;
     }
     if (x >= pRenderMode->fbWidth || right - 1.0f < 0.0f) {
         return 0;
     }
-    if (y >= pRenderMode->xfbHeight || bottom - 1.0f < 0.0f) {
+    if (y >= RENDER_HEIGHT || bottom - 1.0f < 0.0f) {
         return 0;
     }
 
@@ -535,13 +537,13 @@ s32 DrawSpriteScaledCenteredX(Sprite* sprite, s32 x, s32 y, f32 scaleX, f32 scal
         return 0;
     }
     bottom = y + height;
-    if (bottom < 0 || y >= pRenderMode->xfbHeight) {
+    if (bottom < 0 || y >= RENDER_HEIGHT) {
         return 0;
     }
     if (x >= pRenderMode->fbWidth || right - 1 < 0) {
         return 0;
     }
-    if (y >= pRenderMode->xfbHeight || bottom - 1 < 0) {
+    if (y >= RENDER_HEIGHT || bottom - 1 < 0) {
         return 0;
     }
 
@@ -607,13 +609,13 @@ s32 DrawSpriteUntinted(Sprite* sprite, f32 x, f32 y) {
         return 0;
     }
     bottom = y + height;
-    if (bottom < 0.0f || y >= pRenderMode->xfbHeight) {
+    if (bottom < 0.0f || y >= RENDER_HEIGHT) {
         return 0;
     }
     if (x >= pRenderMode->fbWidth || right - 1.0f < 0.0f) {
         return 0;
     }
-    if (y >= pRenderMode->xfbHeight || bottom - 1.0f < 0.0f) {
+    if (y >= RENDER_HEIGHT || bottom - 1.0f < 0.0f) {
         return 0;
     }
 
@@ -685,13 +687,13 @@ s32 DrawSpriteDuotone(Sprite* sprite, f32 x, f32 y) {
         return 0;
     }
     bottom = y + height;
-    if (bottom < 0.0f || y >= pRenderMode->xfbHeight) {
+    if (bottom < 0.0f || y >= RENDER_HEIGHT) {
         return 0;
     }
     if (x >= pRenderMode->fbWidth || right - 1.0f < 0.0f) {
         return 0;
     }
-    if (y >= pRenderMode->xfbHeight || bottom - 1.0f < 0.0f) {
+    if (y >= RENDER_HEIGHT || bottom - 1.0f < 0.0f) {
         return 0;
     }
 
@@ -945,13 +947,13 @@ s32 DrawSpriteTinted(Sprite* sprite, int x, int y) {
         return 0;
     }
     bottom = y + height;
-    if (bottom < 0 || y >= pRenderMode->xfbHeight) {
+    if (bottom < 0 || y >= RENDER_HEIGHT) {
         return 0;
     }
     if (x >= pRenderMode->fbWidth || right - 1 < 0) {
         return 0;
     }
-    if (y >= pRenderMode->xfbHeight || bottom - 1 < 0) {
+    if (y >= RENDER_HEIGHT || bottom - 1 < 0) {
         return 0;
     }
 
@@ -1056,13 +1058,13 @@ s32 DrawSpriteScaledCenteredTinted(Sprite* sprite, f32 x, f32 y, f32 scaleX, f32
         return 0;
     }
     bottom = y + height;
-    if (bottom < 0.0f || y >= pRenderMode->xfbHeight) {
+    if (bottom < 0.0f || y >= RENDER_HEIGHT) {
         return 0;
     }
     if (x >= pRenderMode->fbWidth || right - 1.0f < 0.0f) {
         return 0;
     }
-    if (y >= pRenderMode->xfbHeight || bottom - 1.0f < 0.0f) {
+    if (y >= RENDER_HEIGHT || bottom - 1.0f < 0.0f) {
         return 0;
     }
 
@@ -1130,13 +1132,13 @@ s32 DrawSpriteResizedCentered(Sprite* sprite, f32 x, f32 y, f32 width, f32 heigh
         return 0;
     }
     bottom = y + h;
-    if (bottom < 0.0f || y >= pRenderMode->xfbHeight) {
+    if (bottom < 0.0f || y >= RENDER_HEIGHT) {
         return 0;
     }
     if (x >= pRenderMode->fbWidth || right - 1.0f < 0.0f) {
         return 0;
     }
-    if (y >= pRenderMode->xfbHeight || bottom - 1.0f < 0.0f) {
+    if (y >= RENDER_HEIGHT || bottom - 1.0f < 0.0f) {
         return 0;
     }
 
@@ -1200,13 +1202,13 @@ s32 DrawSpriteResized(Sprite* sprite, f32 x, f32 y, f32 width, f32 height) {
         return 0;
     }
     bottom = y + h;
-    if (bottom < 0.0f || y >= pRenderMode->xfbHeight) {
+    if (bottom < 0.0f || y >= RENDER_HEIGHT) {
         return 0;
     }
     if (x >= pRenderMode->fbWidth || right - 1.0f < 0.0f) {
         return 0;
     }
-    if (y >= pRenderMode->xfbHeight || bottom - 1.0f < 0.0f) {
+    if (y >= RENDER_HEIGHT || bottom - 1.0f < 0.0f) {
         return 0;
     }
 
@@ -1288,13 +1290,13 @@ s32 DrawSpriteScaledCentered(Sprite* sprite, f32 x, f32 y, f32 scaleX, f32 scale
         return 0;
     }
     bottom = y + height;
-    if (bottom < 0.0f || y >= pRenderMode->xfbHeight) {
+    if (bottom < 0.0f || y >= RENDER_HEIGHT) {
         return 0;
     }
     if (x >= pRenderMode->fbWidth || right - 1.0f < 0.0f) {
         return 0;
     }
-    if (y >= pRenderMode->xfbHeight || bottom - 1.0f < 0.0f) {
+    if (y >= RENDER_HEIGHT || bottom - 1.0f < 0.0f) {
         return 0;
     }
 
@@ -1389,13 +1391,13 @@ s32 DrawSpriteWithBlendMode(Sprite* sprite, s32 x, s32 y, GXBlendMode type, GXBl
         return 0;
     }
     bottom = y + height;
-    if (bottom < 0 || y >= pRenderMode->xfbHeight) {
+    if (bottom < 0 || y >= RENDER_HEIGHT) {
         return 0;
     }
     if (x >= pRenderMode->fbWidth || right - 1 < 0) {
         return 0;
     }
-    if (y >= pRenderMode->xfbHeight || bottom - 1 < 0) {
+    if (y >= RENDER_HEIGHT || bottom - 1 < 0) {
         return 0;
     }
 

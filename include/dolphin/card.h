@@ -4,6 +4,7 @@
 #include <dolphin/os.h>
 #include <dolphin/dsp.h>
 #include <dolphin/dvd.h>
+#include <version.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -82,6 +83,11 @@ typedef struct CARDControl
     CARDCallback eraseCallback;
     CARDCallback unlockCallback;
     OSAlarm alarm;
+#if VERSION == VERSION_PAL
+    // The later SDK's (pikmin's card.h)
+    u32 cid;
+    const DVDDiskID *diskID;
+#endif
 } CARDControl;
 
 typedef struct CARDDecParam {

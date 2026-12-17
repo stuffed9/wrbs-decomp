@@ -1,3 +1,4 @@
+#include <version.h>
 #include "targimpl.h"
 
 #include "dolphin_trk.h"
@@ -84,12 +85,18 @@ static void TRKExceptionHandler(u16);
 
 asm u32 __TRK_get_MSR(void)
 {
+#if VERSION == VERSION_PAL
+    nofralloc
+#endif
     mfmsr r3
     blr
 }
 
 asm void __TRK_set_MSR(register u32 val)
 {
+#if VERSION == VERSION_PAL
+    nofralloc
+#endif
     mtmsr val
     blr
 }
@@ -168,6 +175,50 @@ end:
     blr
 }
 
+#if VERSION == VERSION_PAL
+DSError TRKTargetAccessMemory(void* data, u32 start, size_t* length,
+                              MemoryAccessOptions accessOptions, bool read)
+{
+    DSError error;
+    u32 uVar5;
+    u32 addr;
+    u32 param4;
+    TRKExceptionStatus tempExceptionStatus;
+
+    tempExceptionStatus = gTRKExceptionStatus;
+    gTRKExceptionStatus.exceptionDetected = false;
+
+    addr = TRKTargetTranslate(start);
+    error =
+        TRKValidMemory32((void*) addr, *length,
+                         read ? kValidMemoryReadable : kValidMemoryWriteable);
+
+    if (error != kNoError) {
+        *length = 0;
+    } else {
+        uVar5 = __TRK_get_MSR();
+        param4 = uVar5 | (gTRKCPUState.Extended1.MSR & MSR_DR);
+
+        if (read) {
+            TRK_ppc_memcpy(data, (void*) addr, *length, uVar5, param4);
+        } else {
+            TRK_ppc_memcpy((void*) addr, data, *length, param4, uVar5);
+            TRK_flush_cache(addr, *length);
+            if (start != addr) {
+                TRK_flush_cache(start, *length);
+            }
+        }
+    }
+
+    if (gTRKExceptionStatus.exceptionDetected) {
+        *length = 0;
+        error = kCWDSException;
+    }
+
+    gTRKExceptionStatus = tempExceptionStatus;
+    return error;
+}
+#else
 DSError TRKTargetAccessMemory(void* data, u32 start, size_t* length,
                               MemoryAccessOptions accessOptions, bool read)
 {
@@ -206,7 +257,7 @@ DSError TRKTargetAccessMemory(void* data, u32 start, size_t* length,
     gTRKExceptionStatus = tempExceptionStatus;
     return error;
 }
-
+#endif
 static DSError TRKTargetReadInstruction(void* data, u32 start)
 {
     DSError error = kNoError;
@@ -361,6 +412,63 @@ DSError TRKTargetAccessExtended1(u32 firstRegister, u32 lastRegister,
 #define ALTIVEC_VSCR_ACCESS 32
 #define ALTIVEC_VRSAVE_SPR_ACCESS 33
 
+#if VERSION == VERSION_PAL
+DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister,
+                                 MessageBuffer* b, size_t* registersLengthPtr,
+                                 bool read)
+{
+    u32 value_buf[2];
+    TRKExceptionStatus savedException;
+    u32 i;
+    DSError err;
+    u32 value_buf0[1];
+
+    if (lastRegister > 31) {
+        return kInvalidRegister;
+    }
+
+    /*
+    ** Save any existing exception status and clear the exception flag.
+    ** This allows detection of exceptions that occur ONLY within this
+    ** function.
+    */
+
+    savedException = gTRKExceptionStatus;
+    gTRKExceptionStatus.exceptionDetected = false;
+
+    TRKPPCAccessSPR(value_buf0, SPR_HID2, true);
+
+    value_buf0[0] |= 0xA0000000;
+    TRKPPCAccessSPR(value_buf0, SPR_HID2, false);
+
+    value_buf0[0] = 0;
+    TRKPPCAccessSPR(value_buf0, SPR_GQR0, false);
+
+    *registersLengthPtr = 0;
+    err = kNoError;
+
+    for (i = firstRegister; (i <= lastRegister) && (err == kNoError); i++) {
+        if (read) {
+            err = TRKPPCAccessPairedSingleRegister((u64*) value_buf, i, read);
+            err = TRKAppendBuffer1_ui64(b, *(u64*) value_buf);
+        } else {
+            err = TRKReadBuffer1_ui64(b, (u64*) value_buf);
+            err = TRKPPCAccessPairedSingleRegister((u64*) value_buf, i, read);
+        }
+
+        *registersLengthPtr += sizeof(u64);
+    }
+
+    if (gTRKExceptionStatus.exceptionDetected) {
+        *registersLengthPtr = 0;
+        err = kCWDSException;
+    }
+
+    gTRKExceptionStatus = savedException;
+
+    return err;
+}
+#else
 DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister,
                                  MessageBuffer* b, size_t* registersLengthPtr,
                                  bool read)
@@ -416,7 +524,7 @@ DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister,
 
     return err;
 }
-
+#endif
 DSError TRKTargetVersions(DSVersions* version)
 {
     version->kernelMajor = 0;
@@ -641,7 +749,9 @@ void TRKPostInterruptEvent(void)
     NubEventType eventType;
     NubEvent event;
     u32 inst;
+#if VERSION != VERSION_PAL
     PAD_STACK(4);
+#endif
 
     if (gTRKState.inputActivated) {
         gTRKState.inputActivated = false;
@@ -904,7 +1014,9 @@ DSError TRKTargetDoStep(void)
 
 static bool TRKTargetCheckStep(void)
 {
+#if VERSION != VERSION_PAL
     PAD_STACK(8);
+#endif
 
     if (gTRKStepStatus.active) {
         TRKTargetEnableTrace(false);
@@ -958,6 +1070,43 @@ u32 TRKTargetGetPC(void)
     return gTRKCPUState.Default.PC;
 }
 
+#if VERSION == VERSION_PAL
+DSError TRKTargetSupportRequest(void)
+{
+    DSError err = kNoError;
+    size_t* length;
+    NubEvent event;
+    u8 io_result;
+    u8 command;
+
+    command = (MessageCommandID) gTRKCPUState.Default.GPR[3];
+
+    if ((command != kDSReadFile) && (command != kDSWriteFile)) {
+        TRKConstructEvent(&event, kExceptionEvent);
+        TRKPostEvent(&event);
+        return err;
+    }
+
+    length = (size_t*) gTRKCPUState.Default.GPR[5];
+
+    err = TRKSuppAccessFile((u8) gTRKCPUState.Default.GPR[4],
+                            (u8*) gTRKCPUState.Default.GPR[6], length,
+                            &io_result, 1, (command == kDSReadFile));
+
+    if ((io_result == kDSIONoError) && (err != kNoError)) {
+        io_result = kDSIOError;
+    }
+
+    gTRKCPUState.Default.GPR[3] = (DefaultType) io_result;
+
+    if (command == kDSReadFile) {
+        TRK_flush_cache((u32) gTRKCPUState.Default.GPR[6], *length);
+    }
+
+    gTRKCPUState.Default.PC += 4;
+    return err;
+}
+#else
 DSError TRKTargetSupportRequest(void)
 {
     DSError err = kNoError;
@@ -993,7 +1142,7 @@ DSError TRKTargetSupportRequest(void)
     gTRKCPUState.Default.PC += 4;
     return err;
 }
-
+#endif
 DSError TRKTargetFlushCache(u8 arg0, u32 arg1, u32 arg2)
 {
     if (arg1 < arg2) {
@@ -1022,7 +1171,9 @@ DSError TRKTargetStop(void)
 
 DSError TRKPPCAccessSPR(void* srcDestPtr, u32 spr, bool read)
 {
+#if VERSION != VERSION_PAL
     u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
+#endif
     // all nop by default
     InstructionType instructionData[] = { INSTR_NOP, INSTR_NOP, INSTR_NOP,
                                           INSTR_NOP, INSTR_NOP };
@@ -1040,7 +1191,9 @@ DSError TRKPPCAccessSPR(void* srcDestPtr, u32 spr, bool read)
 
 DSError TRKPPCAccessPairedSingleRegister(void* srcDestPtr, u32 psr, bool read)
 {
+#if VERSION != VERSION_PAL
     u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
+#endif
     // all nop by default
     InstructionType instructionData[] = { INSTR_NOP, INSTR_NOP, INSTR_NOP,
                                           INSTR_NOP, INSTR_NOP };
@@ -1061,7 +1214,9 @@ DSError TRKPPCAccessPairedSingleRegister(void* srcDestPtr, u32 psr, bool read)
 
 DSError TRKPPCAccessFPRegister(void* srcDestPtr, u32 fpr, bool read)
 {
+#if VERSION != VERSION_PAL
     u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
+#endif
     DSError error = kNoError;
     // all nop by default
     InstructionType instructionData1[] = { INSTR_NOP, INSTR_NOP, INSTR_NOP,
@@ -1109,7 +1264,9 @@ DSError TRKPPCAccessFPRegister(void* srcDestPtr, u32 fpr, bool read)
 DSError TRKPPCAccessSpecialReg(void* srcDestPtr, u32* instructionData,
                                bool read)
 {
+#if VERSION != VERSION_PAL
     PAD_STACK(8);
+#endif
 
     instructionData[4] = INSTR_BLR; // Set the last entry as blr
     TRK_flush_cache((u32) instructionData, 0x14);

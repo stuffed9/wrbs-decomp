@@ -1,3 +1,4 @@
+#include <version.h>
 #include "dolphin_trk.h"
 
 #include "__exception.h"
@@ -85,6 +86,18 @@ asm void InitMetroTRK(void)
     //Restore stack pointer
     lis r1, _db_stack_addr@h
     ori r1, r1, _db_stack_addr@l
+#if VERSION == VERSION_PAL
+    // The later MetroTRK (melee's): set up the comm table for the hardware id in r5
+    mr r3, r5
+    bl InitMetroTRKCommTable
+    cmpwi r3, 1
+    bne initCommTableSuccess
+    lwz r4, ProcessorState_PPC.Default.LR(r3)
+    mtlr r4
+    lmw r0, ProcessorState_PPC.Default.GPR(r3)
+    blr
+initCommTableSuccess:
+#endif
     b TRK_main //Jump to TRK_main
 }
 

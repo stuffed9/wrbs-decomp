@@ -735,7 +735,7 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
     }
     if (NumHumanPlayers == 1) {
         MTXPerspective(FullscreenProjMtxMaybe, Cameras[PlayerWindowToRender].currentFov,
-                       (f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight, Cameras[PlayerWindowToRender].nearZ,
+                       (f32)pRenderMode->fbWidth / (f32)RENDER_HEIGHT, Cameras[PlayerWindowToRender].nearZ,
                        Cameras[PlayerWindowToRender].farZ);
     }
     for (i = 0; i < NumCharactersInRace; i++) {

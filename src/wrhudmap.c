@@ -108,8 +108,8 @@ void DrawMiniMap(void) {
 
     GXSetProjection(ScreenOrthoProjMtx, GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm(IdentityMtx, GX_PNMTX0);
-    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
-    GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->xfbHeight);
+    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, RENDER_HEIGHT, 0.0f, 1.0f);
+    GXSetScissor(0, 0, pRenderMode->fbWidth, RENDER_HEIGHT);
     GXSetCullMode(GX_CULL_NONE);
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
 

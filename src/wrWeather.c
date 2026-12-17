@@ -989,7 +989,7 @@ void UpdateSunVisibility(void) {
     int i;
 
     viewport[2] = pRenderMode->fbWidth;
-    viewport[3] = pRenderMode->xfbHeight;
+    viewport[3] = RENDER_HEIGHT;
     for (i = 0; i < NumHumanPlayers; i++) {
         SunVisible[i] = FALSE;
         sunDir = SunPosition;
@@ -1042,7 +1042,7 @@ static void DrawSunLensFlare(void) {
     PAD_STACK(4);
 
     center.x = pRenderMode->fbWidth / 2;
-    center.y = pRenderMode->xfbHeight / 2;
+    center.y = RENDER_HEIGHT / 2;
     sunDir = SunPosition;
     sunDir.y = 0.0f;
     PSVECNormalize(&sunDir, &sunDir);
@@ -1072,7 +1072,7 @@ static void DrawSunLensFlare(void) {
     PSMTXConcat(CurViewMtx, trans, mtx);
     GXProject(SunPosition.x, SunPosition.y, SunPosition.z, mtx, proj, viewport, &sunScreen.x, &sunScreen.y, &sunScreen.z);
     PSVECSubtract(&center, &sunScreen, &toCenter);
-    MTXOrtho(ortho, 0.0f, pRenderMode->xfbHeight, 0.0f, pRenderMode->fbWidth, 1.0f, 5000.0f);
+    MTXOrtho(ortho, 0.0f, RENDER_HEIGHT, 0.0f, pRenderMode->fbWidth, 1.0f, 5000.0f);
     GXSetProjection(ortho, GX_ORTHOGRAPHIC);
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);

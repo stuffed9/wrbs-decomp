@@ -43,6 +43,13 @@
 // The result screens after a race: race results, championship results and standings, stunt results,
 // multiplayer results, new record, game over, and the screens of wrNameEntry and wrMemCard that they lead to.
 
+// fabricated: the original asserts used __LINE__, and the PAL build's file had 2 lines more before them
+#if VERSION == VERSION_PAL
+#define VERSION_LINE(line) ((line) + 2)
+#else
+#define VERSION_LINE(line) (line)
+#endif
+
 void FormatAndDrawRaceTime(s16 x, s16 y, s32 timeMs, u32 rgba, s32 rightAligned);
 void SortIntsDescending(s32* values, s32 count);
 void SaveNewBestTimesToCard(void);
@@ -200,7 +207,9 @@ void ResultStateInit(void) {
     PAD_STACK(12);
     MenuEnteredFromPause = 0;
     LoadFileInProgress = 0;
-#if VERSION >= VERSION_USA
+#if VERSION == VERSION_PAL
+    LoadFileAsync("misc/resulte.tpl", &file, &fileInfo, LoadFileCallback);
+#elif VERSION >= VERSION_USA
     LoadFileAsync("misc/result.tpl", &file, &fileInfo, LoadFileCallback);
 #else
     LoadFileAsync("misc/resultj.tpl", &file, &fileInfo, LoadFileCallback);
@@ -218,10 +227,10 @@ void ResultStateInit(void) {
     ResultTexPalette = file.addr;
     UnpackTexPalette(ResultTexPalette);
     if (ResultTexPalette == NULL) {
-        OSPanic("wrResult.c", 326, "ERROR: unable to load result.tpl!\n");
+        OSPanic("wrResult.c", VERSION_LINE(326), "ERROR: unable to load result.tpl!\n");
     }
     if (ResultTexPalette->numDescriptors < 121) {
-        OSPanic("wrResult.c", 329, "ERROR: result.tpl doesn't contain enough textures!\n");
+        OSPanic("wrResult.c", VERSION_LINE(329), "ERROR: result.tpl doesn't contain enough textures!\n");
     }
     for (i = 0; i < 121; i++) {
         TEXGetGXTexObjFromPalette(ResultTexPalette, &ResultTexObjs[i], i);
@@ -408,7 +417,11 @@ void ResultStateInit(void) {
             QueueVoiceSfx(15, ResultAnnouncerVoice, 0xFFFF, 0, 0, 4);
             ResultAnnouncerVoice = -1;
         }
+#if VERSION == VERSION_PAL
+    } else if (ResultAnnouncerVoice > -1) {
+#else
     } else if (ResultAnnouncerVoice != -1) {
+#endif
         QueueVoiceSfx(ResultAnnouncerVoice, 0, 0xFFFF, 0, 0, 4);
     }
     for (sprite = ResultHeaderSprites; sprite->x != -1 && sprite->y != -1; sprite++) {
@@ -746,11 +759,15 @@ void RaceResultsScreenInit(void) {
             ResultSpriteTable[56].flags = 0;
         }
         if (CourseId != 0) {
+#if VERSION == VERSION_PAL
+            ResultSpriteTable[26 + WeatherOrRaceIndex].flags = 0;
+#else
             if (WeatherOrRaceIndex + 1 < NumCoursesForMode) {
                 ResultSpriteTable[26 + WeatherOrRaceIndex].flags = 0;
             } else {
                 ResultSpriteTable[32].flags = 0;
             }
+#endif
         }
     }
     ResultSpriteTable[44 + CourseVariantFiles[CourseId][WeatherIndex].weatherType].flags = 0;

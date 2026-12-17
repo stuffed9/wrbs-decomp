@@ -9,6 +9,8 @@ void EnableMetroTRKInterrupts(void);
 
 // internal headers
 #include "__os.h"
+#include <string.h>
+#include <version.h>
 
 #define OS_BI2_DEBUG_ADDRESS 0x800000F4
 #define DEBUGFLAG_ADDR 0x800030E8
@@ -50,6 +52,9 @@ void __OSDBJUMPEND(void);
 
 static struct OSBootInfo_s * BootInfo;
 static unsigned long * BI2DebugFlag;
+#if VERSION == VERSION_PAL
+static unsigned long * BI2DebugFlagHolder;
+#endif
 static double ZeroF;
 static int AreWeInitialized;
 static void (* * OSExceptionTable)(unsigned char, struct OSContext *);
@@ -109,6 +114,133 @@ unsigned long OSGetConsoleType() {
     return BootInfo->consoleType;
 }
 
+#if VERSION == VERSION_PAL
+// The later SDK's (pikmin's OS.c, with its switches for the Nov 2001 SDK)
+OSTime __OSStartTime;
+
+extern void * OS_BOOT_REGION_START : 0x812FDFF0;
+extern void * OS_BOOT_REGION_END : 0x812FDFEC;
+
+static void ClearArena(void) {
+    void * start;
+    void * end;
+
+    if ((u32)(OSGetResetCode() + 0x80000000) != 0) {
+        memset(OSGetArenaLo(), 0, (char*)OSGetArenaHi() - (char*)OSGetArenaLo());
+        return;
+    }
+    start = OS_BOOT_REGION_START;
+    end = OS_BOOT_REGION_END;
+    if (OS_BOOT_REGION_START == NULL) {
+        memset(OSGetArenaLo(), 0, (char*)OSGetArenaHi() - (char*)OSGetArenaLo());
+        return;
+    }
+
+    if (OSGetArenaLo() < start) {
+        if (OSGetArenaHi() <= start) {
+            memset(OSGetArenaLo(), 0, (char*)OSGetArenaHi() - (char*)OSGetArenaLo());
+            return;
+        }
+        memset(OSGetArenaLo(), 0, (char*)start - (char*)OSGetArenaLo());
+        if (OSGetArenaHi() > end) {
+            memset(end, 0, (char*)OSGetArenaHi() - (char*)end);
+        }
+    }
+}
+
+void OSInit() {
+    unsigned long * debugInfo;
+    void * debugArenaLo;
+    unsigned long consoleType;
+    unsigned long tdev;
+
+    if (AreWeInitialized == 0) {
+        AreWeInitialized = 1;
+        __OSStartTime = __OSGetSystemTime();
+        OSDisableInterrupts();
+        BI2DebugFlag = NULL;
+        BootInfo = (struct OSBootInfo_s *)OSPhysicalToCached(0);
+        __DVDLongFileNameFlag = 0;
+        debugInfo = *(unsigned long **)OS_BI2_DEBUG_ADDRESS;
+        if (debugInfo != NULL) {
+            BI2DebugFlag = &debugInfo[3];
+            __PADSpec = debugInfo[9];
+            *(u8*)DEBUGFLAG_ADDR = (u8)*BI2DebugFlag;
+            *(u8*)OS_DEBUG_ADDRESS_2 = (u8)__PADSpec;
+        } else if (BootInfo->arenaHi) {
+            BI2DebugFlagHolder = (unsigned long *)*(u8*)DEBUGFLAG_ADDR;
+            BI2DebugFlag = (unsigned long *)&BI2DebugFlagHolder;
+            __PADSpec = *(u8*)OS_DEBUG_ADDRESS_2;
+        }
+        __DVDLongFileNameFlag = 1;
+        OSSetArenaLo((!BootInfo->arenaLo) ? &__ArenaLo : BootInfo->arenaLo);
+        if ((!BootInfo->arenaLo) && (BI2DebugFlag) && (*BI2DebugFlag < 2)) {
+            debugArenaLo = _stack_addr;
+            OSSetArenaLo((void*)(((u32)debugArenaLo + 0x1F) & 0xFFFFFFE0));
+        }
+        OSSetArenaHi((!BootInfo->arenaHi) ? &__ArenaHi : BootInfo->arenaHi);
+        OSExceptionInit();
+        __OSInitSystemCall();
+        OSInitAlarm();
+        __OSModuleInit();
+        __OSInterruptInit();
+        __OSSetInterruptHandler(0x16, &__OSResetSWInterruptHandler);
+        __OSContextInit();
+        __OSCacheInit();
+        EXIInit();
+        SIInit();
+        __OSInitSram();
+        __OSThreadInit();
+        __OSInitAudioSystem();
+        PPCMthid2(PPCMfhid2() & ~HID2_WPE);
+        if ((BootInfo->consoleType & OS_CONSOLE_DEVELOPMENT) != 0) {
+            BootInfo->consoleType = OS_CONSOLE_DEVHW1;
+        } else {
+            BootInfo->consoleType = OS_CONSOLE_RETAIL1;
+        }
+        BootInfo->consoleType += (__PIRegs[11] & 0xF0000000) >> 28;
+        __OSInitMemoryProtection();
+        OSReport("\nDolphin OS $Revision: 47 $.\n");
+        OSReport("Kernel built : %s %s\n", "Nov 12 2001", "01:46:17");
+        OSReport("Console Type : ");
+        if (BootInfo == NULL || (consoleType = BootInfo->consoleType) == 0) {
+            consoleType = OS_CONSOLE_ARTHUR;
+        } else {
+            consoleType = BootInfo->consoleType;
+        }
+        consoleType = OSGetConsoleType();
+        if ((consoleType & 0x10000000) == OS_CONSOLE_RETAIL) {
+            OSReport("Retail %d\n", consoleType);
+        } else {
+            switch (consoleType) {
+                case OS_CONSOLE_EMULATOR:
+                    OSReport("Mac Emulator\n");
+                    break;
+                case OS_CONSOLE_PC_EMULATOR:
+                    OSReport("PC Emulator\n");
+                    break;
+                case OS_CONSOLE_ARTHUR:
+                    OSReport("EPPC Arthur\n");
+                    break;
+                case OS_CONSOLE_MINNOW:
+                    OSReport("EPPC Minnow\n");
+                    break;
+                default:
+                    tdev = (u32)consoleType - 0x10000000;
+                    OSReport("Development HW%d\n", tdev - 3);
+                    break;
+            }
+        }
+        OSReport("Memory %d MB\n", (u32)BootInfo->memorySize >> 0x14U);
+        OSReport("Arena : 0x%x - 0x%x\n", OSGetArenaLo(), OSGetArenaHi());
+        if (BI2DebugFlag && ((*BI2DebugFlag) >= 2)) {
+            EnableMetroTRKInterrupts();
+        }
+        ClearArena();
+        OSEnableInterrupts();
+    }
+}
+#else
 void OSInit() {
     unsigned long consoleType;
     void * bi2StartAddr;
@@ -193,6 +325,7 @@ void OSInit() {
         OSEnableInterrupts();
     }
 }
+#endif
 
 static u32 __OSExceptionLocations[] = {
     0x00000100, 0x00000200, 0x00000300, 0x00000400, 0x00000500, 0x00000600, 0x00000700, 0x00000800,

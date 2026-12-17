@@ -5,6 +5,7 @@
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <macros.h>
+#include <placeholder.h>
 
 #include "__gx.h"
 
@@ -73,14 +74,19 @@ GXFifoObj FifoObj;
 
 GXFifoObj *GXInit(void *base, u32 size)
 {
+#if VERSION < VERSION_DEMO
     GXRenderModeObj *rmode;
     f32 identity_mtx[3][4];
     GXColor clear = {64, 64, 64, 255};
     GXColor black = {0, 0, 0, 0};
     GXColor white = {255, 255, 255, 255};
+#endif
     u32 i;
     u32 reg;
     u32 freqBase;
+#if VERSION >= VERSION_DEMO
+    PAD_STACK(8);
+#endif
 
     gx->inDispList = FALSE;
     gx->dlSaveContext = TRUE;
@@ -190,6 +196,47 @@ GXFifoObj *GXInit(void *base, u32 size)
         SET_REG_FIELD(0, reg, 8, 24, 0x58);
         GX_WRITE_RAS_REG(reg);
     }
+#if VERSION >= VERSION_DEMO
+    // The later SDK sets up the texture regions here and the rest of the state in __GXInitGX.
+    for (i = 0; i < 8; i++)
+        GXInitTexCacheRegion(&gx->TexRegions[i], 0, i * 0x8000, 0, 0x80000 + i * 0x8000, 0);
+    for (i = 0; i < 4; i++)
+        GXInitTexCacheRegion(&gx->TexRegionsCI[i], 0, (i * 2 + 8) * 0x8000, 0, (i * 2 + 9) * 0x8000, 0);
+    for (i = 0; i < 16; i++)
+        GXInitTlutRegion(&gx->TlutRegions[i], 0xC0000 + i * 0x2000, 16);
+    for (i = 0; i < 4; i++)
+        GXInitTlutRegion(&gx->TlutRegions[i + 16], 0xE0000 + i * 0x8000, 64);
+
+    __cpReg[3] = 0;
+    SET_REG_FIELD(0, gx->perfSel, 4, 4, 0);
+    GXWGFifo.u8 = 8;
+    GXWGFifo.u8 = 0x20;
+    GXWGFifo.s32 = gx->perfSel;
+    GXWGFifo.u8 = 0x10;
+    GXWGFifo.s32 = 0x1006;
+    GXWGFifo.s32 = 0;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.s32 = 0x23000000;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.s32 = 0x24000000;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.s32 = 0x67000000;
+    __GXSetTmemConfig(0);
+    __GXInitGX();
+
+    return &FifoObj;
+}
+
+void __GXInitGX(void)
+{
+    f32 identity_mtx[3][4];
+    GXColor clear = {64, 64, 64, 255};
+    GXColor black = {0, 0, 0, 0};
+    GXColor white = {255, 255, 255, 255};
+    u32 i;
+    GXRenderModeObj *rmode;
+
+#endif
     switch (VIGetTvFormat()) {
     case VI_NTSC: rmode = &GXNtsc480IntDf; break;
     case VI_PAL:  rmode = &GXPal528IntDf;  break;
@@ -253,15 +300,19 @@ GXFifoObj *GXInit(void *base, u32 size)
     GXSetChanMatColor(GX_COLOR1A1, white);
     GXInvalidateTexAll();
     gx->nextTexRgn = 0;
+#if VERSION < VERSION_DEMO
     for (i = 0; i < 8; i++)
         GXInitTexCacheRegion(&gx->TexRegions[i], 0, i * 0x8000, 0, 0x80000 + i * 0x8000, 0);
+#endif
     gx->nextTexRgnCI = 0;
+#if VERSION < VERSION_DEMO
     for (i = 0; i < 4; i++)
         GXInitTexCacheRegion(&gx->TexRegionsCI[i], 0, (i * 2 + 8) * 0x8000, 0, (i * 2 + 9) * 0x8000, 0);
     for (i = 0; i < 16; i++)
         GXInitTlutRegion(&gx->TlutRegions[i], 0xC0000 + i * 0x2000, 16);
     for (i = 0; i < 4; i++)
         GXInitTlutRegion(&gx->TlutRegions[i + 16], 0xE0000 + i * 0x8000, 64);
+#endif
     GXSetTexRegionCallback(__GXDefaultTexRegionCallback);
     GXSetTlutRegionCallback(__GXDefaultTlutRegionCallback);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
@@ -336,5 +387,10 @@ GXFifoObj *GXInit(void *base, u32 size)
     GXPokeDstAlpha(GX_DISABLE, 0);
     GXPokeZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
 
+#if VERSION >= VERSION_DEMO
+    GXSetGPMetric(GX_PERF0_NONE, GX_PERF1_NONE);
+    GXClearGPMetric();
+#else
     return &FifoObj;
+#endif
 }

@@ -59,9 +59,12 @@ extern FileContents AnimalsAllHeader; // the header of Animal/Animals.all, freed
 #define NUM_DISC_ERROR_MSGS 6
 #endif
 
-// fabricated: the original asserts used __LINE__, and the JP build's file had 13 lines fewer before them.
+// fabricated: the original asserts used __LINE__, and the JP build's file had 13 lines fewer before them,
+// and the PAL build's 129 more (86 before the one in WaveRaceHWInit, written out there).
 #if VERSION == VERSION_JPN
 #define VERSION_LINE(line) ((line) - 13)
+#elif VERSION == VERSION_PAL
+#define VERSION_LINE(line) ((line) + 129)
 #else
 #define VERSION_LINE(line) (line)
 #endif
@@ -98,6 +101,13 @@ Mtx IdentityMtx = {
     { 0.0f, 1.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 1.0f, -1.0f },
 };
+#if VERSION == VERSION_PAL
+// PAL's interlaced 50 Hz mode: the 640x480 frame scaled to 574 lines (name fabricated)
+GXRenderModeObj PalRenderMode = {
+    VI_TVMODE_PAL_INT, 640, 480, 574, 30, 0, 660, 574, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
+    { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 }
+};
+#endif
 
 // .sdata
 u16 RiderDrawnDrawSyncTokens[4] = { 0xB004, 0xB005, 0xB006, 0xB007 }; // one per player window
@@ -143,7 +153,11 @@ extern char* CurrentGameStateName;
 // WaveRaceHWInit writes it, so no declaration that the rest of the file sees can have it. Without the const this is
 // the PAL build's main (variants/wrMain/main.GWRP01.c).
 void main(void) {
+#if VERSION == VERSION_PAL
+    extern GameState NextGameState;
+#else
     extern const GameState NextGameState;
+#endif
 
     BootInit();
     WaveRaceHWInit();
@@ -376,7 +390,7 @@ void RunGameState(void) {
         PollPadsAndMapControllers();
         EndFrameAndPresent();
         GameStateFrameCounter = TransitionStateMaybe == -1 ? GameStateFrameCounter + 1 : GameStateFrameCounter;
-        GameStateTimer += 1.0f / 30;
+        GameStateTimer += 1.0f / FRAMES_PER_SEC;
     }
     StopAllRumble();
     RenderEmptyFrame();
@@ -398,7 +412,11 @@ void RenderEmptyFrame(void) {
 }
 
 void BootInit(void) {
+#if VERSION == VERSION_PAL
+    SystemAndGraphicsInit(1);
+#else
     SystemAndGraphicsInit(0);
+#endif
     MemCardSystemInit();
     ResetGameModeMenuSettings();
 }
@@ -515,7 +533,11 @@ void WaveRaceHWInit(void) {
                 numFiles = *(u32*)MiscFileContents[7].addr;
                 if (numFiles != TOTAL_TPL - 1) {
                     OSReport("numFiles: %d | TOTAL_TPL: %d\n", numFiles, TOTAL_TPL);
+#if VERSION == VERSION_PAL
+                    OSPanic(__FILE__, 1546, "WaveRaceHWInit(): error reading texture.bin!!!");
+#else
                     OSPanic(__FILE__, VERSION_LINE(1460), "WaveRaceHWInit(): error reading texture.bin!!!");
+#endif
                 }
                 for (i = 1; i < TOTAL_TPL; i++) {
                     if (i != TOTAL_TPL - 1) {
@@ -580,7 +602,8 @@ void WaveRaceHWInit(void) {
     InitMiniMapArrowTexture();
 }
 
-void SystemAndGraphicsInit(s32 unused) {
+// tvMode: 1 for PAL's render mode, in the PAL build
+void SystemAndGraphicsInit(s32 tvMode) {
     void* arenaHi;
     void* arenaLo;
     u32 fbSize;
@@ -591,6 +614,33 @@ void SystemAndGraphicsInit(s32 unused) {
     DVDChangeDir("WRdata");
     DEMOPadInit();
     VIInit();
+#if VERSION == VERSION_PAL
+    if (OSGetResetCode() == 0x80000000) {
+        switch (tvMode) {
+        case 1:
+            pRenderMode = &PalRenderMode;
+            break;
+        default:
+            if (OSGetProgressiveMode() == 1 && VIGetDTVStatus()) {
+                pRenderMode = &GXNtsc480Prog;
+            } else {
+                pRenderMode = &GXNtsc480IntDf;
+            }
+            OSReport("-NTSC PROG VERSION-\n");
+            break;
+        }
+    } else {
+        switch (tvMode) {
+        case 1:
+            pRenderMode = &PalRenderMode;
+            break;
+        default:
+            pRenderMode = &GXNtsc480IntDf;
+            OSReport("-NTSC VERSION-\n");
+            break;
+        }
+    }
+#else
     if (OSGetResetCode() == 0x80000000) {
         if (OSGetProgressiveMode() == 1 && VIGetDTVStatus()) {
             pRenderMode = &GXNtsc480Prog;
@@ -600,16 +650,21 @@ void SystemAndGraphicsInit(s32 unused) {
     } else {
         pRenderMode = &GXNtsc480IntDf;
     }
+#endif
     VIConfigure(pRenderMode);
     VISetBlack(TRUE);
     VIFlush();
     VIWaitForRetrace();
     VIWaitForRetrace();
-    MTXOrtho(ScreenOrthoProjMtx, 0.0f, pRenderMode->xfbHeight, 0.0f, pRenderMode->fbWidth, 0.1f, 10.0f);
+    MTXOrtho(ScreenOrthoProjMtx, 0.0f, RENDER_HEIGHT, 0.0f, pRenderMode->fbWidth, 0.1f, 10.0f);
 
     arenaLo = OSGetArenaLo();
     arenaHi = OSGetArenaHi();
+#if VERSION == VERSION_PAL
+    fbSize = ((u16)(pRenderMode->fbWidth + 15) & 0xFFF0) * (pRenderMode->xfbHeight + 5) * 2;
+#else
     fbSize = ((u16)(pRenderMode->fbWidth + 15) & 0xFFF0) * pRenderMode->xfbHeight * 2;
+#endif
     XfbB = (void*)OSRoundUp32B(arenaLo);
     XfbToShow = XfbB;
     XfbA = (void*)(((u32)XfbB + fbSize + 0x1F) & 0xFFFFFFE0);
@@ -624,7 +679,7 @@ void SystemAndGraphicsInit(s32 unused) {
     OSSetArenaLo(arenaLo = arenaHi);
 
     GXInit(OSAlloc(0x100000), 0x100000);
-    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
+    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, RENDER_HEIGHT, 0.0f, 1.0f);
     GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->efbHeight);
     GXSetDispCopySrc(0, 0, pRenderMode->fbWidth, pRenderMode->efbHeight);
     GXSetDispCopyDst(pRenderMode->fbWidth, pRenderMode->xfbHeight);
@@ -933,8 +988,8 @@ void DrawDiscErrorScreen(GXTexObj* tex, s32 x, s32 y) {
     BeginFrameGX();
     GXSetProjection(ScreenOrthoProjMtx, GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm(IdentityMtx, GX_PNMTX0);
-    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
-    GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->xfbHeight);
+    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, RENDER_HEIGHT, 0.0f, 1.0f);
+    GXSetScissor(0, 0, pRenderMode->fbWidth, RENDER_HEIGHT);
     GXSetScissorBoxOffset(0, 0);
     GXSetCullMode(GX_CULL_NONE);
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
@@ -955,9 +1010,9 @@ void DrawDiscErrorScreen(GXTexObj* tex, s32 x, s32 y) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition2f32(0.0f, 0.0f);
     GXColor4u8(0, 0, 0, 0xFF);
-    GXPosition2f32(0.0f, pRenderMode->xfbHeight);
+    GXPosition2f32(0.0f, RENDER_HEIGHT);
     GXColor4u8(0, 0, 0, 0xFF);
-    GXPosition2f32(pRenderMode->fbWidth, pRenderMode->xfbHeight);
+    GXPosition2f32(pRenderMode->fbWidth, RENDER_HEIGHT);
     GXColor4u8(0, 0, 0, 0xFF);
     GXPosition2f32(pRenderMode->fbWidth, 0.0f);
     GXColor4u8(0, 0, 0, 0xFF);

@@ -1,3 +1,4 @@
+#include <version.h>
 #include "msghndlr.h"
 
 #include "placeholder.h"
@@ -10,9 +11,14 @@
 
 extern void __TRK_reset(void);
 
+// PAL's MetroTRK is built with GC/1.1p1, which lays out the locals of a frame in the opposite
+// order to GC/1.2.5: its VERSION_PAL blocks declare them in reverse.
+
 void TRKMessageIntoReply(MessageBuffer* b, u8 commandId, u8 replyError)
 {
+#if VERSION != VERSION_PAL
     PAD_STACK(8);
+#endif
 
     TRKResetBuffer(b, true);
 
@@ -192,6 +198,16 @@ DSError TRKDoCPUType(MessageBuffer* buf)
 
 DSError TRKDoReadMemory(MessageBuffer* buf)
 {
+#if VERSION == VERSION_PAL
+    DSError error;
+    u8 reply;
+    u8 buffer[0x800] ATTRIBUTE_ALIGN(32);
+    size_t sp10;
+    u32 spC;
+    u16 spA;
+    u8 sp9;
+    u8 sp8;
+#else
     u8 sp8;
     u8 sp9;
     u16 spA;
@@ -200,6 +216,7 @@ DSError TRKDoReadMemory(MessageBuffer* buf)
     size_t sp10;
     u8 reply;
     DSError error;
+#endif
 
     if (buf->fLength != 8) {
         return TRKStandardACK(buf, kDSReplyACK, kDSReplyPacketSizeError);
@@ -267,6 +284,16 @@ DSError TRKDoReadMemory(MessageBuffer* buf)
 
 DSError TRKDoWriteMemory(MessageBuffer* b)
 {
+#if VERSION == VERSION_PAL
+    DSError error;
+    u8 reply;
+    u8 buffer[0x800] ATTRIBUTE_ALIGN(32);
+    size_t sp10;
+    u32 spC;
+    u16 spA;
+    u8 sp9;
+    u8 sp8;
+#else
     u8 sp8;
     u8 sp9;
     u16 spA;
@@ -275,6 +302,7 @@ DSError TRKDoWriteMemory(MessageBuffer* b)
     size_t sp10;
     u8 reply;
     DSError error;
+#endif
 
     if (b->fLength <= 8) {
         return TRKStandardACK(b, kDSReplyACK, kDSReplyPacketSizeError);
@@ -346,6 +374,15 @@ DSError TRKDoWriteMemory(MessageBuffer* b)
 
 DSError TRKDoReadRegisters(MessageBuffer* b)
 {
+#if VERSION == VERSION_PAL
+    u8 reply;
+    DSError error;
+    size_t sp10;
+    u16 spC;
+    u16 spA;
+    u8 sp9;
+    u8 sp8;
+#else
     u8 sp8;
     u8 sp9;
     u16 spA;
@@ -353,6 +390,7 @@ DSError TRKDoReadRegisters(MessageBuffer* b)
     size_t sp10;
     DSError error;
     u8 reply;
+#endif
 
     if (b->fLength != 6) {
         return TRKStandardACK(b, kDSReplyACK, kDSReplyPacketSizeError);
@@ -428,6 +466,15 @@ DSError TRKDoReadRegisters(MessageBuffer* b)
 
 DSError TRKDoWriteRegisters(MessageBuffer* b)
 {
+#if VERSION == VERSION_PAL
+    u8 reply;
+    DSError error;
+    size_t sp10;
+    u16 spC;
+    u16 spA;
+    u8 sp9;
+    u8 sp8;
+#else
     u8 sp8;
     u8 sp9;
     u16 spA;
@@ -435,6 +482,7 @@ DSError TRKDoWriteRegisters(MessageBuffer* b)
     size_t sp10;
     DSError error;
     u8 reply;
+#endif
 
     if (b->fLength <= 6) {
         return TRKStandardACK(b, kDSReplyACK, kDSReplyPacketSizeError);
@@ -513,12 +561,21 @@ DSError TRKDoWriteRegisters(MessageBuffer* b)
 
 DSError TRKDoFlushCache(MessageBuffer* b)
 {
+#if VERSION == VERSION_PAL
+    DSError error;
+    u8 reply;
+    u32 sp10;
+    u32 spC;
+    u8 sp9;
+    u8 sp8;
+#else
     u8 sp8;
     u8 sp9;
     u32 spC;
     u32 sp10;
     u8 reply;
     DSError error;
+#endif
 
     if (b->fLength != 0xA) {
         return TRKStandardACK(b, kDSReplyACK, kDSReplyPacketSizeError);
@@ -590,6 +647,15 @@ DSError TRKDoContinue(MessageBuffer* b)
 
 DSError TRKDoStep(MessageBuffer* b)
 {
+#if VERSION == VERSION_PAL
+    u32 pc;
+    u32 sp10;
+    u32 spC;
+    u8 spA;
+    u8 sp9;
+    u8 sp8;
+    DSError error;
+#else
     DSError error;
     u8 sp8;
     u8 sp9;
@@ -597,6 +663,7 @@ DSError TRKDoStep(MessageBuffer* b)
     u32 spC;
     u32 sp10;
     u32 pc;
+#endif
 
     if (b->fLength < 3) {
         return TRKStandardACK(b, kDSReplyACK, kDSReplyPacketSizeError);

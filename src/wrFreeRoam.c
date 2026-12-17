@@ -190,7 +190,7 @@ void DrawFreeRoamMap(s32 y) {
     right = pRenderMode->fbWidth / 2 + mapW / 2;
     bottom = mapH + 0x34;
 
-    MTXOrtho(proj, 0.0f, pRenderMode->xfbHeight, 0.0f, pRenderMode->fbWidth, 1.0f, 1000.0f);
+    MTXOrtho(proj, 0.0f, RENDER_HEIGHT, 0.0f, pRenderMode->fbWidth, 1.0f, 1000.0f);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     GXSetCullMode(GX_CULL_NONE);
     MTXTrans(posMtx, 0.0f, 0.0f, -10.0f);
@@ -320,7 +320,7 @@ void DrawFreeRoamCompass(s32 y) {
     s16 right;
 
     PAD_STACK(4);
-    MTXOrtho(proj, 0.0f, pRenderMode->xfbHeight, 0.0f, pRenderMode->fbWidth, 1.0f, 1000.0f);
+    MTXOrtho(proj, 0.0f, RENDER_HEIGHT, 0.0f, pRenderMode->fbWidth, 1.0f, 1000.0f);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     MTXTrans(posMtx, 0.0f, 0.0f, -10.0f);
     GXLoadPosMtxImm(posMtx, GX_PNMTX0);

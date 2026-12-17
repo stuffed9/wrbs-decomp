@@ -3,6 +3,7 @@
 
 #include "os/__os.h"
 #include "__card.h"
+#include <version.h>
 
 #define formatStep mountStep // huh?
 
@@ -48,7 +49,12 @@ error:
     callback(chan, result);
 }
 
+#if VERSION == VERSION_PAL
+// The later SDK's (pikmin's CARDFormat.c): CARDFormatAsync formats for the font encoding
+s32 __CARDFormatRegionAsync(s32 chan, u16 encode, CARDCallback callback) {
+#else
 s32 CARDFormatAsync(s32 chan, CARDCallback callback) {
+#endif
     CARDControl *card;
     CARDID *id;
     CARDDir *dir;
@@ -71,7 +77,11 @@ s32 CARDFormatAsync(s32 chan, CARDCallback callback) {
     memset(id, 0xff, CARD_SYSTEM_BLOCK_SIZE);
     viDTVStatus = __VIRegs[55];
 
+#if VERSION == VERSION_PAL
+    id->encode = encode;
+#else
     id->encode = OSGetFontEncode();
+#endif
 
     sram = __OSLockSram();
     *(u32 *)&id->serial[20] = sram->counterBias;
@@ -126,6 +136,12 @@ s32 CARDFormatAsync(s32 chan, CARDCallback callback) {
         __CARDPutControlBlock(card, result);
     return result;
 }
+
+#if VERSION == VERSION_PAL
+s32 CARDFormatAsync(s32 chan, CARDCallback callback) {
+    return __CARDFormatRegionAsync(chan, OSGetFontEncode(), callback);
+}
+#endif
 
 long CARDFormat(long chan) {
     long result = CARDFormatAsync(chan, &__CARDSyncCallback);

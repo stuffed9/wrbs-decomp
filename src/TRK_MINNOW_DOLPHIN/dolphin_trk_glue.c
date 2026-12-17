@@ -2,6 +2,7 @@
 
 #include <dolphin/amc/AmcExi2Comm.h>
 #include "targimpl.h"
+#include <version.h>
 
 // An older version than pikmin's and melee's: there is no gDBCommTable, so
 // every function calls the EXI2 functions of amcstubs directly, and there are
@@ -50,11 +51,98 @@ lbl_restore:
 #endif // clang-format on
 }
 
+#if VERSION == VERSION_PAL
+// The later MetroTRK (melee's dolphin_trk_glue.c): the functions go through a comm table, for
+// the NDEV's debugger interface or the EXI2 port of amcstubs.
+int Hu_IsStub(void);
+int AMC_IsStub(void);
+int DBInitComm(void*, void*);
+int DBInitInterrupts(void);
+int DBQueryData(void);
+int DBRead(void*, u32);
+int DBWrite(const void*, u32);
+int DBOpen(void);
+int DBClose(void);
+
+static DBCommTable gDBCommTable = { NULL, NULL, NULL, NULL, NULL, NULL, NULL };
+#endif
+
 void TRKEXICallBack(__OSInterrupt interrupt, OSContext* ctx)
 {
     OSEnableScheduler();
     TRKLoadContext(ctx, 0x500);
 }
+
+#if VERSION == VERSION_PAL
+int InitMetroTRKCommTable(int hwId)
+{
+    BOOL isStub;
+
+    if (hwId == HARDWARE_NDEV) {
+        isStub = Hu_IsStub();
+        gDBCommTable.initialize_func = (DBCommInitFunc)DBInitComm;
+        gDBCommTable.initinterrupts_func = (DBCommFunc)DBInitInterrupts;
+        gDBCommTable.peek_func = (DBCommFunc)DBQueryData;
+        gDBCommTable.read_func = (DBCommReadFunc)DBRead;
+        gDBCommTable.write_func = (DBCommWriteFunc)DBWrite;
+        gDBCommTable.open_func = (DBCommFunc)DBOpen;
+        gDBCommTable.close_func = (DBCommFunc)DBClose;
+        return isStub;
+    } else {
+        isStub = AMC_IsStub();
+        gDBCommTable.initialize_func = (DBCommInitFunc)EXI2_Init;
+        gDBCommTable.initinterrupts_func = (DBCommFunc)EXI2_EnableInterrupts;
+        gDBCommTable.peek_func = (DBCommFunc)EXI2_Poll;
+        gDBCommTable.read_func = (DBCommReadFunc)EXI2_ReadN;
+        gDBCommTable.write_func = (DBCommWriteFunc)EXI2_WriteN;
+        gDBCommTable.open_func = (DBCommFunc)EXI2_Reserve;
+        gDBCommTable.close_func = (DBCommFunc)EXI2_Unreserve;
+        return isStub;
+    }
+}
+
+void TRKUARTInterruptHandler(void)
+{
+}
+
+DSError TRKInitializeIntDrivenUART(u32 baudRate, u32 flags, u32 unused, void* pendingInput)
+{
+    gDBCommTable.initialize_func(pendingInput, TRKEXICallBack);
+    return kNoError;
+}
+
+void EnableEXI2Interrupts(void)
+{
+    gDBCommTable.initinterrupts_func();
+}
+
+int TRKPollUART(void)
+{
+    return gDBCommTable.peek_func();
+}
+
+DSError TRK_ReadUARTN(void* bytes, u32 length)
+{
+    int readErr = gDBCommTable.read_func(bytes, length);
+    return !readErr ? kNoError : kUARTError;
+}
+
+DSError TRK_WriteUARTN(const void* bytes, u32 length)
+{
+    int writeErr = gDBCommTable.write_func(bytes, length);
+    return !writeErr ? kNoError : kUARTError;
+}
+
+void ReserveEXI2Port(void)
+{
+    gDBCommTable.open_func();
+}
+
+void UnreserveEXI2Port(void)
+{
+    gDBCommTable.close_func();
+}
+#else
 
 void TRKUARTInterruptHandler(void)
 {
@@ -97,6 +185,7 @@ void UnreserveEXI2Port(void)
 {
     EXI2_Unreserve();
 }
+#endif
 
 void TRK_board_display(char* str)
 {

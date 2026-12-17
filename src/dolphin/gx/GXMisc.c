@@ -42,9 +42,15 @@ void GXFlush(void)
     if (gx->dirtyState) {
         __GXSetDirtyState();
     }
+#if VERSION >= VERSION_DEMO
+    for (i = 8; i > 0; i--) {
+        GX_WRITE_U32(0);
+    }
+#else
     for (i = 32; i > 0; i--) {
         GX_WRITE_U8(0);
     }
+#endif
     PPCSync();
 }
 
@@ -90,7 +96,7 @@ void GXSetDrawSync(u16 token)
     GX_WRITE_RAS_REG(reg);
     GXFlush();
     OSRestoreInterrupts(enabled);
-    gx->bpSent = 1;
+    SET_BP_SENT(1);
 }
 
 u16 GXReadDrawSync(void)
@@ -137,7 +143,7 @@ void GXPixModeSync(void)
 {
     CHECK_GXBEGIN(0x20D, "GXPixModeSync");
     GX_WRITE_RAS_REG(gx->peCtrl);
-    gx->bpSent = 1;
+    SET_BP_SENT(1);
 }
 
 void GXTexModeSync(void)
@@ -147,7 +153,7 @@ void GXTexModeSync(void)
     CHECK_GXBEGIN(0x225, "GXTexModeSync");
     reg = 0x63000000;
     GX_WRITE_RAS_REG(reg);
-    gx->bpSent = 1;
+    SET_BP_SENT(1);
 }
 
 #if DEBUG
@@ -155,7 +161,7 @@ void __GXBypass(u32 reg)
 {
     CHECK_GXBEGIN(0x23B, "__GXBypass");
     GX_WRITE_RAS_REG(reg);
-    gx->bpSent = 1;
+    SET_BP_SENT(1);
 }
 
 u16 __GXReadPEReg(u32 reg)

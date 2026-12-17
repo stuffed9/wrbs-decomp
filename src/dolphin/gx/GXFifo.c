@@ -9,6 +9,11 @@
 #define PHYSICAL(x) (((u32)x) & 0x3FFFFFFF)
 #define GX_PHYSICAL_ADDR(x) ((u32)x & ~((~OS_PHYSICAL_MASK) << 16))
 
+// The later SDK makes the fifo pointers static, declared first.
+#if VERSION >= VERSION_DEMO
+static struct __GXFifoObj *CPUFifo;
+static struct __GXFifoObj *GPFifo;
+#endif
 static OSThread *__GXCurrentThread;
 static GXBool CPGPLinked;
 static BOOL GXOverflowSuspendInProgress;
@@ -18,8 +23,10 @@ static u32 __GXOverflowCount;
 static int IsWGPipeRedirected;
 #endif
 
+#if VERSION < VERSION_DEMO
 struct __GXFifoObj *CPUFifo;
 struct __GXFifoObj *GPFifo;
+#endif
 void *__GXCurrentBP;
 
 static void __GXFifoReadEnable(void);
@@ -410,6 +417,10 @@ void __GXFifoInit(void)
     __OSUnmaskInterrupts(0x4000);
     __GXCurrentThread = OSGetCurrentThread();
     GXOverflowSuspendInProgress = FALSE;
+#if VERSION >= VERSION_DEMO
+    CPUFifo = NULL;
+    GPFifo = NULL;
+#endif
 }
 
 static void __GXFifoReadEnable(void)

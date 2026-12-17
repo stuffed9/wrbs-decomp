@@ -24,12 +24,17 @@
 #include <wr/wrRaceLogic.h>
 #include <wr/wrWater.h>
 #include <wr/wrWeather.h>
+#include <version.h>
 
 // The sea: the ocean ripple simulation, the expanding rings of the wakes, the wake grid of the jetskis,
 // the wave zones of a course, and the wave patches (the meshes of the sea around each player) that
 // sample all of them.
 
 #define REWARD_STATE 10
+
+// How much of a ripple cell's velocity goes into its height each frame, in 10-bit fixed point: 20 times the
+// velocity a second, 0x2AA a frame at 30 frames a second and 0x333 at PAL's 25 (name fabricated)
+#define RIPPLE_HEIGHT_STEP ((20 << 10) / FRAMES_PER_SEC)
 
 #define MAX_ZERO(x) (~((x) >> 31) & (x))
 #define CLAMP_MAX(x, max) ((max) - MAX_ZERO((max) - (x)))
@@ -349,7 +354,7 @@ void UpdateOceanRippleSim(void) {
         COUPLE_WAVE_CELLS(left, right, 5, 9);
     }
     for (cell = &OceanSim.grid[0x2000 - 1]; cell >= OceanSim.grid; cell--) {
-        cell->height += (cell->velocity * 0x2AA) >> 10;
+        cell->height += (cell->velocity * RIPPLE_HEIGHT_STEP) >> 10;
         cell->velocity -= cell->velocity >> 8;
     }
     UpdateWakes();
@@ -1322,7 +1327,7 @@ void UpdateWaveZones(void) {
                     v.x = ski->position.x - ski->prevPos.x;
                     v.y = ski->position.y - ski->prevPos.y;
                     v.z = ski->position.z - ski->prevPos.z;
-                    speed = 30.0f * VECMag(&v) / 36.0f;
+                    speed = FRAMES_PER_SEC * VECMag(&v) / 36.0f;
                     period = zone->periodNumeratorMaybe / (0.01f + speed);
                     if (period < 0.8f * zone->wavePeriodBase) {
                         period = 0.8f * zone->wavePeriodBase;
@@ -1339,7 +1344,7 @@ void UpdateWaveZones(void) {
                 vel.x = ski->position.x - ski->prevPos.x;
                 vel.y = ski->position.y - ski->prevPos.y;
                 vel.z = ski->position.z - ski->prevPos.z;
-                speed = 30.0f * VECMag(&vel) / 36.0f;
+                speed = FRAMES_PER_SEC * VECMag(&vel) / 36.0f;
                 target = zone->periodNumeratorMaybe / (0.01f + 1.03f * speed);
                 if (target < 0.8f * zone->wavePeriodBase) {
                     target = 0.8f * zone->wavePeriodBase;
@@ -1348,7 +1353,7 @@ void UpdateWaveZones(void) {
                 }
                 zone->wavePeriodMaybe += 0.1f * (target - zone->wavePeriodMaybe);
                 zone->currentWaveHeight += 0.05f * (zone->targetWaveHeight - zone->currentWaveHeight);
-                zone->phase -= (1.0f / 30) / zone->wavePeriodMaybe;
+                zone->phase -= (1.0f / FRAMES_PER_SEC) / zone->wavePeriodMaybe;
                 if (zone->phase < 0.0f) {
                     zone->phase += zone->phaseWrap;
                 }
@@ -1360,7 +1365,7 @@ void UpdateWaveZones(void) {
         }
         if (!(zone->flags & 0x800)) {
             if (zone->wavePeriodMaybe) {
-                zone->phase -= (1.0f / 30) / zone->wavePeriodMaybe;
+                zone->phase -= (1.0f / FRAMES_PER_SEC) / zone->wavePeriodMaybe;
             }
             if (zone->phase < 0.0f) {
                 zone->phase += zone->phaseWrap;
@@ -1425,7 +1430,7 @@ void UpdateWaveZones(void) {
             cur = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;
             for (row = 1; row < zone->paddedGridHeight - 1; row++) {
                 for (col = 1; col < zone->paddedGridWidth - 1; col++) {
-                    cur->height += (cur->velocity * 0x2AA) >> 10;
+                    cur->height += (cur->velocity * RIPPLE_HEIGHT_STEP) >> 10;
                     cur->velocity -= cur->velocity >> 7;
                     cur++;
                 }
@@ -2700,6 +2705,10 @@ static f64 sqrt_800118d0(f64 x) {
         guess = 0.5 * guess * (3.0 - guess * guess * x);
         guess = 0.5 * guess * (3.0 - guess * guess * x);
         return x * guess;
+#if VERSION == VERSION_PAL
+    } else if (x == 0) { // added in the newer MSL of PAL's SDK
+        return 0;
+#endif
     } else if (x) {
         return *__float_nan;
     }

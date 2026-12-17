@@ -3,6 +3,7 @@
 
 // internal header
 #include "__os.h"
+#include <version.h>
 
 #define EXCEPTIONMASK_ADDR 0x80000044
 #define BOOTINFO2_ADDR 0x800000F4
@@ -39,6 +40,18 @@ __declspec(section ".init") extern void __flush_cache(void* address, unsigned in
 
 static void __init_registers(void);
 static void __init_data(void);
+
+#if VERSION == VERSION_PAL
+// The later SDK's (pikmin's __start.c): a reset on the pad 3 buttons that a kiosk sets
+#define PAD3_BUTTON_ADDR 0x800030E4
+
+__declspec(section ".init") static void __check_pad3(void) {
+  if ((*(u16*)PAD3_BUTTON_ADDR & 0x0EEF) == 0x0EEF) {
+    OSResetSystem(OS_RESET_RESTART, 0, FALSE);
+  }
+  return;
+}
+#endif
 
 __declspec(section ".init")
 __declspec(weak) asm void __start(void) {
@@ -113,6 +126,18 @@ _no_args:
 _end_of_parseargs:
 	bl DBInit
 	bl OSInit
+#if VERSION == VERSION_PAL
+	lis r4, DVD_DEVICECODE_ADDR@ha
+	addi r4, r4, DVD_DEVICECODE_ADDR@l
+	lhz r3, 0(r4)
+	andi. r5, r3, 0x8000
+	beq _check_pad
+	andi. r3, r3, 0x7fff
+	cmplwi r3, 1
+	bne _goto_skip_init_bba
+_check_pad:
+	bl __check_pad3
+#endif
 
 _goto_skip_init_bba:
 	bl __init_user

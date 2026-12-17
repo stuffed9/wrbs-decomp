@@ -16,7 +16,7 @@ void RunGameState(void);
 void RenderEmptyFrame(void);
 void BootInit(void);
 void WaveRaceHWInit(void);
-void SystemAndGraphicsInit(s32 unused);
+void SystemAndGraphicsInit(s32 tvMode);
 void BeginFrameGX(void);
 void EndFrameAndPresent(void);
 void LoadFileCallback(s32 result, DVDFileInfo* fileInfo);
@@ -79,5 +79,14 @@ extern void* XfbA;
 extern void* XfbB;
 extern OSHeapHandle MainHeap;
 extern GXRenderModeObj* pRenderMode;
+
+// The height of the frame that the game draws, for its viewports, scissors and 2D projections: the XFB's in
+// the US and JP builds, whose render modes have an XFB as tall as the EFB, and the EFB's in PAL, whose XFB is
+// taller (name fabricated)
+#if VERSION == VERSION_PAL
+#define RENDER_HEIGHT (pRenderMode->efbHeight)
+#else
+#define RENDER_HEIGHT (pRenderMode->xfbHeight)
+#endif
 
 #endif // WR_WRMAIN_H

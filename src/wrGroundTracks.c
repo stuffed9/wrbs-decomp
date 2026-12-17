@@ -348,7 +348,7 @@ void DrawJetSkiGroundTracks(void) {
 
     memcpy(proj, Cameras[PlayerWindowToRender].projMtx, sizeof(Mtx44));
     cam = &Cameras[PlayerWindowToRender];
-    Camera_MTXPerspectiveOffset(cam->currentFov, (f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight,
+    Camera_MTXPerspectiveOffset(cam->currentFov, (f32)pRenderMode->fbWidth / (f32)RENDER_HEIGHT,
                                 2.0f + cam->nearZ, cam->farZ, cam->field9_0x60, cam->tiltMaybe, offsetProj);
     proj[2][3] = offsetProj[2][3];
     proj[2][2] = offsetProj[2][2];

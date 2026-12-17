@@ -167,10 +167,14 @@ void WaveBGInit(void) {
     Vec up = { 0.0f, 0.0f, -1.0f };
     char path[0x1C];
     GXTexObj texObj;
+#if VERSION < VERSION_PAL
     DVDFileInfo info;
+#endif
     WaveBGLoadScreenParams* params;
     char* file;
+#if VERSION < VERSION_PAL
     s32 length;
+#endif
     s32 i;
     PAD_STACK(8);
 
@@ -290,6 +294,14 @@ void WaveBGInit(void) {
     case INTRO_MOVIE_STATE:
     case STATE_7:
     default:
+        // TODO: PAL (no progressive scan) still differs here in registers only, so waveBG.c links from its split
+        // there: the zero kept across WaveLoadTPL for the GX_CLAMP stores is r29 in PAL and r31 here, and
+        // mwcc_explain.py --against-version GWRP01 says that the original created it after the WaveLinearizeTexData
+        // call. With the store after WaveLoadTPL, the rest of the function matches but the zero is r0.
+#if VERSION == VERSION_PAL
+        ProgressiveScanPrompt = 0;
+        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");
+#else
         if (VIGetDTVStatus() != 0 && ProgressiveScanPrompt == 0) {
             char* filename = INTRO_TPL;
 
@@ -322,6 +334,7 @@ void WaveBGInit(void) {
         } else {
             WaveLoadTPL(&WaveBGTexPalette, INTRO_TPL);
         }
+#endif
         WaveBGTexPalette->descriptorArray[10].textureHeader->wrapS = GX_CLAMP;
         WaveBGTexPalette->descriptorArray[10].textureHeader->wrapT = GX_CLAMP;
         WaveBGTexPalette->descriptorArray[11].textureHeader->wrapS = GX_CLAMP;
@@ -2001,7 +2014,7 @@ void WaveBGDrawVariantA(void) {
     GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
     GXSetZCompLoc(GX_TRUE);
-    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
+    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, RENDER_HEIGHT, 0.0f, 1.0f);
     GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->efbHeight);
 
     if (WaveBGFadeAlpha > 0) {
@@ -2198,7 +2211,7 @@ void WaveBGDrawVariantB(void) {
     GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
     GXSetZCompLoc(GX_TRUE);
-    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
+    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, RENDER_HEIGHT, 0.0f, 1.0f);
     GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->efbHeight);
 
     if (WaveBGFadeAlpha > 0) {

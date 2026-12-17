@@ -1,3 +1,5 @@
+#include <version.h>
+
 #define GX_WRITE_U8(ub)     \
     GXWGFifo.u8 = (u8)(ub)
 
@@ -99,6 +101,21 @@ do { \
     VERIF_RAS_REG(value); \
 } while (0)
 
+// The scissor box and viewport origin: the later SDK (the demo's and PAL's) moved it from 340 to 342.
+#if VERSION >= VERSION_DEMO
+#define GX_ORIGIN_OFFSET 342
+#else
+#define GX_ORIGIN_OFFSET 340
+#endif
+
+// Whether the last register write was to the BP (raster) registers: GXBegin and
+// GXCallDisplayList read it. The later SDK (the demo's and PAL's) keeps it inverted, as bpSentNot.
+#if VERSION >= VERSION_DEMO
+#define SET_BP_SENT(sent) (gx->bpSentNot = !(sent))
+#else
+#define SET_BP_SENT(sent) (gx->bpSent = (sent))
+#endif
+
 #define GX_WRITE_SOME_REG2(a, b, c, addr) \
 do { \
     long regAddr; \
@@ -181,9 +198,16 @@ void __GXSetGenMode(void);
 
 struct __GXData_struct {
     // total size: 0x4F4
+#if VERSION >= VERSION_DEMO
+    unsigned short vNumNot; // offset 0x0, size 0x2
+    unsigned short bpSentNot; // offset 0x2, size 0x2
+    unsigned short vNum; // offset 0x4, size 0x2
+    unsigned short vLim; // offset 0x6, size 0x2
+#else
     unsigned short vNum; // offset 0x0, size 0x2
     unsigned short bpSent; // offset 0x2, size 0x2
     unsigned long vLim; // offset 0x4, size 0x4
+#endif
     unsigned long cpEnable; // offset 0x8, size 0x4
     unsigned long cpStatus; // offset 0xC, size 0x4
     unsigned long cpClr; // offset 0x10, size 0x4
@@ -288,6 +312,10 @@ void __GXSetRange(float nearz, float fgSideX);
 void __GetImageTileCount(GXTexFmt fmt, u16 wd, u16 ht, u32 *rowTiles, u32 *colTiles, u32 *cmpTiles);
 void __GXSetSUTexRegs(void);
 void __GXGetSUTexSize(GXTexCoordID coord, u16 *width, u16 *height);
+#if VERSION >= VERSION_DEMO
+void __GXSetTmemConfig(u32 arg0);
+void __GXInitGX(void);
+#endif
 
 /* GXTransform.c */
 

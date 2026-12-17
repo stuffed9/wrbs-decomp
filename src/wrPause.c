@@ -744,7 +744,7 @@ s32 UpdatePauseMenuAndInputsMaybe(void) {
 void DrawPauseMenu(void) {
     NumHumanPlayers = 1;
     PlayerWindowToRender = 0;
-    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
+    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, RENDER_HEIGHT, 0.0f, 1.0f);
     GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->efbHeight);
     GXSetScissorBoxOffset(0, 0);
     Setup2DRenderState();

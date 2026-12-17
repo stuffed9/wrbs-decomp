@@ -719,7 +719,7 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
         centerX = halfW + CurWindowViewports[PlayerWindowToRender].left / pRenderMode->fbWidth;
         halfH = 0.5f * CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight;
         if (NumHumanPlayers == 2 && NextGameState != 8 && NextGameState != 9) {
-            top = PlayerWindowToRender == 0 ? -(pRenderMode->xfbHeight >> 2) : pRenderMode->xfbHeight >> 2;
+            top = PlayerWindowToRender == 0 ? -(RENDER_HEIGHT >> 2) : RENDER_HEIGHT >> 2;
             centerY = PlayerWindowToRender == 0 ? 0.25f : 0.75f;
         } else {
             top = CurWindowViewports[PlayerWindowToRender].top;
@@ -859,7 +859,7 @@ void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
         negNearZ = -nearZ;
         top = halfH + Cameras[PlayerWindowToRender].tiltMaybe;
         scaleY = (1.0f / -(2.0f * halfH)) * (480.0f / pRenderMode->efbHeight);
-        halfW *= (f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight;
+        halfW *= (f32)pRenderMode->fbWidth / (f32)RENDER_HEIGHT;
         left = Cameras[PlayerWindowToRender].field9_0x60 - halfW;
         scaleX = (1.0f / (2.0f * halfW)) * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->fbWidth);
         p00 = WavePatchProjMtx[0][0];
@@ -926,8 +926,8 @@ void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
 void ClearEFBRightStripToBlack_OCH(void) {
     GXColor black;
 
-    GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->xfbHeight);
-    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
+    GXSetScissor(0, 0, pRenderMode->fbWidth, RENDER_HEIGHT);
+    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, RENDER_HEIGHT, 0.0f, 1.0f);
     GXSetProjection(ScreenOrthoProjMtx, GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm(IdentityMtx, GX_PNMTX0);
     GXSetCullMode(GX_CULL_NONE);
@@ -947,8 +947,8 @@ void ClearEFBRightStripToBlack_OCH(void) {
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition2s16(479, 0);
-    GXPosition2s16(479, pRenderMode->xfbHeight);
-    GXPosition2s16(pRenderMode->fbWidth, pRenderMode->xfbHeight);
+    GXPosition2s16(479, RENDER_HEIGHT);
+    GXPosition2s16(pRenderMode->fbWidth, RENDER_HEIGHT);
     GXPosition2s16(pRenderMode->fbWidth, 0);
     GXEnd();
     GXSetCullMode(GX_CULL_FRONT);

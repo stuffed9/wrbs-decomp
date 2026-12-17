@@ -2,6 +2,7 @@
 #include <dolphin/card.h>
 
 #include "__card.h"
+#include <version.h>
 
 BOOL __CARDCompareFileName(CARDDir *ent, const char *fileName) {
     char *entName = (char*)ent->fileName;
@@ -22,13 +23,17 @@ BOOL __CARDCompareFileName(CARDDir *ent, const char *fileName) {
     return FALSE;
 }
 
+#if VERSION == VERSION_PAL
+s32 __CARDAccess(CARDControl *card, CARDDir *ent) {
+#else
 s32 __CARDAccess(CARDDir *ent) {
+#endif
     if (ent->gameName[0] == 0xFF)
         return CARD_RESULT_NOFILE;
 
-    if (__CARDDiskID == &__CARDDiskNone
-     || (memcmp(ent->gameName, __CARDDiskID->gameName, sizeof(ent->gameName)) == 0
-      && memcmp(ent->company, __CARDDiskID->company, sizeof(ent->company)) == 0))
+    if (__CARD_DISK_ID(card) == &__CARDDiskNone
+     || (memcmp(ent->gameName, __CARD_DISK_ID(card)->gameName, sizeof(ent->gameName)) == 0
+      && memcmp(ent->company, __CARD_DISK_ID(card)->company, sizeof(ent->company)) == 0))
         return CARD_RESULT_READY;
 
     return CARD_RESULT_NOPERM;
@@ -53,7 +58,11 @@ s32 __CARDGetFileNo(CARDControl* card, const char* fileName, s32* pfileNo) {
     for (fileNo = 0; fileNo < CARD_MAX_FILE; fileNo++)
     {
         CARDDir *ent = &dir[fileNo];
+#if VERSION == VERSION_PAL
+        s32 result = __CARDAccess(card, ent);
+#else
         s32 result = __CARDAccess(ent);
+#endif
 
         if (result < 0)
             continue;
@@ -85,7 +94,11 @@ s32 CARDFastOpen(s32 chan, s32 fileNo, CARDFileInfo *fileInfo) {
 
     dir = __CARDGetDirBlock(card);
     ent = &dir[fileNo];
+#if VERSION == VERSION_PAL
+    result = __CARDAccess(card, ent);
+#else
     result = __CARDAccess(ent);
+#endif
     if (result == CARD_RESULT_NOPERM)
         result = __CARDIsPublic(ent);
     if (result >= 0)

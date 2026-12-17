@@ -320,9 +320,9 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
             nx /= slopeScale;
             nz /= slopeScale;
             if (isCpuControlled != 0) {
-                p->vel.x += 4.0f * (force * nx);
-                p->vel.y += 4.0f * (force * ny);
-                p->vel.z += 4.0f * (force * nz);
+                p->vel.x += SUBSTEPS * (force * nx);
+                p->vel.y += SUBSTEPS * (force * ny);
+                p->vel.z += SUBSTEPS * (force * nz);
             } else {
                 p->vel.x += force * nx;
                 p->vel.y += force * ny;
@@ -420,9 +420,9 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
                     HullBuoyancyForceTotal[player] += force;
                 }
                 if (isCpuControlled == 1) {
-                    p->vel.x += 4.0f * (force * nx);
-                    p->vel.y += 4.0f * (force * ny);
-                    p->vel.z += 4.0f * (force * nz);
+                    p->vel.x += SUBSTEPS * (force * nx);
+                    p->vel.y += SUBSTEPS * (force * ny);
+                    p->vel.z += SUBSTEPS * (force * nz);
                 } else {
                     p->vel.x += force * nx;
                     p->vel.y += force * ny;
@@ -435,7 +435,7 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
     }
 
     if (isCpuControlled == 1) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < SUBSTEPS; i++) {
             ApplySubmergedHullKeelDamping(jetSki);
         }
     } else {

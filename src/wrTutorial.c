@@ -1720,8 +1720,8 @@ void Setup2DUIRendering(void) {
     MTXCopy(IdentityMtx, TutorialPosMtx);
     GXLoadPosMtxImm(TutorialPosMtx, GX_PNMTX0);
     GXSetProjection(ScreenOrthoProjMtx, GX_ORTHOGRAPHIC);
-    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
-    GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->xfbHeight);
+    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, RENDER_HEIGHT, 0.0f, 1.0f);
+    GXSetScissor(0, 0, pRenderMode->fbWidth, RENDER_HEIGHT);
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
     GXSetNumChans(1);

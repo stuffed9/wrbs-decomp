@@ -2,6 +2,7 @@
 #define _DOLPHIN_OS_INTERNAL_H_
 
 #include <dolphin/os.h>
+#include <version.h>
 
 // OS.c
 extern char * __OSExceptionNames[15]; // D ONLY
@@ -104,5 +105,14 @@ unsigned long __get_time(void);
 int __to_gm_time(void);
 
 u32 __OSGetDIConfig(void);
+
+#if VERSION == VERSION_PAL
+// The later SDK's OSInterrupt.c, OSError.c and OSMemory.c
+extern volatile OSTime __OSLastInterruptTime;
+extern volatile __OSInterrupt __OSLastInterrupt;
+extern volatile u32 __OSLastInterruptSrr0;
+extern OSErrorHandler __OSErrorTable[16];
+void __OSInitMemoryProtection(void);
+#endif
 
 #endif // _DOLPHIN_OS_INTERNAL_H_
