@@ -180,9 +180,10 @@ static inline void TEXGetPalette_image(TEXPalettePtr* pal, char* name) {
 }
 
 // The files of HudData are 32-byte aligned, after the header
-// TODO: may be a fakematch. LoadMenuSprite matches only with the header's two sizes set before the loop in one
-// nested assignment and read by a stripped print, as the loop's `pad` is (kept by the user's decision,
-// 2026-12-11). Without them it is 17 wrong lines, registers only; the prints' messages are invented.
+// TODO: may be a fakematch, accepted by the user (2026-12-17). LoadMenuSprite matches only with the header's two
+// sizes set before the loop in one chained assignment and read by a stripped print, as the loop's `pad` is
+// (accepted 2026-12-11); the print must compute the data's address. Without them it is 17 wrong lines, registers
+// only; the prints' messages are invented.
 static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
     int i;
     u32 offset = HudDataHeaderSize;
@@ -191,8 +192,8 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
     u32 rounded;
     u32 pad;
 
-    rounded = size = HudDataHeaderSize; // InitHudData rounded it
-    DEBUG_PRINT("header: size %d, files at %p\n", size, (u8*)file + rounded);
+    rounded = size = HudDataHeaderSize;
+    DEBUG_PRINT("header: %d files, size %d, data at %p\n", file[0], size, (u8*)file + rounded);
     for (i = 0; i < index; i++) {
         size = file[i + 1];
         rounded = OSRoundUp32B(size);
