@@ -41,11 +41,19 @@
 #include <wr/wrRaceSfx.h>
 #include <wr/wrStatus.h>
 #include <musyx.h>
+#include <version.h>
 
 #include "wrMainMenuData.h"
 
 // The front-end menus: the main menu, character select and customize, the multiplayer menus, course select, the
 // audio settings, the records, the options, the memory card, rumble and password screens.
+
+// fabricated: the original asserts used __LINE__, and the PAL build's file had more lines before them
+#if VERSION == VERSION_PAL
+#define VERSION_LINE(line, palLine) (palLine)
+#else
+#define VERSION_LINE(line, palLine) (line)
+#endif
 
 // Defined later in the file.
 void ExitPasswordMenu(void);
@@ -4804,7 +4812,7 @@ void CourseSelectUpdate(void) {
     case 5:
     case 6:
     default:
-        OSPanic("wrMainMenu.c", 9407, "don't mess with game kind");
+        OSPanic("wrMainMenu.c", VERSION_LINE(9407, 9502), "don't mess with game kind");
         break;
     }
     if ((prevState == 0 && MenuTransitionState == 1) || (prevState == 8 && MenuTransitionState == 1)) {
@@ -7095,7 +7103,7 @@ void InitCourseMenu(void) {
     GXSetCopyClear(black, 0xFFFFFF);
     GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, black);
     if ((FrameBufCopy = OSAlloc(GXGetTexBufferSize(389, 279, GX_TF_RGB565, GX_FALSE, 0))) == NULL) {
-        OSPanic("wrMainMenu.c", 13626, "sInitCourseMenu: error, cannot allocate memory for the frame buffer copy\n");
+        OSPanic("wrMainMenu.c", VERSION_LINE(13626, 13723), "sInitCourseMenu: error, cannot allocate memory for the frame buffer copy\n");
     }
     GXInitTexObj(&FrameBufCopyTexObj, FrameBufCopy, 389, 279, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
     track = GetPlayingMusicFileIdx();
@@ -7464,9 +7472,9 @@ void PickChampionshipWeatherForecast(void) {
 // no print, doesn't match.
 void PickWeatherVariantPerCourse(void) {
     s16 race;
+    s16 course;
     s16 first;
     s16 count;
-    s16 course;
     u8 weather;
     s16 pick;
     u8 n;
@@ -7510,11 +7518,13 @@ void PickWeatherVariantPerCourse(void) {
             CourseVariantPerRace[course][race] = variant;
         }
     }
+#if VERSION < VERSION_PAL
     for (course = 0; course < 10; course++) {
         for (race = 0; race < count; race++) {
             DEBUG_PRINT("%d ", CourseVariantPerRace[course][race]);
         }
     }
+#endif
 }
 
 void ResetChampionshipProgress(void) {

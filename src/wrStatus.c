@@ -41,11 +41,19 @@
 #include <wr/wrRace.h>
 #include <wr/wrRaceSfx.h>
 #include <wr/wrTransition.h>
+#include <version.h>
 
 // The race HUD: lap and time displays, the turbo meter, the start lights, the stunt score popups, the course out
 // and wrong way warnings, and the multiplayer split screen.
 
 #define M_PI 3.14159265358979323846
+
+// fabricated: the original asserts used __LINE__, and the PAL build's file had 20 lines more before them.
+#if VERSION == VERSION_PAL
+#define VERSION_LINE(line) ((line) + 20)
+#else
+#define VERSION_LINE(line) (line)
+#endif
 
 
 // Defined later in this file.
@@ -281,7 +289,7 @@ void InitStartSignal(void) {
     StartLightsQvStruct.sceneSizeBytes = (u8*)StartLightsQvStruct.texPalette - (u8*)StartLightsQvStruct.scenePtr;
     UnpackTexPalette(StartLightsQvStruct.texPalette);
     if (QvInitDynamicNODVDLOAD(&StartLightsQvStruct) < 0) {
-        OSPanic(__FILE__, 928, "InitStartSignal: error loading signal geo/tpl\n");
+        OSPanic(__FILE__, VERSION_LINE(928), "InitStartSignal: error loading signal geo/tpl\n");
     }
 }
 
@@ -302,7 +310,7 @@ void InitArrow(FileContents* file) {
     ArrowQvStruct.sceneSizeBytes = (u8*)ArrowQvStruct.texPalette - (u8*)ArrowQvStruct.scenePtr;
     UnpackTexPalette(ArrowQvStruct.texPalette);
     if (QvInitDynamicNODVDLOAD(&ArrowQvStruct) < 0) {
-        OSPanic(__FILE__, 996, "InitArrow: error loading arrow geo/tpl\n");
+        OSPanic(__FILE__, VERSION_LINE(996), "InitArrow: error loading arrow geo/tpl\n");
     }
 }
 
@@ -312,7 +320,7 @@ void InitMultiPlayerBorder(FileContents* file) {
     MultiPlayerBorderTexPalette = file->addr;
     UnpackTexPalette(MultiPlayerBorderTexPalette);
     if (MultiPlayerBorderTexPalette->numDescriptors < 3) {
-        OSPanic(__FILE__, 1029, "InitMultiPlayerBorder: MULTI.TPL DOESN'T CONTAIN ENOUGH TEXTURES!\n");
+        OSPanic(__FILE__, VERSION_LINE(1029), "InitMultiPlayerBorder: MULTI.TPL DOESN'T CONTAIN ENOUGH TEXTURES!\n");
     }
     for (i = 0; i < 3; i++) {
         TEXGetGXTexObjFromPalette(MultiPlayerBorderTexPalette, &MultiPlayerBorderTexObjs[i], i);
