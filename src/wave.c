@@ -574,47 +574,20 @@ static void InitJetSkiWake(void) {
 // A cell of the 256x256 jetski wake grid of single player, wrapping around
 #define WAKE_CELL(x, z) ((((z) & 0xFF) << 8) + ((x) & 0xFF))
 
-// TODO: registers only (32 lines, 23 with symbol names masked, 0 with registers masked too). Left: cellZ (r28 in
-// the original), grid (r30) and case 0's and case 3's CSE temps. The original's gridSizeLog2 loads in cases 0 and 3
-// take r24, which cellZ holds in ours: mwcc_explain's graph edits get the temps with cellZ not live beside those
-// loads, but cellZ and grid stay wrong; no declaration order, renumbering in the bands (--bands) or link set does it.
-// Tried for it: statement orders in cases 0 and 3, the switch on one expression, fracX/fracZ or a corner local,
-// cellX/cellZ written out in the cases, an inline cell index helper, block locals in the intensity block, amount as
-// an expression or intensity scaled in place (all worse, the ledger has them).
-// The graph must differ, not the numbering: the case temps leave the simplifier in its first scan (degree 24), so
-// they are coloured after cellZ (degree 41, second scan) whatever the numbering, and the original colours them
-// first. mwcc_explain's --degree-search gives every register when cellZ, amount and grid leave in the first scan
-// (fewer neighbours: 13, 47 and 62 fewer) with amount numbered above grid; moves of the three alone (to any band)
-// don't, and --bands says a value has another kind (a named local where the original has an expression, or the
-// reverse). Tried for it on 2026-12-17 (all worse, in the ledger): amount moved after x/z, cellX/cellZ, before or
-// after the switch; inline helpers for the cells and deposits (frame grows); all 24 case orders and all 1296
-// statement orders of the four cases; the 700 orders of the block before the switch; row or column locals for the
-// cells' shared terms; mask/shift locals; a JetSkiWakeState pointer; a JetSki pointer; the isWet test wrapping the
-// body; x or z shifted in place into the cell coordinates; print_probe (plain, --arith, --early): nothing.
+// TODO: the dead print of the wake's whole intensity and cell may be a fakematch: its only evidence is the registers.
+// The original keeps intensity (r24) live past amount and cellZ, though its last use in the code is amount's
+// product: with intensity live beside the two and the cells declared before cellX and cellZ, the colouring replay
+// gives every register (23 wrong lines, registers only, without them). A dead `intensity >> 8`, `/ 2` or `/ 256`
+// anywhere from the cellZ line to the switch does it (but for after `z &= 0x1F`: 2); `intensity`, `/ 10` and
+// `* 10` don't. The declarations need cell0..cell2 before cellZ, then amount, then grid.
 // Three spellings rest on the count alone:
 // - the 1-player column loop's own counter col, declared between i and j (or before i), and its own above/below
-//   pair (86 to 23): every register of that loop. A pair shared with the row loop gives 345; counting with j and i
-//   87, with n or k and j 49 and 64 (the outer counter coloured after j). UpdateOceanRippleSim gives its two
-//   coupling passes pairs of their own too.
-// - n, the 4-player column loop's own counter declared after line (j there: 37).
+//   pair: every register of that loop. UpdateOceanRippleSim gives its two coupling passes pairs of their own too.
+// - n, the 4-player column loop's own counter declared after line.
 // - diff and sum declared in the function, as UpdateWaveZones does, for every coupling but the 1-player column
-//   loop's, which keeps COUPLE_WAVE_CELLS's block locals. The 1-player row loop must keep the function's diff and
-//   sum (the macro there: 32); the 4-player loops tie with the macro in some couplings but not all of them.
-// The float turnF converted after the prevForward stores gives the original's FPRs (turn = 999.0f - 1000.0f * dot
-// there: 91); the clamp in two statements and `intensity +=` give the turn web and intensity their registers.
-// The structure came from three changes: the first border loop indexes the cells (the second keeps its pointers,
-// both loops alike were worse), parity inside the player loop, and the loop counters.
-// operand_flow.py's "other" reads of cellZ in the switch's cases are its linear scan crossing case labels, not a
-// second copy: cellZ is one value in r28 in the original.
-// 2026-12-17 sweep (in the ledger): grid declared in the player loop with its initializer (27), the player loop's
-// or the intensity block's locals declared in their block (88); the cell helper with its coordinates as parameters
-// (WaveLinearizeTexData's substitution) is the WakeCellIndex entry above (61).
-// 2026-12-17 (block-local sweep): every subset of x, z, cellX, cellZ, cell0..cell2 and amount declared in the
-// `intensity > 0` block (255): none below 23 (cellX and cellZ there 87, the cells 46, all of them 88).
-// 2026-12-17 (fresh rewrite of the intensity block from the asm alone): the same shape as this one, but for the
-// quarter of the cell as one expression (32, rlwinm); the quarter needs the in-place steps (every 2- or 3-statement
-// spelling 30 to 35), and cells[3], cell[2] arrays or a deposit loop over cells[3] change the code (249 to 270).
-// TODO (2026-12-17): print_probe --casts --more-globals (cast reads of globals, window 4): nothing.
+//   loop's, which keeps COUPLE_WAVE_CELLS's block locals.
+// The float turnF converted after the prevForward stores gives the original's FPRs; the clamp in two statements
+// and `intensity +=` give the turn web and intensity their registers.
 void UpdateJetSkiWake(void) {
     s32 i;
     s32 col;
@@ -639,13 +612,13 @@ void UpdateJetSkiWake(void) {
     f32 scale;
     s32 x;
     s32 z;
-    s32 cellX;
-    s32 cellZ;
     s32 cell0;
     s32 cell1;
     s32 cell2;
-    WaveCell* grid;
+    s32 cellX;
+    s32 cellZ;
     s32 amount;
+    WaveCell* grid;
     s32 x0;
     s32 z0;
     s32 parity;
@@ -696,6 +669,7 @@ void UpdateJetSkiWake(void) {
             z = JetSkis[i].position.z + scale * (JetSkiWakeArray.state.forwardOffset * JetSkis[i].forwardDir.z);
             cellX = x >> 5;
             cellZ = z >> 5;
+            DEBUG_PRINT("wake %d at cell %d %d\n", intensity >> 8, cellX, cellZ);
             x &= 0x1F;
             z &= 0x1F;
             x >>= 4;
