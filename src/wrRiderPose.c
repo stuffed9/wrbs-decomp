@@ -17,6 +17,7 @@
 #include <wr/wrRiderJointModes.h>
 #include <wr/wrRiderPose.h>
 #include <wr/wrSoundQueue.h>
+#include <version.h>
 
 // The regular riding pose: the lean and crouch blended from the key poses of ANIM_JANKY,
 // the head turned towards a racer that is catching up, and a bob with the speed.
@@ -507,10 +508,14 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
 
     yawBlend = RiderYawBlend(jetSki);
     if (yawBlend < 1.0f) {
+#if VERSION >= VERSION_USA
         t = 5.0f * yawBlend;
         if (t > 1.0f) {
             t = 1.0f;
         }
+#else
+        t = yawBlend;
+#endif
         blend *= t * t;
     }
 

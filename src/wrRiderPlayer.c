@@ -16,6 +16,7 @@
 #include <wr/wrRiderPlayer.h>
 #include <wr/wrRiderPose.h>
 #include <wr/wrWater.h>
+#include <version.h>
 
 // The rider state machine of the human players: riding, the start pose, falling off, crashing, getting
 // back on, and the animations played in each state.
@@ -191,8 +192,12 @@ void RiderUpdateNormal(JetSki* jetSki, s32 playerId) {
 
     trickState = jetSki->trickState;
     c = jetSki->committedCharacter;
+#if VERSION >= VERSION_USA
     if (flag = ((trickState == 4 || trickState == 3) &&
                 ((IsStuntMode && jetSki->upDir.y < -0.5f) || jetSki->upDir.y < -0.9f)) ||
+#else
+    if (flag = ((trickState == 4 || trickState == 3) && jetSki->upDir.y < -0.95f) ||
+#endif
                (trickState == 5 && jetSki->upDir.y < 0.1f) || trickState == 11) {
         jetSki->trickLandCelebrateStateMaybe = 1;
     } else if (trickState == 0 && jetSki->trickLandCelebrateStateMaybe == 1) {
@@ -239,7 +244,11 @@ void RiderUpdateNormal(JetSki* jetSki, s32 playerId) {
                   jetSki->impactMagWithCourseGround > ImpactThresholdsCourseGroundMaybe[c] ||
                   jetSki->impactMagWithRamps > ImpactThresholdsRampsMaybe[c])) ||
          hitByJetSki) &&
+#if VERSION >= VERSION_USA
         anim != ANIM_GET_UP_FAST && anim != ANIM_GET_UP_STRUGGLE && anim != ANIM_HOLD_ON && !jetSki->dolphinMode) {
+#else
+        anim != ANIM_GET_UP_FAST && anim != ANIM_GET_UP_STRUGGLE && anim != ANIM_HOLD_ON) {
+#endif
         StartFallMaybe(jetSki);
         jetSki->crashPendingMaybe = 1;
         jetSki->setRiderStateFunc(jetSki, 10);
@@ -251,7 +260,11 @@ void RiderUpdateNormal(JetSki* jetSki, s32 playerId) {
                 ((!IS_AIRBORNE(jetSki) &&
                   ((jetSki->input.held & PAD_TRIGGER_L) || (jetSki->input.held & PAD_TRIGGER_R))) &&
                  jetSki->upDir.y < PlayerTriggerTipOverMinUpY[c])) &&
+#if VERSION >= VERSION_USA
         anim != ANIM_GET_UP_FAST && anim != ANIM_GET_UP_STRUGGLE && anim != ANIM_HOLD_ON && !jetSki->dolphinMode) {
+#else
+        anim != ANIM_GET_UP_FAST && anim != ANIM_GET_UP_STRUGGLE && anim != ANIM_HOLD_ON) {
+#endif
         jetSki->crashPendingMaybe = 26;
         jetSki->setRiderStateFunc(jetSki, 10);
         if (!jetSki->hitOtherJetSkiMaybe) {

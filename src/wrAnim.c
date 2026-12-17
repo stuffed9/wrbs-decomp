@@ -10,6 +10,7 @@
 #include <wr/wrCollision.h>
 #include <wr/wrjetski.h>
 #include <wr/wrjetskidraw.h>
+#include <version.h>
 
 // Rider skeleton animation: samples AnimData into PoseSlots, blends them and solves the arms and legs.
 
@@ -364,11 +365,13 @@ void FillRiderJointsFromPoseMaybe(s32 playerId, PoseSlot* slot, RiderJoint* join
     VEC3_ADD_SCALED(joints[JOINT_JETSKI_FRONT].targetPos, slot->bones[BONE_JETSKI].pos, slot->bones[BONE_JETSKI].dir, 10.0f);
     VEC3_SET(joints[JOINT_STEERING_COLUMN].targetPos, slot->bones[BONE_STEERING_COLUMN].pos);
     VEC3_SET(joints[JOINT_HANDLEBAR].targetPos, slot->bones[BONE_HANDLEBAR].pos);
+#if VERSION >= VERSION_USA
     if (JetSkis[playerId].dolphinMode == 1) {
         if (JetSkis[playerId].anim == ANIM_REGULAR || JetSkis[playerId].anim == ANIM_HOLD_ON) {
             return;
         }
     }
+#endif
     joints[JOINT_LEFT_GRIP].targetPos.x = slot->bones[BONE_HANDLEBAR].pos.x + (slot->bones[BONE_STEERING_COLUMN].dir.x * DIMS.gripOffset) + (slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth);
     joints[JOINT_LEFT_GRIP].targetPos.y = slot->bones[BONE_HANDLEBAR].pos.y + (slot->bones[BONE_STEERING_COLUMN].dir.y * DIMS.gripOffset) + (slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth);
     joints[JOINT_LEFT_GRIP].targetPos.z = slot->bones[BONE_HANDLEBAR].pos.z + (slot->bones[BONE_STEERING_COLUMN].dir.z * DIMS.gripOffset) + (slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth);

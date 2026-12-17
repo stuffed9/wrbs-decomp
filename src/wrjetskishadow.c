@@ -14,6 +14,7 @@
 #include <wr/wrjetskishadow.h>
 #include <wr/wrRace.h>
 #include <wr/wrWeather.h>
+#include <version.h>
 
 // Despite the file name, this is not a shadow: it renders player 1's jetski and rider, mirrored,
 // into a texture (JetSkiShadowTexData) that the water draws as the jetski's reflection
@@ -84,7 +85,9 @@ void RenderP1JetSkiShadowTexture(void) {
     s32 i;
     s32 j;
     GeomStruct* obj;
+#if VERSION >= VERSION_USA
     s32 count;
+#endif
     s32 first;
 
     GXSetAlphaUpdate(GX_TRUE);
@@ -186,12 +189,16 @@ void RenderP1JetSkiShadowTexture(void) {
     for (i = first; i < 20; i++) {
         GXLoadPosMtxImm(Player1JetSkiReflectionPartMtxs[i], GXPosMtxIds[i % 10]);
     }
+#if VERSION >= VERSION_USA
     if (JetSkis[0].dolphinMode == 1) {
         count = scene->numObjects - 3;
     } else {
         count = scene->numObjects;
     }
     for (; first < count; first++) {
+#else
+    for (; first < scene->numObjects; first++) {
+#endif
         obj = GetSceneObject(scene, first);
         for (j = 0; j < obj->numSubMeshes; j++) {
             SetSubMeshVtxDescFmtAndArrays(obj, j);

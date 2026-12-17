@@ -15,6 +15,7 @@
 #include <wr/wrRiderPlayer.h>
 #include <wr/wrRiderPose.h>
 #include <wr/wrRiderReward.h>
+#include <version.h>
 
 // The rider's animation state: the reset when a race starts, the per-frame sampling and blending of the
 // current and next animations, the crash checks and the animation picked when the race ends.
@@ -266,7 +267,11 @@ void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
 
     PAD_STACK(4);
 
+#if VERSION >= VERSION_USA
     if (jetSki->requestedAnimMaybe != ANIM_NONE) {
+#else
+    if (jetSki->requestedAnimMaybe >= 0) {
+#endif
         return;
     }
     // The side axis of the jetski's bone, in the previous and the current pose
@@ -440,8 +445,11 @@ void CheckJetSkiCrash(JetSki* jetSki, s32 playerId) {
                  (trickFailed = (jetSki->anim == ANIM_HEEL_CLICKER || jetSki->anim == ANIM_NACNAC ||
                                  jetSki->anim == ANIM_SUPERMAN || jetSki->anim == ANIM_LEFT_CANCAN ||
                                  jetSki->anim == ANIM_RIGHT_CANCAN) &&
-                                jetSki->animFrame < TrickSafeFrame)) &&
-                !jetSki->dolphinMode) {
+                                jetSki->animFrame < TrickSafeFrame))
+#if VERSION >= VERSION_USA
+                && !jetSki->dolphinMode
+#endif
+            ) {
                 jetSki->crashPendingMaybe = 1;
                 jetSki->setRiderStateFunc(jetSki, 3);
             } else {
@@ -459,7 +467,11 @@ void CheckJetSkiCrash(JetSki* jetSki, s32 playerId) {
                 jetSki->setRiderStateFunc(jetSki, 2);
                 if (!jetSki->hullStationFactorsModifiedMaybe) {
                     for (point = &jetSki->hullPoints[11]; point >= jetSki->hullPoints; point--) {
+#if VERSION >= VERSION_USA
                         point->stationFactorMaybe = jetSki->dolphinMode ? 0.9f : 0.999f;
+#else
+                        point->stationFactorMaybe = 0.999f;
+#endif
                         dot = -1.0f * (jetSki->collNormal.x * point->vel.x + jetSki->collNormal.y * point->vel.y +
                                        jetSki->collNormal.z * point->vel.z);
                         point->vel.x = 1.5f * point->vel.x + dot * jetSki->collNormal.x;
