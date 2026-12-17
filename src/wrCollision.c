@@ -1123,6 +1123,8 @@ static void BreakBreakable(JetSki* jetSki, Breakable* breakable, HullPoint* p) {
 
 // The breakables (kind 12). Kind 2 is a sphere, 3 a thin wall (crossed segments for the CPU racers), 4 a cylinder.
 // The jet ski breaks them when it is fast enough or in turbo, otherwise they are solid.
+// TODO: JP (without the kind 4 case) differs only in its registers: x, y and z get f31-f29 there, which
+// mwcc_explain.py says needs them numbered after the hoisted constants; no declaration order does it.
 void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     Breakable* breakable;
     f32 x;
@@ -1323,6 +1325,7 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                     return;
                 }
             }
+#if VERSION >= VERSION_USA
         } else if (breakable->field14_0x54 == 4) {
             dx = x - breakable->position.x;
             dz = z - breakable->position.z;
@@ -1373,6 +1376,7 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
             right->vel.z += pz;
             TranslateHullPoints(px, py, pz, jetSki);
             return;
+#endif
         }
     }
 }

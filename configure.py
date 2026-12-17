@@ -559,7 +559,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRP01"), "wrRiderStuntPose.c"),
             Object(MatchingFor("GWRE01", "GWRJ01"), "wrBuoy.c"),
             Object(MatchingFor("GWRE01", "GWRP01"), "wrRaceLogic.c"),
-            Object(Matching, "wrjetski.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01"), "wrjetski.c"),
             Object(Matching, "wrMainMenu.c"),
             Object(Matching, "wrStatus.c"),
             Object(Matching, "wrNameEntry.c"),

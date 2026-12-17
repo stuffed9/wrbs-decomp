@@ -30,6 +30,7 @@
 #include <wr/wrPad.h>
 #include <wr/wrRace.h>
 #include <wr/wrRider.h>
+#include <version.h>
 
 // The jet skis: input, the hull's point-and-constraint physics, tricks, and the setup of a race.
 
@@ -1903,6 +1904,13 @@ void InitJetSkiForRace(s32 racer, Mtx m) {
     ImpactThresholdsCourseGroundMaybe[racer] = DefaultImpactThresholds[0][5][idx];
     jetSki->lastStuntAnim = ANIM_NONE;
     jetSki->stuntRepeatCount = 0;
+#if VERSION == VERSION_JPN
+    if (CourseId == 0 && DolphinConditionFull && GameKind_80690fe6 != 2 && DolphinModeAllowed) {
+        jetSki->dolphinMode = 1;
+    } else {
+        jetSki->dolphinMode = 0;
+    }
+#endif
     jetSki->committedCharacter = jetSki->character;
     jetSki->smthCanCollide = 1;
     jetSki->field146_0xea4 = 0.0f;

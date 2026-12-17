@@ -7,6 +7,7 @@
 #include <wr/jetski.h>
 #include <wr/racecontext.h>
 #include <wr/timerecord.h>
+#include <version.h>
 
 typedef struct Buoy Buoy;
 typedef struct JetSki JetSki;
@@ -27,6 +28,9 @@ s16 PointsShareAABB(f32 x1, f32 z1, f32 x2, f32 z2);
 void RetirePlayer(RaceContext* ctx);
 void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame);
 
+#if VERSION == VERSION_JPN
+extern s8 DolphinConditionFull; // set when a stunt mode run fulfils the dolphin's condition (JP's printf says so)
+#endif
 extern RaceContext RaceContexts[MAX_RACERS];
 extern s32 StuntModeScorePlayer1[MAX_HUMAN_PLAYERS];
 extern s32 StuntModeStuntScorePlayer1[MAX_HUMAN_PLAYERS];

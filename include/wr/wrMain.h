@@ -4,6 +4,7 @@
 // Functions of wrMain.c.
 
 #include <dolphin.h>
+#include <version.h>
 #include <wr/filecontents.h>
 #include <wr/gamestate.h>
 
@@ -59,6 +60,9 @@ extern s16 CourseId;
 extern s16 WeatherIndex;
 extern s16 CourseDifficulty;
 extern s16 PlayerWindowToRender;
+#if VERSION == VERSION_JPN
+extern s16 DolphinModeAllowed;
+#endif
 extern s8 FirstChampionshipRace; // the next championship race is the first (or a demo): reset the grid
 extern s16 GameKind_80690fe6;
 extern s32 lbl_80690FE8; // TODO: written (0, or RESULT_STATE) but never read
