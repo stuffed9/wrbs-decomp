@@ -697,7 +697,48 @@ VARIANTS = {'inline_helper': [('void SetMaterialTevStages(s32 idx, s32 time) {\n
                                    'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n')],
  'chain ntg = (nl = layers) + env': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
                                       '    numTexGens = (numLayers = '
-                                      'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header)) + env;\n')]}
+                                      'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header)) + env;\n')],
+ 'nl: numTexGens = 8 - nl': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                              '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                              '    numTexGens = GX_MAX_TEXCOORD - numLayers;\n')],
+ 'nl: numTexGens = nl - env': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                '    numTexGens = numLayers - env;\n')],
+ 'nl: numStages = nl + env': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                               '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                               '    numStages = numLayers + env;\n')],
+ 'nl: numTexGens = nl + env; numStages = nl + env': [('    numLayers = '
+                                                      'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                                      '    numLayers = '
+                                                      'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                                      '    numTexGens = numLayers + env;\n'
+                                                      '    numStages = numLayers + env;\n')],
+ 'nl: tex = nl + env': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                         '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                         '    tex = numLayers + env;\n')],
+ 'nl: numTexGens = nl; numTexGens += env': [('    numLayers = '
+                                             'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                             '    numLayers = '
+                                             'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                             '    numTexGens = numLayers;\n'
+                                             '    numTexGens += env;\n')],
+ 'nl: numTexGens = env ? nl + 1 : nl': [('    numLayers = '
+                                         'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                         '    numLayers = '
+                                         'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                         '    numTexGens = env ? numLayers + 1 : numLayers;\n')],
+ 'nl: if env numTexGens = nl + 1': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                     '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                     '    if (env) {\n'
+                                     '        numTexGens = numLayers + 1;\n'
+                                     '    }\n')],
+ 'env: numTexGens = nl + 1': [('            numLayers = 5;\n',
+                               '            numTexGens = numLayers + 1;\n            numLayers = 5;\n')],
+ 'env: numTexGens = nl + env': [('            numLayers = 5;\n',
+                                 '            numTexGens = numLayers + env;\n            numLayers = 5;\n')],
+ 'before nl: numTexGens = env': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                  '    numTexGens = env;\n'
+                                  '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n')]}
 
 TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
  'inline_helper_u32': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -865,8 +906,9 @@ TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded fro
                              'after numLayers',
  'empty if env && nl > 4 after nl': "2026-12-17: 2/0 against the source's 2/0; empty ifs, dead stores and chained "
                                     'assignments after numLayers',
- 'dead store ntg = nl + env': "2026-12-17: 2/0 against the source's 2/0; empty ifs, dead stores and chained "
-                              'assignments after numLayers',
+ 'dead store ntg = nl + env': "2026-12-17: 2/0 against the source's 2/0; dead stores as a refactor leftover "
+                              '(numTexGens/numStages/tex = numLayers + env etc.): the IR deletes them before the '
+                              'backend',
  'dead stores ns = nl + 1, ntg = nl + env': "2026-12-17: 2/0 against the source's 2/0; empty ifs, dead stores and "
                                             'chained assignments after numLayers',
  'chain ns = ntg = nl + env': "2026-12-17: 4/1 against the source's 2/0; empty ifs, dead stores and chained "
@@ -880,4 +922,35 @@ TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded fro
  'chain ns = ntg = nl = layers': "2026-12-17: 2/0 against the source's 2/0; empty ifs, dead stores and chained "
                                  'assignments after numLayers',
  'chain ntg = (nl = layers) + env': "2026-12-17: 2/0 against the source's 2/0; empty ifs, dead stores and chained "
-                                    'assignments after numLayers'}
+                                    'assignments after numLayers',
+ 'nl: numTexGens = 8 - nl': "2026-12-17: 2/0 against the source's 2/0; dead stores as a refactor leftover "
+                            '(numTexGens/numStages/tex = numLayers + env etc.): the IR deletes them before the backend',
+ 'nl: numTexGens = nl - env': "2026-12-17: 2/0 against the source's 2/0; dead stores as a refactor leftover "
+                              '(numTexGens/numStages/tex = numLayers + env etc.): the IR deletes them before the '
+                              'backend',
+ 'nl: numStages = nl + env': "2026-12-17: 2/0 against the source's 2/0; dead stores as a refactor leftover "
+                             '(numTexGens/numStages/tex = numLayers + env etc.): the IR deletes them before the '
+                             'backend',
+ 'nl: numTexGens = nl + env; numStages = nl + env': "2026-12-17: 2/0 against the source's 2/0; dead stores as a "
+                                                    'refactor leftover (numTexGens/numStages/tex = numLayers + env '
+                                                    'etc.): the IR deletes them before the backend',
+ 'nl: tex = nl + env': "2026-12-17: 2/0 against the source's 2/0; dead stores as a refactor leftover "
+                       '(numTexGens/numStages/tex = numLayers + env etc.): the IR deletes them before the backend',
+ 'nl: numTexGens = nl; numTexGens += env': "2026-12-17: 4/1 against the source's 2/0; dead stores as a refactor "
+                                           'leftover (numTexGens/numStages/tex = numLayers + env etc.): the IR deletes '
+                                           'them before the backend',
+ 'nl: numTexGens = env ? nl + 1 : nl': "2026-12-17: 7/5 against the source's 2/0; dead stores as a refactor leftover "
+                                       '(numTexGens/numStages/tex = numLayers + env etc.): the IR deletes them before '
+                                       'the backend',
+ 'nl: if env numTexGens = nl + 1': "2026-12-17: 2/0 against the source's 2/0; dead stores as a refactor leftover "
+                                   '(numTexGens/numStages/tex = numLayers + env etc.): the IR deletes them before the '
+                                   'backend',
+ 'env: numTexGens = nl + 1': "2026-12-17: 2/0 against the source's 2/0; dead stores as a refactor leftover "
+                             '(numTexGens/numStages/tex = numLayers + env etc.): the IR deletes them before the '
+                             'backend',
+ 'env: numTexGens = nl + env': "2026-12-17: 2/0 against the source's 2/0; dead stores as a refactor leftover "
+                               '(numTexGens/numStages/tex = numLayers + env etc.): the IR deletes them before the '
+                               'backend',
+ 'before nl: numTexGens = env': "2026-12-17: 2/0 against the source's 2/0; dead stores as a refactor leftover "
+                                '(numTexGens/numStages/tex = numLayers + env etc.): the IR deletes them before the '
+                                'backend'}
