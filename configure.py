@@ -405,7 +405,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/mem.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/mem_funcs.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/misc_io.c"),
-            Object(MatchingFor("GWRE01", "GWRP01"), "MSL_C.PPCEABI.bare.H/printf.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/printf.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/rand.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/string.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/uart_console_io.c"),
@@ -431,7 +431,7 @@ config.libs = [
         "TRK_MINNOW_DOLPHIN",
         [
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "TRK_MINNOW_DOLPHIN/mem_TRK.c"),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/__exception.s"),
+            Object(MatchingFor("GWRE01", "GWRJ01"), "TRK_MINNOW_DOLPHIN/__exception.s"),
             Object(MatchingFor("GWRE01", "GWRJ01"), "TRK_MINNOW_DOLPHIN/mainloop.c"),
             Object(MatchingFor("GWRE01", "GWRJ01"), "TRK_MINNOW_DOLPHIN/nubevent.c"),
             Object(MatchingFor("GWRE01", "GWRJ01"), "TRK_MINNOW_DOLPHIN/nubinit.c"),
@@ -481,7 +481,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "musyx/hw_memory.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "musyx/creverb_fx.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "musyx/creverb.c"),
-            Object(Matching, "musyx/chorus_fx.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01"), "musyx/chorus_fx.c"),
         ],
     ),
     GameLib(
