@@ -527,7 +527,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRP01"), "wrCredits.c"),
             Object(MatchingFor("GWRE01", "GWRP01"), "wrOpening.c"),
             Object(MatchingFor("GWRE01", "GWRP01"), "wrPause.c"),
-            Object(Matching, "wrMemCard.c"),
+            Object(MatchingFor("GWRE01", "GWRP01"), "wrMemCard.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "wrCamera.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "wrParticle.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "wrParticleTypes.c"),

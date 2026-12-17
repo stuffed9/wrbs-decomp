@@ -15,8 +15,16 @@
 #include <wr/wrReset.h>
 #include <wr/wrSaveData.h>
 #include <wr/wrSound.h>
+#include <version.h>
 
 // The memory card: the save file buffers, the password cipher and the memory card screens.
+
+// fabricated: the original asserts used __LINE__, and the PAL build's file had other lines before them
+#if VERSION == VERSION_PAL
+#define VERSION_LINE(line, palLine) (palLine)
+#else
+#define VERSION_LINE(line, palLine) (line)
+#endif
 
 #define SAVE_FILE_SIZE 0x4000
 #define SAVE_FILE_COUNT 3
@@ -116,10 +124,10 @@ s32 encryptData(char* data, s32 size) {
     PAD_STACK(4);
 
     if (data == NULL || size <= 2) {
-        OSPanic(__FILE__, 514, "encryptData: invalid arguments\n");
+        OSPanic(__FILE__, VERSION_LINE(514, 516), "encryptData: invalid arguments\n");
     }
     if (data[size - 1] != 0 || data[size - 2] != 0) {
-        OSPanic(__FILE__, 518, "encryptData: error, the last 2 bytes of the input data MUST be 0\n");
+        OSPanic(__FILE__, VERSION_LINE(518, 520), "encryptData: error, the last 2 bytes of the input data MUST be 0\n");
     }
     key = ComputeDataChecksum(data, size);
     for (i = 0; i < size - 1; i++) {
@@ -185,7 +193,7 @@ s32 dataToStr(char* data, char* str, s32 size) {
     volatile s32 i;
 
     if (data == NULL || str == NULL || size <= 0) {
-        OSPanic(__FILE__, 594, "dataToStr: invalid arguments\n");
+        OSPanic(__FILE__, VERSION_LINE(594, 596), "dataToStr: invalid arguments\n");
     }
     length = (size * 8 + 4) / 5;
     memset(str, 0, length);
@@ -213,7 +221,7 @@ s32 strToData(char* str, char* data, s32 length) {
     volatile s32 i;
 
     if (str == NULL || data == NULL || length <= 0 || length > 64) {
-        OSPanic(__FILE__, 628, "strToData: invalid arguments\n");
+        OSPanic(__FILE__, VERSION_LINE(628, 630), "strToData: invalid arguments\n");
     }
     memcpy(copy, str, length);
     size = (length * 5 + 7) / 8;
@@ -314,13 +322,17 @@ void MemCardInit(void) {
         CardSaveFileBackupChecksums[2] = CardSaveFileChecksums[2];
         CardFileBufferBackup = buffer = OSAllocFromHeap(__OSCurrHeap, 0x18000);
         if (buffer == NULL) {
-            OSPanic(__FILE__, 963, "MemCardInit: error, cannot allocate memory\n");
+            OSPanic(__FILE__, VERSION_LINE(963, 979), "MemCardInit: error, cannot allocate memory\n");
         }
         memcpy(CardFileBufferBackup, CardFileBuffer, 0x18000);
         MemCardCancelLocked = 0;
     }
     MemCardState = 0;
+#if VERSION == VERSION_USA
     MemCardNextState = 0x40;
+#else
+    MemCardNextState = 0x3D;
+#endif
     MemCardSubState = 0;
     MemCardNextSubState = 0;
     MemCardProbeTimeout = 0x1E;
@@ -904,7 +916,7 @@ void MemCardUpdate(void) {
         }
         break;
     default:
-        OSPanic(__FILE__, 1825, "MemCardUpdate: error, unknown state!!!! ALIEN ATTACKING!!!!\n");
+        OSPanic(__FILE__, VERSION_LINE(1825, 1841), "MemCardUpdate: error, unknown state!!!! ALIEN ATTACKING!!!!\n");
         MemCardState = 0;
         break;
     }
@@ -1084,6 +1096,7 @@ void MemCardDraw(void) {
         lines[5] = 7;
         DrawMemCardMessageBox(lines, 5, MemCardSubAlpha);
         break;
+#if VERSION == VERSION_USA
     case 0x3D:
     case 0x3E:
     case 0x3F:
@@ -1091,6 +1104,7 @@ void MemCardDraw(void) {
         lines[5] = 7;
         DrawMemCardMessageBox(lines, 5, MemCardSubAlpha);
         break;
+#endif
     case 0x24:
     case 0x25:
     case 0x26:
@@ -1197,9 +1211,11 @@ void UpdateSaveSlotSelect(void) {
         case 0x3A:
         case 0x3B:
         case 0x3C:
+#if VERSION == VERSION_USA
         case 0x3D:
         case 0x3E:
         case 0x3F:
+#endif
             VerifyAndRepairCardSaveFile();
             MemCardProgress = ((CARDGetXferredBytes(MemCardChannel) - MemCardXferStartBytes) << 8) / MemCardXferTotalBytes;
             MemCardBusy = 1;
@@ -1757,6 +1773,7 @@ void VerifyAndRepairCardSaveFile(void) {
             MemCardNextSubState = i == 0 ? 0x30 : i == 1 ? 0x32 : 0x34;
             MemCardSubFadeState = 2;
         }
+#if VERSION == VERSION_USA
     } else if (MemCardSubState == 0x3D || MemCardSubState == 0x3E || MemCardSubState == 0x3F) {
         if (ButtonDownBitfield[0] & 0x100) {
             PlaySfx(0x18, 0x7F, 0x40);
@@ -1770,6 +1787,7 @@ void VerifyAndRepairCardSaveFile(void) {
             MemCardNextSubState = i == 0 ? 0x30 : i == 1 ? 0x32 : 0x34;
             MemCardSubFadeState = 2;
         }
+#endif
     } else if (MemCardSubState == 0x35) {
         s32* header = (s32*)CardFileBuffer;
         checksum = *header;
@@ -1952,7 +1970,7 @@ void WriteSaveSlotToCard(void) {
 
 void InitCardSaveFile(s32 index) {
     if (index < 0 || index > 3) {
-        OSPanic(__FILE__, 3713, "Invalid index\n");
+        OSPanic(__FILE__, VERSION_LINE(3713, 3696), "Invalid index\n");
     }
     memset(CardSaveFileBuffers[index], 0, SAVE_FILE_SIZE);
     CardSaveFileBuffers[index][1] = ComputeSaveChecksum((char*)CardSaveFileBuffers[index], SAVE_FILE_SIZE);
@@ -1995,7 +2013,7 @@ void getCardData(void* dst, s32 offset, s32 size) {
     s32* file;
 
     if (dst == NULL || offset + size >= SAVE_FILE_SIZE) {
-        OSPanic(__FILE__, 3857, "getCardData: error, invalid parameters\n");
+        OSPanic(__FILE__, VERSION_LINE(3857, 3840), "getCardData: error, invalid parameters\n");
     }
     file = CardSaveFileBuffers[SelectedSaveSlot];
     if (*file & 1) {
@@ -2007,7 +2025,7 @@ void setCardData(void* src, s32 offset, s32 size) {
     s32* file;
 
     if (src == NULL || offset + size >= SAVE_FILE_SIZE) {
-        OSPanic(__FILE__, 3873, "setCardData: error, invalid parameters\n");
+        OSPanic(__FILE__, VERSION_LINE(3873, 3856), "setCardData: error, invalid parameters\n");
     }
     file = CardSaveFileBuffers[SelectedSaveSlot];
     if (*file & 1) {

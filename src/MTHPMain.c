@@ -4,6 +4,7 @@
 #include <wr/MTHPMain.h>
 #include <wr/THPDraw.h>
 #include <wr/wrIntroMovie.h>
+#include <version.h>
 
 // The movie player, built on the early THP decoder library. The .mvm files are not standard THP
 // (see docs/MVM movie format.md): a small header, a frame table and baseline JPEG frames.
@@ -18,6 +19,13 @@
 #define MOVIE_MANUAL_START 0x80 // don't start playing when the first frame is buffered
 
 #define MOVIE_STREAM_BUFFERS 20
+
+// fabricated: the original asserts used __LINE__, and the PAL build's file had 7 lines more before the later ones
+#if VERSION == VERSION_PAL
+#define VERSION_LINE(line) ((line) + 7)
+#else
+#define VERSION_LINE(line) (line)
+#endif
 
 typedef struct THPFileInfo THPFileInfo;
 
@@ -163,6 +171,12 @@ void OnTHPMovieFrameTableLoaded(s32 result, DVDFileInfo* fileInfo) {
         if (!MTHPOpen(&Movie, THP_OpenedTHPFileName)) {
             OSPanic(__FILE__, 162, "MTHPOpen returned FALSE\n");
         }
+#if VERSION == VERSION_PAL
+        // PAL plays the menu movies at 25 frames a second
+        if (!(Movie.flags & MOVIE_DRAW_LOWER)) {
+            Movie.header->fps = 25;
+        }
+#endif
         DVDSeekAsyncPrio(&Movie.file, Movie.header->frames[0].offset, OnTHPMoviePartLoaded, 2);
     }
 }
@@ -193,7 +207,7 @@ void LoadTPHMovie(char* path, u8 flags) {
     MovieFinished = FALSE;
     MovieFileOpen = TRUE;
     if (!DVDOpen(path, &Movie.file)) {
-        OSPanic(__FILE__, 218, "Movie file not found!!\n");
+        OSPanic(__FILE__, VERSION_LINE(218), "Movie file not found!!\n");
     }
     THP_OpenedTHPFileName = path;
     Movie.flags = flags;
@@ -514,10 +528,20 @@ BOOL MTHPAdvanceFrameAndDecode(MTHPPlayer* p) {
         }
     }
     if (p->numReady > 0) {
+#if VERSION == VERSION_PAL
+        // TODO: PAL counts the frames from lastTime, at the movie's rate. Only the scheduling differs (so MTHPMain.c
+        // links from its split there): the original loads the bus clock after `+ 2`, ours before it, a tie that
+        // mwcc_whatif.py --against-version GWRP01 says comes from the order of generation. A `now` local, an fps
+        // local, a clock local, `/ OS_TIMER_CLOCK` and the operand orders don't change it.
+        OSTime elapsed = OSGetTime() - p->lastTime;
+
+        p->curFrame = OSTicksToSeconds((elapsed + 2) * p->header->fps);
+#else
         OSTime now = OSGetTime();
         s32 frames = (OSTicksToMilliseconds(now - p->lastTime) + 2) * p->header->fps / 1000;
         p->lastTime = now;
         p->curFrame += frames;
+#endif
         p->hasFrame = 1;
         if (p->curFrame >= p->numFrames) {
             if (!p->loop) {
