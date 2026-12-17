@@ -2,6 +2,7 @@
 #define _DOLPHIN_MTX_H_
 
 #include <dolphin/types.h>
+#include <version.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -66,6 +67,15 @@ void C_MTXLookAt(Mtx m, Point3dPtr camPos, VecPtr camUp, Point3dPtr target);
 #define MTXInverse PSMTXInverse
 #define MTXTranspose PSMTXTranspose
 #define MTXIdentity  PSMTXIdentity
+#endif
+
+// The later SDK (PAL's) has paired-single versions of these too
+#if VERSION == VERSION_PAL && !defined(DEBUG)
+#define MTXRotTrig PSMTXRotTrig
+#define MTXTrans PSMTXTrans
+#define MTXScale PSMTXScale
+#define MTXMultVecSR PSMTXMultVecSR
+#define VECMag PSVECMag
 #endif
 
 // asm only

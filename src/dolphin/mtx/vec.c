@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <dolphin/mtx.h>
 #include "fake_tgmath.h"
+#include <version.h>
 
 // defines to make asm work
 #define qr0 0
@@ -53,6 +54,17 @@ void C_VECScale(Vec *src, Vec *dst, f32 scale) {
     dst->z = (src->z * scale);
 }
 
+#if VERSION == VERSION_PAL
+// The later SDK's paired-single code (PAL's), from melee's and pikmin's vec.c
+asm void PSVECScale(register Vec *src, register Vec *dst, register f32 mult) {
+    psq_l f0, Vec.x(src), 0, qr0
+    psq_l f2, Vec.z(src), 1, qr0
+    ps_muls0 f0, f0, mult
+    psq_st f0, Vec.x(dst), 0, qr0
+    ps_muls0 f0, f2, mult
+    psq_st f0, Vec.z(dst), 1, qr0
+}
+#else
 asm void PSVECScale(register Vec *src, register Vec *dst, register f32 mult) {
     psq_l f2, Vec.x(src), 0, qr0
     ps_merge00 f4, mult, mult
@@ -62,6 +74,7 @@ asm void PSVECScale(register Vec *src, register Vec *dst, register f32 mult) {
     ps_mul f7, f3, f4
     psq_st f7, Vec.z(dst), 1, qr0
 }
+#endif
 
 void C_VECNormalize(Vec *src, Vec *unit) {
     f32 mag;
@@ -94,11 +107,18 @@ void PSVECNormalize(register Vec *vec1, register Vec *dst) {
         psq_l v1_z, Vec.z(vec1), 1, qr0
         ps_madd xx_zz, v1_z, v1_z, xx_yy
         ps_sum0 sqsum, xx_zz, v1_z, xx_yy
+#if VERSION == VERSION_PAL
+        frsqrte rsqrt, sqsum
+        fmuls nwork0, rsqrt, rsqrt
+        fmuls nwork1, rsqrt, c_half
+        fnmsubs nwork0, nwork0, sqsum, c_three
+#else
         ps_rsqrte rsqrt, sqsum
         fmuls nwork0, rsqrt, rsqrt
         fmuls nwork1, rsqrt, c_half
         fmuls nwork0, nwork0, sqsum
         fsubs nwork0, c_three, nwork0
+#endif
         fmuls rsqrt, nwork0, nwork1
         ps_muls0 v1_xy, v1_xy, rsqrt
         psq_st v1_xy, Vec.x(dst), 0, qr0
@@ -116,6 +136,50 @@ f32 C_VECSquareMag(Vec *v) {
     return sqmag;
 }
 
+#if VERSION == VERSION_PAL
+asm f32 PSVECSquareMag(register Vec *vec1) {
+    nofralloc
+    psq_l f0, Vec.x(vec1), 0, qr0
+    ps_mul f0, f0, f0
+    lfs f1, Vec.z(vec1)
+    ps_madd f1, f1, f1, f0
+    ps_sum0 f1, f1, f0, f0
+    blr
+}
+
+f32 C_VECMag(Vec *v) {
+    return sqrtf(C_VECSquareMag(v));
+}
+
+f32 PSVECMag(register Vec *v) {
+    register f32 res, tmp0, tmp1, tmp2;
+    register f32 c_three;
+    register f32 c_half;
+
+    asm {
+        psq_l    tmp0, Vec.x(v), 0, qr0
+        ps_mul   tmp0, tmp0, tmp0
+        lfs      tmp1, Vec.z(v)
+        ps_madd  tmp1, tmp1, tmp1, tmp0
+    }
+    c_half = 0.5f;
+    asm {
+        ps_sum0  tmp1, tmp1, tmp0, tmp0
+        frsqrte  tmp0, tmp1
+    }
+    c_three = 3.0f;
+    asm {
+        fmuls    tmp2, tmp0, tmp0
+        fmuls    tmp0, tmp0, c_half
+        fnmsubs  tmp2, tmp2, tmp1, c_three
+        fmuls    tmp0, tmp2, tmp0
+        fsel     tmp0, tmp0, tmp0, tmp1
+        fmuls    res, tmp1, tmp0
+    }
+
+    return res;
+}
+#else
 asm f32 PSVECSquareMag(register Vec *vec1) {
     psq_l f2, Vec.x(vec1), 0, qr0
     ps_mul f3, f2, f2
@@ -128,6 +192,7 @@ asm f32 PSVECSquareMag(register Vec *vec1) {
 f32 VECMag(Vec *v) {
     return sqrtf(VECSquareMag(v));
 }
+#endif
 
 f32 C_VECDotProduct(Vec *a, Vec *b) {
     f32 dot;
