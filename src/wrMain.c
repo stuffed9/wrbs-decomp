@@ -104,7 +104,8 @@ extern void (*GameStateEndFunc)(void);
 extern GameState CurrentGameState;
 extern char* CurrentGameStateName;
 
-// TODO: NextGameState's const, and so its declaration inside main, is deduced from the code, not read in the binary:
+// TODO: NextGameState's const, and so its declaration inside main (accepted by the user, 2026-12-17), is deduced
+// from the code, not read in the binary:
 // only a const global keeps its load across the jump table (docs/matching/switches-and-ternaries.md, Switches), and
 // WaveRaceHWInit writes it, so no declaration that the rest of the file sees can have it. Without the const this is
 // the PAL build's main (variants/wrMain/main.GWRP01.c).

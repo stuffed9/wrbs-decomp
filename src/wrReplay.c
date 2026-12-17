@@ -1501,27 +1501,26 @@ void UpdateCameraMode12(void) {
     }
 }
 
+// fabricated: GetCubicBezier's body with 1 - t passed in as u, used for some of the weights only
+static void GetCubicBezierU(Vec* ctrl, Vec* out, f32 t, f32 u) {
+    f32 b0 = (1.0f - t) * (1.0f - t) * u;
+    f32 b1 = 3.0f * t * u * u;
+    f32 b2 = 3.0f * t * t * (1.0f - t);
+    f32 b3 = t * t * t;
+
+    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;
+    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;
+    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;
+}
+
 /// Moves along the Bezier curve of ctrlPoints like cameraType 12, but looks along the curve, turned by pitch, yaw and roll.
-// TODO: 20 wrong lines, registers only (0 with registers masked): f25, f26 and f27 in cur's block.
-// The original computes the Bezier at s twice: for pos, and again for cur, where it reuses pos's (1 - s) * (1 - s),
-// 3 * s, b2 and b3 but computes b0 and b1 again. GetCubicBezier(ctrl, &cur, s) reuses all four weights (183 wrong
-// lines, frame 8 too big). The IR optimizer shares a tree only with the same leaves, and `u` and the `1.0f - s` that
-// GetCubicBezier's `1.0f - t` becomes stay two things in it: u = 1.0f - s turns into u = (temp = 1.0f - s), which is
-// not a copy that it propagates, so they only merge in the backend. So one factor of cur's b0 and of its b1 was not
-// GetCubicBezier's `1.0f - t`: it was `u`, or a variable set from 1 - s. cur is written out below with `u` there
-// to give that code: a guess, since no developer writes these two weights.
-// What is left is b0 and b1's numbering: as locals of this function they are numbered below the IR's temps; numbered
-// above the temp of 3 * s (mwcc_explain.py --replay) they give every register, and that is where the locals of an
-// inline called after prev's sit.
-// Matches with a helper GetCubicBezierU(ctrl, out, t, u) for cur, GetCubicBezier's body with
-// `b0 = (1.0f - t) * (1.0f - t) * u` and `b1 = 3.0f * t * u * (1.0f - t)`; rejected by the user (2026-12-08). With
-// the helper's own `f32 u = 1.0f - t` in place of the parameter: every register too, frame 8 too big.
-// The print of next is a guess too (2026-12-17): read once in its block, next's expression goes into the test as a
-// temp that is copied to next (`fmr f1, f0`); a second read keeps it in next, as the original has it.
-// UpdateCameraMode16's copy of these lines matches with or without the print (it spills, see
-// copies-and-coalescing.md). Without the print: 23 (1). `next = t; next += step;` and next assigned in the test do
-// the same; rejected by the user (2026-12-08).
-// The spellings tried are in variants/wrReplay/UpdateCameraMode13.py.
+// TODO: may be a fakematch, accepted by the user (2026-12-17): cur is computed by GetCubicBezierU, which writes
+// 1 - t both as `(1.0f - t)` and as the parameter u (rejected 2026-12-08). The original reuses pos's (1 - s) * (1 - s),
+// 3 * s, b2 and b3 for cur but computes b0 and b1 again, which needs one inlined body that writes 1 - t both ways
+// after prev's call; no uniform body does (plain GetCubicBezier: 183 wrong lines). b1 as `u * u` or
+// `u * (1.0f - t)` both match.
+// The print of next (accepted 2026-12-17) is a second read that keeps next out of a temp copied into it
+// (`fmr f1, f0`); UpdateCameraMode16's copy of these lines matches with or without it.
 // TODO: t is clamped to at most 1 - 1 / (30 * segDurationSecs0), so the t >= 1.0f branch can only run with a
 // negative segDurationSecs0 (Mode16 tests s > 0.999999f instead): a possible game bug.
 void UpdateCameraMode13(void) {
@@ -1565,21 +1564,8 @@ void UpdateCameraMode13(void) {
     GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &CurrentShots[PlayerWindowToRender].pos, s);
     KeepShotOnWaves();
     if (t >= 1.0f) {
-        Vec* ctrl;
-        f32 b0;
-        f32 b1;
-        f32 b2;
-        f32 b3;
-
         GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &prev, CosSmoothstep(t - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0)));
-        ctrl = CurrentShots[PlayerWindowToRender].ctrlPoints;
-        b0 = (1.0f - s) * (1.0f - s) * u;
-        b1 = 3.0f * s * u * u;
-        b2 = 3.0f * s * s * (1.0f - s);
-        b3 = s * s * s;
-        cur.x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;
-        cur.y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;
-        cur.z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;
+        GetCubicBezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, u);
         CurrentShots[PlayerWindowToRender].lookAt.x = CurrentShots[PlayerWindowToRender].pos.x + (cur.x - prev.x);
         CurrentShots[PlayerWindowToRender].lookAt.y = CurrentShots[PlayerWindowToRender].pos.y + (cur.y - prev.y);
         CurrentShots[PlayerWindowToRender].lookAt.z = CurrentShots[PlayerWindowToRender].pos.z + (cur.z - prev.z);
