@@ -19,21 +19,36 @@
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
 #include <wr/wrTransition.h>
+#include <version.h>
 
 // Reward screen shown after a championship: the podium (3rd, 2nd, 1st place characters) with
 // announcer voice lines, or the "championship lost" screen. The overlay draws the texts from a TPL.
 
 // Frame at which each reward step starts, by difficulty (5 steps), and when the lost screen ends
+#if VERSION == VERSION_PAL
+// The same times at 25 frames a second, rounded
 u32 RewardStepFrames[3][5] = {
-    { 0x1C2, 0x276, 0x384, 0x4BF, 0x564 },
-    { 0x1C2, 0x276, 0x384, 0x4BF, 0x564 },
-    { 0x1C2, 0x276, 0x384, 0x4BF, 0x564 },
+    { 375, 525, 750, 1013, 1150 },
+    { 375, 525, 750, 1013, 1150 },
+    { 375, 525, 750, 1013, 1150 },
 };
 u32 RewardLostStepFrames[3][2] = {
-    { 0x96, 0x258 },
-    { 0x96, 0x258 },
-    { 0x96, 0x258 },
+    { 125, 500 },
+    { 125, 500 },
+    { 125, 500 },
 };
+#else
+u32 RewardStepFrames[3][5] = {
+    { 450, 630, 900, 1215, 1380 },
+    { 450, 630, 900, 1215, 1380 },
+    { 450, 630, 900, 1215, 1380 },
+};
+u32 RewardLostStepFrames[3][2] = {
+    { 150, 600 },
+    { 150, 600 },
+    { 150, 600 },
+};
+#endif
 
 // Global .sbss comes out in reverse declaration order
 s32 RewardOverlayStep;
@@ -79,7 +94,7 @@ void RewardStateInit(void) {
         RewardStepCount = 1;
     } else {
         PlayMusicStream(0x18, -1, 0, 0);
-        QueueVoiceSfx(0x2C, GameKind.difficulty, 0xFFFF, 30.0f * RewardVoiceLineTimes[CourseId][0], 0, 0x14);
+        QueueVoiceSfx(0x2C, GameKind.difficulty, 0xFFFF, FRAMES_PER_SEC * RewardVoiceLineTimes[CourseId][0], 0, 0x14);
         RewardStepFrameTable = RewardStepFrames[CourseDifficulty];
         RewardStepCount = 4;
         for (j = 2; j >= 0; j--) {
@@ -90,10 +105,10 @@ void RewardStateInit(void) {
             if ((u32)c >= 8) {
                 character = 7;
             }
-            QueueVoiceSfx(0x2D, j, 0xFFFE - k * 2, 30.0f * RewardVoiceLineTimes[CourseId][k * 2 + 2], 0, 0x14);
-            QueueVoiceSfx(CharacterNameVoices[character], 0, 0xFFFD - k * 2, 30.0f * RewardVoiceLineTimes[CourseId][k * 2 + 3], 0, 0x14);
+            QueueVoiceSfx(0x2D, j, 0xFFFE - k * 2, FRAMES_PER_SEC * RewardVoiceLineTimes[CourseId][k * 2 + 2], 0, 0x14);
+            QueueVoiceSfx(CharacterNameVoices[character], 0, 0xFFFD - k * 2, FRAMES_PER_SEC * RewardVoiceLineTimes[CourseId][k * 2 + 3], 0, 0x14);
         }
-        QueueVoiceSfx(0x2E, 0, 0xFFF7, 30.0f * RewardVoiceLineTimes[CourseId][8], 0, 0x14);
+        QueueVoiceSfx(0x2E, 0, 0xFFF7, FRAMES_PER_SEC * RewardVoiceLineTimes[CourseId][8], 0, 0x14);
     }
     sndVolume(0, 0, 4);
 }

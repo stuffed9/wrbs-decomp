@@ -576,7 +576,7 @@ void UpdatePassiveTurboRecharge(void) {
     for (i = 0; i < NumCharactersInRace; i++) {
         jetSki = &JetSkis[i];
         ctx = &RaceContexts[i];
-        ctx->time += 1.0f / 30;
+        ctx->time += 1.0f / FRAMES_PER_SEC;
         if (jetSki->turboFramesLeft == 0 && jetSki->turboMeter < TURBO_METER_MAX && ctx->time >= 1.0f &&
             PassiveTurboRechargeEnabled != 0) {
             ctx->time = 0.0f;
@@ -732,7 +732,7 @@ void UpdateRaceLogic(void) {
         }
     } else {
         for (i = 0; i < NumCharactersInRace; i++) {
-            RaceContexts[i].time += 1.0f / 30;
+            RaceContexts[i].time += 1.0f / FRAMES_PER_SEC;
             UpdatePlayerCoursePosition(i);
             UpdatePlayerRaceProgress(i);
         }
@@ -1703,7 +1703,7 @@ void UpdatePlayerStuntModeProgress(s16 player) {
         }
         if (ctx->stuntModeRemainingTimeMs <= 0) {
             ctx->int_0x324++;
-            if (2.7f * JetSkis[player].curSpeed < 10.0f || ctx->int_0x324 > 300) {
+            if (UNITS_TO_KMH(JetSkis[player].curSpeed) < 10.0f || ctx->int_0x324 > 300) {
                 DEBUG_PRINT("retired, speed %f\n", JetSkis[player].curSpeed);
                 RetirePlayer(ctx);
                 return;
@@ -2205,7 +2205,7 @@ static inline void AwardStuntTurboForAnim(JetSki* jetSki, s32 racer, s32 skeleto
                 AddTurboMeter(racer, 15);
             }
             if (jetSki->stuntHoldBonusCount < 12) {
-                jetSki->stuntHoldBonusTimer += 1.0f / 30;
+                jetSki->stuntHoldBonusTimer += 1.0f / FRAMES_PER_SEC;
                 if (jetSki->stuntHoldBonusTimer >= 0.25f) {
                     jetSki->stuntHoldBonusTimer = 0.0f;
                     jetSki->stuntHoldBonusCount++;
@@ -2225,7 +2225,7 @@ static inline void AwardStuntTurboForAnim(JetSki* jetSki, s32 racer, s32 skeleto
                 AddTurboMeter(racer, 15);
             }
             if (jetSki->stuntHoldBonusCount < 12) {
-                jetSki->stuntHoldBonusTimer += 1.0f / 30;
+                jetSki->stuntHoldBonusTimer += 1.0f / FRAMES_PER_SEC;
                 if (jetSki->stuntHoldBonusTimer >= 0.25f) {
                     jetSki->stuntHoldBonusTimer = 0.0f;
                     jetSki->stuntHoldBonusCount++;
@@ -2245,7 +2245,7 @@ static inline void AwardStuntTurboForAnim(JetSki* jetSki, s32 racer, s32 skeleto
                 AddTurboMeter(racer, 15);
             }
         } else if (frame == RiderAnimEventFrames[jetSki->character][4] + 1 && jetSki->stuntHoldBonusCount < 12) {
-            jetSki->stuntHoldBonusTimer += 1.0f / 30;
+            jetSki->stuntHoldBonusTimer += 1.0f / FRAMES_PER_SEC;
             if (jetSki->stuntHoldBonusTimer >= 0.25f) {
                 jetSki->stuntHoldBonusTimer = 0.0f;
                 jetSki->stuntHoldBonusCount++;
@@ -2264,7 +2264,7 @@ static inline void AwardStuntTurboForAnim(JetSki* jetSki, s32 racer, s32 skeleto
                 AddTurboMeter(racer, 15);
             }
             if (jetSki->input.stickY >= 70 && jetSki->stuntHoldBonusCount < 12) {
-                jetSki->stuntHoldBonusTimer += 1.0f / 30;
+                jetSki->stuntHoldBonusTimer += 1.0f / FRAMES_PER_SEC;
                 if (jetSki->stuntHoldBonusTimer >= 0.25f) {
                     jetSki->stuntHoldBonusTimer = 0.0f;
                     jetSki->stuntHoldBonusCount++;
@@ -2284,7 +2284,7 @@ static inline void AwardStuntTurboForAnim(JetSki* jetSki, s32 racer, s32 skeleto
                 AddTurboMeter(racer, 15);
             }
             if (jetSki->input.stickY <= -70 && jetSki->stuntHoldBonusCount < 12) {
-                jetSki->stuntHoldBonusTimer += 1.0f / 30;
+                jetSki->stuntHoldBonusTimer += 1.0f / FRAMES_PER_SEC;
                 if (jetSki->stuntHoldBonusTimer >= 0.25f) {
                     jetSki->stuntHoldBonusTimer = 0.0f;
                     jetSki->stuntHoldBonusCount++;
@@ -2304,7 +2304,7 @@ static inline void AwardStuntTurboForAnim(JetSki* jetSki, s32 racer, s32 skeleto
                 AddTurboMeter(racer, 15);
             }
             if (jetSki->input.stickY >= 70 && jetSki->stuntHoldBonusCount < 12) {
-                jetSki->stuntHoldBonusTimer += 1.0f / 30;
+                jetSki->stuntHoldBonusTimer += 1.0f / FRAMES_PER_SEC;
                 if (jetSki->stuntHoldBonusTimer >= 0.25f) {
                     jetSki->stuntHoldBonusTimer = 0.0f;
                     jetSki->stuntHoldBonusCount++;

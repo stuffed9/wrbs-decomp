@@ -3,12 +3,19 @@
 #include <dolphin/hw_regs.h>
 
 #include "__dsp.h"
+#include <version.h>
 
+// PAL has the DSP library of a later SDK
+#if VERSION == VERSION_PAL
+#define BUILD_DATE "Sep  8 2001"
+#define BUILD_TIME "01:51:48"
+#else
 #define BUILD_DATE "May 22 2001"
 #if DEBUG
 #define BUILD_TIME "01:48:51"
 #else
 #define BUILD_TIME "02:06:43"
+#endif
 #endif
 
 u32 DSPCheckMailToDSP(void)

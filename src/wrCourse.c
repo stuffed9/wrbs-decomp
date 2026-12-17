@@ -17,6 +17,7 @@
 #include <wr/wrRace.h>
 #include <wr/wrSetCourse.h>
 #include <wr/wrWeather.h>
+#include <version.h>
 
 // The course: loads its scenes from the .env file, sorts their objects into a grid of cells and their submeshes
 // into draw passes, draws the visible ones, and draws the scenes' sprites.

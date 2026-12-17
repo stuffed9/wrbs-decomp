@@ -5,10 +5,16 @@
 
 #include <dolphin.h>
 #include <wr/qvstruct.h>
+#include <version.h>
 
-// A speed in world units per frame, in km/h
-#define UNITS_TO_KMH(speed) (2.7f * (speed))
-#define KMH_TO_UNITS(speed) ((speed) / 2.7f)
+// A speed in world units per frame, in km/h: the same speed per second at FRAMES_PER_SEC, 25 in PAL
+#if VERSION == VERSION_PAL
+#define KMH_PER_UNIT 2.25f
+#else
+#define KMH_PER_UNIT 2.7f
+#endif
+#define UNITS_TO_KMH(speed) (KMH_PER_UNIT * (speed))
+#define KMH_TO_UNITS(speed) ((speed) / KMH_PER_UNIT)
 
 #define MAX_RACERS 8
 #define MAX_HUMAN_PLAYERS 4

@@ -22,11 +22,19 @@
 #include <wr/wrjetski.h>
 #include <wr/wrMain.h>
 #include <wr/wrRider.h>
+#include <version.h>
 
 // Collision of the jet skis with the course: the static walls and terrain of the .env file (looked up in a grid
 // of cells), the oriented boxes of ramps and posts, buoys, animals, course-out buoys and breakables.
 
 #define JETSKI_SPHERE_RADIUS 12.0f
+
+// How much of a ground or prism impact the CPU racers take (name fabricated)
+#if VERSION == VERSION_PAL
+#define CPU_IMPACT_SCALE 0.2f
+#else
+#define CPU_IMPACT_SCALE 0.25f
+#endif
 
 extern StartLineCollisionInfo StartLineCollisionInfoPerCourse[][2];
 
@@ -317,8 +325,8 @@ void CollideHullWithStaticTerrain(JetSki* jetSki, JetSki* hull) {
                 jetSki->lastGroundSurfaceType = tri->surface;
             }
             if (jetSki->isCpuControlled != 0) {
-                impact *= 0.25f;
-                dist *= 0.25f;
+                impact *= CPU_IMPACT_SCALE;
+                dist *= CPU_IMPACT_SCALE;
             } else if (i >= 3 && i <= 5 && speed > 30) {
                 impact *= 2.5f;
             }
@@ -890,8 +898,8 @@ void CollideHullWithAnimalPrisms(JetSki* jetSki) {
                 jetSki->lastGroundSurfaceType = prism->surface;
             }
             if (jetSki->isCpuControlled != 0) {
-                impact *= 0.25f;
-                dist *= 0.25f;
+                impact *= CPU_IMPACT_SCALE;
+                dist *= CPU_IMPACT_SCALE;
             }
             p->vel.x += impact * prism->normal.x;
             p->vel.y += impact * prism->normal.y;

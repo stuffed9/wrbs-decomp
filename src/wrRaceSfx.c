@@ -412,7 +412,7 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
     s->prevEngineInput = s->engineInput;
     if (RaceControlModeMaybe >= 3 || StartCountdownFramesLeftMaybe <= StartCountdownFramesPerStep) {
         threshold = 0.3f * 0.7f;
-        s->engineInput = 0.7f * (0.027f * ski->curSpeed);
+        s->engineInput = 0.7f * (KMH_PER_UNIT / 100 * ski->curSpeed);
         if (s->engineInput > 0.7f) {
             s->engineInput = 0.7f;
         }
@@ -473,7 +473,7 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
     }
     s->engineInput = s->prevEngineInput + 0.2f * (s->engineInput - s->prevEngineInput);
     s->prevSpeedLevel = s->speedLevel;
-    s->speedLevel = (s32)(2.16f * ski->curSpeed);
+    s->speedLevel = (s32)(0.8f * KMH_PER_UNIT * ski->curSpeed);
     if (ski->justEnteredWater) {
         level = (s32)(-6.0f * ski->velocity.y);
         if ((s32)(-6.0f * ski->velocity.y) < 0.0f) {
@@ -630,7 +630,7 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
         if (RaceContexts[racer].onLilypadStatus == 0x81) {
             group = 0x26;
         }
-        volume = 127.0f * ski->curSpeed / 37.037037f;
+        volume = 127.0f * ski->curSpeed / KMH_TO_UNITS(100.0f);
     } else {
         kind = 16;
         volume = 0.0f;
@@ -751,7 +751,7 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
             level = s->impactVolume;
             PlaySfxGroupOneShot(groups[group], 65535.0f * level / 127.0f);
         } else {
-            level = 127.0f * ski->curSpeed / 37.037037f;
+            level = 127.0f * ski->curSpeed / KMH_TO_UNITS(100.0f);
             ResumeSfxLoopGroup(groups[group], 65535.0f * level / 127.0f);
         }
     }

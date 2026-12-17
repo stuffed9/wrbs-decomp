@@ -15,4 +15,11 @@
 #error "VERSION is not defined: configure.py passes it"
 #endif
 
+// The game logic's updates per second: half the TV's field rate, 50 Hz in PAL (name fabricated)
+#if VERSION == VERSION_PAL
+#define FRAMES_PER_SEC 25
+#else
+#define FRAMES_PER_SEC 30
+#endif
+
 #endif

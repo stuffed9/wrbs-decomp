@@ -2295,7 +2295,7 @@ void DrawSpeedometer(s32 player, BOOL multiplayer, s32 x, s32 y) {
     s16 speed;
 
     if (RaceControlModeMaybe != 0) {
-        speed = 2.7f * JetSkis[player].curSpeed;
+        speed = UNITS_TO_KMH(JetSkis[player].curSpeed);
         str[0] = speed / 100 + '0';
         str[1] = speed % 100 / 10 + '0';
         str[2] = speed % 10 + '0';

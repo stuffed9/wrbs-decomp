@@ -324,7 +324,11 @@ CourseFiles CourseVariantFiles[10][21] = {
 s16 StuntCourseVariants[10][3] = {
     { 12, 12, 12 },
     { 0, 5, 13 },
+#if VERSION == VERSION_PAL
+    { 0, 7, 12 },
+#else
     { 4, 7, 12 },
+#endif
     { 12, 12, 12 },
     { 1, 10, 16 },
     { 0, 0, 0 },

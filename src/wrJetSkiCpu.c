@@ -238,7 +238,7 @@ void CpuFullDrive(void) {
                 JetSkis[id].skipCpuUpdate = 1;
                 if (id - 1 >= 0) {
                     JetSkis[id - 1].skipCpuUpdate = 0;
-                    CpuStartDelay = id - 1 == 0 ? 30.0f * CpuStartDelaySecs[CourseId] : 0.0f;
+                    CpuStartDelay = id - 1 == 0 ? FRAMES_PER_SEC * CpuStartDelaySecs[CourseId] : 0.0f;
                 }
             }
         }

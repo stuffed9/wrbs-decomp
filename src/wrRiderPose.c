@@ -25,7 +25,7 @@
 const f32 PelvisSpringParams[3][8] = {
     { 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.0f, 0.1f },
     { 0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f },
-    { 18.5185184f, 14.8148146f, 18.5185184f, 18.5185184f, 14.8148146f, 18.5185184f, 14.8148146f, 18.5185184f },
+    { KMH_TO_UNITS(50.0f), KMH_TO_UNITS(40.0f), KMH_TO_UNITS(50.0f), KMH_TO_UNITS(50.0f), KMH_TO_UNITS(40.0f), KMH_TO_UNITS(50.0f), KMH_TO_UNITS(40.0f), KMH_TO_UNITS(50.0f) },
 };
 
 // TODO: names. The rider's bob, for [playerId].
