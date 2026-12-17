@@ -26,6 +26,7 @@
 #include <wr/wrStatus.h>
 #include <wr/wrTransition.h>
 #include <wr/wrTutorial.h>
+#include <version.h>
 
 // The tutorial: its menu of lessons, the demo movie of each lesson, and the checks that the player did what the lesson asked.
 // Menu screen 0 is the top menu, screen 1 picks a group of lessons, and screens 2 to 6 list the lessons of a group.
@@ -77,25 +78,41 @@ static SpriteDrawEntry TutorialMenuSprites[62] = {
     { 257, 84, 69, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 257, 84, 70, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 257, 84, 71, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
+#if VERSION >= VERSION_USA
     { 228, 44, 87, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
+#else
+    { 228, 48, 87, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
+#endif
     { 228, 94, 87, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 228, 144, 87, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 228, 194, 87, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 228, 244, 87, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 228, 294, 87, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
+#if VERSION >= VERSION_USA
     { 228, 44, 88, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
+#else
+    { 228, 48, 88, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
+#endif
     { 228, 94, 88, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 228, 144, 88, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 228, 194, 88, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 228, 244, 88, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 228, 294, 88, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
+#if VERSION >= VERSION_USA
     { 228, 44, 89, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
+#else
+    { 228, 48, 89, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
+#endif
     { 228, 94, 89, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 228, 144, 89, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 228, 194, 89, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 228, 244, 89, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 228, 294, 89, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
+#if VERSION >= VERSION_USA
     { 228, 44, 90, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
+#else
+    { 228, 48, 90, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
+#endif
     { 228, 94, 90, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 228, 144, 90, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
     { 228, 194, 90, 0, 1, SPRITE_HIDDEN, { 255, 255, 255, 255 } },
@@ -237,21 +254,33 @@ static TutorialControlHint TutorialControlHints[23][5] = {
     {
         { 0, 251, 382, 10 },
         { 0, 304, 397, 21 },
+#if VERSION >= VERSION_USA
         { 0, 329, 382, 11 },
+#else
+        { 0, 354, 382, 11 },
+#endif
         { -1, -1, -1, -1 },
         { -1, -1, -1, -1 },
     },
     {
         { 0, 251, 382, 12 },
         { 0, 304, 397, 21 },
+#if VERSION >= VERSION_USA
         { 0, 329, 382, 13 },
+#else
+        { 0, 354, 382, 13 },
+#endif
         { -1, -1, -1, -1 },
         { -1, -1, -1, -1 },
     },
     {
         { 0, 251, 382, 6 },
         { 0, 304, 397, 21 },
+#if VERSION >= VERSION_USA
         { 0, 329, 382, 7 },
+#else
+        { 0, 354, 382, 7 },
+#endif
         { -1, -1, -1, -1 },
         { -1, -1, -1, -1 },
     },
@@ -405,6 +434,13 @@ static s32 TutorialLessonsPerGroup[8] = { 0, 0, 6, 6, 3, 5, 3, 0 };
 // The voice clips of each lesson: its title, then its instructions
 static const u8 TutorialLessonInstructionVoices[NUM_LESSONS + 1] = "\"#$%)('43120*,+576U8-./";
 static const u8 TutorialLessonTitleVoices[NUM_LESSONS + 1] = ":;<=>H?@ABCDEFGMNOVPJKL";
+#if VERSION == VERSION_JPN
+// The variant of the start and the success voice clips of each lesson (-1: none); name fabricated
+static const s8 TutorialLessonVoiceVariants[NUM_LESSONS][2] = {
+    { 0, -1 }, { 1, -1 }, { 2, -1 }, { 3, -1 }, { 0, -1 }, { 1, -1 }, { 0, 0 }, { 1, 1 }, { 2, 2 }, { 3, 3 }, { 0, 4 }, { 1, 0 },
+    { 0, 1 }, { 1, 2 }, { 2, 3 }, { 0, 4 }, { 1, 0 }, { 2, 1 }, { 3, 2 }, { 0, 3 }, { 0, 4 }, { 1, 0 }, { 2, 1 },
+};
+#endif
 
 static GXTexObj TutorTexObjs[NUM_TUTOR_TEXTURES];
 static GXTexObj ControlTexObjs[NUM_CONTROL_TEXTURES];
@@ -412,7 +448,7 @@ static s32 TutorialMenuCursor[8]; // the selected line, per menu screen
 static s16 TutorialTrickHistory[32]; // JetSkis[0].trickState of the last 32 frames
 static s16 TutorialAirHistory[16]; // whether the jet ski was off a ramp in the air, the last 16 frames
 static DVDFileInfo TutorialTplFileInfos[2];
-static FileContents TutorialTplFiles[2]; // misc/tutor.tpl, misc/control.tpl
+static FileContents TutorialTplFiles[2]; // misc/tutor.tpl, misc/control.tpl (tutorj.tpl, controlj.tpl in JP)
 
 // Globals are laid out in reverse declaration order.
 Mtx TutorialPosMtx;
@@ -464,7 +500,7 @@ static s32 TutorialMovieFadeAlpha;
 static s32 lbl_80691C7C;
 static s32 TutorialLessonClearedTimer; // 8 frames after a lesson is first cleared
 static s32 AllTutorialLessonsCleared;
-static s32 TutorialMenuInputLock; // 130 frames after the last lesson is cleared
+static s32 TutorialMenuInputLock; // 130 frames (230 in JP) after the last lesson is cleared
 s32 TutorialPhaseRequest;
 s32 TutorialReplayDemoFromPause;
 
@@ -477,8 +513,13 @@ static s32 GetTutorialLessonIndex(s32 screen, s32 cursor);
 static void TutorialCheckSuccessConditionsMaybe_800e5298(void);
 
 void LoadTutorialTPLs(void) {
+#if VERSION >= VERSION_USA
     LoadFileAsync("misc/tutor.tpl", &TutorialTplFiles[0], &TutorialTplFileInfos[0], LoadFileCallback);
     LoadFileAsync("misc/control.tpl", &TutorialTplFiles[1], &TutorialTplFileInfos[1], LoadFileCallback);
+#else
+    LoadFileAsync("misc/tutorj.tpl", &TutorialTplFiles[0], &TutorialTplFileInfos[0], LoadFileCallback);
+    LoadFileAsync("misc/controlj.tpl", &TutorialTplFiles[1], &TutorialTplFileInfos[1], LoadFileCallback);
+#endif
 }
 
 // TODO: the original's frame is 8 bytes bigger, probably a missing inlined helper.
@@ -552,7 +593,11 @@ void InitTutorial(void) {
     ShowTutorialControlHints(-1);
     if (TutorialPhase != 1) {
         QueueVoiceSfx(0x20, 0, 0xFFFF, 0, 0, 4);
+#if VERSION >= VERSION_USA
         QueueVoiceSfx(0x21, 0, 0xFFFE, 30, 0, 4);
+#else
+        QueueVoiceSfx(0x21, 0, 0xFFFE, 0, 0, 4);
+#endif
     }
     SaveConfirmPopupInit();
     GameStateAfterTransition = 15;
@@ -803,16 +848,24 @@ static void UpdateTutorialMenu(void) {
             PlaySfx(0x17, 127, 64);
         }
     } else {
+#if VERSION >= VERSION_USA
         if (stickY > 64 && TutorialPrevStickY < 64 && TutorialMoviePlaying == 0 && TutorialMenuInputLock == 0 &&
             TutorialReplayDemoFromPause == 0) {
+#else
+        if (stickY > 64 && TutorialPrevStickY < 64 && TutorialMoviePlaying == 0 && TutorialMenuInputLock == 0) {
+#endif
             TutorialMenuCursor[TutorialMenuScreen]--;
             if (TutorialMenuCursor[TutorialMenuScreen] < 0) {
                 TutorialMenuCursor[TutorialMenuScreen] = TutorialLessonsPerGroup[TutorialMenuScreen] - 1;
             }
             TutorialStickHoldFrames = 1;
             PlaySfx(0x92, 127, 64);
+#if VERSION >= VERSION_USA
         } else if (stickY < -64 && TutorialPrevStickY > -64 && TutorialMoviePlaying == 0 && TutorialMenuInputLock == 0 &&
                    TutorialReplayDemoFromPause == 0) {
+#else
+        } else if (stickY < -64 && TutorialPrevStickY > -64 && TutorialMoviePlaying == 0 && TutorialMenuInputLock == 0) {
+#endif
             TutorialMenuCursor[TutorialMenuScreen]++;
             if (TutorialMenuCursor[TutorialMenuScreen] >= TutorialLessonsPerGroup[TutorialMenuScreen]) {
                 TutorialMenuCursor[TutorialMenuScreen] = 0;
@@ -885,11 +938,17 @@ static void UpdateTutorialMenu(void) {
         }
         sndSilence();
         ResetSoundQueue();
+#if VERSION >= VERSION_USA
         if (TutorialLastMovieLesson >= 15) {
             QueueVoiceSfx(0x52, rand() % 3, 0xFFFD, 30, 0, 4);
         } else {
             QueueVoiceSfx(0x51, rand() % 3, 0xFFFD, 30, 0, 4);
         }
+#else
+        if (TutorialLessonVoiceVariants[TutorialLastMovieLesson][0] >= 0) {
+            QueueVoiceSfx(0x51, TutorialLessonVoiceVariants[TutorialLastMovieLesson][0], 0xFFFD, 30, 0, 4);
+        }
+#endif
     } else if (TutorialMoviePlaying != 0 && TutorialMovieSfxPlayed == 0 && TutorialCurrentLesson == 4 &&
                GetTHPMovieCurrentFrame() >= 316) {
         TutorialMovieSfxPlayed = 1;
@@ -1524,11 +1583,17 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
             TutorialMenuSprites[TutorialPraiseSprite].color.a = 255;
             TutorialPauseDisabled = 1;
         }
+#if VERSION >= VERSION_USA
         if (TutorialLastMovieLesson >= 15) {
             QueueVoiceSfx(0x54, rand() % 3, 0xFFFB, 0, 0, 4);
         } else {
             QueueVoiceSfx(0x53, rand() % 3, 0xFFFB, 0, 0, 4);
         }
+#else
+        if (TutorialLessonVoiceVariants[TutorialLastMovieLesson][1] >= 0) {
+            QueueVoiceSfx(0x53, TutorialLessonVoiceVariants[TutorialLastMovieLesson][1], 0xFFFB, 0, 0, 4);
+        }
+#endif
         TutorialLessonEndState = 1;
         if (TutorialLessonCleared[TutorialMenuScreen][TutorialMenuCursor[TutorialMenuScreen]] == 0) {
             TutorialLessonClearedTimer = 8;
@@ -1543,7 +1608,11 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
             if (cleared == total) {
                 TutorialAllClearedPending = 1;
                 AllTutorialLessonsCleared = 1;
+#if VERSION >= VERSION_USA
                 TutorialMenuInputLock = 130;
+#else
+                TutorialMenuInputLock = 230;
+#endif
             }
             setCardData(TutorialLessonCleared, 0x3336, 0x40);
         }
@@ -1636,7 +1705,11 @@ void MarkTutorialLessonCleared(void) {
             if (cleared == total) {
                 TutorialAllClearedPending = 1;
                 AllTutorialLessonsCleared = 1;
+#if VERSION >= VERSION_USA
                 TutorialMenuInputLock = 130;
+#else
+                TutorialMenuInputLock = 230;
+#endif
             }
         }
         setCardData(TutorialLessonCleared, 0x3336, 0x40);
