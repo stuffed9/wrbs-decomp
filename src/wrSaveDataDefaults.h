@@ -129,7 +129,11 @@ static const TimeRecord DefaultBestTimeRecordsExpert[10][3] = {
     },
     {
         { 120309, 0, 3, "Y.L" },
+#if VERSION >= VERSION_USA
         { 128317, 6, 4, "JON" },
+#else
+        { 128317, 6, 4, "WR" },
+#endif
         { 140288, 3, 0, "JDH" },
     },
     {

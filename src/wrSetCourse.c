@@ -18,6 +18,7 @@
 #include <wr/wrCollision.h>
 #include <wr/wrRaceLogic.h>
 #include <wr/wrWater.h>
+#include <version.h>
 
 // Builds the course layout from the .env file: buoys, jumps, stunt rings, objects and the buoys that
 // delimit the course. Also holds the per-course tables of areas that the race logic checks.

@@ -8,6 +8,7 @@
 #include <wr/wrFreeRoam.h>
 #include <wr/wrjetski.h>
 #include <wr/wrMain.h>
+#include <version.h>
 
 #define M_PI 3.14159265358979323846
 
@@ -39,8 +40,13 @@ static GXColor FreeRoamIconColorLit = { 0xFF, 0xC8, 0x00, 0xFF };
 static u8 FreeRoamQuadTexCoords[8] = { 0, 0, 0, 1, 1, 1, 1, 0 };
 
 static char* FreeRoamMapTplArray[9] = {
+#if VERSION == VERSION_JPN
+    "misc/map00j.tpl", "misc/map01j.tpl", "misc/map02j.tpl", "misc/map03j.tpl", "misc/map04j.tpl",
+    "misc/map00j.tpl", "misc/map06j.tpl", "misc/map07j.tpl", "misc/map08j.tpl",
+#else
     "misc/map00.tpl", "misc/map01.tpl", "misc/map02.tpl", "misc/map03.tpl", "misc/map04.tpl",
     "misc/map00.tpl", "misc/map06.tpl", "misc/map07.tpl", "misc/map08.tpl",
+#endif
 };
 // TODO: fabricated name, this data follows the path table in .data (the real object boundary is unknown)
 static FreeRoamMapBounds FreeRoamMapBoundsArray[9] = {

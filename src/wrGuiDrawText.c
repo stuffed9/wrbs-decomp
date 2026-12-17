@@ -5,6 +5,7 @@
 #include "placeholder.h"
 #include <wr/wrGuiDrawText.h>
 #include <wr/wrMain.h>
+#include <version.h>
 
 // Bitmap fonts: each font is one or two textures of a TPL, with a table of UVs and advances per glyph.
 // A string is first converted to glyph indices (one converter per font encoding), then drawn as quads.

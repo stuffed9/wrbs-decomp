@@ -1813,7 +1813,11 @@ static AABB2* SlowdownDeformableObjectAABBs[10][4] = {
     { EmptyAABBList, EmptyAABBList, EmptyAABBList, EmptyAABBList },
     { EmptyAABBList, EmptyAABBList, EmptyAABBList, EmptyAABBList },
     { EmptyAABBList, EmptyAABBList, EmptyAABBList, EmptyAABBList },
+#if VERSION >= VERSION_USA
     { EmptyAABBList, SlowdownObjectsStrongwaterHard, SlowdownObjectsStrongwaterExpert, SlowdownObjectsStrongwaterExpert },
+#else
+    { EmptyAABBList, SlowdownObjectsStrongwaterHard, SlowdownObjectsStrongwaterExpert, EmptyAABBList },
+#endif
     { SlowdownObjectsAspenLake, SlowdownObjectsAspenLake, SlowdownObjectsAspenLake, SlowdownObjectsAspenLake },
     { EmptyAABBList, EmptyAABBList, EmptyAABBList, EmptyAABBList },
     { EmptyAABBList, EmptyAABBList, EmptyAABBList, EmptyAABBList },

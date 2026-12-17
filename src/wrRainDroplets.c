@@ -18,6 +18,7 @@
 #include <wr/wrSound.h>
 #include <wr/wrViewport.h>
 #include <wr/wrWeather.h>
+#include <version.h>
 
 // Water droplets on the camera: each one copies a patch of the framebuffer and draws it back warped by
 // an indirect texture. Rain spawns them, and so does the splash of a retired jetski.
@@ -62,7 +63,11 @@ static f32 RainDropletIndTexMtx[2][3] = {
     { 0.0f, 0.5f, 0.0f },
 };
 // Per character: whether their retire splash throws droplets on the camera
+#if VERSION >= VERSION_USA
 static s32 RetireSplashThrowsDroplets[14] = { 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0 };
+#else
+static s32 RetireSplashThrowsDroplets[12] = { 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0 };
+#endif
 
 void InitRainDroplets(void) {
     s16 i;

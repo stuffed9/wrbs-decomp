@@ -50,6 +50,7 @@ typedef struct CourseSslEntry {
 #include <wr/racersfxstate.h>
 #include <wr/wrMain.h>
 #include <wr/wrRaceLogic.h>
+#include <version.h>
 
 #define SOUND_MAX_INSTANCES 25
 #define SOUND_MAX_PLAYERS 4
@@ -72,7 +73,11 @@ typedef struct CourseSslEntry {
 #define SOUND_USE_COUNTER 0x80000000
 
 // .ssl file per course, filled in by InitSpatialSoundData. Only the first 10 entries are used.
+#if VERSION >= VERSION_USA
 CourseSslEntry CourseSslTable[13] = {
+#else
+CourseSslEntry CourseSslTable[10] = {
+#endif
     { "dolphinSnds.ssl", NULL },
     { "beachSnds.ssl", NULL },
     { "bcbSnds.ssl", NULL },

@@ -8,6 +8,7 @@
 #include <wr/wrMainMenu.h>
 #include <wr/wrMemCard.h>
 #include <wr/wrRace.h>
+#include <version.h>
 #include <wr/wrRaceLogic.h>
 #include <wr/wrRumble.h>
 #include <wr/wrSaveData.h>

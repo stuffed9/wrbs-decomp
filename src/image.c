@@ -10,8 +10,16 @@
 #include <wr/wrReset.h>
 #include <wr/wrStatus.h>
 #include <wr/debugprint.h>
+#include <version.h>
 
 // 2D sprites: loading TPLs (from the disc, or from the HudData file) and drawing their textures as screen quads.
+
+// The directory of the menu TPLs on the disc
+#if VERSION == VERSION_JPN
+#define MENUS_DIR "MenusJP"
+#else
+#define MENUS_DIR "Menus"
+#endif
 
 // A TPL being read asynchronously into a sprite
 typedef struct LoadedSprite {
@@ -212,7 +220,7 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 
 // hudIndex >= 0 takes the TPL from the HudData file, otherwise it is read from Menus/path
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
-    DVDChangeDir("Menus");
+    DVDChangeDir(MENUS_DIR);
     if (*sprite != NULL) {
         FreeSprite(sprite, -1);
     }
@@ -229,7 +237,7 @@ void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
 }
 
 void LoadMenuTPL(Sprite** sprite, char* path) {
-    DVDChangeDir("Menus");
+    DVDChangeDir(MENUS_DIR);
     if (*sprite != NULL) {
         FreeSprite(sprite, -1);
     }
@@ -241,7 +249,7 @@ void LoadMenuTPL(Sprite** sprite, char* path) {
 }
 
 void LoadMenuTPL2(Sprite** sprite, char* path) {
-    DVDChangeDir("Menus");
+    DVDChangeDir(MENUS_DIR);
     if (*sprite != NULL) {
         FreeSprite(sprite, -1);
     }
