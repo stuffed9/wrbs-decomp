@@ -45,29 +45,52 @@
 #include <wr/wrTutorial.h>
 #include <wr/wrViewport.h>
 #include <wr/wrWeather.h>
+#include <version.h>
 
 // The main loop and the game state table, system and graphics init, the boot loading screen,
 // frame begin/end, file loading helpers (DVD to main memory, main memory to ARAM) and the disc error screen.
 
 extern FileContents AnimalsAllHeader; // the header of Animal/Animals.all, freed once parsed
 
-// TPL files embedded in .data
-static u8 CourseCharaVideoMaskTexPalette[0xD6A0] ATTRIBUTE_ALIGN(32) = {
+// The disc error messages in DiscErrorMsgTexPalette, the last one being the background.
+#if VERSION == VERSION_JPN
+#define NUM_DISC_ERROR_MSGS 7
+#else
+#define NUM_DISC_ERROR_MSGS 6
+#endif
+
+// fabricated: the original asserts used __LINE__, and the JP build's file had 13 lines fewer before them.
+#if VERSION == VERSION_JPN
+#define VERSION_LINE(line) ((line) - 13)
+#else
+#define VERSION_LINE(line) (line)
+#endif
+
+// TODO: in JP, .data ends with 8 more bytes of zeros after the last string, which nothing refers to: unknown
+// source, so wrMain.c is linked from the split there.
+
+// TPL files embedded in .data (their sizes differ between versions)
+static u8 CourseCharaVideoMaskTexPalette[] ATTRIBUTE_ALIGN(32) = {
 #include "assets/CourseCharaVideoMaskTexPalette.inc"
 };
-static u8 DiscErrorMsgTexPalette[0x40E40] ATTRIBUTE_ALIGN(32) = {
+static u8 DiscErrorMsgTexPalette[] ATTRIBUTE_ALIGN(32) = {
 #include "assets/DiscErrorMsgTexPalette.inc"
 };
-static u8 OpeningTexPalette[0x3E740] ATTRIBUTE_ALIGN(32) = {
+static u8 OpeningTexPalette[] ATTRIBUTE_ALIGN(32) = {
 #include "assets/OpeningTexPalette.inc"
 };
-static u8 FontTexPalette[0x4F640] ATTRIBUTE_ALIGN(32) = {
+static u8 FontTexPalette[] ATTRIBUTE_ALIGN(32) = {
 #include "assets/FontTexPalette.inc"
 };
 
 static char* MiscFileNames[9] = {
+#if VERSION == VERSION_JPN
+    "Misc/light.bin",   "Misc/arrow.bin",   "MenusJP/HudData.bin", "Misc/jsrgeo.all", "Misc/jsranim.all",
+    "Misc/menuanim.all", "Misc/weather.bin", "Misc/texture.bin",    "Misc/jsrtpl.all",
+#else
     "Misc/light.bin",   "Misc/arrow.bin",   "Menus/HudData.bin", "Misc/jsrgeous.all", "Misc/jsranim.all",
     "Misc/menuanim.all", "Misc/weather.bin", "Misc/texture.bin",  "Misc/jsrtplus.all",
+#endif
 };
 
 Mtx IdentityMtx = {
@@ -91,7 +114,7 @@ GXColor DiscErrorColors[2] = { { 255, 255, 255, 255 }, { 64, 64, 64, 255 } }; //
 // .bss: statics first, then the globals in order of first use.
 static u8 lbl_80345DE0[0x38]; // TODO: unknown, no code in this TU uses it
 static DVDFileInfo jsrtplusFileInfo;
-static GXTexObj DiscErrorMsgTexObjs[6];
+static GXTexObj DiscErrorMsgTexObjs[NUM_DISC_ERROR_MSGS];
 PADStatus PadStatus[PAD_MAX_CONTROLLERS];
 u32 ButtonPressedBitfield[PAD_MAX_CONTROLLERS];
 u32 PreviousButtonBitfield[PAD_MAX_CONTROLLERS];
@@ -304,6 +327,10 @@ void (*GameStateEndFunc)(void);
 void (*GameStateDrawFunc)(void);
 void (*GameStateUpdateFunc)(void);
 void (*GameStateInitFunc)(void);
+#if VERSION == VERSION_JPN
+// fabricated name: InitJetSkiForRace needs it for dolphin mode, and nothing sets it (JP can't draw the rider on the dolphin)
+s16 DolphinModeAllowed;
+#endif
 s16 PlayerWindowToRender;
 s16 CourseDifficulty;
 s16 WeatherIndex;
@@ -395,7 +422,11 @@ void WaveRaceHWInit(void) {
     anotherSRand(OSGetTime());
     CountAnimalTypes();
     NextGameState = -1;
+#if VERSION == VERSION_JPN
+    jsrtplusFileEntryNum = DVDConvertPathToEntrynum("Misc/jsrtpl.all");
+#else
     jsrtplusFileEntryNum = DVDConvertPathToEntrynum("Misc/jsrtplus.all");
+#endif
     DVDFastOpen(jsrtplusFileEntryNum, &jsrtplusFileInfo);
     InitSound();
 
@@ -484,7 +515,7 @@ void WaveRaceHWInit(void) {
                 numFiles = *(u32*)MiscFileContents[7].addr;
                 if (numFiles != TOTAL_TPL - 1) {
                     OSReport("numFiles: %d | TOTAL_TPL: %d\n", numFiles, TOTAL_TPL);
-                    OSPanic(__FILE__, 1460, "WaveRaceHWInit(): error reading texture.bin!!!");
+                    OSPanic(__FILE__, VERSION_LINE(1460), "WaveRaceHWInit(): error reading texture.bin!!!");
                 }
                 for (i = 1; i < TOTAL_TPL; i++) {
                     if (i != TOTAL_TPL - 1) {
@@ -659,14 +690,14 @@ void LoadFileCallback(s32 result, DVDFileInfo* fileInfo) {
 
 void LoadFileAsync(char* filename, FileContents* dest, DVDFileInfo* fileInfo, DVDCallback callback) {
     if (!DVDOpen(filename, fileInfo)) {
-        OSPanic(__FILE__, 2381, "Can't open file!!!");
+        OSPanic(__FILE__, VERSION_LINE(2381), "Can't open file!!!");
     }
     dest->length = OSRoundUp32B(fileInfo->length);
     if ((dest->addr = OSAlloc(dest->length)) == NULL) {
-        OSPanic(__FILE__, 2389, "Can't allocate memory");
+        OSPanic(__FILE__, VERSION_LINE(2389), "Can't allocate memory");
     }
     if (DVDReadAsyncPrio(fileInfo, dest->addr, dest->length, 0, callback, 2) != TRUE) {
-        OSPanic(__FILE__, 2395, "READ ERROR - FILE");
+        OSPanic(__FILE__, VERSION_LINE(2395), "READ ERROR - FILE");
     }
     LoadFileInProgress++;
 }
@@ -675,11 +706,11 @@ void CopyFileFragmentFromDVDToSRAM(FileContents* fragment, FileContents* dest, D
                                    DVDCallback callback) {
     dest->length = OSRoundUp32B(fragment->length);
     if ((dest->addr = OSAlloc(dest->length)) == NULL) {
-        OSPanic(__FILE__, 2415, "Can't allocate memory");
+        OSPanic(__FILE__, VERSION_LINE(2415), "Can't allocate memory");
     }
     // fragment->addr is the offset in the file
     if (DVDReadAsyncPrio(fileInfo, dest->addr, dest->length, (s32)fragment->addr, callback, 2) != TRUE) {
-        OSPanic(__FILE__, 2420, "READ ERROR - CopyFileFragmentFromDVDToSRAM");
+        OSPanic(__FILE__, VERSION_LINE(2420), "READ ERROR - CopyFileFragmentFromDVDToSRAM");
     }
     LoadFileInProgress++;
 }
@@ -688,15 +719,15 @@ void CopyFileFragmentFromDVDToSRAM(FileContents* fragment, FileContents* dest, D
 void LoadFileAsyncIntoPrivateHeap(char* filename, FileContents* dest, DVDFileInfo* fileInfo, FileContents* heap,
                                   s32* used, DVDCallback callback) {
     if (!DVDOpen(filename, fileInfo)) {
-        OSPanic(__FILE__, 2487, "Can't open file!!!");
+        OSPanic(__FILE__, VERSION_LINE(2487), "Can't open file!!!");
     }
     dest->length = OSRoundUp32B(fileInfo->length);
     if (*used >= (s32)heap->length) {
-        OSPanic(__FILE__, 2494, "Prasanna's private heap is empty");
+        OSPanic(__FILE__, VERSION_LINE(2494), "Prasanna's private heap is empty");
     }
     dest->addr = (u8*)heap->addr + *used;
     if (DVDReadAsyncPrio(fileInfo, dest->addr, dest->length, 0, callback, 2) != TRUE) {
-        OSPanic(__FILE__, 2502, "READ ERROR - FILE");
+        OSPanic(__FILE__, VERSION_LINE(2502), "READ ERROR - FILE");
     }
     *used += dest->length;
     LoadFileInProgress++;
@@ -705,16 +736,16 @@ void LoadFileAsyncIntoPrivateHeap(char* filename, FileContents* dest, DVDFileInf
 void LoadFileHeaderAsyncIntoPrivateHeap(char* filename, FileContents* dest, DVDFileInfo* fileInfo,
                                         FileContents* heap, s32* used, DVDCallback callback) {
     if (!DVDOpen(filename, fileInfo)) {
-        OSPanic(__FILE__, 2524, "Can't open file!!!");
+        OSPanic(__FILE__, VERSION_LINE(2524), "Can't open file!!!");
     }
     JsrtplusFileSize = fileInfo->length;
     dest->length = 0xA0;
     if (*used >= (s32)heap->length) {
-        OSPanic(__FILE__, 2532, "Prasanna's private heap is empty");
+        OSPanic(__FILE__, VERSION_LINE(2532), "Prasanna's private heap is empty");
     }
     dest->addr = (u8*)heap->addr + *used;
     if (DVDReadAsyncPrio(fileInfo, dest->addr, dest->length, 0, callback, 2) != TRUE) {
-        OSPanic(__FILE__, 2540, "READ ERROR - FILE");
+        OSPanic(__FILE__, VERSION_LINE(2540), "READ ERROR - FILE");
     }
     *used += dest->length;
     LoadFileInProgress++;
@@ -722,16 +753,16 @@ void LoadFileHeaderAsyncIntoPrivateHeap(char* filename, FileContents* dest, DVDF
 
 void LoadAnimalsAllHeaderAsync(char* filename, FileContents* dest, DVDFileInfo* fileInfo, DVDCallback callback) {
     if (!DVDOpen(filename, fileInfo)) {
-        OSPanic(__FILE__, 2560, "Can't open file!!!");
+        OSPanic(__FILE__, VERSION_LINE(2560), "Can't open file!!!");
     }
     AnimalsAllFileSize = fileInfo->length;
     dest->length = 0x160;
     dest->addr = OSAlloc(dest->length);
     if (dest->addr == NULL) {
-        OSPanic(__FILE__, 2577, "Can't allocate memory");
+        OSPanic(__FILE__, VERSION_LINE(2577), "Can't allocate memory");
     }
     if (DVDReadAsyncPrio(fileInfo, dest->addr, dest->length, 0, callback, 2) != TRUE) {
-        OSPanic(__FILE__, 2584, "READ ERROR - FILE");
+        OSPanic(__FILE__, VERSION_LINE(2584), "READ ERROR - FILE");
     }
     LoadFileInProgress++;
 }
@@ -745,7 +776,7 @@ void CopyFromSRAMToARAM(FileContents* src, AramFile* dest) {
     }
     AramAllocCursor += src->length;
     if (AramAllocCursor >= 0x1000000) {
-        OSPanic(__FILE__, 2643, "CopyFromSRAMToARAM(): Crossing 16MB ARAM boundary!!!");
+        OSPanic(__FILE__, VERSION_LINE(2643), "CopyFromSRAMToARAM(): Crossing 16MB ARAM boundary!!!");
     }
 }
 
@@ -761,7 +792,7 @@ void* CopyARAMToSRAM(u32 aramAddr, u32 length) {
 
     if (dest == NULL) {
         OSReport("CopyARAMToSRAM: Can't allocate memory: %d\n", length);
-        OSPanic(__FILE__, 2699, "CopyARAMToSRAM: Can't allocate memory");
+        OSPanic(__FILE__, VERSION_LINE(2699), "CopyARAMToSRAM: Can't allocate memory");
     }
     DCInvalidateRange(dest, length);
     ARStartDMA(ARAM_DIR_ARAM_TO_MRAM, (u32)dest, aramAddr, length);
@@ -839,6 +870,23 @@ void HandleDiscError(void) {
             status = shownStatus;
         }
         switch (status) {
+#if VERSION == VERSION_JPN
+        case DVD_STATE_NO_DISK:
+            DrawDiscErrorScreen(&DiscErrorMsgTexObjs[3], 178, 215);
+            break;
+        case DVD_STATE_COVER_OPEN:
+            DrawDiscErrorScreen(&DiscErrorMsgTexObjs[0], 178, 225);
+            break;
+        case DVD_STATE_WRONG_DISK:
+            DrawDiscErrorScreen(&DiscErrorMsgTexObjs[4], 178, 185);
+            break;
+        case DVD_STATE_RETRY:
+            DrawDiscErrorScreen(&DiscErrorMsgTexObjs[1], 191, 198);
+            break;
+        case DVD_STATE_FATAL_ERROR:
+            DrawDiscErrorScreen(&DiscErrorMsgTexObjs[2], 138, 198);
+            break;
+#else
         case DVD_STATE_NO_DISK:
             DrawDiscErrorScreen(&DiscErrorMsgTexObjs[1], 168, 215);
             break;
@@ -854,6 +902,7 @@ void HandleDiscError(void) {
         case DVD_STATE_FATAL_ERROR:
             DrawDiscErrorScreen(&DiscErrorMsgTexObjs[4], 104, 210);
             break;
+#endif
         }
     }
 }
@@ -864,11 +913,11 @@ void InitDiscErrorMsgTextures(void) {
 
     DiscErrorMsgTpl = (TEXPalettePtr)DiscErrorMsgTexPalette;
     UnpackTexPalette(DiscErrorMsgTpl);
-    if (DiscErrorMsgTpl->numDescriptors != 6) {
+    if (DiscErrorMsgTpl->numDescriptors != NUM_DISC_ERROR_MSGS) {
         OSReport("Can't allocate memory for %d GXTexObj!!!\n", DiscErrorMsgTpl->numDescriptors);
-        OSPanic(__FILE__, 2926, "Memory allocation failed");
+        OSPanic(__FILE__, VERSION_LINE(2926), "Memory allocation failed");
     }
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < NUM_DISC_ERROR_MSGS; i++) {
         desc = TEXGet(DiscErrorMsgTpl, i);
         GXInitTexObj(&DiscErrorMsgTexObjs[i], desc->textureHeader->data, desc->textureHeader->width,
                      desc->textureHeader->height, (GXTexFmt)desc->textureHeader->format, GX_CLAMP, GX_CLAMP, GX_FALSE);
@@ -921,7 +970,7 @@ void DrawDiscErrorScreen(GXTexObj* tex, s32 x, s32 y) {
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-    bg = &DiscErrorMsgTexObjs[5];
+    bg = &DiscErrorMsgTexObjs[NUM_DISC_ERROR_MSGS - 1];
     GXLoadTexObj(bg, GX_TEXMAP0);
     GXSetChanMatColor(GX_COLOR0A0, DiscErrorColors[0]);
     DrawTexturedQuad2D(80.0f, 160.0f, GXGetTexObjWidth(bg), GXGetTexObjHeight(bg));
