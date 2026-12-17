@@ -4784,7 +4784,89 @@ VARIANTS = {'track_inner': [('    s32 track;\n    s32 skeleton', '    s32 skelet
                       '    oldY = slot->bones[BONE_PELVIS].pos.y;\n'
                       '    dy = oldY - jetSki->position.y;\n'
                       '    oldZ = slot->bones[BONE_PELVIS].pos.z;\n'
-                      '    dz = oldZ - jetSki->position.z;\n')]}
+                      '    dz = oldZ - jetSki->position.z;\n')],
+ 'blend weight in a local of its own, declared before t': [('    weight = 0.75f', '    blend = 0.75f'),
+                                                           ('&yawOnly, weight);', '&yawOnly, blend);'),
+                                                           ('&trackYawOnly, weight);', '&trackYawOnly, blend);'),
+                                                           ('0.5f * weight);', '0.5f * blend);'),
+                                                           ('    f32 t;\n', '    f32 blend;\n    f32 t;\n')],
+ 'blend weight local and abdomen moves as locals between it and t': [('    weight = 0.75f', '    blend = 0.75f'),
+                                                                     ('&yawOnly, weight);', '&yawOnly, blend);'),
+                                                                     ('&trackYawOnly, weight);',
+                                                                      '&trackYawOnly, blend);'),
+                                                                     ('0.5f * weight);', '0.5f * blend);'),
+                                                                     ('    f32 t;\n',
+                                                                      '    f32 blend;\n'
+                                                                      '    f32 shiftX;\n'
+                                                                      '    f32 shiftY;\n'
+                                                                      '    f32 shiftZ;\n'
+                                                                      '    f32 t;\n'),
+                                                                     ('    moveX = slot->bones[BONE_PELVIS].pos.x - '
+                                                                      'slot->bones[BONE_ABDOMEN].pos.x;\n'
+                                                                      '    moveY = slot->bones[BONE_PELVIS].pos.y - '
+                                                                      'slot->bones[BONE_ABDOMEN].pos.y;\n'
+                                                                      '    moveZ = slot->bones[BONE_PELVIS].pos.z - '
+                                                                      'slot->bones[BONE_ABDOMEN].pos.z;\n'
+                                                                      '    slot->bones[BONE_ABDOMEN].pos.x += moveX;\n'
+                                                                      '    slot->bones[BONE_ABDOMEN].pos.y += moveY;\n'
+                                                                      '    slot->bones[BONE_ABDOMEN].pos.z += moveZ;\n',
+                                                                      '    shiftX = slot->bones[BONE_PELVIS].pos.x - '
+                                                                      'slot->bones[BONE_ABDOMEN].pos.x;\n'
+                                                                      '    shiftY = slot->bones[BONE_PELVIS].pos.y - '
+                                                                      'slot->bones[BONE_ABDOMEN].pos.y;\n'
+                                                                      '    shiftZ = slot->bones[BONE_PELVIS].pos.z - '
+                                                                      'slot->bones[BONE_ABDOMEN].pos.z;\n'
+                                                                      '    slot->bones[BONE_ABDOMEN].pos.x += shiftX;\n'
+                                                                      '    slot->bones[BONE_ABDOMEN].pos.y += shiftY;\n'
+                                                                      '    slot->bones[BONE_ABDOMEN].pos.z += '
+                                                                      'shiftZ;\n'),
+                                                                     ('        slot->bones[track].pos.x += moveX;\n'
+                                                                      '        slot->bones[track].pos.y += moveY;\n'
+                                                                      '        slot->bones[track].pos.z += moveZ;\n',
+                                                                      '        slot->bones[track].pos.x += shiftX;\n'
+                                                                      '        slot->bones[track].pos.y += shiftY;\n'
+                                                                      '        slot->bones[track].pos.z += shiftZ;\n')],
+ 'blend weight in k': [('    weight = 0.75f', '    k = 0.75f'),
+                       ('&yawOnly, weight);', '&yawOnly, k);'),
+                       ('&trackYawOnly, weight);', '&trackYawOnly, k);'),
+                       ('0.5f * weight);', '0.5f * k);')],
+ 'blend weight written out at each use': [('    weight = 0.75f * (1.0f - t);\n', ''),
+                                          ('&yawOnly, weight);', '&yawOnly, 0.75f * (1.0f - t));'),
+                                          ('&trackYawOnly, weight);', '&trackYawOnly, 0.75f * (1.0f - t));'),
+                                          ('0.5f * weight);', '0.5f * (0.75f * (1.0f - t)));')],
+ 'no off print': [('    DEBUG_PRINT("off %f %f %f\\n", (f64)offX, (f64)offY, (f64)offZ);\n', '')],
+ 'off print of x only': [('    DEBUG_PRINT("off %f %f %f\\n", (f64)offX, (f64)offY, (f64)offZ);\n',
+                          '    DEBUG_PRINT("off %f\\n", (f64)offX);\n')],
+ 'track print replaced by trackIds[i] in the condition': [('        DEBUG_PRINT("track %d\\n", (int)track);\n', ''),
+                                                          ('animData->tracks[track] != NULL',
+                                                           'animData->tracks[trackIds[i]] != NULL')],
+ 'track = BONE_ABDOMEN before the first abdomen block, no print': [('        DEBUG_PRINT("track %d\\n", (int)track);\n',
+                                                                    ''),
+                                                                   ('    if (t <= 1.0f && '
+                                                                    'animData->tracks[BONE_ABDOMEN] != NULL) {\n'
+                                                                    '        animFrame = '
+                                                                    '&animData->tracks[BONE_ABDOMEN]->frames[frame];\n'
+                                                                    '        JetSkiLocalToWorldForAnimation(jetSki, '
+                                                                    'animFrame, &full);\n',
+                                                                    '    track = BONE_ABDOMEN;\n'
+                                                                    '    if (t <= 1.0f && animData->tracks[track] != '
+                                                                    'NULL) {\n'
+                                                                    '        animFrame = '
+                                                                    '&animData->tracks[BONE_ABDOMEN]->frames[frame];\n'
+                                                                    '        JetSkiLocalToWorldForAnimation(jetSki, '
+                                                                    'animFrame, &full);\n')],
+ 'probe: track holds a value before the loop, no print': [('        DEBUG_PRINT("track %d\\n", (int)track);\n', ''),
+                                                          ('    nextFrame = SampleAnimFrameToPoseSlot(playerId, slot, '
+                                                           'anim, frame);\n',
+                                                           '    track = jetSki->character;\n'
+                                                           '    nextFrame = SampleAnimFrameToPoseSlot(playerId, slot, '
+                                                           'anim, frame + track);\n')],
+ 'moves after the three pelvis sums': [('    moveX = pelvisX - slot->bones[BONE_PELVIS].pos.x;\n', ''),
+                                       ('    moveY = pelvisY - slot->bones[BONE_PELVIS].pos.y;\n', ''),
+                                       ('    moveZ = pelvisZ - slot->bones[BONE_PELVIS].pos.z;\n',
+                                        '    moveX = pelvisX - slot->bones[BONE_PELVIS].pos.x;\n'
+                                        '    moveY = pelvisY - slot->bones[BONE_PELVIS].pos.y;\n'
+                                        '    moveZ = pelvisZ - slot->bones[BONE_PELVIS].pos.z;\n')]}
 
 TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded from an earlier agent's scratch file",
  'i_first': "2026-12-04: 157/33 against the source's 152/33; seeded from an earlier agent's scratch file",
@@ -4813,7 +4895,8 @@ TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded 
  'between_ik_lean': "2026-12-06: 87/37 against the source's 83/33",
  'after_legs_k': "2026-12-06: 85/35 against the source's 83/33",
  'between_ik_k': "2026-12-06: 87/37 against the source's 83/33",
- 'none': "2026-12-06: 160/33 against the source's 83/33",
+ 'none': "2026-12-17: 92/0 against the source's 12/0; 2026-12-17 wt1 (Fable), after the pelvis block matched: the GPRs "
+         'left, and the alternatives to the weight reuse and the prints',
  'tracks_ptr': "2026-12-06: 162/37 against the source's 83/33",
  'tracks_only': "2026-12-06: 86/37 against the source's 83/33",
  'frames': "2026-12-06: 88/37 against the source's 83/33",
@@ -5262,4 +5345,33 @@ TRIED = {'track_inner': "2026-12-04: 160/33 against the source's 152/33; seeded 
  'moves zyx after pelvis stores': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 old-read and move "
                                   'orders',
  'old z x y': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 old-read and move orders",
- 'old each then d': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 old-read and move orders"}
+ 'old each then d': "2026-12-17: 84/28 against the source's 84/28; 2026-12-17 wt1 old-read and move orders",
+ 'blend weight in a local of its own, declared before t': "2026-12-17: 19/0 against the source's 12/0; 2026-12-17 wt1 "
+                                                          '(Fable), after the pelvis block matched: the GPRs left, and '
+                                                          'the alternatives to the weight reuse and the prints',
+ 'blend weight local and abdomen moves as locals between it and t': "2026-12-17: 12/0 against the source's 12/0; "
+                                                                    '2026-12-17 wt1 (Fable), after the pelvis block '
+                                                                    'matched: the GPRs left, and the alternatives to '
+                                                                    'the weight reuse and the prints',
+ 'blend weight in k': "2026-12-17: 12/0 against the source's 12/0; 2026-12-17 wt1 (Fable), after the pelvis block "
+                      'matched: the GPRs left, and the alternatives to the weight reuse and the prints',
+ 'blend weight written out at each use': "2026-12-17: 41/12 against the source's 12/0; 2026-12-17 wt1 (Fable), after "
+                                         'the pelvis block matched: the GPRs left, and the alternatives to the weight '
+                                         'reuse and the prints',
+ 'no off print': "2026-12-17: 124/71 against the source's 12/0; 2026-12-17 wt1 (Fable), after the pelvis block "
+                 'matched: the GPRs left, and the alternatives to the weight reuse and the prints',
+ 'off print of x only': "2026-12-17: 117/57 against the source's 12/0; 2026-12-17 wt1 (Fable), after the pelvis block "
+                        'matched: the GPRs left, and the alternatives to the weight reuse and the prints',
+ 'track print replaced by trackIds[i] in the condition': "2026-12-17: 12/0 against the source's 12/0; 2026-12-17 wt1 "
+                                                         '(Fable), after the pelvis block matched: the GPRs left, and '
+                                                         'the alternatives to the weight reuse and the prints',
+ 'track = BONE_ABDOMEN before the first abdomen block, no print': "2026-12-17: 92/0 against the source's 12/0; "
+                                                                  '2026-12-17 wt1 (Fable), after the pelvis block '
+                                                                  'matched: the GPRs left, and the alternatives to the '
+                                                                  'weight reuse and the prints',
+ 'probe: track holds a value before the loop, no print': "2026-12-17: 121/5 against the source's 12/0; 2026-12-17 wt1 "
+                                                         '(Fable), after the pelvis block matched: the GPRs left, and '
+                                                         'the alternatives to the weight reuse and the prints',
+ 'moves after the three pelvis sums': "2026-12-17: 65/0 against the source's 12/0; 2026-12-17 wt1 (Fable), after the "
+                                      'pelvis block matched: the GPRs left, and the alternatives to the weight reuse '
+                                      'and the prints'}

@@ -123,6 +123,10 @@ The print kept there is `DEBUG_PRINT("lap %d, %d to go\n", lap + 1, NumLaps - la
 
 ## Finding them
 
+- **A print that a sibling needed belongs in the sibling's copy of the code, with the locals it prints**: a probe that prints only the function's existing locals can't find it, because the printed values are expressions there.
+  The sign is in the registers: a scalar and the three products it scales in ascending volatile registers in declaration order (`f10`, then `f11`, `f12`, with the last product in a lower one), all coloured after the block's temps, are named locals, and single-use locals stay variables only through a print, since the IR's expression propagation folds them into their uses.
+  Seen here: BuildStandingPose's `offX = lean * jetSki->leftDir.x;` (and y, z) with BuildHandstandPose's `DEBUG_PRINT("off %f %f %f\n", (f64)offX, (f64)offY, (f64)offZ);` gave the pelvis block the original's instruction order (84 wrong lines to 72, 28 with registers masked to 0), where the offsets as locals without the print compile to the same code as the products written inline, and 25 attempts had printed only the locals that the function already had.
+
   A dead load through an address that the block's other loads share takes the load/store unit for a cycle (the 603 model issues one access a cycle), so the loads generated after it come a cycle later and the shared address lives across one more of the block's integer instructions.
   Suspect it when a probe that adds loads or stores to the block gives the original's registers, when the colouring replay wants the address to have one more neighbour, and most of all when the function has an unexplained 4-byte frame slot: the slot can be the local that the dead load was assigned to.
   To test it, put a cast read of each table that the function reads elsewhere, at the same index, before each statement of the block (`(int)DayTableTotalY[GameKind.difficulty];`): the tables indexed the same way share the address.

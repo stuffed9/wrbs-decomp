@@ -1,51 +1,48 @@
 // BuildStandingPose as the Japanese build (GWRJ01, 80077530) has it, for version_diff.py --against.
 // An earlier version: no event-frame weight, the chest set before the loop, four tracks (the data at 8016C620 is
 // 9, 10, 13, 16), no NULL checks in the loop, and the abdomen blended once with a weight of 0.5.
-// The pelvis block is the same code as GWRE01's, and our spelling of it gives the same wrong float registers here.
-// Without the Vec and numTracks the frame is GWRJ01's but for the extra f26 save (0xD8 against 0xD0).
+// The pelvis block is the same code as GWRE01's. This file matches GWRJ01's copy (0 wrong lines, frame 0xD0).
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
     s32 i;
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
-    f32 pelvisX;
-    f32 pelvisY;
-    f32 pelvisZ;
     s32 trackIds[4] = { BONE_NECK, BONE_HEAD, BONE_LEFT_UPPER_ARM, BONE_RIGHT_UPPER_ARM };
     AnimData* animData = RiderAnimSets[skeleton][ANIM_STANDING];
     BoneFrame full;
     BoneFrame yawOnly;
     AnimFrame* animFrame;
     s32 nextFrame;
-    f32 oldX;
-    f32 oldZ;
-    f32 dx;
-    f32 dy;
-    f32 dz;
-    f32 oldY;
+    f32 pelvisX;
+    f32 pelvisY;
+    f32 pelvisZ;
     f32 k;
     f32 lean;
+    f32 offX;
+    f32 offY;
+    f32 offZ;
     f32 moveX;
     f32 moveY;
     f32 moveZ;
 
     nextFrame = SampleAnimFrameToPoseSlot(playerId, slot, anim, frame);
-    oldX = slot->bones[BONE_PELVIS].pos.x;
-    oldY = slot->bones[BONE_PELVIS].pos.y;
-    oldZ = slot->bones[BONE_PELVIS].pos.z;
-    dx = oldX - jetSki->position.x;
-    dy = oldY - jetSki->position.y;
-    dz = oldZ - jetSki->position.z;
-    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *
-        (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);
+    pelvisX = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;
+    pelvisY = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;
+    pelvisZ = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;
     lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];
-    pelvisX = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));
-    pelvisY = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));
-    pelvisZ = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));
+    offX = lean * jetSki->leftDir.x;
+    offY = lean * jetSki->leftDir.y;
+    offZ = lean * jetSki->leftDir.z;
+    DEBUG_PRINT("off %f %f %f\n", (f64)offX, (f64)offY, (f64)offZ);
+    k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *
+        (pelvisX * jetSki->upDir.x + pelvisY * jetSki->upDir.y + pelvisZ * jetSki->upDir.z);
+    pelvisX += offX + (jetSki->position.x + k * jetSki->upDir.x);
+    moveX = pelvisX - slot->bones[BONE_PELVIS].pos.x;
+    pelvisY += offY + (jetSki->position.y + k * jetSki->upDir.y);
+    moveY = pelvisY - slot->bones[BONE_PELVIS].pos.y;
+    pelvisZ += offZ + (jetSki->position.z + k * jetSki->upDir.z);
+    moveZ = pelvisZ - slot->bones[BONE_PELVIS].pos.z;
     slot->bones[BONE_PELVIS].pos.x = pelvisX;
-    moveX = pelvisX - oldX;
-    moveY = pelvisY - oldY;
-    moveZ = pelvisZ - oldZ;
     slot->bones[BONE_PELVIS].pos.y = pelvisY;
     slot->bones[BONE_PELVIS].pos.z = pelvisZ;
     slot->bones[BONE_ABDOMEN].pos.x = pelvisX;
