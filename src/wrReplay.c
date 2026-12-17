@@ -5,6 +5,7 @@
 #include <wr/camera.h>
 #include <wr/camerashot.h>
 #include <wr/cpuracerstate.h>
+#include <wr/debugprint.h>
 #include <wr/gamekind.h>
 #include <wr/jetski.h>
 #include <wr/wrMath.h>
@@ -1501,83 +1502,28 @@ void UpdateCameraMode12(void) {
 }
 
 /// Moves along the Bezier curve of ctrlPoints like cameraType 12, but looks along the curve, turned by pitch, yaw and roll.
-// TODO: 23 wrong lines (1 with registers masked: next's fmr). cur is written out with mixed weights, as if copied
-// from GetCubicBezier's body with t renamed s and some (1.0f - s) replaced by u: a guess for the user to rule on
-// (2026-12-17). It gives every instruction in the original's order and the frame; with GetCubicBezier for cur, 183
-// (44 masked). b1 may be 3*s*u*u or 3*s*u*(1-s) (same code); b2 with u gives 140, b0 all u 135. With ctrl and the
-// weights at function scope instead of in the branch, 17 (5 masked: cur's block in another order, from registers).
-// Left: the temps of pos's u*u and 3*s take each other's registers (f26/f27), which moves b0, b1 and cur's sums;
-// mwcc_explain.py --bands finds no numbering that gives them all (best 3 of 10 wrong), no declaration order does
-// (the block's 120 tried), nor copies of s or u in the block (73). The rejected helper with u (below) gives these
-// registers, and not from the CSE: its IR trees and its temps' creation order are the hand-written cur's (2026-12-17).
-// It differs only in where b0 and b1 are numbered: as the inline's locals (@ objects made at the expansion) above
-// the IR's temps, where Mode13's named b0 and b1 are numbered below them. Renumbering only those two above the 1 - s
-// temp (mwcc_explain.py --replay) fixes the swap (10 wrong to 3, the 3 being the scheduling the replay doesn't
-// model). So the registers say cur's b0 and b1 were an inline's variables, not this function's locals: evidence
-// for a helper over the hand-written cur, not for its body. Not it (in the ledger): an array b[4] (68), the weights
-// written in each sum (73), `register` b0 b1 (23), a BlendCtrlPoints(ctrl, out, b0..b3) inline passed the weights
-// (67/33: the parameters are propagated away and the weights become CSE temps, still swapped, frame 8 short; used
-// by GetCubicBezier too, 186) or passed named b0..b3 (23).
-// Notes from before 2026-12-17, when cur called GetCubicBezier: the CSE of the Bezier weights differs: for cur (s
-// again) the original reuses u*u, 3*s, b2 and b3 of the pos call and computes (3*s)*u, b0 = u*(u*u) and b1 again,
-// where GetCubicBezier reuses all four weights (also the frame's 8 extra bytes: cur's b0 and b1 keep slots).
-// Two inlines of the same body can't split like that in the IR CSE, so one of the two evaluations had other trees:
-// b0 = u * ((1-s)*(1-s)) and (3*s)*u with this function's u, the rest with (1.0f - s). An inline helper that takes
-// u, with b0 = (1.0f - t) * (1.0f - t) * u and b1 = 3.0f * t * u * (1.0f - t) (or * u), for either the pos or the
-// cur call, gives every instruction and the frame but next's fmr; with an inline local u instead it gives 53 and the
-// frame is 8 bytes too big, and in GetCubicBezier itself it breaks modes 1, 12, 16 and 17. No developer writes
-// that body (a fakematch, in the ledger); look for a plausible source with the same trees.
-// After the IR optimizer the helper's cur trees read `u` itself next to the CSE temp of (1.0f - s); the two stay
-// apart through both IR passes and merge only in the backend. Not it (in the ledger): the cur or pos evaluation
-// written out with u (u*u*u, 3*s*u*u...), as statements or as a helper; GetCubicBezier with a local u in every
-// weight (125 here, breaks mode 1); 1.0f - u as the argument; u assigned after the pos call or the branch;
-// GC/1.0, 1.1 and 1.2.5n give the same 183.
-// The leaf must be a variable assigned outside cur's block: of the 63 sets of weight positions holding u, as the
-// helper's own local u or as a u parameter, for cur, pos or every call, only a parameter bound to this function's u
-// at b0's last and b1's first factor gives 3; the helper's local u gives 53 and an inline OneMinus(t) 54. Natural
-// GetCubicBezier bodies with locals u, 3*t, u*u, t*t (declared first or not) give 125 at best; no u here, 183.
-// Not a missing IR CSE for the whole function: #pragma opt_common_subs off gives 622 (it only acts per function, so
-// it can't be scoped to the cur call). The GWRJ01 and GWRP01 copies are the same as this one.
-// Not a kill between the two evaluations: the weights read only s and the temp of 1.0f - s, register locals that a
-// call or a store through a pointer never kills (only an assignment to them does), and u*u (reused) and u*(u*u)
-// (not) depend on the same ones, so no kill can split them. Measured: a cast-pointer store or a call before cur, or
-// u = 1.0f - s again there, leave the weight CSE as it is (in the ledger).
-// next: the original computes it straight into f1, a later web of a variable used earlier: `waveY = t + ...` for
-// next matches on top of the helper (180 alone), but would need a generic name for waveY (t itself: 184); waveY is
-// now KeepShotOnWaves' local.
-// Mode16's same next code matches only because Mode16 spills: the copy from the temp merges in its second colouring
-// round. With the helper, a block-local next, other declaration orders, a ternary or if/else clamp: no better.
+// TODO: 20 wrong lines, registers only (0 with registers masked): f25, f26 and f27 in cur's block.
+// The original computes the Bezier at s twice: for pos, and again for cur, where it reuses pos's (1 - s) * (1 - s),
+// 3 * s, b2 and b3 but computes b0 and b1 again. GetCubicBezier(ctrl, &cur, s) reuses all four weights (183 wrong
+// lines, frame 8 too big). The IR optimizer shares a tree only with the same leaves, and `u` and the `1.0f - s` that
+// GetCubicBezier's `1.0f - t` becomes stay two things in it: u = 1.0f - s turns into u = (temp = 1.0f - s), which is
+// not a copy that it propagates, so they only merge in the backend. So one factor of cur's b0 and of its b1 was not
+// GetCubicBezier's `1.0f - t`: it was `u`, or a variable set from 1 - s. cur is written out below with `u` there
+// to give that code: a guess, since no developer writes these two weights.
+// What is left is b0 and b1's numbering: as locals of this function they are numbered below the IR's temps; numbered
+// above the temp of 3 * s (mwcc_explain.py --replay) they give every register, and that is where the locals of an
+// inline called after prev's sit.
+// Matches with a helper GetCubicBezierU(ctrl, out, t, u) for cur, GetCubicBezier's body with
+// `b0 = (1.0f - t) * (1.0f - t) * u` and `b1 = 3.0f * t * u * (1.0f - t)`; rejected by the user (2026-12-08). With
+// the helper's own `f32 u = 1.0f - t` in place of the parameter: every register too, frame 8 too big.
+// The print of next is a guess too (2026-12-17): read once in its block, next's expression goes into the test as a
+// temp that is copied to next (`fmr f1, f0`); a second read keeps it in next, as the original has it.
+// UpdateCameraMode16's copy of these lines matches with or without the print (it spills, see
+// copies-and-coalescing.md). Without the print: 23 (1). `next = t; next += step;` and next assigned in the test do
+// the same; rejected by the user (2026-12-08).
+// The spellings tried are in variants/wrReplay/UpdateCameraMode13.py.
 // TODO: t is clamped to at most 1 - 1 / (30 * segDurationSecs0), so the t >= 1.0f branch can only run with a
 // negative segDurationSecs0 (Mode16 tests s > 0.999999f instead): a possible game bug.
-// TODO: a fresh rewrite from the asm alone (2026-12-08) wrote this same body (prev declared before cur: same code)
-// and found the same helper. The helper with u matches; rejected by the user (2026-12-08). (The @N labels can't
-// decide it: they were imported from our object, see compiler-facts.md.) `next = t; next += step;` removes next's
-// fmr (180); rejected by the user (2026-12-08). A hand-written cur with the mixed weights gives 17 (5 masked).
-// TODO (2026-12-10): the frame needs named b2, b3 (dead once CSE'd, they keep slots) and ctrl, but not an inline:
-// the hand-written cur in this function, with those as locals, has the original's 0x130. Operand order can't split
-// the trees: the IR compares them operand
-// by operand, but the parser already puts the cheaper operand first in both copies. Also not it (in the ledger): a
-// (t, u) helper with u in every weight, passed u, a copy of it, or u set after fov or pos (135, 23 masked: cur
-// then computes u*u again); GetCubicBezier with a local u and pos before fov, so that its u is the CSE def (117 at
-// best); a clamp helper for next (180 to 204). 1080's versions of these modes call GetCubicBezier out of line and
-// look along control point differences, so they don't show this code.
-// TODO (2026-12-16): refs/mwcc confirms the leaves must differ. IRO_CommonSubs (IroCSE.c) gives each expression the
-// first earlier one that is available and not itself a reuse, and availability is killed per variable read
-// (mark_dependent_exprs); b0 and u*u read the same variables, so pos's b0 is available to cur wherever its u*u is.
-// Nothing added since 2026-12-10 (dead prints, memorder.py) acts on the IR CSE's trees.
-// 2026-12-17: the ledger replayed in pairs on today's source finds nothing new: 0 only with the rejected
-// helper and next spellings, 17/5 with the hand-written cur's mixed weights, 135/23 otherwise.
-// 2026-12-17 (later): neither IR pass can share part of two evaluations that each read 1 - s one way. Pass 0
-// shares a tree only with the same leaves, so two uniform bodies share every u tree or none; pass 1 merges
-// nothing that reads a pass-0 temp (a melee-style body with a local u for cur alone: before pass 1's CSE its
-// trees equal pos's, all on the temp of 1 - s, and none is merged, 135/23), and b2 holds the 3*s temp, so b2's
-// share is from pass 0. So one evaluation reads two things for 1 - s inside b0's own statement, an expression in
-// u*u and a cheap variable (u or a local) outside it: a single-use temp there (an inline returning 1 - t) gives the
-// original's CSE, but its float ETYPCON costs more than u, which swaps b0's operands, and adds 8 bytes (54).
-// 2026-12-17 (sweep): a (t, u) Bezier helper for cur passed the expression `1.0f - s`, which an inline substitutes
-// with no temp: 183 with plain products, 72/24 at best over 96 groupings of its weights (b1 `3 * t * (u * u)`, b2
-// `3 * t * (t * u)`), worse than the hand-written cur's 17/5.
-// TODO (2026-12-17): print_probe --casts --more-globals (cast reads of globals, window 4): nothing.
 void UpdateCameraMode13(void) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Mtx rot;
@@ -1639,6 +1585,7 @@ void UpdateCameraMode13(void) {
         CurrentShots[PlayerWindowToRender].lookAt.z = CurrentShots[PlayerWindowToRender].pos.z + (cur.z - prev.z);
     } else {
         next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);
+        DEBUG_PRINT("next %f\n", (f64)next);
         if (next > 1.0f) {
             next = 1.0f;
         }
