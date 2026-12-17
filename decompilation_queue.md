@@ -8,10 +8,9 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-3 functions: 0 open, 0 improved, 3 stuck, 0 data-blocked.
+2 functions: 0 open, 1 improved, 1 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| wrReplay | UpdateCameraMode13 | 23 | struct | 1 |  | 0x92C | 17 | 2026-12-17 | stuck |  |  | registers only (23/1): cur's b0/b1 must be an inline's variables (numbered above the IR temps), not Mode13's locals; hand-written cur awaits ruling |
-| wrMain | main | 8 | struct | 4 |  | 0x600 | 17 | 2026-12-17 | stuck |  |  | 8/4: empty-block lead closed (a late-folded branch keeps its code); plain spellings exhausted; only the cast-store fakematch helps |
+| wrReplay | UpdateCameraMode13 | 20 | regs |  | differs | 0x92C | 18 | 2026-12-17 | improved |  |  | registers only (20/0): next fixed by a cast print of next; cur needs the rejected GetCubicBezierU(ctrl, out, t, u) helper, the only spelling that writes 1 - t two ways in an inline after prev's (Fable 2026-12-17) |
 | binView | SetMaterialTevStages | 2 | regs |  | equiv | 0xE2C | 14 | 2026-12-17 | stuck |  |  | registers only, 2: the original's first block had a dead node waiting on env's subfe and numLayers (8 - numLayers or numLayers - env); a two-value DEBUG_PRINT matches, not kept as a fakematch (Fable 2026-12-17) |
