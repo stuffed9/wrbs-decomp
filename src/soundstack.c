@@ -16,6 +16,7 @@
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
 #include <wr/wrSpatialSound.h>
+#include <version.h>
 
 // The sound state stack: which MusyX groups (.stk files) are loaded for each game state.
 
@@ -172,7 +173,11 @@ void LoadSoundBanksToAram(void) {
     }
     if (IntroVoicesTable == NULL) {
         header = (u32*)((u32)&buf[0x1F] & 0xFFFFFFE0);
+#if VERSION >= VERSION_USA
         offset = FindSndFileOffset("introvoicesEng.dat", NULL);
+#else
+        offset = FindSndFileOffset("introvoices.dat", NULL);
+#endif
         if (offset >= 0) {
             SndDVDReadSync(&SoundEffectsDVDFileInfo, header, 0x20, offset);
             size = (*header * 8 + 0x23) & 0xFFFFFFE0;
@@ -395,7 +400,11 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
             PitCrewVoiceEnabledMaybe = 0;
             MultiPitCrewLoaded = 1;
             if (GameKind.kind == 5) {
+#if VERSION >= VERSION_USA
                 strcpy(name, "tutorial_eng-state.stk");
+#else
+                strcpy(name, "tutorial-state.stk");
+#endif
                 kind = 0x18;
             } else {
                 strcpy(name, "multipitcrew-state.stk");
@@ -555,13 +564,25 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
         StopSongSeqs();
         FadeOutMusic(0);
         if (stream != 0) {
+#if VERSION >= VERSION_USA
             PlayMusicStream(0x29, -1, 0, 1);
-        } else {
+#else
             PlayMusicStream(0x28, -1, 0, 1);
+#endif
+        } else {
+#if VERSION >= VERSION_USA
+            PlayMusicStream(0x28, -1, 0, 1);
+#else
+            PlayMusicStream(0x27, -1, 0, 1);
+#endif
         }
     }
     if (state == 7 && (NextGameState == 9 || GameKind.kind == 7 || (u16)(GameKind.kind - 4) <= 1)) {
+#if VERSION >= VERSION_USA
         RaceMusicTrack = WeatherSoundParams[2] + 0x30;
+#else
+        RaceMusicTrack = WeatherSoundParams[2] + 0x2F;
+#endif
     }
     RaceMusicActive = 0;
     if (state == 7) {
@@ -582,11 +603,19 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
     if (NextGameState == 8 || NextGameState == 2) {
         SetActiveVolSettingPtr(&MusicVolSetting);
         if (NextGameState == 8 && (u16)GameKind.kind <= 1) {
+#if VERSION >= VERSION_USA
             RaceMusicTrack = 0x2A;
+#else
+            RaceMusicTrack = 0x29;
+#endif
             return;
         }
         if (state == 7 && (arg & 0xFFFF0000)) {
+#if VERSION >= VERSION_USA
             PlayMusicStream(0x2A, -1, 0, 1);
+#else
+            PlayMusicStream(0x29, -1, 0, 1);
+#endif
         }
     }
 }

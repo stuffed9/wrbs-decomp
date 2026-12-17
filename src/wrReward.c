@@ -89,7 +89,11 @@ void RewardStateInit(void) {
     RaceStateInit();
     RaceControlModeMaybe = 0;
     if (ChampionshipLost != 0) {
+#if VERSION >= VERSION_USA
         PlayMusicStream(0x1E, -1, 0, 1);
+#else
+        PlayMusicStream(0x1D, -1, 0, 1);
+#endif
         RewardStepFrameTable = RewardLostStepFrames[CourseDifficulty];
         RewardStepCount = 1;
     } else {

@@ -12,17 +12,29 @@
 #include <wr/wrMain.h>
 #include <wr/wrRace.h>
 #include <wr/wrWeather.h>
+#include <version.h>
 
 // The rotating lighthouse beam of the courses with a lighthouse (Strongwater Keep...).
 
 #define M_PI 3.14159265358979323846
+
+// fabricated: the original asserts used __LINE__, and the JP build's file had 1 line fewer before them.
+#if VERSION == VERSION_JPN
+#define VERSION_LINE(line) ((line) - 1)
+#else
+#define VERSION_LINE(line) (line)
+#endif
 
 // Where the lighthouse of each course stands. Only courses 2, 3 and 7 have one.
 static Vec LighthousePositions[11] = {
     { 0.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 0.0f },
     { 1470.62f, 867.086f, 6980.919f },
+#if VERSION >= VERSION_USA
     { -7386.0f, 1078.0f, 5897.0f },
+#else
+    { -7384.0f, 1084.0f, 5897.0f },
+#endif
     { 0.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 0.0f },
@@ -33,9 +45,14 @@ static Vec LighthousePositions[11] = {
 };
 
 // (course, sky) pairs where the lighthouse is lit: the night skies.
-// InitLighthouseEnabled only checks the first 12 pairs, so the last one (course 7) never matches.
-static u32 LighthouseCourseSkyPairs[] = {
-    2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5, 2, 6, 2, 7, 2, 8, 2, 9, 3, 3, 3, 10, 7, 3,
+// InitLighthouseEnabled only checks the first 12 pairs: JP has 12, and the US build added (3, 10)
+// before the last one without raising the count, so from then on course 7 never matches.
+static u32 LighthouseCourseSkyPairs[26] = {
+    2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5, 2, 6, 2, 7, 2, 8, 2, 9, 3, 3,
+#if VERSION >= VERSION_USA
+    3, 10,
+#endif
+    7, 3,
 };
 
 // TODO: unused here; a 640x480 screen quad (-320..320, -240..240, z -10), probably for a stripped function
@@ -65,13 +82,13 @@ void InitLighthouse(FileContents* lightBin) {
     UnpackTexPalette(LighthouseQvStruct.texPalette);
     UnpackTexPalette(LighthouseGlareTexPalette);
     if (LighthouseGlareTexPalette->numDescriptors < 1) {
-        OSPanic(__FILE__, 148, "ERROR: LIGHT2.TPL DOESN't CONTAIN ENOUGH TEXTURES!\n");
+        OSPanic(__FILE__, VERSION_LINE(148), "ERROR: LIGHT2.TPL DOESN't CONTAIN ENOUGH TEXTURES!\n");
     }
     for (i = 0; i < 1; i++) {
         TEXGetGXTexObjFromPalette(LighthouseGlareTexPalette, &LighthouseGlareTexObj[i], 0);
     }
     if (QvInitDynamicNODVDLOAD(&LighthouseQvStruct) < 0) {
-        OSPanic(__FILE__, 155, "InitLighthouse: error loading lighthouse\n");
+        OSPanic(__FILE__, VERSION_LINE(155), "InitLighthouse: error loading lighthouse\n");
     }
 }
 

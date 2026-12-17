@@ -20,6 +20,7 @@
 #include <wr/wrTransition.h>
 #include <wr/wrTutorial.h>
 #include <wr/wrViewport.h>
+#include <version.h>
 
 // The pause menu. Each game kind has a list of entries (what A does) and a list of sprite descriptors (the
 // text drawn for each line). A descriptor of -1 is a blank line, which doesn't count as a selectable entry.
@@ -34,7 +35,11 @@
 #define PAUSE_TO_TUTORIAL 10
 #define PAUSE_REPLAY_DEMO 11
 
+#if VERSION >= VERSION_USA
 #define PAUSE_LINE_X 220
+#else
+#define PAUSE_LINE_X 210
+#endif
 #define PAUSE_LINE_COLOR 0x5F8AC5FF
 
 #define TRANSITION_DONE (-1)
@@ -77,16 +82,23 @@ static s16 MultiplayerPauseEntries[6] = { PAUSE_CONTINUE, PAUSE_RESTART, PAUSE_C
 static s16 TutorialPauseEntries[6] = { PAUSE_CONTINUE, PAUSE_RESTART, PAUSE_REPLAY_DEMO, PAUSE_TO_TUTORIAL, PAUSE_CHANGE_CHARACTER, PAUSE_QUIT };
 static s16 FreeRoamPauseEntries[6] = { PAUSE_CONTINUE, PAUSE_RESTART, PAUSE_CHANGE_CHARACTER, PAUSE_CHANGE_COURSE, PAUSE_QUIT };
 
+// The pause TPL's line for PAUSE_RESTART
+#if VERSION >= VERSION_USA
+#define RESTART_LINE 11
+#else
+#define RESTART_LINE 10
+#endif
+
 static const s8 ChampionshipPauseLines[5] = { -1, 2, 12, 6, -1 };
 static const s8 OptionsPauseLines[5] = { -1, 5, -1, 6, -1 };
-static const s8 StuntPauseLines[5] = { 3, 11, 14, 15, 6 };
-static const s8 StuntCourse0PauseLines[5] = { -1, 3, 11, 18, -1 };
-static const s8 TimeAttackPauseLines[5] = { 3, 11, 14, 15, 6 };
-static const s8 StuntShortPauseLines[4] = { 3, 11, 14, 6 };
-static const s8 TimeAttackShortPauseLines[4] = { 3, 11, 14, 6 };
-static const s8 MultiplayerPauseLines[5] = { 3, 11, 14, 15, 6 };
-static const s8 TutorialPauseLines[6] = { 3, 11, 13, 18, 14, 6 };
-static const s8 FreeRoamPauseLines[5] = { 3, 11, 14, 15, 6 };
+static const s8 StuntPauseLines[5] = { 3, RESTART_LINE, 14, 15, 6 };
+static const s8 StuntCourse0PauseLines[5] = { -1, 3, RESTART_LINE, 18, -1 };
+static const s8 TimeAttackPauseLines[5] = { 3, RESTART_LINE, 14, 15, 6 };
+static const s8 StuntShortPauseLines[4] = { 3, RESTART_LINE, 14, 6 };
+static const s8 TimeAttackShortPauseLines[4] = { 3, RESTART_LINE, 14, 6 };
+static const s8 MultiplayerPauseLines[5] = { 3, RESTART_LINE, 14, 15, 6 };
+static const s8 TutorialPauseLines[6] = { 3, RESTART_LINE, 13, 18, 14, 6 };
+static const s8 FreeRoamPauseLines[5] = { 3, RESTART_LINE, 14, 15, 6 };
 static const s8 ExitConfirmationLines[5] = { -1, 0, -1, 19, 7 };
 static const s8 RetireConfirmationLines[5] = { -1, 0, -1, 19, 7 };
 

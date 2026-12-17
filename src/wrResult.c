@@ -38,6 +38,7 @@
 #include <wr/wrSoundQueue.h>
 #include <wr/wrTransition.h>
 #include <wr/wrTutorial.h>
+#include <version.h>
 
 // The result screens after a race: race results, championship results and standings, stunt results,
 // multiplayer results, new record, game over, and the screens of wrNameEntry and wrMemCard that they lead to.
@@ -92,6 +93,8 @@ static s32 StandingsPlaceByRacer[8];
 static s32 GameOverLetterFrames[8];
 s32 CurChampionshipPlaceByRacer[8];
 
+// TODO: in JP, .sbss ends with 0x18 more bytes after ResultTitleFadeStep, which nothing refers to
+// (image.c's .sbss starts 32-byte aligned there): unknown source, so wrResult.c is linked from the split there.
 // .sbss
 static TEXPalettePtr ResultTexPalette;
 static SpriteDrawEntry* ResultSpriteTable;
@@ -197,7 +200,11 @@ void ResultStateInit(void) {
     PAD_STACK(12);
     MenuEnteredFromPause = 0;
     LoadFileInProgress = 0;
+#if VERSION >= VERSION_USA
     LoadFileAsync("misc/result.tpl", &file, &fileInfo, LoadFileCallback);
+#else
+    LoadFileAsync("misc/resultj.tpl", &file, &fileInfo, LoadFileCallback);
+#endif
     while (LoadFileInProgress > 0) {
         CheckResetRequest(1);
         HandleDiscError();
