@@ -870,7 +870,7 @@ dolphin/gx/GXTev.c:
 
 dolphin/gx/GXPixel.c:
 	.text       start:0x80128B5C end:0x8012946C
-	.data       start:0x80344320 end:0x80344430
+	.data       start:0x80344320 end:0x80344340
 	.sdata2     start:0x80697268 end:0x806972C0
 
 dolphin/gx/GXStubs.c:
