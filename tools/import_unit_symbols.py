@@ -1,6 +1,6 @@
 """Import our named data objects of unlinked units into symbols.txt, so that objdiff pairs them.
 
-For each unit that isn't complete and each of its split data sections, reads our .o's named objects (not @N
+For each unit that isn't complete (or that is named on the command line) and each of its split data sections, reads our .o's named objects (not @N
 literals, section symbols, pool bases or function-local statics) and puts each in symbols.txt at
 split start + offset with our size:
   - a dtk symbol at the same address takes our name and size (keeping its align:),
@@ -10,7 +10,7 @@ split start + offset with our size:
     the unit's section is left alone and reported.
 Prints a summary; --write writes symbols.txt.
 usage: tools/import_unit_symbols.py [--literals] [--write] [UNIT...]   (run from wrbs-decomp after building;
-       then rerun the padding step of docs/matching/linking-a-tu.md step 12, build and check the DOL hash)
+       then check the padding again ("Splitting data" in docs/matching/linking-a-tu.md), build and check the DOL hash)
 """
 import json
 import os

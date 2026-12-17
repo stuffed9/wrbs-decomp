@@ -9,7 +9,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 2. Remove unused declarations or includes that emit data.
 3. Split the TU's data sections in splits.txt and map our symbols to the originals in objdiff.
    Every section our `.o` has needs a split, `.rodata` and `.sdata2` too: without one, the TU's constants are linked twice, once from our `.o` and once from the auto-split file (wrRiderCpu and wrRiderReward: `.sdata2` 0x60 too big, and a `multiply-defined` error for a non-static `.rodata` table).
-   Find the ranges from the `lbl_` constants the TU's `build/GWRE01/asm/<unit>.s` references, and compare with `objdump -h` of our `.o`.
+   Find the ranges with the tools in [Splitting data](#splitting-data), or from the `lbl_` constants the TU's `build/GWRE01/asm/<unit>.s` references, compared with `objdump -h` of our `.o`.
    A section that our `.o` lacks, or that is shorter than the range, can be objects the TU only declares `extern`, which still come from the auto-split file: define them in the TU (wave.c's `WavePatchScale*` floats in `.sdata`, and the 90 `.sbss` globals of wrMain.c, wave.c and waveBG.c, which came out in the original's layout once defined in reverse address order).
 4. Put data in the right section (`const`, size) and in the right order: see "Which section" and "Order of objects in a section" in [data-and-sections.md](data-and-sections.md).
    objdiff pairs data by name, so a data section can score 100% before the link with its objects in the wrong order, and only the DOL hash shows it.
@@ -61,36 +61,47 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 11. If every function is at 100% and the DOL hash still fails, check whether the TU's split has `extab`/`extabindex`.
    Our default flags have `-Cpp_exceptions off`, which emits none.
    Seen here: all MusyX TUs have them, so `MusyXLib` in configure.py uses `-Cpp_exceptions on` (hw_memory.c: hash failed with it off, passes with it on).
-12. Data can be split before the TU links, and objdiff then counts it: `tools/data_survey.py` lists, for every unit that isn't complete, each data section as `ok`, `pad N`, `diff`, `no-target` (our `.o` has it, splits.txt doesn't) or `no-base`.
-   objdiff counts a data section as matched only when the whole section matches.
-   `pad N`: the only difference is the padding before the next unit, which dtk's last symbol covers; end that symbol where our section ends (in linked units the padding is outside every symbol, as wrCamera's `.data` shows).
-   But check that the gap is really at the end: in wrAnimData's `.data`, objdiff showed 4 bytes at the end, but they were a zero word before its first jump table (`gap_07_802BD014_data`), and shrinking the last jump table broke SetRiderJointModesForAnimFrame.
-   They were a TU boundary (see step 5).
-   `no-target`: the start is the address in symbols.txt of any of our named objects minus its offset in our section, and every named object must agree.
-   dtk rejects a split that ends inside a symbol; when the symbol runs less than 8 bytes past our end, it is padding: shrink it.
-   A split must leave no gap without symbols before the next split, or the linker closes it and the DOL hash fails: dtk had wrRaceLogic's `.bss` start at 0x806198A8, right after wrCamera's, with 16 bytes that our source doesn't have before `PendingTurboMeterGain`.
-   A unit's code addresses its `.bss` from the pool base at the section's start, so the base tells where the section starts: wrRaceLogic's code adds its offsets to `PendingTurboMeterGain` (0x806198B8), so the 16 bytes before it are another unit's.
-   A `static` filler in wrRaceLogic.c moved every offset by 0x10 (and made InitRaceProgressAndScores 4 bytes longer); as wrCamera.c's unreferenced last global, with both splits moved to 0x806198B8, the DOL hash passed.
-   Then give the target our objects' names and sizes in symbols.txt (`tools/import_unit_symbols.py --literals`): objdiff pairs data symbols by name and scores a section by the pairs that match, so dtk's blobs (`lbl_80397F40` where our `WaveBGParticles` is, a `WaveBGStartTexObjs` of 0x3D0 that swallows the next ten arrays) leave a section unmatched even when its bytes are right.
-   For each of our named objects and `@N` literals at split start + offset: the dtk symbol at that address takes our name and size and keeps its other attributes (`noreloc`, `align:`); a dtk blob that runs into it ends where it starts; a dtk label inside it goes.
-   `@N` names need `scope:local` (they repeat across units, as the linked units' already do), but named objects keep their scope: wrMemCard.c has `static` `ScreenPlaneProjMtx` and `ScreenPlaneViewMtx`, which the linked wrNameEntry.c uses through `extern`, so the original had them global.
-   A real name that differs from ours (Ghidra's `AspectRatio` for one of our `@N` constants) is left alone, and so is a section where one of our objects would cut a `jumptable_`, whose addresses dtk takes from the code: there our offsets are wrong (wrMemCard's `.data`, 0x80 short).
-   After that, run the padding step again: the import can leave a new last label over the padding (wrBuoy's `lbl_802C8BE0`).
-   Data words that look like pointers make false labels that block the import and later splits: `noreloc` on wrSetCourse's `OuterRedBuoysBigWave` (pairs of `s16`) removed `DiscErrorMsgTexPalette_80181440`, a reference to that texture from another unit that had kept dtk from naming it as ours, and `lbl_80560755`, a false 0x322AB blob in the `.bss` where wrEffects' should go.
-   A `.bss` has no bytes to compare, so check its range against the code and the neighbouring splits.
-   wrRiderPose's ran 0x18 past our 0x350 bytes, but 0x805B0B98 + 0x350 rounded up to 32 is 0x805B0F00, where the next unit's object starts: alignment padding.
-   wrBuoy's had 0x2400 more bytes after our last object, which no code references: the code reaches every object before them through pooled bases at our offsets, and the linked wrCamera.c starts right after.
-   They are `u32 lbl_80616BE4[0x900]` with a `TODO`, a global, because a `static` goes before the globals (see "Order of objects in a section" in [data-and-sections.md](data-and-sections.md)).
-   wrEffects' starts at `lbl_804D7FE0`, the base its code addresses, and our 0xBAA20 bytes end exactly at wrGroundTracks' split.
-   For initialized sections with no named objects in symbols.txt (most `.sdata` and `.sdata2`), `tools/locate_data_splits.py` searches the linked ELF for our bytes, with the words our `.o` relocates masked, between the splits of the units before and after.
-   Check that only the unit's own code references the range it finds (wrAnimal's `.sdata` holds anim name strings that only its `.data` points to), and end the split at the next symbol when only padding is between (dtk rejects a split whose following auto split starts unaligned).
-   A `.data` whose only differences are relocations into its unit's unsplit `.sdata` matches once that `.sdata` is split (wrAnimal's `TutDolphAnimNames`, wrStatus, wrMainMenu).
-   Where the bytes aren't found, our objects are in another order or missing: wrStatus declared `MultiPlayerBorderQuadCounts` before the arrays that precede it, and wrMainMenu only declared `DefaultForecast`, `NextMenu` and `MenuMovieDimAlpha` as `extern`, which the original defines in its `.sdata` (initialized data is in definition order, with each string literal at its first use).
-   objdiff doesn't score where a jump table's entries go, so a case label on the wrong case leaves its function at 100% and only the `.data` unmatched: `tools/check_jump_tables.py` compares them (wrAnimal's InitAnimalsFromAnimalBuoys had `case SHARK:` for `case SWORDFISH:`).
-   `.sdata2` constants in another order come from the compile order (see "`.sdata2` constants and compile order" in [data-and-sections.md](data-and-sections.md)); `tools/sdata2_order.py` shows where.
-   That put the `.sdata2` of wrRider, wrRiderPose, wrRiderStuntPose and wrRaceSfx in order, and they are split.
-   wrRaceLogic's came in order once its `static inline` IsWithinLine became plain `static`, compiled before UpdatePlayerRaceProgress, so its `2.0f` came before that function's `0.5f`.
-   wave's needed a stripped dummy function for one `0.0` (see "A constant that only a late function uses" in [data-and-sections.md](data-and-sections.md)).
+## Splitting data
+
+A TU's data sections can be split before the TU links, and objdiff then counts them; the same tools find the splits of step 3.
+`tools/data_survey.py` lists, for every unit that isn't complete, each data section as `ok`, `pad N`, `diff`, `no-target` (our `.o` has it, splits.txt doesn't) or `no-base`.
+objdiff counts a data section as matched only when the whole section matches.
+
+### Finding the range (`no-target`)
+
+- With named objects in symbols.txt, the start is the address of any of them minus its offset in our section, and every named object must agree.
+- Initialized sections with no named objects (most `.sdata` and `.sdata2`): `tools/locate_data_splits.py` searches the linked ELF for our bytes, with the words our `.o` relocates masked, between the splits of the units before and after.
+  Check that only the unit's own code references the range it finds (wrAnimal's `.sdata` holds anim name strings that only its `.data` points to), and end the split at the next symbol when only padding is between (dtk rejects a split whose following auto split starts unaligned).
+  Where the bytes aren't found, our objects are in another order or missing: wrStatus declared `MultiPlayerBorderQuadCounts` before the arrays that precede it, and wrMainMenu only declared `DefaultForecast`, `NextMenu` and `MenuMovieDimAlpha` as `extern`, which the original defines in its `.sdata` (initialized data is in definition order, with each string literal at its first use).
+- A `.bss` has no bytes to compare, so check its range against the code and the neighbouring splits.
+  A unit's code addresses its `.bss` from the pool base at the section's start, so the base tells where the section starts.
+  Seen here: dtk had wrRaceLogic's `.bss` start 16 bytes before `PendingTurboMeterGain`, the base its code adds its offsets to; those 16 bytes were wrCamera.c's unreferenced last global.
+  Past our last object, bytes up to the next 32-byte boundary are alignment padding (wrRiderPose's split ran 0x18 past our 0x350 bytes, to the next unit's object at 0x805B0B98 + 0x350 rounded up).
+  More bytes that no code references are the unit's own unreferenced objects: wrBuoy's 0x2400 bytes after its last object are `u32 lbl_80616BE4[0x900]` with a `TODO`, a global, because a `static` goes before the globals (see "Order of objects in a section" in [data-and-sections.md](data-and-sections.md)).
+- dtk rejects a split that ends inside a symbol; when the symbol runs less than 8 bytes past our end, it is padding: shrink it.
+- A split must leave no gap without symbols before the next split, or the linker closes it and the DOL hash fails.
+
+### Naming the target's objects
+
+objdiff pairs data symbols by name and scores a section by the pairs that match, so dtk's blobs (`lbl_80397F40` where our `WaveBGParticles` is, a `WaveBGStartTexObjs` of 0x3D0 that swallows the next ten arrays) leave a section unmatched even when its bytes are right.
+`tools/import_unit_symbols.py --literals` gives the target our objects' names and sizes in symbols.txt.
+For each of our named objects and `@N` literals at split start + offset: the dtk symbol at that address takes our name and size and keeps its other attributes (`noreloc`, `align:`); a dtk blob that runs into it ends where it starts; a dtk label inside it goes.
+`@N` names need `scope:local` (they repeat across units, as the linked units' already do), but named objects keep their scope: wrMemCard.c has `static` `ScreenPlaneProjMtx` and `ScreenPlaneViewMtx`, which the linked wrNameEntry.c uses through `extern`, so the original had them global.
+A real name that differs from ours (Ghidra's `AspectRatio` for one of our `@N` constants) is left alone, and so is a section where one of our objects would cut a `jumptable_`, whose addresses dtk takes from the code: there our offsets are wrong (wrMemCard's `.data`, 0x80 short).
+Data words that look like pointers make false labels that block the import and later splits: `noreloc` on them removes the labels (wrSetCourse's `OuterRedBuoysBigWave`, pairs of `s16`, had made `DiscErrorMsgTexPalette_80181440` and a false 0x322AB blob in wrEffects' `.bss`).
+After the import, check the padding again (below): the import can leave a new last label over it (wrBuoy's `lbl_802C8BE0`).
+
+### Padding (`pad N`)
+
+The only difference is the padding before the next unit, which dtk's last symbol covers: end that symbol where our section ends (in linked units the padding is outside every symbol, as wrCamera's `.data` shows).
+But check that the gap is really at the end and not a zero word before an object, which is a TU boundary (wrAnimData's `.data`, see step 5).
+
+### Bytes that differ (`diff`)
+
+- A `.data` whose only differences are relocations into its unit's unsplit `.sdata` matches once that `.sdata` is split (wrAnimal's `TutDolphAnimNames`, wrStatus, wrMainMenu).
+- objdiff doesn't score where a jump table's entries go, so a case label on the wrong case leaves its function at 100% and only the `.data` unmatched: `tools/check_jump_tables.py` compares them (wrAnimal's InitAnimalsFromAnimalBuoys had `case SHARK:` for `case SWORDFISH:`).
+- `.sdata2` constants in another order come from the compile order (see "`.sdata2` constants and compile order" in [data-and-sections.md](data-and-sections.md)); `tools/sdata2_order.py` shows where.
+  wrRaceLogic's came in order once its `static inline` IsWithinLine became plain `static`, compiled before UpdatePlayerRaceProgress; wave's needed a stripped dummy function for one `0.0` (see "A constant that only a late function uses" there).
 
 ## An `Equivalent` TU
 

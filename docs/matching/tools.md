@@ -46,7 +46,7 @@ Contents (read the first six sections in full; the last three are reference for 
 | `check_unit_data.py` | Compares a unit's data sections and literals with the DOL | `check_unit_data.py <unit>` |
 | `check_jump_tables.py` | Compares where each switch jump table entry goes with the original's: objdiff scores a function at 100% with a case label on the wrong case body | `check_jump_tables.py [unit...]` |
 | `sdata2_order.py` | Lists a unit's `.sdata2` constants and the original's side by side, aligned by value, with the functions that use each: the first difference points to the function compiled elsewhere, and a value difference to a wrong literal that objdiff scores as matched (see "`.sdata2` constants and compile order" in [data-and-sections.md](data-and-sections.md)) | `sdata2_order.py <unit> [--all]` |
-| `data_survey.py`, `locate_data_splits.py`, `import_unit_symbols.py` | Splitting data of units that aren't linked: see step 12 of [linking-a-tu.md](linking-a-tu.md) | |
+| `data_survey.py`, `locate_data_splits.py`, `import_unit_symbols.py` | Splitting a unit's data, before or during its link: see "Splitting data" in [linking-a-tu.md](linking-a-tu.md#splitting-data) | |
 | objdiff | The same in a GUI; for data, set "Function relocation diffs" to "Name or Address" | |
 
 ### Proving a register-only diff equivalent
