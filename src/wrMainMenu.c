@@ -5077,7 +5077,7 @@ void DrawStuntModeCourseSelectBestRecord(void) {
     DrawTextCenteredX(410, 108, 0xFFE785FF, str);
 }
 
-// TODO: `totalY` and its print are a guess, and may be a fakematch. The binary shows only a 4-byte local above
+// TODO: `totalY` and its print are accepted by the user (2026-12-17) but may be a fakematch. The binary shows only a 4-byte local above
 // `waves` that no code uses, here and in the two fade variants, and in those a load of a fourth table at
 // `[GameKind.difficulty]` before the DayTableFirst*Y loads, deleted after the first scheduling (see the fade-in).
 // Here any unused 4-byte local matches.
@@ -5227,7 +5227,7 @@ void DrawChampionshipDayWeatherTable(void) {
     }
 }
 
-// TODO: `totalY` and its print are a guess, and may be a fakematch (matched 2026-12-17, 28 to 0).
+// TODO: `totalY` and its print are accepted by the user (2026-12-17) but may be a fakematch (28 to 0).
 // What the binary shows: the first loop's preheader is coloured as if a fourth load through the address of the
 // DayTableFirst*Y entries were generated before them and deleted as dead after the first scheduling (it takes
 // the load/store unit for a cycle, so the address stays live across `x + labelX`), and a 4-byte local above
@@ -5397,7 +5397,7 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
     }
 }
 
-// TODO: `totalY` and its print are a guess, and may be a fakematch: the same as in
+// TODO: `totalY` and its print are accepted by the user (2026-12-17) but may be a fakematch: the same as in
 // DrawChampionshipDayWeatherTableFadeIn (see its TODO; matched 2026-12-17, 28 to 0).
 // `step = t; if (10 - step < 0)` matches too (t's slot, the two conversions), but DrawWeatherSelectorFadeOut,
 // with the same slide code, has no slot for t.
