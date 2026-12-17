@@ -41,6 +41,7 @@
 #include <wr/wrRace.h>
 #include <wr/wrRaceSfx.h>
 #include <wr/wrTransition.h>
+#include <version.h>
 
 // The race HUD: lap and time displays, the turbo meter, the start lights, the stunt score popups, the course out
 // and wrong way warnings, and the multiplayer split screen.
@@ -97,7 +98,11 @@ const HudPos ClassificationSlotPositions[8] = {
 
 // The "RETIRE" letters of MESSAGE.TPL that DrawCourseOutCountdownHUD draws, and their x positions.
 const s16 RetireLetterDescriptors[6] = { 35, 33, 36, 34, 35, 33 };
+#if VERSION >= VERSION_USA
 const s16 RetireLetterX[6] = { 201, 248, 291, 333, 362, 409 };
+#else
+const s16 RetireLetterX[6] = { 216, 253, 289, 318, 348, 386 };
+#endif
 // The color of the lap number's banner, by lap.
 const u32 LapBannerColors[4] = { 0x4E5CFAFF, 0x4E5CFAFF, 0xFED73BFF, 0xCF0029FF };
 // The scale added to a head icon as it pops into the classification, by frame.
@@ -128,7 +133,11 @@ u16 BuoyMissMessageSizes[20][2] = {
 // The turbo meter's pips (DrawTurboHUD draws the first 4).
 u16 TurboPipPositions[5][2] = { { 456, 423 }, { 485, 423 }, { 515, 423 }, { 544, 423 }, { 534, 422 } };
 // The turbo pips of the split screen windows, right side (layouts 0 and 1) and left side.
+#if VERSION >= VERSION_USA
 u16 TurboPipPositionsMultiRight[5][2] = { { 493, 220 }, { 515, 220 }, { 537, 220 }, { 559, 220 }, { 551, 220 } };
+#else
+u16 TurboPipPositionsMultiRight[5][2] = { { 473, 220 }, { 495, 220 }, { 517, 220 }, { 539, 220 }, { 531, 220 } };
+#endif
 u16 TurboPipPositionsMultiLeft[5][2] = { { 183, 220 }, { 205, 220 }, { 227, 220 }, { 249, 220 }, { 241, 220 } };
 s16 lbl_802E3820[32] = {
     563, 559, 560, 559, 560, 559, 559, 560, 96, 137, 178,
@@ -1548,8 +1557,13 @@ void DrawRetireHUD(s32 window) {
         MenuFadeAlpha = 255;
         for (i = 0; i < 6; i++) {
             MessageSpritePtr->descriptor = RetireLetterDescriptors[i];
+#if VERSION >= VERSION_USA
             DrawSpriteUntinted(MessageSpritePtr, RetireLetterX[i],
                                160 + RetireLetterDropY[i][EndBannerIntroFrames[window]] + RetireLetterFallY[i]);
+#else
+            DrawSpriteUntinted(MessageSpritePtr, RetireLetterX[i],
+                               151 + RetireLetterDropY[i][EndBannerIntroFrames[window]] + RetireLetterFallY[i]);
+#endif
             if (EndBannerState[window] == 2 && HudPartFallDelay[6] == 0) {
                 if (HudPartFallFrames[6] < 3 && HudPartFallFrames[6] >= 0) {
                     if (HudPartFallFrames[6] == 0) {
@@ -1892,7 +1906,11 @@ void DrawStuntModeRaceHUD(s32 player) {
     timeStr[4] = frac % 100 / 10 + '0';
     timeStr[5] = '\0';
     SetFont(2);
+#if VERSION >= VERSION_USA
     DrawTextRightAligned(610, HudPartFallY[0] + 65, 0xADDEA5FF, timeStr);
+#else
+    DrawTextRightAligned(610, HudPartFallY[0] + 60, 0xADDEA5FF, timeStr);
+#endif
     SetFont(1);
     sprintf(scoreStr, "%d", StuntModeScorePlayer1[player]);
     DrawText(30, HudPartFallY[2] + 60, 0xD3BFEEFF, scoreStr);
@@ -2309,9 +2327,17 @@ void DrawSpeedometer(s32 player, BOOL multiplayer, s32 x, s32 y) {
         if (multiplayer) {
             SetFont(2);
             if (NumHumanPlayers == 2) {
+#if VERSION >= VERSION_USA
                 DrawTextScaledRightAligned(0.5f, x + 578, y + 180, 0xAEFFE9FF, str);
+#else
+                DrawTextScaledRightAligned(0.5f, x + 558, y + 180, 0xAEFFE9FF, str);
+#endif
                 MessageSpritePtr->descriptor = 31;
+#if VERSION >= VERSION_USA
                 DrawSpriteUntinted(MessageSpritePtr, x + 543, y + 186);
+#else
+                DrawSpriteUntinted(MessageSpritePtr, x + 523, y + 186);
+#endif
             } else {
                 DrawTextScaledRightAligned(0.5f, x + 268, y + 180, 0xAEFFE9FF, str);
                 MessageSpritePtr->descriptor = 31;
@@ -2359,7 +2385,11 @@ void DrawHudTotalTime(s32 timeMs) {
     }
     str[8] = '\0';
     SetFont(2);
+#if VERSION >= VERSION_USA
     DrawTextRightAligned(610, 65, 0xADDEA5FF, str);
+#else
+    DrawTextRightAligned(610, 60, 0xADDEA5FF, str);
+#endif
 }
 
 // Draws the time of lap `lap` (0 to 2) in the lap list, with "NEW!" when it beats the lap record.
@@ -2531,7 +2561,11 @@ void DrawTurboMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
     MessageSpritePtr->descriptor = 39;
     MessageSpritePtr->alpha = 255;
     if (layout == 0 || layout == 1) {
+#if VERSION >= VERSION_USA
         DrawSpriteScaledCentered(MessageSpritePtr, x + 465, y + 185 + yOffset, 0.75f, 0.75f);
+#else
+        DrawSpriteScaledCentered(MessageSpritePtr, x + 445, y + 185 + yOffset, 0.75f, 0.75f);
+#endif
     } else {
         DrawSpriteScaledCentered(MessageSpritePtr, x + 155, y + 185 + yOffset, 0.75f, 0.75f);
     }
@@ -2571,7 +2605,11 @@ void DrawTurboMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
                 MessageSpritePtr->descriptor = 42;
                 MessageSpritePtr->alpha = signAlpha;
                 if (layout == 0 || layout == 1) {
+#if VERSION >= VERSION_USA
                     DrawSpriteScaledCentered(MessageSpritePtr, x + 575, y + 188 + yOffset, 0.75f, 0.75f);
+#else
+                    DrawSpriteScaledCentered(MessageSpritePtr, x + 555, y + 188 + yOffset, 0.75f, 0.75f);
+#endif
                 } else {
                     DrawSpriteScaledCentered(MessageSpritePtr, x + 265, y + 188 + yOffset, 0.75f, 0.75f);
                 }
@@ -2580,7 +2618,11 @@ void DrawTurboMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
                 if (blinkFrames % 4 == 0) {
                     MessageSpritePtr->descriptor = 42;
                     if (layout == 0 || layout == 1) {
+#if VERSION >= VERSION_USA
                         DrawSpriteScaledCentered(MessageSpritePtr, x + 575, y + 188 + yOffset, 0.75f, 0.75f);
+#else
+                        DrawSpriteScaledCentered(MessageSpritePtr, x + 555, y + 188 + yOffset, 0.75f, 0.75f);
+#endif
                     } else {
                         DrawSpriteScaledCentered(MessageSpritePtr, x + 265, y + 188 + yOffset, 0.75f, 0.75f);
                     }
@@ -2590,7 +2632,11 @@ void DrawTurboMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
         } else {
             MessageSpritePtr->descriptor = 42;
             if (layout == 0 || layout == 1) {
+#if VERSION >= VERSION_USA
                 DrawSpriteScaledCentered(MessageSpritePtr, x + 575, y + 188 + yOffset, 0.75f, 0.75f);
+#else
+                DrawSpriteScaledCentered(MessageSpritePtr, x + 555, y + 188 + yOffset, 0.75f, 0.75f);
+#endif
             } else {
                 DrawSpriteScaledCentered(MessageSpritePtr, x + 265, y + 188 + yOffset, 0.75f, 0.75f);
             }
@@ -2686,20 +2732,38 @@ void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
             DrawSpriteUntinted(MessageSpritePtr, x + 15, y + 19 + yOffset);
             MessageSpritePtr->descriptor = 23;
             MessageSpritePtr->color1 = 0x5ACF47FF;
+#if VERSION >= VERSION_USA
             DrawSpriteWithBlendMode(MessageSpritePtr, x + 550, y + 19 + yOffset, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
                                     GX_LO_NOOP);
+#else
+            DrawSpriteWithBlendMode(MessageSpritePtr, x + 530, y + 19 + yOffset, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
+                                    GX_LO_NOOP);
+#endif
             MessageSpritePtr->descriptor = 30;
+#if VERSION >= VERSION_USA
             DrawSpriteUntinted(MessageSpritePtr, x + 550, y + 19 + yOffset);
+#else
+            DrawSpriteUntinted(MessageSpritePtr, x + 530, y + 19 + yOffset);
+#endif
             SetFont(2);
             sprintf(scoreStr, "%d", StuntModeScorePlayer1[player]);
             DrawTextScaled(0.5f, x + 25, y + 44 + yOffset, 0xD3BFEEFF, scoreStr);
         } else {
             MessageSpritePtr->descriptor = 23;
             MessageSpritePtr->color1 = 0x0D1EBAFF;
+#if VERSION >= VERSION_USA
             DrawSpriteWithBlendMode(MessageSpritePtr, x + 550, y + 19 + yOffset, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
                                     GX_LO_NOOP);
+#else
+            DrawSpriteWithBlendMode(MessageSpritePtr, x + 530, y + 19 + yOffset, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
+                                    GX_LO_NOOP);
+#endif
             MessageSpritePtr->descriptor = 28;
+#if VERSION >= VERSION_USA
             DrawSpriteUntinted(MessageSpritePtr, x + 550, y + 19 + yOffset);
+#else
+            DrawSpriteUntinted(MessageSpritePtr, x + 530, y + 19 + yOffset);
+#endif
             MessageSpritePtr->descriptor = 23;
             MessageSpritePtr->color1 = LapBannerColors[ctx->currentLap];
             DrawSpriteWithBlendMode(MessageSpritePtr, x + 15, y + 19 + yOffset, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
@@ -2746,7 +2810,11 @@ void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
         timeStr[5] = '\0';
         SetFont(2);
         if (layout == 0 || layout == 1) {
+#if VERSION >= VERSION_USA
             DrawTextScaledRightAligned(0.5f, 675, y + 44 + yOffset, 0xADDEA5FF, timeStr);
+#else
+            DrawTextScaledRightAligned(0.5f, 655, y + 44 + yOffset, 0xADDEA5FF, timeStr);
+#endif
         } else {
             DrawTextScaledRightAligned(0.5f, x + 370, y + 44 + yOffset, 0xADDEA5FF, timeStr);
         }
@@ -2755,7 +2823,11 @@ void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
         rankStr[1] = '\0';
         SetFont(2);
         if (layout == 0 || layout == 1) {
+#if VERSION >= VERSION_USA
             DrawTextScaledRightAligned(0.5f, 620, y + 43 + yOffset, 0xF3E6BAFF, rankStr);
+#else
+            DrawTextScaledRightAligned(0.5f, 590, y + 43 + yOffset, 0xF3E6BAFF, rankStr);
+#endif
         } else {
             DrawTextScaledRightAligned(0.5f, x + 310, y + 44 + yOffset, 0xF3E6BAFF, rankStr);
         }
@@ -3231,7 +3303,9 @@ void DrawStartLights(void) {
     GXSetZCompLoc(GX_TRUE);
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
+#if VERSION >= VERSION_USA
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+#endif
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     DrawQvObject(&StartLightsQvStruct, 0);
     DrawQvObject(&StartLightsQvStruct, 1);
@@ -3381,7 +3455,11 @@ void DrawCourseOutCountdownHUD(s32 player) {
                     }
                     break;
                 }
+#if VERSION >= VERSION_USA
             } else if (GameKind_80690fe6 != 5 || (TutorialCourseOutFadeFrames <= 0 && ctx->courseOutCountdownFrames != 0)) {
+#else
+            } else if (GameKind_80690fe6 != 5 || TutorialCourseOutFadeFrames <= 0) {
+#endif
                 if (LapBannerTimerP1 > 1.0f) {
                     messageYOffset += 10;
                     messageYOffset = messageYOffset > 100 ? 100 : messageYOffset;
@@ -3391,7 +3469,11 @@ void DrawCourseOutCountdownHUD(s32 player) {
                 }
                 MessageSpritePtr->descriptor = 11;
                 DrawSpriteUntintedCenteredX(MessageSpritePtr, 320.0f, messageYOffset + 117);
+#if VERSION >= VERSION_USA
                 sprintf(str, "%d", sec);
+#else
+                sprintf(str, "%d\n", sec);
+#endif
                 SetFont(7);
                 DrawCountdownDigits(CourseOutDigitScale[player], messageYOffset + 170, str);
             }
@@ -3406,7 +3488,11 @@ void DrawCourseOutCountdownHUD(s32 player) {
         }
         for (i = 0; i < 6; i++) {
             MessageSpritePtr->descriptor = RetireLetterDescriptors[i];
+#if VERSION >= VERSION_USA
             DrawSpriteUntinted(MessageSpritePtr, RetireLetterX[i], 160.0f);
+#else
+            DrawSpriteUntinted(MessageSpritePtr, RetireLetterX[i], 151.0f);
+#endif
         }
         MenuFadeAlpha = 255;
     }

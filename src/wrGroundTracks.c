@@ -18,6 +18,7 @@
 #include <wr/wrMain.h>
 #include <wr/wrRace.h>
 #include <wr/wrWeather.h>
+#include <version.h>
 
 // Tire tracks that the jetskis leave on the ground (sand, grass...): a strip of quads per jetski, drawn
 // as a textured, fading ribbon. Each frame a jetski that touches the ground adds a new pair of points
@@ -277,9 +278,11 @@ void UpdateJetSkiGroundTracks(void) {
                 JetSkiGroundTracksLastPos[i].y = jetSki->position.y;
                 JetSkiGroundTracksLastPos[i].z = jetSki->position.z;
                 JetSkiGroundTracksRunLen[i][JetSkiGroundTracksRunHead[i]]++;
+#if VERSION >= VERSION_USA
                 if (JetSkiGroundTracksRunLen[i][JetSkiGroundTracksRunHead[i]] > MAX_POINTS) {
                     JetSkiGroundTracksRunLen[i][JetSkiGroundTracksRunHead[i]] = MAX_POINTS;
                 }
+#endif
 
                 // Shift the older points back and add the new one in front
                 added = TRUE;
@@ -335,7 +338,9 @@ void DrawJetSkiGroundTracks(void) {
     s16 head;
     s16 firstVtx;
     s16 start;
+#if VERSION >= VERSION_USA
     s16 stage;
+#endif
     Camera* cam;
 
     PAD_STACK(4);
@@ -371,6 +376,7 @@ void DrawJetSkiGroundTracks(void) {
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_RASA, GX_CA_ZERO);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+#if VERSION >= VERSION_USA
     stage = 1;
     // The second stage multiplies in the projected overlay (shadows of the course) when it is lit
     if (CourseId == 2 || (NextGameState == 10 && (CourseId == 8 || CourseId == 3)) ||
@@ -391,6 +397,14 @@ void DrawJetSkiGroundTracks(void) {
         stage = 2;
     }
     GXSetNumTevStages(stage);
+#else
+    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_TEXC, GX_CC_CPREV, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+    GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetNumTevStages(2);
+#endif
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
     GXLoadTexMtxImm(WorldToCourseLightMapTexMtx, GX_TEXMTX0, GX_MTX2x4);

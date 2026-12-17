@@ -26,6 +26,7 @@
 #include <wr/wrSoundQueue.h>
 #include <wr/wrSpatialSound.h>
 #include <wr/wrStatus.h>
+#include <version.h>
 
 // The race sound: per-racer engine and impact sfx, the nearest rival, and the layered sfx groups (.dgn data).
 // The file name is a guess.
@@ -129,9 +130,11 @@ void InitRaceSoundGroups(void) {
                     if (character < 0) {
                         character = 0;
                     }
+#if VERSION >= VERSION_USA
                     if (JetSkis[j].dolphinMode != 0) {
                         character = 9;
                     }
+#endif
                     entries = &file->entries[character * 7 + 44];
                 }
                 for (i = 0; i < 7; i++) {
@@ -182,7 +185,11 @@ void SetupPitCrewSoundQueue(void) {
             InitSoundQueue(GroupOffsets[10], 0x1D, 0x19, 0);
             return;
         }
+#if VERSION >= VERSION_USA
         InitSoundQueue(GroupOffsets[13], 0x57, 0x19, 0x10);
+#else
+        InitSoundQueue(GroupOffsets[12], 0x57, 0x19, 0x10);
+#endif
         return;
     }
     InitSoundQueue(GroupOffsets[11], 0x2F, -1, 0);
@@ -657,9 +664,11 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
     }
     if (s->impactVolume >= 1.0f) {
         if ((s->prevUnk_0xee6 == 0 && ski->capsizeTimerMaybe != 0) || (s->prevUnk_0x10a0 == 0 && ski->crashPendingMaybe != 0)) {
+#if VERSION >= VERSION_USA
             if (ski->dolphinMode != 0 && racer == 0) {
                 PlaySfx(0xDF, 0x7F, 0x40);
             }
+#endif
             s->impactVolume = 96.0f + s->impactVolume / 4;
             if (s->impactVolume < 96.0f) {
                 s->impactVolume = 96.0f;

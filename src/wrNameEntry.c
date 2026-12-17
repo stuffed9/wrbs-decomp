@@ -15,6 +15,7 @@
 #include <wr/wrResult.h>
 #include <wr/wrSaveData.h>
 #include <wr/wrSound.h>
+#include <version.h>
 
 // The record name entry screen and the password entry screen: both load namEntry.tpl and share their state.
 
@@ -80,14 +81,26 @@ void NameEntryInit(void) {
     PAD_STACK(16);
 
     NameEntryState = 0;
-    if (!DVDOpen("LoadScr/namEntry.tpl", &NameEntryTPLDVDFileInfo)) {
+    if (!DVDOpen(LOADSCR_DIR "/namEntry.tpl", &NameEntryTPLDVDFileInfo)) {
+#if VERSION >= VERSION_USA
         OSPanic(__FILE__, 254, "NameEntryInit: error, cannot find namEntry.TPL\n");
+#else
+        OSPanic(__FILE__, 248, "NameEntryInit: error, cannot find namEntry.TPL\n");
+#endif
     }
     if ((NameEntryTexPalette = OSAllocFromHeap(__OSCurrHeap, OSRoundUp32B(NameEntryTPLDVDFileInfo.length))) == NULL) {
+#if VERSION >= VERSION_USA
         OSPanic(__FILE__, 259, "NameEntryInit: error, cannot allocate memory for TPL\n");
+#else
+        OSPanic(__FILE__, 256, "NameEntryInit: error, cannot allocate memory for TPL\n");
+#endif
     }
     if (!DVDReadAsyncPrio(&NameEntryTPLDVDFileInfo, NameEntryTexPalette, NameEntryTPLDVDFileInfo.length, 0, NULL, 2)) {
+#if VERSION >= VERSION_USA
         OSPanic(__FILE__, 263, "NameEntryInit: error, cannot initiate asynchronous read\n");
+#else
+        OSPanic(__FILE__, 260, "NameEntryInit: error, cannot initiate asynchronous read\n");
+#endif
     }
     NameEntryTPLLoaded = 0;
     NameEntryActive = 1;
@@ -124,7 +137,11 @@ void NameEntryUpdate(void) {
         UnpackTexPalette(NameEntryTexPalette);
         if (NameEntryTexPalette->numDescriptors < 0x2A) {
             OSReport("NameEntryUpdate: %d < %d\n", NameEntryTexPalette->numDescriptors, 0x2A);
+#if VERSION >= VERSION_USA
             OSPanic(__FILE__, 314, "NameEntryUpdate: number of texture in TPL is invalid\n");
+#else
+            OSPanic(__FILE__, 311, "NameEntryUpdate: number of texture in TPL is invalid\n");
+#endif
         }
         for (i = 0; i < NameEntryTexPalette->numDescriptors; i++) {
             NameEntryTexPalette->descriptorArray[i].textureHeader->wrapS = GX_CLAMP;
@@ -673,14 +690,26 @@ void NameEntryDraw(void) {
 
 void PasswordEntryInit(void) {
     NameEntryState = 0;
-    if (!DVDOpen("LoadScr/namEntry.tpl", &NameEntryTPLDVDFileInfo)) {
+    if (!DVDOpen(LOADSCR_DIR "/namEntry.tpl", &NameEntryTPLDVDFileInfo)) {
+#if VERSION >= VERSION_USA
         OSPanic(__FILE__, 254, "NameEntryInit: error, cannot find namEntry.TPL\n");
+#else
+        OSPanic(__FILE__, 248, "NameEntryInit: error, cannot find namEntry.TPL\n");
+#endif
     }
     if ((NameEntryTexPalette = OSAllocFromHeap(__OSCurrHeap, OSRoundUp32B(NameEntryTPLDVDFileInfo.length))) == NULL) {
+#if VERSION >= VERSION_USA
         OSPanic(__FILE__, 259, "NameEntryInit: error, cannot allocate memory for TPL\n");
+#else
+        OSPanic(__FILE__, 256, "NameEntryInit: error, cannot allocate memory for TPL\n");
+#endif
     }
     if (!DVDReadAsyncPrio(&NameEntryTPLDVDFileInfo, NameEntryTexPalette, NameEntryTPLDVDFileInfo.length, 0, NULL, 2)) {
+#if VERSION >= VERSION_USA
         OSPanic(__FILE__, 263, "NameEntryInit: error, cannot initiate asynchronous read\n");
+#else
+        OSPanic(__FILE__, 260, "NameEntryInit: error, cannot initiate asynchronous read\n");
+#endif
     }
     NameEntryTPLLoaded = 0;
     NameEntryActive = 1;
@@ -744,6 +773,7 @@ void PasswordEntryUpdate(void) {
         PlayerInitials[1] = ' ';
         PlayerInitials[0] = ' ';
         PlayerInitialsEntered = 0;
+#if VERSION >= VERSION_USA
         if (strcmp(EnteredPassword, "DLPHNMOD") == 0) {
             PasswordGameKindBits = 0;
             PasswordDifficultyBits = 0x10;
@@ -751,6 +781,9 @@ void PasswordEntryUpdate(void) {
             PasswordCourse = 0;
             PasswordAcceptedOrDolphinMode = 1;
         } else if (DecryptData((char*)PasswordData, strToData(EnteredPassword, (char*)PasswordData, 8)) == 0) {
+#else
+        if (DecryptData((char*)PasswordData, strToData(EnteredPassword, (char*)PasswordData, 8)) == 0) {
+#endif
             PasswordAcceptedOrDolphinMode = PasswordData[0];
             PasswordGameKindBits = PasswordData[2] & 0xC0;
             PasswordDifficultyBits = PasswordData[2] & 0x30;
@@ -787,6 +820,7 @@ void PasswordEntryUpdate(void) {
                 PasswordAcceptedOrDolphinMode = 0;
             }
         }
+#if VERSION >= VERSION_USA
         if (PasswordAcceptedOrDolphinMode != 0) {
             s16 savedCleared[4];
 
@@ -797,6 +831,12 @@ void PasswordEntryUpdate(void) {
                 memcpy(ChampionshipCleared, savedCleared, 8);
             }
         }
+#else
+        if (PasswordAcceptedOrDolphinMode != 0) {
+            ClearCardSaveFileBuffers();
+            ResetGameDataToDefaults();
+        }
+#endif
         PasswordVerdictState = 0;
         PasswordVerdictAlpha = 0;
     }
@@ -924,11 +964,17 @@ void PasswordEntryDraw(void) {
                 row = 0;
             } else if (PasswordGameKindBits == 0x80) {
                 row = 3;
+#if VERSION >= VERSION_USA
             } else if (PasswordGameKindBits == 0xC0) {
                 row = 6;
             } else {
                 row = 9;
             }
+#else
+            } else {
+                row = 6;
+            }
+#endif
             if (PasswordDifficultyBits == 0x10) {
                 col = 0;
             } else if (PasswordDifficultyBits == 0x20) {
@@ -1043,7 +1089,11 @@ void PrepareEndOfChallengeStrings(void) {
         sprintf(ResultTextLines[3], "PLEASE TRY AGAIN");
         EndOfChallengeHighlightRows = 0;
     } else {
+#if VERSION >= VERSION_USA
         sprintf(ResultTextLines[0], "CONGRATULATIONS");
+#else
+        sprintf(ResultTextLines[0], "CONGRATULATION");
+#endif
         sprintf(ResultTextLines[1], "YOUR CODE IS");
         sprintf(ResultTextLines[2], "%c%c%c%c-%c%c%c%c", ResultPasswordCode[0], ResultPasswordCode[1],
                 ResultPasswordCode[2], ResultPasswordCode[3], ResultPasswordCode[4], ResultPasswordCode[5],
@@ -1076,7 +1126,11 @@ void EndOfChallengeScreenUpdate(void) {
         UnpackTexPalette(NameEntryTexPalette);
         if (NameEntryTexPalette->numDescriptors < 0x2A) {
             OSReport("NameEntryUpdate: %d < %d\n", NameEntryTexPalette->numDescriptors, 0x2A);
+#if VERSION >= VERSION_USA
             OSPanic(__FILE__, 0x718, "NameEntryUpdate: number of texture in TPL is invalid\n");
+#else
+            OSPanic(__FILE__, 0x6FC, "NameEntryUpdate: number of texture in TPL is invalid\n");
+#endif
         }
         for (i = 0; i < NameEntryTexPalette->numDescriptors; i++) {
             NameEntryTexPalette->descriptorArray[i].textureHeader->wrapS = GX_CLAMP;
