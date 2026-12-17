@@ -26,11 +26,23 @@ from tools.project import (
     is_windows,
 )
 
-# Game versions
+# Game versions. VERSIONS[0] is the default; config/<version>/ holds each one's dtk config.
+# The JP and PAL configs were made from GWRE01's by tools/port_version.py.
 DEFAULT_VERSION = 0
 VERSIONS = [
-    "GWRE01",  # 0
+    "GWRE01",  # USA
+    "GWRJ01",  # Japan
+    "GWRP01",  # Europe
 ]
+
+# The VERSION define: builds numbered in the order they were made, so that the source can say
+# "#if VERSION >= VERSION_USA" for a change that every later build kept (see include/version.h).
+# 2 is the Sept 25 kiosk demo (orig/WR0925KUS), which isn't configured.
+VERSION_NUMBERS = {
+    "GWRJ01": 0,
+    "GWRE01": 1,
+    "GWRP01": 3,
+}
 
 parser = argparse.ArgumentParser()
 parser.add_argument(
@@ -136,7 +148,7 @@ args = parser.parse_args()
 
 config = ProjectConfig()
 config.version = str(args.version)
-version_num = VERSIONS.index(config.version)
+version_num = VERSION_NUMBERS[config.version]
 
 # Apply arguments
 config.build_dir = args.build_dir
@@ -171,7 +183,7 @@ config.asflags = [
     "--strip-local-absolute",
     "-I include",
     f"-I build/{config.version}/include",
-    f"--defsym BUILD_VERSION={version_num}",
+    f"--defsym VERSION={version_num}",
 ]
 config.ldflags = [
     "-fp hardware",
@@ -212,8 +224,7 @@ cflags_base = [
     "-i include",
     "-i include/libc",
     f"-i build/{config.version}/include",
-    f"-DBUILD_VERSION={version_num}",
-    f"-DVERSION_{config.version}",
+    f"-DVERSION={version_num}",
 ]
 
 # Debug flags
@@ -353,7 +364,9 @@ def MusyXLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     }
 
 
-Matching = True                  # Object matches and should be linked
+# Objects are matched against GWRE01. The other versions link dtk's split of their own DOL for
+# every object, until an object is shown to match there too: then list it with MatchingFor().
+Matching = config.version == "GWRE01"  # Object matches (in GWRE01) and should be linked
 NonMatching = False               # Object does not match and should not be linked
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
 
