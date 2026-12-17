@@ -627,11 +627,11 @@ config.libs = [
         "dvd",
         [
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/dvd/dvdlow.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/dvd/dvdfs.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/dvd/dvd.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/dvd/dvdfs.c", extra_cflags=PAL_CHAR_SIGNED),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/dvd/dvd.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/dvd/dvdqueue.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/dvd/dvderror.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/dvd/fstload.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/dvd/fstload.c", extra_cflags=PAL_CHAR_SIGNED),
         ],
     ),
     DolphinLib(
