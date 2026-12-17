@@ -30,6 +30,7 @@
 #include <wr/wrViewport.h>
 #include <wr/wrWater.h>
 #include <wr/wrWeather.h>
+#include <version.h>
 
 // The water effects of the jetskis (wakes, spray and the jet of the nozzle), the splash of a retired
 // jetski, and the fireworks at the end of a race. The vertex arrays are double buffered: the CPU
@@ -239,6 +240,8 @@ void FreeJetSkiWaterEffectsTextures(void) {
     WaterEffectsTpl = NULL;
 }
 
+// TODO: JP's copy (0x3C bytes smaller, frame 0x60) is not ported: its loops over the nozzle and wake
+// vertices are laid out differently, so wrEffects.c is linked from the split in GWRJ01.
 void UpdateJetSkiWaterEffects(void) {
     s16 i;
     s16 j;
@@ -550,8 +553,12 @@ void DrawJetSkiWakes(void) {
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     numStages = 1;
+#if VERSION >= VERSION_USA
     if (CourseId == 2 || (NextGameState == 10 && (CourseId == 8 || CourseId == 3)) ||
         (CourseId == 6 && WeatherIndex == 16) || (CourseId == 3 && WeatherIndex == 19)) {
+#else
+    if (CourseId == 2 || (NextGameState == 10 && (CourseId == 8 || CourseId == 3))) {
+#endif
         GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR_NULL);
         GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_HALF, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
         GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
@@ -1053,8 +1060,12 @@ void DrawJetSkiSprayParticles(s8 opaque) {
     GXSetChanCtrl(GX_COLOR0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetChanCtrl(GX_ALPHA0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetNumTexGens(1);
+#if VERSION >= VERSION_USA
     if (CourseId == 2 || (NextGameState == 10 && (CourseId == 8 || CourseId == 3)) ||
         (CourseId == 6 && WeatherIndex == 16) || (CourseId == 3 && WeatherIndex == 19)) {
+#else
+    if (CourseId == 2 || (NextGameState == 10 && (CourseId == 8 || CourseId == 3))) {
+#endif
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
         GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_HALF, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);
     } else if (CurWeatherParams->skyId != 1 && CurWeatherParams->skyId != 3 && CurWeatherParams->skyId != 8 &&
@@ -1233,7 +1244,9 @@ void DrawJetSkiNozzleJet(void) {
     s16 j;
     s16 i;
     s16 v;
+#if VERSION >= VERSION_USA
     s32 numStages;
+#endif
 
     DCStoreRangeNoSync(NozzleVerts[GameStateFrameCounter & 1],
                        NumCharactersInRace * NUM_NOZZLE_SEGMENTS * 3 * sizeof(Vec));
@@ -1261,6 +1274,7 @@ void DrawJetSkiNozzleJet(void) {
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_RASA, GX_CA_ZERO);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+#if VERSION >= VERSION_USA
     numStages = 1;
     if (CourseId == 2 || (NextGameState == 10 && (CourseId == 8 || CourseId == 3)) ||
         (CourseId == 6 && WeatherIndex == 16) || (CourseId == 3 && WeatherIndex == 19)) {
@@ -1280,6 +1294,22 @@ void DrawJetSkiNozzleJet(void) {
         numStages = 2;
     }
     GXSetNumTevStages(numStages);
+#else
+    if (CourseId == 2) {
+        GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR_NULL);
+        GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_HALF, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+        GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+        GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    } else {
+        GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR_NULL);
+        GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+        GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+        GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    }
+    GXSetNumTevStages(2);
+#endif
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
     GXLoadTexMtxImm(WorldToCourseLightMapTexMtx, GX_TEXMTX0, GX_MTX2x4);
@@ -1472,8 +1502,12 @@ void DrawRetireSplashParticles(void) {
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     numStages = 1;
+#if VERSION >= VERSION_USA
     if (CourseId == 2 || (NextGameState == 10 && (CourseId == 8 || CourseId == 3)) ||
         (CourseId == 6 && WeatherIndex == 16) || (CourseId == 3 && WeatherIndex == 19)) {
+#else
+    if (CourseId == 2 || (NextGameState == 10 && (CourseId == 8 || CourseId == 3))) {
+#endif
         GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR_NULL);
         GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_HALF, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
         GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
