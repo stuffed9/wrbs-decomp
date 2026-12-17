@@ -23,6 +23,9 @@ The game logic runs at 30 updates a second, and at 25 in PAL (50 Hz TVs).
 PAL's code is the same, with its constants converted: write a time with `FRAMES_PER_SEC` (`version.h`) and a speed with `KMH_TO_UNITS` and `UNITS_TO_KMH` (`jetski.h`, whose factor `KMH_PER_UNIT` is 2.7, and 2.25 in PAL).
 A float literal that differs in PAL by a factor of 1.2 (or 25/30) is usually one of these, folded by the compiler: `KMH_TO_UNITS(30.0f)` is 11.11 and 13.33 in PAL.
 PAL also retuned a few values by hand, which get their own `#if VERSION == VERSION_PAL` blocks.
+The jet ski physics take 5 substeps a frame in PAL instead of 4 (`SUBSTEPS`, `jetski.h`): a CPU jet ski steps once with its forces scaled by `SUBSTEPS`, and a turbo counts substeps, so a 4.0f, 0.25f or 220 that becomes 5.0f, 0.2f or 275 in PAL is one of these.
+PAL draws a 480-line frame on its taller XFB, so the game's viewports, scissors and 2D projections read the EFB's height there: write them with `RENDER_HEIGHT` (`wrMain.h`), not `pRenderMode->xfbHeight`.
+The assert line numbers move with the lines that PAL added: units with asserts define `VERSION_LINE` for them, as wrMain.c does.
 
 The order comes from the code, compared with `tools/version_diff.py`:
 71 game functions differ in JP where the US, demo and PAL builds agree, so JP is the oldest;
