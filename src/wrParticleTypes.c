@@ -22,7 +22,8 @@
 
 #define M_PI 3.14159265358979323846
 
-extern QvStruct JetSkiSparkleQvPerWindow[];
+// TODO: only [PlayerWindowToRender] is read and no code loads it; 32 fills the 0x480 bytes of .bss before wrRace's
+QvStruct JetSkiSparkleQvPerWindow[32];
 extern u8 RainAlphas[]; // set by wrWeather
 
 // All 0: DrawTumblingParticles divides by the entry of the course, and doesn't use the result

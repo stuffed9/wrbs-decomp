@@ -78,6 +78,9 @@ objdiff counts a data section as matched only when the whole section matches.
   Seen here: dtk had wrRaceLogic's `.bss` start 16 bytes before `PendingTurboMeterGain`, the base its code adds its offsets to; those 16 bytes were wrCamera.c's unreferenced last global.
   Past our last object, bytes up to the next 32-byte boundary are alignment padding (wrRiderPose's split ran 0x18 past our 0x350 bytes, to the next unit's object at 0x805B0B98 + 0x350 rounded up).
   More bytes that no code references are the unit's own unreferenced objects: wrBuoy's 0x2400 bytes after its last object are `u32 lbl_80616BE4[0x900]` with a `TODO`, a global, because a `static` goes before the globals (see "Order of objects in a section" in [data-and-sections.md](data-and-sections.md)).
+- Objects that a TU only declares `extern` are in none of our `.o` files, so `data_survey.py` doesn't list them: they stay in dtk's auto-split units (`auto_generated` in report.json).
+  A range in one belongs to one of the units between the splits before and after it in link order, and the code that references its symbols tells which.
+  Position decides when the users don't: wrjetski's `.sbss` is two globals that only other units read, between wrBreakable's split and wrMainMenu's globals.
 - dtk rejects a split that ends inside a symbol; when the symbol runs less than 8 bytes past our end, it is padding: shrink it.
 - A split must leave no gap without symbols before the next split, or the linker closes it and the DOL hash fails.
 

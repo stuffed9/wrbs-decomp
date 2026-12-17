@@ -31,7 +31,7 @@ wave.c:
 waveBG.c:
 	.text       start:0x80011960 end:0x8001D2E0
 	.rodata     start:0x801535F0 end:0x80153618
-	.data       start:0x80250888 end:0x80250AC8
+	.data       start:0x80250888 end:0x80253FE8
 	.bss        start:0x80397A20 end:0x80399780
 	.sdata      start:0x806906A0 end:0x806906A8
 	.sbss       start:0x80691088 end:0x80691108
@@ -213,12 +213,14 @@ wrRiderJointModes.c:
 
 wrRiderPose.c:
 	.text       start:0x8006D378 end:0x80071144
+	.rodata     start:0x8016FAA0 end:0x8016FB00
 	.bss        start:0x805B0B98 end:0x805B0F00
 	.sdata2     start:0x80693148 end:0x80693208
 
 wrRiderAnim.c:
 	.text       start:0x80071144 end:0x80072C88
 	.data       start:0x802BD378 end:0x802BD3A0
+	.sbss       start:0x80691448 end:0x80691460
 	.sdata2     start:0x80693208 end:0x80693248
 
 wrRiderPlayer.c:
@@ -269,6 +271,8 @@ wrRaceLogic.c:
 	.text       start:0x80082AB8 end:0x80088BA8
 	.data       start:0x802C97C0 end:0x802C9968
 	.bss        start:0x806198B8 end:0x8061C210
+	.sdata      start:0x806908B0 end:0x806908B8
+	.sbss       start:0x806914F8 end:0x80691640
 	.sdata2     start:0x806934C0 end:0x80693550
 
 wrCollision.c:
@@ -312,6 +316,7 @@ wrjetski.c:
 	.rodata     start:0x80171788 end:0x80172348
 	.data       start:0x802D5E90 end:0x802D5FE0
 	.bss        start:0x80620278 end:0x80629028
+	.sbss       start:0x806916F8 end:0x80691700
 	.sdata2     start:0x80693660 end:0x80693808
 
 wrMath.c:
@@ -327,6 +332,8 @@ wrMainMenu.c:
 	.data       start:0x802D67E0 end:0x802D7430
 	.bss        start:0x8062D028 end:0x80631EA0
 	.sdata      start:0x806909E8 end:0x80690A60
+	.sbss       start:0x80691700 end:0x80691828
+	.sdata2     start:0x80693860 end:0x80693A68
 
 wrPause.c:
 	.text       start:0x800B560C end:0x800B7560
@@ -348,6 +355,7 @@ wrParticleTypes.c:
 	.text       start:0x800B7BD8 end:0x800BAF9C
 	.rodata     start:0x801733A0 end:0x80173418
 	.data       start:0x802DFB80 end:0x802DFD58
+	.bss        start:0x806325F0 end:0x80632A70
 	.sdata      start:0x80690AA0 end:0x80690AA8
 	.sbss       start:0x80691858 end:0x80691860
 	.sdata2     start:0x80693B08 end:0x80693B68
@@ -468,6 +476,7 @@ wrTutorial.c:
 
 wrLighthouse.c:
 	.text       start:0x800E77C4 end:0x800E7F7C
+	.rodata     start:0x801736B0 end:0x801736C0
 	.data       start:0x80332320 end:0x803324A8
 	.bss        start:0x80658C00 end:0x80658C58
 	.sdata      start:0x80690C40 end:0x80690C48

@@ -72,63 +72,78 @@ typedef struct StuntPointTable {
     s16 shortDiveHold; // 0x34
 } StuntPointTable;
 
-extern s16 StuntTimeBonusPerTenthSec; // points per 0.1 s left at a checkpoint
-
 // .sdata
+s16 MaxBuoyMisses = 5;
+s8 RaceTimerHeld = 1; // until the start countdown's go
+s8 RecordsEnabled = 1; // only ever set to 1
+s16 StuntTimeBonusPerTenthSec = 5; // points per 0.1 s left at a checkpoint
 
-// .sbss
-// TODO: define these here, in this order, when .sbss is split
-extern s16 StuntModePrevTrickState[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeFinishTrickPoints[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeFinishTrickNotifDelay[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeFinishTimeBonus[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeDidHandstandSinceCheckpoint[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeDidBackwardsSinceCheckpoint[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeDidStandingSinceCheckpoint[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeDidStandingCompleted[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeDidLongDiveSinceCheckpoint[MAX_HUMAN_PLAYERS];
-extern s8 StuntModeDidHeelClickerSinceCheckpoint[MAX_HUMAN_PLAYERS];
-extern s8 StuntModeDidLeftCancanSinceCheckpoint[MAX_HUMAN_PLAYERS];
-extern s8 StuntModeDidRightCancanSinceCheckpoint[MAX_HUMAN_PLAYERS];
-extern s8 StuntModeDidNacnacSinceCheckpoint[MAX_HUMAN_PLAYERS];
-extern s8 StuntModeDidSupermanSinceCheckpoint[MAX_HUMAN_PLAYERS];
-extern s8 StuntModeDidCowboySinceCheckpoint[MAX_HUMAN_PLAYERS];
-extern s8 StuntModeDidBulletSinceCheckpoint[MAX_HUMAN_PLAYERS];
-extern s8 StuntModeDidShortDiveSinceCheckpoint[MAX_HUMAN_PLAYERS];
-extern s8 StuntModeDidFlipSubSinceCheckpoint[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeDidHandstand[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeDidBackwards[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeDidStanding[MAX_HUMAN_PLAYERS];
-extern s16 lbl_80691580[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeDidLongDive[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeDidLeftBarrelRoll[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeDidRightBarrelRoll[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeDidBackFlip[MAX_HUMAN_PLAYERS];
-extern f32 PlayerX;
-extern f32 PlayerY;
-extern f32 PlayerZ;
-extern f32 NextFinisherScoreMaybe;
-extern f32 NextRetireeScoreMaybe;
-extern s16 StrongwaterKeepGateIdx; // in BreakableArray: the first object of kind 2
-extern f32 LineCrossingMargin;
-extern s16 StuntModePendingTrickPoints[MAX_HUMAN_PLAYERS];
-extern s16 StuntModeAirTrickKind[MAX_HUMAN_PLAYERS];
-extern s32 NewLapRecordSet;
-extern s32 RaceStartLapRecordMs;
-extern s32 RaceStartTimeRecordMs;
-extern s32 FramesSinceChampionshipFinish;
-extern s8 RaceResultsFinalized;
-extern s8 RaceProgressHalted; // stops the race timers, the finish and the ranks; never set
-extern s8 RacingLineSwitchPending[MAX_RACERS]; // never set
+// .sbss: the globals come out in reverse declaration order
+s16 StartGridSideFlippedMaybe;
 // The bounding box of the course's buoys, and a radius around the origin that covers it
-extern f32 CourseBoundsRadius;
-extern f32 CourseBoundsSizeZ;
-extern f32 CourseBoundsSizeX;
-extern f32 CourseBoundsMaxZ;
-extern f32 CourseBoundsMinZ;
-extern f32 CourseBoundsMaxX;
-extern f32 CourseBoundsMinX;
-extern f32 CourseBoundsHalfSize;
+f32 CourseBoundsHalfSize;
+f32 CourseBoundsMinX;
+f32 CourseBoundsMaxX;
+f32 CourseBoundsMinZ;
+f32 CourseBoundsMaxZ;
+f32 CourseBoundsSizeX;
+f32 CourseBoundsSizeZ;
+f32 CourseBoundsRadius;
+s8 StrongwaterKeepGateOpening; // when lap 1 ends; Free Roam's layout has no gate
+s8 CurrentLapIdxMaybe;
+s8 RacingLineSwitchPending[MAX_RACERS]; // never set
+s8 RaceProgressHalted; // stops the race timers, the finish and the ranks; never set
+s8 RaceResultsFinalized;
+s32 FramesSinceChampionshipFinish;
+s32 CurrentLapRecordMs;
+s32 RaceStartTimeRecordMs;
+s32 RaceStartLapRecordMs;
+s16 NewBestLapFlag;
+s16 NewBestTimeFlag;
+s16 NewStuntRecordFlag;
+s16 NewBestTimeRank;
+s16 NewStuntRecordRank;
+s32 NewTimeRecordPlace; // 1 to 3, 0 for none
+s32 NewLapRecordSet;
+s32 NewLapRecordThisFrame;
+s16 PassedRingsPlayer1[MAX_HUMAN_PLAYERS];
+s16 StuntModeNumStuntsPlayer[MAX_HUMAN_PLAYERS];
+s16 StuntModeAirTrickKind[MAX_HUMAN_PLAYERS];
+s16 StuntModePendingTrickPoints[MAX_HUMAN_PLAYERS];
+f32 LineCrossingMargin;
+s16 StrongwaterKeepGateIdx; // in BreakableArray: the first object of kind 2
+f32 NextRetireeScoreMaybe;
+f32 NextFinisherScoreMaybe;
+f32 PlayerZ;
+f32 PlayerY;
+f32 PlayerX;
+s16 StuntModeDidBackFlip[MAX_HUMAN_PLAYERS];
+s16 StuntModeDidRightBarrelRoll[MAX_HUMAN_PLAYERS];
+s16 StuntModeDidLeftBarrelRoll[MAX_HUMAN_PLAYERS];
+s16 StuntModeDidLongDive[MAX_HUMAN_PLAYERS];
+s16 lbl_80691580[MAX_HUMAN_PLAYERS];
+s16 StuntModeDidStanding[MAX_HUMAN_PLAYERS];
+s16 StuntModeDidBackwards[MAX_HUMAN_PLAYERS];
+s16 StuntModeDidHandstand[MAX_HUMAN_PLAYERS];
+s8 StuntModeDidFlipSubSinceCheckpoint[MAX_HUMAN_PLAYERS];
+s8 StuntModeDidShortDiveSinceCheckpoint[MAX_HUMAN_PLAYERS];
+s8 StuntModeDidBulletSinceCheckpoint[MAX_HUMAN_PLAYERS];
+s8 StuntModeDidCowboySinceCheckpoint[MAX_HUMAN_PLAYERS];
+s8 StuntModeDidSupermanSinceCheckpoint[MAX_HUMAN_PLAYERS];
+s8 StuntModeDidNacnacSinceCheckpoint[MAX_HUMAN_PLAYERS];
+s8 StuntModeDidRightCancanSinceCheckpoint[MAX_HUMAN_PLAYERS];
+s8 StuntModeDidLeftCancanSinceCheckpoint[MAX_HUMAN_PLAYERS];
+s8 StuntModeDidHeelClickerSinceCheckpoint[MAX_HUMAN_PLAYERS];
+s16 StuntModeDidLongDiveSinceCheckpoint[MAX_HUMAN_PLAYERS];
+s16 StuntModeDidStandingCompleted[MAX_HUMAN_PLAYERS];
+s16 StuntModeDidStandingSinceCheckpoint[MAX_HUMAN_PLAYERS];
+s16 StuntModeDidBackwardsSinceCheckpoint[MAX_HUMAN_PLAYERS];
+s16 StuntModeDidHandstandSinceCheckpoint[MAX_HUMAN_PLAYERS];
+s16 StuntModeFinishTimeBonus[MAX_HUMAN_PLAYERS];
+s16 StuntModeFinishTrickNotifDelay[MAX_HUMAN_PLAYERS];
+s16 StuntModeFinishTrickPoints[MAX_HUMAN_PLAYERS];
+s16 StuntModePrevTrickState[MAX_HUMAN_PLAYERS];
+s16 UnusedReverseDirectionFlagMaybe;
 
 // .data
 

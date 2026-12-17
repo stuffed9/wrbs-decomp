@@ -21,9 +21,12 @@
 // The regular riding pose: the lean and crouch blended from the key poses of ANIM_JANKY,
 // the head turned towards a racer that is catching up, and a bob with the speed.
 
-// The tables below are [character].
-// They are defined by another TU (see todo.md).
-extern const f32 PelvisSpringParams[3][8];
+// [character]
+const f32 PelvisSpringParams[3][8] = {
+    { 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.0f, 0.1f },
+    { 0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f },
+    { 18.5185184f, 14.8148146f, 18.5185184f, 18.5185184f, 14.8148146f, 18.5185184f, 14.8148146f, 18.5185184f },
+};
 
 // TODO: names. The rider's bob, for [playerId].
 // The original addresses them 0x2D0 bytes into the TU's bss, and nothing uses the bytes before them.

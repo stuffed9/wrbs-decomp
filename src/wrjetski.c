@@ -50,6 +50,10 @@ JetSki JetSkis[MAX_RACERS];
 s16 IsMeterTurboActive[MAX_RACERS];
 s16 LastDiveTrick[MAX_RACERS]; // The last air trick (dive state 3, 4 or 5), for the landing bonus
 
+// .sbss: the globals come out in reverse declaration order
+s32 NumCharactersInRace;
+s32 RacePhaseMaybe;
+
 // Crash thresholds for [racer], copied from DefaultImpactThresholds
 f32 ImpactThresholdsYellowRedBuoysAndBreakables[MAX_RACERS] = {5.0f, 6.0f, 5.9f, 5.5f, 5.0f, 6.0f, 5.9f, 5.5f};
 f32 ImpactThresholdsCourseOutBuoys[MAX_RACERS] = {4.0f, 4.0f, 3.0f, 3.3f, 4.0f, 4.0f, 3.0f, 3.3f};

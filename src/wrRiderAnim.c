@@ -23,12 +23,13 @@
 // TipOverMinUpY, TriggerTipOverMinUpY, StandingFallMinUpY and BackwardsFallMinUpY are indexed here by playerId,
 // though they hold 8 values like the [character] tables.
 
+// .sbss: the globals come out in reverse declaration order
 // The frames that the last frame of a trick was held, for each trick (not each player)
-extern s32 HeelClickerEndHoldFrames;
-extern s32 LeftCancanEndHoldFrames;
-extern s32 RightCancanEndHoldFrames;
-extern s32 NacnacEndHoldFrames;
-extern s32 SupermanEndHoldFrames;
+s32 SupermanEndHoldFrames;
+s32 NacnacEndHoldFrames;
+s32 RightCancanEndHoldFrames;
+s32 LeftCancanEndHoldFrames;
+s32 HeelClickerEndHoldFrames;
 
 // The jetski touches neither the water, the ground nor a ramp
 #define IS_AIRBORNE(jetSki)                                                                                            \

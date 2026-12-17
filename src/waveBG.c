@@ -2802,3 +2802,6 @@ u32 RngStateRand(void) {
     RngState = RngState * 0x41C64E6D + 0x3039;
     return RngState;
 }
+
+// .data: these come after the initializers of the functions above (WaveBGDraw's is the last)
+#include "waveBGData.h"
