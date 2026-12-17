@@ -3,6 +3,7 @@
 
 // internal header
 #include "__os.h"
+#include <version.h>
 
 struct OSAlarmQueue {
     struct OSAlarm * head;
@@ -10,6 +11,13 @@ struct OSAlarmQueue {
 };
 
 static struct OSAlarmQueue AlarmQueue;
+
+// The later SDK (PAL's) times alarms with the system time, which counts from OSInit
+#if VERSION == VERSION_PAL
+#define ALARM_TIME() __OSGetSystemTime()
+#else
+#define ALARM_TIME() OSGetTime()
+#endif
 
 // functions
 static void SetTimer(struct OSAlarm * alarm);
@@ -35,7 +43,7 @@ BOOL OSCheckAlarmQueue(void) {
 }
 
 static void SetTimer(struct OSAlarm * alarm) {
-    OSTime delta = alarm->fire - OSGetTime();
+    OSTime delta = alarm->fire - ALARM_TIME();
 
     if (delta < 0) {
         PPCMtdec(0);
@@ -62,7 +70,7 @@ static void InsertAlarm(OSAlarm* alarm, OSTime fire, OSAlarmHandler handler) {
     OSAlarm* prev;
     
     if (0 < alarm->period) {
-        OSTime time = OSGetTime();
+        OSTime time = ALARM_TIME();
         
         fire = alarm->start;
         if (alarm->start < time) {
@@ -116,7 +124,7 @@ void OSSetAlarm(OSAlarm* alarm, OSTime tick, OSAlarmHandler handler) {
     ASSERTMSGLINE(0x115, handler, "OSSetAlarm(): null handler was specified.");
     enabled = OSDisableInterrupts();
     alarm->period = 0;
-    InsertAlarm(alarm, OSGetTime() + tick, handler);
+    InsertAlarm(alarm, ALARM_TIME() + tick, handler);
     ASSERTLINE(0x11C, OSCheckAlarmQueue());
     OSRestoreInterrupts(enabled);
 }
@@ -180,8 +188,11 @@ static void DecrementerExceptionCallback(register __OSException exception,
     OSAlarm* next;
     OSAlarmHandler handler;
     OSTime time;
+#if VERSION == VERSION_PAL
+    OSContext exceptionContext;
+#endif
 
-    time = OSGetTime();
+    time = ALARM_TIME();
     alarm = AlarmQueue.head;
     if (alarm == 0) {
         OSLoadContext(context);
@@ -212,7 +223,15 @@ static void DecrementerExceptionCallback(register __OSException exception,
     }
 
     OSDisableScheduler();
+#if VERSION == VERSION_PAL
+    OSClearContext(&exceptionContext);
+    OSSetCurrentContext(&exceptionContext);
     handler(alarm, context);
+    OSClearContext(&exceptionContext);
+    OSSetCurrentContext(context);
+#else
+    handler(alarm, context);
+#endif
     OSEnableScheduler();
     __OSReschedule();
     OSLoadContext(context);

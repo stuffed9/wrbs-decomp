@@ -4,8 +4,15 @@
 
 // internal include
 #include "__os.h"
+#include <dolphin/hw_regs.h>
+#include <version.h>
 
+#if VERSION == VERSION_PAL
+OSErrorHandler __OSErrorTable[16];
+#define OSErrorTable __OSErrorTable
+#else
 static OSErrorHandler OSErrorTable[15];
+#endif
 
 void OSReport(char* msg, ...) {
   va_list marker;
@@ -47,7 +54,14 @@ void __OSUnhandledException(unsigned char exception, struct OSContext * context,
         OSReport("Non-recoverable Exception %d", exception);
     } else {
         if (OSErrorTable[exception]) {
+#if VERSION == VERSION_PAL
+            OSDisableScheduler();
+#endif
             OSErrorTable[exception](exception, context, dsisr, dar);
+#if VERSION == VERSION_PAL
+            OSEnableScheduler();
+            __OSReschedule();
+#endif
             OSLoadContext(context);
         }
         if (exception == __OS_EXCEPTION_DECREMENTER) {
@@ -60,7 +74,12 @@ void __OSUnhandledException(unsigned char exception, struct OSContext * context,
 #endif
     OSReport("\n");
     OSDumpContext(context);
+#if VERSION == VERSION_PAL
+    OSReport("\nDSISR = 0x%08x                   DAR  = 0x%08x\n", dsisr, dar);
+    OSReport("TB = 0x%016llx\n", OSGetTime());
+#else
     OSReport("\nDSISR= 0x%08x                   DAR  = 0x%08x\n", dsisr, dar);
+#endif
 
     switch(exception) {
           case __OS_EXCEPTION_DSI:
@@ -83,6 +102,18 @@ void __OSUnhandledException(unsigned char exception, struct OSContext * context,
                      "at or around 0x%x (read from SRR0)\n",
                      context->srr0, dar);
             break;
+#if VERSION == VERSION_PAL
+          case __OS_EXCEPTION_MEMORY_PROTECTION:
+            OSReport("\n");
+            OSReport("AI DMA Address =   0x%04x%04x\n", __DSPRegs[DSP_DMA_START_HI], __DSPRegs[DSP_DMA_START_LO]);
+            OSReport("ARAM DMA Address = 0x%04x%04x\n", __DSPRegs[DSP_ARAM_DMA_MM_HI], __DSPRegs[DSP_ARAM_DMA_MM_LO]);
+            OSReport("DI DMA Address =   0x%08x\n", __DIRegs[5]);
+            break;
+#endif
     }
+#if VERSION == VERSION_PAL
+    OSReport("\nLast interrupt (%d): SRR0 = 0x%08x  TB = 0x%016llx\n",
+             __OSLastInterrupt, __OSLastInterruptSrr0, __OSLastInterruptTime);
+#endif
     PPCHalt();
 }

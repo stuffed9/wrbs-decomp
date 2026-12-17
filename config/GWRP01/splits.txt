@@ -625,11 +625,15 @@ dolphin/os/OSFont.c:
 
 dolphin/os/OSInterrupt.c:
 	.text       start:0x8010C2A0 end:0x8010CB08
-	.data       start:0x803430C8 end:0x80343108
-	.sbss       start:0x80694C48 end:0x80694C68
+	.data       start:0x803430C8 end:0x803430F4
+	.sbss       start:0x80694C48 end:0x80694C60
 
 dolphin/os/OSLink.c:
-	.text       start:0x8010CB08 end:0x8010CE00
+	.text       start:0x8010CB08 end:0x8010CB20
+
+dolphin/os/OSMemory.c:
+	.text       start:0x8010CB20 end:0x8010CE00
+	.data       start:0x803430F8 end:0x80343108
 
 dolphin/os/OSMutex.c:
 	.text       start:0x8010CE00 end:0x8010CE70
@@ -637,7 +641,7 @@ dolphin/os/OSMutex.c:
 dolphin/os/OSReboot.c:
 	.text       start:0x8010CE70 end:0x8010D088
 	.bss        start:0x8066A0A0 end:0x8066A0C0
-	.sbss       start:0x80694C68 end:0x80694C70
+	.sbss       start:0x80694C60 end:0x80694C70
 
 dolphin/os/OSReset.c:
 	.text       start:0x8010D088 end:0x8010D45C
