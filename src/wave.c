@@ -574,7 +574,8 @@ static void InitJetSkiWake(void) {
 // A cell of the 256x256 jetski wake grid of single player, wrapping around
 #define WAKE_CELL(x, z) ((((z) & 0xFF) << 8) + ((x) & 0xFF))
 
-// TODO: the dead print of the wake's whole intensity and cell may be a fakematch: its only evidence is the registers.
+// TODO: the dead print of the wake's whole intensity and cell may be a fakematch (accepted by the user, 2026-12-17):
+// its only evidence is the registers.
 // The original keeps intensity (r24) live past amount and cellZ, though its last use in the code is amount's
 // product: with intensity live beside the two and the cells declared before cellX and cellZ, the colouring replay
 // gives every register (23 wrong lines, registers only, without them). A dead `intensity >> 8`, `/ 2` or `/ 256`
@@ -2630,8 +2631,8 @@ s32 PollAsyncTexPaletteLoadsMaybe_80011350(void) {
 }
 
 // Untiles an 8-bit texture (8x4 texel tiles) into rows, so the CPU can sample it
-// TODO: idx holding the tile's column, then its row, then the texel's index is a guess that only the compiler's
-// behaviour supports: with a local for each (col, row, offset), or with the last one written in the store, the
+// TODO: idx holding the tile's column, then its row, then the texel's index (accepted by the user, 2026-12-17) is
+// a guess that only the compiler's behaviour supports: with a local for each (col, row, offset), or with the last one written in the store, the
 // column is propagated into `x +=` in the last unrolled copy and the registers differ (83 to 305 wrong lines).
 // So is `i % 32` written twice where the tile index has a local: with a pixel local its copies are numbered under
 // tile's (83).
