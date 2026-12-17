@@ -98,7 +98,7 @@ From `Scheduler.c`, `MachineSimulation603.c` and `PCodeInfo.c` in refs/mwcc, che
   An inline helper with the right operands as its arguments and the left ones in its body does generate the right ones first, but each expression argument leaves a frame slot (see [stack-frame-inlines.md](stack-frame-inlines.md)): 0x18 more frame for two dot products in SolveHandlebarPoleJointsMaybe.
 - **A store's address can't be generated before its value's load in one statement**: `generate_assignment` (`InstrSelection.c`) generates the right side of an integer store first.
   Seen in WaveLinearizeTexData, where `tmp + i` went 3 lines early in the unrolled body, and its remainder loop coloured the loaded value before every address temp, as if emitted last.
-  The fix there was the address's parts in statements of their own before the store: `x = tile % (width / 8); x = pixel % 8 + x * 8;` and the same for `y`, then `data[y * width + x] = tmp[i];` (4 to 0 with registers masked, 354 to 339 wrong lines).
+  The fix there was the address in statements of their own before the store: `x = (i % 32) % 8; idx = tile % (width / 8); x += idx * 8;`, the same for `y`, then `idx = y * width + x; data[idx] = tmp[i];` (matched).
   A single statement per coordinate is propagated back into the store and changes nothing, so it is the reassigned variable that keeps the parts apart.
   The exception is a struct copy: its generic path generates both addresses and then the copy, so the load comes after the destination's address; a one-byte struct `((Texel*)data)[...] = ((Texel*)tmp)[i]` did that there (354 to 303 wrong lines), but the IR no longer reused `tmp + i` and the back end walked a pointer instead (4 to 7 with registers masked).
   A compiler patched to generate an integer store's address first gave that function the original's instructions exactly (0 with registers masked, 304 wrong lines), so the order of the load is only part of what differs there.
@@ -151,4 +151,3 @@ Each function's `TODO` lists what was tried.
 
 - SetMaterialTevStages: the original's graph needs the `env` chain one longer, without giving the `subfe` a dependent that is ready before the test's `cmpwi`; a node after the `subfe` (a dead `(u8)env` measured; a copy that coalesces would make the same graph) gives the bit its register but makes the `subfe` win over the `cmpwi` by its count of dependents, and the `lhz` after it then loses `r0`.
   So the lost node must also wait on something issued after the `cmpwi` (two inputs, which a copy or a cast doesn't have), or the original instead had a cr0 writer before the test's `cmpwi`, which leaves the test with no dependent to make ready at the pick.
-- WaveLinearizeTexData: a store's address before its value's load (above).

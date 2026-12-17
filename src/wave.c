@@ -2630,33 +2630,11 @@ s32 PollAsyncTexPaletteLoadsMaybe_80011350(void) {
 }
 
 // Untiles an 8-bit texture (8x4 texel tiles) into rows, so the CPU can sample it
-// TODO: same instructions and operands (0 with registers masked, tree_diff.py 0 swapped); only registers differ (296).
-// x and y are built in two statements each (texel column then tile column for x, tile row then texel row for y):
-// the separate statements generate the address before the load of tmp[i], which no one-statement spelling does
-// (the old CopyTexel inline was 354/4). That x and y are reused for two values is a guess that only the code
-// supports (a hard call: tile and texel units), and so is the asymmetry of x and y (x pixel first, y tile first).
-// Now i is coloured fifth (third simplify pass) in r3, where the original has r23; with
-// `x = tile % (width / 8); x = pixel % 8 + x * 8;` it was r24 (339), and with y written like x it is r3 too (308).
-// No declaration order (142 tried), int/s32 type, statement order (17 legal orders), or other two-statement form of
-// x and y (383 combinations of 8 forms each and 6 interleavings) does better; --bands and --degree-search find no
-// rewrite. mwcc_whatif's closest: y's division computed again instead of reusing x's (289/1), no spelling found.
-// `--replay "degree r<i> -6"` gives i r23 (registers wrong 113 to 88): i leaves in the third scan, where about six
-// fewer neighbours would let it go in the second; a later web of i does part of it (web_height, rejected: 290).
-// But no set of i's edges explains it: i needs 5 fewer of the 32 neighbours left in its second scan (degree -5 is
-// the least), and the 19433 sets of 5 unlinks that give r23 leave at best 82 wrong; unlinking tmp + i (@2366) or
-// width / 8 (@2363) alone never gives r23 (95, 96). Better: y's final value of iteration 0 (@2407, the store's
-// row) 11 neighbours fewer, so it leaves in the first scan, gives i r23 with 74 wrong (iteration 1's, @2405, 8
-// fewer: 77); greedy degree edits stop at 66. The original's registers are a valid colouring of our graph (no
-// edge of ours joins two values that share a register), and mwcc_sched says our first scheduling run already
-// gives the original's final order, so the graph may be the same and the colouring order (numbering) the cause;
-// trace.force on the callee-saved values is not exact (105 wrong), so that is not settled either.
-// Also tried on this shape: the row before the column, with % or `tile - row * (width / 8)` (322), y first (339),
-// y pixel first (308), an index or a texel-copy inline helper (435, 320).
-// Other spellings with 0 masked: without tile and pixel, x reused as here and `y = (i % 32) / 8; y += ...` (344,
-// i r24); `x = (i / 32) % (width / 8) * 8; x = (i % 32) % 8 + x;` with that y (306, but i coloured fifth in r3);
-// `x += (i % 32) % 8` swaps the add's operands (tree_diff 9 swapped). Earlier: the loop in an inline helper
-// (rejected 2026-12-09), a one-byte Texel struct copy (address first, 303/4), a compiler patched to generate a
-// store's address first (0 masked, 304).
+// TODO: idx holding the tile's column, then its row, then the texel's index is a guess that only the compiler's
+// behaviour supports: with a local for each (col, row, offset), or with the last one written in the store, the
+// column is propagated into `x +=` in the last unrolled copy and the registers differ (83 to 305 wrong lines).
+// So is `i % 32` written twice where the tile index has a local: with a pixel local its copies are numbered under
+// tile's (83).
 void WaveLinearizeTexData(GXTexObj* texObj) {
     s32 width;
     u8* tmp;
@@ -2666,7 +2644,7 @@ void WaveLinearizeTexData(GXTexObj* texObj) {
     s32 x;
     s32 y;
     s32 tile;
-    s32 pixel;
+    s32 idx;
 
     if (texObj == NULL) {
         OSPanic(__FILE__, 5723, "WaveLinearizeTexData: error, invalid parameters\n");
@@ -2683,12 +2661,14 @@ void WaveLinearizeTexData(GXTexObj* texObj) {
     memcpy(tmp, data, size);
     for (i = 0; i < size; i++) {
         tile = i / 32;
-        pixel = i % 32;
-        x = pixel % 8;
-        x += tile % (width / 8) * 8;
-        y = tile / (width / 8);
-        y = pixel / 8 + y * 4;
-        data[y * width + x] = tmp[i];
+        x = (i % 32) % 8;
+        idx = tile % (width / 8);
+        x += idx * 8;
+        y = (i % 32) / 8;
+        idx = tile / (width / 8);
+        y += idx * 4;
+        idx = y * width + x;
+        data[idx] = tmp[i];
     }
     OSFree(tmp);
 }
