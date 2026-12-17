@@ -1,11 +1,12 @@
 // main as the PAL build (GWRP01, 80006780) has it, for version_diff.py --against and mwcc_whatif.py --against-version.
-// The same source as GWRE01's: PAL differs only in loading NextGameState again in every case (12 more words), where
-// GWRE01 does only in RACE and REPLAY. That is no IR CSE of it in any case (mwcc_whatif names one cse per case); the
-// back end can't make up for it, since its value numbering forgets global loads at the bctr.
-// This text gives 130 wrong lines (60 masked) against PAL; #pragma opt_common_subs off or #pragma global_optimizer off
-// around main gives 0, and no plain spelling is known: a switch on a cast, a typed local, other types for the globals
-// and every other optimizer pragma change nothing. GWRJ01 and WR0925KUS have the same code as GWRE01.
+// The same source as GWRE01's but for the const of main's NextGameState declaration. PAL loads NextGameState again
+// in every case (12 more words), where GWRE01 does only in RACE and REPLAY: the IR optimizer shares no load in either
+// build (the switch's load is an int, the cases' reads a GameState), and the backend's value numbering keeps a load
+// across the bctr only for a const object (invalidate_object_indices, ValueNumbering.c).
+// This text gives every PAL instruction and register. GWRJ01 and WR0925KUS have the same code as GWRE01.
 void main(void) {
+    extern GameState NextGameState;
+
     BootInit();
     WaveRaceHWInit();
     while (TRUE) {

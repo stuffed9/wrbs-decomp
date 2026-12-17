@@ -42,6 +42,8 @@ Check our order with `powerpc-eabi-nm -n` on the `.o`, and the original's with `
 - **Uninitialized data in C, not pooled (`.sbss`): statics first, in declaration order, then function-local statics, then all the globals in reverse declaration order, used or not.**
   Here the first use changes nothing (GC/1.2.5 test files: globals `A` to `E` used in the order `D, B, A, C` gave `E, D, C, B, A`; the same as arrays in `.bss` gave `D, B, A, C, E`).
   This explains the "reverse declaration order" that older notes recorded for wrLoader, quickView and wrGhost's `.sbss`.
+  It is the order of the definitions that counts, wherever they are in the file: with `extern` declarations in another order above them, or with the definitions below the functions that use them, wrMain's `.sbss` came out the same, and one definition moved to the end of the block took the lowest address (2026-12-17).
+  An uninitialized global defined `const` leaves `.sbss` for `.sbss2`.
   So a gap between two `.sbss` globals is a global declared between them, with no stripped function needed; the linker strips it when nothing references it, so it also needs `force_active` in config.yml (MTHPMain's `lbl_80691DF4`).
 - **Statics always come before globals**, so an object that must come first while a global must not is a global too, and an interleaved run of statics and globals by address means they are all globals (wrBreakable, wrGhost).
 - **Function-local statics in `.data` go after the file-scope objects too** (waveDraw's `JetSkiShadowIndTexMtxPerCourse`).

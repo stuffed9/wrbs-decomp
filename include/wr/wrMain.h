@@ -5,6 +5,7 @@
 
 #include <dolphin.h>
 #include <wr/filecontents.h>
+#include <wr/gamestate.h>
 
 typedef struct FileContents FileContents;
 typedef struct AramFile AramFile;
@@ -63,7 +64,10 @@ extern s16 GameKind_80690fe6;
 extern s32 lbl_80690FE8; // TODO: written (0, or RESULT_STATE) but never read
 extern s32 RaceEndGameState; // UpdateRaceEnd's next state for the other modes; 0, or RESULT_STATE after a replay
 extern s32 GameStateAfterTransition; // NextGameState when a transition with flag 0x40000000 ends
-extern s32 NextGameState;
+// wrMain.c leaves this one out: its main declares NextGameState const in its own scope, above the definition.
+#ifndef WRMAIN_OWN_NEXT_GAME_STATE
+extern GameState NextGameState;
+#endif
 extern u32 GameStateFrameCounter;
 extern s32 LoadFileInProgress;
 extern void* XfbToShow;

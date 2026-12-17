@@ -30,10 +30,15 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **m2c's `switch (x) /* irregular */` with three or four cases can be an `if`/`else if` chain**, which tests in source order (and reloads a field for each test), where a `switch` tests in sorted order.
   Seen here: ProcessJetSkiInput_800948e0 (223 to 39), DrawCourseIcons (67 to 16), and InitJetSkiWaterEffects, whose chain ends with an `else` that repeats the last case (106 to 0).
 - **`cmpwi 0; blt out; cmpwi 3; ble next; b out` with an `if` chain after it whose last case has no compare is `if (x < 0 || x > 3) return;` then `if`/`else if`/`else`** (CopyJsrgeousToARAM).
-- **Not solved: the switched global loaded again after an `if`/`else` join inside a case (`lwz r0, NextGameState` before `stw r0, CurrentGameState`), where ours keeps the switch's register.**
-  Ours CSEs the global in the IR across the join, and the original's IR didn't there, though it did in the cases without an `if` (main, whose `TODO` lists what was tried).
-- **After a jump table nothing but the IR CSE can reuse the switched value in a case: the back end's value numbering forgets every global load at the `bctr`.**
-  `value_number_block` treats `bctr` like a call (`invalidate_register_values`), so with the IR CSE off (or the switch's load of another type than the cases' reads) every case loads the global again, as PAL's main does in all 14 cases.
+- **A switched global that the straight cases reuse from the switch's register and a case loads again after an `if`/`else` join (`lwz r0, NextGameState` before `stw r0, CurrentGameState`) is an enum variable declared `const` where the function reads it.**
+  Two rules together, each checked in refs/mwcc.
+  The IR CSE shares two loads only when their types are the same (`is_typesame`): `switch (x)` on an enum variable reads it as an `int`, and `y = x;` into a variable of the same enum reads it as the enum, so the IR shares nothing (with `y` an `s32`, `int` or `u32`, or `x` not an enum, both reads have one type and the IR shares them in every case).
+  The back end's value numbering then shares the two `lwz` inside an extended block (a block and its successors with one predecessor: `traverse_single_predecessor_successors` in `ValueNumbering.c`), so not after a join; at a call or a `bctr` it forgets the loads of every global but a `const` one (`invalidate_object_indices`).
+  Seen here: `extern const GameState NextGameState;` declared in main, with `GameState CurrentGameState` (main, 8 wrong lines to 0, and the unit's last function); without the `const` every case loads it again, which is the PAL build's main instruction for instruction.
+  A `const` can only be seen that way: declared in a function, before any file-scope declaration of the variable (after one, or at file scope with a later definition that is not `const`, the compiler stops with "identifier redeclared"), and a definition that is itself `const` goes to `.sbss2`.
+  The same code comes from `#pragma opt_common_subs off` with a local for the straight cases, and from a store through a cast address in each `if`: when a search ends on one of those, look for a type that splits the IR's trees and for a qualifier first.
+- **After a jump table the back end's value numbering forgets every global load at the `bctr`, unless the global is `const`.**
+  `value_number_block` treats `bctr` like a call (`invalidate_register_values`), so with the IR CSE off (or the switch's load of another type than the cases' reads) every case loads a global again, as PAL's main does in all 14 cases.
   An `if`/`else if` chain on the same global keeps no jump table, and there the back end does reuse the first test's load in each arm (its compares retype the `s32` load to `int`, so the IR doesn't), but not after a join inside an arm: main written as a chain reloads in RACE and REPLAY as the original does, with compares for a table (284 lines).
 
 ## Range checks

@@ -1,3 +1,5 @@
+// fabricated: main declares NextGameState itself (see its TODO), so wr/wrMain.h must not declare it here.
+#define WRMAIN_OWN_NEXT_GAME_STATE
 #include <dolphin.h>
 #include <dolphin/os/OSFastCast.h>
 #include <string.h>
@@ -51,37 +53,6 @@ extern u32 LastRetraceCount;
 extern GXColor DiscErrorColors[2]; // disc error screen: background and message colors
 extern FileContents AnimalsAllHeader; // the header of Animal/Animals.all, freed once parsed
 
-// .sbss: the globals come out in reverse declaration order
-GXRenderModeObj* pRenderMode;
-OSHeapHandle MainHeap;
-void* XfbB;
-void* XfbA;
-void* XfbToShow;
-s32 DiscErrorSeekInProgress; // a seek issued when DVDCheckDisk fails, cleared by DiscErrorSeekCallback
-s32 LoadFileInProgress;
-FileContents ResidentFilesHeap; // private heap for light.bin, arrow.bin and HudData.bin, never freed
-s32 ResidentFilesHeapUsed; // bytes used in ResidentFilesHeap
-FileContents BootFilesHeap; // private heap for the other boot files, freed at the end of the loading screen
-s32 BootFilesHeapUsed; // bytes used in BootFilesHeap
-u32 GameStateFrameCounter;
-s32 NextGameState;
-s32 GameStateAfterTransition;
-s32 RaceEndGameState;
-s32 lbl_80690FE8;
-s16 GameKind_80690fe6;
-s8 FirstChampionshipRace;
-TEXPalettePtr DiscErrorMsgTpl;
-char* CurrentGameStateName;
-s32 CurrentGameState;
-void (*GameStateEndFunc)(void);
-void (*GameStateDrawFunc)(void);
-void (*GameStateUpdateFunc)(void);
-void (*GameStateInitFunc)(void);
-s16 PlayerWindowToRender;
-s16 CourseDifficulty;
-s16 WeatherIndex;
-s16 CourseId;
-
 // TPL files embedded in .data
 static u8 CourseCharaVideoMaskTexPalette[0xD6A0] ATTRIBUTE_ALIGN(32) = {
 #include "assets/CourseCharaVideoMaskTexPalette.inc"
@@ -125,96 +96,21 @@ Mtx CurViewMtx;
 
 #define TOTAL_TPL 7
 
-// TODO: in the RACE_STATE and REPLAY_STATE cases, the original reloads NextGameState after the
-// GameKind.numPlayers check, where ours keeps the switch's value in a register (8 lines, 4 with
-// registers masked; the other 2 are the name of the first .data object). Ours CSEs NextGameState in the IR
-// across the if/else join (mwcc_whatif names only these two CSEs). The original did CSE the straight
-// cases in the IR: with CSE off (a pragma) or a volatile NextGameState every case reloads it. The IR
-// CSE drops an expression only after a call or a store through a pointer (mark_dependent_exprs in
-// IroCSE.c), and the asm has neither in the if. Tried: != 1 with swapped branches, ternaries, a
-// nested switch, < 2, the End store before or inside the if, u32/enum/s16 types for the two globals,
-// defining them in the file, the case body, the if or the test (IsSinglePlayer(), GetNumPlayers())
-// as static inlines, and the four function pointers as a struct.
-// A store through a pointer anywhere in the case before the use (a probe) gives the original's reload
-// (57 lines, 55 masked), so the original's IR saw a kill there; but every store in the case is a
-// direct sda21 store to a separate 4-byte .sbss object (symbols.txt), so no struct can share one with
-// NextGameState. GC/1.0, 1.1 and 1.2.5n compile it the same as 1.2.5.
-// A store to a struct member is charged to the struct (IroVars_GetOperandVarRecord), so even a struct
-// of the four pointers only kills expressions of that struct; one that also held NextGameState would
-// kill it in the straight cases too. Also tried: the Init store after the if, local update/draw
-// pointers chosen in the if. 1080 Avalanche's game loop is a different shape and doesn't help.
-// Only a store whose address has a pointer cast gives the kill (*(void**)&GameStateDrawFunc, *(s32*)&...:
-// 5 lines, 3 masked, for the RACE case alone); *&x, (&x)[0], a pointer local, an inline helper taking
-// the slot's address, do/while(0) and dead code after a goto are folded first and change nothing.
-// No struct can hold NextGameState and a stored pointer: .sbss objects are at most 8 bytes and they are
-// 0x20 apart.
-// The PAL main (GWRP01) reloads NextGameState in every case, and is otherwise the same: this source with
-// #pragma opt_common_subs off around main, or with a cast store in every case's first line, gives every
-// PAL instruction and register. So PAL had no CSE of it in any case; the change from US is in each case
-// (12 more loads), but these two spellings, the only ones known, are compiler tricks. Our US source with
-// that pragma, the switch value in a local used by the straight cases and NextGameState in RACE and REPLAY
-// matches every US instruction (variants/wrMain/main.py, cseoff_local_straight); without the pragma the
-// local changes nothing. CSE off for the whole file breaks WaveRaceHWInit, HandleDiscError and others,
-// a volatile NextGameState breaks RunGameState, and no -O level turns CSE off (all from 2 up have it).
-// #pragma global_optimizer off (no IR optimizer at all, as melee's lbsnap.c has under MUST_MATCH) with the
-// same local also gives every US instruction (globaloptoff_local_straight), so it is no better evidence.
-// Both still need the local that only the straight cases read, a fakematch by CLAUDE.md's rules.
-// Also tried (2026-12-10), no change: the switch on a u32 or GameState local or on a cast (the IR CSE
-// compares trees with is_typesame, and a load keeps its object's type), a block-scope extern
-// NextGameState, a cast lvalue (void*)GameStateDrawFunc = (folded like *&x), the Current store in both
-// branches (11/5), a one-trip loop around the if, and dead guards around a call before the use (if (0),
-// while (0), a static const flag: each IR pass removes unreachable blocks before its CSE, and -O4's
-// second pass would redo a CSE that the first missed). if (RaceStateDraw == NULL) is folded by neither
-// the IR nor the back end (35/10). The permuter (8 minutes) found only logic changes: RunGameState moved,
-// and REPLAY storing a local that is never set.
-// Also tried (2026-12-16), no change to the reuse: casts on the RACE and REPLAY read ((u32), (GameState),
-// (int), (long)), whose load stays the switch's tree; an OSReport guarded by a local flag, a chain of two
-// locals or a flag set before the loop (each guard is removed before the CSE); the if inside for (one trip,
-// or two with a break), while (1) or for (;;) with a break. rewrite_search finds nothing.
-// Lead tested (2026-12-16), closed: IRO_Optimizer runs no IRO_RemoveUnreachable between the EvaluateConditionals
-// just before the CSE and the CSE, so a block made dead there would leave the switch's load unavailable at the
-// join. But -O4 runs two IR passes, and the second pass's own fixpoint loop and its RemoveUnreachable come
-// before its CSE, so the condition would have to fold only after the second pass's first constant folding.
-// A constant chain of locals or a loop-computed flag before the if or in the else folds early (no reload);
-// an unrolled loop guarding a call stays in the code. IRO_CommonSubs also skips a use only when it is not a
-// candidate (not Reffed, volatile, a call): nothing in the case's plain read can make it so.
-// 2026-12-16: with wr/debugprint.h, print_probe (every read at every statement) lowers nothing, and the ledger's
-// one print (in a one-trip loop) is far worse stripped (262) than as a call (8): a dead read can't kill the CSE.
-// 2026-12-17: the ledger replayed in pairs on today's source finds nothing new: 0 only with the CSE-off or
-// global-optimizer-off pragmas, 5/3 only with the cast store (diag_ptrstore, the same trick as voidptr).
-// 2026-12-17 (wt3): no other pragma around main changes it (opt_propagation, loop_invariants, lifetimes, dead_code,
-// unroll, strength_reduction, side_effects, optimization_level 3/4: 8/4; levels 0-2 and optimize_for_size: hundreds);
-// GC/1.1p1 and 1.3 and later give hundreds of lines. The straight cases' Current store is not free to move: first
-// in each case it gives 117. One RunGameState after the switch is not duplicated into the cases (424). A pointer local set
-// before the if and stored through in both branches does give the reload (the IR folds *p only inside one block),
-// but the stores stay li rX, sym@sda21; stw 0(rX) (6/6): only an address cast is folded back after the IR. An inline
-// helper taking the slots' addresses (any parameter type) is folded by the inliner first: no change.
-// 2026-12-17 (wt1): the back end can't be what reuses the switch's value: its value numbering forgets global loads at
-// the bctr, so with the IR CSE off every case reloads (PAL, variants/wrMain/main.GWRP01.c). So the original's IR did
-// CSE the straight cases and not RACE and REPLAY. Written as an if/else-if chain, main reloads in RACE and REPLAY like
-// the original (the compares retype the load to int, so only the back end shares it, within single-predecessor
-// blocks), but keeps no jump table (284). No change: the switch on (int), (u32) or (GameState), an int or GameState
-// local switched on, CurrentGameState or NextGameState as int or GameState, RACE's read as + 0, | 0 or a cast, RACE and
-// REPLAY as an inline helper taking the state as GameState or int (with or without RunGameState), and a redundant
-// else if or second if on numPlayers (10 to 14). Range propagation is per block, so nothing in a case folds on the
-// switched value.
-// 2026-12-17 (wt2): a fresh rewrite from the asm alone gives today's source, with nothing more in RACE or REPLAY (no
-// call, no store through a pointer, no macro); it only stores the default's CurrentGameState after the End store
-// like the other cases, which costs 2 lines (10/4), also with the CSE-off spelling (2/0 against 0/0), so that
-// order is the original's. <= 1, or > 1 with the branches swapped, is no better (10/6, 17/5).
-// 2026-12-17 (wt2, the predecessor-less block lead, read in refs/mwcc): a block has no linear nodes (first == NULL) only
-// after the pass-0 loop-invariant motion moves out a block that is one expression statement (IroUtil_MoveExprBefore);
-// a reachable empty block passes its predecessors' expressions through, so only a block left with no predecessors
-// can stop the CSE, and the last RemoveUnreachable before pass 0's CSE leaves one only if the "Second pass"
-// EvaluateConditionals folds its branch. Nothing tried folds there: constant chains of 1 to 5 locals, unrolled loops
-// that set a flag (each folds earlier or after the CSE, and each local adds 8 bytes of frame). A branch folded after
-// that RemoveUnreachable keeps its code (`b L; bl OSReport` stays, from a one-trip loop with a call, which the unroller
-// skips and whose call is the kill), so such a block would also have to hold no code. No change (8/4), in both cases:
-// a comma expression in each branch, an empty statement, {} or do {} while (0) after the if, a block or if (1) around
-// it, labels (unused, or a goto to the join or to the else), dead code after a goto, an empty else statement,
-// stripped prints of constants, an address, a function or NextGameState in the branches or under if (numPlayers > 4);
-// worse: the ternary as a statement (258), switch (numPlayers) (29/8), if (!= 1) ; else (14/8).
+// main is the first function, above the definitions of the globals that it uses.
+extern void (*GameStateInitFunc)(void);
+extern void (*GameStateUpdateFunc)(void);
+extern void (*GameStateDrawFunc)(void);
+extern void (*GameStateEndFunc)(void);
+extern GameState CurrentGameState;
+extern char* CurrentGameStateName;
+
+// TODO: NextGameState's const, and so its declaration inside main, is deduced from the code, not read in the binary:
+// only a const global keeps its load across the jump table (docs/matching/switches-and-ternaries.md, Switches), and
+// WaveRaceHWInit writes it, so no declaration that the rest of the file sees can have it. Without the const this is
+// the PAL build's main (variants/wrMain/main.GWRP01.c).
 void main(void) {
+    extern const GameState NextGameState;
+
     BootInit();
     WaveRaceHWInit();
     while (TRUE) {
@@ -368,6 +264,39 @@ void main(void) {
         }
     }
 }
+
+// .sbss: the globals come out in reverse declaration order.
+// They are below main because main declares NextGameState itself, as const: the compiler rejects that after a
+// declaration without the const, and the globals defined after NextGameState have to follow it.
+GXRenderModeObj* pRenderMode;
+OSHeapHandle MainHeap;
+void* XfbB;
+void* XfbA;
+void* XfbToShow;
+s32 DiscErrorSeekInProgress; // a seek issued when DVDCheckDisk fails, cleared by DiscErrorSeekCallback
+s32 LoadFileInProgress;
+FileContents ResidentFilesHeap; // private heap for light.bin, arrow.bin and HudData.bin, never freed
+s32 ResidentFilesHeapUsed; // bytes used in ResidentFilesHeap
+FileContents BootFilesHeap; // private heap for the other boot files, freed at the end of the loading screen
+s32 BootFilesHeapUsed; // bytes used in BootFilesHeap
+u32 GameStateFrameCounter;
+GameState NextGameState;
+s32 GameStateAfterTransition;
+s32 RaceEndGameState;
+s32 lbl_80690FE8;
+s16 GameKind_80690fe6;
+s8 FirstChampionshipRace;
+TEXPalettePtr DiscErrorMsgTpl;
+char* CurrentGameStateName;
+GameState CurrentGameState;
+void (*GameStateEndFunc)(void);
+void (*GameStateDrawFunc)(void);
+void (*GameStateUpdateFunc)(void);
+void (*GameStateInitFunc)(void);
+s16 PlayerWindowToRender;
+s16 CourseDifficulty;
+s16 WeatherIndex;
+s16 CourseId;
 
 void RunGameState(void) {
     s32 i;
