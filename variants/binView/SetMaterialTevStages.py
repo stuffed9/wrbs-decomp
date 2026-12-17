@@ -738,7 +738,195 @@ VARIANTS = {'inline_helper': [('void SetMaterialTevStages(s32 idx, s32 time) {\n
                                  '            numTexGens = numLayers + env;\n            numLayers = 5;\n')],
  'before nl: numTexGens = env': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
                                   '    numTexGens = env;\n'
-                                  '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n')]}
+                                  '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n')],
+ 'self-inc ntg = nl - env; ntg++ in env': [('    numLayers = '
+                                            'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                            '    numLayers = '
+                                            'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                            '    numTexGens = numLayers - env;\n'),
+                                           ('            AddEnvMapTevStage(stage, 4, 4);\n'
+                                            '            numLayers = 5;\n'
+                                            '            stage++;\n',
+                                            '            AddEnvMapTevStage(stage, 4, 4);\n'
+                                            '            numLayers = 5;\n'
+                                            '            stage++;\n'
+                                            '            numTexGens++;\n')],
+ 'self-inc ntg = 8 - nl; ntg-- in env': [('    numLayers = '
+                                          'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                          '    numLayers = '
+                                          'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                          '    numTexGens = 8 - numLayers;\n'),
+                                         ('            AddEnvMapTevStage(stage, 4, 4);\n'
+                                          '            numLayers = 5;\n'
+                                          '            stage++;\n',
+                                          '            AddEnvMapTevStage(stage, 4, 4);\n'
+                                          '            numLayers = 5;\n'
+                                          '            stage++;\n'
+                                          '            numTexGens--;\n')],
+ 'self-inc ns = nl + env... ns++ ': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                      '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                      '    numStages = numLayers + env;\n'),
+                                     ('            AddEnvMapTevStage(stage, 4, 4);\n'
+                                      '            numLayers = 5;\n'
+                                      '            stage++;\n',
+                                      '            AddEnvMapTevStage(stage, 4, 4);\n'
+                                      '            numLayers = 5;\n'
+                                      '            stage++;\n'
+                                      '            numStages++;\n')],
+ 'tex = 8 - nl - env, tex-- in jetski': [('    numLayers = '
+                                          'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                          '    numLayers = '
+                                          'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                          '    numTexGens = 8 - numLayers - env;\n'),
+                                         ('            stage++;\n'
+                                          '            numLayers++;\n'
+                                          '        }\n'
+                                          '        if (QvLoadMode == QV_MODE_JETSKI && JetSkiNoCourseLightMap',
+                                          '            stage++;\n'
+                                          '            numLayers++;\n'
+                                          '            numTexGens--;\n'
+                                          '        }\n'
+                                          '        if (QvLoadMode == QV_MODE_JETSKI && JetSkiNoCourseLightMap')],
+ 'once: env': [('    env = (key & 0x100000) != 0;\n'
+                '    key &= 0xFF;\n'
+                '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                '    for (i = 0; i < 1; i++) {\n'
+                '        env = (key & 0x100000) != 0;\n'
+                '    }\n'
+                '    key &= 0xFF;\n'
+                '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n')],
+ 'once: nl': [('    env = (key & 0x100000) != 0;\n'
+               '    key &= 0xFF;\n'
+               '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+               '    env = (key & 0x100000) != 0;\n'
+               '    key &= 0xFF;\n'
+               '    for (i = 0; i < 1; i++) {\n'
+               '        numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+               '    }\n')],
+ 'once: env key nl': [('    env = (key & 0x100000) != 0;\n'
+                       '    key &= 0xFF;\n'
+                       '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                       '    for (i = 0; i < 1; i++) {\n'
+                       '        env = (key & 0x100000) != 0;\n'
+                       '        key &= 0xFF;\n'
+                       '        numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                       '    }\n')],
+ 'once: key nl': [('    env = (key & 0x100000) != 0;\n'
+                   '    key &= 0xFF;\n'
+                   '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                   '    env = (key & 0x100000) != 0;\n'
+                   '    for (i = 0; i < 1; i++) {\n'
+                   '        key &= 0xFF;\n'
+                   '        numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                   '    }\n')],
+ 'once: env key': [('    env = (key & 0x100000) != 0;\n'
+                    '    key &= 0xFF;\n'
+                    '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                    '    for (i = 0; i < 1; i++) {\n'
+                    '        env = (key & 0x100000) != 0;\n'
+                    '        key &= 0xFF;\n'
+                    '    }\n'
+                    '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n')],
+ 'once after: nl - i': [('    env = (key & 0x100000) != 0;\n'
+                         '    key &= 0xFF;\n'
+                         '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                         '    env = (key & 0x100000) != 0;\n'
+                         '    key &= 0xFF;\n'
+                         '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                         '    for (i = 0; i < 1; i++) {\n'
+                         '        numLayers -= i;\n'
+                         '    }\n')],
+ 'once: env |= ': [('    env = (key & 0x100000) != 0;\n'
+                    '    key &= 0xFF;\n'
+                    '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                    '    env = 0;\n'
+                    '    for (i = 0; i < 1; i++) {\n'
+                    '        env |= (key & (0x100000 << i)) != 0;\n'
+                    '    }\n'
+                    '    key &= 0xFF;\n'
+                    '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n')],
+ 'once: nl += ': [('    env = (key & 0x100000) != 0;\n'
+                   '    key &= 0xFF;\n'
+                   '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                   '    env = (key & 0x100000) != 0;\n'
+                   '    key &= 0xFF;\n'
+                   '    numLayers = 0;\n'
+                   '    for (i = 0; i < 1; i++) {\n'
+                   '        numLayers += MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx + i]->header);\n'
+                   '    }\n')],
+ 'a1': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+         '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+         '    (void)((0 <= numLayers) && (numLayers <= 8) && "SetMaterialTevStages: error, invalid number of '
+         'texture\\n");\n')],
+ 'a2': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+         '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+         '    (void)((numLayers <= 8) && "SetMaterialTevStages: error, invalid number of texture\\n");\n')],
+ 'a3': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+         '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+         '    (void)((numLayers + env <= 8) && "SetMaterialTevStages: error, invalid number of texture\\n");\n')],
+ 'a5': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+         '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+         '    (void)(numLayers + env <= 8 || numLayers == 0);\n')],
+ 'a6': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+         '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+         '    (void)((0 <= numLayers + env) && (numLayers + env <= 8) && "x");\n')],
+ 'a7': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+         '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+         '    ((0 <= numLayers) && (numLayers <= 8)) ? (void)0 : (void)0;\n')],
+ 'a8': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+         '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+         '    (void)(numLayers - env >= 0);\n')],
+ 'a9': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+         '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+         '    (void)(env <= numLayers);\n')],
+ 'a10': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+          '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+          '    (void)((env <= numLayers) && "x");\n')],
+ 'a11': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+          '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+          '    (void)((numLayers + env) && "x");\n')],
+ 'a12': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+          '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+          '    (void)(numLayers + env <= GX_MAX_TEXCOORD - numLayers);\n')],
+ 'split shift, mask': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                        '    numLayers = CurScenePtr->materialArray[idx]->header >> 4;\n    numLayers &= 0xF;\n')],
+ 'header local s32': [('    s32 env;\n', '    s32 env;\n    s32 header;\n'),
+                      ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                       '    header = CurScenePtr->materialArray[idx]->header;\n'
+                       '    numLayers = (header >> 4) & 0xF;\n')],
+ 'header local s32 split': [('    s32 env;\n', '    s32 env;\n    s32 header;\n'),
+                            ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                             '    header = CurScenePtr->materialArray[idx]->header;\n'
+                             '    numLayers = header >> 4;\n'
+                             '    numLayers &= 0xF;\n')],
+ 'header local s32 shifted': [('    s32 env;\n', '    s32 env;\n    s32 header;\n'),
+                              ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                               '    header = CurScenePtr->materialArray[idx]->header >> 4;\n'
+                               '    numLayers = header & 0xF;\n')],
+ 'mod 16': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+             '    numLayers = (CurScenePtr->materialArray[idx]->header >> 4) % 16;\n')],
+ 'div 16 & 0xF': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                   '    numLayers = (CurScenePtr->materialArray[idx]->header / 16) & 0xF;\n')],
+ 's16 cast': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+               '    numLayers = ((s16)CurScenePtr->materialArray[idx]->header >> 4) & 0xF;\n')],
+ 's32 cast': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+               '    numLayers = ((s32)CurScenePtr->materialArray[idx]->header >> 4) & 0xF;\n')],
+ 'u8 cast >>4': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                  '    numLayers = (u8)CurScenePtr->materialArray[idx]->header >> 4;\n')],
+ 'u8 cast >>4 s8': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                     '    numLayers = (s8)(CurScenePtr->materialArray[idx]->header >> 4) & 0xF;\n')],
+ '& 0xF0 >> 4': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                  '    numLayers = (CurScenePtr->materialArray[idx]->header & 0xF0) >> 4;\n')],
+ 'split mask, shift': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                        '    numLayers = CurScenePtr->materialArray[idx]->header & 0xF0;\n    numLayers >>= 4;\n')],
+ '(&0xFF)>>4': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                 '    numLayers = (CurScenePtr->materialArray[idx]->header & 0xFF) >> 4;\n')],
+ 'split (&0xFF), >>4': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                         '    numLayers = CurScenePtr->materialArray[idx]->header & 0xFF;\n    numLayers >>= 4;\n')],
+ 'split (&0xFF), /16': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                         '    numLayers = CurScenePtr->materialArray[idx]->header & 0xFF;\n    numLayers /= 16;\n')],
+ '(&0xF0)/16': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                 '    numLayers = (CurScenePtr->materialArray[idx]->header & 0xF0) / 16;\n')]}
 
 TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
  'inline_helper_u32': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -829,7 +1017,8 @@ TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded fro
  'helper on CurTevKey global, nopad': "2026-12-17: 2/0 against the source's 2/0",
  'env after numLayers, helper': "2026-12-17: 22/17 against the source's 2/0",
  'numLayers + env helper both': "2026-12-17: 5/1 against the source's 2/0",
- 'void nl <= 8': "2026-12-17: 104/4 against the source's 2/0; dead compares, as stripped asserts; fakematch",
+ 'void nl <= 8': "2026-12-17: 104/4 against the source's 2/0; dead conditions as stripped asserts, with the message "
+                 "string as 1080's NSTAssert has it: the compares and branches stay; fakematch",
  'void 0 <= nl && nl <= 8': "2026-12-17: 95/13 against the source's 2/0; dead compares, as stripped asserts; fakematch",
  'void nl != 0': "2026-12-17: 14/4 against the source's 2/0; dead compares, as stripped asserts; fakematch",
  'void nl < 8': "2026-12-17: 46/0 against the source's 2/0; dead compares, as stripped asserts; fakematch",
@@ -953,4 +1142,92 @@ TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded fro
                                'backend',
  'before nl: numTexGens = env': "2026-12-17: 2/0 against the source's 2/0; dead stores as a refactor leftover "
                                 '(numTexGens/numStages/tex = numLayers + env etc.): the IR deletes them before the '
-                                'backend'}
+                                'backend',
+ 'self-inc ntg = nl - env; ntg++ in env': "2026-12-17: 4/1 against the source's 2/0; variables that only update "
+                                          'themselves (numTexGens = ...; numTexGens++ later): the IR deletes the whole '
+                                          'chain',
+ 'self-inc ntg = 8 - nl; ntg-- in env': "2026-12-17: 4/1 against the source's 2/0; variables that only update "
+                                        'themselves (numTexGens = ...; numTexGens++ later): the IR deletes the whole '
+                                        'chain',
+ 'self-inc ns = nl + env... ns++ ': "2026-12-17: 4/1 against the source's 2/0; variables that only update themselves "
+                                    '(numTexGens = ...; numTexGens++ later): the IR deletes the whole chain',
+ 'tex = 8 - nl - env, tex-- in jetski': "2026-12-17: 4/1 against the source's 2/0; variables that only update "
+                                        'themselves (numTexGens = ...; numTexGens++ later): the IR deletes the whole '
+                                        'chain',
+ 'once: env': "2026-12-17: 7/5 against the source's 2/0; loops of one iteration in the first block: same code, frame "
+              '+8 (two loop unrolling temps)',
+ 'once: nl': "2026-12-17: 7/5 against the source's 2/0; loops of one iteration in the first block: same code, frame +8 "
+             '(two loop unrolling temps)',
+ 'once: env key nl': "2026-12-17: 7/5 against the source's 2/0; loops of one iteration in the first block: same code, "
+                     'frame +8 (two loop unrolling temps)',
+ 'once: key nl': "2026-12-17: 7/5 against the source's 2/0; loops of one iteration in the first block: same code, "
+                 'frame +8 (two loop unrolling temps)',
+ 'once: env key': "2026-12-17: 7/5 against the source's 2/0; loops of one iteration in the first block: same code, "
+                  'frame +8 (two loop unrolling temps)',
+ 'once after: nl - i': "2026-12-17: 7/5 against the source's 2/0; loops of one iteration in the first block: same "
+                       'code, frame +8 (two loop unrolling temps)',
+ 'once: env |= ': "2026-12-17: 96/5 against the source's 2/0; loops of one iteration in the first block: same code, "
+                  'frame +8 (two loop unrolling temps)',
+ 'once: nl += ': "2026-12-17: 9/6 against the source's 2/0; loops of one iteration in the first block: same code, "
+                 'frame +8 (two loop unrolling temps)',
+ 'a1': "2026-12-17: 247/16 against the source's 2/0; dead conditions as stripped asserts, with the message string as "
+       "1080's NSTAssert has it: the compares and branches stay; fakematch",
+ 'a2': "2026-12-17: 104/4 against the source's 2/0; dead conditions as stripped asserts, with the message string as "
+       "1080's NSTAssert has it: the compares and branches stay; fakematch",
+ 'a3': "2026-12-17: 105/5 against the source's 2/0; dead conditions as stripped asserts, with the message string as "
+       "1080's NSTAssert has it: the compares and branches stay; fakematch",
+ 'a5': "2026-12-17: 97/17 against the source's 2/0; dead conditions as stripped asserts, with the message string as "
+       "1080's NSTAssert has it: the compares and branches stay; fakematch",
+ 'a6': "2026-12-17: 249/19 against the source's 2/0; dead conditions as stripped asserts, with the message string as "
+       "1080's NSTAssert has it: the compares and branches stay; fakematch",
+ 'a7': "2026-12-17: 9/6 against the source's 2/0; dead conditions as stripped asserts, with the message string as "
+       "1080's NSTAssert has it: the compares and branches stay; fakematch",
+ 'a8': "2026-12-17: 108/5 against the source's 2/0; dead conditions as stripped asserts, with the message string as "
+       "1080's NSTAssert has it: the compares and branches stay; fakematch",
+ 'a9': "2026-12-17: 100/9 against the source's 2/0; dead conditions as stripped asserts, with the message string as "
+       "1080's NSTAssert has it: the compares and branches stay; fakematch",
+ 'a10': "2026-12-17: 100/9 against the source's 2/0; dead conditions as stripped asserts, with the message string as "
+        "1080's NSTAssert has it: the compares and branches stay; fakematch",
+ 'a11': "2026-12-17: 105/5 against the source's 2/0; dead conditions as stripped asserts, with the message string as "
+        "1080's NSTAssert has it: the compares and branches stay; fakematch",
+ 'a12': "2026-12-17: 104/4 against the source's 2/0; dead conditions as stripped asserts, with the message string as "
+        "1080's NSTAssert has it: the compares and branches stay; fakematch",
+ 'split shift, mask': "2026-12-17: 16/6 against the source's 2/0; spellings of the layer count itself; with the mask "
+                      'before the shift the srawi is the missing carry writer, and the peephole folds it into the '
+                      'extrwi',
+ 'header local s32': "2026-12-17: 7/5 against the source's 2/0; spellings of the layer count itself; with the mask "
+                     'before the shift the srawi is the missing carry writer, and the peephole folds it into the '
+                     'extrwi',
+ 'header local s32 split': "2026-12-17: 21/11 against the source's 2/0; spellings of the layer count itself; with the "
+                           'mask before the shift the srawi is the missing carry writer, and the peephole folds it '
+                           'into the extrwi',
+ 'header local s32 shifted': "2026-12-17: 21/11 against the source's 2/0; spellings of the layer count itself; with "
+                             'the mask before the shift the srawi is the missing carry writer, and the peephole folds '
+                             'it into the extrwi',
+ 'mod 16': "2026-12-17: 20/9 against the source's 2/0; spellings of the layer count itself; with the mask before the "
+           'shift the srawi is the missing carry writer, and the peephole folds it into the extrwi',
+ 'div 16 & 0xF': "2026-12-17: 18/7 against the source's 2/0; spellings of the layer count itself; with the mask before "
+                 'the shift the srawi is the missing carry writer, and the peephole folds it into the extrwi',
+ 's16 cast': "2026-12-17: 3/1 against the source's 2/0; spellings of the layer count itself; with the mask before the "
+             'shift the srawi is the missing carry writer, and the peephole folds it into the extrwi',
+ 's32 cast': "2026-12-17: 2/0 against the source's 2/0; spellings of the layer count itself; with the mask before the "
+             'shift the srawi is the missing carry writer, and the peephole folds it into the extrwi',
+ 'u8 cast >>4': "2026-12-17: 0/0 against the source's 2/0; spellings of the layer count itself; with the mask before "
+                'the shift the srawi is the missing carry writer, and the peephole folds it into the extrwi',
+ 'u8 cast >>4 s8': "2026-12-17: 17/6 against the source's 2/0; spellings of the layer count itself; with the mask "
+                   'before the shift the srawi is the missing carry writer, and the peephole folds it into the extrwi',
+ '& 0xF0 >> 4': "2026-12-17: 0/0 against the source's 2/0; spellings of the layer count itself; with the mask before "
+                'the shift the srawi is the missing carry writer, and the peephole folds it into the extrwi',
+ 'split mask, shift': "2026-12-17: 0/0 against the source's 2/0; spellings of the layer count itself; with the mask "
+                      'before the shift the srawi is the missing carry writer, and the peephole folds it into the '
+                      'extrwi',
+ '(&0xFF)>>4': "2026-12-17: 0/0 against the source's 2/0; spellings of the layer count itself; with the mask before "
+               'the shift the srawi is the missing carry writer, and the peephole folds it into the extrwi',
+ 'split (&0xFF), >>4': "2026-12-17: 0/0 against the source's 2/0; spellings of the layer count itself; with the mask "
+                       'before the shift the srawi is the missing carry writer, and the peephole folds it into the '
+                       'extrwi',
+ 'split (&0xFF), /16': "2026-12-17: 17/7 against the source's 2/0; spellings of the layer count itself; with the mask "
+                       'before the shift the srawi is the missing carry writer, and the peephole folds it into the '
+                       'extrwi',
+ '(&0xF0)/16': "2026-12-17: 17/7 against the source's 2/0; spellings of the layer count itself; with the mask before "
+               'the shift the srawi is the missing carry writer, and the peephole folds it into the extrwi'}

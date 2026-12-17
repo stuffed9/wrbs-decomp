@@ -491,17 +491,6 @@ void SetMaterialRenderState(s32 idx) {
     }
 }
 
-// TODO: registers: the `env` bit gets r4 where the original has r0 (2 lines; asm_equiv proves it equivalent).
-// In the scheduling before colouring ours issues the `rlwinm` of the `key & 0x80` test before the `neg` of `env`, so
-// the two values are live together; the original issued the `neg` first. Its block had one more node at the end,
-// deleted after colouring, that waits on both the `subfe` and numLayers: a carry writer on numLayers (`8 - numLayers`,
-// `numLayers >> 1`, ordered after the `subfe` through XER) or `numLayers - env`, with numLayers read once more in
-// arithmetic, so that the IR doesn't propagate it into a temp.
-// Matches (the whole unit then) with `DEBUG_PRINT("material %d: %d tex gens, %d tex coords left\n", idx,
-// numLayers + env, GX_MAX_TEXCOORD - numLayers);` after numLayers; rejected by the user (2026-12-17): no pair of
-// values that matches reads like a real print (the count left should subtract `env` too, and that spelling is 14
-// lines). Kept as a hint: the original's code there needed a value computed from both env and numLayers, which
-// the compiler deleted. Waits on a natural source for that node; the tries are in the ledger.
 // PAD_STACK(8) may stand for an inline helper: `HasEnvMap(key)` without it gives the same code and frame.
 void SetMaterialTevStages(s32 idx, s32 time) {
     Material* mat;

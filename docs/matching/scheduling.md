@@ -13,7 +13,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - [Blocks](#blocks)
 - [What moves instructions after scheduling](#what-moves-instructions-after-scheduling)
 - [inspiredrobot's scheduler notes](#inspiredrobots-scheduler-notes)
-- [Open cases](#open-cases)
 
 ## The model and the pick rule
 
@@ -133,6 +132,9 @@ From `Scheduler.c`, `MachineSimulation603.c` and `PCodeInfo.c` in refs/mwcc, che
 - **The peephole runs between the first scheduling and register allocation, and can move an instruction after it was scheduled.**
   When it folds two `rlwinm` (`srwi`, `clrlwi`, `extrwi`...) into one, it keeps the later one's position, so a shift that comes later than ours can be a shift and a truncation that were folded.
   Seen here: `if (key > (oKey = (svoice->sInfo >> 24) & 0xFF))` matched DoSetPitch, where `oKey = (u8)(svoice->sInfo >> 24);` put the `srwi` in the `mulli` slot.
+- **A mask and a signed shift that the peephole folds into one `extrwi` were two nodes in the scheduling, and the `srawi` writes the carry**, so it waits on every carry instruction before it (an `addic; subfe` of a `!= 0`), and gives them one more cycle of height.
+  Seen here: `numLayers = (header & 0xF0) >> 4` (`rlwinm; srawi`, folded to `extrwi r29, r0, 4, 24` after colouring) matched SetMaterialTevStages, where `(header >> 4) & 0xF` is one `rlwinm` from code generation on: the `srawi` after the `subfe` of `env = (key & 0x100000) != 0` gave the `neg` of `env` the height to be issued before the next test's `rlwinm`, so the bit's temp got `r0` (2 wrong lines to 0, the game's last function; the macro `MATERIAL_NUM_LAYERS` now reads so, and the unit's two other uses still match).
+  The sign that led there: a dead carry writer on the late value at the end of the block gave the original's order (see the carry writer note in [dead-values.md](dead-values.md)), so look for a live instruction that writes the carry and that the peephole folds away, before a dead one.
 - **An instruction that the peephole removes still delayed its dependents in the scheduling**: a store issued one slot later than ours, behind an independent store, can wait for a mask that is gone from the final code.
   Seen here: `lbz; sth PasswordCourse; sth PasswordWeather` matched as `PasswordWeather = PasswordData[1] & 0xFF; PasswordCourse = 0;` with an `s8` array (its `extsb` and `clrlwi` vanish after the `lbz`), where the plain `u8` read stored `PasswordWeather` first (PasswordEntryUpdate).
 - Dead instructions that the colouring or the peephole delete after scheduling still shaped the schedule: see [dead-values.md](dead-values.md).
@@ -144,10 +146,3 @@ From `Scheduler.c`, `MachineSimulation603.c` and `PCodeInfo.c` in refs/mwcc, che
 - **Agrees**: the default model for `-proc gekko` (its "model at 0x574d70" is `machine603`), two issues per cycle, one unit per kind, the five-entry in-order completion queue, the `fdivs` latency of 18, the pick rule with the same four levels and the same opcode ranks, and WAR/WAW edges of latency 0 for GPRs and FPRs.
 - **Adds, not yet checked in refs/mwcc**: dependences are built walking the block backwards and keep every later access to a register, not only the nearest, so edges are conservative; a call or branch is a barrier against every instruction of the block.
 - **Its case** (grStadium's last unrolled iteration) is the same kind as ours above: two loads tie on all levels because a dependent present in the other iterations is missing in the last one, and no C reaches the one graph edit that fixes it.
-
-## Open cases
-
-Each function's `TODO` lists what was tried.
-
-- SetMaterialTevStages: the original's block had a node after the `subfe` of `env` that also waits on numLayers' `extrwi`, issued after the test's `cmpwi`, and deleted after colouring; it gives the `neg` of `env` the height to be issued before the test's `rlwinm`.
-  A dead `8 - numLayers` (through XER) or `numLayers - env` in a print makes it and matches, but no print of such values reads naturally (see the carry writer note in [dead-values.md](dead-values.md)); a node on `env` alone (a dead `(u8)env`, a copy) makes the `subfe` win over the `cmpwi` by its count of dependents, and the `lhz` after it then loses `r0`.
