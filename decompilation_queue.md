@@ -8,8 +8,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-1 functions: 0 open, 0 improved, 1 stuck, 0 data-blocked.
+0 functions: 0 open, 0 improved, 0 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| binView | SetMaterialTevStages | 2 | regs |  | equiv | 0xE2C | 14 | 2026-12-17 | stuck |  |  | registers only, 2: the original's first block had a dead node waiting on env's subfe and numLayers (8 - numLayers or numLayers - env); a two-value DEBUG_PRINT matches, not kept as a fakematch (Fable 2026-12-17) |
