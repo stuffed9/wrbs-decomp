@@ -33,7 +33,9 @@ When an object matches in another version too, list its versions with `MatchingF
 Before any version-specific work (2026-12-17), the unchanged source matched 83.8% of PAL's code, and 105 of its 267 units are linked from source (`MatchingFor("GWRE01", "GWRP01")`).
 Those are the units that objdiff scores fully matching (code and data) and whose PAL split has the same section sizes as the US split.
 A full objdiff score alone isn't enough: objdiff only scores the functions of the compiled object, so a unit whose PAL version has an extra function still scores 100% (`dsp_task.c` was one).
-In JP, `wrMain.c` doesn't compile yet: its embedded textures (`DiscErrorMsgTexPalette`, `FontTexPalette`) have other sizes there.
+In JP, the unchanged source matched 82.5% of the code of the units that compile, and 174 of its 263 units are linked from source (`MatchingFor` with `"GWRJ01"`), by the same test.
+JP's `wrMain.c` doesn't compile yet: its embedded textures (`DiscErrorMsgTexPalette`, `FontTexPalette`) have other sizes there.
+For its objdiff report, compile with `ninja -k 0 all_source` and take `main/wrMain` out of `objdiff.json` before `objdiff-cli report generate`.
 
 When units are marked for a version, `port_version.py <version> --names` (after a fresh split and a build of the sources) names the symbols that they refer to in other units and that the port left to dtk or misplaced.
 It pairs each relocation of a linked unit's compiled object with the one at the same offset of the same function in the version's split, so the split's target gets the compiled object's name.
