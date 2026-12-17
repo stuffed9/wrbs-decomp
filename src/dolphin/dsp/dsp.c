@@ -57,10 +57,13 @@ void DSPAssertInt(void)
 }
 
 static int __DSP_init_flag;
+// PAL's SDK defines the task list in dsp_task.c
+#if VERSION != VERSION_PAL
 DSPTaskInfo *__DSP_first_task;
 DSPTaskInfo *__DSP_last_task;
 DSPTaskInfo *__DSP_curr_task;
 DSPTaskInfo *__DSP_tmp_task;
+#endif
 
 void DSPInit(void)
 {

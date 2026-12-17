@@ -4,9 +4,16 @@
 #include <dolphin/hw_regs.h>
 
 #include "__dsp.h"
+#include <version.h>
 
 static u32 t0, t1, t2;  // unused
 
+#if VERSION == VERSION_PAL
+DSPTaskInfo *__DSP_curr_task;
+DSPTaskInfo *__DSP_first_task;
+DSPTaskInfo *__DSP_last_task;
+DSPTaskInfo *__DSP_tmp_task;
+#endif
 DSPTaskInfo *__DSP_rude_task;
 int __DSP_rude_task_pending;
 

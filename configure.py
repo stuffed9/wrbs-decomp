@@ -681,7 +681,7 @@ config.libs = [
     DolphinLib(
         "dsp",
         [
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/dsp/dsp.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/dsp/dsp.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/dsp/dsp_debug.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/dsp/dsp_task.c"),
         ],
