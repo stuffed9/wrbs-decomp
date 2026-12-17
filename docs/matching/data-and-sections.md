@@ -60,6 +60,7 @@ Check our order with `powerpc-eabi-nm -n` on the `.o`, and the original's with `
 
 - **A last object padded to 8 bytes marks the end of a TU's section** (`AuxReverbStd` and `SoundHeap`, the last objects of wrSound.c); a zero word at the end of `.data` can be that padding, not an object (waveDraw.c).
 - **A gap before an object in `.data` can be a TU boundary**: 4 zero bytes put the `EditMeshInit` string on an 8-byte boundary, so `editMesh.c` starts there, and the `auto_inline off` pragma that had seemed necessary was not: check whether callers are in another TU before adding one.
+  Seen here also: the zero word at 0x802BD014 before SetRiderJointModesForAnimFrame's jump tables put that function in a TU of its own, after wrAnimData.c (see step 5 of [linking-a-tu.md](linking-a-tu.md)).
 - **The same float constant twice in one `.sdata2` range suggests a TU boundary**, since MWCC merges equal constants within a TU.
   Seen here: wrRainDroplets.c split off from wrEffects.c at `0x8002EF00`, with the `.sbss` and `.rodata` agreeing; wrAnim split at OrthonormalizeBoneFrame.
   waveJetSkiShadow.c split off from waveDraw.c the same way: its two functions (DrawJetSkiShadow, SetupJetSkiShadowDraw) use only 0x80692630-0x8069267F, and their constants come again right after.

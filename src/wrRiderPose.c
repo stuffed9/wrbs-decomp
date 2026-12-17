@@ -14,6 +14,7 @@
 #include <wr/wrMath.h>
 #include <wr/wrRaceSfx.h>
 #include <wr/wrRider.h>
+#include <wr/wrRiderJointModes.h>
 #include <wr/wrRiderPose.h>
 #include <wr/wrSoundQueue.h>
 

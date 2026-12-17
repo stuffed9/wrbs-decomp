@@ -18,6 +18,5 @@ s32 BuildIdlePose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame, s32 b
 void CopyJsranimToARAM(FileContents* file, s32 part);
 void CopyMenuanimToARAM(FileContents* file);
 void LoadRiderAnimsFromARAM(void);
-void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32* outBlendA, s32* outBlendB);
 
 #endif // WR_WRANIMDATA_H

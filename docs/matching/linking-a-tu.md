@@ -5,7 +5,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 1. All functions at 100%.
    If they are and `.text` still isn't, the function order is wrong.
-   objdiff scores each function alone, so check the order of the linked ELF with `powerpc-eabi-nm -n` against symbols.txt (wrjetskidraw had three functions out of place with every function at 100%).
+   objdiff scores each function alone, so check the order of the linked ELF with `powerpc-eabi-nm -n` against symbols.txt (wrjetskidraw had three functions out of place with every function at 100%; wrAnimData had SampleYawOnlyAnimToPoseSlot before BuildRegularPoseDolphinMode, where the original has it after BuildPoseFromAnimWithArmIK).
 2. Remove unused declarations or includes that emit data.
 3. Split the TU's data sections in splits.txt and map our symbols to the originals in objdiff.
    Every section our `.o` has needs a split, `.rodata` and `.sdata2` too: without one, the TU's constants are linked twice, once from our `.o` and once from the auto-split file (wrRiderCpu and wrRiderReward: `.sdata2` 0x60 too big, and a `multiply-defined` error for a non-static `.rodata` table).
@@ -29,6 +29,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    A symbols.txt size that includes that padding has to shrink too: hw_aramdma.c linked with `aramStreamBuffers` at 0x400 (dtk had 0x408) and `align:32` on hw_dolphin.c's `DspTask`, after its `static` `.sbss` declarations were put in the original's address order.
    A gap with no symbol at the end of a section, before a next file that is already linked, is the TU's own unreferenced data: wrWeather's `.bss` had 0x30 bytes after `LightningBoltVerts` and its `.sbss` 8 bytes after `WeatherBinARAMAddr`, and the linker closed both until wrWeather.c defined them (`u32` arrays with a `TODO`, the `.sbss` one in `force_active`, which the `.bss` one didn't need).
    An unreferenced object in the middle of a section is stripped too, and every object after it moves down: wrCourse.c's fabricated `lbl_806916BC`, before `CourseCenterXZ` in its `.sbss`, needed `force_active` (the DOL differed only in `r13` offsets 4 bytes low).
+   A zero word in the middle of `.data` that nothing references, before an object at an 8-byte boundary, is not an object but a TU boundary, since each TU's section starts 8-aligned.
+   A 4-byte object in `.data` can't come from C anyway: MWCC puts objects and string literals of 8 bytes or less in `.sdata`, and jump tables are 4-aligned, the same in GC/1.0, 1.1 and 1.2.5.
+   An unreferenced global put before the jump table to move it to an 8-byte offset doesn't help either: the linker strips it and packs the table at 4.
+   Seen here: wrAnimData's 4 zero bytes at 0x802BD014, before SetRiderJointModesForAnimFrame's nine jump tables; with that function in a TU of its own (fabricated name wrRiderJointModes.c), wrAnimData.c linked (2026-12-17).
    If the link fails with `undefined:` for a symbol inside your TU's range, there are two common causes.
    Either the data split is too large and the symbol belongs to the next file: shrink the split (vi: `DemoPad`, used by DEMOPadInit).
    Or a value in some binary blob looks like a pointer into your range: add `noreloc` to the blob in symbols.txt and delete the false label (dvd: `lbl_80668045`, from `CourseCharaVideoMaskTexPalette`).
@@ -60,7 +64,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    objdiff counts a data section as matched only when the whole section matches.
    `pad N`: the only difference is the padding before the next unit, which dtk's last symbol covers; end that symbol where our section ends (in linked units the padding is outside every symbol, as wrCamera's `.data` shows).
    That took 25 sections to 100% (34.9% to 36.4% of all data).
-   But check that the gap is really at the end: in wrAnimData's `.data`, objdiff shows 4 bytes at the end, but they are a zero word before its first jump table (`gap_07_802BD014_data`), and shrinking the last jump table broke SetRiderJointModesForAnimFrame.
+   But check that the gap is really at the end: in wrAnimData's `.data`, objdiff showed 4 bytes at the end, but they were a zero word before its first jump table (`gap_07_802BD014_data`), and shrinking the last jump table broke SetRiderJointModesForAnimFrame.
+   They were a TU boundary (see step 5).
    `no-target`: the start is the address in symbols.txt of any of our named objects minus its offset in our section, and every named object must agree.
    This added 17 splits (to 37.7%).
    dtk rejects a split that ends inside a symbol; when the symbol runs less than 8 bytes past our end, it is padding: shrink it.
@@ -70,7 +75,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    Then give the target our objects' names and sizes in symbols.txt (`tools/import_unit_symbols.py --literals`): objdiff pairs data symbols by name and scores a section by the pairs that match, so dtk's blobs (`lbl_80397F40` where our `WaveBGParticles` is, a `WaveBGStartTexObjs` of 0x3D0 that swallows the next ten arrays) leave a section unmatched even when its bytes are right.
    For each of our named objects and `@N` literals at split start + offset: the dtk symbol at that address takes our name and size and keeps its other attributes (`noreloc`, `align:`); a dtk blob that runs into it ends where it starts; a dtk label inside it goes.
    `@N` names need `scope:local` (they repeat across units, as the linked units' already do), but named objects keep their scope: wrMemCard.c has `static` `ScreenPlaneProjMtx` and `ScreenPlaneViewMtx`, which the linked wrNameEntry.c uses through `extern`, so the original had them global.
-   A real name that differs from ours (Ghidra's `AspectRatio` for one of our `@N` constants) is left alone, and so is a section where one of our objects would cut a `jumptable_`, whose addresses dtk takes from the code: there our offsets are wrong (wrAnimData's `.data`, wrMemCard's `.data`, 0x80 short).
+   A real name that differs from ours (Ghidra's `AspectRatio` for one of our `@N` constants) is left alone, and so is a section where one of our objects would cut a `jumptable_`, whose addresses dtk takes from the code: there our offsets are wrong (wrMemCard's `.data`, 0x80 short).
    After that, run the padding step again: the import can leave a new last label over the padding (wrBuoy's `lbl_802C8BE0`).
    Data words that look like pointers make false labels that block the import and later splits: `noreloc` on wrSetCourse's `OuterRedBuoysBigWave` (pairs of `s16`) removed `DiscErrorMsgTexPalette_80181440`, a reference to that texture from another unit that had kept dtk from naming it as ours, and `lbl_80560755`, a false 0x322AB blob in the `.bss` where wrEffects' should go.
    Together: 37.7% to 50.4% of all data, with no source change.

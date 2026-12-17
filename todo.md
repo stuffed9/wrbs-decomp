@@ -10,8 +10,9 @@ Which functions are nonmatching and why belongs in the `TODO` above each functio
   Only the names in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
 - **The code before soundstack.c is three files**, split by their `.bss` pool bases: wrSound.c, wrSongBank.c and wrSndArchive.c; the names are guesses.
 - **`log10f.c`** (`log10f`, `tanf`) has no reference; its name is a guess.
-- **The old wrAnimData.c range is eight TUs**: every name but wrAnimData.c is a guess.
-  The functions with no `.sdata2` at the edges were placed by meaning: BuildUnusedAnimPoseStub with the other pose builders in wrAnimData.c, SetRiderJointModesForAnimFrame next to the anchor.
+- **The old wrAnimData.c range is nine TUs**: every name but wrAnimData.c is a guess.
+  BuildUnusedAnimPoseStub, with no `.sdata2`, was placed with the other pose builders in wrAnimData.c by meaning.
+  SetRiderJointModesForAnimFrame is a TU of its own (wrRiderJointModes.c), from the padding before its jump tables in `.data`; it could also be the start of wrRiderPose.c, which calls it, but it uses nothing of that TU's data, and its generated-looking source fits a file of its own (soft evidence).
 - **wrEffects.c / wrRainDroplets.c**: both file names are guesses.
 - **Small data not split yet**: some TUs still have their `.sdata`/`.sbss` globals `extern` (wave.c, wrMain.c, wrjetski.c, wrReplay.c, wrAnimal.c's `AnimalTypes`, `ScenePointer`, `ObjectPointer`); see splits.txt for which sections each TU has.
 
@@ -40,8 +41,6 @@ Which functions are nonmatching and why belongs in the `TODO` above each functio
   `lbl_80631E80`'s `u8[0x1E]` is a guess, and code outside the TU uses it too.
   Some `.rodata` objects in `tools/gen_mainmenu_data.py` are still "layout unknown": split them in the generator's list (and in symbols.txt) as the functions that read them are understood.
   `WeatherDebugNames` and `StrippedPrintWeatherName` are fabricated, for a debug function that the linker stripped.
-- **wrAnimData.c** (every function matches, 2026-12-17): it doesn't link yet, because the original's `.data` has 4 zero bytes that nothing references (0x802BD014) between the OSPanic string and the first jump table, and ours has none.
-  Find what object they are (a 4-byte static, an alignment) before switching the unit to Matching.
 - **wrAnimal.c**: `AnimalDefinition.collisionShapes` is a union whose first member is `obbs`, so the prism definitions need a `(WorldOBB*)` cast in the initializer; maybe the original field was a `void*`.
 - **`MTHPMain.c` THP prototypes**: it still declares the `THP*` functions itself, because its `MTHPDecodeDesc` has the same layout as `thp.h`'s fabricated `THPVideoDesc` but a different name.
   One struct should replace both, with the real field names.

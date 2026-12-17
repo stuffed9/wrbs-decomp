@@ -4,7 +4,7 @@ For each data section: the target (split) size, our size, objdiff's match, and t
   ok        100%
   pad N     the only differences are N trailing zero bytes in the target (the split includes alignment padding);
             objdiff can put a gap from the middle at the end, so check that the last symbol really ends early
-            (wrAnimData: the 4 bytes are before its first jump table)
+            (wrAnimData: the 4 bytes before its first jump table were a TU boundary, see linking-a-tu.md)
   diff      other differences
   no-target our .o has the section, the split doesn't
   no-base   the split has it, our .o doesn't

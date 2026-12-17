@@ -15,6 +15,7 @@
 #include <wr/wrRiderSkeleton.h>
 #include <wr/wrRider.h>
 #include <wr/wrRiderAnim.h>
+#include <wr/wrRiderJointModes.h>
 #include <wr/wrRiderPose.h>
 #include <wr/wrRiderStuntPose.h>
 
