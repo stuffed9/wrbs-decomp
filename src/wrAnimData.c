@@ -338,21 +338,11 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // Once shared, the copies are dead, and a local whose every read the IR removes keeps its frame slot: three locals
 // of their own (cx, cy, cz) make the frame 8 bytes too large, so the copies are in variables used elsewhere too.
 // The code can't tell which (d, m, s and v give the same); v holds this function's other vectors.
-// TODO: registers only, 13 wrong lines with symbols masked, all in the upper arm offsets.
-// In the y and z statements the original numbers the shoulder target's load below the handlebar's dir load, both
-// as expression temps made after the 5.0f constant's: the colouring then gives dir f0, the target f1 and the
-// constant f2. Only one expression per axis numbers them so, and the offset is read again after stores that kill
-// the dir load, so it is assigned inside that expression: `pos.x = target.x + (sx = 5.0f * dir.x)` matches (0 with
-// symbols masked), rejected by the user (2026-12-16) as a local assigned inside a store.
-// An earlier read of the target doesn't replace it: as a CSE temp (shared with a print of the target), a local
-// kept by a print or an inline's parameter, it is numbered below every expression temp, and the constant then
-// takes f1. A print of target.x alone before the offsets fixes x (9); a print per axis, or copies in v with one
-// print of the three: 11; one print of the three targets: 13, the stores kill y and z.
-// Waits on a plain spelling that reads the target before the dir in one expression, or on the nested one.
-// The ledger has every try; scored again without PAD_STACK (2026-12-17), since a variant that adds a dead local
-// grows the frame: nothing new.
+// The upper arm offsets are assigned inside the shoulder stores (`pos.x = target.x + (sx = 5.0f * dir.x)`),
+// accepted by the user (2026-12-17, rejected 2026-12-16): the original reads the target before the dir in one
+// expression per axis, which no other spelling gives (the ledger, now deleted, had every try).
 // PAD_STACK(4): a local that the IR propagates away keeps its slot and fills the frame the same (`k = 5.0f;` for
-// the offsets, 13 without the pad), so the pad may be one such local; nothing says which.
+// the offsets, without the pad, compiled the same), so the pad may be one such local; nothing says which.
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     Vec toHip;
     AnimData* anim;
@@ -459,12 +449,9 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
         jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y = vy;
         jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z = vz;
     }
-    sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x;
-    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + sx;
-    sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y;
-    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + sy;
-    sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z;
-    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + sz;
+    slot->bones[BONE_LEFT_UPPER_ARM].pos.x = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.x + (sx = 5.0f * slot->bones[BONE_HANDLEBAR].dir.x);
+    slot->bones[BONE_LEFT_UPPER_ARM].pos.y = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.y + (sy = 5.0f * slot->bones[BONE_HANDLEBAR].dir.y);
+    slot->bones[BONE_LEFT_UPPER_ARM].pos.z = jetSki->riderJoints[JOINT_LEFT_SHOULDER].targetPos.z + (sz = 5.0f * slot->bones[BONE_HANDLEBAR].dir.z);
     slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.x - sx;
     slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.y - sy;
     slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = jetSki->riderJoints[JOINT_RIGHT_SHOULDER].targetPos.z - sz;
