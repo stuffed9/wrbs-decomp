@@ -408,7 +408,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRP01"), "MSL_C.PPCEABI.bare.H/printf.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/rand.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/string.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01"), "MSL_C.PPCEABI.bare.H/uart_console_io.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/uart_console_io.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/wchar_io.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/float.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/e_asin.c"),

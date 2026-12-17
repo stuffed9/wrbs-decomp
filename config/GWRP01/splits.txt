@@ -1164,7 +1164,7 @@ MSL_C.PPCEABI.bare.H/string.c:
 
 MSL_C.PPCEABI.bare.H/uart_console_io.c:
 	.text       start:0x8014EF80 end:0x8014F100
-	.sbss       start:0x806951F0 end:0x8069520D
+	.sbss       start:0x806951F0 end:0x806951F4
 
 MSL_C.PPCEABI.bare.H/wchar_io.c:
 	.text       start:0x8014F100 end:0x8014F180
