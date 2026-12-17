@@ -590,7 +590,114 @@ VARIANTS = {'inline_helper': [('void SetMaterialTevStages(s32 idx, s32 time) {\n
  'env|nl after nl': [('#include <wr/wrWeather.h>\n', '#include <wr/wrWeather.h>\n#include <wr/debugprint.h>\n'),
                      ('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
                       '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
-                      '    DEBUG_PRINT("tev key %x layers %d\\n", key, env | numLayers);\n')]}
+                      '    DEBUG_PRINT("tev key %x layers %d\\n", key, env | numLayers);\n')],
+ 'print tex gens, GX_MAX_TEXCOORD - nl': [('    numLayers = '
+                                           'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                           '    numLayers = '
+                                           'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                           '    DEBUG_PRINT("material %d: %d tex gens, %d tex coords left\\n", idx, '
+                                           'numLayers + env, GX_MAX_TEXCOORD - numLayers);\n')],
+ 'print nl + env, 8 - nl': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                             '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                             '    DEBUG_PRINT("%d %d\\n", numLayers + env, 8 - numLayers);\n')],
+ 'print nl + env, 4 - nl': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                             '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                             '    DEBUG_PRINT("%d %d\\n", numLayers + env, 4 - numLayers);\n')],
+ 'print nl + 1, 8 - nl': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                           '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                           '    DEBUG_PRINT("%d %d\\n", numLayers + 1, 8 - numLayers);\n')],
+ 'print nl - 1, 8 - nl': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                           '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                           '    DEBUG_PRINT("%d %d\\n", numLayers - 1, 8 - numLayers);\n')],
+ 'print (int)nl, 8 - nl': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                            '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                            '    DEBUG_PRINT("%d %d\\n", (int)numLayers, 8 - numLayers);\n')],
+ 'print nl, 8 - nl': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                       '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                       '    DEBUG_PRINT("%d %d\\n", numLayers, 8 - numLayers);\n')],
+ 'print 8 - nl': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                   '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                   '    DEBUG_PRINT("%d\\n", 8 - numLayers);\n')],
+ 'print nl + env, 8 - nl - env': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                   '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                   '    DEBUG_PRINT("%d %d\\n", numLayers + env, 8 - numLayers - env);\n')],
+ 'print nl + env, 8 - (nl + env)': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                     '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                     '    DEBUG_PRINT("%d %d\\n", numLayers + env, 8 - (numLayers + env));\n')],
+ 'print nl + env, nl - env': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                               '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                               '    DEBUG_PRINT("%d %d\\n", numLayers + env, numLayers - env);\n')],
+ 'print nl - 1, nl - env': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                             '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                             '    DEBUG_PRINT("%d %d\\n", numLayers - 1, numLayers - env);\n')],
+ 'print nl + 1, nl >> 1': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                            '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                            '    DEBUG_PRINT("%d %d\\n", numLayers + 1, numLayers >> 1);\n')],
+ 'print env | nl, nl + 1': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                             '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                             '    DEBUG_PRINT("%d %d\\n", env | numLayers, numLayers + 1);\n')],
+ 'print nl, nl + env': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                         '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                         '    DEBUG_PRINT("%d %d\\n", numLayers, numLayers + env);\n')],
+ 'print nl + env, nl + 1': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                             '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                             '    DEBUG_PRINT("%d %d\\n", numLayers + env, numLayers + 1);\n')],
+ 'print base, extra': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                        '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                        '    DEBUG_PRINT("%d %d\\n", key & 7, numLayers - (key & 7));\n')],
+ 'print base, extra, 8 - nl': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                '    DEBUG_PRINT("%d %d %d\\n", key & 7, numLayers - (key & 7), 8 - numLayers);\n')],
+ 'print key >> 20 after nl': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                               '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                               '    DEBUG_PRINT("%x\\n", key >> 20);\n')],
+ 'print key & 0xFF, key >> 20 after nl': [('    numLayers = '
+                                           'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                           '    numLayers = '
+                                           'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                           '    DEBUG_PRINT("%x %x\\n", key & 0xFF, key >> 20);\n')],
+ 'empty if env after nl': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                            '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                            '    if (env) {\n'
+                            '    }\n')],
+ 'empty if nl > 8 after nl': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                               '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                               '    if (numLayers > 8) {\n'
+                               '    }\n')],
+ 'empty if env && nl > 4 after nl': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                      '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                      '    if (env && numLayers > 4) {\n'
+                                      '    }\n')],
+ 'dead store ntg = nl + env': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                '    numTexGens = numLayers + env;\n')],
+ 'dead stores ns = nl + 1, ntg = nl + env': [('    numLayers = '
+                                              'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                              '    numLayers = '
+                                              'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                              '    numStages = numLayers + 1;\n'
+                                              '    numTexGens = numLayers + env;\n')],
+ 'chain ns = ntg = nl + env': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                '    numStages = numTexGens = numLayers + env;\n')],
+ 'chain ns = ntg = nl': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                          '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                          '    numStages = numTexGens = numLayers;\n')],
+ 'chain ns = ntg = nl + env, stage = nl': [('    numLayers = '
+                                            'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                            '    numLayers = '
+                                            'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
+                                            '    numStages = numTexGens = numLayers + env;\n'
+                                            '    stage = numLayers;\n')],
+ 'chain ntg = nl = layers': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                              '    numTexGens = numLayers = '
+                              'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n')],
+ 'chain ns = ntg = nl = layers': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                   '    numStages = numTexGens = numLayers = '
+                                   'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n')],
+ 'chain ntg = (nl = layers) + env': [('    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
+                                      '    numTexGens = (numLayers = '
+                                      'MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header)) + env;\n')]}
 
 TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
  'inline_helper_u32': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -711,4 +818,66 @@ TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded fro
  'split ptr nopad': "2026-12-17: 8/3 against the source's 2/0",
  'envptr': "2026-12-17: 2/0 against the source's 2/0",
  'nl+env after nl': "2026-12-17: 4/1 against the source's 2/0; fakematch",
- 'env|nl after nl': "2026-12-17: 2/1 against the source's 2/0; fakematch"}
+ 'env|nl after nl': "2026-12-17: 2/1 against the source's 2/0; fakematch",
+ 'print tex gens, GX_MAX_TEXCOORD - nl': "2026-12-17: 0/0 against the source's 2/0; dead prints of numLayers and env "
+                                         'after numLayers; fakematch',
+ 'print nl + env, 8 - nl': "2026-12-17: 0/0 against the source's 2/0; dead prints of numLayers and env after "
+                           'numLayers; fakematch',
+ 'print nl + env, 4 - nl': "2026-12-17: 0/0 against the source's 2/0; dead prints of numLayers and env after "
+                           'numLayers; fakematch',
+ 'print nl + 1, 8 - nl': "2026-12-17: 0/0 against the source's 2/0; dead prints of numLayers and env after numLayers; "
+                         'fakematch',
+ 'print nl - 1, 8 - nl': "2026-12-17: 0/0 against the source's 2/0; dead prints of numLayers and env after numLayers; "
+                         'fakematch',
+ 'print (int)nl, 8 - nl': "2026-12-17: 0/0 against the source's 2/0; dead prints of numLayers and env after numLayers; "
+                          'fakematch',
+ 'print nl, 8 - nl': "2026-12-17: 2/1 against the source's 2/0; dead prints of numLayers and env after numLayers; "
+                     'fakematch',
+ 'print 8 - nl': "2026-12-17: 2/1 against the source's 2/0; dead prints of numLayers and env after numLayers; "
+                 'fakematch',
+ 'print nl + env, 8 - nl - env': "2026-12-17: 14/4 against the source's 2/0; dead prints of numLayers and env after "
+                                 'numLayers; fakematch',
+ 'print nl + env, 8 - (nl + env)': "2026-12-17: 14/4 against the source's 2/0; dead prints of numLayers and env after "
+                                   'numLayers; fakematch',
+ 'print nl + env, nl - env': "2026-12-17: 0/0 against the source's 2/0; dead prints of numLayers and env after "
+                             'numLayers; fakematch',
+ 'print nl - 1, nl - env': "2026-12-17: 0/0 against the source's 2/0; dead prints of numLayers and env after "
+                           'numLayers; fakematch',
+ 'print nl + 1, nl >> 1': "2026-12-17: 0/0 against the source's 2/0; dead prints of numLayers and env after numLayers; "
+                          'fakematch',
+ 'print env | nl, nl + 1': "2026-12-17: 0/0 against the source's 2/0; dead prints of numLayers and env after "
+                           'numLayers; fakematch',
+ 'print nl, nl + env': "2026-12-17: 4/1 against the source's 2/0; dead prints of numLayers and env after numLayers; "
+                       'fakematch',
+ 'print nl + env, nl + 1': "2026-12-17: 2/0 against the source's 2/0; dead prints of numLayers and env after "
+                           'numLayers; fakematch',
+ 'print base, extra': "2026-12-17: 88/7 against the source's 2/0; dead prints of numLayers and env after numLayers; "
+                      'fakematch',
+ 'print base, extra, 8 - nl': "2026-12-17: 85/6 against the source's 2/0; dead prints of numLayers and env after "
+                              'numLayers; fakematch',
+ 'print key >> 20 after nl': "2026-12-17: 2/0 against the source's 2/0; dead prints of numLayers and env after "
+                             'numLayers; fakematch',
+ 'print key & 0xFF, key >> 20 after nl': "2026-12-17: 2/0 against the source's 2/0; dead prints of numLayers and env "
+                                         'after numLayers; fakematch',
+ 'empty if env after nl': "2026-12-17: 2/0 against the source's 2/0; empty ifs, dead stores and chained assignments "
+                          'after numLayers',
+ 'empty if nl > 8 after nl': "2026-12-17: 2/0 against the source's 2/0; empty ifs, dead stores and chained assignments "
+                             'after numLayers',
+ 'empty if env && nl > 4 after nl': "2026-12-17: 2/0 against the source's 2/0; empty ifs, dead stores and chained "
+                                    'assignments after numLayers',
+ 'dead store ntg = nl + env': "2026-12-17: 2/0 against the source's 2/0; empty ifs, dead stores and chained "
+                              'assignments after numLayers',
+ 'dead stores ns = nl + 1, ntg = nl + env': "2026-12-17: 2/0 against the source's 2/0; empty ifs, dead stores and "
+                                            'chained assignments after numLayers',
+ 'chain ns = ntg = nl + env': "2026-12-17: 4/1 against the source's 2/0; empty ifs, dead stores and chained "
+                              'assignments after numLayers',
+ 'chain ns = ntg = nl': "2026-12-17: 4/1 against the source's 2/0; empty ifs, dead stores and chained assignments "
+                        'after numLayers',
+ 'chain ns = ntg = nl + env, stage = nl': "2026-12-17: 2/0 against the source's 2/0; empty ifs, dead stores and "
+                                          'chained assignments after numLayers',
+ 'chain ntg = nl = layers': "2026-12-17: 2/0 against the source's 2/0; empty ifs, dead stores and chained assignments "
+                            'after numLayers',
+ 'chain ns = ntg = nl = layers': "2026-12-17: 2/0 against the source's 2/0; empty ifs, dead stores and chained "
+                                 'assignments after numLayers',
+ 'chain ntg = (nl = layers) + env': "2026-12-17: 2/0 against the source's 2/0; empty ifs, dead stores and chained "
+                                    'assignments after numLayers'}

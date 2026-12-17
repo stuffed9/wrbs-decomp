@@ -149,5 +149,5 @@ From `Scheduler.c`, `MachineSimulation603.c` and `PCodeInfo.c` in refs/mwcc, che
 
 Each function's `TODO` lists what was tried.
 
-- SetMaterialTevStages: the original's graph needs the `env` chain one longer, without giving the `subfe` a dependent that is ready before the test's `cmpwi`; a node after the `subfe` (a dead `(u8)env` measured; a copy that coalesces would make the same graph) gives the bit its register but makes the `subfe` win over the `cmpwi` by its count of dependents, and the `lhz` after it then loses `r0`.
-  So the lost node must also wait on something issued after the `cmpwi` (two inputs, which a copy or a cast doesn't have), or the original instead had a cr0 writer before the test's `cmpwi`, which leaves the test with no dependent to make ready at the pick.
+- SetMaterialTevStages: the original's block had a node after the `subfe` of `env` that also waits on numLayers' `extrwi`, issued after the test's `cmpwi`, and deleted after colouring; it gives the `neg` of `env` the height to be issued before the test's `rlwinm`.
+  A dead `8 - numLayers` (through XER) or `numLayers - env` in a print makes it and matches, but no print of such values reads naturally (see the carry writer note in [dead-values.md](dead-values.md)); a node on `env` alone (a dead `(u8)env`, a copy) makes the `subfe` win over the `cmpwi` by its count of dependents, and the `lhz` after it then loses `r0`.

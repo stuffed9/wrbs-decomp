@@ -491,66 +491,17 @@ void SetMaterialRenderState(s32 idx) {
     }
 }
 
-// TODO: registers: the `env` bit gets r4 where the original has r0; the final order is the original's.
-// Cause, from mwcc_whatif (reversing this one pick matches): in the scheduling before colouring, at the cycle where
-// both are ready, ours issues the `rlwinm` of the `key & 0x80` test (height 4: it feeds the `cmpwi` with latency
-// 3) before the `neg` of `env` (height 3: `neg`, `subic`, `subfe`), so the test's value is live beside the bit and
-// can't share r0. The original's graph needs the `env` chain one longer or the test one shorter.
-// An inline `BOOL` helper for `env` fills PAD_STACK(8)'s frame exactly but leaves the register (copy propagated).
-// Tried: the three statements before the test in other orders, `env` and `key` of other types, `env` from
-// CurTevKey, `numLayers` from `mat`, rewrite_search (nothing), `env` as a ternary or `!!` (much worse), `0x100000U`,
-// `key = key & 0xFF`, and the test on `(u8)key`.
-// The scheduler prefers the test because its path to the block's end is longer than the `env` chain
-// (`neg`, `subic`, `subfe`); the original's graph has the `env` chain at least as high.
-// Also tried: `env` as s16/u16/s8/char, casts and no-op probes on `env` and the test, `(u32)(...) > 0`, a separate
-// `mode = key & 0xFF`, the test on CurTevKey, an inline helper for the test; `static inline BOOL HasEnvMap(s32 key)`
-// without PAD_STACK gives the same code and frame as now (a candidate for the frame's 8 bytes, not kept).
-// Not a form the peephole folds later either (as InitReplayCameraShotsMaybe_800253d4's rounding was): `(key >> 20
-// & 1) != 0` (extrwi), `(key & (1 << 20)) != 0` (same code), `key = (u8)key`, shift spellings of the bit or of
-// `key &= 0xFF` (13 to 18 lines).
-// Also `0 != (...)` (same), `((key >> 20) & 1) != 0` (2, 1 masked), `(u32)(key & 0x100000) >> 20` (10),
-// `== 0x100000` (18), `env = FALSE; if (...) env = TRUE;` (92). The scheduler (select_ready_coloring_node in
-// refs/mwcc Scheduler.c) compares the latest start cycle first, then how many conflicting nodes are already
-// scheduled, and the height only after that, so a spelling that changes either of the first two also helps.
-// 2026-12-16: asm_equiv proves it equivalent; mwcc_explain --bands finds no renumbering (best 1 of 1 wrong, no link
-// set of up to 3 values), so the graph differs, as above. The pick rule leaves one shape: one cycle more on the
-// `env` chain, so that the `neg` ties with the test at cycle 2 and wins by source order, while the `subfe` gets no
-// dependent that is ready before the test's `cmpwi`. A dead `DEBUG_PRINT("env %d\n", (u8)env);` after numLayers
-// (a `clrlwi` that the first scheduling sees and the colouring deletes) gives the bit r0, but the `subfe` then wins
-// cycle 5 over the `cmpwi` by its count of dependents and the `lhz` of numLayers loses r0 (still 2 lines; matches with
-// that one pick reversed). A copy into `env` that coalesces would make the same graph. Not kept: a fakematch.
-// Also tried: print_probe and --arith, alone and on top of that print (nothing); dead casts and compares of `env`, of
-// the bit, and of `env` with numLayers (the second input late enough) at each place; one `bit` local for both
-// masks; `env = key & 0x100000; env = env != 0;` (91, registers).
-// 2026-12-16: the ledger's prints were scored with wr/debugprint.h (each entry adds it), so their counts stand.
-// 2026-12-17: the ledger replayed in pairs on today's source: no entry or pair goes below 2.
-// 2026-12-17: with this block's instructions no source order or type can make the pick: at cycle 2 neither node is
-// urgent, each makes one dependent ready (`subic`, `cmpwi`), and the test is higher (4 against 3). Moving the
-// CurTevKey store too (5 orders, all 2 or worse), a mask into a new local (the mask then issues at cycle 0, same
-// loss) and helpers for the key, the material or numLayers (by `idx`, by pointer) don't change it. The original had
-// a node that the final code lost: after the `subfe` and also waiting on something issued after cycle 5 (the `lhz`,
-// the `extrwi` or the `cmpwi`), or a cr0 writer before the test's `cmpwi`. Stripped-assert style dead compares of
-// numLayers or env (`(void)(numLayers <= 8)`) were 13 to 105. `static inline BOOL TevKeyHasEnvMap(void)` on
-// CurTevKey without PAD_STACK also keeps code and frame, like `HasEnvMap(key)`.
-// 2026-12-17 (sweep): `env` as a ternary (`? TRUE : FALSE`, `? 1 : 0`) with PAD_STACK(8), (4) or none is 186;
-// `key` as a ternary of the two kinds is 18 (23 without PAD_STACK; PAD_STACK(4) gives the same frame as 8);
-// numLayers set inside the `key & 0x80` branch is 18. Ledger pairs: still 2.
-// 2026-12-17 (fresh rewrite from the asm): came out as this source but for `key = flags; key &= 0xF000FF;` (18).
-// A numLayers helper (`GetMaterialNumLayers(idx)` with a `mat` local, or `(Material*)` with an expression argument)
-// fills PAD_STACK(8)'s 8 bytes, but its return copy stays as `mr r29` (numLayers has later values) and the bit keeps
-// r4 (4 to 5); `mat = CurScenePtr->materialArray[idx];` again before numLayers: 2; a material-flags helper (here or
-// in SetMaterialRenderState) 16 to 29; the code from the `key & 0x80` test on as an inline taking key, numLayers
-// and env: 117 or worse. A copy into `env` can only vanish at colouring inside the coalesce window, so the lost
-// node is not a copy into this `env` local.
-// 2026-12-17 (inline temps): no `env` helper leaves a copy in the first schedule. The IR moves a single-read result
-// or local into `env` (`return`, a `BOOL` local, the parameter assigned in the body, `*out =` through a pointer all
-// give `subfe` straight into `env`, 2), and `key &= 0xFF` folded into such a helper is 8 to 13. Making `env` a
-// parameter of an inline holding the code from the test on copies only parameters that the body assigns
-// (numLayers), keeps the bit in r4, and its switch cases then copy `numTexGens = numStages` (117; 8 with registers masked).
-// `!!` turns `env` into a temp (91, registers only), still with the test's `rlwinm` first. Without PAD_STACK both
-// `HasEnvMap(key)` and the parameter-assigning one give the original frame (one or two unused 4-byte slots), so
-// PAD_STACK(8) may stand for such a helper; it isn't swapped in, as it changes nothing else.
-// TODO (2026-12-17): print_probe --casts --more-globals (cast reads of globals, 14100 variants): nothing.
+// TODO: registers: the `env` bit gets r4 where the original has r0 (2 lines; asm_equiv proves it equivalent).
+// In the scheduling before colouring ours issues the `rlwinm` of the `key & 0x80` test before the `neg` of `env`, so
+// the two values are live together; the original issued the `neg` first. Its block had one more node at the end,
+// deleted after colouring, that waits on both the `subfe` and numLayers: a carry writer on numLayers (`8 - numLayers`,
+// `numLayers >> 1`, ordered after the `subfe` through XER) or `numLayers - env`, with numLayers read once more in
+// arithmetic, so that the IR doesn't propagate it into a temp.
+// Matches (the whole unit then) with `DEBUG_PRINT("material %d: %d tex gens, %d tex coords left\n", idx,
+// numLayers + env, GX_MAX_TEXCOORD - numLayers);` after numLayers. Not kept, a fakematch: no pair of values that
+// matches reads like a real print (the count left should subtract `env` too, and that spelling is 14 lines).
+// Waits on a natural source for that node; the plain spellings, helpers and prints tried are in the ledger.
+// PAD_STACK(8) may stand for an inline helper: `HasEnvMap(key)` without it gives the same code and frame.
 void SetMaterialTevStages(s32 idx, s32 time) {
     Material* mat;
     s32 key;
