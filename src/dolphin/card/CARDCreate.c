@@ -2,6 +2,7 @@
 #include <dolphin/card.h>
 
 #include "__card.h"
+#include <version.h>
 
 static void CreateCallbackFat(long chan, long result);
 
@@ -21,8 +22,8 @@ static void CreateCallbackFat(long chan, long result) {
 
     dir = __CARDGetDirBlock(card);
     ent = &dir[card->freeNo];
-    memcpy(ent->gameName, __CARDDiskID->gameName, sizeof(ent->gameName));
-    memcpy(ent->company,  __CARDDiskID->company, sizeof(ent->company));
+    memcpy(ent->gameName, __CARD_DISK_ID(card)->gameName, sizeof(ent->gameName));
+    memcpy(ent->company,  __CARD_DISK_ID(card)->company, sizeof(ent->company));
     ent->permission = 4;
     ent->copyTimes = 0;
     ASSERTLINE(0x66, CARDIsValidBlockNo(card, card->startBlock));
@@ -85,8 +86,8 @@ s32 CARDCreateAsync(s32 chan, const char* fileName, u32 size, CARDFileInfo* file
             if (freeNo == (u16)-1) {
                 freeNo = fileNo;
             }
-        } else if (memcmp(ent->gameName, __CARDDiskID->gameName, sizeof(ent->gameName)) == 0 &&
-                             memcmp(ent->company, __CARDDiskID->company, sizeof(ent->company)) == 0 &&
+        } else if (memcmp(ent->gameName, __CARD_DISK_ID(card)->gameName, sizeof(ent->gameName)) == 0 &&
+                             memcmp(ent->company, __CARD_DISK_ID(card)->company, sizeof(ent->company)) == 0 &&
                              __CARDCompareFileName(ent, fileName)) {
             return __CARDPutControlBlock(card, CARD_RESULT_EXIST);
         }

@@ -3,6 +3,7 @@
 #include <dolphin/card.h>
 
 #include "__card.h"
+#include <version.h>
 
 // functions
 static void UpdateIconOffsets(CARDDir *ent, CARDStat *stat);
@@ -88,7 +89,11 @@ s32 CARDGetStatus(s32 chan, s32 fileNo, CARDStat *stat) {
 
     dir = __CARDGetDirBlock(card);
     ent = &dir[fileNo];
+#if VERSION == VERSION_PAL
+    result = __CARDAccess(card, ent);
+#else
     result = __CARDAccess(ent);
+#endif
     if (result == CARD_RESULT_NOPERM)
         result = __CARDIsPublic(ent);
 
@@ -131,7 +136,11 @@ s32 CARDSetStatusAsync(s32 chan, s32 fileNo, CARDStat *stat, CARDCallback callba
 
     dir = __CARDGetDirBlock(card);
     ent = &dir[fileNo];
+#if VERSION == VERSION_PAL
+    result = __CARDAccess(card, ent);
+#else
     result = __CARDAccess(ent);
+#endif
     if (result < 0)
         return __CARDPutControlBlock(card, result);
 
