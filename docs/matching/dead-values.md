@@ -123,6 +123,11 @@ The print kept there is `DEBUG_PRINT("lap %d, %d to go\n", lap + 1, NumLaps - la
 
 ## Finding them
 
+  A dead load through an address that the block's other loads share takes the load/store unit for a cycle (the 603 model issues one access a cycle), so the loads generated after it come a cycle later and the shared address lives across one more of the block's integer instructions.
+  Suspect it when a probe that adds loads or stores to the block gives the original's registers, when the colouring replay wants the address to have one more neighbour, and most of all when the function has an unexplained 4-byte frame slot: the slot can be the local that the dead load was assigned to.
+  To test it, put a cast read of each table that the function reads elsewhere, at the same index, before each statement of the block (`(int)DayTableTotalY[GameKind.difficulty];`): the tables indexed the same way share the address.
+  Seen here: `totalY = DayTableTotalY[GameKind.difficulty]; DEBUG_PRINT("total y %d\n", totalY + 5);` before the three `DayTableFirst*Y[GameKind.difficulty]` loads of the first loop's setup issues them at cycles 8, 9 and 10 instead of 7, 8 and 9, so their address is still live when the hoisted `x + labelX` is issued, and after the spill round it takes `r3` before the reloads of `x` (DrawChampionshipDayWeatherTableFadeIn and FadeOut, 28 masked wrong lines to 0 each, after 25 attempts on statement orders and scheduler picks).
+  The local also fills the 4-byte slot that the two functions and the plain DrawChampionshipDayWeatherTable had as a pad; which table, the local's type and the print's expression are not known (`totalY + 5` and `(int)totalY` match, a plain `totalY` is dropped, and the assignment alone is removed as dead).
 - **Before looking for a dead value, try the file's own idioms for the code that is there: a dead chain that matches can stand in for instructions that a later pass folded away.**
   A dead `mulhw` chain at the top of a block keeps the integer unit busy in the first scheduling the way the `addi`s of a stepped pointer do, and the peephole deletes both after colouring.
   Seen here: InitWallCollisionGrid matched with a print of its data's size in KB, and InitTerrainCollisionGrid with two prints, after a week of searching; any `x / C` of a loaded offset or count at the top matched the wall.

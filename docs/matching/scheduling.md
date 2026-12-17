@@ -151,5 +151,4 @@ Each function's `TODO` lists what was tried.
 
 - SetMaterialTevStages: the original's graph needs the `env` chain one longer, without giving the `subfe` a dependent that is ready before the test's `cmpwi`; a node after the `subfe` (a dead `(u8)env` measured; a copy that coalesces would make the same graph) gives the bit its register but makes the `subfe` win over the `cmpwi` by its count of dependents, and the `lhz` after it then loses `r0`.
   So the lost node must also wait on something issued after the `cmpwi` (two inputs, which a copy or a cast doesn't have), or the original instead had a cr0 writer before the test's `cmpwi`, which leaves the test with no dependent to make ready at the pick.
-- DrawChampionshipDayWeatherTableFadeIn and FadeOut: the address of the three `DayTableFirst*Y` entries needs one more neighbour after the spill round; `mwcc_whatif.py --greedy` gives every register with two first-pass picks reversed, one over the 9-cycle `GameKind` chain of the merged preheader, so the original's first pass had a node or edge that the final code doesn't show.
 - WaveLinearizeTexData: a store's address before its value's load (above).

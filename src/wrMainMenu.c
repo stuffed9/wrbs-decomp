@@ -5077,9 +5077,10 @@ void DrawStuntModeCourseSelectBestRecord(void) {
     DrawTextCenteredX(410, 108, 0xFFE785FF, str);
 }
 
-// TODO: `u8 _[4]` stands for an unused 4-byte local that the original has above `waves`, like the two fade variants.
-// A `u32 color` there, assigned the pulse color and then stored to color1, fills it too (same count, here and in
-// the fade-out), but nothing else points to it.
+// TODO: `totalY` and its print are a guess, and may be a fakematch. The binary shows only a 4-byte local above
+// `waves` that no code uses, here and in the two fade variants, and in those a load of a fourth table at
+// `[GameKind.difficulty]` before the DayTableFirst*Y loads, deleted after the first scheduling (see the fade-in).
+// Here any unused 4-byte local matches.
 // The championship's day table: one row per race with its weather, the points of the races run so far, the
 // selected race's waves and title, the total and the points needed to qualify.
 void DrawChampionshipDayWeatherTable(void) {
@@ -5092,7 +5093,7 @@ void DrawChampionshipDayWeatherTable(void) {
     s16 frameX;
     s32 labelX;
     s32 pointsX;
-    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
+    s32 totalY;
     s16 waves;
     s16 weather;
     char buf[48];
@@ -5104,6 +5105,8 @@ void DrawChampionshipDayWeatherTable(void) {
     iconX = 136;
     frameX = 42;
     labelX = 43;
+    totalY = DayTableTotalY[GameKind.difficulty];
+    DEBUG_PRINT("total y %d\n", totalY + 5);
     weatherY = DayTableFirstWeatherY[GameKind.difficulty];
     frameY = DayTableFirstFrameY[GameKind.difficulty];
     rowY = DayTableFirstRowY[GameKind.difficulty];
@@ -5224,71 +5227,16 @@ void DrawChampionshipDayWeatherTable(void) {
     }
 }
 
-// TODO: 28 lines off, all in the first loop's preheader, the same as the fade-out.
-// It is the colouring after the spill round (11 colours): the address of the three DayTableFirst*Y entries is
-// coloured after the reloads of x, so it gets r4 and they r3, where the original has the reverse; with the original's
-// registers the second scheduling gives the original's order (mwcc_sched).
-// A replay of that colouring gives the original's registers when the address interferes with one more value (x + 43,
-// rowY, or a `lis` of the loop's constants defined while it is live) or the reload for x + 42 with one fewer (x + 136
-// computed after it): a scheduling before colouring that issues the hoisted code earlier, as mwcc_whatif's picks say.
-// `total = 0;` after SetFont gives 16 (the same in the fade-out), but the original sets it at the top.
-// Every order of the setup statements, every single move of a declaration, `iconX + x`, literal offsets at any call,
-// the increments in other orders, a for-init, and other types of total, i, weatherY, labelX, pointsX are no better.
-// `x + iconX` at each call, with iconX as in DrawChampionshipDayWeatherTable, took it from 42 to 28 (hoisted
-// sums); `iconX = x + 136` before the loop for any of the three is worse, as are s16 x, the setup statements in
-// other orders and every rewrite_search candidate.
-// mwcc_whatif --greedy gives every register with two first-pass picks reversed: the lis of ChampionshipRaceCourse
-// before the GameKind chain (on the critical path in ours), and x + 136 before ChampionshipRaceCourse's addi at a
-// tie of generation order; the IR always puts the strength-reduced pointers' starts before the hoisted sums, so
-// the original's first-pass graph differs (a longer critical path elsewhere, or a shorter GameKind chain).
-// The sums set before the loop (all three, s16 or s32), `x + iconX - 18` for x + 118, a while loop, the Y loads
-// before the constants and s32 iconX/frameX with total before the loop are no better (variants ledger).
-// Every first-pass pick that mwcc_whatif --kinds sched --alts finds closer passes over a node of the GameKind chain,
-// the preheader's critical path, never a tie: the original's preheader has the same instructions and data edges, so
-// its first pass had a node or edge that the final code lost (a coalesced copy, a peephole removal).
-// `total = 0;` after SetFont leaves the first pass's order as it is: it only shortens total's live range.
-// `iconX = 118;` before the second loop with `x + iconX`, as in DrawChampionshipDayWeatherTable, compiles the same;
-// its `frameX = 42;` there too breaks the x + frameX CSE (157). x set by a ternary, a default, or the test inverted,
-// and each constant set before SetFont or before the if, are no better.
-// Shared code as a static inline with parameters (melee's copies that coalesce) is worse in every shape tried: the
-// past-row sprites (91), the future-row branch (42), the points with buf passed in (96), the slide x (50), and the
-// whole first loop (167, frame); the last gives the first 11 preheader lines only by moving total's definition into
-// the preheader as a parameter copy, as `total = 0;` there does.
-// 2026-12-17: every pair of the ledger's 144 entries that change the code, on today's source, finds nothing below
-// 16, and every 16 or 17 moves total's `li` from the top (`total = 0;` after SetFont or before the loop).
-// 2026-12-17, the rule: the first pass issues the address of the GameKind.difficulty load (the r14 addi) at cycle 2
-// because the GameKind chain (lis, addi, addi, lha, slwi, add, lha: 9 cycles) is the block's longest, and an urgent
-// node is never passed over; the original's picks before it need that chain to have slack. A diagnostic chain longer
-// than it in the preheader (`MenuFadeAlpha = (s32)(CharToCourseTransitionVal * 3.0f / 7.0f);` before the loop) gives
-// the original's registers for the address, the reloads of x and ChampionshipRaceCourse (35 masked: the added code,
-// the order around it and two lis constants swapped), here and in the fade-out. The original's block has the same
-// instructions as ours, so a chain longer than 9 must come from nodes deleted after the first pass, or the lha did
-// not read through the r14 addi there.
-// 2026-12-17, how long: `(s32)(CharToCourseTransitionVal * 3.0f)` (no fdivs, a chain of 14 against the GameKind
-// chain's 11 under the probe's store) does it too; `(s32)CharToCourseTransitionVal` and integer chains on
-// MenuFadeInOutVar don't, since their store waits on the table loads and only lengthens the GameKind chain. So the
-// original's preheader had an independent chain about 3 cycles longer than the GameKind one, which the final code
-// doesn't show: none of the hoisted values (x sums, their xoris, the lis constants, the strength-reduced starts and
-// their copies) is longer than 3 here.
-// 2026-12-17, correction: the probe doesn't work through that slack. With it the r14 addi is still issued at cycle 2
-// (mwcc_explain's first-pass schedule); its lfs, stfd, lwz and stw take the load/store unit, which issues one
-// access a cycle, and outrank the DayTableFirst*Y loads, so these go at cycles 8, 12 and 14 instead of 7, 8 and 9.
-// The table address then stays live across the x sums, which is the colouring above. In ours no other access can
-// delay them: the preheader's only other loads are the lfd and lfs constants (height 2, issued at cycles 0 and 1),
-// and the passes after the first scheduling delete only copies, folded li and addi, and redundant stores, so the
-// original's block had the same accesses. mwcc_whatif's two picks (lis ChampionshipRaceCourse at cycle 2, x + 136
-// before its addi) give 6 masked lines, but the first can't happen in this graph: even with slack the r14 addi
-// wins it on height (7 against 3) with one dependent each. Also tried: the x sums issued before the
-// strength-reduced starts at their ties (32 to 35), and a GameKind chain one node longer (`(s8)` index, 31, the same
-// colouring).
-// Ruled out: print_probe --arith (4050 dead divisions and shifts), dead `/ 2` reads between the Y loads, a
-// `GameKindInfo* kind` or `s16* difficulty` pointer, `course`, `rank` and `points` locals in the points code, x as
-// a memory-resident local (a one-element array, 40).
-// `step` gives the original's unused slot above x, as in the weather fade-ins (DrawStuntModeCourseSelectWeatherFadeIn).
-// 2026-12-17: a fresh rewrite from the asm alone gives the same shape, with the x sums set before the loops (48 masked
-// with an 8-byte pad, 58 without its declaration order); x as a one-element array, whose three loads are then in the
-// first pass, keeps our preheader registers (40, the slot moves); a 2D-table cast of the three Y loads compiles the same.
-// TODO (2026-12-17): print_probe --casts --more-globals (cast reads of globals, 48758 variants, window 4): nothing.
+// TODO: `totalY` and its print are a guess, and may be a fakematch (matched 2026-12-17, 28 to 0).
+// What the binary shows: the first loop's preheader is coloured as if a fourth load through the address of the
+// DayTableFirst*Y entries were generated before them and deleted as dead after the first scheduling (it takes
+// the load/store unit for a cycle, so the address stays live across `x + labelX`), and a 4-byte local above
+// `waves` that no code uses, as in DrawChampionshipDayWeatherTable and the fade-out.
+// What it doesn't show: which table (DayTableFirstSelectedWeatherY, DayTableTotalY and DayTableTotalLabelY all
+// match), the local's type (s16 or s32) and the print's expression (`totalY + 5` and `(int)totalY` match, a
+// plain `totalY` doesn't; so does a print of `DayTableTotalY[GameKind.difficulty] + 5` with no local, which
+// leaves the slot unexplained). The assignment alone is removed as dead and changes nothing.
+// `total = 0;` is at the top in the original, not after SetFont.
 // DrawChampionshipDayWeatherTable while the course select fades in: the left column slides in and the
 // points fade in.
 void DrawChampionshipDayWeatherTableFadeIn(void) {
@@ -5302,7 +5250,7 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
     s32 labelX;
     s32 pointsX;
     s32 x;
-    s32 step;
+    s32 totalY;
     s16 waves;
     s16 weather;
     char buf[48];
@@ -5310,8 +5258,7 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
 
     total = 0;
     if (CharToCourseTransitionVal < 80.0f) {
-        step = (s32)CharToCourseTransitionVal;
-        x = WeatherIconSlideX[step - 70];
+        x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
     } else {
         x = 0;
     }
@@ -5320,6 +5267,8 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
     frameX = 42;
     labelX = 43;
     pointsX = 159;
+    totalY = DayTableTotalY[GameKind.difficulty];
+    DEBUG_PRINT("total y %d\n", totalY + 5);
     weatherY = DayTableFirstWeatherY[GameKind.difficulty];
     frameY = DayTableFirstFrameY[GameKind.difficulty];
     rowY = DayTableFirstRowY[GameKind.difficulty];
@@ -5448,18 +5397,10 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
     }
 }
 
-// TODO: 28 lines off, the same preheader colouring as DrawChampionshipDayWeatherTableFadeIn (see its TODO); the
-// same first-pass pick takes it to 9 masked, and `total = 0;` after SetFont (16) and `iconX = 118;` (no change) do
-// the same here.
-// 2026-12-17: its ledger replayed in pairs on today's source finds nothing but that `total = 0;` (16).
-// The same cause as the fade-in: its diagnostic chain before the loop gives the preheader's registers here too, and
-// in the same way (it delays the second and third DayTableFirst*Y loads to cycles 12 and 14 on the load/store unit;
-// see the fade-in's TODO).
-// `u8 _[4]` stands for the unused 4-byte local above `waves`, as in DrawChampionshipDayWeatherTable.
+// TODO: `totalY` and its print are a guess, and may be a fakematch: the same as in
+// DrawChampionshipDayWeatherTableFadeIn (see its TODO; matched 2026-12-17, 28 to 0).
 // `step = t; if (10 - step < 0)` matches too (t's slot, the two conversions), but DrawWeatherSelectorFadeOut,
 // with the same slide code, has no slot for t.
-// 2026-12-17: the fade-in's fresh rewrite from the asm came back to the same shape (see its TODO).
-// TODO (2026-12-17): print_probe --casts (cast reads of globals, window 4; --more-globals not run, the fade-in's 48758 found nothing): nothing.
 // DrawChampionshipDayWeatherTable while the course select fades out: the left column slides out and the
 // points fade out.
 void DrawChampionshipDayWeatherTableFadeOut(void) {
@@ -5474,7 +5415,7 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
     s32 labelX;
     s32 pointsX;
     s32 x;
-    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
+    s32 totalY;
     s16 waves;
     s16 weather;
     char buf[48];
@@ -5498,6 +5439,8 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
     frameX = 42;
     labelX = 43;
     pointsX = 159;
+    totalY = DayTableTotalY[GameKind.difficulty];
+    DEBUG_PRINT("total y %d\n", totalY + 5);
     weatherY = DayTableFirstWeatherY[GameKind.difficulty];
     frameY = DayTableFirstFrameY[GameKind.difficulty];
     rowY = DayTableFirstRowY[GameKind.difficulty];
