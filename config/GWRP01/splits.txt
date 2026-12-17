@@ -882,8 +882,12 @@ dolphin/gx/GXDisplayList.c:
 	.sbss       start:0x80694EF0 end:0x80694EF8
 
 dolphin/gx/GXTransform.c:
-	.text       start:0x8012967C end:0x8012A870
+	.text       start:0x8012967C end:0x80129FC8
 	.sdata2     start:0x806972C0 end:0x806972E0
+
+dolphin/gx/GXPerf.c:
+	.text       start:0x80129FC8 end:0x8012A870
+	.data       start:0x80344340 end:0x80344430
 
 dolphin/texPalette/texPalette.c:
 	.text       start:0x8012A870 end:0x8012A9B0

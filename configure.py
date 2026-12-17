@@ -720,7 +720,8 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/gx/GXPixel.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/gx/GXStubs.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/gx/GXDisplayList.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/gx/GXTransform.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/gx/GXTransform.c"),
+            Object(MatchingFor("GWRP01"), "dolphin/gx/GXPerf.c"),  # only in PAL's later SDK
         ],
     ),
     DolphinLib(
