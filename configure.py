@@ -487,7 +487,7 @@ config.libs = [
     GameLib(
         "game",
         [
-            Object(Matching, "wrMain.c"),
+            Object(MatchingFor("GWRE01", "GWRP01"), "wrMain.c"),
             Object(Matching, "waveBG.c"),
             Object(MatchingFor("GWRE01", "GWRP01"), "wrSound.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "wrSongBank.c"),

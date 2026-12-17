@@ -16,7 +16,7 @@ void RunGameState(void);
 void RenderEmptyFrame(void);
 void BootInit(void);
 void WaveRaceHWInit(void);
-void SystemAndGraphicsInit(s32 unused);
+void SystemAndGraphicsInit(s32 tvMode);
 void BeginFrameGX(void);
 void EndFrameAndPresent(void);
 void LoadFileCallback(s32 result, DVDFileInfo* fileInfo);
