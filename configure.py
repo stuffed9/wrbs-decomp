@@ -531,7 +531,7 @@ config.libs = [
             Object(Matching, "waveDraw.c"),
             Object(Equivalent, "wrReplay.c"),
             Object(Matching, "wrRainDroplets.c"),
-            Object(Equivalent, "wrEffects.c"),
+            Object(Matching, "wrEffects.c"),
             Object(Matching, "soundstack.c"),
             Object(Matching, "wrRaceSfx.c"),
             Object(Matching, "wrAmbientSfx.c"),
