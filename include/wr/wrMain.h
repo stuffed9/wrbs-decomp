@@ -47,7 +47,7 @@ extern AramFile TextureBinAramFiles[8];
 extern Mtx44 ScreenOrthoProjMtx; // orthographic projection for the HUD
 extern Mtx CurViewMtx;
 extern FileContents courseEnvFileContents[12];
-extern u16 RiderDrawnDrawSyncToken[4]; // one per player window
+extern u16 RiderDrawnDrawSyncTokens[4]; // one per player window
 extern u32 AramAllocCursor;
 extern s32 ClearEFBOnCopy; // 1: clear the EFB when copying it out
 extern s16 NumHumanPlayers;

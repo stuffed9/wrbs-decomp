@@ -512,7 +512,7 @@ void SkinRiderVertsPlayer0AfterDrawSync(void) {
 
     do {
         token = GXReadDrawSync();
-    } while (token != RiderDrawnDrawSyncToken[0] && token != 0xB000);
+    } while (token != RiderDrawnDrawSyncTokens[0] && token != 0xB000);
     SkinRiderVertsToViewSpace(0);
     DCStoreRangeNoSync(JetSkis[0].riderVertViewPos, JetSkis[0].numRiderVerts * sizeof(Vec));
     DCStoreRangeNoSync(JetSkis[0].riderVertViewNormal, JetSkis[0].numRiderVerts * sizeof(Vec));
@@ -525,7 +525,7 @@ void SkinRiderVertsAllPlayersAfterDrawSync(void) {
         if (NextGameState == 10 || JetSkiLodPerWindow[PlayerWindowToRender][PlayerWindowToRender] % 4 == 0) {
             do {
                 token = GXReadDrawSync();
-            } while (token != RiderDrawnDrawSyncToken[PlayerWindowToRender] && token != 0xB000);
+            } while (token != RiderDrawnDrawSyncTokens[PlayerWindowToRender] && token != 0xB000);
             SkinRiderVertsToViewSpace(PlayerWindowToRender);
             DCStoreRangeNoSync(JetSkis[PlayerWindowToRender].riderVertViewPos,
                                JetSkis[PlayerWindowToRender].numRiderVerts * sizeof(Vec));
@@ -1373,7 +1373,7 @@ void UpdateMenuJetSki(void) {
 
         do {
             token = GXReadDrawSync();
-        } while (token != RiderDrawnDrawSyncToken[0] && token != 0xB000);
+        } while (token != RiderDrawnDrawSyncTokens[0] && token != 0xB000);
     }
     DrawJetSkiScene = JetSkis[0].qvStructs[0].scenePtr;
     DrawJetSkiCurGeom = (GeomStruct*)DrawJetSkiScene->objectPtrArray[0];

@@ -77,7 +77,7 @@ Mtx IdentityMtx = {
 };
 
 // .sdata
-u16 RiderDrawnDrawSyncToken[4] = { 0xB004, 0xB005, 0xB006, 0xB007 }; // one per player window
+u16 RiderDrawnDrawSyncTokens[4] = { 0xB004, 0xB005, 0xB006, 0xB007 }; // one per player window
 u32 LastRetraceCount = 1;
 u32 AramAllocCursor = 0x8A8000;
 s32 ClearEFBOnCopy = 1;
