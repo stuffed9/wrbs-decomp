@@ -8,7 +8,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-12 functions: 3 open, 0 improved, 9 stuck, 0 data-blocked.
+10 functions: 3 open, 0 improved, 7 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -17,8 +17,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | WaveLinearizeTexData | 296 | regs |  | equiv | 0x4B4 | 14 | 2026-12-17 | open |  | original's registers fit our graph, so likely numbering: test whether iteration 0's y (@2407) is a plain local or later web of y in the original; start from --replay degree r42 -11 (74 wrong, i r23) (wt3 2026-12-17) | registers only (296/0): x = pixel % 8; x += tile column * 8 (hard calls: x/y reuse, asymmetric x/y); i coloured fifth (r3) where the original colours it late (r23) |
 | wrReplay | UpdateCameraMode13 | 23 | struct | 1 |  | 0x92C | 17 | 2026-12-17 | stuck |  |  | registers only (23/1): cur's b0/b1 must be an inline's variables (numbered above the IR temps), not Mode13's locals; hand-written cur awaits ruling |
 | wrMain | main | 8 | struct | 4 |  | 0x600 | 17 | 2026-12-17 | stuck |  |  | 8/4: empty-block lead closed (a late-folded branch keeps its code); plain spellings exhausted; only the cast-store fakematch helps |
-| wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 |  | 0xA14 | 12 | 2026-12-17 | stuck | day-table-fades |  | registers only (28/21): preheader colouring; the probe works by delaying the table lha's (load/store unit), which the original's block can't have had; no real source |
-| wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 |  | 0xA3C | 13 | 2026-12-17 | stuck | day-table-fades |  | same as FadeIn |
 | binView | SetMaterialTevStages | 2 | regs |  | equiv | 0xE2C | 13 | 2026-12-17 | stuck |  |  | registers only, 2: the IR moves every env helper result or parameter straight into the subfe, so no copy survives into the first schedule; one reversed scheduler pick matches |
 | wrMainMenu | DrawMultiplayerCharSelectPickPanel | 4 | regs |  | equiv | 0x478 | 11 | 2026-12-17 | stuck |  |  | registers only, 4: labelY's load numbered first but issued second; an (x, y) inline gets the numbering but issues y first (7) |
 | wrAnimData | BuildHoldOnPose | 13 | regs |  | equiv | 0x2048 | 17 | 2026-12-17 | stuck |  |  | registers only (13): only one tree per axis (target load, 5.0f, dir) matches, i.e. the rejected nested offset; needs a user ruling, not more search |
