@@ -702,7 +702,7 @@ config.libs = [
         "card",
         [
             Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/card/CARDBios.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/card/CARDUnlock.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/card/CARDUnlock.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/card/CARDRdwr.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/card/CARDBlock.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/card/CARDDir.c"),
