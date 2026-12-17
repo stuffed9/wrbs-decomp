@@ -27,19 +27,20 @@ The SDK dates agree: JP and US have the SDK of Jul 19 2001, the demo Sep 8 2001,
 ## Matching status
 
 `Matching` objects in `configure.py` match `GWRE01`.
-In the other versions every object links dtk's split of that version's DOL, so both builds give back their original DOL.
-When an object matches in another version too, list its versions with `MatchingFor("GWRE01", "GWRP01")`, as TWW does.
+In the other versions, an object links dtk's split of that version's DOL unless it is listed for that version with `MatchingFor("GWRE01", "GWRP01")`, as TWW does.
 
-Before any version-specific work (2026-12-17), the unchanged source matched 83.8% of PAL's code, and 105 of its 267 units are linked from source (`MatchingFor("GWRE01", "GWRP01")`).
-Those are the units that objdiff scores fully matching (code and data) and whose PAL split has the same section sizes as the US split.
-A full objdiff score alone isn't enough: objdiff only scores the functions of the compiled object, so a unit whose PAL version has an extra function still scores 100% (`dsp_task.c` was one).
-In JP, the unchanged source matched 82.5% of the code of the units that compile, and 174 of its 263 units are linked from source (`MatchingFor` with `"GWRJ01"`), by the same test.
-JP's `wrMain.c` doesn't compile yet: its embedded textures (`DiscErrorMsgTexPalette`, `FontTexPalette`) have other sizes there.
-For its objdiff report, compile with `ninja -k 0 all_source` and take `main/wrMain` out of `objdiff.json` before `objdiff-cli report generate`.
+To mark the units that match in a version:
 
-When units are marked for a version, `port_version.py <version> --names` (after a fresh split and a build of the sources) names the symbols that they refer to in other units and that the port left to dtk or misplaced.
+- build the version's objdiff report, and take the units that it scores fully matching (code and data);
+- keep those whose split in that version has the same section sizes as their split in `GWRE01`: objdiff only scores the functions of the compiled object, so a unit with an extra function in that version still scores 100%;
+- add the version to their `MatchingFor`, split again (`ninja build/<version>/config.json`), and run `port_version.py <version> --names`;
+- check that `ninja build/<version>/ok` still passes.
+
+`--names` names the symbols that the linked units refer to in other units and that the port left to dtk or misplaced.
 It pairs each relocation of a linked unit's compiled object with the one at the same offset of the same function in the version's split, so the split's target gets the compiled object's name.
-For PAL it named the newer SDK's moved functions (`PSMTXMultVec`, `PADRead`...), the reordered `__DSP_*_task` pointers and the `__RAS_OSDisableInterrupts` labels.
+
+The objdiff report needs every unit to compile.
+When one doesn't compile for a version, compile the rest with `ninja -k 0 all_source`, take that unit out of `objdiff.json`, and run `objdiff-cli report generate -o build/<version>/report.json`.
 
 ## The configs
 
@@ -56,7 +57,7 @@ The steps were: `port_version.py <version>`, `configure.py --version <version>` 
 `--pads` names dtk's padding-only gap objects (`lbl_<addr>`) and keeps them with `force_active`: nothing references them, so mwld strips them, and in GWRE01 only the compiled units around them keep that padding.
 Gaps that the US source defines by name (`lbl_80691BE0` in wrWeather.c) keep that name in every version.
 
-Each version, linked from its split objects alone, gives its original DOL byte for byte: `ninja build/<version>/ok` passes for both.
+Linked from its split objects alone, each version gives its original DOL byte for byte.
 
 The port runs once.
 After that, edit the other versions' `symbols.txt` like the US one: a rename in `GWRE01` isn't carried over by itself.
