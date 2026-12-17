@@ -171,7 +171,6 @@ Where it agrees with the rules above, both are confirmed; where it differs, `ref
 Unsolved register problems with a mechanism worth knowing; each function's `TODO` has what was tried.
 
 - AddCourseOutBuoys_ByDifficulty: two IR CSE temps of globals coloured after the named locals beside them, first in the original; `--replay` with the two temps moved last gives every register.
-- BuildStandingPose: `track` needs numbering after the later animFrame webs; a diagnostic `s32 track[1]` gets close (152 to 94) but no real array holds it.
 - UpdateJetSkiLodsAndViewMatrices: the frame puts `m` and `t` under the inline slots, but the loop reading `m` needs its counter numbered after the loop's induction values.
 - UpdateRaceLogic: the pool base's degree (above), solved with prints that may be fakematches; two IR CSE temps of its first rank loop are left swapped.
 

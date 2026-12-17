@@ -83,7 +83,6 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     slot->bones[BONE_CHEST].pos.z += moveZ;
     for (i = 0; i < 4; i++) {
         track = trackIds[i];
-        DEBUG_PRINT("track %d\n", (int)track);
         animFrame = &animData->tracks[track]->frames[frame];
         AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &slot->bones[track]);
         slot->bones[track].pos.x += moveX;

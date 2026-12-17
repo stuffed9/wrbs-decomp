@@ -33,16 +33,16 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // BuildCowboyPose and BuildBulletPose holds both (`weight *= sideSlip * lean table`).
 // TODO: weight's two values may be a fakematch: a weight local of its own gives f29 where the original has f30,
 // unless the abdomen's moves are locals declared between it and t; only the numbering supports the reuse.
-// TODO: nonmatching, 20 wrong lines (12 with symbol names masked, 0 with registers masked), GPRs only: the
-// original colours the left arm solve's upperArmLength address first (r25), then track * 36 (r21), the forearmLength
-// address (r21) and track (r20); ours colours track (r21), track * 36 (r20), then the two addresses (r20, r21).
-// `&slot->bones[(s32)track]` in either call of the loop gives track and track * 36 (6 masked lines left), but is a
-// no-op cast, kept out as a fakematch (2026-12-11). No declaration order gives them (`mwcc_explain.py`, all 40320),
-// nor does `rewrite_search.py`; `--bands` asks for the three address and product temps numbered earlier.
-// The print of track makes track's load an IR common subexpression (99 masked lines without it).
+// The loop's bone is id and its track pointer is track, as in BuildHandstandPose; each of the three blends has a
+// frame pointer of its own, as it has BoneFrames of its own.
+// TODO: the three frame pointers and their declaration order (the last blend's first, the reverse of the
+// BoneFrames) are a guess that only the registers support: the original colours id (r20) after the loop's
+// track * 36 and the arm solves' length addresses, then the last blend's frame pointer (r20), the loop's (r19) and
+// the first blend's (r19). One animFrame for all three leaves 12 lines of
+// registers wrong, with or without a track pointer.
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
-    s32 track;
+    s32 id;
     s32 i;
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     s32 numTracks;
@@ -55,6 +55,9 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     BoneFrame trackYawOnly;
     BoneFrame full2;
     BoneFrame yawOnly2;
+    AnimTrack* track;
+    AnimFrame* animFrame2;
+    AnimFrame* trackFrame;
     AnimFrame* animFrame;
     s32 nextFrame;
     u16 eventFrame;
@@ -139,23 +142,22 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     slot->bones[BONE_ABDOMEN].pos.z += moveZ;
     numTracks = 5;
     for (i = 0; i < numTracks; i++) {
-        track = trackIds[i];
-        DEBUG_PRINT("track %d\n", (int)track);
-        if (t <= 1.0f && animData->tracks[track] != NULL) {
-            animFrame = &animData->tracks[track]->frames[frame];
-            JetSkiLocalToWorldForAnimation(jetSki, animFrame, &trackFull);
-            AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &trackYawOnly);
-            AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &slot->bones[track]);
-            LerpBoneFrame(&slot->bones[track], &trackFull, &trackYawOnly, weight);
+        id = trackIds[i];
+        if (t <= 1.0f && (track = animData->tracks[id]) != NULL) {
+            trackFrame = &track->frames[frame];
+            JetSkiLocalToWorldForAnimation(jetSki, trackFrame, &trackFull);
+            AnimFrameLocalToWorldYawOnly(jetSki, trackFrame, &trackYawOnly);
+            AnimFrameLocalToWorldYawOnly(jetSki, trackFrame, &slot->bones[id]);
+            LerpBoneFrame(&slot->bones[id], &trackFull, &trackYawOnly, weight);
         }
-        slot->bones[track].pos.x += moveX;
-        slot->bones[track].pos.y += moveY;
-        slot->bones[track].pos.z += moveZ;
+        slot->bones[id].pos.x += moveX;
+        slot->bones[id].pos.y += moveY;
+        slot->bones[id].pos.z += moveZ;
     }
     if (t <= 1.0f && animData->tracks[BONE_ABDOMEN] != NULL) {
-        animFrame = &animData->tracks[BONE_ABDOMEN]->frames[frame];
-        JetSkiLocalToWorldForAnimation(jetSki, animFrame, &full2);
-        AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &yawOnly2);
+        animFrame2 = &animData->tracks[BONE_ABDOMEN]->frames[frame];
+        JetSkiLocalToWorldForAnimation(jetSki, animFrame2, &full2);
+        AnimFrameLocalToWorldYawOnly(jetSki, animFrame2, &yawOnly2);
         LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full2, &yawOnly2, 0.5f * weight);
     }
 
