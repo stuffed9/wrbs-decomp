@@ -1432,7 +1432,8 @@ def generate_build_ninja(
         n.comment("Generate progress treemap")
         n.rule(
             name="treemap",
-            command="$python tools/treemap.py --report $in -o $out",
+            # Also rewrites the other versions' treemaps, from their last reports.
+            command="$python tools/treemap.py --report $in -o $out --all-versions",
             description="TREEMAP $out",
         )
         n.build(

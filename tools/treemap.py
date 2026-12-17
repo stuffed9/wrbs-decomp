@@ -14,8 +14,16 @@ Colors, for TUs and functions alike:
 Run from wrbs-decomp.
 
   usage: treemap.py [--build] [--category game|sdk|all] [--report REPORT.json] [-o OUT.html]
+                    [--all-versions]
 
---build regenerates build/GWRE01/report.json with ninja first.
+Without --report, it writes build/<version>/treemap.html for every version in config/
+that has a build/<version>/report.json.
+With --report, it writes only that one, plus every other version's with --all-versions
+(ninja runs it that way).
+A version's report is only as new as its last build (configure.py --version <version>, then ninja),
+so each page's title has its version and the date of its report.
+
+--build regenerates the configured version's report.json with ninja first.
 """
 import argparse
 import html
@@ -28,8 +36,8 @@ import json
 import plotly.graph_objects as go
 
 NINJA = "../venv/Scripts/ninja.exe"
-REPORT = Path("build/GWRE01/report.json")
-OUT = Path("build/GWRE01/treemap.html")
+CONFIG = Path("config")
+BUILD = Path("build")
 
 LINKED = "#2e9e44"
 MATCHED = "#a8e6a3"
@@ -262,26 +270,55 @@ h1 {{ font-size: 16px; margin: 0 0 4px 0; }}
     out.write_text(page, encoding="utf-8")
 
 
+def version_reports():
+    """(report, treemap) paths of every configured version that has a report."""
+    versions = sorted(d.name for d in CONFIG.iterdir() if (d / "config.yml").exists())
+    return [(BUILD / v / "report.json", BUILD / v / "treemap.html")
+            for v in versions if (BUILD / v / "report.json").exists()]
+
+
+def write_treemap(report_path, out, category):
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    nodes = build_nodes(report, category)
+    if not nodes.ids:
+        sys.exit(f"no TUs with code in category {category!r}")
+    # The report's own date: another version's report is as old as that version's last build.
+    date = datetime.fromtimestamp(report_path.stat().st_mtime)
+    version = report_path.parent.name
+    title = f"WRBS decomp progress, {version} ({date:%Y-%m-%d %H:%M})"
+    write_html(make_figure(nodes), title, summary(report, category), out)
+    print(f"wrote {out}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--build", action="store_true", help="regenerate report.json with ninja first")
+    parser.add_argument("--build", action="store_true",
+                        help="regenerate the configured version's report.json with ninja first")
     parser.add_argument("--category", default="all", help="progress category id (game, sdk) or all")
-    parser.add_argument("--report", type=Path, default=REPORT, help=f"objdiff report (default {REPORT})")
-    parser.add_argument("-o", "--output", type=Path, default=OUT, help=f"output HTML (default {OUT})")
+    parser.add_argument("--report", type=Path,
+                        help="objdiff report (default: build/<version>/report.json of every version)")
+    parser.add_argument("-o", "--output", type=Path,
+                        help="output HTML for --report (default: treemap.html next to it)")
+    parser.add_argument("--all-versions", action="store_true",
+                        help="with --report, also write every other version's treemap")
     args = parser.parse_args()
 
     if args.build:
-        subprocess.run([NINJA, str(args.report)], check=True)
-    if not args.report.exists():
-        sys.exit(f"{args.report} not found: build first, or pass --build")
-    report = json.loads(args.report.read_text(encoding="utf-8"))
+        subprocess.run([NINJA, "progress"], check=True)
 
-    nodes = build_nodes(report, args.category)
-    if not nodes.ids:
-        sys.exit(f"no TUs with code in category {args.category!r}")
-    title = f"WRBS decomp progress ({datetime.now():%Y-%m-%d %H:%M})"
-    write_html(make_figure(nodes), title, summary(report, args.category), args.output)
-    print(f"wrote {args.output}")
+    jobs = []
+    if args.report:
+        if not args.report.exists():
+            sys.exit(f"{args.report} not found: build first, or pass --build")
+        jobs.append((args.report, args.output or args.report.with_name("treemap.html")))
+    if not args.report or args.all_versions:
+        done = {p.resolve() for p, _ in jobs}
+        jobs += [(p, o) for p, o in version_reports() if p.resolve() not in done]
+    if not jobs:
+        sys.exit("no build/<version>/report.json found: build first, or pass --build")
+
+    for report_path, out in jobs:
+        write_treemap(report_path, out, args.category)
 
 
 if __name__ == "__main__":
