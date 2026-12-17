@@ -1,3 +1,4 @@
+#include <version.h>
 #include "dispatch.h"
 
 #include "placeholder.h"
@@ -54,9 +55,13 @@ DSError TRKInitializeDispatcher(void)
 DSError TRKDispatchMessage(MessageBuffer* buffer)
 {
     DSError result = kDispatchError;
+#if VERSION != VERSION_PAL
     u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
+#endif
     u8 command;
+#if VERSION != VERSION_PAL
     PAD_STACK(4);
+#endif
 
     TRKSetBufferPosition(buffer, 0);
     TRKReadBuffer1_ui8(buffer, &command);

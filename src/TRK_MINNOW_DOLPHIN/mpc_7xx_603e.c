@@ -1,3 +1,4 @@
+#include <version.h>
 #include "mpc_7xx_603e.h"
 
 #include "ppc_targimpl.h"
@@ -172,7 +173,9 @@ asm void TRKRestoreExtended1Block(void)
         mtspr     SPR_GQR6, r26
         mtspr     SPR_GQR7, r27
         mtspr     SPR_HID2, r28
+#if VERSION != VERSION_PAL
         mtspr     SPR_WPAR, r29
+#endif
         mtspr     SPR_DMAU, r30
         mtspr     SPR_DMAL, r31
 
