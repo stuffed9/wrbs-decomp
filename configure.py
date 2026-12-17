@@ -499,7 +499,7 @@ config.libs = [
             Object(Matching, "wrAnim.c"),
             Object(MatchingFor("GWRE01", "GWRJ01"), "wrJetSkiCpu.c"),
             Object(Matching, "quickView.c"),
-            Object(Matching, "binView.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "binView.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "editMesh.c"),
             Object(Matching, "ptclObj.c"),
             Object(Matching, "wrLoader.c"),
