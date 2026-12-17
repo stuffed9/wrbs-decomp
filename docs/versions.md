@@ -19,6 +19,11 @@ Their DOLs are in `orig/GWRJ01` and `orig/GWRP01`, next to `orig/GWRE01`.
 Code that changed between builds goes in `#if` blocks, like in the TWW and AC decomps.
 When the later builds kept a change, write it as a range: `#if VERSION >= VERSION_USA`, not `#if VERSION != VERSION_JPN`.
 
+The game logic runs at 30 updates a second, and at 25 in PAL (50 Hz TVs).
+PAL's code is the same, with its constants converted: write a time with `FRAMES_PER_SEC` (`version.h`) and a speed with `KMH_TO_UNITS` and `UNITS_TO_KMH` (`jetski.h`, whose factor `KMH_PER_UNIT` is 2.7, and 2.25 in PAL).
+A float literal that differs in PAL by a factor of 1.2 (or 25/30) is usually one of these, folded by the compiler: `KMH_TO_UNITS(30.0f)` is 11.11 and 13.33 in PAL.
+PAL also retuned a few values by hand, which get their own `#if VERSION == VERSION_PAL` blocks.
+
 The order comes from the code, compared with `tools/version_diff.py`:
 71 game functions differ in JP where the US, demo and PAL builds agree, so JP is the oldest;
 the demo and PAL share code that the US build doesn't have, so the demo came after the US build.
