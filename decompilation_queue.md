@@ -8,11 +8,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-10 functions: 3 open, 0 improved, 7 stuck, 0 data-blocked.
+9 functions: 2 open, 0 improved, 7 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| wrEffects | UpdateJetSkiNozzleJet | 86 | struct | 2 |  | 0x8A0 | 19 | 2026-12-17 | open |  | x copies read only once in their block (so expression propagation moves their loads into vertex 0's x statement), or p2 + p1 - p0 - p0 on vertex 0's x (85/4) with the p1 p0 p2 copy order (wt2 2026-12-17) | registers only (86/2): original's load order p1.x, p0.x, p2.x is the order of p2.x + (p1.x - p0.x), so vertex 0's x statement seems to read verts directly; no legal shape found |
 | wrRiderStuntPose | BuildStandingPose | 84 | struct | 28 |  | 0x86C | 25 | 2026-12-17 | open |  | an inline per-axis helper (old, position, up, left) or one returning dx, whose parameters are coalescible copies; score on GWRJ01 first (wt1 2026-12-17) | registers only (84/28): old x can't get spill cost 3 (two real uses); operand orders, move and read orders give nothing on US (JP 76/34) |
 | wave | WaveLinearizeTexData | 296 | regs |  | equiv | 0x4B4 | 14 | 2026-12-17 | open |  | original's registers fit our graph, so likely numbering: test whether iteration 0's y (@2407) is a plain local or later web of y in the original; start from --replay degree r42 -11 (74 wrong, i r23) (wt3 2026-12-17) | registers only (296/0): x = pixel % 8; x += tile column * 8 (hard calls: x/y reuse, asymmetric x/y); i coloured fifth (r3) where the original colours it late (r23) |
 | wrReplay | UpdateCameraMode13 | 23 | struct | 1 |  | 0x92C | 17 | 2026-12-17 | stuck |  |  | registers only (23/1): cur's b0/b1 must be an inline's variables (numbered above the IR temps), not Mode13's locals; hand-written cur awaits ruling |
