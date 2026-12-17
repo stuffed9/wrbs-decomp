@@ -30,8 +30,14 @@ The SDK dates agree: JP and US have the SDK of Jul 19 2001, the demo Sep 8 2001,
 In the other versions every object links dtk's split of that version's DOL, so both builds give back their original DOL.
 When an object matches in another version too, list its versions with `MatchingFor("GWRE01", "GWRP01")`, as TWW does.
 
-Before any version-specific work (2026-12-17), the unchanged source matched 85.8% of PAL's code.
+Before any version-specific work (2026-12-17), the unchanged source matched 83.8% of PAL's code, and 105 of its 267 units are linked from source (`MatchingFor("GWRE01", "GWRP01")`).
+Those are the units that objdiff scores fully matching (code and data) and whose PAL split has the same section sizes as the US split.
+A full objdiff score alone isn't enough: objdiff only scores the functions of the compiled object, so a unit whose PAL version has an extra function still scores 100% (`dsp_task.c` was one).
 In JP, `wrMain.c` doesn't compile yet: its embedded textures (`DiscErrorMsgTexPalette`, `FontTexPalette`) have other sizes there.
+
+When units are marked for a version, `port_version.py <version> --names` (after a fresh split and a build of the sources) names the symbols that they refer to in other units and that the port left to dtk or misplaced.
+It pairs each relocation of a linked unit's compiled object with the one at the same offset of the same function in the version's split, so the split's target gets the compiled object's name.
+For PAL it named the newer SDK's moved functions (`PSMTXMultVec`, `PADRead`...), the reordered `__DSP_*_task` pointers and the `__RAS_OSDisableInterrupts` labels.
 
 ## The configs
 
