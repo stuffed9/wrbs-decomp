@@ -42,6 +42,7 @@
 #include <wr/wrRaceSfx.h>
 #include <wr/wrSound.h>
 #include <wr/wrWater.h>
+#include <version.h>
 
 #define MAX_ANIMAL_TYPES 80
 #define MAX_ANIMALS 75
@@ -252,7 +253,9 @@ void InitAnimals(void) {
 }
 
 void InitAnimalsFromAnimalBuoys(void) {
+#if VERSION >= VERSION_USA
     static f32 sheepSound[3] = { -2021.18f, -6354.531f, 0.0f }; // x, z, and a zero velocity
+#endif
     AnimalBuoy* buoy;
     s16 i;
 
@@ -311,17 +314,23 @@ void InitAnimalsFromAnimalBuoys(void) {
                 OSReport("InitAnimalsFromAnimalBuoys : Unknown Animal Type %d\n", buoy->type);
             } else {
                 InitDefaultAnimal(i);
+#if VERSION >= VERSION_USA
                 if (buoy->type == SHEEP) {
                     SoundStackPushAtPosition(3400.0f, 1200.0f, &sheepSound[0], &sheepSound[1], &sheepSound[2],
                                              &sheepSound[2], 0xDE, 0x10);
                 }
+#endif
             }
             break;
         }
     }
     if (NumAnimals > MAX_ANIMALS) {
         OSReport("!!! TOO MANY ANIMALS !!! (max %d : %d)\n", MAX_ANIMALS, NumAnimals);
+#if VERSION >= VERSION_USA
         OSPanic("wrAnimal.c", 715, "InitAnimalsFromAnimalBuoys\n");
+#else
+        OSPanic("wrAnimal.c", 707, "InitAnimalsFromAnimalBuoys\n");
+#endif
     }
 }
 
@@ -904,7 +913,11 @@ void InitAndLoadAnimals(void) {
     CountCourseAnimalBuoys();
     memset(AnimalFileContents, 0, sizeof(AnimalFileContents));
     if (!DVDOpen("Animal/Animals.all", &AnimalsAllFileInfos[0])) {
+#if VERSION >= VERSION_USA
         OSPanic("wrAnimal.c", 2043, "Can't open file!!!");
+#else
+        OSPanic("wrAnimal.c", 2034, "Can't open file!!!");
+#endif
     }
     for (i = 1; i < AnimalTypes; i++) {
         memcpy(&AnimalsAllFileInfos[i], &AnimalsAllFileInfos[0], sizeof(DVDFileInfo));
@@ -927,7 +940,11 @@ void ParseAnimalsAllHeader(FileContents* file) {
     PAD_STACK(8);
 
     if (file->addr == NULL) {
+#if VERSION >= VERSION_USA
         OSPanic("wrAnimal.c", 2135, "miP not allocated properly\n");
+#else
+        OSPanic("wrAnimal.c", 2126, "miP not allocated properly\n");
+#endif
     }
     header = file->addr;
     numEntries = header[0];
@@ -975,7 +992,11 @@ void InitAnimalsFromMemInfo(void) {
                 AnimalQvStructArray[i].texPalette = (TEXPalettePtr)((u8*)AnimalFileContents[i].addr + paletteOffset);
                 UnpackTexPalette(AnimalQvStructArray[i].texPalette);
                 if (QvInitDynamicNODVDLOAD(&AnimalQvStructArray[i]) < 0) {
+#if VERSION >= VERSION_USA
                     OSPanic("wrAnimal.c", 2249, "InitAnimalsFromMemInfo: error loading Animal Geometry\n");
+#else
+                    OSPanic("wrAnimal.c", 2240, "InitAnimalsFromMemInfo: error loading Animal Geometry\n");
+#endif
                 }
                 VerifyQuickViewScene(&AnimalQvStructArray[i]);
                 if (numEntries < 3) {
@@ -1101,9 +1122,11 @@ void CountCourseAnimalBuoys(void) {
     if (GameKind_80690fe6 == 1) {
         AnimalTypeCounts[72]++;
     }
+#if VERSION >= VERSION_USA
     if (GameKind_80690fe6 == 4) {
         AnimalTypeCounts[1]++;
     }
+#endif
     for (i = 0; i < numTypes; i++) {
         DEBUG_PRINT("%s\n", defs[i].name);
     }
@@ -1125,7 +1148,11 @@ void AllocateAnimalMatrixMemory(void) {
                 animal->mtxs[j] = NULL;
                 animal->mtxs[j] = OSAllocFromHeap(__OSCurrHeap, animal->numParts * sizeof(Mtx));
                 if (animal->mtxs[j] == NULL) {
+#if VERSION >= VERSION_USA
                     OSPanic("wrAnimal.c", 2558, "AllocateAnimalMatrixMemory : Can't allocate memory for animal Mtx\n");
+#else
+                    OSPanic("wrAnimal.c", 2542, "AllocateAnimalMatrixMemory : Can't allocate memory for animal Mtx\n");
+#endif
                 }
                 if (animal->reflectionMtxs[j] != NULL) {
                     OSFreeToHeap(__OSCurrHeap, animal->reflectionMtxs[j]);
@@ -1134,8 +1161,13 @@ void AllocateAnimalMatrixMemory(void) {
                 if (animal->reflectLODmode != 0) {
                     animal->reflectionMtxs[j] = OSAllocFromHeap(__OSCurrHeap, animal->numParts * sizeof(Mtx));
                     if (animal->reflectionMtxs[j] == NULL) {
+#if VERSION >= VERSION_USA
                         OSPanic("wrAnimal.c", 2576,
                                 "AllocateAnimalMatrixMemory : Can't allocate memory for animal Mtx\n");
+#else
+                        OSPanic("wrAnimal.c", 2560,
+                                "AllocateAnimalMatrixMemory : Can't allocate memory for animal Mtx\n");
+#endif
                     }
                 }
             }
@@ -1172,13 +1204,25 @@ void LoadAnimalAnimation(AnimalDefinition* def, s16 animIdx, u8* file) {
 
 void VerifyQuickViewScene(QvStruct* qv) {
     if ((ScenePointer = qv->scenePtr) == NULL) {
+#if VERSION >= VERSION_USA
         OSPanic("wrAnimal.c", 2638, "VerifyQuickViewScene(): Scene pointer is NULL!!!");
+#else
+        OSPanic("wrAnimal.c", 2622, "VerifyQuickViewScene(): Scene pointer is NULL!!!");
+#endif
     }
     if ((ObjectPointer = (GeomStruct*)ScenePointer->objectPtrArray[0]) == NULL) {
+#if VERSION >= VERSION_USA
         OSPanic("wrAnimal.c", 2643, "VerifyQuickViewScene(): Object pointer is null!!!");
+#else
+        OSPanic("wrAnimal.c", 2627, "VerifyQuickViewScene(): Object pointer is null!!!");
+#endif
     }
     if ((s32)ObjectPointer->numVerts <= 0) {
+#if VERSION >= VERSION_USA
         OSPanic("wrAnimal.c", 2648, "VerifyQuickViewScene(): Vertex number is wrong!!");
+#else
+        OSPanic("wrAnimal.c", 2632, "VerifyQuickViewScene(): Vertex number is wrong!!");
+#endif
     }
 }
 
