@@ -14,14 +14,7 @@ Which functions are nonmatching and why belongs in the `TODO` above each functio
   BuildUnusedAnimPoseStub, with no `.sdata2`, was placed with the other pose builders in wrAnimData.c by meaning.
   SetRiderJointModesForAnimFrame is a TU of its own (wrRiderJointModes.c), from the padding before its jump tables in `.data`; it could also be the start of wrRiderPose.c, which calls it, but it uses nothing of that TU's data, and its generated-looking source fits a file of its own (soft evidence).
 - **wrEffects.c / wrRainDroplets.c**: both file names are guesses.
-- **Small data not split yet**: some TUs still have their `.sdata`/`.sbss` globals `extern` (wave.c, wrMain.c, wrjetski.c, wrReplay.c, wrAnimal.c's `AnimalTypes`, `ScenePointer`, `ObjectPointer`); see splits.txt for which sections each TU has.
-
-## Relocations
-
-- **dtk misses relocations in `main` (wrMain.c).** `main` builds its game state table by spilling the `@ha` halves of function addresses to the stack and adding the `@l` half after reloading them.
-  dtk can't follow values through the stack, so those state functions get no relocation.
-  For now `config.yml` lists every function `main` reaches this way in `force_active`, so the linker doesn't strip them.
-  Once wrMain.c is linked as Matching, its own `.o` carries these relocations and the `force_active` entries can go.
+- **Small data not split yet**: some TUs still have their `.sdata`/`.sbss` globals `extern` (wave.c, wrjetski.c, wrReplay.c, wrAnimal.c's `AnimalTypes`, `ScenePointer`, `ObjectPointer`); see splits.txt for which sections each TU has.
 
 ## Compiler
 

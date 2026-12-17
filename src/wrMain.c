@@ -49,8 +49,6 @@
 // The main loop and the game state table, system and graphics init, the boot loading screen,
 // frame begin/end, file loading helpers (DVD to main memory, main memory to ARAM) and the disc error screen.
 
-extern u32 LastRetraceCount;
-extern GXColor DiscErrorColors[2]; // disc error screen: background and message colors
 extern FileContents AnimalsAllHeader; // the header of Animal/Animals.all, freed once parsed
 
 // TPL files embedded in .data
@@ -77,6 +75,18 @@ Mtx IdentityMtx = {
     { 0.0f, 1.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 1.0f, -1.0f },
 };
+
+// .sdata
+u16 RiderDrawnDrawSyncToken[4] = { 0xB004, 0xB005, 0xB006, 0xB007 }; // one per player window
+u32 LastRetraceCount = 1;
+u32 AramAllocCursor = 0x8A8000;
+s32 ClearEFBOnCopy = 1;
+s16 NumHumanPlayers = 1;
+s16 TransitionStateMaybe = -1;
+GXColor WhiteColor = { 255, 255, 255, 255 };
+GXColor BlackColor = { 0, 0, 0, 255 };
+GXColor GrayColor = { 128, 128, 128, 128 };
+GXColor DiscErrorColors[2] = { { 255, 255, 255, 255 }, { 64, 64, 64, 255 } }; // disc error screen: background and message colors
 
 // .bss: statics first, then the globals in order of first use.
 static u8 lbl_80345DE0[0x38]; // TODO: unknown, no code in this TU uses it

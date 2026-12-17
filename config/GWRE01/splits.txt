@@ -16,6 +16,7 @@ wrMain.c:
 	.text       start:0x80006720 end:0x80008DA8
 	.data       start:0x80173DA0 end:0x80250460
 	.bss        start:0x80345DE0 end:0x803463C4
+	.sdata      start:0x80690640 end:0x80690678
 	.sbss       start:0x80690FC0 end:0x80691030
 	.sdata2     start:0x80692400 end:0x80692440
 
