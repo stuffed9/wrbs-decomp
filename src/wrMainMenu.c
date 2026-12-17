@@ -3696,40 +3696,8 @@ void MultiplayerCharacterSelectUpdate(void) {
 
 #include "wrMainMenuData3.h"
 
-// TODO: labelX/labelY load into swapped registers (r0/r4), though the colorX/colorY call has the same shape and
-// matches. No change from: rewrite_search, the scalars' declaration order, f32 casts, the permuter (200 s).
-// mwcc_explain: the labelY[port] value numbered before labelX[port]'s (among the IR's objects) gives both registers,
-// and mwcc_whatif finds no optimizer decision. An inline `(s32 x, s32 y)` wrapper of the call creates y's temp
-// first, but loads it first too (7 lines).
-// Lead: the arguments that contain a call are evaluated before the others, last to first
-// (evaluate_hascall_arguments_reverse in FunctionCalls.c), which would number labelY first, but the asm has no call.
-// A local for labelX (15 masked), for labelY (7), or both (12) don't help.
-// No change either: an inline (xs, ys, port) drawing the label (and the color) sprite, *(labelX + port),
-// port[labelX]; swapping the labelX/labelY declarations moves the arrays but not the registers.
-// Nor an inline taking (s32 y, s32 x), an f32 cast on only one argument; an inline taking (f32 x, f32 y) (11) or
-// (Sprite*, x, y) (6) is worse. The annealing search moves only labelY's load, numbered right after the
-// 0x43300000 constant or JetSkis[port]'s address, values of the function's first statements, or among the IR's
-// common subexpression temps (2026-12-08). A dead read of labelY[port] that the IR could make a common
-// subexpression of doesn't: after the call no change, before it 6 to 8; `x = labelX[port];` (the bars' x) 15,
-// `step = labelY[port];` 7. The call's arguments are generated in order unless one has a call
-// (FunctionCalls_GenerateCall), so the original numbered labelY's load first by some other route.
-// 2026-12-17: mwcc_explain's annealing wants labelY's load numbered right after JetSkis[port]'s address of the
-// color descriptor line, or after the 0x43300000 constant; a named `y` (declared anywhere among the locals) with
-// `x = labelX[port]; y = labelY[port];` gives 11 to 15, `y = labelY[port];` alone 7, the color call the same way too.
-// The original creates x's conversion slot first (0xD0 above y's 0xC8, as in the color call) and issues x's load
-// first, but numbers y's load first. An inline `(s32 x, s32 y)` assigns its arguments last to first
-// (setup_inline_locals_and_arguments builds the initializers in reverse), which numbers y's load first and keeps
-// x's slot first, but issues y's load first too (7). Pointer locals to the arrays or elements, alone (4 to 7) or
-// with that inline (44), an inline taking (x, ys, port) (4), (s32 x, f32 y) (12) or (f32 x, s32 y) (25) don't help;
-// arguments are only evaluated out of order for a 64-bit or float-to-unsigned conversion (`hascall` in TOC.c).
-// 2026-12-17 (sweep): the first statement before a block holding the arrays (199), labelX/labelY declared in a
-// block around their call (127), `s32 y = labelY[port];` in a block before the call (24); ledger pairs: still 4.
-// 2026-12-17 (later-web sweep): a `y` local, and the bars' `x`, set before any subset of the four draw calls so
-// that the label's y is a later web (240 variants): the best is the label's y alone (7/8).
-// 2026-12-17 (fresh rewrite from the asm): the same code but `port < 2` (cmpwi 2, so the original has `<= 1`),
-// the if/else step (116) and the scalars after the arrays (61); the label and bars as an inline taking
-// (port, arrays...) in either order: still 4.
-// TODO (2026-12-17): print_probe --casts --more-globals (cast reads of globals, window 4): nothing.
+// TODO: labelPosX and labelPosY are a guess: only the registers support them (the label's x and y are named
+// locals, x declared first, where the color sprite's are not).
 // The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
 // to the character's values, and the blinking cursor.
 void DrawMultiplayerCharSelectPickPanel(s32 port) {
@@ -3737,6 +3705,8 @@ void DrawMultiplayerCharSelectPickPanel(s32 port) {
     s32 j;
     s32 x;
     s32 step;
+    s32 labelPosX;
+    s32 labelPosY;
     s32 portraitX[4] = { 10, 320, 10, 320 };
     s32 portraitY[4] = { 202, 202, 385, 385 };
     s32 colorX[4] = { 61, 371, 61, 371 };
@@ -3759,7 +3729,9 @@ void DrawMultiplayerCharSelectPickPanel(s32 port) {
     CurrentMenuSpritePtr->descriptor = CustomColorDescriptors[JetSkis[port].character * 4 + JetSkis[port].customColorIdx];
     DrawSpriteUntinted(CurrentMenuSpritePtr, colorX[port], colorY[port]);
     CurrentMenuSpritePtr->descriptor = 25;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);
+    labelPosX = labelX[port];
+    labelPosY = labelY[port];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, labelPosX, labelPosY);
     CurrentMenuSpritePtr->descriptor = 37;
     for (i = 0; i < 5; i++) {
         step = MultiplayerCharSelectStatBarsShown[port][i] < CharacterStatBarValues[JetSkis[port].character][i] ? 1
