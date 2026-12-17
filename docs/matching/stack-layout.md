@@ -27,7 +27,7 @@ From `StackFrameEABI.c`, `CodeGen.c` and `CInline.c` in refs/mwcc, checked there
 
   Above all of them come the spill slots (by ascending virtual register, round by round), the strength reduction temps and the conversion temps.
 - **What a dead word's place tells**: one between two named locals is a named local, one between inline slots is an inline's object, one under every inline slot is an IR temp or a nested inline's.
-  Seen here: UpdateJetSkiNozzleJet's 14 dead words under its last declared local, where an inline's temps would also fit, were in part (9 words) three `Vec` copies of a triangle declared last.
+  Seen here: UpdateJetSkiNozzleJet's 14 dead words under its last declared local, where an inline's temps would also fit, were three `Vec`s (9 words) and five of their members, locals of an inline helper.
 - **Alignment** (`StackFrameEABI_GetTypeAlignment`): an integer by its size, a `float` 4, a `double` 8, a struct by its members but at least 4.
   So `Mtx` and `Vec` are 4-aligned, not 8, and a local 4 bytes off from the original is a missing or extra object, not alignment.
   The locals' total is rounded to 8 (`StackFrameEABI_FinalizeLayout`).

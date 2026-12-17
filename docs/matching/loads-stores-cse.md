@@ -112,8 +112,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   An address like `&corners + 4` used by a store and again by a read after a call is CSE'd into a register, which makes every store through it a pointer store that later loads can't pass; a constant loop over the reads is unrolled after CSE, so its addresses don't match the stores' and the stores stay direct.
   Seen here: `for (i = 0; i < 4; i++) { LightningBoltVerts[i].x = 0.5f + corners[i].x; ... }` after twelve `corners[k].x = ...` stores and a `PSMTXMultVecArray`; the unrolled loop's slots also filled the frame of a `PAD_STACK(0xC)` (DrawLightningBolt; `mwcc_whatif.py` reversing the eleven address CSEs gave the same).
   The products in it then matched only with `LightningBoltSizes[LightningBoltType].x` written in each, not in `w`/`h` locals, though the locals are propagated into the same expressions.
-- **Nine floats loaded into registers before nine `+=` stores through the same pointer are `f32` locals, not `Vec` copies.**
-  Seen here: `x0 = verts[0].x; ... z2 = verts[2].z;` then `verts[0].x += spread * (x2 + (x1 - x0) - x0) + ...`; `Vec p0 = verts[0]` copied each `Vec` to the stack with `lwz`/`stw` (UpdateJetSkiNozzleJet).
+- **Nine floats loaded into registers before nine `+=` stores through the same pointer can be the common loads of values computed before the first store, with no copies in the source.**
+  Seen here: `d0.y = spread * (verts[2].y + (verts[1].y - verts[0].y) - verts[0].y); ...` for each component, then `verts[0].y += d0.y + ...;`: the IR keeps each vertex load in a temp, and the loads come in the order the first expression reads them, `verts[1].x` before `verts[0].x` (UpdateJetSkiNozzleJet; copies `p0.x = verts[0].x;` load in the copies' order, and `Vec p0 = verts[0]` copies each `Vec` to the stack with `lwz`/`stw`).
 
 ## What MWCC keeps (CSE)
 

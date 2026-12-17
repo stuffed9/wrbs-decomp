@@ -1103,59 +1103,42 @@ void DrawJetSkiSprayParticles(s8 opaque) {
     }
 }
 
-// TODO: 86 wrong lines, 2 with registers masked: the original loads p1.x before p0.x (a first-run scheduler tie
-// broken by generation order), and the float registers of the vertex copies differ.
-// 2026-12-17: spread, push, alpha (and its clamp) and framesInAir written as ternaries, as waveDraw.c clamps, took
-// 104 to 86: each keeps a dead slot (4 of the 5 dead frame words, PAD_STACK(0x14) to 0x4), and spread's value moves to
-// the ternary's temp, numbered after the copies, which gives it the original's f8 and the constants their registers.
-// The head's dy as a ternary into a local (wt2, 2026-12-17) fills the fifth dead word, so PAD_STACK is gone (86, same
-// code): every dead frame word is now a ternary assigned to a local. A fresh rewrite from the asm (wt2, if/else for
-// every choice, struct copies of p0..p2) came out with this source's structure except where it was worse (494; its
-// choices one at a time on this source: if/else in place of any ternary 140 to 186, a velocity pointer 172 and 212,
-// struct copies 255, no continue the same); a widening helper by pointers gives the same code, helpers that copy the
-// triangle themselves or take Vecs by value 188 to 375, the copies made per axis just before each axis's first
-// statement 263, the nine statements in any other vertex or axis order 132 and up. mwcc_whatif: no IR decision
-// reversed brings it closer; one scheduler pick (vertex 0's z edge before its y edge) gives 76 but 9 masked.
-// What is left is the creation order of the struct member splits of p0..p2 (IRO_ScalarizeClassDataMembers makes them
-// in the order of their first use, and the later ones get the lower numbers): the original's colouring wants p0.x made
-// last and p1.z after p2.y. The copies in that order (p0.y p0.z p1.x p1.y p2.x p2.y p1.z p2.z p0.x) give 29/0, but no
-// one writes that order; 30000 sampled copy orders do no better (36), the 72 orders by vertex or by component are
-// worse (76/2 at best, p0 as y, x, z), and nine f32 locals lose the Vec slots (131 and up).
-// Tried on this source, no better: pointer locals to the vertices for the copies or the stores (the BuildFallenPose
-// idiom: the copies all load at the block's start, so no addi delays any of them; 88/23 to 225/107), each vertex's
-// own statement reading verts (141 and up), the nine widenings computed first (102/82), a ternary into an inline
-// parameter (226 and up).
-// Also tried 2026-12-17 (wt3), none better: vertex 0's x as `= p0.x + ...` (120) or reading verts[0].x in its own
-// formula (161); a widening value `d` as its own statement, scaled in place or not (179 and up, also with the `want`
-// copies); struct copies in a block (255); copies through the array expression (371) or a pointer local (195); the
-// Vec declarations in any order or at the top (86, no change). Copy orders alone are touchy: p0.x last alone gives
-// 160/0, with p1.z also after p2.z 41/0. With the `want` copies every instruction is in the original's order and the
-// vertex copies get their registers, but the temps of the first four widening statements still differ, and no single
-// renumbering fixes them (mwcc_explain): the `want` order is not the whole answer either. p0.x as a later web of a
-// variable (numbered with the @ objects) alone is ruled out too: mwcc_explain's creation order search finds no single
-// value whose move gives the registers.
-// The widening block is scheduled only before colouring (no second run), so with the `want` copies its live ranges
-// are the original's, and only the numbering of its codegen temps differs: --bands finds renumberings that give every
-// register, but each moves 8 values far (vertex 0's x temps after vertex 0's z ones, vertex 0's z and vertex 1's x
-// before the vertex update), which no statement shape explains. Also tried (wt3, 2026-12-17), none better plain or with
-// `want`: `(...) * spread` (no change), `p2 - (p0 - p1) - p0` (87/12), edges as `(p1 - p0) + (p2 - p0)` (159),
-// `+ (pos.y - prev.y)` (155), a JetSki pointer for the movement (103/12 and up), a pointer to the velocity in the
-// vertex update (166 and up), the 0.6 factor in a local (195).
-// wt2's leads (2026-12-17, later): mwcc_whatif's best reversal is a vertex 1 edge (z before y, 76 but 9 masked), and
-// a cycle 0 tie (p1.x's load before p0.x's, 85/0): every instruction is then in the original's order, so the tie is the
-// only non-register difference, and it says p0.x's load is generated after p1.x's, as with the `want` copies. None
-// better: each vertex's axes as x z y, y z x or z y x (123 and up, also with `want`); a scalar widening helper
-// (`b + (a - self) - self`, any parameter order, spread inside or not: its parameters add 0xA0 to the frame, 267);
-// reading verts directly wherever no store came before, with copies only of p0 and p1, or each copy just before its
-// vertex's statements (161 and up); the copies chained into the vertex update (`verts[0].x = p0.x = ...`, 281).
-// Later (wt2): p0 or p1 and p2 as struct copies with the rest field-wise (218 and up); vertex 1 (the apex) copied
-// first, `p1 p0 p2` (88/8: p1.x's load comes first, but the colouring is worse), in any vertex statement order (90 and
-// up); vertex 0 updated last with p0 read from verts (276); `p2 + p1 - p0 - p0` (85/4 on vertex 0's x alone, 120 on
-// all nine). mwcc_whatif: a copy read only once in its block moves its load into the read (expression propagation),
-// so the original's p1.x, p0.x, p2.x is the Sethi-Ullman order of `p2.x + (p1.x - p0.x)`: the loads look generated in
-// vertex 0's x statement, but every copy here is read 3 or 4 times.
-// Before 2026-12-17 (if/else spellings, 104/2): see the ledger; the copies with p0.x last gave 99/0, nine f32 locals
-// in an order no one writes 71/0, and --bands showed the graph or the kinds differ, not just declaration order.
+// fabricated: the function matches only with the widening in an inline of its own (the registers of `spread`: a
+// local of an inline is numbered above the IR's common subexpressions, the nine vertex loads here).
+// TODO: vertex 0's x is widened in place and the other eight widenings go through d0..d2 (d0.x is not used): the
+// frame has room for exactly eight of them, and all nine through d0..d2 with no ternary for alpha gives the same
+// code but other registers for the float constants (43 wrong lines).
+// Each vertex moves by the triangle's edges to it, before any vertex is changed.
+static inline void WidenNozzleTriangle(Vec* verts, s16 i, s16 j) {
+    f32 spread;
+    Vec d0;
+    Vec d1;
+    Vec d2;
+
+    if (JetSkiFramesInAir[i] == 0) {
+        spread = 0.5f * NozzleJetWidenRates[j];
+    } else {
+        spread = NozzleJetWidenRates[j];
+    }
+    d0.y = spread * (verts[2].y + (verts[1].y - verts[0].y) - verts[0].y);
+    d0.z = spread * (verts[2].z + (verts[1].z - verts[0].z) - verts[0].z);
+    d1.x = spread * (verts[2].x + (verts[0].x - verts[1].x) - verts[1].x);
+    d1.y = spread * (verts[2].y + (verts[0].y - verts[1].y) - verts[1].y);
+    d1.z = spread * (verts[2].z + (verts[0].z - verts[1].z) - verts[1].z);
+    d2.x = spread * (verts[0].x + (verts[1].x - verts[2].x) - verts[2].x);
+    d2.y = spread * (verts[0].y + (verts[1].y - verts[2].y) - verts[2].y);
+    d2.z = spread * (verts[0].z + (verts[1].z - verts[2].z) - verts[2].z);
+    verts[0].x += spread * (verts[2].x + (verts[1].x - verts[0].x) - verts[0].x) + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
+    verts[0].y += d0.y + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;
+    verts[0].z += d0.z + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
+    verts[1].x += d1.x + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
+    verts[1].y += d1.y + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;
+    verts[1].z += d1.z + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
+    verts[2].x += d2.x + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
+    verts[2].y += d2.y + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;
+    verts[2].z += d2.z + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
+}
+
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
 // back along the tube with its velocity, and a new segment starts at the nozzle.
 void UpdateJetSkiNozzleJet(void) {
@@ -1165,18 +1148,13 @@ void UpdateJetSkiNozzleJet(void) {
     s16 v;
     Vec* verts;
     f32 speed;
-    f32 spread;
     f32 push;
-    f32 dy;
     f32 alpha;
     s32 framesInAir;
     Vec* prevVerts;
     GXColor* colors;
     GXColor* prevColors;
     f32 (*texCoords)[2];
-    Vec p0;
-    Vec p1;
-    Vec p2;
 
     head = 9 - GameStateFrameCounter % NUM_NOZZLE_SEGMENTS;
     for (i = 0; i < NumCharactersInRace; i++) {
@@ -1203,25 +1181,7 @@ void UpdateJetSkiNozzleJet(void) {
                 verts[2].y = prevVerts[2].y + NozzleVels[i][v].y;
                 verts[2].z = prevVerts[2].z + NozzleVels[i][v].z;
                 // the triangle widens
-                spread = JetSkiFramesInAir[i] == 0 ? 0.5f * NozzleJetWidenRates[j] : NozzleJetWidenRates[j];
-                p0.x = verts[0].x;
-                p0.y = verts[0].y;
-                p0.z = verts[0].z;
-                p1.x = verts[1].x;
-                p1.y = verts[1].y;
-                p1.z = verts[1].z;
-                p2.x = verts[2].x;
-                p2.y = verts[2].y;
-                p2.z = verts[2].z;
-                verts[0].x += spread * (p2.x + (p1.x - p0.x) - p0.x) + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
-                verts[0].y += spread * (p2.y + (p1.y - p0.y) - p0.y) + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;
-                verts[0].z += spread * (p2.z + (p1.z - p0.z) - p0.z) + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
-                verts[1].x += spread * (p2.x + (p0.x - p1.x) - p1.x) + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
-                verts[1].y += spread * (p2.y + (p0.y - p1.y) - p1.y) + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;
-                verts[1].z += spread * (p2.z + (p0.z - p1.z) - p1.z) + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
-                verts[2].x += spread * (p0.x + (p1.x - p2.x) - p2.x) + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
-                verts[2].y += spread * (p0.y + (p1.y - p2.y) - p2.y) + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;
-                verts[2].z += spread * (p0.z + (p1.z - p2.z) - p2.z) + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
+                WidenNozzleTriangle(verts, i, j);
                 // and fades
                 colors = NozzleColors[GameStateFrameCounter & 1][i][j];
                 prevColors = NozzleColors[(GameStateFrameCounter & 1) ^ 1][i][j - 1];
@@ -1237,27 +1197,33 @@ void UpdateJetSkiNozzleJet(void) {
         NozzleVels[i][head].x = 0.4f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
         NozzleVels[i][head].y = 0.0f;
         NozzleVels[i][head].z = 0.4f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
-        push = JetSkiFramesInAir[i] == 0 ? 4.0f : 10.0f;
+        if (JetSkiFramesInAir[i] == 0) {
+            push = 4.0f;
+        } else {
+            push = 10.0f;
+        }
         NozzleVels[i][head].x -= push * JetSkis[i].forwardDir.x;
-        dy = JetSkis[i].forwardDir.y < 0.0f ? 4.0f * JetSkis[i].forwardDir.y : JetSkis[i].forwardDir.y;
-        NozzleVels[i][head].y -= dy;
+        NozzleVels[i][head].y -= JetSkis[i].forwardDir.y < 0.0f ? 4.0f * JetSkis[i].forwardDir.y : JetSkis[i].forwardDir.y;
         NozzleVels[i][head].z -= push * JetSkis[i].forwardDir.z;
         verts = NozzleVerts[GameStateFrameCounter & 1][i][0];
         colors = NozzleColors[GameStateFrameCounter & 1][i][0];
         texCoords = NozzleTexCoords[GameStateFrameCounter & 1][i][0];
-        for (j = 0; j < 3; j++, verts++, colors++) {
+        for (j = 0; j < 3; j++, verts++, colors++, texCoords++) {
             PSMTXMultVec(sJetSkiViewPosMtx[i][BONE_JETSKI], &NozzleJetTriangle[j], verts);
             colors->r = colors->g = colors->b = 255;
             if (JetSkiLodLastFrame[PlayerWindowToRender][i] != -1) {
                 alpha = JetSkis[i].throtte != 0 ? 255.0f : 255.0f * speed / 30.0f;
                 alpha = alpha > 255.0f ? 255.0f : alpha;
-                framesInAir = JetSkiFramesInAir[i] > 60 ? 60 : JetSkiFramesInAir[i];
+                framesInAir = JetSkiFramesInAir[i];
+                if (framesInAir > 60) {
+                    framesInAir = 60;
+                }
                 colors->a = alpha * ((60 - framesInAir) / 60.0f);
             } else {
                 colors->a = 0;
             }
-            texCoords[j][0] = j & 1;
-            texCoords[j][1] = 1.0f - (GameStateFrameCounter & 0x3F) / 7.0f;
+            (*texCoords)[0] = j & 1;
+            (*texCoords)[1] = 1.0f - (GameStateFrameCounter & 0x3F) / 7.0f;
         }
     }
 }
