@@ -34,6 +34,7 @@
 #include <wr/wrTutorial.h>
 #include <wr/wrViewport.h>
 #include <wr/wrWater.h>
+#include <version.h>
 
 // The end of race sequence and the replays: recording and playing back the inputs, the scripted camera shots
 // (UpdateCameraMode0 to 17, picked by CameraShot.cameraType) that cut on trigger lines, and the demo data.
@@ -388,7 +389,7 @@ void RecordOrPlaybackReplayInput(s8 afterInput) {
             }
         }
     } else if (EndOfRacePhase == 3 && afterInput == 0) {
-        if (ReplayFrame == 15 && RaceMusicTrack >= 0 && (GameKind_80690fe6 == 0 || GameKind_80690fe6 == 1)) {
+        if (ReplayFrame == FRAMES_PER_SEC / 2 && RaceMusicTrack >= 0 && (GameKind_80690fe6 == 0 || GameKind_80690fe6 == 1)) {
             RaceMusicTrack = -1;
         }
         if (((PadStatus[0].button & PAD_BUTTON_A) && ScreenTransitionFlags == 0) || ReplayFrame + 1 >= ReplayNumFrames) {
@@ -754,7 +755,7 @@ void UpdateCameraShotsAndProjection(void) {
         Cameras[0] = Cameras[ReplayTargetPlayer];
     }
     if (IntroCameraActive) {
-        shotFrames = 30.0f * (CurrentShots[0].segDurationSecs0 + CurrentShots[0].segDurationSecs1 + CurrentShots[0].segDurationSecs2);
+        shotFrames = FRAMES_PER_SEC * (CurrentShots[0].segDurationSecs0 + CurrentShots[0].segDurationSecs1 + CurrentShots[0].segDurationSecs2);
         for (PlayerWindowToRender = 0; PlayerWindowToRender < NumHumanPlayers; PlayerWindowToRender++) {
             FadeOverlayColor.r = FadeOverlayColor.g = FadeOverlayColor.b = 255;
             elapsed = CurrentShots[PlayerWindowToRender].elapsedTimeFrames;
@@ -765,14 +766,14 @@ void UpdateCameraShotsAndProjection(void) {
             } else {
                 FadeOverlayColor.a = 0;
             }
-            if (RaceControlModeMaybe == 0 && GameStateFrameCounter >= 135) {
+            if (RaceControlModeMaybe == 0 && GameStateFrameCounter >= 9 * FRAMES_PER_SEC / 2) {
                 RaceControlModeMaybe = 1;
                 if (NextGameState != 5) {
                     IntroCameraActive = 0;
                 }
             }
             if (NextGameState == 5 &&
-                elapsed >= 30.0f * (CurrentShots[PlayerWindowToRender].segDurationSecs0 + CurrentShots[PlayerWindowToRender].segDurationSecs2 +
+                elapsed >= FRAMES_PER_SEC * (CurrentShots[PlayerWindowToRender].segDurationSecs0 + CurrentShots[PlayerWindowToRender].segDurationSecs2 +
                                     CurrentShots[PlayerWindowToRender].segDurationSecs1)) {
                 if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {
                     IntroCameraActive = 0;
@@ -787,10 +788,10 @@ void UpdateCameraShotsAndProjection(void) {
         }
     }
     if (NextGameState == 10) {
-        shotFrames = 30.0f * (CurrentShots[0].segDurationSecs0 + CurrentShots[0].segDurationSecs1 + CurrentShots[0].segDurationSecs2);
+        shotFrames = FRAMES_PER_SEC * (CurrentShots[0].segDurationSecs0 + CurrentShots[0].segDurationSecs1 + CurrentShots[0].segDurationSecs2);
         if (RaceControlModeMaybe == 0 &&
             CurrentShots[PlayerWindowToRender].elapsedTimeFrames >=
-                30.0f * (CurrentShots[PlayerWindowToRender].segDurationSecs0 + CurrentShots[PlayerWindowToRender].segDurationSecs2 +
+                FRAMES_PER_SEC * (CurrentShots[PlayerWindowToRender].segDurationSecs0 + CurrentShots[PlayerWindowToRender].segDurationSecs2 +
                          CurrentShots[PlayerWindowToRender].segDurationSecs1)) {
             RaceControlModeMaybe = 1;
             IntroCameraActive = 0;
@@ -808,7 +809,7 @@ void UpdateCameraShotsAndProjection(void) {
     if (NextGameState == 9 || NextGameState == 10 || lbl_80691188 == 1) {
         if (CurrentShotIndex[PlayerWindowToRender] < NumReplayCameraShots - 1 &&
             CurrentShots[PlayerWindowToRender].elapsedTimeFrames >=
-                30.0f * (CurrentShots[PlayerWindowToRender].segDurationSecs0 + CurrentShots[PlayerWindowToRender].segDurationSecs2 +
+                FRAMES_PER_SEC * (CurrentShots[PlayerWindowToRender].segDurationSecs0 + CurrentShots[PlayerWindowToRender].segDurationSecs2 +
                          CurrentShots[PlayerWindowToRender].segDurationSecs1)) {
             CurrentShotIndex[PlayerWindowToRender]++;
             CurrentShots[PlayerWindowToRender] = ReplayCamShots[CurrentShotIndex[PlayerWindowToRender]];
@@ -1332,7 +1333,7 @@ void UpdateCameraMode10(void) {
     CurrentShots[PlayerWindowToRender].elapsedTimeFrames += 1.0f;
     if (NextGameState == 9 || NextGameState == 10 || lbl_80691188 == 1) {
         if (CurrentShotIndex[PlayerWindowToRender] < NumReplayCameraShots - 1 &&
-            CurrentShots[PlayerWindowToRender].elapsedTimeFrames >= 30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs2) {
+            CurrentShots[PlayerWindowToRender].elapsedTimeFrames >= FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs2) {
             CurrentShotIndex[PlayerWindowToRender]++;
             CurrentShots[PlayerWindowToRender] = ReplayCamShots[CurrentShotIndex[PlayerWindowToRender]];
             CameraCutFlag[PlayerWindowToRender] = 1;
@@ -1465,7 +1466,7 @@ void UpdateCameraMode12(void) {
             CurrentShots[PlayerWindowToRender].fovEnd = Cameras[PlayerWindowToRender].currentFov;
         }
     }
-    t = CurrentShots[PlayerWindowToRender].elapsedTimeFrames / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);
+    t = CurrentShots[PlayerWindowToRender].elapsedTimeFrames / (FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs0);
     if (t < 0.0f) {
         t = 0.0f;
     } else if (t > 1.0f) {
@@ -1496,8 +1497,8 @@ void UpdateCameraMode12(void) {
     C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, &CurrentShots[PlayerWindowToRender].lookAt);
     RollShotView(rot);
     CurrentShots[PlayerWindowToRender].elapsedTimeFrames += 1.0f;
-    if (CurrentShots[PlayerWindowToRender].elapsedTimeFrames >= 30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0) {
-        CurrentShots[PlayerWindowToRender].elapsedTimeFrames = 30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0;
+    if (CurrentShots[PlayerWindowToRender].elapsedTimeFrames >= FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs0) {
+        CurrentShots[PlayerWindowToRender].elapsedTimeFrames = FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs0;
     }
 }
 
@@ -1544,12 +1545,12 @@ void UpdateCameraMode13(void) {
             CurrentShots[PlayerWindowToRender].fovEnd = Cameras[PlayerWindowToRender].currentFov;
         }
     }
-    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - 30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs1) /
-        (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);
+    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs1) /
+        (FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs0);
     if (t < 0.0f) {
         t = 0.0f;
-    } else if (t > 1.0f - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0)) {
-        t = 1.0f - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);
+    } else if (t > 1.0f - 1.0f / (FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs0)) {
+        t = 1.0f - 1.0f / (FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs0);
     }
     s = CosSmoothstep(t);
     if (IntroCameraActive && NextGameState == 5) {
@@ -1564,13 +1565,13 @@ void UpdateCameraMode13(void) {
     GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &CurrentShots[PlayerWindowToRender].pos, s);
     KeepShotOnWaves();
     if (t >= 1.0f) {
-        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &prev, CosSmoothstep(t - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0)));
+        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &prev, CosSmoothstep(t - 1.0f / (FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs0)));
         GetCubicBezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s, u);
         CurrentShots[PlayerWindowToRender].lookAt.x = CurrentShots[PlayerWindowToRender].pos.x + (cur.x - prev.x);
         CurrentShots[PlayerWindowToRender].lookAt.y = CurrentShots[PlayerWindowToRender].pos.y + (cur.y - prev.y);
         CurrentShots[PlayerWindowToRender].lookAt.z = CurrentShots[PlayerWindowToRender].pos.z + (cur.z - prev.z);
     } else {
-        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);
+        next = t + 1.0f / (FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs0);
         DEBUG_PRINT("next %f\n", (f64)next);
         if (next > 1.0f) {
             next = 1.0f;
@@ -1608,8 +1609,8 @@ void UpdateCameraMode14(void) {
     if (CameraCutFlag[PlayerWindowToRender]) {
         CurrentShots[PlayerWindowToRender].elapsedTimeFrames = 0.0f;
     }
-    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - 30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs1) /
-        (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);
+    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs1) /
+        (FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs0);
     if (t < 0.0f) {
         t = 0.0f;
     } else if (t > 1.0f) {
@@ -1650,7 +1651,7 @@ void UpdateCameraMode15(void) {
         CurrentShots[PlayerWindowToRender].elapsedTimeFrames = 0.0f;
         CurrentShots[PlayerWindowToRender].segDurationSecs2 = 0.0f;
     }
-    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - 30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs1) / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);
+    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs1) / (FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs0);
     if (t < 0.0f) {
         t = 0.0f;
     }
@@ -1744,8 +1745,8 @@ void UpdateCameraMode15(void) {
     C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &CurrentShots[PlayerWindowToRender].up, &CurrentShots[PlayerWindowToRender].lookAt);
     RollShotView(rot);
     CurrentShots[PlayerWindowToRender].elapsedTimeFrames += 1.0f;
-    if (CurrentShots[PlayerWindowToRender].elapsedTimeFrames >= 30.0f * (CurrentShots[PlayerWindowToRender].segDurationSecs0 + CurrentShots[PlayerWindowToRender].segDurationSecs1)) {
-        CurrentShots[PlayerWindowToRender].elapsedTimeFrames = 30.0f * (CurrentShots[PlayerWindowToRender].segDurationSecs0 + CurrentShots[PlayerWindowToRender].segDurationSecs1);
+    if (CurrentShots[PlayerWindowToRender].elapsedTimeFrames >= FRAMES_PER_SEC * (CurrentShots[PlayerWindowToRender].segDurationSecs0 + CurrentShots[PlayerWindowToRender].segDurationSecs1)) {
+        CurrentShots[PlayerWindowToRender].elapsedTimeFrames = FRAMES_PER_SEC * (CurrentShots[PlayerWindowToRender].segDurationSecs0 + CurrentShots[PlayerWindowToRender].segDurationSecs1);
     }
 }
 
@@ -1811,8 +1812,8 @@ void UpdateCameraMode16(void) {
         points[3].z = Cameras[PlayerWindowToRender].camPos.z;
         CurrentShots[PlayerWindowToRender].fovEnd = Cameras[PlayerWindowToRender].currentFov;
     }
-    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - 30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs1) /
-        (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);
+    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs1) /
+        (FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs0);
     if (t < 0.0f) {
         t = 0.0f;
     } else if (t > 1.0f) {
@@ -1831,13 +1832,13 @@ void UpdateCameraMode16(void) {
     GetCubicBezier(points, &CurrentShots[PlayerWindowToRender].pos, s);
     KeepShotOnWaves();
     if (s > 0.999999f) {
-        GetCubicBezier(points, &prev, CosSmoothstep(t - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0)));
+        GetCubicBezier(points, &prev, CosSmoothstep(t - 1.0f / (FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs0)));
         cur = CurrentShots[PlayerWindowToRender].pos;
         CurrentShots[PlayerWindowToRender].lookAt.x = cur.x + CurrentShots[PlayerWindowToRender].pos.x - prev.x;
         CurrentShots[PlayerWindowToRender].lookAt.y = cur.y + CurrentShots[PlayerWindowToRender].pos.y - prev.y;
         CurrentShots[PlayerWindowToRender].lookAt.z = cur.z + CurrentShots[PlayerWindowToRender].pos.z - prev.z;
     } else {
-        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);
+        next = t + 1.0f / (FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs0);
         if (next > 1.0f) {
             next = 1.0f;
         }
@@ -1922,8 +1923,8 @@ void UpdateCameraMode17(void) {
         points[3].z = Cameras[PlayerWindowToRender].camPos.z;
         CurrentShots[PlayerWindowToRender].fovEnd = Cameras[PlayerWindowToRender].currentFov;
     }
-    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - 30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs1) /
-        (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);
+    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs1) /
+        (FRAMES_PER_SEC * CurrentShots[PlayerWindowToRender].segDurationSecs0);
     if (t < 0.0f) {
         t = 0.0f;
     } else if (t > 1.0f) {
@@ -2126,9 +2127,15 @@ f32 CosSmoothstep(f32 x) {
 }
 
 static char* DemoDataFiles[3] = {
+#if VERSION >= VERSION_DEMO
+    "RepData/demoSI0.bin",
+    "RepData/demoBC0.bin",
+    "RepData/demoLT0.bin",
+#else
     "RepData/demoDL0.bin",
     "RepData/demoSI0.bin",
     "RepData/demoMF0.bin",
+#endif
 };
 
 // Loads the next of the three attract mode demos: the jetskis, the recorded inputs and the race settings.

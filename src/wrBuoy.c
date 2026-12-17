@@ -36,6 +36,7 @@
 #include <wr/wrStatus.h>
 #include <wr/wrWater.h>
 #include <wr/wrWeather.h>
+#include <version.h>
 
 // The objects of a course: buoys, breakables (jumps, rings, floating objects), the buoys that delimit
 // the course, deformable objects that follow the waves, and the arrows and rank indicators drawn over
@@ -1086,7 +1087,7 @@ void CheckPlayerStuntRings(s16 player) {
                         type = ring->type;
                         if (type == 3) {
                             if (jetSki->curSpeed > 5.0f) {
-                                jetSki->turboFramesLeft = 220;
+                                jetSki->turboFramesLeft = TURBO_STEPS;
                                 StartTurboRumble(player);
                                 PlayTurboStartSfx(jetSki->character);
                             }
@@ -1143,10 +1144,10 @@ void CheckPlayerTurboRings(s16 player) {
                     dist = sqrtf(side * side + dy * dy);
                     if (dist < 168.0f && jetSki->curSpeed > 5.0f) {
                         ring->turboRingCooldown = 55;
-                        if (jetSki->turboFramesLeft < 204) {
+                        if (jetSki->turboFramesLeft < 51 * SUBSTEPS) {
                             PlayTurboStartSfx(jetSki->character);
                         }
-                        jetSki->turboFramesLeft = 220;
+                        jetSki->turboFramesLeft = TURBO_STEPS;
                         StartTurboRumble(player);
                     }
                 }
@@ -1268,6 +1269,8 @@ void FreeDeformableObjects(void) {
 // keeps `j = 0` out of the strength-reduced start (`li j, 0; mulli; add`, as in the original), and the original
 // keeps x and z in registers across the call, so they are not read again after it (see loop-pointer-steps.md);
 // with x and z assigned before the call: 89 wrong lines.
+// PAL's copy reads update[j].x and .z again after the call, and its frame is 8 bytes smaller with no pad: a lead
+// that the 8 bytes come with the code that keeps x and z.
 void UpdateDeformableObjVertHeights(void) {
     Scene* scene;
     GeomStruct* geom;
@@ -1288,7 +1291,9 @@ void UpdateDeformableObjVertHeights(void) {
     f32 x;
     f32 y;
     f32 offset;
+#if VERSION < VERSION_PAL
     PAD_STACK(8);
+#endif
 
     scene = DeformableGeometryQvStruct.scenePtr;
     for (i = 0; i < scene->numObjects; i++) {
@@ -1328,11 +1333,20 @@ void UpdateDeformableObjVertHeights(void) {
                 pushedDown = 1;
             }
             for (j = 0; j < numVerts; j++) {
+#if VERSION == VERSION_PAL
+                y = orig[j].y + (f32)(CurrentWaterLevel + GetWaveHeightAt(update[j].x, update[j].z));
+#else
                 y = orig[j].y + (f32)(CurrentWaterLevel + GetWaveHeightAt(x = update[j].x, z = update[j].z));
+#endif
                 offset = 3.0f;
                 if (pushedDown) {
+#if VERSION == VERSION_PAL
+                    dx = update[j].x - playerX;
+                    dz = update[j].z - playerZ;
+#else
                     dx = x - playerX;
                     dz = z - playerZ;
+#endif
                     distSq = dx * dx + dz * dz;
                     if (distSq < 4900.0f) {
                         offset = -(15.0f * (1.0f - distSq / 4900.0f));

@@ -24,6 +24,7 @@
 #include <wr/wrSoundQueue.h>
 #include <wr/wrStream.h>
 #include <wr/wrTransition.h>
+#include <version.h>
 
 // The course intro shown before a race: a flyover of the course with a side panel (weather, waves, points
 // or records), while the announcer reads a few voice lines streamed from disc. A skips it after 30 frames.

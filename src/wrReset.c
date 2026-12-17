@@ -11,6 +11,7 @@
 #include <wr/wrReset.h>
 #include <wr/wrRumble.h>
 #include <wr/wrTransition.h>
+#include <version.h>
 
 // Reset button and the "quit race" button combo: shut down sound and graphics, then reset the console
 // or go back to the menu.
@@ -53,7 +54,11 @@ void CheckResetRequest(s32 unused) {
         ShutdownMusicStreamBlocking();
         GXAbortFrame();
         LCDisable();
+#if VERSION == VERSION_PAL
+        OSResetSystem(OS_RESET_HOTRESET, 0, FALSE);
+#else
         OSResetSystem(OS_RESET_RESTART, 1, FALSE);
+#endif
     }
 }
 

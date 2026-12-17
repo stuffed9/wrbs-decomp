@@ -7,6 +7,7 @@
 #include <wr/wrCredits.h>
 #include <wr/wrMain.h>
 #include <wr/wrMusic.h>
+#include <version.h>
 
 // The staff credits: a new line starts every 45 frames. Its letters fly in underwater with some decoys,
 // move to their place, surface together and scroll up, then sink.

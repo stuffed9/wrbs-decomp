@@ -16,6 +16,17 @@
 #define UNITS_TO_KMH(speed) (KMH_PER_UNIT * (speed))
 #define KMH_TO_UNITS(speed) ((speed) / KMH_PER_UNIT)
 
+// The physics substeps per frame: a human player's jet ski steps SUBSTEPS times a frame, a CPU's steps once
+// with its forces scaled by SUBSTEPS. 5 in PAL: 125 steps a second, near the 120 of the 30 Hz builds.
+#if VERSION == VERSION_PAL
+#define SUBSTEPS 5
+#else
+#define SUBSTEPS 4
+#endif
+
+// The length of a turbo, from a full meter or a turbo ring, in substeps (name fabricated)
+#define TURBO_STEPS (55 * SUBSTEPS)
+
 #define MAX_RACERS 8
 #define MAX_HUMAN_PLAYERS 4
 

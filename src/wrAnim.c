@@ -10,6 +10,7 @@
 #include <wr/wrCollision.h>
 #include <wr/wrjetski.h>
 #include <wr/wrjetskidraw.h>
+#include <version.h>
 
 // Rider skeleton animation: samples AnimData into PoseSlots, blends them and solves the arms and legs.
 
