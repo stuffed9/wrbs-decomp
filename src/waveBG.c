@@ -15,6 +15,14 @@
 #include <wr/wrMusic.h>
 #include <wr/wrPad.h>
 #include <wr/wrSound.h>
+#include <version.h>
+
+// The title screen's TPL
+#if VERSION == VERSION_JPN
+#define INTRO_TPL LOADSCR_DIR "/introJP.tpl"
+#else
+#define INTRO_TPL LOADSCR_DIR "/intro.tpl"
+#endif
 
 // The animated water behind menus and the title screen: a 128x96 grid of ripple cells that is
 // simulated every frame and drawn as a warped full screen image.
@@ -180,19 +188,19 @@ void WaveBGInit(void) {
     case TUTORIAL_STATE_MAYBE:
         params = &LoadScreenWaveParams[CourseId][WeatherIndex];
         if (WaveBGGameState == TUTORIAL_STATE_MAYBE) {
-            sprintf(path, "LoadScr/Crs/Crs00_02.TPL");
+            sprintf(path, LOADSCR_DIR "/Crs/Crs00_02.TPL");
             params = &SpecialLoadScreenWaveParams[3];
         } else if (WaveBGGameState != REWARD_STATE) {
-            sprintf(path, "LoadScr/Crs/%s", LoadingScreenTplPerCourse[CourseId][WeatherIndex]);
+            sprintf(path, LOADSCR_DIR "/Crs/%s", LoadingScreenTplPerCourse[CourseId][WeatherIndex]);
         } else {
             if (CourseDifficulty == 0) {
-                sprintf(path, "LoadScr/Crs/CrsWin01.TPL");
+                sprintf(path, LOADSCR_DIR "/Crs/CrsWin01.TPL");
                 params = &SpecialLoadScreenWaveParams[0];
             } else if (CourseDifficulty == 1) {
-                sprintf(path, "LoadScr/Crs/CrsWin02.TPL");
+                sprintf(path, LOADSCR_DIR "/Crs/CrsWin02.TPL");
                 params = &SpecialLoadScreenWaveParams[1];
             } else if (CourseDifficulty == 2) {
-                sprintf(path, "LoadScr/Crs/CrsWin03.TPL");
+                sprintf(path, LOADSCR_DIR "/Crs/CrsWin03.TPL");
                 params = &SpecialLoadScreenWaveParams[2];
             }
         }
@@ -228,17 +236,17 @@ void WaveBGInit(void) {
     case CREDITS2_STATE:
     case PASSWORD_STATE:
         if (WaveBGGameState == RESULT_STATE) {
-            file = "LoadScr/resultBG.tpl";
+            file = LOADSCR_DIR "/resultBG.tpl";
         } else if (WaveBGGameState == CREDITS_STATE) {
-            file = "LoadScr/creditBG.tpl";
+            file = LOADSCR_DIR "/creditBG.tpl";
         } else if (WaveBGGameState == CREDITS2_STATE) {
-            file = "LoadScr/creditBG.tpl";
+            file = LOADSCR_DIR "/creditBG.tpl";
         } else if (WaveBGGameState == PASSWORD_STATE) {
-            file = "LoadScr/resultBG.tpl";
+            file = LOADSCR_DIR "/resultBG.tpl";
         } else if (WaveBGGameState == MEMORY_CARD_STATE) {
-            file = "LoadScr/mcardBG.tpl";
+            file = LOADSCR_DIR "/mcardBG.tpl";
         } else {
-            file = "LoadScr/menuBG.tpl";
+            file = LOADSCR_DIR "/menuBG.tpl";
         }
         WaveLoadTPL(&WaveBGTexPalette, file);
         TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[0], 0);
@@ -270,7 +278,7 @@ void WaveBGInit(void) {
             RNG_STEP();
             WaveBGBubbleSpeed[i] = (RngState & 3) + 3;
         }
-        WaveLoadTPL(&WaveBGDropTexPalette, "LoadScr/wDrop.tpl");
+        WaveLoadTPL(&WaveBGDropTexPalette, LOADSCR_DIR "/wDrop.tpl");
         TEXGetGXTexObjFromPalette(WaveBGDropTexPalette, &WaveBGDropTexObj, 0);
         if (NextGameState == CREDITS_STATE || NextGameState == CREDITS2_STATE || NextGameState == PASSWORD_STATE) {
             WaveBGFadeAlpha = 0;
@@ -283,7 +291,7 @@ void WaveBGInit(void) {
     case STATE_7:
     default:
         if (VIGetDTVStatus() != 0 && ProgressiveScanPrompt == 0) {
-            char* filename = "LoadScr/intro.tpl";
+            char* filename = INTRO_TPL;
 
             if (!DVDOpen(filename, &info)) {
                 OSReport("WaveBGInit: error, cannot open %s\n", filename);
@@ -312,7 +320,7 @@ void WaveBGInit(void) {
             UnpackTexPalette(WaveBGTexPalette);
             ProgressiveScanPrompt |= OSGetProgressiveMode() == 1;
         } else {
-            WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");
+            WaveLoadTPL(&WaveBGTexPalette, INTRO_TPL);
         }
         WaveBGTexPalette->descriptorArray[10].textureHeader->wrapS = GX_CLAMP;
         WaveBGTexPalette->descriptorArray[10].textureHeader->wrapT = GX_CLAMP;
@@ -674,7 +682,11 @@ void WaveBGUpdateTitleScreen(void) {
     }
     if ((PadStatus[0].button & (PAD_BUTTON_A | PAD_BUTTON_START)) && WaveBGFadingOut == 0 && WaveBGFrameCounter > 32 &&
         WaveBGFadeAlpha >= 0xFF && ((WaveBGStateFlags & 1) || WaveBGGameState == WAVE_STATE)) {
+#if VERSION >= VERSION_USA
         PlaySfx(0xE0, 0x7F, 0x40);
+#else
+        PlaySfx(0xDE, 0x7F, 0x40);
+#endif
         WaveBGFadingOut = 1;
         LoadCardMenuPopupTPL();
         WaveBGFadeAlpha = 0x1FF;
@@ -838,7 +850,11 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
                         }
                     } else if ((WaveBGBrushXOrProgScanChoice == 0 && PadStatus[0].stickX > 0) ||
                                (WaveBGBrushXOrProgScanChoice == 1 && PadStatus[0].stickX < 0)) {
+#if VERSION >= VERSION_USA
                         PlaySfx(0xE1, 0x7F, 0x40);
+#else
+                        PlaySfx(0xDF, 0x7F, 0x40);
+#endif
                         WaveBGBrushXOrProgScanChoice ^= 1;
                         WaveBGProgScanStickDelay = 15;
                     }
@@ -857,7 +873,11 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
                             WaveBGSavedMusicIdx = GetPlayingMusicFileIdx();
                             FadeOutMusic(30);
                         }
+#if VERSION >= VERSION_USA
                         PlaySfx(0xE0, 0x7F, 0x40);
+#else
+                        PlaySfx(0xDE, 0x7F, 0x40);
+#endif
                         WaveBGStateFlags = (WaveBGStateFlags & 0xFFFF00FF) | 0x200;
                         WaveBGFadeAlpha = 0xFF;
                         return;
@@ -2069,13 +2089,23 @@ void WaveBGDrawVariantA(void) {
             TEXGetGXTexObjFromPalette(WaveBGTexPalette, &tex, 11);
             width = GXGetTexObjWidth(&tex);
             height = GXGetTexObjHeight(&tex);
+#if VERSION >= VERSION_USA
             DrawTintedWaterEffectPanel_80016de8(&tex, 248, 365, width, height, 0xFF, black,
                                                 WaveBGBrushXOrProgScanChoice != 0 ? grey : blink, 0.0f);
+#else
+            DrawTintedWaterEffectPanel_80016de8(&tex, 244, 355, width, height, 0xFF, black,
+                                                WaveBGBrushXOrProgScanChoice != 0 ? grey : blink, 0.0f);
+#endif
             TEXGetGXTexObjFromPalette(WaveBGTexPalette, &tex, 12);
             width = GXGetTexObjWidth(&tex);
             height = GXGetTexObjHeight(&tex);
+#if VERSION >= VERSION_USA
             DrawTintedWaterEffectPanel_80016de8(&tex, 348, 365, width, height, 0xFF, black,
                                                 WaveBGBrushXOrProgScanChoice != 0 ? blink : grey, 0.0f);
+#else
+            DrawTintedWaterEffectPanel_80016de8(&tex, 347, 355, width, height, 0xFF, black,
+                                                WaveBGBrushXOrProgScanChoice != 0 ? blink : grey, 0.0f);
+#endif
             return;
         }
         DrawOceanWaterMeshStrip_800156f8();
@@ -2714,12 +2744,18 @@ void SetupWaveBGPerspective(void) {
     GXLoadPosMtxImm(WaveBGViewMtx, GX_PNMTX0);
 }
 
+// TODO: JP's declaration order is a guess from its registers (declaring width in the loop also matches)
 void WaveBGEnd(void) {
+#if VERSION >= VERSION_USA
     s32 width;
+#endif
     s32 alpha;
     GXRenderModeObj* prevMode;
     s32 modeChanged;
     s32 i;
+#if VERSION == VERSION_JPN
+    s32 width;
+#endif
     s32 state;
     GXTexObj tex;
 
@@ -2776,12 +2812,18 @@ void WaveBGEnd(void) {
             GXSetProjection(WaveBGProjMtx, GX_PERSPECTIVE);
             GXLoadPosMtxImm(WaveBGViewMtx, GX_PNMTX0);
             UpdateMusicStream();
+#if VERSION >= VERSION_USA
             TEXGetGXTexObjFromPalette(WaveBGTexPalette, &tex, 15);
             width = GXGetTexObjWidth(&tex);
             DrawScreenSpaceWaterOverlay(&tex, 210, 129, width, GXGetTexObjHeight(&tex), alpha, 0.0f);
+#endif
             TEXGetGXTexObjFromPalette(WaveBGTexPalette, &tex, (ProgressiveScanPrompt & 4) ? 14 : 13);
             width = GXGetTexObjWidth(&tex);
+#if VERSION >= VERSION_USA
             DrawScreenSpaceWaterOverlay(&tex, 207, 211, width, GXGetTexObjHeight(&tex), alpha, 0.0f);
+#else
+            DrawScreenSpaceWaterOverlay(&tex, 160, 150, width, GXGetTexObjHeight(&tex), alpha, 0.0f);
+#endif
             EndFrameAndPresent();
         }
         VIWaitForRetrace();

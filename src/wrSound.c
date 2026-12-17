@@ -20,6 +20,7 @@
 #include <wr/wrSoundQueue.h>
 #include <wr/wrSpatialSound.h>
 #include <wr/debugprint.h>
+#include <version.h>
 
 // The sound system's core: MusyX setup, the volume tables, the race music, pausing, and starting sfx.
 // The file name is a guess.
@@ -225,14 +226,14 @@ void UpdateAudio(void) {
             }
             if (numFinished + numRetired < NumHumanPlayers) {
                 RaceMusicFinished = 0;
-                PlayMusicStream(WeatherSoundParams[0] + 31, -1, 0, 1);
+                PlayMusicStream(MUSIC_TRACK(WeatherSoundParams[0] + 31), -1, 0, 1);
             } else {
                 if (RaceMusicFinished == 0) {
                     FadeOutMusic(0);
                     if (numRetired == NumHumanPlayers) {
-                        PlayMusicStream(WeatherSoundParams[0] + 34, -1, 0, 0);
+                        PlayMusicStream(MUSIC_TRACK(WeatherSoundParams[0] + 34), -1, 0, 0);
                     } else {
-                        PlayMusicStream(37, -1, 0, 0);
+                        PlayMusicStream(MUSIC_TRACK(37), -1, 0, 0);
                     }
                 }
                 RaceMusicFinished = 1;
@@ -242,9 +243,9 @@ void UpdateAudio(void) {
         } else {
             if (RaceMusicFinished == 0) {
                 if (GameKind_80690fe6 == 2) {
-                    PlayMusicStream(43, -1, 0, 1);
+                    PlayMusicStream(MUSIC_TRACK(43), -1, 0, 1);
                 } else {
-                    PlayMusicStream(WeatherSoundParams[0] + 31, -1, 0, 1);
+                    PlayMusicStream(MUSIC_TRACK(WeatherSoundParams[0] + 31), -1, 0, 1);
                 }
                 finished = RaceContexts[0].raceFinished;
             }
@@ -269,21 +270,21 @@ void UpdateAudio(void) {
                     FadeOutMusic(0);
                     if (RaceContexts[0].rank == 0) {
                         PlaySfx(0, 127, 64);
-                        PlayMusicStream(37, -1, 0, 0);
+                        PlayMusicStream(MUSIC_TRACK(37), -1, 0, 0);
                         if (GameKind_80690fe6 != 2) {
-                            RaceMusicTrack = 42;
+                            RaceMusicTrack = MUSIC_TRACK(42);
                         }
                     } else if (RaceContexts[0].rank <= 4) {
                         PlaySfx(0, 127, 64);
-                        PlayMusicStream(38, -1, 0, 0);
+                        PlayMusicStream(MUSIC_TRACK(38), -1, 0, 0);
                         if (GameKind_80690fe6 != 2) {
-                            RaceMusicTrack = 42;
+                            RaceMusicTrack = MUSIC_TRACK(42);
                         }
                     } else {
                         PlaySfx(0xD4, 127, 64);
-                        PlayMusicStream(39, -1, 0, 0);
+                        PlayMusicStream(MUSIC_TRACK(39), -1, 0, 0);
                         if (GameKind_80690fe6 != 2) {
-                            RaceMusicTrack = 42;
+                            RaceMusicTrack = MUSIC_TRACK(42);
                         }
                     }
                 }
@@ -324,9 +325,9 @@ void PlayRetireMusic(void) {
     if (NumHumanPlayers < 2) {
         RaceMusicActive = 0;
         if (GameKind_80690fe6 != 2) {
-            PlayMusicStream(WeatherSoundParams[0] + 34, -1, 0, 0);
+            PlayMusicStream(MUSIC_TRACK(WeatherSoundParams[0] + 34), -1, 0, 0);
         } else {
-            PlayMusicStream(44, -1, 0, 0);
+            PlayMusicStream(MUSIC_TRACK(44), -1, 0, 0);
         }
         FlushSoundQueue();
         QueueVoiceSfx(-1, 0, 0, 0, 0, 0);
@@ -337,8 +338,10 @@ void PauseAllSfxAndMusic(void) {
     sndVolume(0, 0, 4);
     if (GameKind.kind != 7 && GameKind.kind != 4 && GameKind.kind != 5) {
         PauseMusicStream();
+#if VERSION >= VERSION_USA
     } else if (JetSkis[0].dolphinMode) {
         PauseMusicStream();
+#endif
     }
     MuteMasterVolume();
     StopLoopingPositionalSounds();
@@ -355,8 +358,10 @@ void ResumeAllSfxAndMusic(void) {
     sndVolume(127, 0, 4);
     if (GameKind.kind != 7 && GameKind.kind != 4 && GameKind.kind != 5) {
         ResumeMusicStream();
+#if VERSION >= VERSION_USA
     } else if (JetSkis[0].dolphinMode) {
         ResumeMusicStream();
+#endif
     }
     RestoreMasterVolume();
     ResumeRaceSfxLoopGroups();

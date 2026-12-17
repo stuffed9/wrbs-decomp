@@ -564,25 +564,13 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
         StopSongSeqs();
         FadeOutMusic(0);
         if (stream != 0) {
-#if VERSION >= VERSION_USA
-            PlayMusicStream(0x29, -1, 0, 1);
-#else
-            PlayMusicStream(0x28, -1, 0, 1);
-#endif
+            PlayMusicStream(MUSIC_TRACK(0x29), -1, 0, 1);
         } else {
-#if VERSION >= VERSION_USA
-            PlayMusicStream(0x28, -1, 0, 1);
-#else
-            PlayMusicStream(0x27, -1, 0, 1);
-#endif
+            PlayMusicStream(MUSIC_TRACK(0x28), -1, 0, 1);
         }
     }
     if (state == 7 && (NextGameState == 9 || GameKind.kind == 7 || (u16)(GameKind.kind - 4) <= 1)) {
-#if VERSION >= VERSION_USA
-        RaceMusicTrack = WeatherSoundParams[2] + 0x30;
-#else
-        RaceMusicTrack = WeatherSoundParams[2] + 0x2F;
-#endif
+        RaceMusicTrack = MUSIC_TRACK(WeatherSoundParams[2] + 0x30);
     }
     RaceMusicActive = 0;
     if (state == 7) {
@@ -603,19 +591,11 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
     if (NextGameState == 8 || NextGameState == 2) {
         SetActiveVolSettingPtr(&MusicVolSetting);
         if (NextGameState == 8 && (u16)GameKind.kind <= 1) {
-#if VERSION >= VERSION_USA
-            RaceMusicTrack = 0x2A;
-#else
-            RaceMusicTrack = 0x29;
-#endif
+            RaceMusicTrack = MUSIC_TRACK(0x2A);
             return;
         }
         if (state == 7 && (arg & 0xFFFF0000)) {
-#if VERSION >= VERSION_USA
-            PlayMusicStream(0x2A, -1, 0, 1);
-#else
-            PlayMusicStream(0x29, -1, 0, 1);
-#endif
+            PlayMusicStream(MUSIC_TRACK(0x2A), -1, 0, 1);
         }
     }
 }

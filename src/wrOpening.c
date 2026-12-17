@@ -24,6 +24,7 @@
 #include <wr/wrSoundQueue.h>
 #include <wr/wrStream.h>
 #include <wr/wrTransition.h>
+#include <version.h>
 
 // The course intro shown before a race: a flyover of the course with a side panel (weather, waves, points
 // or records), while the announcer reads a few voice lines streamed from disc. A skips it after 30 frames.
@@ -126,6 +127,7 @@ void OpeningStateInit(void) {
             } else if (weather == 4) {
                 weather = 6;
             }
+#if VERSION >= VERSION_USA
         } else if (CourseId == 6) {
             if (WeatherIndex == 0x10) {
                 weather = 8;
@@ -134,6 +136,7 @@ void OpeningStateInit(void) {
             if (WeatherIndex == 0x13) {
                 weather = 8;
             }
+#endif
         } else if (CourseId == 4) {
             if (weather == 1) {
                 weather = 7;
@@ -308,7 +311,11 @@ void DrawOpeningChampionship(void) {
                     OpeningSprite->descriptor = rank + 5;
                     OpeningSprite->color1 = 0xFF;
                     OpeningSprite->color2 = 0xFFC700FF;
+#if VERSION >= VERSION_USA
                     DrawSpriteDuotone(OpeningSprite, 75.0f, 370.0f);
+#else
+                    DrawSpriteDuotone(OpeningSprite, 70.0f, 370.0f);
+#endif
                     points = ChampionshipPointsPerRank[rank];
                     if (points < 10) {
                         ones[0] = points + '0';
@@ -317,10 +324,18 @@ void DrawOpeningChampionship(void) {
                         ones[0] = points % 10 + '0';
                     }
                     if (tens[0] == '0') {
+#if VERSION >= VERSION_USA
                         DrawText(0x4C, 0x19A, -1, ones);
+#else
+                        DrawText(0x4E, 0x19A, -1, ones);
+#endif
                     } else {
                         DrawText(0x47, 0x19A, -1, tens);
+#if VERSION >= VERSION_USA
                         DrawText(0x53, 0x19A, -1, ones);
+#else
+                        DrawText(0x56, 0x19A, -1, ones);
+#endif
                     }
                     break;
                 }
@@ -331,7 +346,11 @@ void DrawOpeningChampionship(void) {
             OpeningSprite->descriptor = 0xF;
             OpeningSprite->color1 = 0xFF;
             OpeningSprite->color2 = 0xFFC700FF;
+#if VERSION >= VERSION_USA
             DrawSpriteDuotone(OpeningSprite, 75.0f, 370.0f);
+#else
+            DrawSpriteDuotone(OpeningSprite, 70.0f, 370.0f);
+#endif
             OpeningSprite->descriptor = 0x12;
             DrawSpriteUntinted(OpeningSprite, 35.0f, 403.0f);
         }
@@ -342,7 +361,11 @@ void DrawOpeningChampionship(void) {
 void DrawOpeningRecordTime(s32 y, s32 time) {
     char text[9];
     char str[2] = "";
+#if VERSION >= VERSION_USA
     s16 xs[8] = { 0x3D, 0x46, 0x4F, 0x5B, 0x66, 0x71, 0x7D, 0x8A };
+#else
+    s16 xs[8] = { 0x2F, 0x3A, 0x47, 0x58, 0x65, 0x75, 0x86, 0x97 };
+#endif
     s32 i;
     s32 ms;
     s32 secs;
@@ -408,26 +431,50 @@ void DrawOpeningTimeAttack(void) {
     SetFont(9);
     switch (GameKind.difficulty) {
     case 0:
+#if VERSION >= VERSION_USA
         DrawOpeningRecordTime(0x19A, BestTimeRecordsNormal[GameKind.course][0].timeMs);
+#else
+        DrawOpeningRecordTime(0x19B, BestTimeRecordsNormal[GameKind.course][0].timeMs);
+#endif
         break;
     case 1:
+#if VERSION >= VERSION_USA
         DrawOpeningRecordTime(0x19A, BestTimeRecordsHard[GameKind.course][0].timeMs);
+#else
+        DrawOpeningRecordTime(0x19B, BestTimeRecordsHard[GameKind.course][0].timeMs);
+#endif
         break;
     case 2:
+#if VERSION >= VERSION_USA
         DrawOpeningRecordTime(0x19A, BestTimeRecordsExpert[GameKind.course][0].timeMs);
+#else
+        DrawOpeningRecordTime(0x19B, BestTimeRecordsExpert[GameKind.course][0].timeMs);
+#endif
         break;
     }
     OpeningSprite->descriptor = 0x1D;
     DrawSpriteUntinted(OpeningSprite, 34.0f, 292.0f);
     switch (GameKind.difficulty) {
     case 0:
+#if VERSION >= VERSION_USA
         DrawOpeningRecordTime(0x14D, BestLapRecordsNormal[GameKind.course].timeMs);
+#else
+        DrawOpeningRecordTime(0x14E, BestLapRecordsNormal[GameKind.course].timeMs);
+#endif
         break;
     case 1:
+#if VERSION >= VERSION_USA
         DrawOpeningRecordTime(0x14D, BestLapRecordsHard[GameKind.course].timeMs);
+#else
+        DrawOpeningRecordTime(0x14E, BestLapRecordsHard[GameKind.course].timeMs);
+#endif
         break;
     case 2:
+#if VERSION >= VERSION_USA
         DrawOpeningRecordTime(0x14D, BestLapRecordsExpert[GameKind.course].timeMs);
+#else
+        DrawOpeningRecordTime(0x14E, BestLapRecordsExpert[GameKind.course].timeMs);
+#endif
         break;
     }
 }
@@ -435,7 +482,11 @@ void DrawOpeningTimeAttack(void) {
 void DrawOpeningStuntScore(s32 score) {
     char text[12];
     char str[2] = "";
+#if VERSION >= VERSION_USA
     s16 xs[6] = { 0x4A, 0x44, 0x3E, 0x38, 0x32, 0x2C };
+#else
+    s16 xs[6] = { 0x48, 0x40, 0x38, 0x30, 0x28, 0x20 };
+#endif
     s32 n;
     s32 width;
     s16 x;
@@ -457,11 +508,23 @@ void DrawOpeningStuntScore(s32 score) {
     // Starts at text[n], one past the last digit: that byte is never written, so it draws stack garbage
     for (; n >= 0; n--) {
         str[0] = text[n];
+#if VERSION >= VERSION_USA
         DrawText(x + width, 0x16A, 0xFFC800FF, str);
+#else
+        DrawText(x + width, 0x16B, 0xFFC800FF, str);
+#endif
+#if VERSION >= VERSION_USA
         width += 12;
+#else
+        width += 16;
+#endif
     }
     OpeningSprite->descriptor = 0x1C;
+#if VERSION >= VERSION_USA
     DrawSpriteUntinted(OpeningSprite, width + x + 6, 362.0f);
+#else
+    DrawSpriteUntinted(OpeningSprite, width + x + 8, 363.0f);
+#endif
 }
 
 void DrawOpeningStuntMode(void) {

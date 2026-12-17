@@ -4,6 +4,14 @@
 // Functions of waveBG.c.
 
 #include <dolphin.h>
+#include <version.h>
+
+// The directory of the loading screens and other full-screen TPLs on the disc
+#if VERSION == VERSION_JPN
+#define LOADSCR_DIR "LoadScJP"
+#else
+#define LOADSCR_DIR "LoadScr"
+#endif
 
 void WaveBGInit(void);
 void WaveBGUpdate(void);

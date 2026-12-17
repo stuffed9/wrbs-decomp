@@ -4,6 +4,15 @@
 // Functions of wrMusic.c.
 
 #include <dolphin.h>
+#include <version.h>
+
+// fabricated: the music tracks are numbered in the order of the sound stack's files, and JP's
+// list has one track fewer before track 30, so its tracks from 30 on are one lower.
+#if VERSION == VERSION_JPN
+#define MUSIC_TRACK(n) ((n) - 1)
+#else
+#define MUSIC_TRACK(n) (n)
+#endif
 
 void OnMusicStreamStatusFetched(s32 result, DVDCommandBlock* block);
 void MusicStreamNopCallback(s32 result, DVDCommandBlock* block);

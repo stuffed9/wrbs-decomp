@@ -7,6 +7,7 @@
 #include <musyx.h>
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
+#include <version.h>
 
 // Announcer voice queue: priority-sorted doubly-linked list over a pool of entries.
 
@@ -330,9 +331,13 @@ void AnnounceSplitGapSeconds(s32 gapSeconds) {
 }
 
 void PlayTurboStartSfx(s32 characterId) {
+#if VERSION >= VERSION_USA
     if (!JetSkis[0].dolphinMode) {
         PlaySfx(0x60, 0x7F, 0x40);
     }
+#else
+    PlaySfx(0x60, 0x7F, 0x40);
+#endif
     if (!MultiPitCrewLoaded) {
         QueueVoiceSfx(0x17, 0, 8, 0, 1, 0xC);
     } else {
