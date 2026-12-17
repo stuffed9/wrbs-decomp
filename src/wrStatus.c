@@ -1298,7 +1298,7 @@ void DrawRaceHUD(s32 window) {
         break;
     case 3:
         DrawLapTextMultiplayerHUD(window);
-        DrawStuntScoreNotifications(window, pRenderMode->fbWidth >> 1, (pRenderMode->xfbHeight >> 1) - 10);
+        DrawStuntScoreNotifications(window, pRenderMode->fbWidth >> 1, (RENDER_HEIGHT >> 1) - 10);
         break;
     }
     DrawRetireHUD(window);
@@ -1900,7 +1900,7 @@ void DrawStuntModeRaceHUD(s32 player) {
     width = GetGlyphStringWidth(glyphs) + 5;
     MessageSpritePtr->descriptor = 32;
     DrawSpriteUntinted(MessageSpritePtr, width + 30, HudPartFallY[0] + 75);
-    DrawStuntScoreNotifications(player, pRenderMode->fbWidth >> 1, (pRenderMode->xfbHeight >> 1) - 10);
+    DrawStuntScoreNotifications(player, pRenderMode->fbWidth >> 1, (RENDER_HEIGHT >> 1) - 10);
     Menu2DYOffset = HudPartFallY[4];
     DrawTurboHUD(player);
     Menu2DYOffset = 0;
@@ -3219,7 +3219,7 @@ void DrawStartLights(void) {
     } else {
         StartLightAlphas[3] = 0;
     }
-    MTXPerspective(proj, 60.0f, (f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight, 100.0f, 30024.0f);
+    MTXPerspective(proj, 60.0f, (f32)pRenderMode->fbWidth / (f32)RENDER_HEIGHT, 100.0f, 30024.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     MTXLookAtFromFloats(view, 0.0f, 0.0f, 60.0f + 50.0f * (NumHumanPlayers == 2), 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
     MTXTrans(trans, 0.0f, StartLightsY + 30, -100.0f);
@@ -3458,8 +3458,8 @@ void DrawMultiplayerHUDs(void) {
     MTXTrans(m, 0.0f, 0.0f, -10.0f);
     GXLoadPosMtxImm(m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
-    GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->xfbHeight);
+    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, RENDER_HEIGHT, 0.0f, 1.0f);
+    GXSetScissor(0, 0, pRenderMode->fbWidth, RENDER_HEIGHT);
     GXSetScissorBoxOffset(0, 0);
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);

@@ -37,8 +37,10 @@ extern s32 OpeningVoiceVolume;
 
 // First voice line for each course; the line is picked from two
 static const u8 OpeningCourseLines[10] = { 0, 2, 4, 14, 6, 0, 10, 8, 12 };
-// Frame at which each voice line can start at the earliest
-static const s32 OpeningLineStartFrames[6] = { 20, 50, 80, 110, 0, 0 };
+// Frame at which each voice line can start at the earliest: frames at 30 a second, converted for PAL's 25
+static const s32 OpeningLineStartFrames[6] = {
+    20 * FRAMES_PER_SEC / 30, 50 * FRAMES_PER_SEC / 30, 80 * FRAMES_PER_SEC / 30, 110 * FRAMES_PER_SEC / 30, 0, 0,
+};
 static const s16 OpeningWeatherIconDescriptors[] = { 4, 0, 1, 2, 3 };
 
 static VoiceLineRange OpeningWeatherLines[16] = {
@@ -172,7 +174,7 @@ void OpeningStateUpdate(void) {
         if (((PadStatus[0].button & PAD_BUTTON_A) && OpeningSkipTimer > 30)
             || (CurrentShotIndex[0] == NumReplayCameraShots - 1
                 && CurrentShots[0].elapsedTimeFrames
-                    >= 30.0f
+                    >= FRAMES_PER_SEC
                         * (CurrentShots[0].segDurationSecs0 + CurrentShots[0].segDurationSecs1
                            + CurrentShots[0].segDurationSecs2)
                 && OpeningLineIdx > 5)) {
@@ -514,8 +516,8 @@ void OpeningStateDraw(void) {
     DefaultStateDraw();
     UpdateOpeningPulse();
     if (NumHumanPlayers != 1) {
-        GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
-        GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->xfbHeight);
+        GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, RENDER_HEIGHT, 0.0f, 1.0f);
+        GXSetScissor(0, 0, pRenderMode->fbWidth, RENDER_HEIGHT);
     }
     Setup2DRenderState();
     if (GameKind.kind == 0) {

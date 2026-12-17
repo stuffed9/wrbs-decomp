@@ -757,7 +757,7 @@ void UpdateAvgSpeedRingBuffer(s32 playerId) {
     JetSki* jetSki;
 
     jetSki = &JetSkis[playerId];
-    if (++AvgSpeedRingBuffer.frameCounters[playerId] == 10) {
+    if (++AvgSpeedRingBuffer.frameCounters[playerId] == FRAMES_PER_SEC / 3) {
         PushAvgSpeedSample(jetSki, playerId);
     }
 }

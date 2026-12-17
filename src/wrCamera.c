@@ -899,7 +899,7 @@ void BuildCameraViewAndProjMtx(s32 player) {
     up.y = Cameras[player].camUp.y;
     up.z = Cameras[player].camUp.z;
     C_MTXLookAt(Cameras[player].viewMtxMaybe, &pos, &up, &target);
-    Camera_MTXPerspectiveOffset(Cameras[player].currentFov, (f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight,
+    Camera_MTXPerspectiveOffset(Cameras[player].currentFov, (f32)pRenderMode->fbWidth / (f32)RENDER_HEIGHT,
                                 Cameras[player].nearZ, Cameras[player].farZ, Cameras[player].field9_0x60,
                                 Cameras[player].tiltMaybe, Cameras[player].projMtx);
 }

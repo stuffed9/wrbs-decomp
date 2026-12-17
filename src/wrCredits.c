@@ -112,22 +112,22 @@ char* CreditsStrArray[] = {
 
 // Played in turn, looping: the first for CREDITS2_STATE, the second for CREDITS_STATE
 CreditsMusic CreditsMusic2[7] = {
-    { 1, 1080 },
-    { 0x1B, 1800 },
-    { 0x2D, 1800 },
-    { 0x20, 1800 },
-    { 0x25, 1800 },
-    { 0x10, 1800 },
-    { 0x17, 1800 },
+    { 1, 36 * FRAMES_PER_SEC },
+    { 0x1B, 60 * FRAMES_PER_SEC },
+    { 0x2D, 60 * FRAMES_PER_SEC },
+    { 0x20, 60 * FRAMES_PER_SEC },
+    { 0x25, 60 * FRAMES_PER_SEC },
+    { 0x10, 60 * FRAMES_PER_SEC },
+    { 0x17, 60 * FRAMES_PER_SEC },
 };
 CreditsMusic CreditsMusic1[7] = {
-    { 0x17, 1800 },
-    { 0x10, 1800 },
-    { 0x25, 1800 },
-    { 0x1B, 1800 },
-    { 0x2D, 1800 },
-    { 0x20, 1800 },
-    { 0x23, 1800 },
+    { 0x17, 60 * FRAMES_PER_SEC },
+    { 0x10, 60 * FRAMES_PER_SEC },
+    { 0x25, 60 * FRAMES_PER_SEC },
+    { 0x1B, 60 * FRAMES_PER_SEC },
+    { 0x2D, 60 * FRAMES_PER_SEC },
+    { 0x20, 60 * FRAMES_PER_SEC },
+    { 0x23, 60 * FRAMES_PER_SEC },
 };
 
 void CreditsStateInit(void) {
@@ -416,8 +416,8 @@ void CreditsStateUpdate(void) {
         if (CreditsMusicTimer > 0) {
             CreditsMusicTimer--;
             if (CreditsMusicTimer == 0) {
-                FadeOutMusic(90);
-                CreditsMusicTimer = -90;
+                FadeOutMusic(3 * FRAMES_PER_SEC);
+                CreditsMusicTimer = -3 * FRAMES_PER_SEC;
             }
         } else if (CreditsMusicTimer < 0) {
             CreditsMusicTimer++;

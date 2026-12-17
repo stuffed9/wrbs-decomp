@@ -63,7 +63,9 @@ static f32 RainDropletIndTexMtx[2][3] = {
     { 0.0f, 0.5f, 0.0f },
 };
 // Per character: whether their retire splash throws droplets on the camera
-#if VERSION >= VERSION_USA
+#if VERSION == VERSION_PAL
+static s32 RetireSplashThrowsDroplets[8] = { 1, 1, 1, 1, 0, 1, 1, 0 };
+#elif VERSION >= VERSION_USA
 static s32 RetireSplashThrowsDroplets[14] = { 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0 };
 #else
 static s32 RetireSplashThrowsDroplets[12] = { 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0 };
@@ -268,7 +270,7 @@ void DrawRainDropletDistortion(void) {
     GXLoadPosMtxImm(mtx, GX_PNMTX0);
     GXSetCullMode(GX_CULL_NONE);
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
-    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
+    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, RENDER_HEIGHT, 0.0f, 1.0f);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
