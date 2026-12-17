@@ -42,9 +42,15 @@ void GXFlush(void)
     if (gx->dirtyState) {
         __GXSetDirtyState();
     }
+#if VERSION >= VERSION_DEMO
+    for (i = 8; i > 0; i--) {
+        GX_WRITE_U32(0);
+    }
+#else
     for (i = 32; i > 0; i--) {
         GX_WRITE_U8(0);
     }
+#endif
     PPCSync();
 }
 
