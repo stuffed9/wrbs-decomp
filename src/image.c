@@ -180,6 +180,9 @@ static inline void TEXGetPalette_image(TEXPalettePtr* pal, char* name) {
 }
 
 // The files of HudData are 32-byte aligned, after the header
+// TODO: may be a fakematch. LoadMenuSprite matches only with the header's two sizes set before the loop in one
+// nested assignment and read by a stripped print, as the loop's `pad` is (kept by the user's decision,
+// 2026-12-11). Without them it is 17 wrong lines, registers only; the prints' messages are invented.
 static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
     int i;
     u32 offset = HudDataHeaderSize;
@@ -188,6 +191,8 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
     u32 rounded;
     u32 pad;
 
+    rounded = size = HudDataHeaderSize; // InitHudData rounded it
+    DEBUG_PRINT("header: size %d, files at %p\n", size, (u8*)file + rounded);
     for (i = 0; i < index; i++) {
         size = file[i + 1];
         rounded = OSRoundUp32B(size);
@@ -200,53 +205,6 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 }
 
 // hudIndex >= 0 takes the TPL from the HudData file, otherwise it is read from Menus/path
-// TODO: 4 registers left (17 masked, 0 left; was 51/10): file, the palette pointer, the walker and the first
-// copy's rounded size are r11, r29, r27, r10 here and r29, r10, r11, r27 in the original.
-// mwcc_explain --replay gives every register when the first copy's `rounded`, `file` and `offset` are numbered,
-// in that order, among the IR common subexpressions (after the strength-reduced walker and before the later
-// webs of size): IR objects made after strength reduction, not the inline's locals. A `file` CSE temp
-// (`(u8*)HudDataFile` in the final address, a fakematch) or `file` and `offset` as inline parameters only move
-// some of them (25 to 27). The ledger has the rest.
-// `pad` is read only by the print: it blocks the IR's expression propagation of size and rounded before the
-// unrolling (each is read twice in the body); dead-store removal then deletes it, so after the unrolling only
-// the last copy's load and rounding become temps, as in the original. Without it (86/22), or with the print
-// alone (dead prints don't count as reads there), they are propagated in every copy or none.
-// TODO: `pad` may be a fakematch, kept by the user's decision (2026-12-11): a local that only a stripped print
-// reads, like wrAnimal's `skipped`.
-// TODO: mwcc_explain --bands (2026-12-16): the 4 registers need `rounded` (first copy) numbered below `file`, and
-// `file` below `offset`, both below the walker. As inline objects they can't be; `file` and `offset` as IR CSE
-// temps in that order fit, and a print before the call of `(u8*)HudDataFile + HudDataHeaderSize` gives exactly
-// that (the locals propagate into the CSEs), but `rounded` stays an inline object above them (73/22; with it
-// renumbered below them the replay gives every register). It would have to be a later web, a CSE or a named
-// local of the caller: no plausible spelling found (prints of the rounding, rounded reused or set before the
-// loop, size rounded in place; see the ledger).
-// TODO: with that print, --replay "move <rounded's first copy> before <the file CSE>" leaves 1 wrong register
-// (22 -> 1), so the first copy has to be a later web of `rounded`, numbered after the CSEs: that needs a web of
-// `rounded` above the loop with a real use (`split_variable_range` keeps the name in the first web in the code).
-// A stripped print that reads `rounded` (after the loop, at the loop top, before it, with `rounded = 0`) makes no
-// such web (73/22, the print alone); a real one, `rounded = HudDataHeaderSize; offset = rounded;`, gives every
-// instruction but frames 8 bytes larger (29/5), and `rounded` holding the header reads oddly (2026-12-16).
-// --bands (2026-12-16 again): no exact order within the bands.
-// 2026-12-17: the ledger replayed in pairs on today's source finds nothing below 17 without a fakematch.
-// TODO (2026-12-17): --replay "move <offset> before <walker>; move <file> before <offset>; move <rounded> before
-// <file>" gives every register: offset, file and the first copy's rounded must all be created after the
-// strength-reduced walker, in that order (IR CSEs or later webs); the earliest web in the code keeps the name,
-// so the first copy is a later web only if rounded has a def with its own use before the loop.
-// The frame allows one unused inline local (inline locals keep a slot, the caller's don't): pad, or file
-// propagated into a CSE, not both.
-// Ruled out on today's source (ledger, 2026-12-17 wt1): the loop written in the caller (125, it loses pad's slot
-// and i's shared zero), an inline returning the offset (not inlined when nested; 42-48 called from the caller),
-// file or the header size as inline parameters (22-30), no file local with prints of the globals (45-73), all
-// 720 declaration orders of the inline's locals, loop-local declarations, while and do-while, signed types.
-// 2026-12-17 sweep (in the ledger): the final address given to an inline as `(u8*)file + offset` (substituted, no
-// temp: 27/10), rounded as a ternary (125).
-// 2026-12-17 (later-web sweep, in the ledger): rounded computed in two steps in place (`rounded = size + 31;
-// rounded &= ~31;`, 78/23), `rounded = size; rounded = OSRoundUp32B(rounded);` (propagated: 17/0), the final
-// address through `offset += (u32)file;` (18/2); none with the ledger's entries in pairs goes below 17.
-// 2026-12-17 fresh rewrite from the asm: it gives the same shape (both branches set texNumDescriptors, a file
-// local in the inline), without pad 86/22; a per-file inline returning the rounded size (64-83) and a header
-// struct with a sizes array (17/0 with pad, 86/22 without) don't help either (in the ledger).
-// TODO (2026-12-17): print_probe --casts --more-globals (cast reads of globals): nothing.
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {
