@@ -191,7 +191,8 @@ Keep comments short and use these markers:
 
 - `// TODO: ...`: a known problem, a suspected inaccuracy, a guess that needs checking, or what is left to match.
   Keep a `TODO` until a change resolves it, and delete it when it is no longer true.
-- `// fabricated`: the code or name has no evidence; it was invented to make things compile.
+- `// fabricated`: the code has no evidence; it was invented to make things compile.
+  A name alone doesn't need it: almost every name in the decomp is ours (ruled 2026-12-17).
 - `// unused, needed for the stack frame size`: an unused local that we think existed.
 - `PAD_STACK(n)` needs no comment.
 

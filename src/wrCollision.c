@@ -29,7 +29,7 @@
 
 #define JETSKI_SPHERE_RADIUS 12.0f
 
-// How much of a ground or prism impact the CPU racers take (name fabricated)
+// How much of a ground or prism impact the CPU racers take
 #if VERSION == VERSION_PAL
 #define CPU_IMPACT_SCALE 0.2f
 #else
