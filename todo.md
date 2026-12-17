@@ -40,6 +40,8 @@ Which functions are nonmatching and why belongs in the `TODO` above each functio
   `lbl_80631E80`'s `u8[0x1E]` is a guess, and code outside the TU uses it too.
   Some `.rodata` objects in `tools/gen_mainmenu_data.py` are still "layout unknown": split them in the generator's list (and in symbols.txt) as the functions that read them are understood.
   `WeatherDebugNames` and `StrippedPrintWeatherName` are fabricated, for a debug function that the linker stripped.
+- **wrAnimData.c** (every function matches, 2026-12-17): it doesn't link yet, because the original's `.data` has 4 zero bytes that nothing references (0x802BD014) between the OSPanic string and the first jump table, and ours has none.
+  Find what object they are (a 4-byte static, an alignment) before switching the unit to Matching.
 - **wrAnimal.c**: `AnimalDefinition.collisionShapes` is a union whose first member is `obbs`, so the prism definitions need a `(WorldOBB*)` cast in the initializer; maybe the original field was a `void*`.
 - **`MTHPMain.c` THP prototypes**: it still declares the `THP*` functions itself, because its `MTHPDecodeDesc` has the same layout as `thp.h`'s fabricated `THPVideoDesc` but a different name.
   One struct should replace both, with the real field names.
