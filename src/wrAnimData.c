@@ -338,44 +338,21 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // Once shared, the copies are dead, and a local whose every read the IR removes keeps its frame slot: three locals
 // of their own (cx, cy, cz) make the frame 8 bytes too large, so the copies are in variables used elsewhere too.
 // The code can't tell which (d, m, s and v give the same); v holds this function's other vectors.
-// TODO: registers only, 13 wrong lines with symbols masked: the upper arm offsets, whose target loads the original
-// numbers before the handlebar's dir loads. `pos.x = target.x + (sx = 5.0f * dir.x)` gives that, and with it the
-// function matches (0 with symbols masked, 2026-12-17), but it nests an assignment to a local in arithmetic:
-// rejected by the user (2026-12-16).
-// Nor do the offsets' operand orders, all three offsets computed first (27), the product written in both arms (21:
-// the stores through slot->bones kill the dir loads), the left targets read into v, m or d locals first (15 with
-// 4 instructions off) or before each offset (13, propagated into the store), the bone set to the target and the
-// offset added after (30, 130), or the offsets in v, m or d (13, 35, 75).
-// Before 2026-12-17 (copies made before the test), the shoulder test needed a print of sx alone after the
-// differences (13), rejected by the user (2026-12-16); the earlier DEBUG_PRINT tries of sx were real calls (this
-// file doesn't include wr/debugprint.h).
-// The steering's nested store (accepted by the user, 2026-12-10) is a guess backed by the compiler (mwcc_explain wanted the base as a temp made after
-// the target's) and by this function's other nested stores; the plain form, a cx local stored after dx, is 95.
-// Tried: the three jet ski bones as a loop over BONE_JETSKI..BONE_HANDLEBAR (not unrolled, 349), or with [1]
-// written in each call (351); upDir.z read through JetSkis[playerId] (a store kills it too, 472); the leg and arm
-// tests with the sum assigned before the `if` (right leg: an fmr and a `b` around sqrtf); each block of v in the
-// later webs of c, d, m or s, or the pelvis direction in fresh locals (no change, or worse); the steering's up in t
-// (113, 7 left); the steering target in d or c with `d -= c` after the base (59 at best), the base read back from
-// the bone (215); and before 2026-12-07 (other source): f32 hint locals for the IK calls; lenSq for the first sum
-// and for both arms; `fwd` as a ternary or with the pos.z store moved; the pos.z store before dz; the clamps as
-// MinF/MaxF inlines or `>=` (variants/ has them).
-// 2026-12-17, with the swap's copies inside the `if`: the ledger replayed alone and in pairs finds nothing below 13
-// but the rejected nested offsets.
-// 2026-12-17 sweep (in the ledger): a pointer set just before the offsets, to the left or right shoulder joint
-// (`joint`) or target (a Vec*), before or after sx, or to the handlebar's dir: 19 with 4 left at best.
-// 2026-12-17, UpdateJetSkiSprayParticles' in-place lead (in the ledger): the replay needs the target loads numbered
-// before the dir loads, not a later web, and the product is already sz's later web. The offset scaled in place
-// (`sx = dir.x; sx *= 5.0f;`, or `sx = 5.0f; sx *= dir.x;`): 16, 17. The target accumulated in place,
-// `vx = target.x; sx = 5.0f * dir.x; vx += sx; pos.x = vx;`: 14, the target's later web numbered before the 5.0f
-// constant where one renumbering (it after the constant) gives every register; m or d instead of v: 36, 76.
-// The t and up clamps as ternaries (UpdateJetSkiNozzleJet's shape, which would explain PAD_STACK(4)), with or
-// without the pad: 90 and worse.
-// 2026-12-17 fresh rewrite from the asm (in the ledger, "wt4 1217"): the nested spelling's IR is one tree per axis,
-// the target's load, then the 5.0f constant and the dir load, and no plain spelling gives that order: a statement
-// for the offset makes the dir load first (13), a target local makes it a later web numbered below the constant
-// (14, also as `vx += sx = ...`); an inline helper for both arms (13, 15), a scale helper (67), a Vec or a local
-// for the offset or for 5.0f (30, 20), the handlebar dir in a local (13, 16) don't either.
-// TODO (2026-12-17): print_probe --casts --more-globals (cast reads of globals, 14523 variants): nothing.
+// TODO: registers only, 13 wrong lines with symbols masked, all in the upper arm offsets.
+// In the y and z statements the original numbers the shoulder target's load below the handlebar's dir load, both
+// as expression temps made after the 5.0f constant's: the colouring then gives dir f0, the target f1 and the
+// constant f2. Only one expression per axis numbers them so, and the offset is read again after stores that kill
+// the dir load, so it is assigned inside that expression: `pos.x = target.x + (sx = 5.0f * dir.x)` matches (0 with
+// symbols masked), rejected by the user (2026-12-16) as a local assigned inside a store.
+// An earlier read of the target doesn't replace it: as a CSE temp (shared with a print of the target), a local
+// kept by a print or an inline's parameter, it is numbered below every expression temp, and the constant then
+// takes f1. A print of target.x alone before the offsets fixes x (9); a print per axis, or copies in v with one
+// print of the three: 11; one print of the three targets: 13, the stores kill y and z.
+// Waits on a plain spelling that reads the target before the dir in one expression, or on the nested one.
+// The ledger has every try; scored again without PAD_STACK (2026-12-17), since a variant that adds a dead local
+// grows the frame: nothing new.
+// PAD_STACK(4): a local that the IR propagates away keeps its slot and fills the frame the same (`k = 5.0f;` for
+// the offsets, 13 without the pad), so the pad may be one such local; nothing says which.
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     Vec toHip;
     AnimData* anim;
