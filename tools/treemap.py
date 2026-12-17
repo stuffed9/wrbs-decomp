@@ -22,6 +22,8 @@ With --report, it writes only that one, plus every other version's with --all-ve
 (ninja runs it that way).
 A version's report is only as new as its last build (configure.py --version <version>, then ninja),
 so each page's title has its version and the date of its report.
+When configure.py, config/<version>/, src/ or include/ changed after a report (other than the
+one passed with --report, which ninja rebuilds), it warns and marks that page's title as stale.
 
 --build regenerates the configured version's report.json with ninja first.
 """
@@ -277,7 +279,18 @@ def version_reports():
             for v in versions if (BUILD / v / "report.json").exists()]
 
 
-def write_treemap(report_path, out, category):
+def newer_inputs(report_path):
+    """Inputs of a version's build that changed after its report: configure.py (which units are
+    linked), the version's config, and the source. Empty when the report is up to date."""
+    version = report_path.parent.name
+    built = report_path.stat().st_mtime
+    inputs = [Path("configure.py"), *(CONFIG / version).rglob("*")]
+    for top in (Path("src"), Path("include")):
+        inputs += top.rglob("*")
+    return [p for p in inputs if p.is_file() and p.stat().st_mtime > built]
+
+
+def write_treemap(report_path, out, category, check_stale=True):
     report = json.loads(report_path.read_text(encoding="utf-8"))
     nodes = build_nodes(report, category)
     if not nodes.ids:
@@ -286,6 +299,12 @@ def write_treemap(report_path, out, category):
     date = datetime.fromtimestamp(report_path.stat().st_mtime)
     version = report_path.parent.name
     title = f"WRBS decomp progress, {version} ({date:%Y-%m-%d %H:%M})"
+    newer = newer_inputs(report_path) if check_stale else []
+    if newer:
+        names = ", ".join(str(p) for p in newer[:3]) + (f" and {len(newer) - 3} more" if len(newer) > 3 else "")
+        print(f"warning: {report_path} is stale: {names} changed after it. "
+              f"Rebuild it with configure.py --version {version}, then ninja.", file=sys.stderr)
+        title += f" STALE: {len(newer)} input{'s' if len(newer) > 1 else ''} changed since"
     write_html(make_figure(nodes), title, summary(report, category), out)
     print(f"wrote {out}")
 
@@ -318,7 +337,8 @@ def main():
         sys.exit("no build/<version>/report.json found: build first, or pass --build")
 
     for report_path, out in jobs:
-        write_treemap(report_path, out, args.category)
+        # ninja rebuilds the --report it passes; only the other versions' reports can be stale.
+        write_treemap(report_path, out, args.category, check_stale=report_path != args.report)
 
 
 if __name__ == "__main__":
