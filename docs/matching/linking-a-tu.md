@@ -10,6 +10,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 3. Split the TU's data sections in splits.txt and map our symbols to the originals in objdiff.
    Every section our `.o` has needs a split, `.rodata` and `.sdata2` too: without one, the TU's constants are linked twice, once from our `.o` and once from the auto-split file (wrRiderCpu and wrRiderReward: `.sdata2` 0x60 too big, and a `multiply-defined` error for a non-static `.rodata` table).
    Find the ranges from the `lbl_` constants the TU's `build/GWRE01/asm/<unit>.s` references, and compare with `objdump -h` of our `.o`.
+   A section that our `.o` lacks, or that is shorter than the range, can be objects the TU only declares `extern`, which still come from the auto-split file: define them in the TU (wave.c's `WavePatchScale*` floats in `.sdata`, and the 90 `.sbss` globals of wrMain.c, wave.c and waveBG.c, which came out in the original's layout once defined in reverse address order).
 4. Put data in the right section (`const`, size) and in the right order: see "Which section" and "Order of objects in a section" in [data-and-sections.md](data-and-sections.md).
    objdiff pairs data by name, so a data section can score 100% before the link with its objects in the wrong order, and only the DOL hash shows it.
    So before the link, compare the offsets in `powerpc-eabi-nm -n` of our `.o` with the addresses in symbols.txt, section by section.
@@ -29,10 +30,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    A symbols.txt size that includes that padding has to shrink too: hw_aramdma.c linked with `aramStreamBuffers` at 0x400 (dtk had 0x408) and `align:32` on hw_dolphin.c's `DspTask`, after its `static` `.sbss` declarations were put in the original's address order.
    A gap with no symbol at the end of a section, before a next file that is already linked, is the TU's own unreferenced data: wrWeather's `.bss` had 0x30 bytes after `LightningBoltVerts` and its `.sbss` 8 bytes after `WeatherBinARAMAddr`, and the linker closed both until wrWeather.c defined them (`u32` arrays with a `TODO`, the `.sbss` one in `force_active`, which the `.bss` one didn't need).
    An unreferenced object in the middle of a section is stripped too, and every object after it moves down: wrCourse.c's fabricated `lbl_806916BC`, before `CourseCenterXZ` in its `.sbss`, needed `force_active` (the DOL differed only in `r13` offsets 4 bytes low).
+   An `.sbss` object is at most 8 bytes, so a larger unreferenced gap there takes several: image.c's 0x1C bytes between `Menu2DYOffset` and `HudDataFile` are four `force_active` placeholders.
    A zero word in the middle of `.data` that nothing references, before an object at an 8-byte boundary, is not an object but a TU boundary, since each TU's section starts 8-aligned.
    A 4-byte object in `.data` can't come from C anyway: MWCC puts objects and string literals of 8 bytes or less in `.sdata`, and jump tables are 4-aligned, the same in GC/1.0, 1.1 and 1.2.5.
    An unreferenced global put before the jump table to move it to an 8-byte offset doesn't help either: the linker strips it and packs the table at 4.
-   Seen here: wrAnimData's 4 zero bytes at 0x802BD014, before SetRiderJointModesForAnimFrame's nine jump tables; with that function in a TU of its own (fabricated name wrRiderJointModes.c), wrAnimData.c linked (2026-12-17).
+   Seen here: wrAnimData's 4 zero bytes at 0x802BD014, before SetRiderJointModesForAnimFrame's nine jump tables; with that function in a TU of its own (fabricated name wrRiderJointModes.c), wrAnimData.c linked.
    If the link fails with `undefined:` for a symbol inside your TU's range, there are two common causes.
    Either the data split is too large and the symbol belongs to the next file: shrink the split (vi: `DemoPad`, used by DEMOPadInit).
    Or a value in some binary blob looks like a pointer into your range: add `noreloc` to the blob in symbols.txt and delete the false label (dvd: `lbl_80668045`, from `CourseCharaVideoMaskTexPalette`).
@@ -92,18 +94,16 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    With all of this, 79.1% of all data.
    `.sdata2` constants in another order come from the compile order (see "`.sdata2` constants and compile order" in [data-and-sections.md](data-and-sections.md)); `tools/sdata2_order.py` shows where.
    That put the `.sdata2` of wrRider, wrRiderPose, wrRiderStuntPose and wrRaceSfx in order, and they are split.
+   wrRaceLogic's came in order once its `static inline` IsWithinLine became plain `static`, compiled before UpdatePlayerRaceProgress, so its `2.0f` came before that function's `0.5f`.
+   wave's needed a stripped dummy function for one `0.0` (see "A constant that only a late function uses" in [data-and-sections.md](data-and-sections.md)).
    Left: wrMain's `.data` holds the jump table of `main`, which doesn't match yet; the `.sdata2` of wrMainMenu still has constants in another order.
-   wave.c linked (2026-12-17) once a stripped dummy put its `0.0` in place and it defined the five `WavePatchScale*` floats of its `.sdata`, which it had only declared `extern`.
-   The `.sbss` of wrMain.c, wave.c and waveBG.c were split together the same day: the three files only declared their 90 small globals `extern`, and defining them as globals in reverse address order gave the original's layout in each, with no gap and no `static`.
-   image.c linked the same day with 0x1C unreferenced bytes of `.sbss` as four `force_active` placeholders, since an `.sbss` object is at most 8 bytes.
-   wrRaceLogic's `.sdata2` came in order once its `static inline` IsWithinLine became plain `static`, compiled before UpdatePlayerRaceProgress, so its `2.0f` came before that function's `0.5f`; wrRaceLogic.c is linked (2026-12-16).
 
 ## An `Equivalent` TU
 
 `Object(Equivalent, ...)` links a TU whose functions don't all match, but only in `--non-matching` builds; the normal build still uses the original's code for it.
 A function may stay nonmatching there when it does the same as the original: `tools/asm_equiv.py` proves a register-only diff, and `tools/tree_diff.py` shows that a reordered one computes the same values.
 `tree_diff.py` names a load by its address only, so then run `tools/memorder.py`, which also checks that each load reads after the same stores as in the original.
-It reported only one difference in the 16 functions of the 11 units made Equivalent on 2026-12-11: `main` reuses `NextGameState` in its RACE and REPLAY cases where the original reloads it, and no store to it can come in between (only main-loop code writes it).
+It reported only one difference in the 16 functions of the 11 units first made Equivalent: `main` reuses `NextGameState` in its RACE and REPLAY cases where the original reloads it, and no store to it can come in between (only main-loop code writes it).
 Then build with `configure.py --non-matching`, compare the DOL with the original byte by byte, and map each differing byte to its function: every one must be in the nonmatching functions.
 When a nonmatching function has another size, everything after it moves, so compare the two `main.elf` function by function instead, with the targets of calls compared by name and the 16-bit immediates of address loads masked.
 A `--non-matching` build into its own directory (`--build-dir build_nm`) rewrites `build.ninja` and `objdiff.json`: run plain `configure.py` after it.
