@@ -4,6 +4,8 @@
 #include <dolphin/hw_regs.h>
 
 #include "__os.h"
+#include <placeholder.h>
+#include <string.h>
 
 void __OSReboot(u32 resetCode, BOOL forceMenu);
 
@@ -155,6 +157,60 @@ void __OSDoHotReset(s32 code) {
     Reset(code * 8);
 }
 
+#if VERSION == VERSION_PAL
+// The later SDK's, from pikmin's OSReset.c (its switches for the Nov 2001 SDK)
+BOOL __PADDisableRecalibration(BOOL disable);
+
+void OSResetSystem(int reset, unsigned long resetCode, int forceMenu) {
+    BOOL rc;      // unused, needed for the stack frame size (the earlier version's)
+    BOOL disableRecalibration;
+    BOOL enabled; // unused, needed for the stack frame size (the earlier version's)
+    PAD_STACK(8);
+
+    OSDisableScheduler();
+    __OSStopAudioSystem();
+
+    if (reset == OS_RESET_SHUTDOWN) {
+        disableRecalibration = __PADDisableRecalibration(TRUE);
+    }
+
+    while (!CallResetFunctions(FALSE)) {
+        ;
+    }
+
+    if (reset == OS_RESET_HOTRESET && forceMenu) {
+        OSSram* sram;
+
+        sram = __OSLockSram();
+        sram->flags |= 0x40;
+        __OSUnlockSram(TRUE);
+
+        while (!__OSSyncSram()) {
+            ;
+        }
+    }
+
+    OSDisableInterrupts();
+    CallResetFunctions(TRUE);
+    LCDisable();
+    if (reset == OS_RESET_HOTRESET) {
+        __OSDoHotReset(resetCode);
+    } else if (reset == OS_RESET_RESTART) {
+        KillThreads();
+        OSEnableScheduler();
+        __OSReboot(resetCode, forceMenu);
+    }
+
+    KillThreads();
+    memset(OSPhysicalToCached(0x40), 0, 0xCC - 0x40);
+    memset(OSPhysicalToCached(0xD4), 0, 0xE8 - 0xD4);
+    memset(OSPhysicalToCached(0xF4), 0, 0xF8 - 0xF4);
+    memset(OSPhysicalToCached(0x3000), 0, 0xC0);
+    memset(OSPhysicalToCached(0x30C8), 0, 0xD4 - 0xC8);
+
+    __PADDisableRecalibration(disableRecalibration);
+}
+#else
 void OSResetSystem(int reset, unsigned long resetCode, int forceMenu) {
     int rc;
     int enabled;
@@ -183,6 +239,7 @@ void OSResetSystem(int reset, unsigned long resetCode, int forceMenu) {
     OSRestoreInterrupts(enabled);
     OSEnableScheduler();
 }
+#endif
 
 unsigned long OSGetResetCode() {
     if (*(volatile u8*)OSPhysicalToCached(0x30E2)) {

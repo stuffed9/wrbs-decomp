@@ -588,7 +588,7 @@ config.libs = [
     DolphinLib(
         "os",
         [
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/os/OS.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OS.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSAlarm.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSAlloc.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSArena.c"),
@@ -602,14 +602,14 @@ config.libs = [
             Object(MatchingFor("GWRP01"), "dolphin/os/OSMemory.c"),  # only in PAL's later SDK
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSMutex.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSReboot.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/os/OSReset.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSReset.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSResetSW.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSRtc.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSSync.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSThread.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSTime.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSUartExi.c", extra_cflags=PAL_CHAR_SIGNED),
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/os/__start.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/__start.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/__ppc_eabi_init.cpp"),
         ],
     ),
