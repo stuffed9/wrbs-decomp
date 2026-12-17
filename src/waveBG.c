@@ -86,38 +86,49 @@ static s32 WaveBGEmitterSpeed[WAVEBG_EMITTER_MAX];
 static s32 WaveBGEmitterWobble[WAVEBG_EMITTER_MAX];
 static u8 lbl_8039976C[0x14];
 
-extern WaveCell* WaveBGRippleGrid;
-extern TEXPalettePtr WaveBGTexPalette;
-extern s32 WaveBGFirstFrame; // set by WaveBGInit, cleared after the first WaveBGUpdate
-extern s32 WaveBGWobblePhase[2]; // the sine phases of the texture coordinates' wobble
-extern s32 WaveBGTexAngle[2]; // the angles of two texture matrices, 0x4000 a turn; also their x scroll
-extern s32 WaveBGTime[2];
-extern s16 WaveBGFrameCounter;
-extern s16 WaveBGFadeAlpha;
-extern s16 WaveBGSweepFrontPos; // 0 to 0x4000, how far the sweeping wave front has gone
-extern s16 WaveBGGameState; // the game state that WaveBGInit set the background up for
-extern s16 WaveBGBrushXOrProgScanChoice;
-extern s16 WaveBGBrushY;
-extern s16 WaveBGBrushHalfWidth;
-extern s16 WaveBGBrushHalfHeight;
-extern s16 WaveBGBrushPulse;
-extern s16 WaveBGImageFadeTimer;
-extern s16 WaveBGImageFadeDuration;
-extern s32 WaveBGSavedMusicIdx;
-extern s16 WaveBGProgScanStickDelay;
-extern TEXPalettePtr WaveBGDropTexPalette;
-extern s16 WaveBGTitleMaskFade; // -16 is the NST logo's mask, 0 no mask, 16 the Wave Race logo's mask
-extern s16 lbl_806910CE;
+// .sbss: the globals come out in reverse declaration order
+s16 WaveBGActive; // 1 until the wave background has faded out
+s16 WaveBGFadingOut;
+u32 WaveBGStateFlags;
+s32 WaveBGBrushRingPhase;
+s16 WaveBGProgScanStickDelay;
+s32 WaveBGSavedMusicIdx;
+s16 ProgressiveScanPrompt;
+GXColor WaveBGColor1;
+GXColor WaveBGColor0;
+f32 WaveBGRefraction;
+s16 WaveBGBrightness;
 // The loading screens' wave settings (set by WaveBGInit).
-extern s16 WaveBGDropIntervalStart;
-extern s16 WaveBGDropIntervalEnd;
-extern s16 WaveBGDropAmplitude;
-extern s16 WaveBGEmitterCount;
-extern s16 WaveBGRippleStartFrame;
-extern s16 WaveBGSweepOffset;
-extern s16 WaveBGWhiteFadeAlpha; // counts up to -1 first, then 255 and down by 5
-extern s32 WaveBGBrushRingPhase;
-extern s16 ProgressiveScanPrompt;
+s16 WaveBGWhiteFadeAlpha; // counts up to -1 first, then 255 and down by 5
+s16 WaveBGSweepOffset;
+s16 WaveBGRippleStartFrame;
+s16 WaveBGEmitterCount;
+s16 WaveBGDropAmplitude;
+s16 WaveBGDropIntervalEnd;
+s16 WaveBGDropIntervalStart;
+s16 lbl_806910CE;
+s16 WaveBGTitleMaskFade; // -16 is the NST logo's mask, 0 no mask, 16 the Wave Race logo's mask
+// From intro.tpl: two 4-bit masks per ripple grid cell that calm the ripples over the logos and the copyright,
+// the NST logo's in the low nibble and the Wave Race logo's in the high nibble.
+u8* WaveBGTitleMasks;
+TEXPalettePtr WaveBGDropTexPalette;
+s16 WaveBGImageFadeDuration;
+s16 WaveBGImageFadeTimer;
+s16 WaveBGBrushPulse;
+s16 WaveBGBrushHalfHeight;
+s16 WaveBGBrushHalfWidth;
+s16 WaveBGBrushY;
+s16 WaveBGBrushXOrProgScanChoice;
+s16 WaveBGGameState; // the game state that WaveBGInit set the background up for
+s16 WaveBGSweepFrontPos; // 0 to 0x4000, how far the sweeping wave front has gone
+s16 WaveBGFadeAlpha;
+s16 WaveBGFrameCounter;
+s32 WaveBGTime[2];
+s32 WaveBGTexAngle[2]; // the angles of two texture matrices, 0x4000 a turn; also their x scroll
+s32 WaveBGWobblePhase[2]; // the sine phases of the texture coordinates' wobble
+s32 WaveBGFirstFrame; // set by WaveBGInit, cleared after the first WaveBGUpdate
+TEXPalettePtr WaveBGTexPalette;
+WaveCell* WaveBGRippleGrid;
 
 
 // The water of a race loading screen, per course and weather.
@@ -141,13 +152,6 @@ extern WaveBGLoadScreenParams SpecialLoadScreenWaveParams[4];
 extern char LoadingScreenTplPerCourse[10][21][0x18];
 // The ripple grid reuses the race's wake buffer, with a row of margin before it.
 extern u8 JetSkiWakeArray[];
-extern s16 WaveBGBrightness;
-extern f32 WaveBGRefraction;
-extern GXColor WaveBGColor0;
-extern GXColor WaveBGColor1;
-// From intro.tpl: two 4-bit masks per ripple grid cell that calm the ripples over the logos and the copyright,
-// the NST logo's in the low nibble and the Wave Race logo's in the high nibble.
-extern u8* WaveBGTitleMasks;
 
 void WaveBGInit(void) {
     Vec pos = { 4096.0f, 3072.0f, 3072.0f };

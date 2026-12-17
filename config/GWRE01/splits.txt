@@ -16,6 +16,7 @@ wrMain.c:
 	.text       start:0x80006720 end:0x80008DA8
 	.data       start:0x80173DA0 end:0x80250460
 	.bss        start:0x80345DE0 end:0x803463C4
+	.sbss       start:0x80690FC0 end:0x80691030
 	.sdata2     start:0x80692400 end:0x80692440
 
 wave.c:
@@ -24,6 +25,7 @@ wave.c:
 	.data       start:0x80250460 end:0x80250888
 	.bss        start:0x803463C8 end:0x80397A1C
 	.sdata      start:0x80690678 end:0x806906A0
+	.sbss       start:0x80691030 end:0x80691088
 	.sdata2     start:0x80692440 end:0x80692548
 
 waveBG.c:
@@ -32,6 +34,7 @@ waveBG.c:
 	.data       start:0x80250888 end:0x80250AC8
 	.bss        start:0x80397A20 end:0x80399780
 	.sdata      start:0x806906A0 end:0x806906A8
+	.sbss       start:0x80691088 end:0x80691108
 	.sdata2     start:0x80692548 end:0x80692630
 
 waveJetSkiShadow.c:

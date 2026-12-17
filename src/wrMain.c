@@ -47,21 +47,40 @@
 // The main loop and the game state table, system and graphics init, the boot loading screen,
 // frame begin/end, file loading helpers (DVD to main memory, main memory to ARAM) and the disc error screen.
 
-extern void (*GameStateInitFunc)(void);
-extern void (*GameStateUpdateFunc)(void);
-extern void (*GameStateDrawFunc)(void);
-extern void (*GameStateEndFunc)(void);
-extern s32 CurrentGameState;
-extern char* CurrentGameStateName;
 extern u32 LastRetraceCount;
 extern GXColor DiscErrorColors[2]; // disc error screen: background and message colors
-extern TEXPalettePtr DiscErrorMsgTpl;
-extern s32 DiscErrorSeekInProgress; // a seek issued when DVDCheckDisk fails, cleared by DiscErrorSeekCallback
 extern FileContents AnimalsAllHeader; // the header of Animal/Animals.all, freed once parsed
-extern FileContents ResidentFilesHeap; // private heap for light.bin, arrow.bin and HudData.bin, never freed
-extern s32 ResidentFilesHeapUsed; // bytes used in ResidentFilesHeap
-extern FileContents BootFilesHeap; // private heap for the other boot files, freed at the end of the loading screen
-extern s32 BootFilesHeapUsed; // bytes used in BootFilesHeap
+
+// .sbss: the globals come out in reverse declaration order
+GXRenderModeObj* pRenderMode;
+OSHeapHandle MainHeap;
+void* XfbB;
+void* XfbA;
+void* XfbToShow;
+s32 DiscErrorSeekInProgress; // a seek issued when DVDCheckDisk fails, cleared by DiscErrorSeekCallback
+s32 LoadFileInProgress;
+FileContents ResidentFilesHeap; // private heap for light.bin, arrow.bin and HudData.bin, never freed
+s32 ResidentFilesHeapUsed; // bytes used in ResidentFilesHeap
+FileContents BootFilesHeap; // private heap for the other boot files, freed at the end of the loading screen
+s32 BootFilesHeapUsed; // bytes used in BootFilesHeap
+u32 GameStateFrameCounter;
+s32 NextGameState;
+s32 GameStateAfterTransition;
+s32 RaceEndGameState;
+s32 lbl_80690FE8;
+s16 GameKind_80690fe6;
+s8 FirstChampionshipRace;
+TEXPalettePtr DiscErrorMsgTpl;
+char* CurrentGameStateName;
+s32 CurrentGameState;
+void (*GameStateEndFunc)(void);
+void (*GameStateDrawFunc)(void);
+void (*GameStateUpdateFunc)(void);
+void (*GameStateInitFunc)(void);
+s16 PlayerWindowToRender;
+s16 CourseDifficulty;
+s16 WeatherIndex;
+s16 CourseId;
 
 // TPL files embedded in .data
 static u8 CourseCharaVideoMaskTexPalette[0xD6A0] ATTRIBUTE_ALIGN(32) = {

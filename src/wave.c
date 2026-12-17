@@ -116,39 +116,46 @@ static void DrawWavePatchGridStrips(s32 index);
 static void wavePatchCreateDL(s32 dim);
 static f64 sqrt_800118d0(f64 x);
 
-extern Camera* CurWavePatchCamera;
-
-extern s32 FrameCounterMaybe;
-
 // The textures of the ocean ripple amplitude, per course
 char* waveAmpPaths[22] = {
     NULL, NULL, NULL, "waveAmp/course03.tpl", "waveAmp/course04.tpl", NULL, NULL, "waveAmp/course07.tpl",
     NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
 };
-extern s32 LastWaveZoneIndex;
 extern s32 WavePatternMasks[]; // TODO: defined in the .rodata of this file
 extern GXTexObj JetSkiShadowTexObj[];
 extern f32 __float_nan[];
 extern f32 __float_huge[];
 
-extern s16 NumWakes;
-extern s32 NumWavePatches;
-extern u8* WaterPatchDisplayListSize; // TODO: this is the display list, and the next one is its size
-extern u32 WaterPatchDisplayList;
-extern s32* WaveZoneCellPhaseOffsetsBuf;
-extern s32* WaveZoneCellAmplitudesBuf;
-extern WaveCell* WaveZoneCellsBuf;
-extern s32 WaveGridFracZ; // fraction of the cell in WaveZone_SampleStaticGrid, along Z
-extern s32 WaveGridFracX; // along X
-extern s32 WaveGridCellIdx; // cell index
 // The scale of the wave patch vertices, from the center (near) to the edge (far)
 f32 WavePatchScaleNear = 1.0f;
 f32 WavePatchScaleFar = 2.0f;
 f32 WavePatchFarDist = 1000.0f;
 f32 WavePatchFarDistSq = 1000000.0f;
 f32 WavePatchScaleSlope = (2.0f - 1.0f) / 1000000.0f;
-extern f32 WavePatchNearDist;
-extern f32 WavePatchNearDistSq;
+
+// .sbss: the globals come out in reverse declaration order
+s32 FrameCounterMaybe;
+s32 NumWavePatches;
+u8* WaterPatchDisplayListSize; // TODO: this is the display list, and the next one is its size
+u32 WaterPatchDisplayList;
+s32 NumWaveZones;
+s32* WaveZoneCellPhaseOffsetsBuf;
+s32* WaveZoneCellAmplitudesBuf;
+WaveCell* WaveZoneCellsBuf;
+s32 (*GetWaveHeightAt)(s32 x, s32 z);
+Mtx44Ptr WavePatchProjMtx;
+MtxPtr WavePatchViewMtx;
+Camera* CurWavePatchCamera;
+s32 BaseWaveHeightMaybe;
+s32 JetSkiWakeHeightMaybe;
+s32 WaveZoneAndWakeHeightMaybe;
+s32 LastWaveZoneIndex;
+s32 WaveGridCellIdx; // cell index
+s32 WaveGridFracX; // along X
+s32 WaveGridFracZ; // fraction of the cell in WaveZone_SampleStaticGrid, along Z
+s16 NumWakes;
+f32 WavePatchNearDistSq;
+f32 WavePatchNearDist;
 
 // The parameters and state of the ocean ripple sim
 // TODO: the name is fabricated; these fields are in the .bss, so they can't be separate scalars
