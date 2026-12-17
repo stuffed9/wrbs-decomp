@@ -92,7 +92,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    With all of this, 79.1% of all data.
    `.sdata2` constants in another order come from the compile order (see "`.sdata2` constants and compile order" in [data-and-sections.md](data-and-sections.md)); `tools/sdata2_order.py` shows where.
    That put the `.sdata2` of wrRider, wrRiderPose, wrRiderStuntPose and wrRaceSfx in order, and they are split.
-   Left: wrMain's `.data` holds the jump table of `main`, which doesn't match yet; the `.sdata2` of wave and wrMainMenu still have constants in another order.
+   Left: wrMain's `.data` holds the jump table of `main`, which doesn't match yet; the `.sdata2` of wrMainMenu still has constants in another order.
+   wave.c linked (2026-12-17) once a stripped dummy put its `0.0` in place and it defined the five `WavePatchScale*` floats of its `.sdata`, which it had only declared `extern`; its `.sbss` is still in the auto-split file, like its neighbours'.
+   image.c linked the same day with 0x1C unreferenced bytes of `.sbss` as four `force_active` placeholders, since an `.sbss` object is at most 8 bytes.
    wrRaceLogic's `.sdata2` came in order once its `static inline` IsWithinLine became plain `static`, compiled before UpdatePlayerRaceProgress, so its `2.0f` came before that function's `0.5f`; wrRaceLogic.c is linked (2026-12-16).
 
 ## An `Equivalent` TU

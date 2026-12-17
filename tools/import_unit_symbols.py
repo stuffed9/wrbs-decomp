@@ -34,9 +34,10 @@ rep = json.load(open("build/GWRE01/report.json"))
 units = []
 for u in rep["units"]:
     m = u["measures"]
-    if u.get("metadata", {}).get("auto_generated") or m.get("complete_code_percent", 0) == 100.0:
-        continue
     n = u["name"].split("/", 1)[1]
+    # a unit named on the command line is taken even when complete (a newly linked unit)
+    if u.get("metadata", {}).get("auto_generated") or (m.get("complete_code_percent", 0) == 100.0 and n not in only):
+        continue
     if not only or n in only:
         units.append(n)
 

@@ -142,8 +142,11 @@ extern s32 WaveGridFracZ; // fraction of the cell in WaveZone_SampleStaticGrid, 
 extern s32 WaveGridFracX; // along X
 extern s32 WaveGridCellIdx; // cell index
 // The scale of the wave patch vertices, from the center (near) to the edge (far)
-extern f32 WavePatchScaleFar;
-extern f32 WavePatchFarDistSq;
+f32 WavePatchScaleNear = 1.0f;
+f32 WavePatchScaleFar = 2.0f;
+f32 WavePatchFarDist = 1000.0f;
+f32 WavePatchFarDistSq = 1000000.0f;
+f32 WavePatchScaleSlope = (2.0f - 1.0f) / 1000000.0f;
 extern f32 WavePatchNearDist;
 extern f32 WavePatchNearDistSq;
 
@@ -1722,6 +1725,13 @@ void WavePatchInit(s32 player, s32 numPatches) {
     wavePatchCreateDL(dim);
 }
 
+// TODO: a function stripped by the linker. The original .sdata2 has the 0.0 that otherwise only sqrt_800118d0 (the
+// last function of the file) uses here, right after WavePatchInit's constants, and nothing in .text.
+// This dummy puts it there; what the function did is unknown.
+static BOOL StrippedIsPositive(f64 x) { // fabricated
+    return x > 0.0;
+}
+
 void WaveFreeBuffers(void) {
     s32 i;
     s32 j;
@@ -2674,9 +2684,7 @@ void WaveLinearizeTexData(GXTexObj* texObj) {
     OSFree(tmp);
 }
 
-// TODO: the original's 0.0 of this copy comes right after WavePatchInit's constants in .sdata2, while the copy
-// is the last function of the file. An inline compiled where WavePatchInit calls it without inlining it puts
-// the constant there, but its code too. See "Not solved" in docs/matching/data-and-sections.md.
+// Its 0.0 in .sdata2 comes from StrippedIsPositive, after WavePatchInit.
 static f64 sqrt_800118d0(f64 x) {
     if (x > 0.0) {
         f64 guess = __frsqrte(x);

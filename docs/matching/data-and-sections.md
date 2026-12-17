@@ -112,7 +112,9 @@ Check our order with `powerpc-eabi-nm -n` on the `.o`, and the original's with `
   wrjetskidraw linked with copies of LerpAnimFrame and UpdateDolphinModeAnim in `wrjetskidraw.fn`, called by nothing: their constants come right after the .fn's `1.2f`, long before the two functions in `.text`.
   waveBG linked with `StrippedBrushHeight`, `64.0f * dome`, called by nothing: the original pools `64.0f` before the `0.0f, 0.5, 3.0` of WaveBGUpdateTitleScreen's inlined `sqrtf`, though the function multiplies by it after the root (one expression gives the same order).
   The same helper called by WaveBGUpdateTitleScreen and WaveBGUpdateLoadingScreen, which both scale a dome by `64.0f`, gives the order too, but its inlined parameter grows both frames by 8 bytes.
-  Also wave's `0.0` of `sqrt_800118d0`, the last function of the file, which comes right after WavePatchInit's constants: an `inline` compiled where WavePatchInit calls it without inlining it puts the constant there, but its code too.
+  wave linked with `StrippedIsPositive`, `x > 0.0`, called by nothing: the original's `0.0` comes right after WavePatchInit's constants, while its only user, `sqrt_800118d0`, is the last function of the file.
+  No inline puts the constant there and the code at the end: a function's constants are pooled when its code is generated (2026-12-17).
+  A `static`, `static inline` or C++ `inline` body defined after its caller is generated at the end of the file, constant and all; one defined before its caller and not inlined (`#pragma dont_inline`, or an inline nested two deep, which `can_inline` in `CInline.c` refuses above 7 statements) is generated right after the caller, code and all.
 - **A whole-function `asm` turns off the peephole for every function after it in the TU** (SMS): functions at the end of a TU with no record-form instructions (`rlwinm rX; cmpwi rX, 0` instead of `rlwinm.`) and no `lbzu`/`stbu`.
 
 ## Linking traps

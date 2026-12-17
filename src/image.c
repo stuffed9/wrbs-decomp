@@ -26,11 +26,16 @@ f32 SpriteScale = 1.0f;
 static LoadedSprite LoadedSprites[32];
 
 // Global .sbss comes out in reverse declaration order
-// TODO: the DOL has 0x1C more bytes of .sbss between Menu2DYOffset and HudDataFile that nothing references
 s32 MenuTexLoaded;
 s32 HudDataHeaderSize;
 s32 HudDataNumFiles;
 u32* HudDataFile; // [0] is the number of files, then the size of each file
+// TODO: unknown, unused. The original's .sbss has 0x1C bytes here that no code references.
+// fabricated: .sbss objects are at most 8 bytes, so it takes several
+u32 lbl_80691D38[2];
+u32 lbl_80691D30[2];
+u32 lbl_80691D28[2];
+u32 lbl_80691D24;
 s32 Menu2DYOffset;
 
 // Copy of the static one in the SDK's texPalette.c, with a report of the bad version
