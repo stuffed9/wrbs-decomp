@@ -433,7 +433,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/inverse_trig.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/log10f.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/trigf.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01"), "MSL_C.PPCEABI.bare.H/math_inlines.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/math_inlines.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/common_float_tables.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "MSL_C.PPCEABI.bare.H/exponentialsf.c", extra_cflags=["-O2,p", "-opt nopeephole,nopropagation"]),
         ],
