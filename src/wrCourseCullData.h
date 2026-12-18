@@ -613,11 +613,19 @@ CULL_CELLS(CullCellsOceanCity_11_12) = {
 };
 
 CULL_CELLS(CullCellsOceanCity_12_9) = {
+#if VERSION >= VERSION_USA
     { 20, 11 }, { 20, 12 },
+#else
+    { 20, 11 },
+#endif
 };
 
 CULL_CELLS(CullCellsOceanCity_12_10) = {
+#if VERSION >= VERSION_USA
     { 14, 17 }, { 15, 17 }, { 20, 11 }, { 20, 12 },
+#else
+    { 14, 17 }, { 15, 17 }, { 20, 12 },
+#endif
 };
 
 CULL_CELLS(CullCellsOceanCity_12_11) = {
@@ -637,7 +645,11 @@ CULL_CELLS(CullCellsOceanCity_12_15) = {
 };
 
 CULL_CELLS(CullCellsOceanCity_13_10) = {
+#if VERSION >= VERSION_USA
     { 14, 17 }, { 15, 17 }, { 19, 10 }, { 19, 11 }, { 20, 10 }, { 20, 14 }, { 20, 15 },
+#else
+    { 14, 17 }, { 15, 17 }, { 20, 14 }, { 20, 15 },
+#endif
 };
 
 CULL_CELLS(CullCellsOceanCity_13_11) = {
@@ -737,12 +749,18 @@ CULL_CELLS(CullCellsOceanCity_16_8) = {
 };
 
 CULL_CELLS(CullCellsOceanCity_16_9) = {
+#if VERSION >= VERSION_USA
     { 19, 16 }, { 20, 15 }, { 20, 16 },
+#else
+    { 20, 15 }, { 20, 16 }, { 19, 16 },
+#endif
 };
 
+#if VERSION >= VERSION_USA
 CULL_CELLS(CullCellsOceanCity_16_10) = {
     { 19, 16 }, { 20, 15 }, { 20, 16 },
 };
+#endif
 
 CULL_CELLS(CullCellsOceanCity_16_16) = {
     { 11, 12 }, { 11, 13 }, { 11, 14 }, { 12, 12 }, { 12, 13 },
@@ -797,13 +815,22 @@ static CullPortal CullPortalsOceanCity[] = {
     { 10, 13, 1, CullCellsOceanCity_10_13 },
     { 11, 10, 2, CullCellsOceanCity_11_10 },
     { 11, 12, 1, CullCellsOceanCity_11_12 },
+#if VERSION >= VERSION_USA
     { 12, 9, 2, CullCellsOceanCity_12_9 },
     { 12, 10, 4, CullCellsOceanCity_12_10 },
+#else
+    { 12, 9, 1, CullCellsOceanCity_12_9 },
+    { 12, 10, 3, CullCellsOceanCity_12_10 },
+#endif
     { 12, 11, 2, CullCellsOceanCity_12_11 },
     { 12, 13, 3, CullCellsOceanCity_12_13 },
     { 12, 14, 3, CullCellsOceanCity_12_14 },
     { 12, 15, 2, CullCellsOceanCity_12_15 },
+#if VERSION >= VERSION_USA
     { 13, 10, 7, CullCellsOceanCity_13_10 },
+#else
+    { 13, 10, 4, CullCellsOceanCity_13_10 },
+#endif
     { 13, 11, 2, CullCellsOceanCity_13_11 },
     { 13, 12, 1, CullCellsOceanCity_13_12 },
     { 13, 13, 3, CullCellsOceanCity_13_13 },
@@ -828,7 +855,9 @@ static CullPortal CullPortalsOceanCity[] = {
     { 15, 21, 3, CullCellsOceanCity_15_21 },
     { 16, 8, 3, CullCellsOceanCity_16_8 },
     { 16, 9, 3, CullCellsOceanCity_16_9 },
+#if VERSION >= VERSION_USA
     { 16, 10, 3, CullCellsOceanCity_16_10 },
+#endif
     { 16, 16, 5, CullCellsOceanCity_16_16 },
     { 16, 17, 5, CullCellsOceanCity_16_17 },
     { 16, 18, 7, CullCellsOceanCity_16_18 },

@@ -27,7 +27,11 @@ typedef struct BreakableFragment {
 
 #define MAX_FRAGMENTS 30
 
+#if VERSION >= VERSION_USA
 s16 MaxBreakableType = 80;
+#else
+s16 MaxBreakableType = 70; // without the US build's ten N types
+#endif
 
 #include "wrBreakableFrags.h"
 

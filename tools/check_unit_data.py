@@ -3,14 +3,20 @@
 # lists the symbols of the .o by address. Words that are 0 in the .o and 0x80xxxxxx in the DOL count as equal,
 # because the pointers of a .o are not relocated yet. .bss and .sbss are compared by size. Run from wrbs-decomp
 # after building.
-#   usage: check_unit_data.py <unit>
+#   usage: check_unit_data.py <unit> [--version V]
+# With --version, it reads that version's DOL, splits and objects: configure.py --version V and build first.
 import os
 import re
 import struct
 import subprocess
 import sys
 
-d = open("orig/GWRE01/sys/main.dol", "rb").read()
+version = "GWRE01"
+if "--version" in sys.argv:
+    i = sys.argv.index("--version")
+    version = sys.argv[i + 1]
+    del sys.argv[i : i + 2]
+d = open("orig/%s/sys/main.dol" % version, "rb").read()
 off = struct.unpack(">18I", d[:72])
 addr = struct.unpack(">18I", d[72:144])
 size = struct.unpack(">18I", d[144:216])
@@ -28,13 +34,13 @@ NM = os.path.abspath("build/binutils/powerpc-eabi-nm.exe")
 unit = sys.argv[1]
 cur = None
 ranges = {}
-for line in open("config/GWRE01/splits.txt"):
+for line in open("config/%s/splits.txt" % version):
     if line.rstrip().endswith(":") and not line.startswith("\t"):
         cur = line.strip()[:-1]
     m = re.match(r"\t(\.\w+)\s+start:0x(\w+) end:0x(\w+)", line)
     if m and cur == unit + ".c":
         ranges[m.group(1)] = (int(m.group(2), 16), int(m.group(3), 16))
-o = "build/GWRE01/src/%s.o" % unit
+o = "build/%s/src/%s.o" % (version, unit)
 
 e = open(o, "rb").read()
 shoff = struct.unpack(">I", e[32:36])[0]

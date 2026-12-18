@@ -47,6 +47,7 @@ static Vec BoardsFragmentPos[11] = {
     { -15.0f, 10.0f, 5.0f },
 };
 
+#if VERSION >= VERSION_USA
 static Vec BoardNFragmentPos[11] = {
     { 10.0f, 20.0f, 5.0f },
     { -10.0f, 20.0f, 5.0f },
@@ -60,6 +61,7 @@ static Vec BoardNFragmentPos[11] = {
     { -10.0f, 20.0f, 5.0f },
     { -15.0f, 10.0f, 5.0f },
 };
+#endif
 
 static Vec PipeFragmentPos[8] = {
     { 10.0f, 20.0f, 5.0f },
@@ -143,6 +145,7 @@ static Vec WallFragmentPos[8] = {
     { 15.0f, 10.0f, 5.0f },
 };
 
+#if VERSION >= VERSION_USA
 static Vec WalNFragmentPos[8] = {
     { 10.0f, 20.0f, 5.0f },
     { -10.0f, 20.0f, 5.0f },
@@ -153,6 +156,7 @@ static Vec WalNFragmentPos[8] = {
     { 12.0f, -10.0f, 5.0f },
     { 15.0f, 10.0f, 5.0f },
 };
+#endif
 
 static Vec SignFragmentPos[9] = {
     { 10.0f, 20.0f, 5.0f },
@@ -428,6 +432,7 @@ static Vec FenceRStmFragmentPos[3] = {
     { -15.0f, 10.0f, 5.0f },
 };
 
+#if VERSION >= VERSION_USA
 static Vec WallbrkFragmentPos[24] = {
     { 10.0f, 20.0f, 5.0f },
     { -10.0f, 20.0f, 5.0f },
@@ -456,6 +461,10 @@ static Vec WallbrkFragmentPos[24] = {
 };
 
 static Vec WallbrNFragmentPos[153] = { // only the first 24 are used
+#else
+// The US build cut this array to the 24 points that are used, and kept the whole one for wallbrN
+static Vec WallbrkFragmentPos[153] = {
+#endif
     { 10.0f, 20.0f, 5.0f },
     { -10.0f, 20.0f, 5.0f },
     { -15.0f, 10.0f, 5.0f },
@@ -762,7 +771,11 @@ static Vec LntrnFragmentPos[7] = {
     { -12.0f, -10.0f, 5.0f },
 };
 
+#if VERSION >= VERSION_USA
 static Vec BreaktableFragmentPos[26] = { // only the first 13 are used
+#else
+static Vec BreaktableFragmentPos[13] = {
+#endif
     { 10.0f, 20.0f, 5.0f },
     { -10.0f, 20.0f, 5.0f },
     { -15.0f, 10.0f, 5.0f },
@@ -776,6 +789,7 @@ static Vec BreaktableFragmentPos[26] = { // only the first 13 are used
     { -15.0f, 10.0f, 5.0f },
     { -12.0f, -10.0f, 5.0f },
     { -10.0f, -15.0f, 5.0f },
+#if VERSION >= VERSION_USA
     { 10.0f, 20.0f, 5.0f },
     { -10.0f, 20.0f, 5.0f },
     { -15.0f, 10.0f, 5.0f },
@@ -789,6 +803,7 @@ static Vec BreaktableFragmentPos[26] = { // only the first 13 are used
     { -15.0f, 10.0f, 5.0f },
     { -12.0f, -10.0f, 5.0f },
     { -10.0f, -15.0f, 5.0f },
+#endif
 };
 
 static Vec BreaktablebFragmentPos[13] = {
@@ -807,6 +822,7 @@ static Vec BreaktablebFragmentPos[13] = {
     { -10.0f, -15.0f, 5.0f },
 };
 
+#if VERSION >= VERSION_USA
 static Vec BreaktablNFragmentPos[13] = {
     { 10.0f, 20.0f, 5.0f },
     { -10.0f, 20.0f, 5.0f },
@@ -822,6 +838,7 @@ static Vec BreaktablNFragmentPos[13] = {
     { -12.0f, -10.0f, 5.0f },
     { -10.0f, -15.0f, 5.0f },
 };
+#endif
 
 static Vec GibenchFragmentPos[6] = {
     { 10.0f, 20.0f, 5.0f },
@@ -832,6 +849,7 @@ static Vec GibenchFragmentPos[6] = {
     { 10.0f, -15.0f, 5.0f },
 };
 
+#if VERSION >= VERSION_USA
 static Vec GibencNFragmentPos[6] = {
     { 10.0f, 20.0f, 5.0f },
     { -10.0f, 20.0f, 5.0f },
@@ -840,6 +858,7 @@ static Vec GibencNFragmentPos[6] = {
     { -10.0f, -15.0f, 5.0f },
     { 10.0f, -15.0f, 5.0f },
 };
+#endif
 
 static Vec GichairFragmentPos[4] = {
     { 10.0f, 20.0f, 5.0f },
@@ -848,22 +867,26 @@ static Vec GichairFragmentPos[4] = {
     { -12.0f, -10.0f, 5.0f },
 };
 
+#if VERSION >= VERSION_USA
 static Vec GichaiNFragmentPos[4] = {
     { 10.0f, 20.0f, 5.0f },
     { -10.0f, 20.0f, 5.0f },
     { -15.0f, 10.0f, 5.0f },
     { -12.0f, -10.0f, 5.0f },
 };
+#endif
 
 static Vec GipoleFragmentPos[2] = {
     { 10.0f, 20.0f, 5.0f },
     { -10.0f, 20.0f, 5.0f },
 };
 
+#if VERSION >= VERSION_USA
 static Vec GipolNFragmentPos[2] = {
     { 10.0f, 20.0f, 5.0f },
     { -10.0f, 20.0f, 5.0f },
 };
+#endif
 
 static Vec GiBigdoorFragmentPos[12] = {
     { 10.0f, 20.0f, 5.0f },
@@ -880,6 +903,7 @@ static Vec GiBigdoorFragmentPos[12] = {
     { -15.0f, 10.0f, 5.0f },
 };
 
+#if VERSION >= VERSION_USA
 static Vec GiBigdooNFragmentPos[12] = {
     { 10.0f, 20.0f, 5.0f },
     { -10.0f, 20.0f, 5.0f },
@@ -894,6 +918,7 @@ static Vec GiBigdooNFragmentPos[12] = {
     { -15.0f, 10.0f, 5.0f },
     { -15.0f, 10.0f, 5.0f },
 };
+#endif
 
 static Vec GiBoxFragmentPos[6] = {
     { 10.0f, 20.0f, 5.0f },
@@ -913,6 +938,7 @@ static Vec GiGondolaFragmentPos[6] = {
     { -15.0f, 10.0f, 5.0f },
 };
 
+#if VERSION >= VERSION_USA
 static Vec GiGondolNFragmentPos[6] = {
     { 10.0f, 20.0f, 5.0f },
     { -10.0f, 20.0f, 5.0f },
@@ -921,6 +947,7 @@ static Vec GiGondolNFragmentPos[6] = {
     { -10.0f, 20.0f, 5.0f },
     { -15.0f, 10.0f, 5.0f },
 };
+#endif
 
 static Vec SpoleFragmentPos[1] = {
     { 10.0f, 20.0f, 5.0f },

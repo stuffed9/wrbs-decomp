@@ -53,7 +53,9 @@ s32 CreditsFrameCounter;
 s16 CreditsNextLetterSlot;
 
 // A line starting with '!' is drawn in isName
+// JP adds a Japanese voice and has no NOA PRODUCT TESTING list: six of its testers are in SPECIAL THANKS
 char* CreditsStrArray[] = {
+#if VERSION >= VERSION_USA
     "WAVE RACE BLUE STORM", "", "", "",
     "PRODUCER", "!Minoru Arakawa", "!Shigeru Miyamoto", "!Shigeki YamashirO",
     "", "ASSOCIATE PRODUCER", "!Tsutomu Koganezawa", "!Kenji Miki",
@@ -108,6 +110,58 @@ char* CreditsStrArray[] = {
     "by NINTENDO.", "", "", "",
     "", "", "", "",
     "",
+#else
+    "WAVERACE BLUESTORM", "", "", "PRODUCER",
+    "!Minoru Arakawa", "!Shigeru Miyamoto", "!Shigeki YamashirO", "",
+    "ASSOCIATE PRODUCER", "!Tsutomu Koganezawa", "!Kenji Miki", "!Yukimi Shimura",
+    "", "GENERAL AFFAIRS", "!Claude Comair", "!Scott Tsumura",
+    "", "NINTENDO SOFTWARE", "TECHNOLOGY CORPORATION", "U.S.A.",
+    "", "GAME DIRECTOR", "!Shigeki Yamashiro", "",
+    "ASSOCIATE", "GAME DIRECTOR", "!Josh Atkins", "",
+    "GAME DESIGN", "!Steve Bolender", "!Marc Doyal", "!Bill Giese",
+    "!Richard Vorodi", "", "ENGINEERING", "",
+    "CHIEF TECHNICAL OFFICER", "!CLAUDE COMAIR", "", "LEAD ENGINEER",
+    "!Prasanna Ghali", "", "ENGINEERS", "!Sun Tjen Fam",
+    "!Sheldon Baines", "!Scott Bassett", "!Jonathan Johnson", "!Yoonjoon Lee",
+    "!Chantal Levert", "!Xin Li", "", "AUDIO",
+    "!Rory Johnston", "", "SYSTEM ADMINISTRATOR", "!David Gallarda",
+    "", "ART", "", "ART PRODUCTION DIRECTOR",
+    "!Raymond Yan", "", "ART DIRECTOR", "!Michael Harrington",
+    "", "ART LEADS", "!Trevor Johnson", "!Steve Meahan",
+    "!Alain Schneuwly", "!Jun Tsujimoto", "", "ARTISTS",
+    "!Matthew Collins", "!Roland dela Cuesta", "!Jodi DeGeorge", "!Ronald Lamont Hall",
+    "!Greg Ipp", "!Emerson H. Lavadia", "!Ryan Leeper", "!Michelle Lu",
+    "!John Luchak", "!Steven Petofalvi", "!Ryan Rivera", "!Lawrence Ruelos",
+    "!Jack O. Snowden", "!Mark Trono", "", "AUDIO",
+    "", "AUDIO DIRECTOR", "!Lawrence Schwedler", "",
+    "SOUND DESIGN", "!James Phillipsen", "", "MUSIC",
+    "!Lawrence Schwedler", "!James Phillipsen", "", "",
+    "", "NINTENDO CO.,LTD.", "JAPAN", "",
+    "ART", "!Tomoaki Kuroume", "!Takahiro Hamaguchi", "",
+    "CHARACTER", "ILLUSTRATION", "!Yusuke Nakano", "",
+    "LOGO DESIGN", "!Michiyo Oshio", "", "JAPANESE VOICE",
+    "!Risa Hayamizu", "", "Original WAVERACE", "project leads",
+    "!Katsuya Eguchi", "!Shinya Takahashi", "!Keizo Ohta", "",
+    "", "ADDITIONAL WORK", "!Brett Ballow", "!Nate Bihldorff",
+    "!Ken Christiansen", "!Adi Granov", "!Scott Lubker", "!Nathan Hocken",
+    "!William Short", "!David Tran", "!Gavin Vaden", "",
+    "SPECIAL THANKS", "!Samir Abou Samra", "!Kiyohiko Ando", "!Tim Bechtel",
+    "!Howard Cheng", "!Michael Chipman", "!Mike Fukuda", "!Masashi Goto",
+    "!Jan Hannaford", "!Takayuki Hashida", "!Thomas Hertzog", "!Kazuki Hirose",
+    "!Satoru Iwata", "!Masashi Kawamura", "!Michael Kelbaugh", "!Kouji Kondo",
+    "!Eugene Kwon", "!Shane D. Lewis", "!Tian Lim", "!Seth McMahill",
+    "!Carl Mueller", "!Akira Otani", "!Nicola Pratt-Barlow", "!Dante Treglia",
+    "!Hiro Yamada", "!Mitsunori Yamada", "", "",
+    "", "!Dolby and the double-D", "!symbol are trademarks of", "!Dolby Laboratories",
+    "", "", "", "",
+    "", "", "", "",
+    "EXECUTIVE PRODUCER", "!Hiroshi Yamauchi", "", "",
+    "", "", "", "",
+    "", "", "All Rights, including", "the copyrights of Game,",
+    "Scenario, Music and", "Program, reserved", "by NINTENDO.", "",
+    "", "", "", "",
+    "", "", "",
+#endif
     NULL,
 };
 
@@ -139,9 +193,9 @@ void CreditsStateInit(void) {
     memset(CreditsLetters, 0, sizeof(CreditsLetters));
     WaveBGInit();
     if (NextGameState == CREDITS_STATE) {
-        WaveLoadTPL(&CreditsTexPalettePtr, "LoadScr/credits.tpl");
+        WaveLoadTPL(&CreditsTexPalettePtr, LOADSCR_DIR "/credits.tpl");
     } else {
-        WaveLoadTPL(&CreditsTexPalettePtr, "LoadScr/credits2.tpl");
+        WaveLoadTPL(&CreditsTexPalettePtr, LOADSCR_DIR "/credits2.tpl");
     }
     for (i = 0; i < CreditsTexPalettePtr->numDescriptors; i++) {
         CreditsTexPalettePtr->descriptorArray[i].textureHeader->wrapS = GX_CLAMP;
