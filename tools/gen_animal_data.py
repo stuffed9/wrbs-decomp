@@ -2,17 +2,28 @@
 # Generates src/wrAnimalData.h from the DOLs: the tables at the start of wrAnimal.c's .data (the animal lists of
 # every course and weather, the collision shapes, the animation names, AnimalDefinitionArray and
 # TutDolphinBlockedCircles) and CourseAnimalBuoyLists, the first object of its .rodata.
-# The animal lists of JP (GWRJ01) differ: a list whose records differ there gets a VERSION block around its
-# records; the tables after the lists are the same there, only moved.
+# The lists and tables are read from every version's DOL: an object that differs in a version gets VERSION blocks,
+# around the rows that differ when it only gains or loses rows, else around its records.
 # Run from wrbs-decomp.
 #   usage: gen_animal_data.py
+import difflib
 import re
 import struct
 
 DOL = "orig/GWRE01/sys/main.dol"
-JP_DOL = "orig/GWRJ01/sys/main.dol"
-JP_LISTS = 0x8016BF78  # CourseAnimalBuoyLists in GWRJ01
-JP_DELTA = 0x802B88F4 - 0x802BB2D4  # AnimalDefinitionArray in GWRJ01 and GWRE01: the tables after the lists
+# Each version: its name in version.h, its DOL, its CourseAnimalBuoyLists, and how far its tables after the lists
+# (from AnimalDefinitionArray) moved from GWRE01's. In the order of VERSION.
+VERSIONS = [
+    ("VERSION_JPN", "orig/GWRJ01/sys/main.dol", 0x8016BF78, 0x802B88F4 - 0x802BB2D4),
+    ("VERSION_USA", DOL, 0x8016F338, 0),
+    ("VERSION_DEMO", "orig/WR0925KUS/sys/main.dol", 0x8016F118, 0x802BBAF4 - 0x802BB2D4),
+    ("VERSION_PAL", "orig/GWRP01/sys/main.dol", 0x80171CF8, 0x802BDB54 - 0x802BB2D4),
+]
+US = 1
+# Comments on a version's copy of a list: (list, version) -> comment
+COMMENTS = {
+    ("AnimalBuoysCourse2Weather4", "VERSION_PAL"): "// PAL has no helicopter in this variant",
+}
 OUT = "src/wrAnimalData.h"
 
 DATA = 0x8025FD60  # the first animal list, and the pool base of the .data
@@ -125,24 +136,107 @@ def animal_lists(lists):
     return [names[p] for p in ptrs], result, a
 
 
-us_table, us_lists, end = animal_lists(LISTS)
-assert end == SHAPES, hex(end)
-use(JP_DOL)
-jp_table, jp_lists, end = animal_lists(JP_LISTS)
-assert end == SHAPES + JP_DELTA, hex(end)
+def cond(vs):
+    """The #if condition that selects the versions vs (indices into VERSIONS)."""
+    vs = sorted(vs)
+    names = [VERSIONS[v][0] for v in vs]
+    if vs == list(range(vs[0], vs[-1] + 1)):
+        if len(vs) == 1:
+            return "VERSION == %s" % names[0]
+        if vs[0] == 0:
+            return "VERSION < %s" % VERSIONS[vs[-1] + 1][0]
+        if vs[-1] == len(VERSIONS) - 1:
+            return "VERSION >= %s" % names[0]
+        return "VERSION >= %s && VERSION <= %s" % (names[0], names[-1])
+    return " || ".join("VERSION == %s" % n for n in names)
+
+
+def groups(by_version):
+    """The versions grouped by equal content: [(versions, content)], GWRE01's group last."""
+    result = []
+    for v, c in enumerate(by_version):
+        for g in result:
+            if g[1] == c:
+                g[0].append(v)
+                break
+        else:
+            result.append(([v], c))
+    result.sort(key=lambda g: (US in g[0], g[0]))
+    return result
+
+
+def chain(gs, comments=None):
+    """Blocks for groups of lines, the last one in the #else."""
+    if len(gs) == 1:
+        return list(gs[0][1])
+    lines = []
+    for i, (vs, ls) in enumerate(gs):
+        if i == 0:
+            lines.append("#if " + cond(vs))
+        elif i == len(gs) - 1:
+            lines.append("#else")
+        else:
+            lines.append("#elif " + cond(vs))
+        for v in vs:
+            if comments and comments.get(v):
+                lines.append(comments[v])
+        lines += ls
+    return lines + ["#endif"]
+
+
+def rows(by_version, comments=None):
+    """The rows of one object in every version, with blocks where they differ."""
+    gs = groups(by_version)
+    if len(gs) == 2:
+        (other_vs, other), (base_vs, base) = gs
+        ops = difflib.SequenceMatcher(None, base, other, autojunk=False).get_opcodes()
+        if all(op[0] in ("equal", "delete", "insert") for op in ops) and not (comments and any(comments.values())):
+            lines = []
+            for tag, i1, i2, j1, j2 in ops:
+                if tag == "equal":
+                    lines += base[i1:i2]
+                elif tag == "delete":
+                    lines += ["#if " + cond(base_vs)] + base[i1:i2] + ["#endif"]
+                else:
+                    lines += ["#if " + cond(other_vs)] + other[j1:j2] + ["#endif"]
+            return lines
+        if len(base) == len(other):
+            # blocks around the rows that differ
+            lines = []
+            k = 0
+            while k < len(base):
+                if base[k] == other[k]:
+                    lines.append(base[k])
+                    k += 1
+                    continue
+                e = k
+                while e < len(base) and base[e] != other[e]:
+                    e += 1
+                lines += chain([(other_vs, other[k:e]), (base_vs, base[k:e])])
+                k = e
+            return lines
+    return chain(gs, comments)
+
+
+all_tables, all_lists = [], []
+for name, dol, lists, delta in VERSIONS:
+    use(dol)
+    table, ls, end = animal_lists(lists)
+    assert end == SHAPES + delta, (name, hex(end))
+    all_tables.append(table)
+    all_lists.append(ls)
 use(DOL)
-assert [n for n, _ in jp_lists] == [n for n, _ in us_lists], "JP's lists are shared another way"
-jp_recs = dict(jp_lists)
+us_lists = all_lists[US]
+for v, ls in enumerate(all_lists):
+    assert [n for n, _ in ls] == [n for n, _ in us_lists], "%s's lists are shared another way" % VERSIONS[v][0]
+recs = [dict(ls) for ls in all_lists]
 
 out.append("// The animals of a course and weather, in .data order; each list ends with a record of -1s.")
 out.append("// AnimalBuoy: type, animIdx, count, nextBuoyIdx, initPosition, initYAngle, speed, triggerRadius")
 out.append("")
-for name, recs in us_lists:
+for name, _ in us_lists:
     out.append("static AnimalBuoy %s[] = {" % name)
-    if jp_recs[name] == recs:
-        out += recs
-    else:
-        out += ["#if VERSION == VERSION_JPN"] + jp_recs[name] + ["#else"] + recs + ["#endif"]
+    out += rows([r[name] for r in recs], {v: COMMENTS.get((name, VERSIONS[v][0])) for v in range(len(VERSIONS))})
     out.append("};")
     out.append("")
 
@@ -150,11 +244,7 @@ out.append("static AnimalBuoy* const CourseAnimalBuoyLists[%d][%d] = {" % (NUM_C
 for c in range(NUM_COURSES):
     out.append("    {")
     for w in range(NUM_LISTS):
-        us_name, jp_name = us_table[c * NUM_LISTS + w], jp_table[c * NUM_LISTS + w]
-        if us_name == jp_name:
-            out.append("        %s," % us_name)
-        else:
-            out += ["#if VERSION == VERSION_JPN", "        %s," % jp_name, "#else", "        %s," % us_name, "#endif"]
+        out += chain(groups([["        %s," % t[c * NUM_LISTS + w]] for t in all_tables]))
     out.append("    },")
 out.append("};")
 out.append("")
@@ -297,12 +387,6 @@ def tables(delta):
     return out
 
 
-us_tables = tables(0)
-use(JP_DOL)
-jp_tables = tables(JP_DELTA)
-use(DOL)
-
-
 def chunks(lines):
     """The objects of the lines: each ends with an empty line."""
     result, cur = [], []
@@ -314,28 +398,24 @@ def chunks(lines):
     return result + ([cur] if cur else [])
 
 
-us_chunks, jp_chunks = chunks(us_tables), chunks(jp_tables)
-assert len(us_chunks) == len(jp_chunks), "JP's tables after the lists have other objects"
-for us_c, jp_c in zip(us_chunks, jp_chunks):
-    if us_c == jp_c:
-        out += us_c
-    elif len(us_c) == len(jp_c):
-        # blocks around the rows that differ
-        k = 0
-        while k < len(us_c):
-            if us_c[k] == jp_c[k]:
-                out.append(us_c[k])
-                k += 1
-                continue
-            e = k
-            while e < len(us_c) and us_c[e] != jp_c[e]:
-                e += 1
-            out += ["#if VERSION == VERSION_JPN"] + jp_c[k:e] + ["#else"] + us_c[k:e] + ["#endif"]
-            k = e
-    elif us_c[0] == jp_c[0] and us_c[-2:] == jp_c[-2:] and us_c[-2] == "};":
-        # the same declaration: a block around the initializers
-        out += us_c[:1] + ["#if VERSION == VERSION_JPN"] + jp_c[1:-2] + ["#else"] + us_c[1:-2] + ["#endif"] + us_c[-2:]
+all_chunks = []
+for name, dol, lists, delta in VERSIONS:
+    use(dol)
+    all_chunks.append(chunks(tables(delta)))
+use(DOL)
+for v, cs in enumerate(all_chunks):
+    assert len(cs) == len(all_chunks[US]), "%s's tables after the lists have other objects" % VERSIONS[v][0]
+for k in range(len(all_chunks[US])):
+    by_version = [cs[k] for cs in all_chunks]
+    first, last = by_version[US][:1], by_version[US][-2:]
+    if all(c == by_version[US] for c in by_version):
+        out += by_version[US]
+    elif all(len(c) == len(by_version[US]) for c in by_version):
+        out += rows(by_version)
+    elif last[0] == "};" and all(c[:1] == first and c[-2:] == last for c in by_version):
+        # the same declaration: blocks around the initializers
+        out += first + chain(groups([c[1:-2] for c in by_version])) + last
     else:
-        out += ["#if VERSION == VERSION_JPN"] + jp_c[:-1] + ["#else"] + us_c[:-1] + ["#endif"] + us_c[-1:]
+        out += chain(groups([c[:-1] for c in by_version])) + by_version[US][-1:]
 
 open(OUT, "w", newline="\n").write("\n".join(out) + "\n")

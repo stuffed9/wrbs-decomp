@@ -20,8 +20,8 @@
 
 #define MOVIE_STREAM_BUFFERS 20
 
-// fabricated: the original asserts used __LINE__, and the PAL build's file had 7 lines more before the later ones
-#if VERSION == VERSION_PAL
+// fabricated: the original asserts used __LINE__, and from the demo on the file had 7 lines more before the later ones
+#if VERSION >= VERSION_DEMO
 #define VERSION_LINE(line) ((line) + 7)
 #else
 #define VERSION_LINE(line) (line)

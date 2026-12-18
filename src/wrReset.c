@@ -49,12 +49,18 @@ void CheckResetRequest(s32 unused) {
     if (DVDCheckDisk() == 0) {
         GXAbortFrame();
         LCDisable();
+#if VERSION == VERSION_DEMO
+        OSResetSystem(OS_RESET_RESTART, 0, FALSE);
+#else
         OSResetSystem(OS_RESET_HOTRESET, 0, FALSE);
+#endif
     } else {
         ShutdownMusicStreamBlocking();
         GXAbortFrame();
         LCDisable();
-#if VERSION == VERSION_PAL
+#if VERSION == VERSION_DEMO
+        OSResetSystem(OS_RESET_RESTART, 0, FALSE);
+#elif VERSION == VERSION_PAL
         OSResetSystem(OS_RESET_HOTRESET, 0, FALSE);
 #else
         OSResetSystem(OS_RESET_RESTART, 1, FALSE);
@@ -90,7 +96,11 @@ void QuitRaceToMenu(void) {
         ARReset();
         GXAbortFrame();
         LCDisable();
+#if VERSION == VERSION_DEMO
+        OSResetSystem(OS_RESET_RESTART, 0, FALSE);
+#else
         OSResetSystem(OS_RESET_HOTRESET, 0, FALSE);
+#endif
     } else {
         sndSilence();
         ShutdownMusicStreamBlocking();
