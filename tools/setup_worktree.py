@@ -6,7 +6,7 @@ It must be a sibling: the tools and docs reach ../venv, ../tools, ../headers and
 It gets its own build/ dir, so ninja runs in different worktrees don't collide.
 
 Setting up copies what git doesn't track but the build needs:
-- orig/GWRE01/sys/main.dol (the only game file the build reads, see config/GWRE01/config.yml),
+- orig/<version>/sys/main.dol for each version (the only game file the build reads, see config/<version>/config.yml),
 - build/compilers, build/binutils and build/tools (so configure doesn't download them again),
 - GWRE01.map and .claude/settings.local.json, when they exist.
 Then it runs configure.py and a full ninja build, unless --no-build.
@@ -31,6 +31,9 @@ NINJA = os.path.join(PARENT, "venv", "Scripts", "ninja.exe")
 
 COPY_FILES = [
     os.path.join("orig", "GWRE01", "sys", "main.dol"),
+    os.path.join("orig", "GWRJ01", "sys", "main.dol"),
+    os.path.join("orig", "WR0925KUS", "sys", "main.dol"),
+    os.path.join("orig", "GWRP01", "sys", "main.dol"),
     "GWRE01.map",
     os.path.join(".claude", "settings.local.json"),
 ]
