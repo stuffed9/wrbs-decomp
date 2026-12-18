@@ -37,7 +37,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRJ01 | wrRace | DefaultStateEnd | 1 | struct | 1 |  | 0xA8 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMain | CopyFromSRAMToARAM | 1 | struct | 1 |  | 0xAC | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | GoToRumbleFeatureMenu | 1 | struct | 1 |  | 0xAC | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | PADSetSamplingRate | 1 | struct | 1 |  | 0xB0 | 0 |  | open |  | demo's mtx library is PAL's built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
+| WR0925KUS | dolphin/pad/Pad | PADSetSamplingRate | 1 | struct | 1 |  | 0xB0 | 0 |  | open |  | the demo's mtx is PAL's library built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
 | GWRJ01 | wrjetskidraw | InitMenuJetSki | 1 | struct | 1 |  | 0xBC | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrMemCard | ClearCardSaveFileBuffers | 1 | struct | 1 |  | 0xC0 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMemCard | ClearCardSaveFileBuffers | 1 | struct | 1 |  | 0xC0 | 0 |  | open |  | new in the queue |  |
@@ -192,7 +192,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | WR0925KUS | wrMainMenu | DrawWeatherSelectorFadeOut | 6 | struct | 6 |  | 0x648 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | RecordsDrawStuntScores | 6 | struct | 6 |  | 0x6E8 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMain | WaveRaceHWInit | 6 | struct | 6 |  | 0x70C | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | PADControlAllMotors | 24 | struct | 7 |  | 0xB8 | 0 |  | open |  | new in the queue |  |
+| WR0925KUS | dolphin/pad/Pad | PADControlAllMotors | 24 | struct | 7 |  | 0xB8 | 0 |  | open |  | the demo's mtx is PAL's library built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
 | GWRP01 | dolphin/pad/Pad | PADControlAllMotors | 24 | struct | 7 |  | 0xB8 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/exi/EXIBios | EXIInit | 24 | struct | 7 |  | 0x114 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/card/CARDBios | __CARDWritePage | 7 | struct | 7 |  | 0x11C | 0 |  | open |  | new in the queue |  |
@@ -250,10 +250,10 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRP01 | dolphin/vi/vi | __VIRetraceHandler | 26 | struct | 14 |  | 0x228 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/si/SIBios | fn_8010C5EC | 0 | missing |  |  | 0x3C | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/si/SIBios | fn_8010E254 | 0 | missing |  |  | 0x3C | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | fn_80117B78 | 0 | missing |  |  | 0x44 | 0 |  | open |  | new in the queue |  |
+| WR0925KUS | dolphin/pad/Pad | fn_80117B78 | 0 | missing |  |  | 0x44 | 0 |  | open |  | the demo's mtx is PAL's library built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
 | GWRJ01 | wrMemCard | UpdateSaveSlotSelect | 17 | struct | 17 |  | 0x68C | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrMemCard | MemCardDraw | 19 | struct | 17 |  | 0x844 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | PADControlMotor | 30 | struct | 18 |  | 0xA4 | 0 |  | open |  | new in the queue |  |
+| WR0925KUS | dolphin/pad/Pad | PADControlMotor | 30 | struct | 18 |  | 0xA4 | 0 |  | open |  | the demo's mtx is PAL's library built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
 | GWRP01 | dolphin/pad/Pad | PADControlMotor | 30 | struct | 18 |  | 0xA4 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | DrawChampionshipDayWeatherTable | 18 | struct | 18 |  | 0x960 | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrjetskidraw | DrawCloseCamRiderTranslucentDeferred | 20 | struct | 19 |  | 0x84 | 0 |  | open |  | new in the queue |  |
@@ -270,7 +270,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | WR0925KUS | wrCourse | InitCourseNST | 22 | struct | 22 |  | 0xF98 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/pad/Pad | PADSetSamplingRate | 27 | struct | 23 |  | 0xEC | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | RecordsDrawTimeAttack | 23 | struct | 23 |  | 0xB90 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | fn_80117B18 | 0 | missing |  |  | 0x60 | 0 |  | open |  | new in the queue |  |
+| WR0925KUS | dolphin/pad/Pad | fn_80117B18 | 0 | missing |  |  | 0x60 | 0 |  | open |  | the demo's mtx is PAL's library built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
 | GWRP01 | dolphin/pad/Pad | fn_801199FC | 0 | missing |  |  | 0x60 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/exi/EXIBios | TCIntrruptHandler | 30 | struct | 25 |  | 0x218 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/vi/vi | fn_801179D4 | 0 | missing |  |  | 0x68 | 0 |  | open |  | new in the queue |  |
@@ -297,13 +297,13 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRP01 | dolphin/vi/vi | fn_80117A3C | 0 | missing |  |  | 0x98 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/pad/Pad | PADOriginCallback | 44 | struct | 38 |  | 0xC4 | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrRace | RaceStateInit | 38 | struct | 38 |  | 0x470 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | PADInit | 53 | struct | 39 |  | 0x204 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | PADOriginCallback | 46 | struct | 40 |  | 0xC4 | 0 |  | open |  | new in the queue |  |
+| WR0925KUS | dolphin/pad/Pad | PADInit | 53 | struct | 39 |  | 0x204 | 0 |  | open |  | the demo's mtx is PAL's library built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
+| WR0925KUS | dolphin/pad/Pad | PADOriginCallback | 46 | struct | 40 |  | 0xC4 | 0 |  | open |  | the demo's mtx is PAL's library built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
 | WR0925KUS | dolphin/os/OSRtc | fn_8010C520 | 0 | missing |  |  | 0xAC | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | MainMenuGameModeListDraw | 95 | struct | 46 |  | 0x2AC | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | MainMenuSubmenuUpdate | 51 | struct | 46 |  | 0x378 | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | waveDraw | InitWaterRendering | 47 | struct | 47 |  | 0x6BC | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | fn_80116290 | 0 | missing |  |  | 0xC0 | 0 |  | open |  | new in the queue |  |
+| WR0925KUS | dolphin/pad/Pad | fn_80116290 | 0 | missing |  |  | 0xC0 | 0 |  | open |  | the demo's mtx is PAL's library built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
 | GWRP01 | dolphin/pad/Pad | fn_80118100 | 0 | missing |  |  | 0xC0 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMain | SystemAndGraphicsInit | 48 | struct | 48 |  | 0x3B0 | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrRaceLogic | UpdatePlayerStuntModeProgress | 97 | struct | 48 |  | 0x15EC | 0 |  | open |  | new in the queue |  |
@@ -316,7 +316,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRP01 | dolphin/si/SIBios | fn_8010EFD0 | 0 | missing |  |  | 0xD4 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/pad/Pad | PADInit | 81 | struct | 53 |  | 0x214 | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrRace | RaceStateDraw | 53 | struct | 53 |  | 0x4D0 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | fn_80116350 | 0 | missing |  |  | 0xD8 | 0 |  | open |  | new in the queue |  |
+| WR0925KUS | dolphin/pad/Pad | fn_80116350 | 0 | missing |  |  | 0xD8 | 0 |  | open |  | the demo's mtx is PAL's library built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
 | GWRP01 | dolphin/pad/Pad | fn_801181C0 | 0 | missing |  |  | 0xD8 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | PickWeatherVariantPerCourse | 104 | struct | 56 |  | 0x270 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/si/SIBios | fn_8010CC14 | 0 | missing |  |  | 0xE4 | 0 |  | open |  | new in the queue |  |
@@ -326,18 +326,18 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRJ01 | waveDraw | UpdateWaterTexGenMatrices | 60 | struct | 60 |  | 0x338 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/si/SIBios | fn_8010EA34 | 0 | missing |  |  | 0xF4 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/pad/Pad | PADReset | 78 | struct | 61 |  | 0x100 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | fn_80116984 | 0 | missing |  |  | 0x100 | 0 |  | open |  | new in the queue |  |
+| WR0925KUS | dolphin/pad/Pad | fn_80116984 | 0 | missing |  |  | 0x100 | 0 |  | open |  | the demo's mtx is PAL's library built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
 | GWRP01 | dolphin/card/CARDMount | CARDProbeEx | 99 | struct | 65 |  | 0x19C | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | PADReset | 84 | struct | 66 |  | 0xFC | 0 |  | open |  | new in the queue |  |
+| WR0925KUS | dolphin/pad/Pad | PADReset | 84 | struct | 66 |  | 0xFC | 0 |  | open |  | the demo's mtx is PAL's library built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
 | GWRP01 | dolphin/pad/Pad | PADRecalibrate | 84 | struct | 67 |  | 0x104 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/exi/EXIBios | EXIAttach | 68 | struct | 67 |  | 0x10C | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/os/OS | ClearArena | 0 | missing |  |  | 0x10C | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/si/SIBios | fn_8010CCF8 | 0 | missing |  |  | 0x10C | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrRace | LoadCourseFilesAndRaceAssets | 158 | struct | 70 |  | 0x474 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 99 | struct | 72 |  | 0x4E8 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | OnReset | 87 | struct | 75 |  | 0x190 | 0 |  | open |  | new in the queue |  |
+| WR0925KUS | dolphin/pad/Pad | OnReset | 87 | struct | 75 |  | 0x190 | 0 |  | open |  | the demo's mtx is PAL's library built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
 | GWRP01 | dolphin/pad/Pad | OnReset | 87 | struct | 76 |  | 0x194 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | fn_80116754 | 0 | missing |  |  | 0x134 | 0 |  | open |  | new in the queue |  |
+| WR0925KUS | dolphin/pad/Pad | fn_80116754 | 0 | missing |  |  | 0x134 | 0 |  | open |  | the demo's mtx is PAL's library built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
 | GWRP01 | dolphin/pad/Pad | fn_801185C4 | 0 | missing |  |  | 0x134 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/si/SIBios | fn_8010DB9C | 0 | missing |  |  | 0x13C | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/si/SIBios | fn_8010F7BC | 0 | missing |  |  | 0x13C | 0 |  | open |  | new in the queue |  |
@@ -366,13 +366,13 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRP01 | dolphin/si/SIBios | GetTypeCallback | 0 | missing |  |  | 0x298 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/os/OSResetSW | fn_8010B8CC | 0 | missing |  |  | 0x2A4 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/vi/vi | VIInit | 291 | struct | 180 |  | 0x478 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | PADRead | 279 | struct | 183 |  | 0x3B4 | 0 |  | open |  | new in the queue |  |
+| WR0925KUS | dolphin/pad/Pad | PADRead | 279 | struct | 183 |  | 0x3B4 | 0 |  | open |  | the demo's mtx is PAL's library built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
 | WR0925KUS | dolphin/si/SIBios | SIInterruptHandler | 0 | missing |  |  | 0x2F0 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/si/SIBios | fn_8010C628 | 0 | missing |  |  | 0x2FC | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/si/SIBios | fn_8010E290 | 0 | missing |  |  | 0x2FC | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/pad/Pad | PADRead | 280 | struct | 197 |  | 0x3AC | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/vi/vi | VIConfigure | 313 | struct | 197 |  | 0x79C | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | fn_80116428 | 0 | missing |  |  | 0x32C | 0 |  | open |  | new in the queue |  |
+| WR0925KUS | dolphin/pad/Pad | fn_80116428 | 0 | missing |  |  | 0x32C | 0 |  | open |  | the demo's mtx is PAL's library built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
 | GWRP01 | dolphin/pad/Pad | fn_80118298 | 0 | missing |  |  | 0x32C | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/si/SIBios | SIInterruptHandler | 0 | missing |  |  | 0x344 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrResult | ResultStateUpdate | 386 | struct | 384 |  | 0xAA8 | 0 |  | open |  | new in the queue |  |
