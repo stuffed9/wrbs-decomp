@@ -4,6 +4,7 @@
 #include <charPipeline/texPalette.h>
 #include "placeholder.h"
 #include <musyx.h>
+#include <wr/gamekind.h>
 #include <wr/wave.h>
 #include <wr/waveBG.h>
 #include <wr/wrMainMenu.h>
@@ -11,6 +12,7 @@
 #include <wr/wrMain.h>
 #include <wr/wrMemCard.h>
 #include <wr/wrMusic.h>
+#include <wr/wrjetski.h>
 #include <wr/wrRace.h>
 #include <wr/wrReset.h>
 #include <wr/wrSaveData.h>
@@ -19,11 +21,22 @@
 
 // The memory card: the save file buffers, the password cipher and the memory card screens.
 
-// fabricated: the original asserts used __LINE__, and the PAL build's file had other lines before them
-#if VERSION == VERSION_PAL
-#define VERSION_LINE(line, palLine) (palLine)
+// fabricated: the original asserts used __LINE__, and each build's file had other lines before them (the demo and PAL have the same lines)
+#if VERSION == VERSION_JPN
+#define VERSION_LINE(jpnLine, line, demoLine) (jpnLine)
+#elif VERSION == VERSION_USA
+#define VERSION_LINE(jpnLine, line, demoLine) (line)
 #else
-#define VERSION_LINE(line, palLine) (line)
+#define VERSION_LINE(jpnLine, line, demoLine) (demoLine)
+#endif
+
+// The TPLs of the memory card screens and of the save popup
+#if VERSION == VERSION_JPN
+#define CARD_POPUP_TPL LOADSCR_DIR "/cardMPJP.tpl"
+#define SAVE_POPUP_TPL LOADSCR_DIR "/saveMPJP.tpl"
+#else
+#define CARD_POPUP_TPL LOADSCR_DIR "/cardMPop.tpl"
+#define SAVE_POPUP_TPL LOADSCR_DIR "/saveMPop.tpl"
 #endif
 
 #define SAVE_FILE_SIZE 0x4000
@@ -124,10 +137,10 @@ s32 encryptData(char* data, s32 size) {
     PAD_STACK(4);
 
     if (data == NULL || size <= 2) {
-        OSPanic(__FILE__, VERSION_LINE(514, 516), "encryptData: invalid arguments\n");
+        OSPanic(__FILE__, VERSION_LINE(498, 514, 516), "encryptData: invalid arguments\n");
     }
     if (data[size - 1] != 0 || data[size - 2] != 0) {
-        OSPanic(__FILE__, VERSION_LINE(518, 520), "encryptData: error, the last 2 bytes of the input data MUST be 0\n");
+        OSPanic(__FILE__, VERSION_LINE(502, 518, 520), "encryptData: error, the last 2 bytes of the input data MUST be 0\n");
     }
     key = ComputeDataChecksum(data, size);
     for (i = 0; i < size - 1; i++) {
@@ -193,7 +206,7 @@ s32 dataToStr(char* data, char* str, s32 size) {
     volatile s32 i;
 
     if (data == NULL || str == NULL || size <= 0) {
-        OSPanic(__FILE__, VERSION_LINE(594, 596), "dataToStr: invalid arguments\n");
+        OSPanic(__FILE__, VERSION_LINE(578, 594, 596), "dataToStr: invalid arguments\n");
     }
     length = (size * 8 + 4) / 5;
     memset(str, 0, length);
@@ -221,7 +234,7 @@ s32 strToData(char* str, char* data, s32 length) {
     volatile s32 i;
 
     if (str == NULL || data == NULL || length <= 0 || length > 64) {
-        OSPanic(__FILE__, VERSION_LINE(628, 630), "strToData: invalid arguments\n");
+        OSPanic(__FILE__, VERSION_LINE(612, 628, 630), "strToData: invalid arguments\n");
     }
     memcpy(copy, str, length);
     size = (length * 5 + 7) / 8;
@@ -284,9 +297,11 @@ void InitMemCardBuffersAndDefaults(void) {
 }
 
 void LoadCardMenuPopupTPL(void) {
+#if VERSION != VERSION_DEMO
     if (CardMenuPopupTexPalette == NULL) {
-        WaveLoadTPLAdd(&CardMenuPopupTexPalette, "LoadScr/cardMPop.tpl");
+        WaveLoadTPLAdd(&CardMenuPopupTexPalette, CARD_POPUP_TPL);
     }
+#endif
 }
 
 void MemCardInit(void) {
@@ -294,11 +309,20 @@ void MemCardInit(void) {
     PAD_STACK(16);
 
     if (NextGameState == 3) {
+#if VERSION == VERSION_DEMO
+        // The kiosk demo doesn't save: it goes on with the defaults
+        NextGameState = 4;
+        GameKind.kind = 0;
+        JetSkis[0].customColorIdx = 0;
+        JetSkis[0].character = 0;
+        return;
+#else
         if (*CardSaveFileBuffers[SelectedSaveSlot] & 1) {
             NextGameState = 4;
             return;
         }
         WaveBGInit();
+#endif
     }
     if (NextGameState == 3) {
         MemCardScreenFadeState = 1;
@@ -322,13 +346,15 @@ void MemCardInit(void) {
         CardSaveFileBackupChecksums[2] = CardSaveFileChecksums[2];
         CardFileBufferBackup = buffer = OSAllocFromHeap(__OSCurrHeap, 0x18000);
         if (buffer == NULL) {
-            OSPanic(__FILE__, VERSION_LINE(963, 979), "MemCardInit: error, cannot allocate memory\n");
+            OSPanic(__FILE__, VERSION_LINE(872, 963, 979), "MemCardInit: error, cannot allocate memory\n");
         }
         memcpy(CardFileBufferBackup, CardFileBuffer, 0x18000);
         MemCardCancelLocked = 0;
     }
     MemCardState = 0;
-#if VERSION == VERSION_USA
+#if VERSION == VERSION_JPN
+    MemCardNextState = 0x3A;
+#elif VERSION == VERSION_USA
     MemCardNextState = 0x40;
 #else
     MemCardNextState = 0x3D;
@@ -344,7 +370,13 @@ void MemCardInit(void) {
     MemCardStickRepeatTimer = 0;
     MemCardDimAlpha = 0;
     MemCardHighlightPulse = 0;
+#if VERSION == VERSION_DEMO
+    if (CardMenuPopupTexPalette == NULL) {
+        WaveLoadTPLAdd(&CardMenuPopupTexPalette, CARD_POPUP_TPL);
+    }
+#else
     LoadCardMenuPopupTPL();
+#endif
     CardMenuPopupTPLLoaded = 0;
     MemCardEntryGameState = NextGameState;
     MemCardScreenActive = 1;
@@ -352,7 +384,7 @@ void MemCardInit(void) {
 }
 
 void MemCardEnd(void) {
-    CancelDVDReadByFilename("LoadScr/cardMPop.tpl");
+    CancelDVDReadByFilename(CARD_POPUP_TPL);
     if (MemCardEntryGameState == 3) {
         WaveBGEnd();
     }
@@ -916,7 +948,7 @@ void MemCardUpdate(void) {
         }
         break;
     default:
-        OSPanic(__FILE__, VERSION_LINE(1825, 1841), "MemCardUpdate: error, unknown state!!!! ALIEN ATTACKING!!!!\n");
+        OSPanic(__FILE__, VERSION_LINE(1734, 1825, 1841), "MemCardUpdate: error, unknown state!!!! ALIEN ATTACKING!!!!\n");
         MemCardState = 0;
         break;
     }
@@ -1045,13 +1077,23 @@ void MemCardDraw(void) {
         break;
     case 24:
         lines[1] = 0x13;
+#if VERSION == VERSION_JPN
+        lines[4] = 7;
+        DrawMemCardMessageBox(lines, 4, MemCardScreenAlpha);
+#else
         lines[5] = 7;
         DrawMemCardMessageBox(lines, 5, MemCardScreenAlpha);
+#endif
         break;
     case 25:
         lines[1] = 0x12;
+#if VERSION == VERSION_JPN
+        lines[4] = 7;
+        DrawMemCardMessageBox(lines, 4, MemCardScreenAlpha);
+#else
         lines[5] = 7;
         DrawMemCardMessageBox(lines, 5, MemCardScreenAlpha);
+#endif
         break;
     case 31:
         lines[1] = 0x14;
@@ -1089,6 +1131,7 @@ void MemCardDraw(void) {
         DrawMemCardMessageBox(lines, -1, MemCardSubAlpha);
         DrawTexturedPanelWithOverlayMaybe_800d5574(100, 270, 440, 20, MemCardSubAlpha, MemCardProgress);
         break;
+#if VERSION >= VERSION_USA
     case 0x3A:
     case 0x3B:
     case 0x3C:
@@ -1096,6 +1139,7 @@ void MemCardDraw(void) {
         lines[5] = 7;
         DrawMemCardMessageBox(lines, 5, MemCardSubAlpha);
         break;
+#endif
 #if VERSION == VERSION_USA
     case 0x3D:
     case 0x3E:
@@ -1125,9 +1169,15 @@ void MemCardDraw(void) {
         break;
     case 0x21:
         lines[1] = 0x16;
+#if VERSION == VERSION_JPN
+        lines[3] = 5;
+        lines[4] = 6;
+        DrawMemCardMessageBox(lines, SaveSlotPromptCursor + 3, MemCardSubAlpha);
+#else
         lines[4] = 5;
         lines[5] = 6;
         DrawMemCardMessageBox(lines, SaveSlotPromptCursor + 4, MemCardSubAlpha);
+#endif
         break;
     case 0x22:
         lines[1] = 0x11;
@@ -1153,15 +1203,22 @@ void BeginSaveSlotSelect(void) {
     SaveSlotPromptCursor = 0;
     MemCardSubFadeState = 0;
     MemCardSubAlpha = 0;
+#if VERSION == VERSION_JPN
+    MemCardBoxFadeFlags = 3;
+#endif
     MemCardProgress = 0;
     NewlyCreatedSaveSlotsMask = 0;
     if (CARDOpen(MemCardChannel, CardFileName, &fileInfo) == 0) {
         CARDClose(&fileInfo);
         MemCardSubState = 0x27;
+#if VERSION >= VERSION_USA
         MemCardBoxFadeFlags = 1;
+#endif
     } else {
         MemCardSubState = 0x24;
+#if VERSION >= VERSION_USA
         MemCardBoxFadeFlags = 3;
+#endif
     }
 }
 
@@ -1208,9 +1265,11 @@ void UpdateSaveSlotSelect(void) {
         case 0x37:
         case 0x38:
         case 0x39:
+#if VERSION >= VERSION_USA
         case 0x3A:
         case 0x3B:
         case 0x3C:
+#endif
 #if VERSION == VERSION_USA
         case 0x3D:
         case 0x3E:
@@ -1623,8 +1682,13 @@ static inline void BuildCardFileHeader(void) {
     memset(CardFileBuffer, 0, 0x6000);
     OSTicksToCalendarTime(OSGetTime(), &date);
     memcpy(CardFileBuffer + 0x5844, &date, sizeof(OSCalendarTime));
+#if VERSION == VERSION_JPN
+    memcpy(CardFileBuffer + 4, "WAVERACE BLUESTORM", strlen("WAVERACE BLUESTORM"));
+    memcpy(CardFileBuffer + 0x24, "ウェーブレース", strlen("ウェーブレース"));
+#else
     memcpy(CardFileBuffer + 4, "WAVE RACE BLUE STORM", strlen("WAVE RACE BLUE STORM"));
     memcpy(CardFileBuffer + 0x24, "Don't forget your towel", strlen("Don't forget your towel"));
+#endif
     TEXGetGXTexObjFromPalette(CardMenuPopupTexPalette, &texObj, 3);
     memcpy(CardFileBuffer + 0x44, OSPhysicalToCached(GXGetTexObjData(&texObj)), 0x1800);
     TEXGetGXTexObjFromPalette(CardMenuPopupTexPalette, &texObj, 4);
@@ -1744,6 +1808,21 @@ void VerifyAndRepairCardSaveFile(void) {
             MemCardSubState++;
             return;
         }
+#if VERSION == VERSION_JPN
+        if (*CardSaveFileBuffers[3] == *CardSaveFileBuffers[i]) {
+            memcpy(CardSaveFileBuffers[i], CardSaveFileBuffers[3], SAVE_FILE_SIZE);
+        } else {
+            InitCardSaveFile(i);
+        }
+        DCStoreRange(CardSaveFileBuffers[i], SAVE_FILE_SIZE);
+        result = CARDWriteAsync(&CardVerifyFileInfo, CardSaveFileBuffers[i], SAVE_FILE_SIZE,
+                                (i << 14) + 0x6000, NULL);
+        if (result != 0) {
+            MemCardCardError(result);
+            return;
+        }
+        MemCardSubState++;
+#else
         if (*CardSaveFileBuffers[3] == *CardSaveFileBuffers[i]) {
             memcpy(CardSaveFileBuffers[i], CardSaveFileBuffers[3], SAVE_FILE_SIZE);
             DCStoreRange(CardSaveFileBuffers[i], SAVE_FILE_SIZE);
@@ -1773,6 +1852,7 @@ void VerifyAndRepairCardSaveFile(void) {
             MemCardNextSubState = i == 0 ? 0x30 : i == 1 ? 0x32 : 0x34;
             MemCardSubFadeState = 2;
         }
+#endif
 #if VERSION == VERSION_USA
     } else if (MemCardSubState == 0x3D || MemCardSubState == 0x3E || MemCardSubState == 0x3F) {
         if (ButtonDownBitfield[0] & 0x100) {
@@ -1865,7 +1945,9 @@ void VerifyAndRepairCardSaveFile(void) {
             PlaySfx(0xDB, 0x7F, 0x40);
             CARDClose(&CardVerifyFileInfo);
             MemCardSubFadeState = 2;
+#if VERSION >= VERSION_USA
             MemCardBoxFadeFlags = 1;
+#endif
             return;
         }
         MemCardSubState++;
@@ -1970,7 +2052,7 @@ void WriteSaveSlotToCard(void) {
 
 void InitCardSaveFile(s32 index) {
     if (index < 0 || index > 3) {
-        OSPanic(__FILE__, VERSION_LINE(3713, 3696), "Invalid index\n");
+        OSPanic(__FILE__, VERSION_LINE(3485, 3713, 3696), "Invalid index\n");
     }
     memset(CardSaveFileBuffers[index], 0, SAVE_FILE_SIZE);
     CardSaveFileBuffers[index][1] = ComputeSaveChecksum((char*)CardSaveFileBuffers[index], SAVE_FILE_SIZE);
@@ -2013,7 +2095,7 @@ void getCardData(void* dst, s32 offset, s32 size) {
     s32* file;
 
     if (dst == NULL || offset + size >= SAVE_FILE_SIZE) {
-        OSPanic(__FILE__, VERSION_LINE(3857, 3840), "getCardData: error, invalid parameters\n");
+        OSPanic(__FILE__, VERSION_LINE(3629, 3857, 3840), "getCardData: error, invalid parameters\n");
     }
     file = CardSaveFileBuffers[SelectedSaveSlot];
     if (*file & 1) {
@@ -2025,7 +2107,7 @@ void setCardData(void* src, s32 offset, s32 size) {
     s32* file;
 
     if (src == NULL || offset + size >= SAVE_FILE_SIZE) {
-        OSPanic(__FILE__, VERSION_LINE(3873, 3856), "setCardData: error, invalid parameters\n");
+        OSPanic(__FILE__, VERSION_LINE(3645, 3873, 3856), "setCardData: error, invalid parameters\n");
     }
     file = CardSaveFileBuffers[SelectedSaveSlot];
     if (*file & 1) {
@@ -2055,27 +2137,32 @@ s32 IsCardSavingEnabled(void) {
 
 void SaveConfirmPopupInit(void) {
     MemCardScreenActive = 0;
+#if VERSION != VERSION_DEMO
     MemCardMenuCursor = 0;
     MemCardState = 0;
     MemCardScreenFadeState = 0;
     MemCardScreenAlpha = 0;
     MemCardBoxFadeFlags = 1;
     MemCardDimAlpha = 0;
-    WaveLoadTPLAdd(&CardMenuPopupTexPalette, "LoadScr/saveMPop.tpl");
+    WaveLoadTPLAdd(&CardMenuPopupTexPalette, SAVE_POPUP_TPL);
     CardMenuPopupTPLLoaded = 0;
     MemCardBusy = 0;
+#endif
 }
 
 void SaveConfirmPopupFree(void) {
-    CancelDVDReadByFilename("LoadScr/saveMPop.tpl");
+#if VERSION != VERSION_DEMO
+    CancelDVDReadByFilename(SAVE_POPUP_TPL);
     if (CardMenuPopupTexPalette != NULL) {
         OSFreeToHeap(__OSCurrHeap, CardMenuPopupTexPalette);
     }
     CardMenuPopupTexPalette = NULL;
     MemCardBusy = 0;
+#endif
 }
 
 void UpdateMemCardSaveStateMachine(void) {
+#if VERSION != VERSION_DEMO
     OSCalendarTime date;
     s32 result;
     s32* backup;
@@ -2371,9 +2458,11 @@ void UpdateMemCardSaveStateMachine(void) {
         MemCardState = 0;
         break;
     }
+#endif
 }
 
 void DrawSaveMenuScreen(void) {
+#if VERSION != VERSION_DEMO
     s32 i;
     s32 lines[8];
 
@@ -2407,27 +2496,50 @@ void DrawSaveMenuScreen(void) {
         break;
     case 29:
         lines[1] = 0xE;
+#if VERSION == VERSION_JPN
+        lines[4] = 9;
+        DrawMemCardMessageBox(lines, 4, MemCardScreenAlpha);
+#else
         lines[5] = 9;
         DrawMemCardMessageBox(lines, 5, MemCardScreenAlpha);
+#endif
         break;
     case 30:
         lines[1] = 0xF;
+#if VERSION == VERSION_JPN
+        lines[3] = 7;
+        lines[4] = 8;
+        DrawMemCardMessageBox(lines, MemCardMenuCursor + 3, MemCardScreenAlpha);
+#else
         lines[4] = 7;
         lines[5] = 8;
         DrawMemCardMessageBox(lines, MemCardMenuCursor + 4, MemCardScreenAlpha);
+#endif
         break;
     case 19:
         lines[1] = 0xB;
+#if VERSION == VERSION_JPN
+        lines[3] = 7;
+        lines[4] = 8;
+        DrawMemCardMessageBox(lines, MemCardMenuCursor + 3, MemCardScreenAlpha);
+#else
         lines[4] = 7;
         lines[5] = 8;
         DrawMemCardMessageBox(lines, MemCardMenuCursor + 4, MemCardScreenAlpha);
+#endif
         break;
     case 20:
     case 21:
         lines[1] = 0xA;
+#if VERSION == VERSION_JPN
+        lines[3] = 7;
+        lines[4] = 8;
+        DrawMemCardMessageBox(lines, MemCardMenuCursor + 3, MemCardScreenAlpha);
+#else
         lines[4] = 7;
         lines[5] = 8;
         DrawMemCardMessageBox(lines, MemCardMenuCursor + 4, MemCardScreenAlpha);
+#endif
         break;
     case 26:
     case 27:
@@ -2448,18 +2560,24 @@ void DrawSaveMenuScreen(void) {
         DrawMemCardMessageBox(lines, MemCardMenuCursor + 4, MemCardScreenAlpha);
         break;
     }
+#endif
 }
 
 void SaveConfirmPopupInit_800d97e8(s32 arg0) {
+#if VERSION == VERSION_DEMO
+    SaveConfirmPopupAnswer[0] = arg0;
+#else
     MemCardScreenFadeState = 0;
     MemCardScreenAlpha = 0;
     MemCardBoxFadeFlags = 3;
     MemCardMenuCursor = (arg0 & 1) ^ 1;
     MemCardStickRepeatTimer = 0;
     SaveConfirmPopupAnswer[0] = -1;
+#endif
 }
 
 void SaveConfirmPopupUpdate(void) {
+#if VERSION != VERSION_DEMO
     if (SaveConfirmPopupAnswer[0] == -1 && (CardMenuPopupTPLLoaded != 0 || PollAsyncTexPaletteLoadsMaybe_80011350() == 0)) {
         CardMenuPopupTPLLoaded = 1;
         if (NextGameState != 4) {
@@ -2498,9 +2616,11 @@ void SaveConfirmPopupUpdate(void) {
             MemCardScreenFadeState = 2;
         }
     }
+#endif
 }
 
 void SaveConfirmPopupDraw(s32 message) {
+#if VERSION != VERSION_DEMO
     s32 i;
     s32 lines[8];
 
@@ -2511,14 +2631,23 @@ void SaveConfirmPopupDraw(s32 message) {
         }
         DrawFullscreenColorQuad(0, 0, 0, MemCardScreenAlpha >> 1);
         lines[1] = message + 0x11;
+#if VERSION == VERSION_JPN
+        lines[3] = 5;
+        lines[4] = 6;
+        DrawMemCardMessageBox(lines, MemCardMenuCursor + 3, MemCardScreenAlpha);
+#else
         lines[4] = 5;
         lines[5] = 6;
         DrawMemCardMessageBox(lines, MemCardMenuCursor + 4, MemCardScreenAlpha);
+#endif
     }
+#endif
 }
 
 // fabricated: a date format stays at the end of .data, after the last function's jump tables, with no code that
-// reads it: the string of a function that the linker stripped. What it printed is a guess.
+// reads it: the string of a function that the linker stripped. What it printed is a guess. The JP build doesn't have it.
+#if VERSION >= VERSION_USA
 static void StrippedPrintDate(OSCalendarTime* t) {
     OSReport("%4d/%2d/%2d %2d:%2d:%2d", t->year, t->mon + 1, t->mday, t->hour, t->min, t->sec);
 }
+#endif
