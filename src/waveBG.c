@@ -296,8 +296,11 @@ void WaveBGInit(void) {
     default:
         // TODO: PAL (no progressive scan) still differs here in registers only, so waveBG.c links from its split
         // there: the zero kept across WaveLoadTPL for the GX_CLAMP stores is r29 in PAL and r31 here, and
-        // mwcc_explain.py --against-version GWRP01 says that the original created it after the WaveLinearizeTexData
-        // call. With the store after WaveLoadTPL, the rest of the function matches but the zero is r0.
+        // mwcc_explain.py --version GWRP01 says that the original numbered it after the WaveLinearizeTexData call
+        // (or among the IR's temps), which no ordinary source does. With the store after WaveLoadTPL, the rest of
+        // the function matches but the zero is r0. mwcc_whatif.py finds no single decision (taking the scheduler's
+        // other pick: 14 wrong, 2 masked). No change with a `filename` local, `if (0) {} else`, `FALSE`; a loop
+        // over descriptors 10 to 14 unrolls to the same code with worse registers (169).
 #if VERSION == VERSION_PAL
         ProgressiveScanPrompt = 0;
         WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");

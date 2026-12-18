@@ -7566,11 +7566,11 @@ static inline u8 ForecastIndex(u32 points, u32 min, f32 range) {
     return 64.0f * ((points - min) / range);
 }
 
-// TODO: WR0925KUS doesn't match: its code is ours, but it keeps the unit's .data base in a saved register from the
-// start (as GWRE01 does for the four tables) and ours takes ChampionshipForecastsLow's address at the end. Tried:
-// forecasts and idx set after the if chain, WeatherForecast = ChampionshipForecastsLow[0] instead of or after the
-// retail store, Low and idx = 0 in each branch (per-branch copies), forecasts = Low before the chain (base early but
-// not pooled, frame 0x28).
+// TODO: the forecast print may be a fakematch: only the demo needs it, where the pick is constant, to keep the
+// .data base in a saved register from the start; without it the demo takes ChampionshipForecastsLow's address at
+// the end. Also tried there: WeatherForecast = ChampionshipForecastsLow[0], Low and idx = 0 in each branch,
+// forecasts = Low before the chain (base early but not pooled, frame 0x28), the weather print alone moved before
+// or after the pick, a forecast print without the weather print (14 wrong lines).
 void PickChampionshipWeatherForecast(void) {
     s16 diff;
     u8(*forecasts)[8];
@@ -7602,6 +7602,7 @@ void PickChampionshipWeatherForecast(void) {
     // which only a dead use after the pick gives (the compiler computes liveness before it deletes dead
     // instructions). Any read of an object in this .data indexed by diff matches, so which one is a guess.
     DEBUG_PRINT("weather %s\n", WeatherDebugNames[diff]);
+    DEBUG_PRINT("forecast %d\n", forecasts[idx][0]);
 }
 
 // For each course and race, picks one of the course's weather variants whose weather is the forecast's.

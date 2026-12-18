@@ -39,6 +39,7 @@ usage: mwcc_whatif.py <unit> <function> [options]
   -j N            parallel compiles (default: the number of CPUs)
   --against-version V --src FILE
                   against the function's copy in another build, compiling FILE (see mwcc_explain.py)
+  --version V     the unit as built for V, against that build's asm (configure.py --version V first)
 Run from wrbs-decomp. Numbers are per kind, in the order the compiler decides; a reversal can renumber the decisions
 after it, so with --with, take the numbers from that run's own list (--list --with ...).
 """
@@ -302,7 +303,10 @@ def show(u, flips):
 
 
 def main():
+    global BUILD, OUT
     argv = sys.argv[1:]
+    BUILD = mx.take_version(argv)
+    OUT = os.path.abspath(os.path.join(BUILD, "whatif", str(os.getpid())))
     opts = {}
     for name in ("--kinds", "--with", "--show", "--top", "-j", "--against-version", "--src"):
         if name in argv:

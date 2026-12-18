@@ -303,6 +303,8 @@ Reading it:
   The `structure` count of the summary pairs them the same way, so it can be much lower than `func_diff.py`'s: wrMain's main once had 56 wrong lines in the queue and 4 here.
   The scheduler interleaves statements, so one statement can show up in several hunks, and a hunk can hold several statements.
 - The full report is in `build/GWRE01/explain/<unit>.<fn>.txt`.
+- `--version V` (GWRJ01, GWRP01, WR0925KUS) explains the unit as built for V, against V's asm, after `configure.py --version V`, as `func_diff.py --version V` does; `mwcc_whatif.py` takes it too.
+  The report is then in `build/V/explain/`.
   The register mapping works only where the structure matches; with structural differences, fix those first (`--diff` says where they are).
 
 ## Reversing the compiler's decisions

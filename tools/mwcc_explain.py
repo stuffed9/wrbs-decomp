@@ -45,6 +45,8 @@ usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections |
        mwcc_explain.py <unit> <function> --diff [N] [--frame]
        mwcc_explain.py <unit> <function> --against-version V --src FILE [any of the options above]
        mwcc_explain.py --build | --verify
+  --version V   explain the unit as built for V (GWRJ01, GWRP01, WR0925KUS) against that build's asm; configure.py
+                --version V first, as for func_diff.py
   --diff [N]    the annotated diff, with N lines of context (default 2), registers, symbols and r1 offsets masked;
                 then the differing instructions counted by source line. A bare address in the original pairs with our
                 symbol at that address, and branches compare by where they go, not by label number
@@ -144,10 +146,10 @@ def build_compiler():
 
 def ninja_statement(unit):
     text = open("build.ninja", encoding="utf-8").read().replace("$\n", "")
-    target = os.path.join(BUILD, "src", unit + ".o")
+    target = os.path.join(BUILD, "src", unit + ".o").replace("/", "\\")
     for block in re.split(r"\n(?=build )", text):
         m = re.match(r"build (\S+\.o):\s+(mwcc\w*)\s+(\S+)", block)
-        if m and m.group(1) == target:
+        if m and m.group(1).replace("/", "\\") == target:
             v = dict(re.findall(r"^  (\w+) = (.*)$", block, re.M))
             if v.get("mw_version") != "GC\\1.2.5":
                 sys.exit(f"{unit} uses {v.get('mw_version')}; the explain compiler is GC/1.2.5")
@@ -1081,7 +1083,7 @@ def symbol_address(name):
     global _ADDRESSES
     if _ADDRESSES is None:
         _ADDRESSES = {}
-        path = os.path.join("config", "GWRE01", "symbols.txt")
+        path = os.path.join("config", os.path.basename(BUILD), "symbols.txt")
         if os.path.exists(path):
             for m in re.finditer(r"^(\S+) = \.\w+:0x([0-9A-Fa-f]+);", open(path, encoding="utf-8").read(), re.M):
                 _ADDRESSES[m.group(1)] = int(m.group(2), 16)
@@ -1482,8 +1484,25 @@ def annotated_diff(src, fn, orig_i, ours_i, final, tags, context, frame=False, t
             print(f"  {n:>4}  {place(prev, nxt)}")
 
 
+def take_version(argv):
+    """Remove `--version V` from argv and point BUILD and OUT at build/V (build.ninja must be configured for V).
+    Returns the build directory, BUILD unchanged without the option."""
+    global BUILD, OUT
+    if "--version" in argv:
+        i = argv.index("--version")
+        version = argv[i + 1].upper()
+        del argv[i:i + 2]
+        m = re.search(r"^configure_args = .*--version (\w+)", open("build.ninja").read(), re.M)
+        if (m.group(1).upper() if m else "GWRE01") != version:
+            sys.exit(f"build.ninja isn't configured for {version}: run configure.py --version {version} first")
+        BUILD = os.path.join("build", version)
+        OUT = os.path.join(BUILD, "explain")
+    return BUILD
+
+
 def main():
     argv = sys.argv[1:]
+    take_version(argv)
     if "--build" in argv:
         build_compiler()
         argv.remove("--build")
@@ -1545,7 +1564,7 @@ def main():
     if version:
         src, cflags = against_source(unit, fn, src, cflags, opts["--src"], version)
     report = os.path.abspath(os.path.join(OUT, f"{unit}.{fn}" + (f".{version}" if version else "") + ".txt"))
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(os.path.dirname(report), exist_ok=True)
     if os.path.exists(report):
         os.remove(report)
     env = dict(os.environ, MWCC_EXPLAIN=fn, MWCC_EXPLAIN_OUT=report, MWCC_EXPLAIN_IR=opts.get("--ir", "1"))
