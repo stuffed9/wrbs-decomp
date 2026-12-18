@@ -44,6 +44,44 @@ void ResetGameDataToDefaults(void) {
     BestChampionshipRank[0] = -1;
     BestChampionshipRank[1] = -1;
     BestChampionshipRank[2] = -1;
+#if VERSION == VERSION_DEMO
+    // The kiosk demo has one weather of each of its six courses
+    for (i = 0; i < 10; i++) {
+        for (k = 0; k < 21; k++) {
+            CourseVariantUnlocked[i][k] = 0;
+        }
+    }
+    for (j = 0; j < 21; j++) {
+        if (CourseVariantFiles[0][j].weatherType == 0) {
+            CourseVariantUnlocked[0][j] = 1;
+        }
+    }
+    for (j = 0; j < 21; j++) {
+        if (CourseVariantFiles[1][j].weatherType == 0) {
+            CourseVariantUnlocked[1][j] = 1;
+        }
+    }
+    for (j = 0; j < 21; j++) {
+        if (CourseVariantFiles[4][j].weatherType == 3) {
+            CourseVariantUnlocked[4][j] = 1;
+        }
+    }
+    for (j = 0; j < 21; j++) {
+        if (CourseVariantFiles[7][j].weatherType == 0) {
+            CourseVariantUnlocked[7][j] = 1;
+        }
+    }
+    for (j = 0; j < 21; j++) {
+        if (CourseVariantFiles[2][j].weatherType == 4) {
+            CourseVariantUnlocked[2][j] = 1;
+        }
+    }
+    for (j = 0; j < 21; j++) {
+        if (CourseVariantFiles[8][j].weatherType == 0) {
+            CourseVariantUnlocked[8][j] = 1;
+        }
+    }
+#else
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 21; j++) {
             if (CourseVariantFiles[i][j].weatherType == 0) {
@@ -53,6 +91,7 @@ void ResetGameDataToDefaults(void) {
             }
         }
     }
+#endif
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 3; j++) {
             StuntRecordsNormal[i][j] = DefaultStuntRecordsNormal[i][j];
@@ -67,7 +106,11 @@ void ResetGameDataToDefaults(void) {
     ChampionshipPodiumFinishes[2] = 0;
     ChampionshipPodiumFinishes[1] = 0;
     ChampionshipPodiumFinishes[0] = 0;
+#if VERSION == VERSION_DEMO
+    ChampionshipCleared[0] = 1;
+#else
     ChampionshipCleared[0] = 0;
+#endif
     ChampionshipCleared[1] = 0;
     ChampionshipCleared[2] = 0;
     ChampionshipCleared[3] = 0;
