@@ -5,9 +5,13 @@
 
 #include <dolphin.h>
 #include <wr/jetski.h>
+#include <version.h>
 
 void ResetControllerAssignments(void);
 void PollPadsAndMapControllers(void);
+#if VERSION == VERSION_JPN
+void MapConnectedPads(void);
+#endif
 void CopyPadsToPlayerInputs(s32 unused);
 
 extern s32 MultiplayerPortDroppedOut[PAD_MAX_CONTROLLERS];
