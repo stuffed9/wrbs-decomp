@@ -1517,6 +1517,13 @@ void ConfigureGameModeMenu(void) {
     SavedGameStateTimer = GameStateTimer;
 }
 
+// fabricated: the demo's cursor stops at the first four game modes
+#if VERSION == VERSION_DEMO
+#define SELECTABLE_GAME_MODES 4
+#else
+#define SELECTABLE_GAME_MODES 7
+#endif
+
 // The list of game modes. After 30 seconds without input it goes back to the attract movie.
 void MainMenuGameModeSelectUpdate(void) {
     if (MenuTransitionState == 0) {
@@ -1588,12 +1595,12 @@ void MainMenuGameModeSelectUpdate(void) {
             SavedGameStateTimer = GameStateTimer;
             MenuShakeWaterPending = 1;
             if (ButtonDownBitfield[0] & PAD_BUTTON_DOWN) {
-                if (++GameKind.kind >= 7) {
+                if (++GameKind.kind >= SELECTABLE_GAME_MODES) {
                     GameKind.kind = 0;
                 }
             } else if (ButtonDownBitfield[0] & PAD_BUTTON_UP) {
                 if (--GameKind.kind < 0) {
-                    GameKind.kind = 6;
+                    GameKind.kind = SELECTABLE_GAME_MODES - 1;
                 }
             }
         }
@@ -1827,6 +1834,7 @@ void MainMenuSubmenuUpdate(void) {
             SavedGameStateTimer = GameStateTimer;
             return;
         }
+#if VERSION != VERSION_DEMO
         if (PasswordOptionUnlocked == 0 && (ButtonPressedBitfield[0] & PAD_BUTTON_START) &&
             (ButtonPressedBitfield[0] & PAD_BUTTON_X) && (ButtonPressedBitfield[0] & PAD_TRIGGER_Z) &&
             GameKind.kind == 6 && MainMenuSubmenuSlideX == 293) {
@@ -1842,6 +1850,7 @@ void MainMenuSubmenuUpdate(void) {
             SubmenuSelection = 0;
             return;
         }
+#endif
         SavedGameStateTimer = GameStateTimer;
         if (MainMenuSubmenuSlideX == 293 && (ButtonDownBitfield[0] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP))) {
             SavedGameStateTimer = GameStateTimer;
@@ -1864,18 +1873,40 @@ static s16 MainMenuModeNameY[7] = { 104, 157, 210, 263, 320, 360, 400 };
 static s16 OptionsSubmenuDescriptorsPassword[6] = { 29, 30, 16, 25, 31, 17 };
 static s16 OptionsSubmenuDescriptors[5] = { 30, 16, 25, 31, 17 };
 
+// fabricated: the modes whose row shakes the water wider when selected
+#if VERSION == VERSION_DEMO
+#define WIDE_SHAKE_GAME_MODES 4
+#else
+#define WIDE_SHAKE_GAME_MODES 5
+#endif
+
 void MainMenuGameModeListDraw(void) {
     int i;
 
     CurrentMenuSpritePtr->alpha = 120;
     for (i = 0; i < 7; i++) {
         if (GameModeItemAnims[i].state != 0) {
-            CurrentMenuSpritePtr->descriptor = MainMenuModeIconDescriptors[i];
-            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 303, MainMenuModeIconY[i], GameModeItemAnims[i].progress,
-                                    0.9f * GameModeItemAnims[i].value);
-            CurrentMenuSpritePtr->descriptor = MainMenuModeNameDescriptors[i];
-            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 353, MainMenuModeNameY[i], GameModeItemAnims[i].progress,
-                                    GameModeItemAnims[i].value);
+#if VERSION == VERSION_DEMO
+            // The modes that the demo doesn't let you pick are drawn black.
+            if (i >= SELECTABLE_GAME_MODES) {
+                CurrentMenuSpritePtr->color1 = 0x000000FF;
+                CurrentMenuSpritePtr->descriptor = MainMenuModeIconDescriptors[i];
+                DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, 303, MainMenuModeIconY[i], GameModeItemAnims[i].progress,
+                                              0.9f * GameModeItemAnims[i].value);
+                CurrentMenuSpritePtr->descriptor = MainMenuModeNameDescriptors[i];
+                DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, 353, MainMenuModeNameY[i], GameModeItemAnims[i].progress,
+                                              GameModeItemAnims[i].value);
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+            } else
+#endif
+            {
+                CurrentMenuSpritePtr->descriptor = MainMenuModeIconDescriptors[i];
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 303, MainMenuModeIconY[i], GameModeItemAnims[i].progress,
+                                        0.9f * GameModeItemAnims[i].value);
+                CurrentMenuSpritePtr->descriptor = MainMenuModeNameDescriptors[i];
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 353, MainMenuModeNameY[i], GameModeItemAnims[i].progress,
+                                        GameModeItemAnims[i].value);
+            }
         }
     }
     CurrentMenuSpritePtr->alpha = 255;
@@ -1888,7 +1919,7 @@ void MainMenuGameModeListDraw(void) {
             DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 375 - MainMenuSubmenuSlideX, MainMenuModeNameY[i],
                                     GameModeItemAnims[i].progress, GameModeItemAnims[i].value);
             if (GameModeItemAnims[i].shakeWaterPending != 0) {
-                if (i < 5) {
+                if (i < WIDE_SHAKE_GAME_MODES) {
                     ShakeWaveBGWater(336, MainMenuModeIconY[i] + 33, 33, 100);
                 } else {
                     ShakeWaveBGWater(336, MainMenuModeIconY[i] + 33, 22, 100);
@@ -1897,7 +1928,7 @@ void MainMenuGameModeListDraw(void) {
                 WaveBG_AddRippleRect(383, MainMenuModeIconY[i] + 32, 250, 15, 100);
             }
             if (MainMenuSubmenuSlideX > 0 && MainMenuSubmenuSlideX < 293) {
-                if (i < 5) {
+                if (i < WIDE_SHAKE_GAME_MODES) {
                     ShakeWaveBGWater(336 - MainMenuSubmenuSlideX, MainMenuModeIconY[i] + 33, 33, 100);
                 } else {
                     ShakeWaveBGWater(336 - MainMenuSubmenuSlideX, MainMenuModeIconY[i] + 33, 22, 100);
@@ -4221,6 +4252,7 @@ void CourseSelectChampionshipUpdate(void) {
             return;
         }
         THPMovieUpdate();
+#if VERSION != VERSION_DEMO
         if (WeatherOrRaceIndex < NumCoursesForMode - 2) {
             if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
                 MenuShakeWaterPending = 1;
@@ -4234,6 +4266,7 @@ void CourseSelectChampionshipUpdate(void) {
                 MenuMovieState = 1;
             }
         }
+#endif
         MenuItemsHighlightUpdate(CourseIconAnims, 10, state->courseSelection, 0x1A);
         MenuItemsHighlightUpdate(WeatherIconAnims, 10, WeatherOrRaceIndex, -1);
     }
@@ -4389,6 +4422,7 @@ void CourseSelectTimeAttackUpdate(void) {
         }
         THPMovieUpdate();
         if (GhostPromptActive == 0) {
+#if VERSION != VERSION_DEMO
             if (ButtonDownBitfield[0] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
                 MenuShakeWaterPending = 1;
                 SavedGameStateTimer = GameStateTimer;
@@ -4404,6 +4438,7 @@ void CourseSelectTimeAttackUpdate(void) {
                 LoadTPHMovie(GetCourseMovieFilePath(), 1);
                 MenuMovieState = 1;
             }
+#endif
         } else {
             if (ButtonDownBitfield[0] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
                 if (GhostPromptYes == 1 && (ButtonDownBitfield[0] & PAD_BUTTON_DOWN)) {
@@ -4760,6 +4795,7 @@ void CourseSelectMultiplayerUpdate(void) {
                 LoadTPHMovie(GetCourseMovieFilePath(), 1);
                 MenuMovieState = 1;
             }
+#if VERSION != VERSION_DEMO
             if (GameKind.multiplayerStunt == 0) {
                 if (ButtonDownBitfield[i] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
                     MenuShakeWaterPending = 1;
@@ -4777,6 +4813,7 @@ void CourseSelectMultiplayerUpdate(void) {
                     MenuMovieState = 1;
                 }
             }
+#endif
         }
         MenuItemsHighlightUpdate(CourseIconAnims, 10, state->courseSelection, 0x1A);
         MenuItemsHighlightUpdate(WeatherIconAnims, 10, WeatherOrRaceIndex, -1);
@@ -6291,6 +6328,7 @@ void DrawChampionshipMenuCourseSelect(void) {
             DrawSpriteTintedCenteredX(CurrentMenuSpritePtr, 410.0f, 253.0f);
         }
     }
+#if VERSION != VERSION_DEMO
 #if VERSION >= VERSION_USA
     if (NumCoursesForMode - 2 > WeatherOrRaceIndex)
 #endif
@@ -6301,6 +6339,7 @@ void DrawChampionshipMenuCourseSelect(void) {
         DrawSpriteTinted(CurrentMenuSpritePtr, 241, 311);
         CurrentMenuSpritePtr->alpha = 255;
     }
+#endif
 }
 
 void DrawChampionshipMenuCourseSelectFadeIn(void) {
@@ -7620,7 +7659,14 @@ void PickWeatherVariantPerCourse(void) {
             CourseVariantPerRace[course][race] = variant;
         }
     }
-#if VERSION < VERSION_PAL
+#if VERSION == VERSION_DEMO
+    // The demo gives courses 4 and 2 their variant 3 in every race, and the other courses variant 0.
+    memset(CourseVariantPerRace, 0, sizeof(CourseVariantPerRace));
+    for (race = 0; race < count; race++) {
+        CourseVariantPerRace[4][race] = 3;
+        CourseVariantPerRace[2][race] = 3;
+    }
+#elif VERSION < VERSION_PAL
     for (course = 0; course < 10; course++) {
         for (race = 0; race < count; race++) {
             DEBUG_PRINT("%d ", CourseVariantPerRace[course][race]);
