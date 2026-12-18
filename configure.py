@@ -726,7 +726,7 @@ config.libs = [
         [
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/gx/GXInit.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/gx/GXFifo.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/gx/GXAttr.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/gx/GXAttr.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/gx/GXMisc.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/gx/GXGeometry.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/gx/GXFrameBuf.c"),

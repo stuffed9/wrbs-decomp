@@ -50,7 +50,7 @@ static inline void SETVCDATTR(GXAttr Attr, GXAttrType Type)
     case GX_VA_TEX6MTXIDX: SET_REG_FIELD(0xAf, gx->vcdLo, 1, 7, Type); break;
     case GX_VA_TEX7MTXIDX: SET_REG_FIELD(0xB0, gx->vcdLo, 1, 8, Type); break;
     case GX_VA_POS:        SET_REG_FIELD(0xB1, gx->vcdLo, 2, 9, Type); break;
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
     case GX_VA_NRM:
         if (Type != GX_NONE) {
             gx->hasNrms = 1;
