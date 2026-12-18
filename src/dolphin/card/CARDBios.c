@@ -7,7 +7,9 @@
 
 struct CARDControl __CARDBlock[2];
 
+#if VERSION < VERSION_PAL
 DVDDiskID * __CARDDiskID;
+#endif
 DVDDiskID __CARDDiskNone;
 
 // functions
@@ -39,7 +41,9 @@ void __CARDExtHandler(s32 chan, OSContext *context) {
     {
         ASSERTLINE(0xBA, card->txCallback == 0);
         card->attached = FALSE;
+#if VERSION < VERSION_DEMO
         card->result = CARD_RESULT_NOCARD;
+#endif
         EXISetExiCallback(chan, 0);
         OSCancelAlarm(&card->alarm);
         callback = card->exiCallback;
@@ -49,6 +53,13 @@ void __CARDExtHandler(s32 chan, OSContext *context) {
             card->exiCallback = 0;
             callback(chan, CARD_RESULT_NOCARD);
         }
+
+#if VERSION >= VERSION_DEMO
+        if (card->result != CARD_RESULT_BUSY)
+        {
+            card->result = CARD_RESULT_NOCARD;
+        }
+#endif
 
         callback = card->extCallback;
         if (callback && CARD_MAX_MOUNT_STEP <= card->mountStep)
@@ -411,12 +422,59 @@ static void UnlockedCallback(s32 chan, s32 result) {
 }
 
 static s32 __CARDStart(s32 chan, CARDCallback txCallback, CARDCallback exiCallback) {
+#if VERSION >= VERSION_DEMO
+    BOOL enabled;
+#endif
     CARDControl *card;
     s32 result;
+
+#if VERSION >= VERSION_DEMO
+    enabled = OSDisableInterrupts();
+#endif
 
     ASSERTLINE(0x2C5, 0 <= chan && chan < 2);
 
     card = &__CARDBlock[chan];
+#if VERSION >= VERSION_DEMO
+    if (!card->attached)
+    {
+        result = CARD_RESULT_NOCARD;
+    }
+    else
+    {
+        if (txCallback)
+        {
+            card->txCallback = txCallback;
+        }
+        if (exiCallback)
+        {
+            card->exiCallback = exiCallback;
+        }
+        card->unlockCallback = UnlockedCallback;
+        if (!EXILock(chan, 0, __CARDUnlockedHandler))
+        {
+            result = CARD_RESULT_BUSY;
+        }
+        else
+        {
+            card->unlockCallback = 0;
+
+            if (!EXISelect(chan, 0, 4))
+            {
+                EXIUnlock(chan);
+                result = CARD_RESULT_NOCARD;
+            }
+            else
+            {
+                SetupTimeoutAlarm(card);
+                result = CARD_RESULT_READY;
+            }
+        }
+    }
+
+    OSRestoreInterrupts(enabled);
+    return result;
+#else
     if (!card->attached)
     {
         return CARD_RESULT_NOCARD;
@@ -455,6 +513,7 @@ static s32 __CARDStart(s32 chan, CARDCallback txCallback, CARDCallback exiCallba
     }
 
     return CARD_RESULT_READY;
+#endif
 }
 
 #define AD1(x) ((u8)(((x) >> 17) & 0x7f))
@@ -486,6 +545,26 @@ s32 __CARDReadSegment(s32 chan, CARDCallback callback) {
     {
         return CARD_RESULT_READY;
     }
+#if VERSION >= VERSION_DEMO
+    if (result >= 0)
+    {
+        if (!EXIImmEx(chan, card->cmd, card->cmdlen, 1) ||
+            !EXIImmEx(chan, (u8 *)card->workArea + sizeof(CARDID), card->latency,
+                      1) || // XXX use DMA if possible
+            !EXIDma(chan, card->buffer, 512, card->mode, __CARDTxHandler))
+        {
+            card->txCallback = NULL;
+            EXIDeselect(chan);
+            EXIUnlock(chan);
+            result = CARD_RESULT_NOCARD;
+        }
+        else
+        {
+            result = CARD_RESULT_READY;
+        }
+    }
+    return result;
+#else
     if (result < 0)
     {
         return result;
@@ -501,6 +580,7 @@ s32 __CARDReadSegment(s32 chan, CARDCallback callback) {
         return CARD_RESULT_NOCARD;
     }
     return CARD_RESULT_READY;
+#endif
 }
 
 s32 __CARDWritePage(s32 chan, CARDCallback callback) {
@@ -522,6 +602,28 @@ s32 __CARDWritePage(s32 chan, CARDCallback callback) {
     card->retry = 3;
 
     result = __CARDStart(chan, 0, callback);
+#if VERSION >= VERSION_DEMO
+    if (result == CARD_RESULT_BUSY)
+    {
+        result = CARD_RESULT_READY;
+    }
+    else if (result >= 0)
+    {
+        if (!EXIImmEx(chan, card->cmd, card->cmdlen, 1) ||
+            !EXIDma(chan, card->buffer, 128, card->mode, __CARDTxHandler))
+        {
+            card->exiCallback = 0;
+            EXIDeselect(chan);
+            EXIUnlock(chan);
+            result = CARD_RESULT_NOCARD;
+        }
+        else
+        {
+            result = CARD_RESULT_READY;
+        }
+    }
+    return result;
+#else
     if (result == CARD_RESULT_BUSY)
     {
         return CARD_RESULT_READY;
@@ -539,6 +641,7 @@ s32 __CARDWritePage(s32 chan, CARDCallback callback) {
         return CARD_RESULT_NOCARD;
     }
     return CARD_RESULT_READY;
+#endif
 }
 
 long __CARDErase(long chan, void (* callback)(long, long)) {
@@ -572,8 +675,13 @@ long __CARDErase(long chan, void (* callback)(long, long)) {
 }
 
 s32 __CARDEraseSector(s32 chan, u32 addr, CARDCallback callback) {
+#if VERSION >= VERSION_DEMO
+    CARDControl *card;
+    s32 result;
+#else
     s32 result;
     CARDControl *card;
+#endif
 
     ASSERTLINE(0x394, 0 <= chan && chan < 2);
 
@@ -589,6 +697,28 @@ s32 __CARDEraseSector(s32 chan, u32 addr, CARDCallback callback) {
 
     result = __CARDStart(chan, 0, callback);
 
+#if VERSION >= VERSION_DEMO
+    if (result == CARD_RESULT_BUSY)
+    {
+        result = CARD_RESULT_READY;
+    }
+    else if (result >= 0)
+    {
+        result = CARD_RESULT_READY;
+        if (!EXIImmEx(chan, card->cmd, card->cmdlen, 1))
+        {
+            result = CARD_RESULT_NOCARD;
+            card->exiCallback = NULL;
+        }
+        else
+        {
+            result = CARD_RESULT_READY;
+        }
+
+        EXIDeselect(chan);
+        EXIUnlock(chan);
+    }
+#else
     if (result == CARD_RESULT_BUSY)
     {
         return CARD_RESULT_READY;
@@ -607,13 +737,18 @@ s32 __CARDEraseSector(s32 chan, u32 addr, CARDCallback callback) {
 
     EXIDeselect(chan);
     EXIUnlock(chan);
+#endif
     return result;
 }
 
 void CARDInit(void) {
     int chan;
 
+#if VERSION >= VERSION_PAL
+    if (__CARDBlock[0].diskID && __CARDBlock[1].diskID)
+#else
     if (__CARDDiskID)
+#endif
     {
         return;
     }
@@ -635,7 +770,12 @@ void CARDInit(void) {
 }
 
 void __CARDSetDiskID(DVDDiskID *id) {
+#if VERSION >= VERSION_PAL
+    __CARDBlock[0].diskID = id ? id : &__CARDDiskNone;
+    __CARDBlock[1].diskID = id ? id : &__CARDDiskNone;
+#else
     __CARDDiskID = id ? id : &__CARDDiskNone;
+#endif
 }
 
 s32 __CARDGetControlBlock(s32 chan, CARDControl **pcard) {
@@ -643,6 +783,15 @@ s32 __CARDGetControlBlock(s32 chan, CARDControl **pcard) {
     s32 result;
     CARDControl *card;
 
+#if VERSION >= VERSION_PAL
+    card = &__CARDBlock[chan];
+    if (chan < 0 || chan >= 2 || !card->diskID)
+    {
+        return CARD_RESULT_FATAL_ERROR;
+    }
+
+    enabled = OSDisableInterrupts();
+#else
     if (chan < 0 || chan >= 2 || !__CARDDiskID)
     {
         return CARD_RESULT_FATAL_ERROR;
@@ -650,6 +799,7 @@ s32 __CARDGetControlBlock(s32 chan, CARDControl **pcard) {
 
     enabled = OSDisableInterrupts();
     card = &__CARDBlock[chan];
+#endif
     if (!card->attached)
     {
         result = CARD_RESULT_NOCARD;
@@ -677,6 +827,10 @@ s32 __CARDPutControlBlock(CARDControl *card, s32 result) {
     enabled = OSDisableInterrupts();
     if (card->attached) {
         card->result = result;
+#if VERSION >= VERSION_DEMO
+    } else if (card->result == CARD_RESULT_BUSY) {
+        card->result = result;
+#endif
     } else {
         ASSERTLINE(0x442, card->result == CARD_RESULT_NOCARD);
     }
