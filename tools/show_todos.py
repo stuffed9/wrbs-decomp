@@ -37,10 +37,19 @@ def main():
     args = ap.parse_args()
     names = list(args.functions)
     if args.group:
-        from decomp_queue import load
-        names += ["%s:%s" % k for k, e in load().items() if e["group"] == args.group]
+        from decomp_queue import load_all
+        names += sorted({"%s:%s" % k[1:] for k, e in load_all().items() if e["group"] == args.group})
+    from near_misses import versions
+    seen = set()
     for name in names:
-        unit, fn = name.split(":")
+        parts = name.split(":")
+        if len(parts) == 3 and parts[0].upper() in versions():  # VERSION:UNIT:FUNCTION, as the queue writes it
+            parts = parts[1:]
+        unit, fn = parts
+        if (unit, fn) in seen:
+            continue
+        seen.add((unit, fn))
+        name = "%s:%s" % (unit, fn)
         line, comment = comment_above(unit, fn)
         if line is None:
             print("=== %s: not found\n" % name)

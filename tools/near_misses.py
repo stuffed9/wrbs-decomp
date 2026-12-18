@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Lists the near-miss functions of many units at once, and what kind of difference each one has.
 
-usage: near_misses.py [--max N] [--kind K] [--no-build] [<unit>...]
+usage: near_misses.py [--max N] [--kind K] [--no-build] [--version V] [<unit>...]
 
 Without units it takes every game unit marked NonMatching or Equivalent in configure.py (an Equivalent unit is
 linked only in --non-matching builds, so it can still hold functions that don't match).
+With --version (GWRJ01, WR0925KUS, GWRP01) it compares with that build: without units it takes every unit that
+the version doesn't link (not listed for it with MatchingFor()), and it configures for the version while it
+builds, then restores the configuration.
 It builds them with one ninja call, disassembles each .o once, and diffs every function in-process (much faster
 than score_unit.py, which starts func_diff.py per function).
 For each function with 1 to --max wrong lines (symbol names masked, default 40), it prints the count and a kind:
@@ -37,9 +40,70 @@ R1OFF = re.compile(r"-?0x[0-9a-fA-F]+\(r1\)|-?\d+\(r1\)")
 FRAME = re.compile(r"^(stwu r1, |addi r1, r1, )\S+")
 
 
+US = "GWRE01"
+OBJECT = re.compile(r'Object\((Matching|NonMatching|Equivalent|MatchingFor\(([^)]*)\)),\s*"([^"]+)"')
+
+
 def nonmatching_game_units():
     text = open(os.path.join(ROOT, "configure.py"), encoding="utf-8").read()
     return re.findall(r'Object\((?:NonMatching|Equivalent), "([A-Za-z0-9_]+)\.c"\)', text)
+
+
+def versions():
+    """The versions in configure.py's VERSIONS, the US first."""
+    text = open(os.path.join(ROOT, "configure.py"), encoding="utf-8").read()
+    block = re.search(r"^VERSIONS = \[(.*?)\]", text, re.M | re.S).group(1)
+    return re.findall(r'"(\w+)"', block)
+
+
+def unlinked_units(version):
+    """The units (paths without extension) that the version doesn't link from source: in GWRE01 the
+    NonMatching and Equivalent ones, elsewhere every object not listed for it with MatchingFor()."""
+    text = open(os.path.join(ROOT, "configure.py"), encoding="utf-8").read()
+    out = []
+    for m in OBJECT.finditer(text):
+        kind, listed, path = m.groups()
+        if kind == "Matching":
+            linked = version == US
+        elif listed is not None:
+            linked = version in re.findall(r'"(\w+)"', listed)
+        else:
+            linked = False
+        if not linked:
+            out.append(os.path.splitext(path)[0])
+    return out
+
+
+def configured_args():
+    """configure.py's arguments in build.ninja, without --version."""
+    path = os.path.join(ROOT, "build.ninja")
+    m = re.search(r"^configure_args = (.*)$", open(path, encoding="utf-8").read(), re.M) if os.path.exists(path) else None
+    args = (m.group(1).split() if m else [])
+    out, skip = [], False
+    for a in args:
+        if skip:
+            skip = False
+        elif a in ("--version", "-v"):
+            skip = True
+        elif not a.startswith("--version="):
+            out.append(a)
+    return out
+
+
+def configured_version():
+    path = os.path.join(ROOT, "build.ninja")
+    if not os.path.exists(path):
+        return US
+    m = re.search(r"^configure_args = .*?(?:--version|-v)[ =](\w+)", open(path, encoding="utf-8").read(), re.M)
+    return m.group(1).upper() if m else US
+
+
+def configure(version, extra=None):
+    """Runs configure.py for the version (build.ninja holds one version at a time)."""
+    args = (configured_args() if extra is None else extra) + ["--version", version]
+    r = subprocess.run([sys.executable, "configure.py"] + args, capture_output=True, text=True, cwd=ROOT)
+    if r.returncode:
+        sys.exit((r.stdout + r.stderr)[-3000:])
 
 
 def fn_sizes(asm):
@@ -96,32 +160,53 @@ def classify(orig, ours):
     return n, "struct", both
 
 
-def build_units(units):
-    """Builds the .o of each unit with one ninja call; exits with the compiler's output on an error."""
+def build_units(units, version=US, keep_going=False):
+    """Builds the .o of each unit with one ninja call, for the version that build.ninja is configured for.
+    Exits with the compiler's output on an error, or with keep_going returns the units that failed."""
     ninja = os.path.join(os.path.dirname(sys.executable), "ninja.exe")
-    objs = ["build/GWRE01/src/%s.o" % u for u in units]
-    r = subprocess.run([ninja if os.path.exists(ninja) else "ninja"] + objs, capture_output=True, text=True, cwd=ROOT)
-    if r.returncode:
+    objs = ["build/%s/src/%s.o" % (version, u) for u in units]
+    if version != US:
+        objs.append("build/%s/config.json" % version)  # the split, for the original asm
+    cmd = [ninja if os.path.exists(ninja) else "ninja"] + (["-k", "0"] if keep_going else []) + objs
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
+    if not r.returncode:
+        return set()
+    if not keep_going:
         sys.exit((r.stdout + r.stderr)[-3000:])
+    failed = set()
+    for m in re.finditer(r"^FAILED: (?:\[code=\d+\] )?(\S+)", r.stdout, re.M):
+        p = m.group(1).replace("\\", "/")
+        pre = "build/%s/src/" % version
+        if p.startswith(pre) and p.endswith(".o"):
+            failed.add(p[len(pre):-2])
+    if not failed:
+        sys.exit((r.stdout + r.stderr)[-3000:])
+    return failed
 
 
-def scan(units, build=True):
+def scan(units, build=True, version=US, failed=None):
     """Yields (unit, function, wrong lines, kind, left, size) for every function of the original in these units.
 
     kind is match, regs, frame, regs+fr, struct (left = lines still wrong with registers and r1 offsets masked)
     or missing (not in our .o; wrong lines = 0). Also used by decomp_queue.py.
+    The version must be the one build.ninja is configured for, unless build is False.
+    With failed (a set), units that don't compile are added to it and skipped, instead of exiting.
     """
     if build:
-        build_units(units)
+        bad = build_units(units, version, keep_going=failed is not None)
+        if failed is not None:
+            failed |= bad
+            units = [u for u in units if u not in bad]
+    vbuild = os.path.join("build", version)
     dtk = os.path.join(ROOT, "build", "tools", "dtk.exe")
-    os.makedirs(os.path.join(ROOT, BUILD, "func_diff"), exist_ok=True)
     for unit in units:
-        orig_s = os.path.join(ROOT, BUILD, "asm", unit + ".s")
-        ours_s = os.path.join(ROOT, BUILD, "func_diff", unit + ".s")
+        orig_s = os.path.join(ROOT, vbuild, "asm", unit + ".s")
+        ours_s = os.path.join(ROOT, vbuild, "func_diff", unit + ".s")
         if not os.path.exists(orig_s):
             print("no original asm for", unit, file=sys.stderr)
             continue
-        r = subprocess.run([dtk, "elf", "disasm", os.path.join(ROOT, BUILD, "src", unit + ".o"), ours_s],
+        os.makedirs(os.path.dirname(ours_s), exist_ok=True)
+        r = subprocess.run([dtk, "elf", "disasm", os.path.join(ROOT, vbuild, "src", unit + ".o"), ours_s],
                            capture_output=True, text=True)
         if r.returncode:
             print("dtk could not read", unit, file=sys.stderr)
@@ -141,12 +226,24 @@ def main():
     ap.add_argument("--max", type=int, default=40)
     ap.add_argument("--kind")
     ap.add_argument("--no-build", action="store_true")
+    ap.add_argument("--version", type=str.upper, default=US)
     args = ap.parse_args()
     os.chdir(ROOT)
-    units = args.units or nonmatching_game_units()
+    if args.version != US:
+        units = args.units or unlinked_units(args.version)
+    else:
+        units = args.units or nonmatching_game_units()
+    was = configured_version()
+    if not args.no_build and was != args.version:
+        configure(args.version)
+    try:
+        results = list(scan(units, build=not args.no_build, version=args.version))
+    finally:
+        if not args.no_build and was != args.version:
+            configure(was)
     rows, missing, matched, total = [], [], 0, 0
     per_unit = {unit: [] for unit in units}
-    for unit, fn, n, kind, left, size in scan(units, build=not args.no_build):
+    for unit, fn, n, kind, left, size in results:
         total += 1
         if kind == "missing":
             missing.append((size, unit, fn))
@@ -168,7 +265,7 @@ def main():
     close = sorted((len(v), u, v) for u, v in per_unit.items() if len(v) <= 3)
     out += ["", "Units with 3 or fewer functions left:", ""]
     out += ["- %s: %s" % (u, ", ".join(v) if v else "every function matches") for _, u, v in close]
-    open(os.path.join(BUILD.split(os.sep)[0], "near_misses.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
+    open(os.path.join("build", "near_misses.md" if args.version == US else "near_misses_%s.md" % args.version), "w", encoding="utf-8").write("\n".join(out) + "\n")
     print(out[0])
     for n, k, l, s, u, f in rows:
         if args.kind and k != args.kind:

@@ -74,7 +74,8 @@ Your worktree: `<root>/wrbs-decomp-<name>` (branch `wt/<name>`, up to date with 
 Before starting:
 1. Read `<root>/CLAUDE.md` and your worktree's `CLAUDE.md` and `docs/matching-notes.md`.
 2. Read the user's memories, which you don't get by default: `<memory dir>/MEMORY.md`, the index of the memory files in that directory; open a file it links to when its line bears on what you are doing, and follow them. (The rules about branches and the queue are handled by the coordinator: you commit on your worktree branch.)
-3. Invoke the `decompile` skill with your functions as its target and follow its loop.
+3. When a function's assignment names a version other than GWRE01 (GWRJ01, WR0925KUS, GWRP01), read `docs/versions.md`: one source builds every version, with `#if VERSION` blocks for what changed. `build.ninja` holds one version at a time: run `configure.py --version V` before `tools/func_diff.py <unit> <fn> --version V` (or use `tools/near_misses.py --version V <unit>`, which configures and restores by itself), and `configure.py` to go back. A function named `fn_<address>` has no name yet: name it in `config/V/symbols.txt` first.
+4. Invoke the `decompile` skill with your functions as its target and follow its loop.
 
 Every function here has had several attempts. When the assignment gives a function a lead, the lead is why it was picked: start with it. Read its `TODO` first (`tools/show_todos.py UNIT:FUNCTION`), then run `tools/variant_ledger.py replay UNIT FUNCTION`, which scores the spellings earlier agents tried, alone and in pairs, on today's source. What a `TODO` lists as tried was measured one change at a time, on the source of that day: don't spend time repeating one of those alone, but do combine it with your new changes (`replay --with <your variants.py>`), because many recent matches were two changes that each did nothing alone (MoveTumblingParticles, ResetJetSki, DrawChampionshipResultsVariant, SolveKneesMaybe). Spellings that are fakematches under CLAUDE.md stay out, however well they score.
 
@@ -94,7 +95,7 @@ Practical tips from earlier agents:
 Rules:
 - Do NOT update `decompilation_queue.md` and do NOT run `tools/decomp_queue.py record/refresh`. The coordinator updates the queue after merging.
 - Before you commit, add the spellings you tried on each function that still doesn't match to its ledger: `tools/variant_ledger.py add UNIT FUNCTION <variants.py>` for each variants file you used (`--only a,b` to pick entries, `--fakematch` for the ones left out as fakematches), and write a variants file for a hand edit worth keeping. `--decl-orders` and `--permute-block` need no entries. Commit the `variants/` files with your work.
-- When finished, make sure the full build passes and nothing that matched before regresses, then commit your work on `wt/<name>` (commit message ending with `Co-Authored-By: Claude <yourname> <noreply@anthropic.com>`). Don't merge, push, or switch branches.
+- When finished, make sure the full build passes and nothing that matched before regresses (`tools/check_versions.py` builds every version and checks its DOL), then commit your work on `wt/<name>` (commit message ending with `Co-Authored-By: Claude <yourname> <noreply@anthropic.com>`). Don't merge, push, or switch branches.
 - Report as the `decompile` skill's "End of turn" says, and add the commit hash and, for every function you tried, its status as one of matched / improved / stuck / data-blocked with a one-line note of the kind the queue's `note` column uses (e.g. "registers only"): the coordinator records the queue from these. List the hard calls apart (an ambiguous structure, an uncertain name, a change to a shared header, a spelling kept under "The count is a guide", a fakematch you left out), each with its file and line number as `path:line`. <report addition>
 ```
 
@@ -114,6 +115,8 @@ For a large function:
 - `<assignment>`: `Your work is one large function: **<UNIT:FUNCTION>** (src/<unit>.c), <its queue note>. <Lead: its lead, if it has one.>`
 - `<how to work>`: `Work through the diff in the order the decompile skill gives, biggest cluster first, and take the time it needs: this is the only function you have.`
 - `<report addition>`: nothing.
+
+In every assignment, write each function as `VERSION:UNIT:FUNCTION` for each version it is queued in (a pick of one function in several versions lists them all).
 
 For a batch:
 

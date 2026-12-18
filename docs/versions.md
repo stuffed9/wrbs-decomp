@@ -50,6 +50,10 @@ To mark the units that match in a version:
 `--names` names the symbols that the linked units refer to in other units and that the port left to dtk or misplaced.
 It pairs each relocation of a linked unit's compiled object with the one at the same offset of the same function in the version's split, so the split's target gets the compiled object's name.
 
+The functions left in each version are in `decompilation_queue.md`, one row per function and version (`tools/decomp_queue.py`, and the `decomp-queue` skill).
+`build.ninja` holds one version at a time: `configure.py --version V`, then `tools/func_diff.py <unit> <fn> --version V`; `tools/near_misses.py --version V` configures and restores by itself.
+`tools/check_versions.py` builds every version and checks each DOL: run it before committing a change to shared source.
+
 The objdiff report needs every unit to compile.
 When one doesn't compile for a version, compile the rest with `ninja -k 0 all_source`, take that unit out of `objdiff.json`, and run `objdiff-cli report generate -o build/<version>/report.json`.
 

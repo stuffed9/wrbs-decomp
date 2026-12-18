@@ -7,6 +7,8 @@
 #               unit whose data isn't split yet. A wrong global of the same kind is hidden too, so
 #               read the unmasked diff before calling a function done.
 #   --no-build  skip the ninja step (score_unit.py builds once for all functions).
+#   --version V compare with another build (GWRJ01, WR0925KUS, GWRP01); build.ninja must be configured for it
+#               (configure.py --version V; configure.py again to go back to GWRE01).
 # The last line, on stderr, is "<function>: N wrong lines" (and the masked count when it differs).
 
 import difflib
@@ -70,8 +72,20 @@ def build(unit):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    flags = {a for a in sys.argv[1:] if a.startswith("--")}
+    global BUILD
+    argv = sys.argv[1:]
+    if "--version" in argv:
+        i = argv.index("--version")
+        argv[i:i + 2] = ["--version=" + argv[i + 1].upper()]
+    version = next((a.split("=", 1)[1].upper() for a in argv if a.startswith("--version=")), None)
+    argv = [a for a in argv if not a.startswith("--version=")]
+    if version:
+        BUILD = os.path.join("build", version)
+        m = re.search(r"^configure_args = .*--version (\w+)", open("build.ninja").read(), re.M)
+        if (m.group(1).upper() if m else "GWRE01") != version:
+            sys.exit(f"build.ninja isn't configured for {version}: run configure.py --version {version} first")
+    args = [a for a in argv if not a.startswith("--")]
+    flags = {a for a in argv if a.startswith("--")}
     if len(args) < 2 or not flags <= {"--mask", "--no-build"}:
         sys.exit(__doc__ or "usage: func_diff.py <unit> <function> [context] [--mask] [--no-build]")
     unit, fn = args[0], args[1]
@@ -84,7 +98,7 @@ def main():
     r = subprocess.run([dtk, "elf", "disasm", os.path.join(BUILD, "src", unit + ".o"), ours_s],
                        capture_output=True, text=True)
     if r.returncode:
-        sys.exit(f"dtk could not read build/GWRE01/src/{unit}.o (not built?):\n{r.stdout}{r.stderr}")
+        sys.exit(f"dtk could not read {BUILD}/src/{unit}.o (not built?):\n{r.stdout}{r.stderr}")
     orig = read_function(os.path.join(BUILD, "asm", unit + ".s"), fn)
     ours = read_function(ours_s, fn)
     if not ours:
