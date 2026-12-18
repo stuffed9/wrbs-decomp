@@ -548,7 +548,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrParticleTypes.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrAudioVisualizer.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrSetCourse.c"),
-            Object(MatchingFor("GWRE01", "WR0925KUS", "GWRP01"), "wrRace.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrRace.c"),
             Object(MatchingFor("GWRJ01", "GWRE01", "WR0925KUS", "GWRP01"), "wrCourse.c"),
             Object(MatchingFor("GWRJ01", "GWRE01", "WR0925KUS", "GWRP01"), "wrCourseCull.c"),
             Object(MatchingFor("GWRE01", "WR0925KUS", "GWRP01"), "wrCollision.c"),

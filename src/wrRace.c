@@ -54,6 +54,13 @@
 #include <wr/wrMemCard.h>
 #include <wr/wrNameEntry.h>
 
+// The assert line numbers of each build: the JP build's file had fewer lines before them
+#if VERSION == VERSION_JPN
+#define VERSION_LINE(jpnLine, line) (jpnLine)
+#else
+#define VERSION_LINE(jpnLine, line) (line)
+#endif
+
 // The race game state: sets up the race from what the menus selected, updates and draws every frame,
 // decides when the race is over, and frees everything at the end.
 
@@ -241,9 +248,11 @@ void RaceStateInit(void) {
     LoadSoundStateStack(7, CourseId | 0x10000);
 
     if (NextGameState != OPENING_STATE && (GameKind.kind == 7 || GameKind.kind == 4 || GameKind.kind == 5)) {
+#if VERSION >= VERSION_USA
         if (JetSkis[0].dolphinMode != 0) {
             RaceMusicTrack = 0x1C;
         }
+#endif
         PlayMusicStream(RaceMusicTrack, -1, 0, 1);
     }
 
@@ -382,11 +391,13 @@ void InitRaceSessionAndPlayers(void) {
     GameKind_80690fe6 = GameKind.kind;
     NumHumanPlayers = GameKind.numPlayers;
     NumCharactersInRace = GameKind_80690fe6 == 3 ? GameKind.numPlayers : GameKind.numCharacters;
+#if VERSION >= VERSION_USA
     if (GameKind_80690fe6 == 4 && PasswordAcceptedOrDolphinMode != 0) {
         JetSkis[0].dolphinMode = 1;
     } else {
         JetSkis[0].dolphinMode = 0;
     }
+#endif
     if (KeepCourseDataLoadedMaybe != 1) {
         ConfigureRaceCourseAndRules();
     }
@@ -440,7 +451,7 @@ void InitRaceSessionAndPlayers(void) {
         }
         if (first < 0 || second < 0 || third < 0) {
             OSReport("Index: %d %d %d", first, second, third);
-            OSPanic("wrRace.c", 1230, "INVALID INDEX!!!\n");
+            OSPanic("wrRace.c", VERSION_LINE(1213, 1230), "INVALID INDEX!!!\n");
         }
         if (ChampionshipLost != 0) {
             CpuRacerStates[0].character = JetSkis[0].character;
@@ -668,6 +679,7 @@ void DefaultStateDraw(void) {
     if (GameKind_80690fe6 != 2 && GameKind_80690fe6 != 5) {
         DrawMiniMap();
     }
+#if VERSION >= VERSION_USA
     if (GhostModeMaybe == 2 && IsGhostDataLoadedMaybe != 0 && NextGameState == REPLAY_STATE) {
         char* names[9] = {
             "Follow Leader", "Follow Player 1", "Follow Player 2", "Follow Player 3", "Follow Player 4",
@@ -678,6 +690,7 @@ void DefaultStateDraw(void) {
         Setup2DRenderState();
         DrawText(20, 400, -1, names[ReplayTargetMode]);
     }
+#endif
     if (TransitionStateMaybe != -1 && TransitionStateMaybe != 12) {
         DrawPauseMenu();
     }
@@ -808,6 +821,7 @@ void RaceStateDraw(void) {
     if (NextGameState != REPLAY_STATE) {
         DrawMultiplayerHUDs();
     }
+#if VERSION >= VERSION_USA
     if (NextGameState == REPLAY_STATE) {
         char* names[5] = {
             "Follow Leader", "Follow Player 1", "Follow Player 2", "Follow Player 3", "Follow Player 4",
@@ -817,6 +831,7 @@ void RaceStateDraw(void) {
         Setup2DRenderState();
         DrawText(20, 400, -1, names[ReplayTargetMode]);
     }
+#endif
     if (TransitionStateMaybe != -1 && TransitionStateMaybe != 12) {
         DrawPauseMenu();
     }
@@ -1128,7 +1143,13 @@ void LoadCourseFilesAndRaceAssets(void) {
     LoadFileAsync(weatherFile, &courseEnvFileContents[1], &courseEnvFileInfo[1], LoadFileCallback);
 
     if (NumHumanPlayers > 1) {
+#if VERSION == VERSION_JPN
+        if (!DVDFastOpen(jsrtplusFileEntryNum, &courseEnvFileInfo[2])) {
+            OSPanic("wrRace.c", 3197, "Can't open jsrtpl.all!!!");
+        }
+#else
         DVDFastOpen(jsrtplusFileEntryNum, &courseEnvFileInfo[2]);
+#endif
         for (i = 1; i < NumCharactersInRace; i++) {
             memcpy(&courseEnvFileInfo[i + 2], &courseEnvFileInfo[2], sizeof(DVDFileInfo));
         }
@@ -1137,7 +1158,13 @@ void LoadCourseFilesAndRaceAssets(void) {
                                           &courseEnvFileContents[i + 2], &courseEnvFileInfo[i + 2], LoadFileCallback);
         }
     } else if (NextGameState == DEMO_STATE) {
+#if VERSION == VERSION_JPN
+        if (!DVDFastOpen(jsrtplusFileEntryNum, &JsrtplusFileInfos[0])) {
+            OSPanic("wrRace.c", 3231, "Can't open jsrtpl.all!!!");
+        }
+#else
         DVDFastOpen(jsrtplusFileEntryNum, &JsrtplusFileInfos[0]);
+#endif
         for (i = 1; i < NumCharactersInRace; i++) {
             memcpy(&JsrtplusFileInfos[i], &JsrtplusFileInfos[0], sizeof(DVDFileInfo));
         }
@@ -1172,7 +1199,11 @@ void LoadCourseFilesAndRaceAssets(void) {
         LoadHudMapTex();
     }
     if (NextGameState == REWARD_STATE) {
+#if VERSION == VERSION_JPN
+        LoadFileAsync("Misc/rewardJp.tpl", &courseEnvFileContents[11], &courseEnvFileInfo[11], LoadFileCallback);
+#else
         LoadFileAsync("Misc/reward.tpl", &courseEnvFileContents[11], &courseEnvFileInfo[11], LoadFileCallback);
+#endif
     }
     LoadStartSignalFile();
     LoadSoundStateStack(6, JetSkis[0].character);
