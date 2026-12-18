@@ -721,7 +721,12 @@ void WaveBGUpdateTitleScreen(void) {
             FadeOutMusic(WaveBGFadeAlpha / 8 - 1);
         }
         if (WaveBGFadeAlpha < -8) {
+#if VERSION == VERSION_DEMO
+            // The kiosk demo goes to DEMO_STATE instead of the intro movie
+            NextGameState = DEMO_STATE;
+#else
             NextGameState = INTRO_MOVIE_STATE;
+#endif
             lbl_806910CE ^= 1;
             WaveBGActive = 0;
         }
@@ -849,7 +854,12 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
                 if (WaveBGFadeAlpha < 0xFF) {
                     FadeOutMusic(WaveBGFadeAlpha / 8 - 1);
                     if (WaveBGFadeAlpha < -8) {
+#if VERSION == VERSION_DEMO
+                        // The kiosk demo goes to DEMO_STATE instead of the intro movie
+                        NextGameState = DEMO_STATE;
+#else
                         NextGameState = INTRO_MOVIE_STATE;
+#endif
                         lbl_806910CE ^= 1;
                         WaveBGActive = 0;
                         return;
