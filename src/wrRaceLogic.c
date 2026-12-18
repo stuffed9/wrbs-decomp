@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <libc/math.h>
+#include <stdio.h>
 #include <string.h>
 #include <musyx.h>
 #include <placeholder.h>
@@ -110,6 +111,9 @@ s16 PassedRingsPlayer1[MAX_HUMAN_PLAYERS];
 s16 StuntModeNumStuntsPlayer[MAX_HUMAN_PLAYERS];
 s16 StuntModeAirTrickKind[MAX_HUMAN_PLAYERS];
 s16 StuntModePendingTrickPoints[MAX_HUMAN_PLAYERS];
+#if VERSION == VERSION_JPN
+s8 DolphinConditionFull;
+#endif
 f32 LineCrossingMargin;
 s16 StrongwaterKeepGateIdx; // in BreakableArray: the first object of kind 2
 f32 NextRetireeScoreMaybe;
@@ -295,6 +299,9 @@ void InitRaceProgressAndScores(void) {
     f32 x;
     f32 z;
 
+#if VERSION == VERSION_JPN
+    DolphinConditionFull = 0;
+#endif
     for (i = 0; i < MAX_HUMAN_PLAYERS; i++) {
         StuntModeScorePlayer1[i] = 0;
         StuntModeStuntScorePlayer1[i] = 0;
@@ -1314,6 +1321,17 @@ void UpdatePlayerRaceProgress(s16 player) {
                                     PlaySfx(0x10, 0x7F, 0x40);
                                 }
                                 if (PitCrewVoiceEnabledMaybe != 0 && ctx->smthBuoyMissed != 0) {
+#if VERSION == VERSION_JPN
+                                    if ((RaceContexts[player].turboPassiveSpeedBoost & 3) != 2 &&
+                                        JetSkis[player].anim != ANIM_FALLEN && JetSkis[player].anim != ANIM_HOLD_ON) {
+                                        meter = JetSkis[player].turboMeter;
+                                        if (meter >= TURBO_METER_MAX) {
+                                            QueueVoiceSfx(1, meter * 4 / 76, 8, 0, 2, 0xFF00);
+                                        } else {
+                                            QueueVoiceSfx(1, meter * 4 / 76, 8, 0, 2, 0);
+                                        }
+                                    }
+#else
                                     jetSki = &JetSkis[player];
                                     meter = jetSki->turboMeter;
                                     if (meter < TURBO_METER_MAX && GameKind.difficulty == 0 &&
@@ -1321,12 +1339,24 @@ void UpdatePlayerRaceProgress(s16 player) {
                                         jetSki->anim != ANIM_FALLEN && jetSki->anim != ANIM_HOLD_ON) {
                                         QueueVoiceSfx(1, meter * 4 / 76, 8, 0, 2, 0);
                                     }
+#endif
                                 }
                             } else {
                                 if (sfxPlayed == 0) {
                                     PlaySfx(0x10, 0x7F, 0x40);
                                 }
                                 if (PitCrewVoiceEnabledMaybe != 0 && ctx->smthBuoyMissed != 0) {
+#if VERSION == VERSION_JPN
+                                    if ((RaceContexts[player].turboPassiveSpeedBoost & 3) != 2 &&
+                                        JetSkis[player].anim != ANIM_FALLEN && JetSkis[player].anim != ANIM_HOLD_ON) {
+                                        meter = JetSkis[player].turboMeter;
+                                        if (meter >= TURBO_METER_MAX) {
+                                            QueueVoiceSfx(1, meter * 4 / 76, 8, 0, 2, 0xFF00);
+                                        } else {
+                                            QueueVoiceSfx(1, meter * 4 / 76, 8, 0, 2, 0);
+                                        }
+                                    }
+#else
                                     jetSki = &JetSkis[player];
                                     meter = jetSki->turboMeter;
                                     if (meter < TURBO_METER_MAX && GameKind.difficulty == 0 &&
@@ -1334,6 +1364,7 @@ void UpdatePlayerRaceProgress(s16 player) {
                                         jetSki->anim != ANIM_FALLEN && jetSki->anim != ANIM_HOLD_ON) {
                                         QueueVoiceSfx(1, meter * 4 / 76, 8, 0, 2, 0);
                                     }
+#endif
                                 }
                             }
                         }
@@ -1365,7 +1396,11 @@ void UpdatePlayerRaceProgress(s16 player) {
                             if (sfxPlayed == 0) {
                                 PlaySfx(0xF, 0x7F, 0x40);
                             }
+#if VERSION == VERSION_JPN
+                            if (PitCrewVoiceEnabledMaybe != 0) {
+#else
                             if (PitCrewVoiceEnabledMaybe != 0 && (GameKind.difficulty == 0 || ctx->totalMisses >= 4)) {
+#endif
                                 if (ctx->totalMisses <= 2) {
                                     QueueVoiceSfx(2, 0, 8, 0x10, 0, 0);
                                 } else {
@@ -1376,7 +1411,11 @@ void UpdatePlayerRaceProgress(s16 player) {
                             if (sfxPlayed == 0) {
                                 PlaySfx(0xF, 0x7F, 0x40);
                             }
+#if VERSION == VERSION_JPN
+                            if (PitCrewVoiceEnabledMaybe != 0) {
+#else
                             if (PitCrewVoiceEnabledMaybe != 0 && (GameKind.difficulty == 0 || ctx->totalMisses >= 4)) {
+#endif
                                 if (ctx->totalMisses <= 2) {
                                     QueueVoiceSfx(2, 1, 8, 0x10, 0, 0);
                                 } else {
@@ -2152,6 +2191,16 @@ void UpdatePlayerStuntModeProgress(s16 player) {
         }
         ctx->lapProgressBools[buoyIdx] = 1;
     }
+#if VERSION == VERSION_JPN
+    // Every ring and every kind of stunt in one stunt mode run unlocks the dolphin
+    if (!DolphinConditionFull && GameKind_80690fe6 == 5 && PassedRingsPlayer1[player] >= NumStuntRings &&
+        StuntModeDidHandstand[player] && StuntModeDidBackwards[player] && StuntModeDidStanding[player] &&
+        StuntModeDidStandingCompleted[player] && StuntModeDidLongDiveSinceCheckpoint[player] &&
+        StuntModeDidLeftBarrelRoll[player] && StuntModeDidRightBarrelRoll[player] && StuntModeDidBackFlip[player]) {
+        DolphinConditionFull = 1;
+        printf("dolphin condition full\n");
+    }
+#endif
 }
 
 // Returns 1 when the two points are in a common collision area.
