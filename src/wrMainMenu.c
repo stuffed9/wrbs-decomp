@@ -57,11 +57,14 @@
 #define VERSION_LINE(jpnLine, line, demoLine) (demoLine)
 #endif
 
-// fabricated: the y of the menus' title rows (the mode or difficulty), higher in JP
+// fabricated: the y of the mode and difficulty titles of the character and course select menus, closer
+// together in JP
 #if VERSION == VERSION_JPN
-#define MENU_TITLE_Y 38.0f
+#define MODE_TITLE_Y 38.0f
+#define DIFFICULTY_TITLE_Y 60.0f
 #else
-#define MENU_TITLE_Y 62.0f
+#define MODE_TITLE_Y 32.0f
+#define DIFFICULTY_TITLE_Y 62.0f
 #endif
 
 // Defined later in the file.
@@ -2573,14 +2576,14 @@ void DrawCharacterSelect(void) {
     CurrentMenuSpritePtr->descriptor = 10;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = MenuModeTitleDescriptors[GameKind.kind];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     if (GameKind.kind != 5 && GameKind.kind != 4) {
         if (IsExhibition == 0) {
             CurrentMenuSpritePtr->descriptor = MenuDifficultyTitleDescriptors[GameKind.difficulty];
         } else {
             CurrentMenuSpritePtr->descriptor = 6;
         }
-        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     }
     CurrentMenuSpritePtr->descriptor = 25;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 42.0f, 88.0f);
@@ -2656,14 +2659,14 @@ void DrawCharacterSelectTransitionToCustomize(void) {
     Setup2DRenderState();
     DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = MenuModeTitleDescriptors[GameKind.kind];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     if (GameKind.kind != 5 && GameKind.kind != 4) {
         if (IsExhibition == 0) {
             CurrentMenuSpritePtr->descriptor = MenuDifficultyTitleDescriptors[GameKind.difficulty];
         } else {
             CurrentMenuSpritePtr->descriptor = 6;
         }
-        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     }
     CurrentMenuSpritePtr->descriptor = 25;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 42.0f, 88.0f);
@@ -2737,14 +2740,14 @@ void DrawCharacterSelectFadeIn(void) {
     MenuFadeAlpha = 255;
     DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = MenuModeTitleDescriptors[GameKind.kind];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     if (GameKind.kind != 5 && GameKind.kind != 4) {
         if (IsExhibition == 0) {
             CurrentMenuSpritePtr->descriptor = MenuDifficultyTitleDescriptors[GameKind.difficulty];
         } else {
             CurrentMenuSpritePtr->descriptor = 6;
         }
-        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     }
     if (CharToCourseTransitionVal >= 80.0f) {
         CurrentMenuSpritePtr->descriptor = 25;
@@ -2829,14 +2832,14 @@ void DrawCharacterSelectFadeOut(void) {
     MenuFadeAlpha = 255;
     DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = MenuModeTitleDescriptors[GameKind.kind];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     if (GameKind.kind != 5 && GameKind.kind != 4) {
         if (IsExhibition == 0) {
             CurrentMenuSpritePtr->descriptor = MenuDifficultyTitleDescriptors[GameKind.difficulty];
         } else {
             CurrentMenuSpritePtr->descriptor = 6;
         }
-        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     }
     if (CharToCourseTransitionVal < 60.0f) {
         CurrentMenuSpritePtr->descriptor = 25;
@@ -3112,14 +3115,14 @@ void DrawCharacterCustomize(void) {
     MenuFadeAlpha = 255;
     DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = CustomizeModeTitleDescriptors[GameKind.kind];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     if (GameKind.kind != 5 && GameKind.kind != 4) {
         if (IsExhibition == 0) {
             CurrentMenuSpritePtr->descriptor = CustomizeDifficultyTitleDescriptors[GameKind.difficulty];
         } else {
             CurrentMenuSpritePtr->descriptor = 6;
         }
-        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     }
     CurrentMenuSpritePtr->descriptor = 23;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 42.0f, 88.0f);
@@ -3190,14 +3193,14 @@ void DrawCharacterCustomizeFadeOut(void) {
     MenuFadeAlpha = 255;
     DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = CustomizeModeTitleDescriptors[GameKind.kind];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     if (GameKind.kind != 5 && GameKind.kind != 4) {
         if (IsExhibition == 0) {
             CurrentMenuSpritePtr->descriptor = CustomizeDifficultyTitleDescriptors[GameKind.difficulty];
         } else {
             CurrentMenuSpritePtr->descriptor = 6;
         }
-        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     }
     if (CharToCourseTransitionVal < 10.0f) {
         f32 progress;
@@ -3999,13 +4002,13 @@ void MultiplayerCharacterSelectDraw(void) {
     CurrentMenuSpritePtr->descriptor = 5;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = 0;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     if (GameKind.multiplayerStunt != 0) {
         CurrentMenuSpritePtr->descriptor = 4;
-        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     } else {
         CurrentMenuSpritePtr->descriptor = MultiplayerDifficultyTitleDescriptors[GameKind.difficulty];
-        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+        DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     }
     for (i = 0; i < GameKind.numPlayers; i++) {
         used[PlayerPadChan[i]] = 1;
@@ -6257,9 +6260,9 @@ void DrawChampionshipMenuCourseSelect(void) {
     CurrentMenuSpritePtr->descriptor = 10;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = 0;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = 65;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     DrawChampionshipDayWeatherTable();
@@ -6312,9 +6315,9 @@ void DrawChampionshipMenuCourseSelectFadeIn(void) {
     MenuFadeAlpha = 255;
     DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 0;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     if (CharToCourseTransitionVal >= 80.0f) {
         CurrentMenuSpritePtr->descriptor = 65;
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
@@ -6376,9 +6379,9 @@ void DrawChampionshipMenuCourseSelectFadeOut(void) {
     MenuFadeAlpha = 255;
     DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 0;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     if (CharToCourseTransitionVal < 60.0f) {
         CurrentMenuSpritePtr->descriptor = 65;
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
@@ -6440,9 +6443,9 @@ void DrawTimeAttackCourseSelect(void) {
     CurrentMenuSpritePtr->descriptor = 10;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = 4;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = 65;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     CurrentMenuSpritePtr->descriptor = 14;
@@ -6493,9 +6496,9 @@ void DrawTimeAttackCourseSelectFadeIn(void) {
     MenuFadeAlpha = 255;
     DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 4;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     if (CharToCourseTransitionVal >= 80.0f) {
         CurrentMenuSpritePtr->descriptor = 65;
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
@@ -6559,9 +6562,9 @@ void DrawTimeAttackCourseSelectFadeOut(void) {
     MenuFadeAlpha = 255;
     DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 4;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     if (CharToCourseTransitionVal < 60.0f) {
         CurrentMenuSpritePtr->descriptor = 65;
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
@@ -6625,9 +6628,9 @@ void DrawStuntModeCourseSelect(void) {
     CurrentMenuSpritePtr->descriptor = 10;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = 3;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = 65;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     CurrentMenuSpritePtr->descriptor = 13;
@@ -6655,9 +6658,9 @@ void DrawStuntModeCourseSelectFadeIn(void) {
     MenuFadeAlpha = 255;
     DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 3;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     if (CharToCourseTransitionVal >= 80.0f) {
         CurrentMenuSpritePtr->descriptor = 65;
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
@@ -6703,9 +6706,9 @@ void DrawStuntModeCourseSelectFadeOut(void) {
     MenuFadeAlpha = 255;
     DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 3;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     if (CharToCourseTransitionVal < 60.0f) {
         CurrentMenuSpritePtr->descriptor = 65;
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
@@ -6771,7 +6774,7 @@ void DrawFreeRoamCourseSelect(void) {
     CurrentMenuSpritePtr->descriptor = 10;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = 1;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = 65;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     DrawFreeRoamCourseSelectWeather();
@@ -6796,7 +6799,7 @@ void DrawFreeRoamCourseSelectFadeIn(void) {
     MenuFadeAlpha = 255;
     DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 1;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     if (CharToCourseTransitionVal >= 80.0f) {
         CurrentMenuSpritePtr->descriptor = 65;
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
@@ -6837,7 +6840,7 @@ void DrawFreeRoamCourseSelectFadeOut(void) {
     MenuFadeAlpha = 255;
     DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 1;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     if (CharToCourseTransitionVal < 60.0f) {
         CurrentMenuSpritePtr->descriptor = 65;
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
@@ -6879,9 +6882,9 @@ void DrawMultiplayerStuntModeCourseSelect(void) {
     CurrentMenuSpritePtr->descriptor = 10;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = 2;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = 9;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = 65;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     DrawStuntModeCourseSelectWeather();
@@ -6911,9 +6914,9 @@ void DrawMultiplayerCourseSelect(void) {
     CurrentMenuSpritePtr->descriptor = 10;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = 2;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = CourseSelectDifficultyTitleDescriptors[GameKind.difficulty];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = 65;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     DrawWeatherSelector();
@@ -6953,9 +6956,9 @@ void DrawExhibitionCourseSelect(void) {
     CurrentMenuSpritePtr->descriptor = 10;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = 0;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = 5;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = 65;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     CurrentMenuSpritePtr->descriptor = 41;
@@ -6979,9 +6982,9 @@ void DrawExhibitionCourseSelectFadeIn(void) {
     MenuFadeAlpha = 255;
     DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 0;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = 5;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     if (CharToCourseTransitionVal >= 80.0f) {
         CurrentMenuSpritePtr->descriptor = 65;
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
@@ -7028,9 +7031,9 @@ void DrawExhibitionCourseSelectFadeOut(void) {
     MenuFadeAlpha = 255;
     DrawMenuHeaderBar();
     CurrentMenuSpritePtr->descriptor = 0;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MODE_TITLE_Y);
     CurrentMenuSpritePtr->descriptor = 5;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, MENU_TITLE_Y);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, DIFFICULTY_TITLE_Y);
     if (CharToCourseTransitionVal < 60.0f) {
         CurrentMenuSpritePtr->descriptor = 65;
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);

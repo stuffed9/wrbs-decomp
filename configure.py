@@ -575,7 +575,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrBuoy.c"),
             Object(MatchingFor("GWRE01", "WR0925KUS", "GWRP01"), "wrRaceLogic.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrjetski.c"),
-            Object(MatchingFor("GWRE01", "GWRP01"), "wrMainMenu.c"),
+            Object(MatchingFor("GWRJ01", "GWRE01", "GWRP01"), "wrMainMenu.c"),
             Object(MatchingFor("GWRJ01", "GWRE01", "WR0925KUS", "GWRP01"), "wrStatus.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrNameEntry.c"),
             Object(MatchingFor("GWRJ01", "GWRE01", "WR0925KUS", "GWRP01"), "wrWeather.c"),
