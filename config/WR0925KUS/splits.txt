@@ -754,7 +754,7 @@ dolphin/pad/Padclamp.c:
 	.sdata      start:0x80691680 end:0x80691688
 
 dolphin/pad/Pad.c:
-	.text       start:0x801161CC end:0x80117BBC
+	.text       start:0x80116028 end:0x80117BBC
 	.data       start:0x803415B0 end:0x80341618
 	.bss        start:0x80668B48 end:0x80668B98
 	.sdata      start:0x80691688 end:0x806916B0

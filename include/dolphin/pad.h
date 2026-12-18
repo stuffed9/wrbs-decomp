@@ -2,6 +2,7 @@
 #define _DOLPHIN_PAD_H_
 
 #include <dolphin/types.h>
+#include <version.h>
 
 #define PAD_SPEC_0 0
 #define PAD_SPEC_1 1
@@ -66,6 +67,13 @@ void PADSetSpec(u32 spec);
 unsigned long PADGetSpec();
 int PADGetType(long chan, unsigned long * type);
 BOOL PADSync(void);
+typedef void (*PADSamplingCallback)(void);
+#if VERSION >= VERSION_PAL
+PADSamplingCallback PADSetSamplingCallback(PADSamplingCallback callback);
+#else
+void PADSetSamplingCallback(PADSamplingCallback callback);
+#endif
+BOOL __PADDisableRecalibration(BOOL disable);
 void PADSetAnalogMode(u32 mode);
 
 // Padclamp.c

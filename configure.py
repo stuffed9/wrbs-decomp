@@ -297,7 +297,7 @@ def GameLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
 # (mtx and two card files use -char signed: pass it in extra_cflags).
 # -ir src/dolphin is for the SDK's private headers ("__os.h", "os/__os.h"), like the SDK's -ir src.
 # PAL's card, mtx and pad libraries were built with GC/1.2.5n, as pikmin's builds of the Nov 2001 SDK
-# (its G98E01 demo) are. The demo's mtx library (Sep 2001 SDK) is too, its card library isn't.
+# (its G98E01 demo) are. The demo's mtx library (Sep 2001 SDK) is too, its card and pad libraries aren't.
 SDK_125N_LIBS = {
     "WR0925KUS": ("mtx",),
     "GWRP01": ("card", "mtx", "pad"),
@@ -678,7 +678,7 @@ config.libs = [
         "pad",
         [
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/pad/Padclamp.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/pad/Pad.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/pad/Pad.c"),
         ],
     ),
     DolphinLib(

@@ -754,10 +754,10 @@ dolphin/pad/Padclamp.c:
 	.sdata      start:0x80693C80 end:0x80693C88
 
 dolphin/pad/Pad.c:
-	.text       start:0x8011803C end:0x80119B2C
+	.text       start:0x80117E98 end:0x80119B2C
 	.data       start:0x80343AC8 end:0x80343B60
 	.bss        start:0x8066B108 end:0x8066B158
-	.sdata      start:0x80693C88 end:0x80693CB8
+	.sdata      start:0x80693C88 end:0x80693CB0
 	.sbss       start:0x80694DD8 end:0x80694E08
 
 dolphin/ai/ai.c:

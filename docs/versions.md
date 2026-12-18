@@ -93,6 +93,12 @@ PAL's is the Nov 2001 revision in pikmin's source (`OS_BUILD_VERSION >= 20011112
 The demo's is a Sep 2001 revision that no reference decomp has: the same design, with `SIGetStatus(void)` checking all four channels, a `SIGetResponseRaw` that returns nothing, no `InputBufferVcount`, and an interrupt handler that waits up to 65 microseconds for the polled channels' input and stores how long it waited in a global (`RDSTWaitTime`).
 In the demo and PAL, `__PADFixBits` is defined in `SIBios.c`, and the demo's `.sbss` split of OSResetSW ended 0x18 bytes late, over SIBios's statics.
 
+The demo's and PAL's pad libraries are newer revisions of `Pad.c` than the US one, which `refs/pikmin/src/pad/Pad.c` covers with its `OS_BUILD_VERSION` blocks.
+PAL's is pikmin's revision of 2001/11/12, the one of its G98E01 demo, with the same `.sbss` layout (its last word is padding before `ai.c`) and `__CARDVendorID` of the data-only `CARDNet.c` right after its `.sdata`.
+The demo's has the changes of pikmin's 2001/10/02 revision (types read by SIBios, `PendingBits`, `SamplingHandler`), but its `PADInit` and `PADSetSamplingRate` are still the US ones, and `PADSetSamplingCallback` returns nothing.
+The demo's is built with GC/1.2.5: GC/1.2.5n breaks seven of its functions.
+In both, `UpdateOrigin` was left in a gap before the split, which now starts there.
+
 Linked from its split objects alone, each version gives its original DOL byte for byte.
 
 The port runs once.
