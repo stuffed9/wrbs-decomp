@@ -86,6 +86,9 @@ The demo's SDK already has GXPerf.c, which the US SDK lacks, so the port put its
 GXPerf got its own split at PAL's sizes, and GXPixel, GXTransform and GXPerf then linked from source.
 A demo unit whose split is larger than PAL's may hold a unit that the US build lacks in the same way.
 
+The demo already has PAL's render mode code in wrMain.c: `SystemAndGraphicsInit`'s `tvMode` switch (with a `-PAL VERSION-` report), `RENDER_HEIGHT` as the EFB's height, and a `PalRenderMode` that is a first try, 574 lines with NTSC's TV mode; `BootInit` still passes 0.
+It reads its files from `WRdataSm`, not `WRdata`.
+
 The kiosk demo doesn't save: in wrMemCard.c the save popup and save menu functions are empty stubs (`#if VERSION != VERSION_DEMO` around their bodies), and MemCardInit skips the save screen.
 The port misplaced that unit's jump tables and strings in the demo's `symbols.txt`, because the stubs took their code and data away; dtk then missed the `sda21` relocations in the code that those tables reach.
 A demo split whose function calls show raw `-0x...(r13)` operands may have the same cause: check its jump tables' sizes against the DOL.

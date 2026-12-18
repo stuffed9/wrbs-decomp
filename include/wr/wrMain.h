@@ -81,8 +81,8 @@ extern OSHeapHandle MainHeap;
 extern GXRenderModeObj* pRenderMode;
 
 // The height of the frame that the game draws, for its viewports, scissors and 2D projections: the XFB's in
-// the US and JP builds, whose render modes have an XFB as tall as the EFB, and the EFB's in PAL, whose XFB is
-// taller; the demo, built after the US build, already reads the EFB's (name fabricated)
+// the US and JP builds, whose render modes have an XFB as tall as the EFB, and the EFB's in the demo and PAL,
+// whose XFB can be taller (name fabricated)
 #if VERSION >= VERSION_DEMO
 #define RENDER_HEIGHT (pRenderMode->efbHeight)
 #else

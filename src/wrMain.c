@@ -60,9 +60,12 @@ extern FileContents AnimalsAllHeader; // the header of Animal/Animals.all, freed
 #endif
 
 // fabricated: the original asserts used __LINE__, and the JP build's file had 13 lines fewer before them,
-// and the PAL build's 129 more (86 before the one in WaveRaceHWInit, written out there).
+// the demo's 75 more (43 before the one in WaveRaceHWInit, written out there)
+// and the PAL build's 129 more (86 before the one in WaveRaceHWInit).
 #if VERSION == VERSION_JPN
 #define VERSION_LINE(line) ((line) - 13)
+#elif VERSION == VERSION_DEMO
+#define VERSION_LINE(line) ((line) + 75)
 #elif VERSION == VERSION_PAL
 #define VERSION_LINE(line) ((line) + 129)
 #else
@@ -98,10 +101,15 @@ Mtx IdentityMtx = {
     { 0.0f, 1.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 1.0f, -1.0f },
 };
-#if VERSION == VERSION_PAL
-// PAL's interlaced 50 Hz mode: the 640x480 frame scaled to 574 lines (name fabricated)
+#if VERSION >= VERSION_DEMO
+// PAL's interlaced 50 Hz mode: the 640x480 frame scaled to 574 lines (name fabricated).
+// The demo has a first try at it, still with NTSC's TV mode.
 GXRenderModeObj PalRenderMode = {
+#if VERSION == VERSION_DEMO
+    VI_TVMODE_NTSC_INT, 640, 480, 574, 40, 0, 640, 574, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
+#else
     VI_TVMODE_PAL_INT, 640, 480, 574, 30, 0, 660, 574, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
+#endif
     { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 }
 };
 #endif
@@ -532,6 +540,8 @@ void WaveRaceHWInit(void) {
                     OSReport("numFiles: %d | TOTAL_TPL: %d\n", numFiles, TOTAL_TPL);
 #if VERSION == VERSION_PAL
                     OSPanic(__FILE__, 1546, "WaveRaceHWInit(): error reading texture.bin!!!");
+#elif VERSION == VERSION_DEMO
+                    OSPanic(__FILE__, 1503, "WaveRaceHWInit(): error reading texture.bin!!!");
 #else
                     OSPanic(__FILE__, VERSION_LINE(1460), "WaveRaceHWInit(): error reading texture.bin!!!");
 #endif
@@ -608,14 +618,21 @@ void SystemAndGraphicsInit(s32 tvMode) {
     OSInit();
     OSInitFastCast();
     DVDInit();
+#if VERSION == VERSION_DEMO
+    DVDChangeDir("WRdataSm");
+#else
     DVDChangeDir("WRdata");
+#endif
     DEMOPadInit();
     VIInit();
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
     if (OSGetResetCode() == 0x80000000) {
         switch (tvMode) {
         case 1:
             pRenderMode = &PalRenderMode;
+#if VERSION == VERSION_DEMO
+            OSReport("-PAL VERSION-\n");
+#endif
             break;
         default:
             if (OSGetProgressiveMode() == 1 && VIGetDTVStatus()) {
@@ -630,6 +647,9 @@ void SystemAndGraphicsInit(s32 tvMode) {
         switch (tvMode) {
         case 1:
             pRenderMode = &PalRenderMode;
+#if VERSION == VERSION_DEMO
+            OSReport("-PAL VERSION-\n");
+#endif
             break;
         default:
             pRenderMode = &GXNtsc480IntDf;
