@@ -95,6 +95,8 @@ It reads its files from `WRdataSm`, not `WRdata`.
 The kiosk demo doesn't save: in wrMemCard.c the save popup and save menu functions are empty stubs (`#if VERSION != VERSION_DEMO` around their bodies), and MemCardInit skips the save screen.
 The demo's resets go back to the kiosk menu: wrReset.c's `OSResetSystem` calls pass `OS_RESET_RESTART` with code 0 where the US build hot-resets or restarts with code 1.
 Its OSResetSW.c is PAL's, with `OSGetResetSwitchState` a wrapper of `OSGetResetButtonState`.
+Its saved data starts with one weather of each of its six courses unlocked (`ResetGameDataToDefaults`) and the normal championship cleared, and it has no championship standings, unlocks or records in `ResultStateInit`;
+after the last race of a championship, `ResultStateUpdate` locks the courses again with the same code, resets the championship and goes to game state 0 instead of 10.
 Eighteen of its animal lists (courses 1, 2, 4, 7 and 8) differ from the US ones, mostly copies of another weather's list that the US build later made its own; `tools/gen_animal_data.py` reads every version's DOL and writes the blocks.
 The port misplaced that unit's jump tables and strings in the demo's `symbols.txt`, because the stubs took their code and data away; dtk then missed the `sda21` relocations in the code that those tables reach.
 A demo split whose function calls show raw `-0x...(r13)` operands may have the same cause: check its jump tables' sizes against the DOL.

@@ -197,17 +197,23 @@ void ResultStateInit(void) {
     DVDFileInfo fileInfo;
     FileContents file;
     GXColor clearColor = { 0x00, 0x00, 0x00, 0x10 };
+#if VERSION != VERSION_DEMO
     s32 totals[8];
+#endif
     s32 i;
+#if VERSION != VERSION_DEMO
     s32 j;
+#endif
     s32 player;
     s32 anyFinished;
     s16 rank;
+#if VERSION != VERSION_DEMO
     s32 place;
     s16 count;
     s16 k;
     s32 points;
     s32 bonus;
+#endif
     SpriteDrawEntry* sprite;
 
     PAD_STACK(12);
@@ -280,6 +286,7 @@ void ResultStateInit(void) {
     }
     ChampionshipWon = 0;
     ChampionshipLost = 1;
+#if VERSION != VERSION_DEMO
     if (GameKind_80690fe6 == 0 && WeatherOrRaceIndex + 1 >= NumCoursesForMode && CourseId != 0) {
         if (RaceContexts[0].raceFinished && !RaceContexts[0].retireStatus) {
             switch (GameKind.difficulty) {
@@ -357,6 +364,7 @@ void ResultStateInit(void) {
             NewBestChampRank = 0;
         }
     }
+#endif
     ResultQualified = 0;
     ResultRaceIndex = WeatherOrRaceIndex;
     if (GameKind_80690fe6 == 0 || GameKind_80690fe6 == 1) {
@@ -383,6 +391,9 @@ void ResultStateInit(void) {
                 ResultAnnouncerVoice = 0;
             }
         } else {
+#if VERSION == VERSION_DEMO
+            ResultAnnouncerVoice = -3; // -2 after the increment below: no voice after the last race
+#else
             switch (GameKind.difficulty) {
             case 0:
             default:
@@ -395,6 +406,7 @@ void ResultStateInit(void) {
                 ResultAnnouncerVoice = 9;
                 break;
             }
+#endif
         }
         if (ResultQualified == 0) {
             if (ResultAnnouncerVoice != 2) {
@@ -423,7 +435,7 @@ void ResultStateInit(void) {
             QueueVoiceSfx(15, ResultAnnouncerVoice, 0xFFFF, 0, 0, 4);
             ResultAnnouncerVoice = -1;
         }
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
     } else if (ResultAnnouncerVoice > -1) {
 #else
     } else if (ResultAnnouncerVoice != -1) {
@@ -487,6 +499,11 @@ void ResultStateEnd(void) {
 }
 
 void ResultStateUpdate(void) {
+#if VERSION == VERSION_DEMO
+    int i;
+    int j;
+
+#endif
     WaveBGUpdate();
     if (TransitionStateMaybe != -1) {
         return;
@@ -606,7 +623,48 @@ void ResultStateUpdate(void) {
             } else if (ChampionshipOver) {
                 if (ResultRaceIndex + 1 >= NumCoursesForMode) {
                     FadeOutMusic(15);
+#if VERSION == VERSION_DEMO
+                    // the kiosk demo starts over for the next player, with ResetGameDataToDefaults's unlocks
+                    for (i = 0; i < 10; i++) {
+                        for (j = 0; j < 21; j++) {
+                            CourseVariantUnlocked[i][j] = 0;
+                        }
+                    }
+                    for (j = 0; j < 21; j++) {
+                        if (CourseVariantFiles[0][j].weatherType == 0) {
+                            CourseVariantUnlocked[0][j] = 1;
+                        }
+                    }
+                    for (j = 0; j < 21; j++) {
+                        if (CourseVariantFiles[1][j].weatherType == 0) {
+                            CourseVariantUnlocked[1][j] = 1;
+                        }
+                    }
+                    for (j = 0; j < 21; j++) {
+                        if (CourseVariantFiles[4][j].weatherType == 3) {
+                            CourseVariantUnlocked[4][j] = 1;
+                        }
+                    }
+                    for (j = 0; j < 21; j++) {
+                        if (CourseVariantFiles[7][j].weatherType == 0) {
+                            CourseVariantUnlocked[7][j] = 1;
+                        }
+                    }
+                    for (j = 0; j < 21; j++) {
+                        if (CourseVariantFiles[2][j].weatherType == 4) {
+                            CourseVariantUnlocked[2][j] = 1;
+                        }
+                    }
+                    for (j = 0; j < 21; j++) {
+                        if (CourseVariantFiles[8][j].weatherType == 0) {
+                            CourseVariantUnlocked[8][j] = 1;
+                        }
+                    }
+                    ResetChampionshipProgress();
+                    GameStateAfterTransition = 0;
+#else
                     GameStateAfterTransition = 10;
+#endif
                     ScreenTransitionFlags = 0x40000000;
                     TransitionStateMaybe = 12;
                     WeatherOrRaceIndex = 0;
