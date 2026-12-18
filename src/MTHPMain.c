@@ -532,7 +532,8 @@ BOOL MTHPAdvanceFrameAndDecode(MTHPPlayer* p) {
         // TODO: PAL counts the frames from lastTime, at the movie's rate. Only the scheduling differs (so MTHPMain.c
         // links from its split there): the original loads the bus clock after `+ 2`, ours before it, a tie that
         // mwcc_whatif.py --against-version GWRP01 says comes from the order of generation. A `now` local, an fps
-        // local, a clock local, `/ OS_TIMER_CLOCK` and the operand orders don't change it.
+        // local, a clock local, `/ OS_TIMER_CLOCK` and the operand orders don't change it. Neither do the product in
+        // `elapsed` or in a `ticks` local before OSTicksToSeconds, or `+ 2` inside the elapsed line (11 to 15-20).
         OSTime elapsed = OSGetTime() - p->lastTime;
 
         p->curFrame = OSTicksToSeconds((elapsed + 2) * p->header->fps);
