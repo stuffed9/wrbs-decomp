@@ -48,11 +48,13 @@
 // The front-end menus: the main menu, character select and customize, the multiplayer menus, course select, the
 // audio settings, the records, the options, the memory card, rumble and password screens.
 
-// fabricated: the original asserts used __LINE__, and the PAL build's file had more lines before them
-#if VERSION == VERSION_PAL
-#define VERSION_LINE(line, palLine) (palLine)
+// fabricated: the original asserts used __LINE__, and the file had other lines before them in each build
+#if VERSION == VERSION_JPN
+#define VERSION_LINE(jpnLine, line, demoLine) (jpnLine)
+#elif VERSION == VERSION_USA
+#define VERSION_LINE(jpnLine, line, demoLine) (line)
 #else
-#define VERSION_LINE(line, palLine) (line)
+#define VERSION_LINE(jpnLine, line, demoLine) (demoLine)
 #endif
 
 // Defined later in the file.
@@ -256,6 +258,9 @@ static char* WeatherDebugNames[5] = { "Sunny", "Cloudy", "Cloudy-Rainy", "Rainy"
 u8 DefaultForecast[8] = { 0, 1, 2, 3, 4, 4, 4, 4 }; // .sdata
 
 // The championship weather forecasts, one weather per race, for each career points bracket.
+#if VERSION == VERSION_DEMO
+#include "wrMainMenuForecastsDemo.h"
+#else
 static u8 ChampionshipForecastsLow[64][8] = {
     { 0, 0, 1, 3, 0, 0, 0, 0 }, { 0, 0, 1, 0, 0, 0, 0, 0 }, { 0, 1, 0, 3, 0, 0, 0, 0 }, { 0, 0, 1, 0, 3, 0, 0, 0 },
     { 0, 3, 0, 1, 3, 0, 0, 0 }, { 0, 1, 0, 0, 1, 0, 0, 0 }, { 1, 0, 3, 0, 0, 0, 0, 0 }, { 0, 3, 0, 1, 3, 0, 0, 0 },
@@ -318,6 +323,7 @@ static u8 ChampionshipForecastsRandom[10][8] = {
     { 0, 2, 2, 4, 0, 0, 0, 0 }, { 0, 2, 3, 0, 4, 0, 1, 1 }, { 0, 2, 0, 4, 0, 4, 0, 2 }, { 0, 1, 0, 2, 0, 1, 4, 0 },
     { 0, 1, 2, 3, 4, 4, 4, 4 }, { 0, 0, 2, 3, 4, 1, 4, 3 },
 };
+#endif
 static s16 CourseFrameSlideX[20] = { 42, 43, 45, 48, 53, 60, 70, 83, 98, 118, 140, 160, 175, 188, 198, 205, 210, 213, 215, 216 };
 
 // fabricated: "***** %s\n" sits here in .data with no code that reads it, the string of a function that the
@@ -926,9 +932,11 @@ char* GetCourseMovieFilePath(void) {
     if (IsExhibition) {
         return "Movies/dolphin.mvm";
     }
+#if VERSION >= VERSION_USA
     if (course == 3 && CourseVariantPerRace[course][WeatherOrRaceIndex] == 19) {
         return "Movies/mfnight.mvm";
     }
+#endif
     if (GameKind.kind == 4) {
         weather = CourseVariantFiles[course][20].weatherType;
         difficulty = GameKind.difficulty;
@@ -1328,6 +1336,11 @@ void GoToMainMenu(void) {
             MultiplayerAccelSpeed[i][j] = 5;
         }
     }
+#if VERSION == VERSION_DEMO
+    ChampionshipPodiumFinishes[2] = 0;
+    ChampionshipPodiumFinishes[1] = 0;
+    ChampionshipPodiumFinishes[0] = 0;
+#endif
     MenuEnteredFromPause = 0;
     MainMenuEmblemAlpha = 120;
     TakeNextMenuSprites("MENUMODE.TPL");
@@ -3999,8 +4012,6 @@ void MultiplayerCharacterSelectDraw(void) {
     }
 }
 
-#include "wrMainMenuData4.h"
-
 void GoToMultiplayerPlayerCountMenuMaybe(void) {
     OSCheckHeap(MainHeap);
     TakeNextMenuSprites("MENUNUMP.TPL");
@@ -4396,12 +4407,24 @@ void CourseSelectTimeAttackUpdate(void) {
                         MenuShakeWaterPending = 1;
                         WeatherOrRaceIndex = 0;
                         MenuMovieStartFadeOut();
+#if VERSION == VERSION_DEMO
+                        {
+                            s16 demoWeather[10] = {0, 0, 4, 0, 3, 0, 0, 0, 0, 0};
+                            WeatherOrRaceIndex = demoWeather[CourseMenuOrder[state->courseSelection]];
+                        }
+#endif
                     }
                 } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
                     if (CourseSelectCycleCourse(1) != 0) {
                         MenuShakeWaterPending = 1;
                         WeatherOrRaceIndex = 0;
                         MenuMovieStartFadeOut();
+#if VERSION == VERSION_DEMO
+                        {
+                            s16 demoWeather[10] = {0, 0, 4, 0, 3, 0, 0, 0, 0, 0};
+                            WeatherOrRaceIndex = demoWeather[CourseMenuOrder[state->courseSelection]];
+                        }
+#endif
                     }
                 }
             } else if (MenuMovieState == 9) {
@@ -4575,6 +4598,12 @@ void CourseSelectFreeRoamUpdate(void) {
     }
 }
 
+// 0x8017307C: by course: the lowest difficulty whose course list has it
+// Defined here: the demo's weather tables of CourseSelectTimeAttackUpdate come before it in .rodata.
+static const s16 CourseFirstDifficulty[10] = {
+    0, 0, 0, 2, 0, 0, 1, 0, 0, 0,
+};
+
 void CourseSelectMultiplayerUpdate(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
     s32 i;
@@ -4654,6 +4683,12 @@ void CourseSelectMultiplayerUpdate(void) {
                         MenuShakeWaterPending = 1;
                         WeatherOrRaceIndex = 0;
                         MenuMovieStartFadeOut();
+#if VERSION == VERSION_DEMO
+                        {
+                            s16 demoWeather[10] = {0, 0, 4, 0, 3, 0, 0, 0, 0, 0};
+                            WeatherOrRaceIndex = demoWeather[CourseMenuOrder[state->courseSelection]];
+                        }
+#endif
                         if (GameKind.multiplayerStunt == 1) {
                             if (CourseMenuOrder[state->courseSelection] == 6) {
                                 GameKind.difficulty = 1;
@@ -4672,6 +4707,12 @@ void CourseSelectMultiplayerUpdate(void) {
                         MenuShakeWaterPending = 1;
                         WeatherOrRaceIndex = 0;
                         MenuMovieStartFadeOut();
+#if VERSION == VERSION_DEMO
+                        {
+                            s16 demoWeather[10] = {0, 0, 4, 0, 3, 0, 0, 0, 0, 0};
+                            WeatherOrRaceIndex = demoWeather[CourseMenuOrder[state->courseSelection]];
+                        }
+#endif
                         if (GameKind.multiplayerStunt == 1) {
                             if (CourseMenuOrder[state->courseSelection] == 6) {
                                 GameKind.difficulty = 1;
@@ -4716,6 +4757,7 @@ void CourseSelectMultiplayerUpdate(void) {
     }
 }
 
+#include "wrMainMenuData4.h"
 
 void CourseSelectExhibitionUpdate(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
@@ -4812,7 +4854,7 @@ void CourseSelectUpdate(void) {
     case 5:
     case 6:
     default:
-        OSPanic("wrMainMenu.c", VERSION_LINE(9407, 9502), "don't mess with game kind");
+        OSPanic("wrMainMenu.c", VERSION_LINE(9388, 9407, 9502), "don't mess with game kind");
         break;
     }
     if ((prevState == 0 && MenuTransitionState == 1) || (prevState == 8 && MenuTransitionState == 1)) {
@@ -7103,11 +7145,11 @@ void InitCourseMenu(void) {
     GXSetCopyClear(black, 0xFFFFFF);
     GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, black);
     if ((FrameBufCopy = OSAlloc(GXGetTexBufferSize(389, 279, GX_TF_RGB565, GX_FALSE, 0))) == NULL) {
-        OSPanic("wrMainMenu.c", VERSION_LINE(13626, 13723), "sInitCourseMenu: error, cannot allocate memory for the frame buffer copy\n");
+        OSPanic("wrMainMenu.c", VERSION_LINE(13571, 13626, 13723), "sInitCourseMenu: error, cannot allocate memory for the frame buffer copy\n");
     }
     GXInitTexObj(&FrameBufCopyTexObj, FrameBufCopy, 389, 279, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
     track = GetPlayingMusicFileIdx();
-    if (track != 0x28 || GameKind.kind != 0) {
+    if (track != MUSIC_TRACK(0x28) || GameKind.kind != 0) {
         if (GameKind.numPlayers > 1 || CurrentMenu == 0) {
             PlayMusicStream(MenuMusicTrackIdMaybe, -1, 0, 1);
         } else {
@@ -7434,6 +7476,11 @@ static inline u8 ForecastIndex(u32 points, u32 min, f32 range) {
     return 64.0f * ((points - min) / range);
 }
 
+// TODO: WR0925KUS doesn't match: its code is ours, but it keeps the unit's .data base in a saved register from the
+// start (as GWRE01 does for the four tables) and ours takes ChampionshipForecastsLow's address at the end. Tried:
+// forecasts and idx set after the if chain, WeatherForecast = ChampionshipForecastsLow[0] instead of or after the
+// retail store, Low and idx = 0 in each branch (per-branch copies), forecasts = Low before the chain (base early but
+// not pooled, frame 0x28).
 void PickChampionshipWeatherForecast(void) {
     s16 diff;
     u8(*forecasts)[8];
@@ -7456,6 +7503,10 @@ void PickChampionshipWeatherForecast(void) {
         forecasts = ChampionshipForecastsRandom;
         idx = rand() % 10;
     }
+#if VERSION == VERSION_DEMO
+    forecasts = ChampionshipForecastsLow;
+    idx = 0;
+#endif
     WeatherForecast = forecasts[idx];
     // The original keeps diff and the unit's .data base in saved registers across rand() with no use after it,
     // which only a dead use after the pick gives (the compiler computes liveness before it deletes dead
