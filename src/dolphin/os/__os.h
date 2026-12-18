@@ -112,6 +112,10 @@ extern volatile OSTime __OSLastInterruptTime;
 extern volatile __OSInterrupt __OSLastInterrupt;
 extern volatile u32 __OSLastInterruptSrr0;
 extern OSErrorHandler __OSErrorTable[16];
+#endif
+
+#if VERSION == VERSION_DEMO || VERSION == VERSION_PAL
+// OSMemory.c: the demo's SDK has an earlier version of it
 void __OSInitMemoryProtection(void);
 #endif
 

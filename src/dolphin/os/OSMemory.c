@@ -5,8 +5,9 @@
 
 #include "__os.h"
 
-// Only PAL's later SDK has this file: from pikmin's OSMemory.c with its macros resolved
-// for OS_BUILD_VERSION 20011112, the Nov 12 2001 SDK of PAL.
+// Only PAL's later SDK and the demo's SDK have this file: from pikmin's OSMemory.c with its macros
+// resolved for OS_BUILD_VERSION 20011112, the Nov 12 2001 SDK of PAL.
+// The demo's version is earlier: no error table, no OSProtectRange, no BAT setup for 24 and 48 MB.
 
 #define TRUNC(n, a) (((u32)(n)) & ~((a) - 1))
 
@@ -17,6 +18,7 @@ static OSResetFunctionInfo ResetFunctionInfo = {
     127,
 };
 
+#if VERSION == VERSION_PAL
 u32 OSGetPhysicalMemSize(void)
 {
     return *(u32 *)OSPhysicalToCached(0x0028);
@@ -26,6 +28,7 @@ u32 OSGetConsoleSimulatedMemSize(void)
 {
     return *(u32 *)OSPhysicalToCached(0x00F0);
 }
+#endif
 
 static BOOL OnReset(BOOL final)
 {
@@ -45,13 +48,17 @@ static void MEMIntrruptHandler(__OSInterrupt interrupt, OSContext *context)
     addr = (((u32)__MEMRegs[18] & 0x3FF) << 16) | __MEMRegs[17];
     __MEMRegs[16] = 0;
 
+#if VERSION == VERSION_PAL
     if (__OSErrorTable[__OS_EXCEPTION_MEMORY_PROTECTION]) {
         __OSErrorTable[__OS_EXCEPTION_MEMORY_PROTECTION](__OS_EXCEPTION_MEMORY_PROTECTION, context, cause, addr);
         return;
     }
+#endif
 
     __OSUnhandledException(__OS_EXCEPTION_MEMORY_PROTECTION, context, cause, addr);
 }
+
+#if VERSION == VERSION_PAL
 
 void OSProtectRange(u32 chan, void *addr, u32 nBytes, u32 control)
 {
@@ -195,13 +202,17 @@ static asm void RealMode(register u32 addr)
     mtsrr1  r3
     rfi
 }
+#endif
 
 void __OSInitMemoryProtection(void)
 {
     u32 simulatedSize;
+#if VERSION == VERSION_PAL
     BOOL enabled;
+#endif
     PAD_STACK(32);
 
+#if VERSION == VERSION_PAL
     simulatedSize = OSGetConsoleSimulatedMemSize();
     enabled = OSDisableInterrupts();
     if (simulatedSize <= 0x1800000) {
@@ -209,6 +220,7 @@ void __OSInitMemoryProtection(void)
     } else if (simulatedSize <= 0x3000000) {
         RealMode((u32)&Config48MB);
     }
+#endif
 
     __MEMRegs[16] = 0;
     __MEMRegs[8] = 0xFF;
@@ -221,11 +233,18 @@ void __OSInitMemoryProtection(void)
     __OSSetInterruptHandler(__OS_INTERRUPT_MEM_ADDRESS, MEMIntrruptHandler);
     OSRegisterResetFunction(&ResetFunctionInfo);
 
+#if VERSION == VERSION_PAL
     if (OSGetConsoleSimulatedMemSize() < OSGetPhysicalMemSize() && OSGetConsoleSimulatedMemSize() == 0x1800000) {
+#else
+    simulatedSize = __OSSimulatedMemSize;
+    if (simulatedSize < __OSPhysicalMemSize && simulatedSize == 0x1800000) {
+#endif
         __MEMRegs[20] = 2;
     }
 
     __OSUnmaskInterrupts(OS_INTERRUPTMASK_MEM_ADDRESS);
 
+#if VERSION == VERSION_PAL
     OSRestoreInterrupts(enabled);
+#endif
 }
