@@ -8,7 +8,7 @@
 
 static u32 t0, t1, t2;  // unused
 
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
 DSPTaskInfo *__DSP_curr_task;
 DSPTaskInfo *__DSP_first_task;
 DSPTaskInfo *__DSP_last_task;

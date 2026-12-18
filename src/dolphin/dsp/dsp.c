@@ -5,8 +5,8 @@
 #include "__dsp.h"
 #include <version.h>
 
-// PAL has the DSP library of a later SDK
-#if VERSION == VERSION_PAL
+// The demo and PAL have the DSP library of a later SDK
+#if VERSION >= VERSION_DEMO
 #define BUILD_DATE "Sep  8 2001"
 #define BUILD_TIME "01:51:48"
 #else
@@ -57,8 +57,8 @@ void DSPAssertInt(void)
 }
 
 static int __DSP_init_flag;
-// PAL's SDK defines the task list in dsp_task.c
-#if VERSION != VERSION_PAL
+// The later SDK defines the task list in dsp_task.c
+#if VERSION < VERSION_DEMO
 DSPTaskInfo *__DSP_first_task;
 DSPTaskInfo *__DSP_last_task;
 DSPTaskInfo *__DSP_curr_task;
