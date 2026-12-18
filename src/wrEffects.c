@@ -240,8 +240,6 @@ void FreeJetSkiWaterEffectsTextures(void) {
     WaterEffectsTpl = NULL;
 }
 
-// TODO: JP's copy (0x3C bytes smaller, frame 0x60) is not ported: its loops over the nozzle and wake
-// vertices are laid out differently, so wrEffects.c is linked from the split in GWRJ01.
 void UpdateJetSkiWaterEffects(void) {
     s16 i;
     s16 j;
@@ -261,6 +259,19 @@ void UpdateJetSkiWaterEffects(void) {
             for (j = 0; j < NUM_SPRAY_PARTICLES; j++) {
                 SprayParticles[i][j].life = 0;
             }
+#if VERSION == VERSION_JPN
+            // JP clears the wake here too, where the later builds clear it only when it restarts
+            for (j = 0; j < MAX_WAKE_LENGTH; j++) {
+                for (k = 0; k < WAKE_WIDTH; k++) {
+                    WakeVtxStates[i][j][k].alpha = 0;
+                    WakeColors[0][i][j][k].a = 0;
+                    WakeColors[1][i][j][k].a = 0;
+                    WakeVerts[0][i][j][k].x = WakeVerts[1][i][j][k].x = JetSkis[i].position.x;
+                    WakeVerts[0][i][j][k].y = WakeVerts[1][i][j][k].y = JetSkis[i].position.y;
+                    WakeVerts[0][i][j][k].z = WakeVerts[1][i][j][k].z = JetSkis[i].position.z;
+                }
+            }
+#endif
             for (j = 0; j < NUM_NOZZLE_SEGMENTS; j++) {
                 for (k = 0; k < 3; k++) {
                     NozzleColors[0][i][j][k].a = 0;
@@ -271,6 +282,7 @@ void UpdateJetSkiWaterEffects(void) {
                 }
             }
         }
+#if VERSION >= VERSION_USA
         if (WakeStep[i] == -1) {
             for (j = 0; j < MAX_WAKE_LENGTH; j++) {
                 for (k = 0; k < WAKE_WIDTH; k++) {
@@ -283,6 +295,7 @@ void UpdateJetSkiWaterEffects(void) {
                 }
             }
         }
+#endif
         dx = JetSkis[i].position.x - JetSkis[i].prevFramePosition.x;
         dz = JetSkis[i].position.z - JetSkis[i].prevFramePosition.z;
         JetSkiHorizSpeed[i] = sqrtf(dx * dx + dz * dz);
