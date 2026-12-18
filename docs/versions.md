@@ -55,6 +55,8 @@ It pairs each relocation of a linked unit's compiled object with the one at the 
 
 The functions left in each version are in `decompilation_queue.md`, one row per function and version (`tools/decomp_queue.py`, and the `decomp-queue` skill).
 `build.ninja` holds one version at a time: `configure.py --version V`, then `tools/func_diff.py <unit> <fn> --version V`; `tools/near_misses.py --version V` configures and restores by itself.
+Their masked counts hide a float constant that changed between versions, since the names of `.sdata2` floats are masked: JP's wrMainMenu matched in every function with US title heights, and only the linked DOL showed them (2026-12-18).
+Before marking a unit, compare its data sections with the version's split, and after marking it, find a failing DOL's differing words and the functions they are in.
 `tools/check_versions.py` builds every version and checks each DOL: run it before committing a change to shared source.
 
 The objdiff report needs every unit to compile.
