@@ -100,8 +100,6 @@ static s32 StandingsPlaceByRacer[8];
 static s32 GameOverLetterFrames[8];
 s32 CurChampionshipPlaceByRacer[8];
 
-// TODO: in JP, .sbss ends with 0x18 more bytes after ResultTitleFadeStep, which nothing refers to
-// (image.c's .sbss starts 32-byte aligned there): unknown source, so wrResult.c is linked from the split there.
 // .sbss
 static TEXPalettePtr ResultTexPalette;
 static SpriteDrawEntry* ResultSpriteTable;
@@ -130,6 +128,14 @@ static s32 StuntWinnerAnnounced;
 static GXColor ResultHeaderColor;
 static s32 ResultTitleAlpha;
 static s32 ResultTitleFadeStep;
+#if VERSION == VERSION_JPN
+// fabricated: JP's .sbss ends with 0x18 bytes after ResultTitleFadeStep, which nothing refers to,
+// and image.c's .sbss starts after them. An .sbss object is at most 8 bytes, so they are three.
+// TODO: their types and meaning are unknown.
+u32 lbl_8068E348[2];
+u32 lbl_8068E350[2];
+u32 lbl_8068E358[2];
+#endif
 
 // .data
 typedef struct ScreenPos {
@@ -1595,7 +1601,11 @@ void StuntResultsScreenInit(void) {
     if (RaceContexts[0].raceFinished) {
         ResultQualified = 1;
     }
+#if VERSION >= VERSION_USA
     ResultSpriteTable[49].flags = 0;
+#else
+    ResultSpriteTable[62].flags = 0; // the stunt results title
+#endif
     ResultSpriteTable[0].flags = 0;
     ResultSpriteTable[1 + JetSkis[0].character].flags = 0;
     ResultSpriteTable[17 + CourseId].flags = 0;

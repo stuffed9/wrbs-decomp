@@ -184,6 +184,9 @@ force_active:
   - lbl_80691D30
   - lbl_80691D38
   - lbl_80691DF4 # .sbss that nothing references, in MTHPMain.c
+  - lbl_8068E348 # .sbss that nothing references, at the end of wrResult.c's
+  - lbl_8068E350
+  - lbl_8068E358
 
 # Binary data embedded in game code. The .c files #include the headers (dtk writes them to
 # build/GWRJ01/include); the binaries go to build/GWRJ01/bin.

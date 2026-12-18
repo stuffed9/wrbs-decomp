@@ -11,7 +11,7 @@ A function queued in several versions is one source: a pick takes all of its row
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-366 rows: 366 open, 0 improved, 0 stuck, 0 data-blocked (GWRE01 0, GWRJ01 89, WR0925KUS 198, GWRP01 79).
+365 rows: 365 open, 0 improved, 0 stuck, 0 data-blocked (GWRE01 0, GWRJ01 88, WR0925KUS 198, GWRP01 79).
 
 | version | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -54,7 +54,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | WR0925KUS | wrMainMenu | GoToAudioSettingsMenu | 1 | struct | 1 |  | 0x14C | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrResult | ResultStateDraw | 1 | struct | 1 |  | 0x18C | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrPause | DrawPauseMenu | 1 | struct | 1 |  | 0x198 | 0 |  | open |  | new in the queue |  |
-| GWRJ01 | wrResult | StuntResultsScreenInit | 1 | struct | 1 |  | 0x19C | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | InitCourseMenu | 1 | struct | 1 |  | 0x1A4 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/os/OSReset | OSResetSystem | 1 | struct | 1 |  | 0x1BC | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrMainMenu | GoToCourseSelectMenu | 1 | struct | 1 |  | 0x1E0 | 0 |  | open |  | new in the queue |  |
