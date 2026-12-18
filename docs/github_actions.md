@@ -1,6 +1,6 @@
 # GitHub Actions
 
-[.github/workflows/build.yml](/.github/workflows/build.yml) builds `GWRE01`, `GWRJ01` and `GWRP01` on every push and pull request.
+[.github/workflows/build.yml](/.github/workflows/build.yml) builds `GWRE01`, `GWRJ01`, `WR0925KUS` and `GWRP01` on every push and pull request.
 It uploads the objdiff progress report as the artifact `<version>_report` (for example `GWRE01_report`), which [ByteMatch](https://bytematch.dev) reads.
 It runs in a private build container, `ghcr.io/stuffed9/wrbs-decomp-build:main`.
 
@@ -16,7 +16,7 @@ The container is built by the **private** repository `stuffed9/wrbs-decomp-build
 > [!CAUTION]
 > That repository must stay **private**, so that the game's files aren't exposed.
 
-It holds only `orig/<version>/sys/main.dol` for the three versions: the build reads nothing else from the disc.
+It holds only `orig/<version>/sys/main.dol` for the four versions: the build reads nothing else from the disc.
 Its Dockerfile also downloads binutils and the compilers, which the workflow passes to `configure.py` with `--binutils` and `--compilers`.
 Every push to it rebuilds the image through its own Actions workflow.
 

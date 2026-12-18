@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: [GWRE01, GWRJ01, GWRP01]
+        version: [GWRE01, GWRJ01, WR0925KUS, GWRP01]
 
     steps:
     # Checkout the repository
