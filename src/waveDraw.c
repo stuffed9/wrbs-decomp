@@ -138,7 +138,9 @@ void UpdateWaterRadialGradientTexIncremental(void);
 // The .bss of the water, from CurWaterGradient to EnvMapTexMtx in the original's order: with all of it defined
 // here the functions reach it from one pooled base.
 static WaterGradientParams CurWaterGradient;
+#if VERSION >= VERSION_USA
 static u8 LightMapPatchSave[0x640];          // fabricated name: SaveOrRestoreStrongwaterKeepLightMapPatch's buffer
+#endif
 static f32 WaterGradientDistTable[65][65];     // fabricated name: distance from the center
 GXTexObj CourseLightMapTexObj;
 Mtx WorldToCourseLightMapTexMtx;
@@ -287,13 +289,17 @@ void InitWaterRendering(void) {
         GXInitTexObjLOD(&WaterBumpTexObjs[0], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
         GXInitTexObj(&WaterBumpTexObjs[1], WaterBumpTexBuffers[1], 128, 128, GX_TF_IA8, GX_REPEAT, GX_REPEAT, GX_FALSE);
         GXInitTexObjLOD(&WaterBumpTexObjs[1], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+#if VERSION >= VERSION_USA
         if (CourseId == 3) {
             SaveOrRestoreStrongwaterKeepLightMapPatch(0);
         }
+#endif
     }
+#if VERSION >= VERSION_USA
     if (CourseId == 3 && KeepCourseDataLoadedMaybe == 1) {
         SaveOrRestoreStrongwaterKeepLightMapPatch(1);
     }
+#endif
     WaterRefractionEnabled = CurWeatherParams->waterRefractionEnabled;
     WaterReflectionEnabled = CurWeatherParams->waterReflectionEnabled;
     WaterBumpMappingEnabled = CurWeatherParams->waterBumpMappingEnabled;
@@ -597,8 +603,12 @@ void AddEnvMapTevStage(u8 stage, u8 texCoord, u8 texMap) {
 s32 AddCourseLightMapTevStage(u8 stage, u8 texCoord, u8 texMap) {
     s32 added = FALSE;
 
+#if VERSION >= VERSION_USA
     if (CourseId == 2 || (NextGameState == 10 && (CourseId == 8 || CourseId == 3)) ||
         (CourseId == 6 && WeatherIndex == 16) || (CourseId == 3 && WeatherIndex == 19)) {
+#else
+    if (CourseId == 2 || (NextGameState == 10 && (CourseId == 8 || CourseId == 3))) {
+#endif
         GXSetTevOrder(stage, TexCoordIds[texCoord], TexMapIds[texMap], GX_COLOR_NULL);
         GXSetTevColorIn(stage, GX_CC_CPREV, GX_CC_TEXC, GX_CC_HALF, GX_CC_ZERO);
         GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
@@ -859,9 +869,17 @@ void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
         negNearZ = -nearZ;
         top = halfH + Cameras[PlayerWindowToRender].tiltMaybe;
         scaleY = (1.0f / -(2.0f * halfH)) * (480.0f / pRenderMode->efbHeight);
+#if VERSION >= VERSION_USA
         halfW *= (f32)pRenderMode->fbWidth / (f32)RENDER_HEIGHT;
+#else
+        halfW *= 640.0f / 480.0f;
+#endif
         left = Cameras[PlayerWindowToRender].field9_0x60 - halfW;
+#if VERSION >= VERSION_USA
         scaleX = (1.0f / (2.0f * halfW)) * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->fbWidth);
+#else
+        scaleX = (1.0f / (2.0f * halfW)) * (640.0f / pRenderMode->fbWidth);
+#endif
         p00 = WavePatchProjMtx[0][0];
         p02 = WavePatchProjMtx[0][2];
         p11 = WavePatchProjMtx[1][1];
@@ -926,8 +944,13 @@ void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
 void ClearEFBRightStripToBlack_OCH(void) {
     GXColor black;
 
+#if VERSION >= VERSION_USA
     GXSetScissor(0, 0, pRenderMode->fbWidth, RENDER_HEIGHT);
     GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, RENDER_HEIGHT, 0.0f, 1.0f);
+#else
+    GXSetScissor(0, 0, 640, 480);
+    GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);
+#endif
     GXSetProjection(ScreenOrthoProjMtx, GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm(IdentityMtx, GX_PNMTX0);
     GXSetCullMode(GX_CULL_NONE);
@@ -947,9 +970,15 @@ void ClearEFBRightStripToBlack_OCH(void) {
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition2s16(479, 0);
+#if VERSION >= VERSION_USA
     GXPosition2s16(479, RENDER_HEIGHT);
     GXPosition2s16(pRenderMode->fbWidth, RENDER_HEIGHT);
     GXPosition2s16(pRenderMode->fbWidth, 0);
+#else
+    GXPosition2s16(479, 480);
+    GXPosition2s16(640, 480);
+    GXPosition2s16(640, 0);
+#endif
     GXEnd();
     GXSetCullMode(GX_CULL_FRONT);
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -1350,8 +1379,12 @@ void SetupWaterSurfaceDraw(void) {
     GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     stage++;
+#if VERSION >= VERSION_USA
     if (CourseId == 2 || (NextGameState == 10 && (CourseId == 8 || CourseId == 3)) || (CourseId == 6 && WeatherIndex == 16) ||
         (CourseId == 3 && WeatherIndex == 19)) {
+#else
+    if (CourseId == 2 || (NextGameState == 10 && (CourseId == 8 || CourseId == 3))) {
+#endif
         GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
         GXSetTevColorIn(stage, GX_CC_C2, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
         GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
@@ -1660,8 +1693,9 @@ void BlendTexObjData(GXTexObj* a, GXTexObj* b, u8 t, GXTexObj* dst) {
     DCStoreRange((void*)((u32)GXGetTexObjData(dst) | 0x80000000), 128 * 128 * 2);
 }
 
+#if VERSION >= VERSION_USA
 // Saves the colors of the 17x14 patch of the light map that ApplyStrongwaterKeepLightMapPatch
-// changes, or restores them
+// changes, or restores them (not in JP)
 // TODO: texObj is never initialized, so the width of the save buffer is garbage (a game bug?)
 void SaveOrRestoreStrongwaterKeepLightMapPatch(s32 restore) {
     u8* save = LightMapPatchSave;
@@ -1695,6 +1729,7 @@ void SaveOrRestoreStrongwaterKeepLightMapPatch(s32 restore) {
     }
     DCStoreRangeNoSync(CourseLightMapTexels, CourseMapWidth * CourseMapHeight * 4);
 }
+#endif
 
 // Copies the colors of a 17x14 patch from the second texture of CourseLightMapTexPalette into the light
 // map, after the window of Strongwater Keep is broken

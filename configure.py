@@ -556,7 +556,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrGuiDrawText.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wave.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "waveJetSkiShadow.c"),
-            Object(MatchingFor("GWRE01", "WR0925KUS", "GWRP01"), "waveDraw.c"),
+            Object(MatchingFor("GWRJ01", "GWRE01", "WR0925KUS", "GWRP01"), "waveDraw.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrReplay.c"),
             Object(MatchingFor("GWRJ01", "GWRE01", "WR0925KUS", "GWRP01"), "wrRainDroplets.c"),
             Object(MatchingFor("GWRE01", "WR0925KUS", "GWRP01"), "wrEffects.c"),
