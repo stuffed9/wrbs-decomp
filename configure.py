@@ -603,7 +603,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSError.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSFont.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSInterrupt.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSLink.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSLink.c"),
             Object(MatchingFor("GWRP01"), "dolphin/os/OSMemory.c"),  # only in PAL's later SDK
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSMutex.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSReboot.c"),
