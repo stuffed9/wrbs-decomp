@@ -113,6 +113,11 @@ PAL's vendor ID, `__CARDVendorID`, is the only content of `CARDNet.c`, whose `.s
 The demo's `dvdfs.c` is PAL's: the same panic line numbers, `DVDOpenDir`'s warning for a missing directory, and built with `-char signed` like its `fstload.c` (`DEMO_CHAR_SIGNED` in `configure.py`).
 The demo's `OS.c` is the US one (`$Revision: 45 $`, built Sep 8 2001) with four of PAL's additions in `OSInit`: `__OSStartTime`, `OSInitAlarm`, the `HID2` write-pipe bit cleared and `__OSInitMemoryProtection`, and `ClearArena` at the end; it lacks PAL's `BI2DebugFlagHolder` and its debug info handling.
 
+Most of the demo's OS files and `dvdfs.c` are already PAL's revisions: `OSAlarm.c` (the system time, the exception context), `OSReboot.c`, `__start.c` (`__check_pad3`), the wireless IDs in `OSRtc.c`, `OSGetResetButtonState` in `OSResetSW.c`, and `dvdfs.c` with PAL's line numbers, so their blocks are `#if VERSION >= VERSION_DEMO`.
+Two differ from both: the demo's `OSResetSystem` is the US one with a call to `LCDisable` before the reset, and its `OSGetResetButtonState` adds the timed presses of `GameChoice` only when the button reads released, where a held `Down` counts as pressed.
+Like PAL's, the demo's `OSUartExi.c`, `dvdfs.c` and `fstload.c` were built with `-char signed`.
+The demo's `__start.c` split started after `__check_pad3`, at 0x80003140: it now starts at 0x80003100, as in PAL.
+
 Linked from its split objects alone, each version gives its original DOL byte for byte.
 
 The port runs once.

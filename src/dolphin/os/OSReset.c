@@ -157,7 +157,7 @@ void __OSDoHotReset(s32 code) {
     Reset(code * 8);
 }
 
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_PAL
 // The later SDK's, from pikmin's OSReset.c (its switches for the Nov 2001 SDK)
 BOOL __PADDisableRecalibration(BOOL disable);
 
@@ -229,6 +229,9 @@ void OSResetSystem(int reset, unsigned long resetCode, int forceMenu) {
     enabled = OSDisableInterrupts();
     rc = CallResetFunctions(1);
     ASSERTLINE(0x117, rc);
+#if VERSION >= VERSION_DEMO
+    LCDisable();
+#endif
     if (reset == OS_RESET_HOTRESET) {
         __OSDoHotReset(resetCode);
     } else {

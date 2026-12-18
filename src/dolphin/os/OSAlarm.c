@@ -12,8 +12,8 @@ struct OSAlarmQueue {
 
 static struct OSAlarmQueue AlarmQueue;
 
-// The later SDK (PAL's) times alarms with the system time, which counts from OSInit
-#if VERSION == VERSION_PAL
+// The later SDKs (the demo's and PAL's) times alarms with the system time, which counts from OSInit
+#if VERSION >= VERSION_DEMO
 #define ALARM_TIME() __OSGetSystemTime()
 #else
 #define ALARM_TIME() OSGetTime()
@@ -188,7 +188,7 @@ static void DecrementerExceptionCallback(register __OSException exception,
     OSAlarm* next;
     OSAlarmHandler handler;
     OSTime time;
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
     OSContext exceptionContext;
 #endif
 
@@ -223,7 +223,7 @@ static void DecrementerExceptionCallback(register __OSException exception,
     }
 
     OSDisableScheduler();
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
     OSClearContext(&exceptionContext);
     OSSetCurrentContext(&exceptionContext);
     handler(alarm, context);

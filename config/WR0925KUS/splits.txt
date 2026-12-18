@@ -678,7 +678,7 @@ dolphin/os/OSUartExi.c:
 	.sbss       start:0x80692688 end:0x80692690
 
 dolphin/os/__start.c:
-	.init       start:0x80003140 end:0x80003330
+	.init       start:0x80003100 end:0x80003330
 
 dolphin/os/__ppc_eabi_init.cpp:
 	.init       start:0x80003330 end:0x80003384

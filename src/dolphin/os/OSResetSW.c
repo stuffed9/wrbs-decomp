@@ -51,7 +51,7 @@ OSResetCallback OSSetResetCallback(OSResetCallback callback) {
     return prevCallback;
 }
 
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
 extern OSTime __OSStartTime;
 u8 GameChoice : 0x800030E3;
 
@@ -90,17 +90,28 @@ BOOL OSGetResetButtonState(void) {
     }
 
     LastState = state;
+#if VERSION == VERSION_DEMO
+    // The demo's SDK (Sep 2001) adds the timed presses of GameChoice only to a released button
+    if (!state && (GameChoice & 0x3F)) {
+#else
     if (GameChoice & 0x3F) {
+#endif
         OSTime fire = (GameChoice & 0x3F) * 60;
         fire = __OSStartTime + OSSecondsToTicks(fire);
         if (fire < now) {
             now -= fire;
             now = OSTicksToSeconds(now) / 2;
+#if VERSION == VERSION_DEMO
+            if ((now & 1) == 0 || Down) {
+                state = TRUE;
+            }
+#else
             if ((now & 1) == 0) {
                 state = TRUE;
             } else {
                 state = FALSE;
             }
+#endif
         }
     }
 

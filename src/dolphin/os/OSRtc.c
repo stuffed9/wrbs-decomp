@@ -408,7 +408,7 @@ void __OSSetBootMode(unsigned char ntd) {
     __OSUnlockSram(1);
 }
 
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
 // The later SDK moved these from Pad.c (pikmin's OSRtc.c)
 u16 OSGetWirelessID(s32 channel) {
     OSSramEx* sram;

@@ -41,7 +41,7 @@ __declspec(section ".init") extern void __flush_cache(void* address, unsigned in
 static void __init_registers(void);
 static void __init_data(void);
 
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
 // The later SDK's (pikmin's __start.c): a reset on the pad 3 buttons that a kiosk sets
 #define PAD3_BUTTON_ADDR 0x800030E4
 
@@ -126,7 +126,7 @@ _no_args:
 _end_of_parseargs:
 	bl DBInit
 	bl OSInit
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
 	lis r4, DVD_DEVICECODE_ADDR@ha
 	addi r4, r4, DVD_DEVICECODE_ADDR@l
 	lhz r3, 0(r4)

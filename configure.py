@@ -320,10 +320,8 @@ def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     }
 
 
-# PAL's later SDK (Nov 2001) built a few files with -char signed, as pikmin's builds of the
-# Oct to Dec 2001 SDKs do (OSUartExi.c, dvdfs.c, fstload.c).
-PAL_CHAR_SIGNED = ["-char signed"] if config.version == "GWRP01" else []
-# The demo's SDK (Sep 2001) already built dvdfs.c and fstload.c that way.
+# The later SDKs (the demo's of Sep 2001, PAL's of Nov 2001) built a few files with -char signed,
+# as pikmin's builds of the Oct to Dec 2001 SDKs do (OSUartExi.c, dvdfs.c, fstload.c).
 DEMO_CHAR_SIGNED = ["-char signed"] if config.version in ("WR0925KUS", "GWRP01") else []
 
 
@@ -596,7 +594,7 @@ config.libs = [
         "os",
         [
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OS.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSAlarm.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSAlarm.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSAlloc.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSArena.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSAudioSystem.c"),
@@ -608,15 +606,15 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSLink.c"),
             Object(MatchingFor("WR0925KUS", "GWRP01"), "dolphin/os/OSMemory.c"),  # only in the later SDKs of the demo and PAL
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSMutex.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSReboot.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSReset.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSResetSW.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSRtc.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSReboot.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSReset.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSResetSW.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSRtc.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSSync.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSThread.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSTime.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/OSUartExi.c", extra_cflags=PAL_CHAR_SIGNED),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/os/__start.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/OSUartExi.c", extra_cflags=DEMO_CHAR_SIGNED),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/__start.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/os/__ppc_eabi_init.cpp"),
         ],
     ),
