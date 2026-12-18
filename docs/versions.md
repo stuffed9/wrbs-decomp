@@ -118,6 +118,11 @@ Two differ from both: the demo's `OSResetSystem` is the US one with a call to `L
 Like PAL's, the demo's `OSUartExi.c`, `dvdfs.c` and `fstload.c` were built with `-char signed`.
 The demo's `__start.c` split started after `__check_pad3`, at 0x80003140: it now starts at 0x80003100, as in PAL.
 
+The VI library's `vi.c` has three revisions, all built with GC/1.2.5, which `refs/pikmin/src/vi/vi.c` covers with its `OS_BUILD_VERSION` blocks.
+The demo's is the US one with pikmin's `changeMode`, which `VIFlush` copies to `shdwChangeMode`, and `nonInter` set from the TV mode's two low bits in `VIConfigure`.
+PAL's mixes pikmin's revisions: `getTiming`, `__VIInit`, the NTSC 3D timing and `VIGetTvFormat` of 2001/11/12, and the `VIInit` and `VIConfigure` of 2001/12/17 (the TV format read from low memory, `CurrTiming` set in `VIInit`), but with the old PAL DS timing and with `CurrTiming` and `CurrTvMode` after `shdwChanged` in `.sbss`.
+Its retrace handler calls `__PADRefreshSamplingRate`, the demo's doesn't.
+
 Linked from its split objects alone, each version gives its original DOL byte for byte.
 
 The port runs once.

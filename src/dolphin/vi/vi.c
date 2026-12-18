@@ -97,7 +97,11 @@ static u16 shdwRegs[59];
 
 #define MARK_CHANGED(index) (changed |= 1LL << (63 - (index)))
 
+#if VERSION >= VERSION_PAL
+static VITiming timing[8] =
+#else
 static VITiming timing[7] =
+#endif
 {
     { 6, 240, 24, 25, 3, 2, 12, 13, 12, 13, 520, 519, 520, 519, 525, 429, 64, 71, 105, 162, 373, 122, 412 },
     { 6, 240, 24, 24, 4, 4, 12, 12, 12, 12, 520, 520, 520, 520, 526, 429, 64, 71, 105, 162, 373, 122, 412 },
@@ -106,6 +110,9 @@ static VITiming timing[7] =
     { 6, 240, 24, 25, 3, 2, 16, 15, 14, 13, 518, 517, 516, 519, 525, 429, 64, 78, 112, 162, 373, 122, 412 },
     { 6, 240, 24, 24, 4, 4, 16, 14, 16, 14, 518, 520, 518, 520, 526, 429, 64, 78, 112, 162, 373, 122, 412 },
     { 12, 480, 48, 48, 6, 6, 24, 24, 24, 24, 1038, 1038, 1038, 1038, 1050, 429, 64, 71, 105, 162, 373, 122, 412 },
+#if VERSION >= VERSION_PAL
+    { 12, 480, 44, 44, 10, 10, 24, 24, 24, 24, 1038, 1038, 1038, 1038, 1050, 429, 64, 71, 105, 168, 379, 122, 412 },
+#endif
 };
 static u16 taps[25] = {
     0x01F0, 0x01DC,
@@ -127,6 +134,9 @@ static SomeVIStruct HorVer;
 static u32 FBSet;
 
 static u32 getCurrentFieldEvenOdd(void);
+#if VERSION >= VERSION_PAL
+void __PADRefreshSamplingRate(void);
+#endif
 
 static u32 getEncoderType(void)
 {
@@ -226,6 +236,9 @@ static void __VIRetraceHandler(__OSInterrupt unused, OSContext *context)
 #endif
         if (VISetRegs() != 0) {
             flushFlag = 0;
+#if VERSION >= VERSION_PAL
+            __PADRefreshSamplingRate();
+#endif
         }
     }
 #if DEBUG
@@ -278,9 +291,18 @@ static VITiming *getTiming(VITVMode mode)
     case VI_TVMODE_NTSC_DS:   return &timing[1];
     case VI_TVMODE_PAL_INT:   return &timing[2];
     case VI_TVMODE_PAL_DS:    return &timing[3];
+#if VERSION >= VERSION_PAL
+    case VI_TVMODE_EURGB60_INT: return &timing[0];
+    case VI_TVMODE_EURGB60_DS:  return &timing[1];
+#endif
     case VI_TVMODE_MPAL_INT:  return &timing[4];
     case VI_TVMODE_MPAL_DS:   return &timing[5];
     case VI_TVMODE_NTSC_PROG: return &timing[6];
+#if VERSION >= VERSION_PAL
+    case VI_TVMODE_NTSC_3D:       return &timing[7];
+    case VI_TVMODE_DEBUG_PAL_INT: return &timing[2];
+    case VI_TVMODE_DEBUG_PAL_DS:  return &timing[3];
+#endif
     default: return NULL;
     }
 }
@@ -338,7 +360,11 @@ void __VIInit(VITVMode mode)
     vct = (tm->nhlines / 2) + 1;
     __VIRegs[25] = (u16)(u32)hct;
     __VIRegs[24] = vct | 0x1000;
+#if VERSION >= VERSION_PAL
+    if (mode != VI_TVMODE_NTSC_PROG && mode != VI_TVMODE_NTSC_3D) {
+#else
     if (mode != VI_TVMODE_NTSC_PROG) {
+#endif
         __VIRegs[1] = (nonInter << 2) | 1 | (tv << 8);
         __VIRegs[54] = 0;
         return;
@@ -414,6 +440,28 @@ void VIInit(void)
     __VIRegs[50] = taps[23] | (taps[24] << 8);
     __VIRegs[56] = 0x280;
     ImportAdjustingValues();
+#if VERSION >= VERSION_PAL
+    dspCfg = __VIRegs[1];
+    HorVer.nonInter = (s32) ((dspCfg >> 2U) & 1);
+    HorVer.tv = (u32) ((dspCfg >> 8U) & 3);
+    tv = (HorVer.tv == 3) ? 0 : HorVer.tv;
+    HorVer.timing = getTiming((tv << 2) + HorVer.nonInter);
+    regs[1] = dspCfg;
+    CurrTiming = HorVer.timing;
+    CurrTvMode = HorVer.tv;
+    HorVer.DispSizeX = 0x280U;
+    HorVer.DispSizeY = CurrTiming->acv * 2;
+    HorVer.DispPosX = (0x2D0 - HorVer.DispSizeX) / 2;
+    HorVer.DispPosY = 0;
+    AdjustPosition(CurrTiming->acv);
+    HorVer.FBSizeX = 0x280;
+    HorVer.FBSizeY = CurrTiming->acv * 2;
+    HorVer.PanPosX = 0;
+    HorVer.PanPosY = 0;
+    HorVer.PanSizeX = 0x280;
+    HorVer.PanSizeY = CurrTiming->acv * 2;
+    HorVer.FBMode = 0;
+#else
     HorVer.DispSizeX = 0x280U;
     HorVer.DispSizeY = 0x1E0U;
     HorVer.DispPosX = (0x2D0 - HorVer.DispSizeX) / 2;
@@ -432,6 +480,7 @@ void VIInit(void)
     tv = (HorVer.tv == 3) ? 0 : HorVer.tv;
     HorVer.timing = getTiming((tv << 2) + HorVer.nonInter);
     regs[1] = dspCfg;
+#endif
     HorVer.wordPerLine = 0x28;
     HorVer.std = 0x28;
     HorVer.wpl = 0x28;
@@ -477,11 +526,18 @@ static void setInterruptRegs(VITiming *tm)
 #else
     u16 hct, vct;
 #endif
+#if VERSION < VERSION_PAL
     u16 borrow;
+#endif
 
     vct = tm->nhlines / 2;
+#if VERSION >= VERSION_PAL
+    // No local here: its slot would make VIConfigure's frame 8 bytes too big
+    if ((u16)(tm->nhlines % 2) != 0) {
+#else
     borrow = tm->nhlines % 2;
     if (borrow != 0) {
+#endif
         hct = tm->hlw;
     } else {
         hct = 0;
@@ -680,6 +736,9 @@ void VIConfigure(GXRenderModeObj *rm)
     u32 newNonInter;
     u32 tvInBootrom;
     u32 tvInGame;
+#if VERSION >= VERSION_PAL
+    static u32 message = FALSE;
+#endif
 
     ASSERTMSGLINEV(0x601, (rm->viHeight & 1) == 0,
         "VIConfigure(): Odd number(%d) is specified to viHeight\n",
@@ -716,13 +775,36 @@ void VIConfigure(GXRenderModeObj *rm)
     }
 #endif
 
+#if VERSION >= VERSION_PAL
+    tvInBootrom = *(u32 *)OSPhysicalToCached(0xCC);
+#else
     tvInBootrom = VIGetTvFormat();
+#endif
     tvInGame = (u32)rm->viTVmode >> 2;
     ASSERTMSGLINEV(0x635, tvInBootrom == tvInGame || (tvInBootrom == 2 && tvInGame == 0) || (tvInBootrom == 0 && tvInGame == 2),
         "Doesn't match TV format: TV format in bootrom is %d but TV format specified in the game is %d (0:NTSC, 1:PAL, 2:MPAL)\n"
         /* BUG: forgot to pass in additional parameters! */);
 
+#if VERSION >= VERSION_PAL
+    if (tvInGame == VI_DEBUG_PAL && message == FALSE) {
+        message = TRUE;
+        OSReport("***************************************\n");
+        OSReport(" ! ! ! C A U T I O N ! ! !             \n");
+        OSReport("This TV format \"DEBUG_PAL\" is only for \n");
+        OSReport("temporary solution until PAL DAC board \n");
+        OSReport("is available. Please do NOT use this   \n");
+        OSReport("mode in real games!!!                  \n");
+        OSReport("***************************************\n");
+    }
+
+    if (tvInGame == VI_NTSC || tvInGame == VI_MPAL) {
+        HorVer.tv = tvInBootrom;
+    } else {
+        HorVer.tv = tvInGame;
+    }
+#else
     HorVer.tv        = tvInBootrom;
+#endif
     HorVer.DispPosX  = rm->viXOrigin;
     HorVer.DispPosY  = (HorVer.nonInter == 1) ? (u16)(rm->viYOrigin * 2) : rm->viYOrigin;
     HorVer.DispSizeX = rm->viWidth;
@@ -733,10 +815,19 @@ void VIConfigure(GXRenderModeObj *rm)
     HorVer.PanSizeY  = HorVer.FBSizeY;
     HorVer.PanPosX   = 0;
     HorVer.PanPosY   = 0;
+#if VERSION >= VERSION_PAL
+    HorVer.DispSizeY = (HorVer.nonInter == VI_PROGRESSIVE) ? HorVer.PanSizeY
+                     : (HorVer.nonInter == VI_3D) ? HorVer.PanSizeY
+                     : (HorVer.FBMode == VI_XFBMODE_SF) ? (u16)(HorVer.PanSizeY * 2)
+                     : HorVer.PanSizeY;
+    HorVer.threeD = (HorVer.nonInter == VI_3D) ? TRUE : FALSE;
+    tm = getTiming(VI_TVMODE(HorVer.tv, HorVer.nonInter));
+#else
     HorVer.DispSizeY = (HorVer.nonInter == 2) ? HorVer.PanSizeY
                      : (HorVer.FBMode == VI_XFBMODE_SF) ? (u16)(HorVer.PanSizeY * 2)
                      : HorVer.PanSizeY;
     tm = getTiming(rm->viTVmode);
+#endif
     HorVer.timing = tm;
     AdjustPosition(tm->acv);
     ASSERTMSGLINEV(0x654, rm->viXOrigin <= tm->hlw + 40 - tm->hbe640,
@@ -751,20 +842,41 @@ void VIConfigure(GXRenderModeObj *rm)
     }
     setInterruptRegs(tm);
     reg = regs[1];
+#if VERSION >= VERSION_PAL
+    if (HorVer.nonInter == VI_PROGRESSIVE || HorVer.nonInter == VI_3D) {
+#else
     if (HorVer.nonInter == 2) {
+#endif
         SET_REG_FIELD(0x66A, reg, 1, 2, 1);
     } else {
         SET_REG_FIELD(0x66A, reg, 1, 2, (HorVer.nonInter & 1));
     }
+#if VERSION >= VERSION_PAL
+    reg = ((u32)reg & ~0x8) | ((u32)HorVer.threeD << 3);
+    if (HorVer.tv == VI_DEBUG_PAL || HorVer.tv == VI_EURGB60) {
+        reg = (u32)reg & ~0x300;
+    } else {
+        SET_REG_FIELD(0x66B, reg, 2, 8, HorVer.tv);
+    }
+#else
     SET_REG_FIELD(0x66B, reg, 2, 8, HorVer.tv);
+#endif
     regs[1] = reg;
     MARK_CHANGED(1);
     reg = regs[54];
+#if VERSION >= VERSION_PAL
+    if (rm->viTVmode == VI_TVMODE_NTSC_PROG || rm->viTVmode == VI_TVMODE_NTSC_3D) {
+        reg = (u32)(reg & ~1) | 1;
+    } else {
+        reg = (u32)(reg & ~1);
+    }
+#else
     if (rm->viTVmode != VI_TVMODE_NTSC_PROG) {
         reg = (u32)(reg & ~1);
     } else {
         reg = (u32)(reg & ~1) | 1;
     }
+#endif
     regs[54] = (u16)reg;
     changed |= 0x200;
     setScalingRegs(HorVer.PanSizeX, HorVer.DispSizeX, HorVer.threeD);
@@ -897,16 +1009,22 @@ static u32 getCurrentHalfLine(void)
     u32 hcount;
     u32 vcount0;
     u32 vcount;
+#if VERSION < VERSION_PAL
     VITiming *tm;
 
     tm = HorVer.timing;
+#endif
     vcount = __VIRegs[22] & 0x7FF;
     do {
         vcount0 = vcount;
         hcount = __VIRegs[23] & 0x7FF;
         vcount = __VIRegs[22] & 0x7FF;
     } while (vcount0 != vcount);
+#if VERSION >= VERSION_PAL
+    return ((vcount - 1) * 2) + ((hcount - 1) / CurrTiming->hlw);
+#else
     return ((vcount - 1) * 2) + ((hcount - 1) / tm->hlw);
+#endif
 }
 
 static u32 getCurrentFieldEvenOdd(void)
@@ -918,6 +1036,11 @@ static u32 getCurrentFieldEvenOdd(void)
     u32 nhlines;
     VITiming *tm;
 
+#if VERSION >= VERSION_PAL
+    if (getCurrentHalfLine() < CurrTiming->nhlines) {
+        return 1U;
+    }
+#else
     if (__VIRegs[54] & 1) {
         tm = getTiming(VI_TVMODE_NTSC_PROG);
     } else {
@@ -931,6 +1054,7 @@ static u32 getCurrentFieldEvenOdd(void)
     if (getCurrentHalfLine() < nhlines) {
         return 1U;
     }
+#endif
     return 0U;
 }
 
@@ -954,7 +1078,11 @@ u32 VIGetCurrentLine(void)
     VITiming *tm;
     BOOL enabled;
 
+#if VERSION >= VERSION_PAL
+    tm = CurrTiming;
+#else
     tm = HorVer.timing;
+#endif
     enabled = OSDisableInterrupts();
     halfLine = getCurrentHalfLine();
     OSRestoreInterrupts(enabled);
@@ -966,7 +1094,29 @@ u32 VIGetCurrentLine(void)
 
 u32 VIGetTvFormat(void)
 {
+#if VERSION >= VERSION_PAL
+    u32 format;
+    BOOL enabled;
+
+    enabled = OSDisableInterrupts();
+    switch (CurrTvMode) {
+    case VI_DEBUG:
+    case VI_NTSC:
+        format = VI_NTSC;
+        break;
+    case VI_DEBUG_PAL:
+    case VI_PAL:
+        format = VI_PAL;
+        break;
+    case VI_EURGB60:
+    case VI_MPAL:
+        format = CurrTvMode;
+        break;
+    }
+    OSRestoreInterrupts(enabled);
+#else
     u32 format = *(u32 *)OSPhysicalToCached(0xCC);
+#endif
 
     ASSERTMSGLINE(0x80D, format == 0 || format == 1 || format == 2,
         "VIGetTvFormat(): Wrong format is stored in lo mem. Maybe lo mem is trashed");
