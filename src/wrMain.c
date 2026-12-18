@@ -69,9 +69,6 @@ extern FileContents AnimalsAllHeader; // the header of Animal/Animals.all, freed
 #define VERSION_LINE(line) (line)
 #endif
 
-// TODO: in JP, .data ends with 8 more bytes of zeros after the last string, which nothing refers to: unknown
-// source, so wrMain.c is linked from the split there.
-
 // TPL files embedded in .data (their sizes differ between versions)
 static u8 CourseCharaVideoMaskTexPalette[] ATTRIBUTE_ALIGN(32) = {
 #include "assets/CourseCharaVideoMaskTexPalette.inc"
@@ -1064,3 +1061,10 @@ void ResetGXDrawState(void) {
     GXSetNumChans(1);
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
 }
+
+#if VERSION == VERSION_JPN
+// fabricated: JP's .data ends with 9 to 15 bytes of zeros after the last string, which nothing refers to,
+// and wave.c's .data starts at the next 8-byte boundary after them.
+// TODO: an initialized object (an uninitialized one would go to .bss), but its type and meaning are unknown.
+static u32 lbl_8024D614[3] = { 0, 0, 0 };
+#endif
