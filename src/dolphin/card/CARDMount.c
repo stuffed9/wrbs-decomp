@@ -17,12 +17,24 @@ static u32 LatencyTable[8] =
     4, 8, 16, 32, 64, 128, 256, 512,
 };
 
+#if VERSION >= VERSION_DEMO
+extern u8 GameChoice : 0x800030E3;
+#endif
+#if VERSION >= VERSION_PAL
+extern u16 __CARDVendorID;
+#endif
+
 // functions
 static s32 DoMount(s32 chan);
 static void DoUnmount(s32 chan, s32 result);
 
 int CARDProbe(long chan) {
-    EXIProbe(chan);
+#if VERSION >= VERSION_DEMO
+    if (GameChoice & 0x80) {
+        return 0;
+    }
+#endif
+    return EXIProbe(chan);
 }
 
 s32 CARDProbeEx(s32 chan, s32 *memSize, s32 *sectorSize) {
@@ -34,6 +46,11 @@ s32 CARDProbeEx(s32 chan, s32 *memSize, s32 *sectorSize) {
 
     if (chan < 0 || 2 <= chan)
         return CARD_RESULT_FATAL_ERROR;
+
+#if VERSION >= VERSION_DEMO
+    if (GameChoice & 0x80)
+        return CARD_RESULT_NOCARD;
+#endif
 
     card = &__CARDBlock[chan];
     enabled = OSDisableInterrupts();
@@ -60,6 +77,18 @@ s32 CARDProbeEx(s32 chan, s32 *memSize, s32 *sectorSize) {
         result = CARD_RESULT_WRONGDEVICE;
     else if (!EXIGetID(chan, 0, &id))
         result = CARD_RESULT_BUSY;
+#if VERSION >= VERSION_PAL
+    else if ((id == 0x80000004 && __CARDVendorID != 0xFFFF) || !(id & 0xFFFF0000) && !(id & 3))
+    {
+        if (memSize)
+            *memSize = (s32)(id & 0xfc);
+        if (sectorSize)
+            *sectorSize = SectorSizeTable[(id & 0x00003800) >> 11];
+        result = CARD_RESULT_READY;
+    }
+    else
+        result = CARD_RESULT_WRONGDEVICE;
+#else
     else if ((id & 0xFFFF0000) || (id & 3))
         result = CARD_RESULT_WRONGDEVICE;
     else
@@ -70,6 +99,7 @@ s32 CARDProbeEx(s32 chan, s32 *memSize, s32 *sectorSize) {
             *sectorSize = SectorSizeTable[(id & 0x00003800) >> 11];
         result = CARD_RESULT_READY;
     }
+#endif
 
     OSRestoreInterrupts(enabled);
     return result;
@@ -90,10 +120,22 @@ static s32 DoMount(s32 chan) {
     card = &__CARDBlock[chan];
     if (card->mountStep == 0)
     {
+#if VERSION >= VERSION_PAL
+        if (EXIGetID(chan, 0, &id) == 0)
+            result = CARD_RESULT_NOCARD;
+        else if ((id == 0x80000004 && __CARDVendorID != 0xFFFF) || (!(id & 0xFFFF0000) && !(id & 3)))
+            result = CARD_RESULT_READY;
+        else
+            result = CARD_RESULT_WRONGDEVICE;
+#else
         result = __CARDReadNintendoID(chan, &id);
+#endif
         if (result < 0)
             goto error;
 
+#if VERSION >= VERSION_PAL
+        card->cid = id;
+#endif
         card->size = (u16)(id & 0xFC);
         card->sectorSize = SectorSizeTable[(id & 0x00003800) >> 11];
         card->cBlock = (u16)((card->size * 1024 * 1024 / 8) / card->sectorSize);
@@ -154,6 +196,23 @@ static s32 DoMount(s32 chan) {
 
     if (card->mountStep == 1)
     {
+#if VERSION >= VERSION_PAL
+        if (card->cid == 0x80000004)
+        {
+            u16 vendorID;
+
+            sram = __OSLockSramEx();
+            vendorID = *(u16 *)sram->flashID[chan];
+            __OSUnlockSramEx(FALSE);
+
+            if (__CARDVendorID == 0xFFFF || vendorID != __CARDVendorID)
+            {
+                result = CARD_RESULT_WRONGDEVICE;
+                goto error;
+            }
+        }
+#endif
+
         card->mountStep = 2;
 
         result = __CARDEnableInterrupt(chan, TRUE);
@@ -222,6 +281,10 @@ s32 CARDMountAsync(s32 chan, void *workArea, CARDCallback detachCallback, CARDCa
 
     if (chan < 0 || 2 <= chan)
         return CARD_RESULT_FATAL_ERROR;
+#if VERSION >= VERSION_DEMO
+    if (GameChoice & 0x80)
+        return CARD_RESULT_NOCARD;
+#endif
 
     card = &__CARDBlock[chan];
 

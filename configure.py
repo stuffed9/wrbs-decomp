@@ -711,13 +711,14 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/card/CARDBlock.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/card/CARDDir.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/card/CARDCheck.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/card/CARDMount.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/card/CARDMount.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/card/CARDFormat.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/card/CARDOpen.c", extra_cflags=["-char signed"]),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/card/CARDCreate.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/card/CARDRead.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/card/CARDWrite.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/card/CARDStat.c"),
+            Object(MatchingFor("GWRP01"), "dolphin/card/CARDNet.c"),  # not in the JP, US and demo SDK
         ],
     ),
     DolphinLib(

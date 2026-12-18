@@ -760,6 +760,9 @@ dolphin/pad/Pad.c:
 	.sdata      start:0x80693C88 end:0x80693CB0
 	.sbss       start:0x80694DD8 end:0x80694E08
 
+dolphin/card/CARDNet.c:
+	.sdata      start:0x80693CB0 end:0x80693CB8
+
 dolphin/ai/ai.c:
 	.text       start:0x80119B2C end:0x8011A424
 	.sbss       start:0x80694E08 end:0x80694E48

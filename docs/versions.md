@@ -98,6 +98,10 @@ PAL's is pikmin's revision of 2001/11/12, the one of its G98E01 demo, with the s
 The demo's has the changes of pikmin's 2001/10/02 revision (types read by SIBios, `PendingBits`, `SamplingHandler`), but its `PADInit` and `PADSetSamplingRate` are still the US ones, and `PADSetSamplingCallback` returns nothing.
 The demo's is built with GC/1.2.5: GC/1.2.5n breaks seven of its functions.
 In both, `UpdateOrigin` was left in a gap before the split, which now starts there.
+The EXI and card libraries follow pikmin's source too.
+The demo's `EXIBios.c` is the US one; PAL's is pikmin's Nov 2001 revision (`OS_BUILD_VERSION >= 20011112`), where `EXIProbe` and `EXIAttach` wrap the static `__EXIProbe` and `__EXIAttach` and cache the device ID, built with GC/1.2.5.
+The demo's `CARDBios.c` and `CARDMount.c` have pikmin's Oct 2001 blocks (`>= 20011002`: interrupts disabled in `__CARDStart`, `GameChoice` checks in `CARDProbe`, `CARDProbeEx` and `CARDMountAsync`), and PAL's the Nov 2001 blocks as well (the disk ID in each `CARDControl`, the card ID check in `DoMount` and the vendor ID).
+PAL's vendor ID, `__CARDVendorID`, is the only content of `CARDNet.c`, whose `.sdata` follows Pad's, as in pikmin's demo build; the JP, US and demo SDKs don't have that unit.
 
 Linked from its split objects alone, each version gives its original DOL byte for byte.
 
