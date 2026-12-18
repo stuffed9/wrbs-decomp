@@ -4,8 +4,8 @@
 #include "__dvd.h"
 #include <version.h>
 
-// The later SDK's dvdfs.c (PAL's) is longer, so its panics give other line numbers
-#if VERSION == VERSION_PAL
+// The later SDKs' dvdfs.c (the demo's and PAL's) is longer, so its panics give other line numbers
+#if VERSION >= VERSION_DEMO
 #define DVDFS_LINE(line, palLine) (palLine)
 #else
 #define DVDFS_LINE(line, palLine) (line)
@@ -461,7 +461,7 @@ long DVDGetFileInfoStatus(struct DVDFileInfo * fileInfo) {
 
 int DVDOpenDir(char * dirName, DVDDir * dir) {
     long entry;
-#if DEBUG || VERSION == VERSION_PAL
+#if DEBUG || VERSION >= VERSION_DEMO
     char currentDir[128];
 #endif
 
@@ -469,7 +469,7 @@ int DVDOpenDir(char * dirName, DVDDir * dir) {
     entry = DVDConvertPathToEntrynum(dirName);
     ASSERTMSG2LINE(0x409, entry >= 0, "DVDOpendir(): directory '%s' is not found under %s  ", dirName, (DVDGetCurrentDir(currentDir, 128), currentDir));
     ASSERTMSG1LINE(0x40E, entryIsDir(entry), "DVDOpendir(): file '%s' is specified as a directory name  ", dirName);
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
     if (entry < 0) {
         DVDGetCurrentDir(currentDir, 128);
         OSReport("Warning: DVDOpenDir(): file '%s' was not found under %s.\n", dirName, currentDir);

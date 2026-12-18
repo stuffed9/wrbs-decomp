@@ -114,8 +114,8 @@ unsigned long OSGetConsoleType() {
     return BootInfo->consoleType;
 }
 
-#if VERSION == VERSION_PAL
-// The later SDK's (pikmin's OS.c, with its switches for the Nov 2001 SDK)
+#if VERSION >= VERSION_DEMO
+// The later SDKs' (pikmin's OS.c, with its switches for the Nov 2001 SDK)
 OSTime __OSStartTime;
 
 extern void * OS_BOOT_REGION_START : 0x812FDFF0;
@@ -147,7 +147,9 @@ static void ClearArena(void) {
         }
     }
 }
+#endif
 
+#if VERSION == VERSION_PAL
 void OSInit() {
     unsigned long * debugInfo;
     void * debugArenaLo;
@@ -247,6 +249,9 @@ void OSInit() {
 
     if (AreWeInitialized == 0) {
         AreWeInitialized = 1;
+#if VERSION >= VERSION_DEMO
+        __OSStartTime = __OSGetSystemTime();
+#endif
         OSDisableInterrupts();
         BootInfo = (struct OSBootInfo_s *)OSPhysicalToCached(0);
         BI2DebugFlag = NULL;
@@ -264,6 +269,9 @@ void OSInit() {
         OSSetArenaHi((!BootInfo->arenaHi) ? &__ArenaHi : BootInfo->arenaHi);
         OSExceptionInit();
         __OSInitSystemCall();
+#if VERSION >= VERSION_DEMO
+        OSInitAlarm();
+#endif
         __OSModuleInit();
         __OSInterruptInit();
         __OSSetInterruptHandler(0x16, &__OSResetSWInterruptHandler);
@@ -274,6 +282,9 @@ void OSInit() {
         __OSInitSram();
         __OSThreadInit();
         __OSInitAudioSystem();
+#if VERSION >= VERSION_DEMO
+        PPCMthid2(PPCMfhid2() & ~HID2_WPE);
+#endif
         ASSERTLINE(0x252, BootInfo); // oh sure, assert NOW, you've already dereferenced it a bunch of times.
         if ((BootInfo->consoleType & OS_CONSOLE_DEVELOPMENT) != 0) {
             BootInfo->consoleType = OS_CONSOLE_DEVHW1;
@@ -281,9 +292,16 @@ void OSInit() {
             BootInfo->consoleType = OS_CONSOLE_RETAIL1;
         }
         BootInfo->consoleType += (__PIRegs[11] & 0xF0000000) >> 28;
+#if VERSION >= VERSION_DEMO
+        __OSInitMemoryProtection();
+        OSReport("\nDolphin OS $Revision: 45 $.\n");
+#else
         OSReport("\nDolphin OS $Revision: 37 $.\n");
+#endif
 #if DEBUG
         OSReport("Kernel built : %s %s\n", "May 22 2001", "01:47:06");
+#elif VERSION >= VERSION_DEMO
+        OSReport("Kernel built : %s %s\n", "Sep  8 2001", "01:49:37");
 #else
         OSReport("Kernel built : %s %s\n", "Jul 19 2001", "05:43:42");
 #endif
@@ -322,6 +340,9 @@ void OSInit() {
         if (BI2DebugFlag && ((*BI2DebugFlag) >= 2)) {
           EnableMetroTRKInterrupts();
         }
+#if VERSION >= VERSION_DEMO
+        ClearArena();
+#endif
         OSEnableInterrupts();
     }
 }
