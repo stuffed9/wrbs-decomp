@@ -489,7 +489,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "musyx/snd_service.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "musyx/hardware.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "musyx/hw_aramdma.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "musyx/hw_dolphin.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "musyx/hw_dolphin.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "musyx/hw_memory.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "musyx/creverb_fx.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "musyx/creverb.c"),
@@ -633,7 +633,7 @@ config.libs = [
     DolphinLib(
         "dvd",
         [
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/dvd/dvdlow.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/dvd/dvdlow.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/dvd/dvdfs.c", extra_cflags=PAL_CHAR_SIGNED),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/dvd/dvd.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/dvd/dvdqueue.c"),
