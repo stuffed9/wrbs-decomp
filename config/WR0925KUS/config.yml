@@ -1,0 +1,241 @@
+# See config.example.yml for documentation.
+object_base: orig/WR0925KUS
+object: sys/main.dol
+hash: D2152F7BF469755382B89113F0B8D5929B6F3B4B
+symbols: config/WR0925KUS/symbols.txt
+splits: config/WR0925KUS/splits.txt
+# No mw_comment_version: with it set, mwld (GC 1.3.2) hangs once SDK files are split.
+# Texture data in .data whose words look like pointers (into the particle TPL, or into
+# wrRainDroplets.c's .bss): CourseCharaVideoMaskTexPalette, DiscErrorMsgTexPalette and
+# OpeningTexPalette, back to back. Their noreloc in symbols.txt doesn't stop these.
+block_relocations:
+  - source: 0x80173BC0
+    end: 0x802007E0
+# main() builds its game state table and finds its switch table (@59) from address
+# high halves that it spills to the stack and adds the low half to later; dtk only pairs
+# a lis with the next use of its register, so it leaves these as constants, which don't
+# move when the layout shifts. Found by build/scratchpad/shift_lis_scan.py.
+add_relocations:
+  - source: .text:0x800067A0
+    type: ha
+    target: "DefaultStateDraw"
+  - source: .text:0x80006908
+    type: l
+    target: "DefaultStateDraw"
+  - source: .text:0x800067A8
+    type: ha
+    target: "DefaultStateEnd"
+  - source: .text:0x8000694C
+    type: l
+    target: "DefaultStateEnd"
+  - source: .text:0x800067B4
+    type: ha
+    target: "OpeningStateInit"
+  - source: .text:0x80006968
+    type: l
+    target: "OpeningStateInit"
+  - source: .text:0x800067C0
+    type: ha
+    target: "OpeningStateUpdate"
+  - source: .text:0x80006974
+    type: l
+    target: "OpeningStateUpdate"
+  - source: .text:0x800067CC
+    type: ha
+    target: "OpeningStateDraw"
+  - source: .text:0x80006980
+    type: l
+    target: "OpeningStateDraw"
+  - source: .text:0x800067D8
+    type: ha
+    target: "OpeningStateEnd"
+  - source: .text:0x8000698C
+    type: l
+    target: "OpeningStateEnd"
+  - source: .text:0x800067E4
+    type: ha
+    target: "GameKind"
+  - source: .text:0x8000699C
+    type: l
+    target: "GameKind"
+  - source: .text:0x800067F0
+    type: ha
+    target: "DefaultStateUpdate"
+  - source: .text:0x800069A8
+    type: l
+    target: "DefaultStateUpdate"
+  - source: .text:0x800067FC
+    type: ha
+    target: "RaceStateDraw"
+  - source: .text:0x800069B4
+    type: l
+    target: "RaceStateDraw"
+  - source: .text:0x80006808
+    type: ha
+    target: "ResultStateInit"
+  - source: .text:0x800069C0
+    type: l
+    target: "ResultStateInit"
+  - source: .text:0x80006814
+    type: ha
+    target: "ResultStateUpdate"
+  - source: .text:0x800069CC
+    type: l
+    target: "ResultStateUpdate"
+  - source: .text:0x80006820
+    type: ha
+    target: "ResultStateDraw"
+  - source: .text:0x800069D8
+    type: l
+    target: "ResultStateDraw"
+  - source: .text:0x8000682C
+    type: ha
+    target: "ResultStateEnd"
+  - source: .text:0x800069E4
+    type: l
+    target: "ResultStateEnd"
+  - source: .text:0x80006838
+    type: ha
+    target: "InitCourseMenu"
+  - source: .text:0x800069F8
+    type: l
+    target: "InitCourseMenu"
+  - source: .text:0x80006844
+    type: ha
+    target: "MenuUpdate"
+  - source: .text:0x80006A04
+    type: l
+    target: "MenuUpdate"
+  - source: .text:0x80006850
+    type: ha
+    target: "MenuDraw"
+  - source: .text:0x80006A10
+    type: l
+    target: "MenuDraw"
+  - source: .text:0x8000685C
+    type: ha
+    target: "CourseMenuEnd"
+  - source: .text:0x80006A1C
+    type: l
+    target: "CourseMenuEnd"
+  - source: .text:0x80006868
+    type: ha
+    target: "IntroMovieInit"
+  - source: .text:0x80006A30
+    type: l
+    target: "IntroMovieInit"
+  - source: .text:0x80006874
+    type: ha
+    target: "IntroMovieUpdate"
+  - source: .text:0x80006A3C
+    type: l
+    target: "IntroMovieUpdate"
+  - source: .text:0x80006880
+    type: ha
+    target: "IntroMovieDraw"
+  - source: .text:0x80006A48
+    type: l
+    target: "IntroMovieDraw"
+  - source: .text:0x8000688C
+    type: ha
+    target: "IntroMovieEnd"
+  - source: .text:0x80006A54
+    type: l
+    target: "IntroMovieEnd"
+  - source: .text:0x80006898
+    type: ha
+    target: "MemCardInit"
+  - source: .text:0x80006A68
+    type: l
+    target: "MemCardInit"
+  - source: .text:0x800068A4
+    type: ha
+    target: "MemCardUpdate"
+  - source: .text:0x80006A74
+    type: l
+    target: "MemCardUpdate"
+  - source: .text:0x800068B0
+    type: ha
+    target: "MemCardDraw"
+  - source: .text:0x80006A80
+    type: l
+    target: "MemCardDraw"
+  - source: .text:0x800068BC
+    type: ha
+    target: "MemCardEnd"
+  - source: .text:0x80006A8C
+    type: l
+    target: "MemCardEnd"
+  - source: .text:0x800068C8
+    type: ha
+    target: "@59!.data:0x80250024"
+  - source: .text:0x80006AA0
+    type: l
+    target: "@59!.data:0x80250024"
+force_active:
+  - lbl_803328C8 # padding that nothing references
+  - lbl_80691B08 # padding that nothing references
+  - lbl_80690B88 # .sdata that nothing references, zeros before the first object of wrWeather.c
+  - lbl_80691BE0 # .sbss that nothing references, at the end of wrWeather.c's
+  - lbl_806916BC # .sbss that nothing references, before CourseCenterXZ in wrCourse.c
+  - lbl_80691D24 # .sbss that nothing references, before HudDataFile in image.c
+  - lbl_80691D28
+  - lbl_80691D30
+  - lbl_80691D38
+  - lbl_80691DF4 # .sbss that nothing references, in MTHPMain.c
+
+# Binary data embedded in game code. The .c files #include the headers (dtk writes them to
+# build/WR0925KUS/include); the binaries go to build/WR0925KUS/bin.
+extract:
+  - symbol: CourseCharaVideoMaskTexPalette
+    binary: assets/CourseCharaVideoMaskTexPalette.tpl
+    header: assets/CourseCharaVideoMaskTexPalette.inc
+    header_type: raw
+  - symbol: DiscErrorMsgTexPalette
+    binary: assets/DiscErrorMsgTexPalette.tpl
+    header: assets/DiscErrorMsgTexPalette.inc
+    header_type: raw
+  - symbol: OpeningTexPalette
+    binary: assets/OpeningTexPalette.tpl
+    header: assets/OpeningTexPalette.inc
+    header_type: raw
+  - symbol: FontTexPalette
+    binary: assets/FontTexPalette.tpl
+    header: assets/FontTexPalette.inc
+    header_type: raw
+  - symbol: EmbeddedParticleTexPalette
+    binary: assets/EmbeddedParticleTexPalette.tpl
+    header: assets/EmbeddedParticleTexPalette.inc
+    header_type: raw
+  - symbol: EmbeddedWeatherParticleTexPalette
+    binary: assets/EmbeddedWeatherParticleTexPalette.tpl
+    header: assets/EmbeddedWeatherParticleTexPalette.inc
+    header_type: raw
+  - symbol: WaveMaskTexPalette
+    binary: assets/WaveMaskTexPalette.tpl
+    header: assets/WaveMaskTexPalette.inc
+    header_type: raw
+  - symbol: MiniMapArrowTexPalette
+    binary: assets/MiniMapArrowTexPalette.tpl
+    header: assets/MiniMapArrowTexPalette.inc
+    header_type: raw
+  - symbol: BuoyArrowTexPalette
+    binary: assets/BuoyArrowTexPalette.tpl
+    header: assets/BuoyArrowTexPalette.inc
+    header_type: raw
+  - symbol: RankIndicatorTexPalette
+    binary: assets/RankIndicatorTexPalette.tpl
+    header: assets/RankIndicatorTexPalette.inc
+    header_type: raw
+  - symbol: JetSkiSpecTexPalette
+    binary: assets/JetSkiSpecTexPalette.tpl
+    header: assets/JetSkiSpecTexPalette.inc
+    header_type: raw
+  - symbol: JetSkiBodySpecTexPalette
+    binary: assets/JetSkiBodySpecTexPalette.tpl
+    header: assets/JetSkiBodySpecTexPalette.inc
+    header_type: raw
+  - symbol: dspSlave
+    binary: assets/DspSlave.bin
+    header: assets/DspSlave.inc
+    header_type: raw

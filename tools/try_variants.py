@@ -48,7 +48,7 @@ Options:
                      and B as in --permute-block; B is looked for after A): the compiler cuts a block at a statement
                      once it holds over 100, which this measures. Printed as `gen`, with `kept`, how many of
                      them the final code keeps; --sort gen ranks by gen first
-  --version V        score against the function's copy in another build (GWRJ01 or GWRP01, as version_diff.py
+  --version V        score against the function's copy in another build (GWRJ01, GWRP01 or WR0925KUS, as version_diff.py
                      finds it) instead of the original asm: write that build's function in a file of its own
                      (variants/<unit>/<function>.<version>.c) and pass it with --src; a --src file without an
                      #include is the function alone, put in place of the one in src/<unit>.c. The lines compared
@@ -1248,7 +1248,7 @@ def main():
     ap.add_argument("--no-cache", action="store_true")
     ap.add_argument("--mw-version", help="another compiler in build/compilers, like GC/1.2.5n")
     ap.add_argument("--keep", action="store_true")
-    ap.add_argument("--version", choices=["GWRJ01", "GWRP01"])
+    ap.add_argument("--version", choices=["GWRJ01", "GWRP01", "WR0925KUS"])
     ap.add_argument("--gen-count", nargs=2, metavar=("A", "B"))
     args = ap.parse_args()
     if sum(map(bool, (args.variants, args.decl_orders, args.permute_block))) != 1:

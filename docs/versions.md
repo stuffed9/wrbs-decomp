@@ -1,19 +1,21 @@
 # Other versions of the game
 
 The decomp targets the US build, `GWRE01`.
-The Japanese (`GWRJ01`) and European (`GWRP01`) builds are configured too, from the same source.
-Their DOLs are in `orig/GWRJ01` and `orig/GWRP01`, next to `orig/GWRE01`.
+The Japanese (`GWRJ01`) and European (`GWRP01`) builds and the US kiosk demo (`WR0925KUS`) are configured too, from the same source.
+Their DOLs are in `orig/GWRJ01`, `orig/GWRP01` and `orig/WR0925KUS`, next to `orig/GWRE01`.
+`WR0925KUS` is the Wave Race image of Sept 25 2001 on the kiosk demo disc `G99E01` (Oct 2001), which holds other games too; `tools/extract_tgc.py` extracts it.
+Its own disc header says `GWRE01`, so it is named after the image's file name.
 
 ## Building
 
-`configure.py --version GWRJ01` (or `GWRP01`) configures that build; the default is `GWRE01`.
+`configure.py --version GWRJ01` (or `GWRP01`, `WR0925KUS`) configures that build; the default is `GWRE01`.
 `configure.py` passes the version to the compiler as `VERSION`, a number in the order that the builds were made, with names in `include/version.h`:
 
 | Name | Value | Build |
 | --- | --- | --- |
 | `VERSION_JPN` | 0 | `GWRJ01`, Japan |
 | `VERSION_USA` | 1 | `GWRE01`, USA |
-| `VERSION_DEMO` | 2 | `WR0925KUS`, the US kiosk demo of Sept 25 2001 (not configured) |
+| `VERSION_DEMO` | 2 | `WR0925KUS`, the US kiosk demo of Sept 25 2001 |
 | `VERSION_PAL` | 3 | `GWRP01`, Europe |
 
 Code that changed between builds goes in `#if` blocks, like in the TWW and AC decomps.
@@ -41,6 +43,7 @@ To mark the units that match in a version:
 
 - build the version's objdiff report, and take the units that it scores fully matching (code and data);
 - keep those whose split in that version has the same section sizes as their split in `GWRE01`: objdiff only scores the functions of the compiled object, so a unit with an extra function in that version still scores 100%;
+  a split with the sizes of another version's, where that version links the unit from the same source, passes too (the demo's SDK units, written with `#if VERSION >= VERSION_DEMO` blocks for PAL);
 - add the version to their `MatchingFor`, split again (`ninja build/<version>/config.json`), and run `port_version.py <version> --names`;
 - check that `ninja build/<version>/ok` still passes.
 
@@ -52,7 +55,7 @@ When one doesn't compile for a version, compile the rest with `ninja -k 0 all_so
 
 ## The configs
 
-`config/GWRJ01` and `config/GWRP01` were made from `config/GWRE01` by `tools/port_version.py`, which:
+`config/GWRJ01`, `config/GWRP01` and `config/WR0925KUS` were made from `config/GWRE01` by `tools/port_version.py`, which:
 
 - finds each US function in the other DOL with branch targets and immediates masked, and places the changed ones in the gaps between the matched ones;
 - reads every relocation of the US code and data at the same place in the other build, which says where each data symbol went;
@@ -64,6 +67,12 @@ Symbols that it can't place are left out, and dtk names what is new in that buil
 The steps were: `port_version.py <version>`, `configure.py --version <version>` with the split (`ninja build/<version>/config.json`, which writes dtk's own symbols back), then `port_version.py <version> --pads`.
 `--pads` names dtk's padding-only gap objects (`lbl_<addr>`) and keeps them with `force_active`: nothing references them, so mwld strips them, and in GWRE01 only the compiled units around them keep that padding.
 Gaps that the US source defines by name (`lbl_80691BE0` in wrWeather.c) keep that name in every version.
+
+The demo needed two fixes by hand after the port (2026-12-18).
+Seven SDK statics that the port didn't place got dtk's address names, which collided with US address names placed elsewhere (`lbl_80692628` is a float in the US `.sdata2` and OSReboot's `SaveStart` in the demo's `.sbss`), so the link failed with multiply-defined symbols.
+They took PAL's names, whose SDK has the same layout there, and the `.sbss` splits of OSReboot, dsp_task and GXFifo moved to PAL's boundaries.
+OSReboot's `Header` got `align:32`: once EXIBios linked from source, the split OSReboot no longer kept it at a 32-byte boundary.
+For another port, check `symbols.txt` for duplicate `lbl_` names before the first link.
 
 Linked from its split objects alone, each version gives its original DOL byte for byte.
 

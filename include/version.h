@@ -8,7 +8,7 @@
 // builds agree, and the demo and PAL share code that the US build doesn't have.
 #define VERSION_JPN 0  // GWRJ01, Japan, Sept 2001
 #define VERSION_USA 1  // GWRE01, USA, Nov 2001
-#define VERSION_DEMO 2 // WR0925KUS, the US kiosk demo of Sept 25 2001 (not configured)
+#define VERSION_DEMO 2 // WR0925KUS, the US kiosk demo of Sept 25 2001
 #define VERSION_PAL 3  // GWRP01, Europe, May 2002
 
 #ifndef VERSION
