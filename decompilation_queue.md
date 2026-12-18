@@ -11,42 +11,11 @@ A function queued in several versions is one source: a pick takes all of its row
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-416 rows: 416 open, 0 improved, 0 stuck, 0 data-blocked (GWRE01 0, GWRJ01 90, WR0925KUS 247, GWRP01 79).
+366 rows: 366 open, 0 improved, 0 stuck, 0 data-blocked (GWRE01 0, GWRJ01 89, WR0925KUS 198, GWRP01 79).
 
 | version | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| WR0925KUS | MSL_C.PPCEABI.bare.H/printf | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | dolphin/dsp/dsp | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | dolphin/dsp/dsp_task | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | dolphin/dvd/dvdlow | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | dolphin/gx/GXPixel | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | dolphin/mtx/mtx44 | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | dolphin/os/OSInterrupt | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | musyx/creverb | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | musyx/hw_dolphin | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | musyx/hw_volconv | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | musyx/s_data | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | musyx/seq | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | musyx/snd3d | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | musyx/snd_init | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | musyx/snd_midictrl | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | musyx/synth | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | musyx/synthmacros | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | ptclObj | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | quickView | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | wrBreakable | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | wrCredits | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | wrGhost | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | wrLoader | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| GWRJ01 | wrMain | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | wrMusic | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | wrParticle | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | wrRace | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | wrReward | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | wrRiderCpu | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | wrRiderReward | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | wrSetCourse | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
-| WR0925KUS | wrWater | (unit) | 0 | data |  |  | 0x0 | 0 |  | open |  | new in the queue | every function matches: check its data and section sizes, then link it (docs/versions.md) |
+| WR0925KUS | dolphin/os/OSMemory | (unit) | 0 | nocompile |  |  | 0x0 | 0 |  | open |  | new in the queue | the source doesn't compile for this version |
 | GWRP01 | dolphin/card/CARDBios | gap_03_8011C784_text | 0 | missing |  |  | 0x4 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMemCard | fn_800D3224 | 0 | missing |  |  | 0x4 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMemCard | fn_800D84C4 | 0 | missing |  |  | 0x4 | 0 |  | open |  | new in the queue |  |
@@ -54,7 +23,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | WR0925KUS | wrMemCard | fn_800D84CC | 0 | missing |  |  | 0x4 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMemCard | fn_800D84DC | 0 | missing |  |  | 0x4 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMemCard | fn_800D84E0 | 0 | missing |  |  | 0x4 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/mtx/vec | PSVECSquareMag | 6 | struct | 1 |  | 0x18 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | ExitRumbleFeatureMenu | 1 | struct | 1 |  | 0x40 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/os/OSAlarm | OSSetAlarm | 1 | struct | 1 |  | 0x68 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrResult | ResultStateEnd | 1 | struct | 1 |  | 0x68 | 0 |  | open |  | new in the queue |  |
@@ -69,7 +37,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRJ01 | wrRace | DefaultStateEnd | 1 | struct | 1 |  | 0xA8 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMain | CopyFromSRAMToARAM | 1 | struct | 1 |  | 0xAC | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | GoToRumbleFeatureMenu | 1 | struct | 1 |  | 0xAC | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/pad/Pad | PADSetSamplingRate | 1 | struct | 1 |  | 0xB0 | 0 |  | open |  | new in the queue |  |
+| WR0925KUS | dolphin/pad/Pad | PADSetSamplingRate | 1 | struct | 1 |  | 0xB0 | 0 |  | open |  | demo's mtx library is PAL's built with GC/1.2.5n (ab4b1fe): try 1.2.5n and PAL's blocks for the demo's pad |  |
 | GWRJ01 | wrjetskidraw | InitMenuJetSki | 1 | struct | 1 |  | 0xBC | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrMemCard | ClearCardSaveFileBuffers | 1 | struct | 1 |  | 0xC0 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMemCard | ClearCardSaveFileBuffers | 1 | struct | 1 |  | 0xC0 | 0 |  | open |  | new in the queue |  |
@@ -139,13 +107,11 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRP01 | dolphin/exi/EXIBios | EXIDetach | 2 | struct | 2 |  | 0xBC | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrjetskidraw | FreeCharacterSelectRiderDataMaybe | 2 | struct | 2 |  | 0xBC | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/dvd/dvdfs | DVDReadAsyncPrio | 2 | struct | 2 |  | 0xC0 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/mtx/mtx | MTXLightPerspective | 2 | struct | 2 |  | 0xCC | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrjetskidraw | FreeJsrtplusAllCharacters | 2 | struct | 2 |  | 0xEC | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/dvd/dvdfs | DVDReadPrio | 2 | struct | 2 |  | 0x118 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/exi/EXIBios | EXISelect | 2 | struct | 2 |  | 0x12C | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/dvd/dvdfs | entryToPath | 2 | struct | 2 |  | 0x160 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrViewport | SetupWindowViewportAndCamera | 2 | struct | 2 |  | 0x184 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/mtx/mtx | C_MTXLookAt | 2 | struct | 2 |  | 0x18C | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrMainMenu | InitCourseMenu | 2 | struct | 2 |  | 0x1A4 | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrMemCard | MemCardInit | 2 | struct | 2 |  | 0x1C0 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrTutorial | Setup2DUIRendering | 2 | struct | 2 |  | 0x1C8 | 0 |  | open |  | new in the queue |  |
@@ -166,8 +132,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | WR0925KUS | wrMemCard | MemCardUpdate | 2 | struct | 2 |  | 0x1060 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMemCard | fn_800D84B8 | 0 | missing |  |  | 0xC | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMemCard | fn_800D84D0 | 0 | missing |  |  | 0xC | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/mtx/vec | PSVECNormalize | 3 | struct | 3 |  | 0x44 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/mtx/mtx | MTXRotRad | 3 | struct | 3 |  | 0x70 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | DrawExhibitionCourseSelectWeatherFadeIn | 3 | struct | 3 |  | 0x114 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | DrawFreeRoamCourseSelectWeatherFadeIn | 3 | struct | 3 |  | 0x12C | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrAnimal | InitAndLoadAnimals | 3 | struct | 3 |  | 0x138 | 0 |  | open |  | new in the queue |  |
@@ -188,9 +152,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRJ01 | wrMainMenu | CourseSelectTimeAttackUpdate | 3 | struct | 3 |  | 0x7FC | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrMainMenu | MultiplayerCharacterSelectUpdate | 3 | struct | 3 |  | 0x9B0 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/dvd/dvd | fn_80113B34 | 0 | missing |  |  | 0x10 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/gx/GXTransform | GXClearGPMetric | 0 | missing |  |  | 0x10 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMain | CopyARAMToSRAM | 4 | struct | 4 |  | 0xBC | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/mtx/mtx | PSMTXInverse | 4 | struct | 4 |  | 0xF8 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | DrawExhibitionCourseSelectWeatherFadeOut | 4 | struct | 4 |  | 0x138 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMain | InitDiscErrorMsgTextures | 4 | struct | 4 |  | 0x14C | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | DrawFreeRoamCourseSelectWeatherFadeOut | 4 | struct | 4 |  | 0x150 | 0 |  | open |  | new in the queue |  |
@@ -217,7 +179,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | WR0925KUS | wrCourse | SpriteInit | 5 | struct | 5 |  | 0x4A0 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | DrawWeatherSelectorFadeIn | 5 | struct | 5 |  | 0x61C | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 16 | struct | 5 |  | 0x9D4 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/mtx/vec | PSVECScale | 7 | struct | 6 |  | 0x1C | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/card/CARDBios | __CARDPutControlBlock | 6 | struct | 6 |  | 0x64 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/card/CARDBios | __CARDPutControlBlock | 6 | struct | 6 |  | 0x64 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrAnimal | VerifyQuickViewScene | 6 | struct | 6 |  | 0xB8 | 0 |  | open |  | new in the queue |  |
@@ -262,7 +223,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRP01 | MTHPMain | MTHPAdvanceFrameAndDecode | 11 | struct | 8 |  | 0x244 | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrMainMenu | DrawChampionshipMenuCourseSelect | 8 | struct | 8 |  | 0x324 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/pad/Pad | fn_80118FA8 | 0 | missing |  |  | 0x24 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/mtx/mtx | MTXScale | 9 | struct | 9 |  | 0x28 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMain | LoadFileAsync | 9 | struct | 9 |  | 0x10C | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMain | LoadAnimalsAllHeaderAsync | 9 | struct | 9 |  | 0x110 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMain | LoadFileAsyncIntoPrivateHeap | 9 | struct | 9 |  | 0x114 | 0 |  | open |  | new in the queue |  |
@@ -272,7 +232,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRJ01 | wrMainMenu | RecordsMenuUpdate | 9 | struct | 9 |  | 0x348 | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrMainMenu | DrawWeatherSelector | 9 | struct | 9 |  | 0x5C4 | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrMainMenu | CharacterSelectUpdate | 9 | struct | 9 |  | 0xD14 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/mtx/mtx | MTXTrans | 11 | struct | 10 |  | 0x34 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/vi/vi | getTiming | 11 | struct | 11 |  | 0x90 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/card/CARDBios | __CARDEraseSector | 25 | struct | 11 |  | 0xE0 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/card/CARDBios | __CARDEraseSector | 25 | struct | 11 |  | 0xE0 | 0 |  | open |  | new in the queue |  |
@@ -289,10 +248,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRP01 | dolphin/card/CARDBios | CARDInit | 14 | struct | 14 |  | 0x9C | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/card/CARDBios | __CARDStart | 29 | struct | 14 |  | 0x1B4 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/vi/vi | __VIRetraceHandler | 26 | struct | 14 |  | 0x228 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/os/OSLink | fn_8010B0DC | 0 | missing |  |  | 0x3C | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/si/SIBios | fn_8010C5EC | 0 | missing |  |  | 0x3C | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/si/SIBios | fn_8010E254 | 0 | missing |  |  | 0x3C | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/os/OSLink | MEMIntrruptHandler | 0 | missing |  |  | 0x44 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/pad/Pad | fn_80117B78 | 0 | missing |  |  | 0x44 | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrMemCard | UpdateSaveSlotSelect | 17 | struct | 17 |  | 0x68C | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrMemCard | MemCardDraw | 19 | struct | 17 |  | 0x844 | 0 |  | open |  | new in the queue |  |
@@ -305,8 +262,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRP01 | dolphin/exi/EXIBios | EXTIntrruptHandler | 36 | struct | 20 |  | 0xC8 | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrjetskidraw | DrawMenuJetSki | 20 | struct | 20 |  | 0x39C | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 20 | struct | 20 |  | 0xA3C | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/mtx/mtx | MTXMultVecSR | 0 | missing |  |  | 0x54 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/mtx/mtx | PSMTXMultVec | 0 | missing |  |  | 0x54 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/pad/Pad | fn_80119A5C | 0 | missing |  |  | 0x54 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/card/CARDMount | CARDMountAsync | 21 | struct | 21 |  | 0x1A0 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/card/CARDMount | CARDMountAsync | 21 | struct | 21 |  | 0x1A0 | 0 |  | open |  | new in the queue |  |
@@ -329,13 +284,11 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRP01 | dolphin/pad/Pad | __PADDisableRecalibration | 0 | missing |  |  | 0x7C | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/si/SIBios | fn_8010EDC8 | 0 | missing |  |  | 0x7C | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMemCard | MemCardInit | 31 | struct | 31 |  | 0x1B4 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/mtx/vec | VECMag | 34 | struct | 32 |  | 0x3C | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/exi/EXIBios | EXIProbeEx | 33 | struct | 32 |  | 0xB4 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/os/OSRtc | fn_8010C49C | 0 | missing |  |  | 0x84 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | fn_800B0AB4 | 0 | missing |  |  | 0x88 | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrjetskidraw | SetupJetSkiLighting | 35 | struct | 34 |  | 0x2D4 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/vi/vi | VIGetTvFormat | 35 | struct | 35 |  | 0x7C | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/mtx/mtx | PSMTXMultVecArray | 0 | missing |  |  | 0x8C | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrMainMenu | ExitPasswordMenu | 35 | struct | 35 |  | 0x1BC | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/si/SIBios | SITransfer | 96 | struct | 37 |  | 0x16C | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/si/SIBios | SITransfer | 96 | struct | 37 |  | 0x16C | 0 |  | open |  | new in the queue |  |
@@ -346,7 +299,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRJ01 | wrRace | RaceStateInit | 38 | struct | 38 |  | 0x470 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/pad/Pad | PADInit | 53 | struct | 39 |  | 0x204 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/pad/Pad | PADOriginCallback | 46 | struct | 40 |  | 0xC4 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/mtx/mtx | fn_8010F630 | 0 | missing |  |  | 0xA8 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/os/OSRtc | fn_8010C520 | 0 | missing |  |  | 0xAC | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | MainMenuGameModeListDraw | 95 | struct | 46 |  | 0x2AC | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | MainMenuSubmenuUpdate | 51 | struct | 46 |  | 0x378 | 0 |  | open |  | new in the queue |  |
@@ -358,7 +310,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | GWRJ01 | waveDraw | SetupWaterSurfaceDraw | 48 | struct | 48 |  | 0x1B04 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/si/SIBios | fn_8010F0A4 | 0 | missing |  |  | 0xC4 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMainMenu | CourseSelectChampionshipUpdate | 50 | struct | 50 |  | 0x470 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/os/OSLink | __OSInitMemoryProtection | 0 | missing |  |  | 0xCC | 0 |  | open |  | new in the queue |  |
 | GWRP01 | dolphin/si/SIBios | fn_8010E968 | 0 | missing |  |  | 0xCC | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/si/SIBios | fn_8010D478 | 0 | missing |  |  | 0xD0 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | dolphin/card/CARDMount | CARDProbeEx | 88 | struct | 52 |  | 0x17C | 0 |  | open |  | new in the queue |  |
@@ -427,7 +378,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | WR0925KUS | wrResult | ResultStateUpdate | 386 | struct | 384 |  | 0xAA8 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrSaveData | ResetGameDataToDefaults | 518 | struct | 425 |  | 0xCE8 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrResult | ResultStateInit | 572 | struct | 550 |  | 0x6C4 | 0 |  | open |  | new in the queue |  |
-| WR0925KUS | dolphin/gx/GXTransform | GXSetGPMetric | 0 | missing |  |  | 0x898 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | TRK_MINNOW_DOLPHIN/__exception | pad_00_800034EC_init | 0 | missing |  |  | 0x1F34 | 0 |  | open |  | new in the queue |  |
 | GWRJ01 | wrCollision | CheckCollisionWithBreakables | 105 | regs |  | equiv | 0x980 | 0 |  | open |  | new in the queue |  |
 | GWRP01 | waveBG | WaveBGInit | 115 | regs |  | equiv | 0xF40 | 0 |  | open |  | new in the queue |  |
