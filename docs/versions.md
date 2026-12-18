@@ -31,6 +31,9 @@ The demo reads the EFB's height in the same places, although its XFB is as tall 
 JP has no dolphin mode (the rider on a dolphin): wrjetskidraw.c's dolphin functions, `RiderDolphin`, `DolphinAnimTime` and wrjetskidraw.fn are `#if VERSION >= VERSION_USA`.
 Its night races are only course 2: the US build added the night weathers of courses 6 and 3 (`WeatherIndex` 16 and 19) to the tests, as in wrEffects.c.
 The assert line numbers move with the lines that PAL added: units with asserts define `VERSION_LINE` for them, as wrMain.c does.
+JP's data lacks what the US build added for those night races: `Crs03X.env`, `Crs06X.env` and `venight.mvm` in wrCourseData.h, and the ten breakable types whose names end in N (`MaxBreakableType` is 70, wrBreakableDefinitions.h).
+Some JP code still draws at a fixed 640x480 where the US build reads `pRenderMode` (waveDraw.c's `ClearEFBRightStripToBlack_OCH` and reflection texture coordinates).
+The kiosk demo races each course in one weather at the first difficulty: its rows of `MovieFilePathList` and `CourseVariantFiles` are `#if VERSION == VERSION_DEMO` blocks.
 
 The order comes from the code, compared with `tools/version_diff.py`:
 71 game functions differ in JP where the US, demo and PAL builds agree, so JP is the oldest;
