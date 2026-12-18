@@ -525,7 +525,7 @@ config.libs = [
             Object(MatchingFor("GWRJ01", "GWRE01", "WR0925KUS", "GWRP01"), "wrhudmap.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrIntroMovie.c"),
             Object(MatchingFor("GWRJ01", "GWRE01", "WR0925KUS", "GWRP01"), "wrBreakable.c"),
-            Object(MatchingFor("GWRE01", "WR0925KUS", "GWRP01"), "wrPad.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrPad.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "wrSaveData.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "THPDraw.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrjetskishadow.c"),

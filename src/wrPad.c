@@ -144,6 +144,33 @@ void PollPadsAndMapControllers(void) {
     }
 }
 
+#if VERSION == VERSION_JPN
+// Gives a player to every connected controller that hasn't dropped out, in channel order, as
+// PollPadsAndMapControllers does when it has no assignment yet.
+void MapConnectedPads(void) {
+    s32* idx;
+    s32* chan;
+    u32 i;
+
+    NumPads = 0;
+    AssignedPadChanMask = 0;
+    idx = PlayerPadIdxMaybe;
+    chan = PlayerPadChan;
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
+        if (PadStatus[i].err == PAD_ERR_NONE && !MultiplayerPortDroppedOut[i]) {
+            AssignedPadChanMask |= 1 << i;
+            *idx++ = NumPads;
+            *chan++ = i;
+            NumPads++;
+        }
+    }
+    for (i = NumPads; i < PAD_MAX_CONTROLLERS; i++) {
+        PlayerPadIdxMaybe[i] = 0;
+        PlayerPadChan[i] = 0;
+    }
+}
+#endif
+
 void CopyPadsToPlayerInputs(s32 unused) {
     int i;
 
@@ -154,9 +181,11 @@ void CopyPadsToPlayerInputs(s32 unused) {
         PadPlayerInputs[PlayerPadIdxMaybe[i]].released = ButtonUpBitfield[PlayerPadIdxMaybe[i]];
         PadPlayerInputs[PlayerPadIdxMaybe[i]].stickX = PadStatus[PlayerPadIdxMaybe[i]].stickX;
         PadPlayerInputs[PlayerPadIdxMaybe[i]].stickY = PadStatus[PlayerPadIdxMaybe[i]].stickY;
+#if VERSION >= VERSION_USA
         PadPlayerInputs[PlayerPadIdxMaybe[i]].prev &= ~(PAD_BUTTON_START | PAD_BUTTON_UP | PAD_BUTTON_DOWN | PAD_BUTTON_RIGHT | PAD_BUTTON_LEFT);
         PadPlayerInputs[PlayerPadIdxMaybe[i]].held &= ~(PAD_BUTTON_START | PAD_BUTTON_UP | PAD_BUTTON_DOWN | PAD_BUTTON_RIGHT | PAD_BUTTON_LEFT);
         PadPlayerInputs[PlayerPadIdxMaybe[i]].pressed &= ~(PAD_BUTTON_START | PAD_BUTTON_UP | PAD_BUTTON_DOWN | PAD_BUTTON_RIGHT | PAD_BUTTON_LEFT);
         PadPlayerInputs[PlayerPadIdxMaybe[i]].released &= ~(PAD_BUTTON_START | PAD_BUTTON_UP | PAD_BUTTON_DOWN | PAD_BUTTON_RIGHT | PAD_BUTTON_LEFT);
+#endif
     }
 }
