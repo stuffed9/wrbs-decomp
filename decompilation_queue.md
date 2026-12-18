@@ -11,11 +11,10 @@ A function queued in several versions is one source: a pick takes all of its row
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-365 rows: 365 open, 0 improved, 0 stuck, 0 data-blocked (GWRE01 0, GWRJ01 88, WR0925KUS 198, GWRP01 79).
+364 rows: 364 open, 0 improved, 0 stuck, 0 data-blocked (GWRE01 0, GWRJ01 88, WR0925KUS 197, GWRP01 79).
 
 | version | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| WR0925KUS | dolphin/os/OSMemory | (unit) | 0 | nocompile |  |  | 0x0 | 0 |  | open |  | new in the queue | the source doesn't compile for this version |
 | GWRP01 | dolphin/card/CARDBios | gap_03_8011C784_text | 0 | missing |  |  | 0x4 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMemCard | fn_800D3224 | 0 | missing |  |  | 0x4 | 0 |  | open |  | new in the queue |  |
 | WR0925KUS | wrMemCard | fn_800D84C4 | 0 | missing |  |  | 0x4 | 0 |  | open |  | new in the queue |  |
