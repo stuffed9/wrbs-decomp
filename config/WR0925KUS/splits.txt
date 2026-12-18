@@ -625,11 +625,15 @@ dolphin/os/OSFont.c:
 
 dolphin/os/OSInterrupt.c:
 	.text       start:0x8010A87C end:0x8010B0C4
-	.data       start:0x80340D20 end:0x80340D60
+	.data       start:0x80340D20 end:0x80340D4C
 	.sbss       start:0x80692620 end:0x80692628
 
 dolphin/os/OSLink.c:
-	.text       start:0x8010B0C4 end:0x8010B228
+	.text       start:0x8010B0C4 end:0x8010B0DC
+
+dolphin/os/OSMemory.c:
+	.text       start:0x8010B0DC end:0x8010B228
+	.data       start:0x80340D50 end:0x80340D60
 
 dolphin/os/OSMutex.c:
 	.text       start:0x8010B228 end:0x8010B298
