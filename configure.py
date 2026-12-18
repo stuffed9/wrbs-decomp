@@ -665,7 +665,7 @@ config.libs = [
     DolphinLib(
         "vi",
         [
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/vi/vi.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS"), "dolphin/vi/vi.c"),
         ],
     ),
     DolphinLib(

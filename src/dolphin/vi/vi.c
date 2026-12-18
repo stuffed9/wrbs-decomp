@@ -69,7 +69,9 @@ typedef struct {
 } SomeVIStruct;
 
 static volatile u32 retraceCount;
+#if VERSION < VERSION_DEMO
 static u32 changeMode;
+#endif
 static volatile u32 flushFlag;
 static struct OSThreadQueue retraceQueue;
 static void (*PreCB)(u32);
@@ -77,9 +79,20 @@ static void (*PostCB)(u32);
 static u32 encoderType;
 static s16 displayOffsetH;
 static s16 displayOffsetV;
+#if VERSION >= VERSION_DEMO
+// The later SDKs (pikmin's) flush the mode change with the registers
+static volatile u32 changeMode;
+#endif
 static volatile u64 changed;
+#if VERSION >= VERSION_DEMO
+static volatile u32 shdwChangeMode;
+#endif
 static u16 regs[59];
 static volatile u64 shdwChanged;
+#if VERSION >= VERSION_PAL
+static VITiming *CurrTiming;
+static u32 CurrTvMode;
+#endif
 static u16 shdwRegs[59];
 
 #define MARK_CHANGED(index) (changed |= 1LL << (63 - (index)))
@@ -139,13 +152,25 @@ static int VISetRegs(void)
 {
     s32 regIndex;
 
+#if VERSION >= VERSION_DEMO
+    if (shdwChangeMode != 1 || getCurrentFieldEvenOdd() != 0) {
+#else
     if (changeMode != 1 || getCurrentFieldEvenOdd() != 0) {
+#endif
         while (shdwChanged != 0) {
             regIndex = cntlzd(shdwChanged);
             __VIRegs[regIndex] = shdwRegs[regIndex];
             shdwChanged &= ~((u64)1 << (63 - regIndex));
         }
+#if VERSION >= VERSION_DEMO
+        shdwChangeMode = 0;
+#else
         changeMode = 0;
+#endif
+#if VERSION >= VERSION_PAL
+        CurrTiming = HorVer.timing;
+        CurrTvMode = HorVer.tv;
+#endif
         return 1;
     }
     return 0;
@@ -369,6 +394,9 @@ void VIInit(void)
     changed = 0;
     shdwChanged = 0;
     changeMode = 0;
+#if VERSION >= VERSION_DEMO
+    shdwChangeMode = 0;
+#endif
     flushFlag = 0;
     __VIRegs[39] = taps[0] | ((taps[1] & 0x3F) << 10);
     __VIRegs[38] = (taps[1] >> 6) | (taps[2] << 4);
@@ -669,6 +697,13 @@ void VIConfigure(GXRenderModeObj *rm)
     }
 
     enabled = OSDisableInterrupts();
+#if VERSION >= VERSION_DEMO
+    newNonInter = rm->viTVmode & 3;
+    if (HorVer.nonInter != newNonInter) {
+        changeMode = 1;
+        HorVer.nonInter = newNonInter;
+    }
+#else
     if (rm->viTVmode == VI_TVMODE_NTSC_PROG) {
         HorVer.nonInter = 2;
         changeMode = 1;
@@ -679,6 +714,7 @@ void VIConfigure(GXRenderModeObj *rm)
         }
         HorVer.nonInter = newNonInter;
     }
+#endif
 
     tvInBootrom = VIGetTvFormat();
     tvInGame = (u32)rm->viTVmode >> 2;
@@ -782,6 +818,10 @@ void VIFlush(void)
     s32 regIndex;
 
     enabled = OSDisableInterrupts();
+#if VERSION >= VERSION_DEMO
+    shdwChangeMode |= changeMode;
+    changeMode = 0;
+#endif
     shdwChanged |= changed;
     while (changed != 0) {
         regIndex = cntlzd(changed);
