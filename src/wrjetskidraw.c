@@ -59,6 +59,13 @@ void ReadJetSkiSkinARAM(u8* skin, s32 playerIdx);
 void initJetDolphin(void);
 void UpdateDolphinModeAnim(void);
 
+// fabricated: the original asserts used __LINE__, and the JP build's file had fewer lines before them
+#if VERSION == VERSION_JPN
+#define VERSION_LINE(jpnLine, line) (jpnLine)
+#else
+#define VERSION_LINE(jpnLine, line) (line)
+#endif
+
 #define M_PI 3.14159265358979323846
 
 // The 3x3 matrix type of later SDKs, for GXLoadNrmMtxImm3x3
@@ -131,7 +138,8 @@ Mtx JetSkiPartSpecTexMtxs[5] = {
     },
 };
 
-void (*JetSkiDrawFuncs[11])(void) = {
+// The Japanese build has no dolphin mode: its table stops at DrawJetSkiLod0Reward.
+void (*JetSkiDrawFuncs[])(void) = {
     DrawJetSkiLod0,
     DrawJetSkiCloseCam,
     DrawCloseCamRiderTranslucentParts,
@@ -139,10 +147,12 @@ void (*JetSkiDrawFuncs[11])(void) = {
     DrawJetSkiCloseCamNight,
     DrawCloseCamRiderTranslucentPartsNight,
     DrawJetSkiLod0Reward,
+#if VERSION >= VERSION_USA
     DrawRiderOnDolphin,
     DrawRiderOnDolphinNight,
     DrawRiderOnDolphinCloseCam,
     DrawRiderOnDolphinCloseCamNight,
+#endif
 };
 
 // The same as the first 6 of JetSkiDrawFuncs, for lods 1 and 2.
@@ -173,7 +183,9 @@ static Mtx JetSkiPartMapTexMtxs[5]; // 0x208: from the lod 0 objects to the cour
 
 Mtx sJetSkiViewPosMtx[8][20]; // 0x2F8
 s8 JetSkiLodPerWindow[4][8]; // 0x20F8
+#if VERSION >= VERSION_USA
 AnimalStruct RiderDolphin; // 0x2118: the dolphin that the rider rides in dolphin mode
+#endif
 Vec JetSkiLight0Pos; // 0x2240: in view space
 Vec JetSkiLight1Pos; // 0x224C
 AramFile JetSkiGeomAramFiles[32]; // 0x2258: 4 per character, one per lod
@@ -193,7 +205,7 @@ s32 CharacterColor = -1;
 
 // .sbss: all globals, which MWCC puts in reverse declaration order
 
-u16 MenuJetSkiPickPending[4];
+u16 MenuJetSkiPickPending;
 u16 MenuJetSkiDrawnAfterPick;
 u8 MenuJetSkiAlpha;
 QvStruct* CurJetSkiQv;
@@ -202,7 +214,9 @@ GeomStruct* DrawJetSkiCurGeom;
 u32 JsrtplusFileSize;
 s32 jsrtplusFileEntryNum;
 s32 MenuJetSkiReloadDelay;
+#if VERSION >= VERSION_USA
 f32 DolphinAnimTime;
+#endif
 TEXPalettePtr JetSkiBodySpecTpl;
 TEXPalettePtr JetSkiSpecTpl;
 u8 DeferCloseCamRiderPerWindow[4];
@@ -214,7 +228,9 @@ s32 DrawJetSkiCharIdx;
 static void PoolOrderPlaceholder(void) {
     *(s32*)sJetSkiViewPosMtx = 0; // integer stores: a float 0 would put 0.0f first in .sdata2
     JetSkiLodPerWindow[0][0] = 0;
+#if VERSION >= VERSION_USA
     RiderDolphin.type = 0;
+#endif
     *(s32*)&JetSkiLight0Pos = 0;
     *(s32*)&JetSkiLight1Pos = 0;
     JetSkiGeomAramFiles[0].aramAddr = 0;
@@ -225,7 +241,9 @@ static void PoolOrderPlaceholder(void) {
     JsrtplusFileInfos[0].length = 0;
 }
 
+#if VERSION >= VERSION_USA
 #include "wrjetskidraw.fn"
+#endif
 
 // The up vector of player 1's reflection camera, upside down. It comes after the strings of
 // wrjetskidraw.fn.
@@ -256,6 +274,7 @@ void DrawJetSkis(void) {
                     !CurrentShots[DrawJetSkiCharIdx].hideTargetModelMaybe)) {
             lod = JetSkiLodPerWindow[PlayerWindowToRender][DrawJetSkiCharIdx] % 4;
             if (lod == 0) {
+#if VERSION >= VERSION_USA
                 if (GameKind_80690fe6 == 4 && JetSkis[0].dolphinMode == 1) {
                     if (CourseId == 2 || (CourseId == 6 && WeatherIndex == 16) || (CourseId == 3 && WeatherIndex == 19)) {
                         JetSkiDrawFuncs[8]();
@@ -263,6 +282,9 @@ void DrawJetSkis(void) {
                         JetSkiDrawFuncs[7]();
                     }
                 } else if (CourseId == 2 || (CourseId == 6 && WeatherIndex == 16) || (CourseId == 3 && WeatherIndex == 19)) {
+#else
+                if (CourseId == 2) {
+#endif
                     JetSkiDrawFuncs[3]();
                 } else if (NextGameState == 10) {
                     // Each jetski of the reward screen is lit for its own position
@@ -275,7 +297,11 @@ void DrawJetSkis(void) {
                     JetSkiDrawFuncs[0]();
                 }
             } else if (lod == 1 || lod == 2) {
+#if VERSION >= VERSION_USA
                 if (CourseId == 2 || (CourseId == 6 && WeatherIndex == 16) || (CourseId == 3 && WeatherIndex == 19)) {
+#else
+                if (CourseId == 2) {
+#endif
                     JetSkiLod1Or2DrawFuncs[3]();
                 } else {
                     JetSkiLod1Or2DrawFuncs[0]();
@@ -300,6 +326,7 @@ void DrawJetSkis(void) {
     if (CloseCamCharPerWindow[PlayerWindowToRender] != -1) {
         DrawJetSkiCharIdx = CloseCamCharPerWindow[PlayerWindowToRender];
         if (JetSkiLodPerWindow[PlayerWindowToRender][DrawJetSkiCharIdx] % 4 == 0) {
+#if VERSION >= VERSION_USA
             GXSetDrawSync(0xB004);
             if (GameKind_80690fe6 == 4 && JetSkis[0].dolphinMode == 1) {
                 if (CourseId == 2 || (CourseId == 6 && WeatherIndex == 16) || (CourseId == 3 && WeatherIndex == 19)) {
@@ -312,6 +339,13 @@ void DrawJetSkis(void) {
             } else {
                 JetSkiDrawFuncs[1]();
             }
+#else
+            if (CourseId != 2) {
+                JetSkiDrawFuncs[1]();
+            } else {
+                JetSkiDrawFuncs[4]();
+            }
+#endif
         }
         DisableChanLighting();
     }
@@ -322,11 +356,19 @@ void DrawCloseCamRiderTranslucentDeferred(void) {
         return;
     }
     SetupJetSkiLighting();
+#if VERSION >= VERSION_USA
     if (CourseId == 2 || (CourseId == 6 && WeatherIndex == 16) || (CourseId == 3 && WeatherIndex == 19)) {
         JetSkiDrawFuncs[5]();
     } else {
         JetSkiDrawFuncs[2]();
     }
+#else
+    if (CourseId != 2) {
+        JetSkiDrawFuncs[2]();
+    } else {
+        JetSkiDrawFuncs[5]();
+    }
+#endif
     DisableChanLighting();
 }
 
@@ -381,7 +423,9 @@ void DrawJetSkisAllWindows(s16 start, s16 end) {
                 }
             }
             DrawJetSkiCharIdx = CloseCamCharPerWindow[PlayerWindowToRender];
+#if VERSION >= VERSION_USA
             GXSetDrawSync(0xB004);
+#endif
             if (JetSkiLodPerWindow[PlayerWindowToRender][DrawJetSkiCharIdx] % 4 == 0) {
                 JetSkiDrawFuncs[4]();
             } else {
@@ -432,8 +476,12 @@ void SetupJetSkiLighting(void) {
     PSMTXMultVec(CurViewMtx, &JetSkiLight1Pos, &JetSkiLight1Pos);
     GXInitLightPos(&JetSkiLightObjs[0], JetSkiLight0Pos.x, JetSkiLight0Pos.y, JetSkiLight0Pos.z);
     GXInitLightPos(&JetSkiLightObjs[1], JetSkiLight1Pos.x, JetSkiLight1Pos.y, JetSkiLight1Pos.z);
+#if VERSION >= VERSION_USA
     if (GameKind_80690fe6 != 3 &&
         (CourseId == 2 || (CourseId == 6 && WeatherIndex == 16) || (CourseId == 3 && WeatherIndex == 19))) {
+#else
+    if (GameKind_80690fe6 != 3 && CourseId == 2) {
+#endif
         SampleCourseLightMapRGBAt(JetSkis[PlayerWindowToRender].position.x, JetSkis[PlayerWindowToRender].position.z,
                               &color.r);
         c = color.r + JetSkiAmbientColor.r;
@@ -756,9 +804,11 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
             JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][base + j][2][2] = JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][base + j][2][2];
         }
     }
+#if VERSION >= VERSION_USA
     if (JetSkis[0].dolphinMode) {
         UpdateDolphinModeAnim();
     }
+#endif
     // Player 1's jetski reflected in the water under it
     if (NumHumanPlayers == 1 && PlayerWindowToRender == 0) {
         waterY = CurrentWaterLevel + GetWaveHeightAt(JetSkis[0].position.x, JetSkis[0].position.z);
@@ -789,7 +839,7 @@ void InitJetSkiMemory(void) {
             JetSkiPartNrmMtxsPerWindow[i] = OSAlloc(8 * 20 * sizeof(Mtx33));
         }
         if (JetSkiPartModelViewMtxsPerWindow[i] == NULL || JetSkiPartNrmMtxsPerWindow[i] == NULL) {
-            OSPanic(__FILE__, 1546, "InitJetSkiMemory(): Can't allocate sJetSkiViewPosMtx memory");
+            OSPanic(__FILE__, VERSION_LINE(1459, 1546), "InitJetSkiMemory(): Can't allocate sJetSkiViewPosMtx memory");
         }
     }
     for (i = 0; i < NumCharactersInRace; i++) {
@@ -800,7 +850,7 @@ void InitJetSkiMemory(void) {
         JetSkis[i].poseSlots[2].bones = OSAlloc(20 * sizeof(Mtx));
         if (JetSkis[i].poseSlots[0].bones == NULL || JetSkis[i].poseSlots[1].bones == NULL ||
             JetSkis[i].poseSlots[2].bones == NULL) {
-            OSPanic(__FILE__, 1581, "InitJetSkiMemory(): Can't allocate memory for mtx tables");
+            OSPanic(__FILE__, VERSION_LINE(1494, 1581), "InitJetSkiMemory(): Can't allocate memory for mtx tables");
         }
     }
 }
@@ -938,10 +988,14 @@ void initJetDolphin(void) {
                 continue;
             }
             // lod 3 and the night races
+#if VERSION >= VERSION_USA
             JetSkiNoCourseLightMap = (lod == 3 || (CourseId == 2 || (CourseId == 6 && WeatherIndex == 16) ||
                                          (CourseId == 3 && WeatherIndex == 19)))
                                ? 1
                                : 0;
+#else
+            JetSkiNoCourseLightMap = (lod == 3 || CourseId == 2) ? 1 : 0;
+#endif
             CurJetSkiQv = &JetSkis[i].qvStructs[lod];
             if (lod == firstLod) {
                 if (NextGameState == 2) {
@@ -958,7 +1012,7 @@ void initJetDolphin(void) {
             CurJetSkiQv->scenePtr = CopyARAMToSRAM(JetSkiGeomAramFiles[idx].aramAddr, CurJetSkiQv->sceneSizeBytes);
             if (QvInitDynamicNODVDLOAD(CurJetSkiQv) != 0) {
                 OSReport("QvInitDynamicNODVDLOAD failed for jetski geom lod0/lod1: %d\n", idx);
-                OSPanic(__FILE__, 1942, "QvInitDynamicNODVDLOAD failed for jetski geom");
+                OSPanic(__FILE__, VERSION_LINE(1853, 1942), "QvInitDynamicNODVDLOAD failed for jetski geom");
             }
             if (i == 0 && lod == firstLod) {
                 ReadJetSkiSkinARAM(
@@ -967,9 +1021,11 @@ void initJetDolphin(void) {
         }
     }
     QvLoadMode = 0;
+#if VERSION >= VERSION_USA
     if (GameKind_80690fe6 == 4 && JetSkis[0].dolphinMode == 1) {
         InitRiderDolphin();
     }
+#endif
 }
 
 void InitJetSkiModelsMultiOrReward(void) {
@@ -1007,7 +1063,7 @@ void InitJetSkiModelsMultiOrReward(void) {
             CurJetSkiQv->scenePtr = CopyARAMToSRAM(JetSkiGeomAramFiles[idx].aramAddr, CurJetSkiQv->sceneSizeBytes);
             if (QvInitDynamicNODVDLOAD(CurJetSkiQv) != 0) {
                 OSReport("QvInitDynamicNODVDLOAD failed for jetski geom lod0: %d\n", idx);
-                OSPanic(__FILE__, 2045, "QvInitDynamicNODVDLOAD failed for jetski geom");
+                OSPanic(__FILE__, VERSION_LINE(1947, 2045), "QvInitDynamicNODVDLOAD failed for jetski geom");
             }
             if (lod == 0) {
                 ReadJetSkiSkinARAM(
@@ -1029,21 +1085,21 @@ void ReadJetSkiSkinARAM(u8* skin, s32 playerIdx) {
     PAD_STACK(0x50);
 
     if ((scene = JetSkis[playerIdx].qvStructs[0].scenePtr) == NULL) {
-        OSPanic(__FILE__, 2078, "ReadJetSkiSkinARAM(): Scene pointer is NULL!!!");
+        OSPanic(__FILE__, VERSION_LINE(1980, 2078), "ReadJetSkiSkinARAM(): Scene pointer is NULL!!!");
     }
     if ((geom = (GeomStruct*)scene->objectPtrArray[0]) == NULL) {
-        OSPanic(__FILE__, 2083, "ReadJetSkiSkinARAM(): Object pointer is null!!!");
+        OSPanic(__FILE__, VERSION_LINE(1985, 2083), "ReadJetSkiSkinARAM(): Object pointer is null!!!");
     }
     numVerts = geom->numVerts;
     if (numVerts <= 0) {
-        OSPanic(__FILE__, 2088, "ReadJetSkiSkinARAM(): Vertex number is wrong!!");
+        OSPanic(__FILE__, VERSION_LINE(1990, 2088), "ReadJetSkiSkinARAM(): Vertex number is wrong!!");
     }
     JetSkis[playerIdx].riderVertViewPos = geom->verts.f32;
     JetSkis[playerIdx].riderVertViewNormal = geom->nrm.data;
     JetSkis[playerIdx].numRiderVerts = geom->numVerts;
     if (numVerts != JetSkis[playerIdx].numRiderVerts) {
         OSReport("ReadJetSkiSkinARAM: Number of vertices in skin does not match with geometry!!!");
-        OSPanic(__FILE__, 2108, "ReadJetSkiSkinARAM: Number of vertices in skin does not match with geometry!!!");
+        OSPanic(__FILE__, VERSION_LINE(2010, 2108), "ReadJetSkiSkinARAM: Number of vertices in skin does not match with geometry!!!");
     }
     JetSkis[playerIdx].riderSkinVerts = (RiderSkinVert*)(skin + 4);
     offset = JetSkis[playerIdx].numRiderVerts * sizeof(RiderSkinVert);
@@ -1125,12 +1181,14 @@ void FreeJetSkiMemory(void) {
             RiderAnimSets[i][j] = NULL;
         }
     }
+#if VERSION >= VERSION_USA
     if (JetSkis[0].dolphinMode == 1) {
         if (RiderDolphin.mtxs[0] != NULL) {
             OSFree(RiderDolphin.mtxs[0]);
         }
         RiderDolphin.mtxs[0] = NULL;
     }
+#endif
 }
 
 void AddJetSkiSpecularStageBodyOther(s32 stage, s32 texCoord, s32 texMap) {
@@ -1362,11 +1420,11 @@ void UpdateMenuJetSki(void) {
             }
         }
     }
-    MenuJetSkiDrawnAfterPick = MenuJetSkiPickPending[0] ? 1 : MenuJetSkiDrawnAfterPick;
+    MenuJetSkiDrawnAfterPick = MenuJetSkiPickPending ? 1 : MenuJetSkiDrawnAfterPick;
     if (++MenuJetSkiAnimFrame[0] >= RiderAnimSets[0][MenuJetSkiAnimIdx[0]]->tracks[0]->numFrames) {
         MenuJetSkiAnimIdx[0] ^= 1;
         MenuJetSkiAnimFrame[0] = 0;
-        MenuJetSkiPickPending[0] = 0;
+        MenuJetSkiPickPending = 0;
     }
     {
         u16 token;
@@ -1406,7 +1464,7 @@ void LoadMenuJetSkiModel(void) {
     CurJetSkiQv->texPalette = CopyARAMToSRAM(JsrtplusAramFiles[idx / 4].aramAddr, JsrtplusAramFiles[idx / 4].length);
     UnpackTexPalette(CurJetSkiQv->texPalette);
     if (QvInitDynamicNODVDLOAD(CurJetSkiQv) != 0) {
-        OSPanic(__FILE__, 4242, "QvInitDynamicNODVDLOAD failed in InitMenuJetSki");
+        OSPanic(__FILE__, VERSION_LINE(4136, 4242), "QvInitDynamicNODVDLOAD failed in InitMenuJetSki");
     }
     QvLoadMode = 0;
     JetSkis[0].riderSkinVerts = NULL;
@@ -1446,7 +1504,7 @@ void InitMenuJetSki(void) {
     JetSkiPartModelViewMtxsPerWindow[0] = OSAlloc(20 * sizeof(Mtx));
     JetSkiPartNrmMtxsPerWindow[0] = OSAlloc(20 * sizeof(Mtx33));
     if (JetSkiPartModelViewMtxsPerWindow[0] == NULL || JetSkiPartNrmMtxsPerWindow[0] == NULL) {
-        OSPanic(__FILE__, 4330, "InitMenuJetSki(): Can't allocate sJetSkiViewPosMtx memory");
+        OSPanic(__FILE__, VERSION_LINE(4224, 4330), "InitMenuJetSki(): Can't allocate sJetSkiViewPosMtx memory");
     }
     for (i = 0; i < 20; i++) {
         PSMTXIdentity(sJetSkiViewPosMtx[0][i]);
@@ -2389,6 +2447,9 @@ void DrawJetSkiLod3Unlit(void) {
     }
 }
 
+// Dolphin mode, which the JP build doesn't have
+#if VERSION >= VERSION_USA
+
 // LerpBoneFrame (wrAnim.c) for the packed frames of an animation: lerps the position and the two
 // directions, normalizes them and makes them orthogonal again.
 void LerpAnimFrame(AnimFrame* out, AnimFrame* a, AnimFrame* b, f32 t) {
@@ -2826,3 +2887,4 @@ void DrawRiderOnDolphinCloseCamNight(void) {
     JetSkiMatColor.a = 0xFF;
     GXSetChanMatColor(GX_COLOR0A0, JetSkiMatColor);
 }
+#endif

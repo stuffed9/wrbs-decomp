@@ -581,7 +581,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "wrWeather.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "wrTutorial.c"),
             Object(MatchingFor("GWRJ01", "GWRE01", "GWRP01"), "wrResult.c"),
-            Object(MatchingFor("GWRE01", "GWRP01"), "wrjetskidraw.c"),
+            Object(MatchingFor("GWRJ01", "GWRE01", "WR0925KUS", "GWRP01"), "wrjetskidraw.c"),
         ],
     ),
     DolphinLib(

@@ -27,6 +27,9 @@ A float literal that differs in PAL by a factor of 1.2 (or 25/30) is usually one
 PAL also retuned a few values by hand, which get their own `#if VERSION == VERSION_PAL` blocks.
 The jet ski physics take 5 substeps a frame in PAL instead of 4 (`SUBSTEPS`, `jetski.h`): a CPU jet ski steps once with its forces scaled by `SUBSTEPS`, and a turbo counts substeps, so a 4.0f, 0.25f or 220 that becomes 5.0f, 0.2f or 275 in PAL is one of these.
 PAL draws a 480-line frame on its taller XFB, so the game's viewports, scissors and 2D projections read the EFB's height there: write them with `RENDER_HEIGHT` (`wrMain.h`), not `pRenderMode->xfbHeight`.
+The demo reads the EFB's height in the same places, although its XFB is as tall as the EFB, so `RENDER_HEIGHT` reads it from the demo on.
+JP has no dolphin mode (the rider on a dolphin): wrjetskidraw.c's dolphin functions, `RiderDolphin`, `DolphinAnimTime` and wrjetskidraw.fn are `#if VERSION >= VERSION_USA`.
+Its night races are only course 2: the US build added the night weathers of courses 6 and 3 (`WeatherIndex` 16 and 19) to the tests, as in wrEffects.c.
 The assert line numbers move with the lines that PAL added: units with asserts define `VERSION_LINE` for them, as wrMain.c does.
 
 The order comes from the code, compared with `tools/version_diff.py`:

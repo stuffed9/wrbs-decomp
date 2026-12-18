@@ -2089,7 +2089,7 @@ void GoToCharacterSelectMenu(void) {
     MenuMovieState = 0;
     MenuTransitionOpacityR.a = 0;
     MenuJetSkiDrawnAfterPick = 0;
-    MenuJetSkiPickPending[0] = 0;
+    MenuJetSkiPickPending = 0;
     MenuMovieDimAlpha = 0xFF;
     CharSelectCursor = JetSkis[0].character;
     JetSkis[0].customColorIdx = CustomColorIdxPerCharArray[JetSkis[0].character];
@@ -2251,7 +2251,7 @@ void CharacterSelectUpdate(void) {
             InCharacterCustomizeScreen = 0;
             MenuShakeWaterPending = 1;
             MenuFadeInOutVar = 255;
-            MenuJetSkiPickPending[0] = 1;
+            MenuJetSkiPickPending = 1;
             if (PasswordAcceptedOrDolphinMode != 0 && GameKind.kind != 0 && GameKind.kind != 4) {
             PlaySfx(204, 127, 64);
             FadeOutMusic(15);
@@ -2877,7 +2877,7 @@ void GoToCharacterCustomizeMenu(void) {
     JetSkis[0].looseTight = LooseTightPerCharArray[JetSkis[0].character];
     JetSkis[0].accelSpeed = AccelSpeedPerCharArray[JetSkis[0].character];
     MenuJetSkiDrawnAfterPick = 0;
-    MenuJetSkiPickPending[0] = 0;
+    MenuJetSkiPickPending = 0;
     MenuItemsHighlightInit(CustomColorSwatchAnims, 4, JetSkis[0].customColorIdx);
     LoadMenuJetSkiIfNeeded();
 }
