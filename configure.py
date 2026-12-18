@@ -647,7 +647,7 @@ config.libs = [
     DolphinLib(
         "exi",
         [
-            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS"), "dolphin/exi/EXIBios.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/exi/EXIBios.c"),
         ],
     ),
     DolphinLib(

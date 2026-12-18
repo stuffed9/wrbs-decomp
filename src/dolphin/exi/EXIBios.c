@@ -16,6 +16,14 @@
 
 s32 __EXIProbeStartTime[2] : (OS_BASE_CACHED | 0x30C0);
 
+#if VERSION >= VERSION_PAL
+static BOOL __EXIProbe(s32 chan);
+static BOOL __EXIAttach(s32 chan, EXICallback extCallback);
+#else
+#define __EXIProbe  EXIProbe
+#define __EXIAttach EXIAttach
+#endif
+
 typedef struct EXIControl {
     EXICallback exiCallback; // 0x00
     EXICallback tcCallback;  // 0x04
@@ -24,11 +32,15 @@ typedef struct EXIControl {
     int immLen;              // 0x10
     u8* immBuf;              // 0x14
     u32 dev;                 // 0x18
-    int items;               // 0x1C
+#if VERSION >= VERSION_PAL
+    u32 id;                  // 0x1C
+    s32 idTime;              // 0x20
+#endif
+    int items;               // 0x1C, PAL 0x24
     struct {
         u32 dev;
         EXICallback callback;
-    } queue[EXI_MAX_DEV];    // 0x20
+    } queue[EXI_MAX_DEV];    // 0x20, PAL 0x28
 } EXIControl;
 
 static EXIControl Ecb[EXI_MAX_CHAN];
@@ -250,11 +262,14 @@ EXICallback EXISetExiCallback(s32 chan, EXICallback exiCallback)
 void EXIProbeReset()
 {
     __EXIProbeStartTime[0] = __EXIProbeStartTime[1] = 0;
-    EXIProbe(0);
-    EXIProbe(1);
+#if VERSION >= VERSION_PAL
+    Ecb[0].idTime = Ecb[1].idTime = 0;
+#endif
+    __EXIProbe(0);
+    __EXIProbe(1);
 }
 
-BOOL EXIProbe(s32 chan)
+BOOL __EXIProbe(s32 chan)
 {
     EXIControl* exi;
     BOOL enabled;
@@ -274,12 +289,19 @@ BOOL EXIProbe(s32 chan)
     if (!(exi->state & EXI_STATE_ATTACHED)) {
         if (cpr & 0x00000800) {
             EXIClearInterrupts(chan, FALSE, FALSE, TRUE);
+#if VERSION >= VERSION_PAL
+            exi->idTime = 0;
+#endif
             __EXIProbeStartTime[chan] = 0;
         }
 
         if (cpr & 0x00001000) {
             t = (s32)(OSTicksToMilliseconds(OSGetTime()) / 100) + 1;
+#if VERSION >= VERSION_PAL
+            if (__EXIProbeStartTime[chan] == 0)
+#else
             if ((u32)__EXIProbeStartTime[chan] == 0)
+#endif
             {
                 __EXIProbeStartTime[chan] = t;
             }
@@ -287,10 +309,16 @@ BOOL EXIProbe(s32 chan)
                 rc = FALSE;
             }
         } else {
+#if VERSION >= VERSION_PAL
+            exi->idTime = 0;
+#endif
             __EXIProbeStartTime[chan] = 0;
             rc                        = FALSE;
         }
     } else if (!(cpr & 0x00001000) || (cpr & 0x00000800)) {
+#if VERSION >= VERSION_PAL
+        exi->idTime = 0;
+#endif
         __EXIProbeStartTime[chan] = 0;
         rc                        = FALSE;
     }
@@ -299,15 +327,81 @@ BOOL EXIProbe(s32 chan)
     return rc;
 }
 
+#if VERSION >= VERSION_PAL
+BOOL EXIProbe(s32 chan)
+{
+    u32 id;
+    EXIControl* exi;
+    BOOL rc;
+
+    exi = &Ecb[chan];
+    rc  = __EXIProbe(chan);
+    if (rc && exi->idTime == 0) {
+        rc = EXIGetID(chan, 0, &id) ? TRUE : FALSE;
+    }
+    return rc;
+}
+#endif
+
 s32 EXIProbeEx(s32 chan)
 {
     if (EXIProbe(chan))
         return 1;
+#if VERSION >= VERSION_PAL
+    if (__EXIProbeStartTime[chan] != 0)
+#else
     if ((u32)__EXIProbeStartTime[chan] != 0)
+#endif
         return 0;
     return -1;
 }
 
+#if VERSION >= VERSION_PAL
+static BOOL __EXIAttach(s32 chan, EXICallback extCallback)
+{
+    EXIControl* exi;
+    BOOL enabled;
+    BOOL rc;
+
+    exi = &Ecb[chan];
+    enabled = OSDisableInterrupts();
+
+    if ((exi->state & EXI_STATE_ATTACHED) || __EXIProbe(chan) == FALSE) {
+        OSRestoreInterrupts(enabled);
+        rc = FALSE;
+    } else {
+        EXIClearInterrupts(chan, TRUE, FALSE, FALSE);
+        exi->extCallback = extCallback;
+        __OSUnmaskInterrupts(OS_INTERRUPTMASK_EXI_0_EXT >> (chan * 3));
+        exi->state |= EXI_STATE_ATTACHED;
+        OSRestoreInterrupts(enabled);
+        rc = TRUE;
+    }
+
+    return rc;
+}
+
+BOOL EXIAttach(s32 chan, EXICallback extCallback)
+{
+    EXIControl* exi;
+    BOOL enabled;
+    BOOL rc;
+
+    exi = &Ecb[chan];
+
+    EXIProbe(chan);
+
+    enabled = OSDisableInterrupts();
+    if (exi->idTime == 0) {
+        OSRestoreInterrupts(enabled);
+        return FALSE;
+    }
+    rc = __EXIAttach(chan, extCallback);
+
+    OSRestoreInterrupts(enabled);
+    return rc;
+}
+#else
 BOOL EXIAttach(s32 chan, EXICallback extCallback)
 {
     EXIControl* exi;
@@ -331,6 +425,7 @@ BOOL EXIAttach(s32 chan, EXICallback extCallback)
     OSRestoreInterrupts(enabled);
     return TRUE;
 }
+#endif
 
 BOOL EXIDetach(s32 chan)
 {
@@ -366,7 +461,7 @@ BOOL EXISelect(s32 chan, u32 dev, u32 freq)
 
     if ((exi->state & EXI_STATE_SELECTED)
         || chan != 2
-               && (dev == 0 && !(exi->state & EXI_STATE_ATTACHED) && !EXIProbe(chan) || !(exi->state & EXI_STATE_LOCKED)
+               && (dev == 0 && !(exi->state & EXI_STATE_ATTACHED) && !__EXIProbe(chan) || !(exi->state & EXI_STATE_LOCKED)
                    || (exi->dev != dev))) {
         OSRestoreInterrupts(enabled);
         return FALSE;
@@ -432,7 +527,7 @@ BOOL EXIDeselect(s32 chan)
 
     OSRestoreInterrupts(enabled);
     if (chan != 2 && (cpr & EXI_CPR_CS(0))) {
-        return EXIProbe(chan) ? TRUE : FALSE;
+        return __EXIProbe(chan) ? TRUE : FALSE;
     }
     return TRUE;
 }
@@ -449,7 +544,17 @@ static void EXIIntrruptHandler(__OSInterrupt interrupt, OSContext* context)
     EXIClearInterrupts(chan, TRUE, FALSE, FALSE);
     callback = exi->exiCallback;
     if (callback) {
+#if VERSION >= VERSION_PAL
+        OSContext exceptionContext;
+
+        OSClearContext(&exceptionContext);
+        OSSetCurrentContext(&exceptionContext);
+#endif
         callback(chan, context);
+#if VERSION >= VERSION_PAL
+        OSClearContext(&exceptionContext);
+        OSSetCurrentContext(context);
+#endif
     }
 }
 
@@ -466,9 +571,21 @@ static void TCIntrruptHandler(__OSInterrupt interrupt, OSContext* context)
     EXIClearInterrupts(chan, FALSE, TRUE, FALSE);
     callback = exi->tcCallback;
     if (callback) {
+#if VERSION >= VERSION_PAL
+        OSContext exceptionContext;
+
+#endif
         exi->tcCallback = NULL;
         CompleteTransfer(chan);
+#if VERSION >= VERSION_PAL
+        OSClearContext(&exceptionContext);
+        OSSetCurrentContext(&exceptionContext);
+#endif
         callback(chan, context);
+#if VERSION >= VERSION_PAL
+        OSClearContext(&exceptionContext);
+        OSSetCurrentContext(context);
+#endif
     }
 }
 
@@ -486,8 +603,18 @@ static void EXTIntrruptHandler(__OSInterrupt interrupt, OSContext* context)
     callback        = exi->extCallback;
     exi->state &= ~EXI_STATE_ATTACHED;
     if (callback) {
+#if VERSION >= VERSION_PAL
+        OSContext exceptionContext;
+
+        OSClearContext(&exceptionContext);
+        OSSetCurrentContext(&exceptionContext);
+#endif
         exi->extCallback = NULL;
         callback(chan, context);
+#if VERSION >= VERSION_PAL
+        OSClearContext(&exceptionContext);
+        OSSetCurrentContext(context);
+#endif
     }
 }
 
@@ -592,6 +719,33 @@ static void UnlockedHandler(s32 chan, OSContext* context)
 
 s32 EXIGetID(s32 chan, u32 dev, u32* id)
 {
+#if VERSION >= VERSION_PAL
+    EXIControl* exi;
+    BOOL err;
+    u32 cmd;
+    s32 startTime;
+    BOOL enabled;
+
+    exi = &Ecb[chan];
+
+    if (chan < 2 && dev == 0) {
+        if (!__EXIProbe(chan)) {
+            return 0;
+        }
+
+        if (exi->idTime == __EXIProbeStartTime[chan]) {
+            *id = exi->id;
+            return exi->idTime;
+        }
+
+        if (!__EXIAttach(chan, NULL)) {
+            return 0;
+        }
+        startTime = __EXIProbeStartTime[chan];
+    }
+
+    err = !EXILock(chan, dev, (chan < 2 && dev == 0) ? UnlockedHandler : NULL);
+#else
     BOOL err;
     u32 cmd;
 
@@ -602,6 +756,7 @@ s32 EXIGetID(s32 chan, u32 dev, u32* id)
     }
 
     err = !EXILock(chan, dev, NULL);
+#endif
     if (!err) {
         err = !EXISelect(chan, dev, EXI_FREQ_1M);
         if (!err) {
@@ -615,9 +770,24 @@ s32 EXIGetID(s32 chan, u32 dev, u32* id)
         EXIUnlock(chan);
     }
 
+#if VERSION >= VERSION_PAL
+    if (chan < 2 && dev == 0) {
+        EXIDetach(chan);
+        enabled = OSDisableInterrupts();
+        err |= (startTime != __EXIProbeStartTime[chan]);
+        if (!err) {
+            exi->id     = *id;
+            exi->idTime = startTime;
+        }
+        OSRestoreInterrupts(enabled);
+
+        return err ? 0 : exi->idTime;
+    }
+#else
     if (chan != 2 && dev == 0) {
         EXIDetach(chan);
     }
+#endif
 
     return err ? 0 : 1;
 }
