@@ -1125,6 +1125,7 @@ static void BreakBreakable(JetSki* jetSki, Breakable* breakable, HullPoint* p) {
 // The jet ski breaks them when it is fast enough or in turbo, otherwise they are solid.
 // TODO: JP (without the kind 4 case) differs only in its registers: x, y and z get f31-f29 there, which
 // mwcc_explain.py says needs them numbered after the hoisted constants; no declaration order does it.
+// Declaring def right after breakable gives JP's GPRs (apex, left, right below def) but breaks the US build's.
 void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     Breakable* breakable;
     f32 x;
