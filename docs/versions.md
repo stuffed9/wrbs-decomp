@@ -77,6 +77,9 @@ Seven SDK statics that the port didn't place got dtk's address names, which coll
 They took PAL's names, whose SDK has the same layout there, and the `.sbss` splits of OSReboot, dsp_task and GXFifo moved to PAL's boundaries.
 OSReboot's `Header` got `align:32`: once EXIBios linked from source, the split OSReboot no longer kept it at a 32-byte boundary.
 For another port, check `symbols.txt` for duplicate `lbl_` names before the first link.
+The demo's SDK already has GXPerf.c, which the US SDK lacks, so the port put its code at the end of GXTransform's split and its two jump tables at the end of GXPixel's `.data`.
+GXPerf got its own split at PAL's sizes, and GXPixel, GXTransform and GXPerf then linked from source.
+A demo unit whose split is larger than PAL's may hold a unit that the US build lacks in the same way.
 
 Linked from its split objects alone, each version gives its original DOL byte for byte.
 

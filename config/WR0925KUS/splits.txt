@@ -875,7 +875,7 @@ dolphin/gx/GXTev.c:
 
 dolphin/gx/GXPixel.c:
 	.text       start:0x80126BA0 end:0x801274B0
-	.data       start:0x80341DC0 end:0x80341ED0
+	.data       start:0x80341DC0 end:0x80341DE0
 	.sdata2     start:0x80694C00 end:0x80694C58
 
 dolphin/gx/GXStubs.c:
@@ -887,8 +887,12 @@ dolphin/gx/GXDisplayList.c:
 	.sbss       start:0x806928B8 end:0x806928C0
 
 dolphin/gx/GXTransform.c:
-	.text       start:0x801276C0 end:0x801288B4
+	.text       start:0x801276C0 end:0x8012800C
 	.sdata2     start:0x80694C58 end:0x80694C78
+
+dolphin/gx/GXPerf.c:
+	.text       start:0x8012800C end:0x801288B4
+	.data       start:0x80341DE0 end:0x80341ED0
 
 dolphin/texPalette/texPalette.c:
 	.text       start:0x801288B4 end:0x801289F4

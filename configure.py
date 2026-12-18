@@ -730,11 +730,11 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/gx/GXTexture.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/gx/GXBump.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/gx/GXTev.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/gx/GXPixel.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/gx/GXPixel.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/gx/GXStubs.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/gx/GXDisplayList.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/gx/GXTransform.c"),
-            Object(MatchingFor("GWRP01"), "dolphin/gx/GXPerf.c"),  # only in PAL's later SDK
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/gx/GXTransform.c"),
+            Object(MatchingFor("WR0925KUS", "GWRP01"), "dolphin/gx/GXPerf.c"),  # not in the JP and US SDK
         ],
     ),
     DolphinLib(
