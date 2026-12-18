@@ -81,6 +81,9 @@ The demo's SDK already has GXPerf.c, which the US SDK lacks, so the port put its
 GXPerf got its own split at PAL's sizes, and GXPixel, GXTransform and GXPerf then linked from source.
 A demo unit whose split is larger than PAL's may hold a unit that the US build lacks in the same way.
 
+The demo's mtx library is PAL's: the same code instruction for instruction, the same order (`mtx.c`, `mtxvec.c`, `mtx44.c`, `vec.c`) and the same `.sdata2`, so its splits took PAL's boundaries and its paired-single functions PAL's names (`PSMTXRotTrig`, `PSMTXTrans`, `PSMTXScale`, `PSMTXMultVecSR`, `PSVECMag`).
+It was built with GC/1.2.5n like PAL's (its epilogues put `mtlr` after `addi r1`), while the demo's card library, which links with GC/1.2.5, wasn't.
+
 Linked from its split objects alone, each version gives its original DOL byte for byte.
 
 The port runs once.

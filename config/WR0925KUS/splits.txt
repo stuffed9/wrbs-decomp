@@ -689,17 +689,20 @@ dolphin/db/db.c:
 	.sbss       start:0x80692690 end:0x80692698
 
 dolphin/mtx/mtx.c:
-	.text       start:0x8010F34C end:0x8010FAC0
+	.text       start:0x8010F34C end:0x8010F98C
 	.sdata      start:0x80691650 end:0x80691658
 	.sdata2     start:0x80694B20 end:0x80694B38
 
+dolphin/mtx/mtxvec.c:
+	.text       start:0x8010F98C end:0x8010FAC0
+
 dolphin/mtx/mtx44.c:
 	.text       start:0x8010FAC0 end:0x8010FCC4
-	.sdata2     start:0x80694B38 end:0x80694B38
+	.sdata2     start:0x80694B38 end:0x80694B50
 
 dolphin/mtx/vec.c:
 	.text       start:0x8010FCC4 end:0x8010FE1C
-	.sdata2     start:0x80694B38 end:0x80694B58
+	.sdata2     start:0x80694B50 end:0x80694B58
 
 dolphin/dvd/dvdlow.c:
 	.text       start:0x8010FE1C end:0x80110C70

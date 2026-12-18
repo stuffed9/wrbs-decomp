@@ -54,8 +54,8 @@ void C_VECScale(Vec *src, Vec *dst, f32 scale) {
     dst->z = (src->z * scale);
 }
 
-#if VERSION == VERSION_PAL
-// The later SDK's paired-single code (PAL's), from melee's and pikmin's vec.c
+#if VERSION >= VERSION_DEMO
+// The later SDK's paired-single code (the demo's and PAL's), from melee's and pikmin's vec.c
 asm void PSVECScale(register Vec *src, register Vec *dst, register f32 mult) {
     psq_l f0, Vec.x(src), 0, qr0
     psq_l f2, Vec.z(src), 1, qr0
@@ -107,7 +107,7 @@ void PSVECNormalize(register Vec *vec1, register Vec *dst) {
         psq_l v1_z, Vec.z(vec1), 1, qr0
         ps_madd xx_zz, v1_z, v1_z, xx_yy
         ps_sum0 sqsum, xx_zz, v1_z, xx_yy
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
         frsqrte rsqrt, sqsum
         fmuls nwork0, rsqrt, rsqrt
         fmuls nwork1, rsqrt, c_half
@@ -136,7 +136,7 @@ f32 C_VECSquareMag(Vec *v) {
     return sqmag;
 }
 
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
 asm f32 PSVECSquareMag(register Vec *vec1) {
     nofralloc
     psq_l f0, Vec.x(vec1), 0, qr0

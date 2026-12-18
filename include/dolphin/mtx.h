@@ -69,8 +69,8 @@ void C_MTXLookAt(Mtx m, Point3dPtr camPos, VecPtr camUp, Point3dPtr target);
 #define MTXIdentity  PSMTXIdentity
 #endif
 
-// The later SDK (PAL's) has paired-single versions of these too
-#if VERSION == VERSION_PAL && !defined(DEBUG)
+// The later SDK (the demo's and PAL's) has paired-single versions of these too
+#if VERSION >= VERSION_DEMO && !defined(DEBUG)
 #define MTXRotTrig PSMTXRotTrig
 #define MTXTrans PSMTXTrans
 #define MTXScale PSMTXScale

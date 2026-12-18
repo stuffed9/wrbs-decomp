@@ -65,7 +65,7 @@ void C_MTXMultVecArray(Mtx m, Vec *srcBase, Vec *dstBase, u32 count) {
     }
 }
 
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
 // The later SDK's, from ac-decomp's mtxvec.c
 asm void PSMTXMultVecArray(register Mtx m, register Vec *srcBase, register Vec *dstBase, register u32 count) {
     psq_l      f13, 0x0(m), 0, qr0
@@ -154,7 +154,7 @@ loop:
 }
 #endif
 
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
 asm void PSMTXMultVecSR(register Mtx44 m, register Vec *src, register Vec *dst) {
     psq_l   f0, 0x0(m), 0, qr0
     psq_l   f6, Vec.x(src), 0, qr0

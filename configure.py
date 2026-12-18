@@ -297,14 +297,17 @@ def GameLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
 # (mtx and two card files use -char signed: pass it in extra_cflags).
 # -ir src/dolphin is for the SDK's private headers ("__os.h", "os/__os.h"), like the SDK's -ir src.
 # PAL's card, mtx and pad libraries were built with GC/1.2.5n, as pikmin's builds of the Nov 2001 SDK
-# (its G98E01 demo) are.
-PAL_125N_LIBS = ("card", "mtx", "pad")
+# (its G98E01 demo) are. The demo's mtx library (Sep 2001 SDK) is too, its card library isn't.
+SDK_125N_LIBS = {
+    "WR0925KUS": ("mtx",),
+    "GWRP01": ("card", "mtx", "pad"),
+}
 
 
 def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
         "lib": lib_name,
-        "mw_version": "GC/1.2.5n" if config.version == "GWRP01" and lib_name in PAL_125N_LIBS else "GC/1.2.5",
+        "mw_version": "GC/1.2.5n" if lib_name in SDK_125N_LIBS.get(config.version, ()) else "GC/1.2.5",
         "cflags": [
             *cflags_base,
             "-fp_contract off",
@@ -624,10 +627,10 @@ config.libs = [
     DolphinLib(
         "mtx",
         [
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/mtx/mtx.c", extra_cflags=["-char signed"]),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/mtx/mtx44.c", extra_cflags=["-char signed"]),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/mtx/vec.c", extra_cflags=["-char signed"]),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/mtx/mtxvec.c", extra_cflags=["-char signed"]),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/mtx/mtx.c", extra_cflags=["-char signed"]),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/mtx/mtx44.c", extra_cflags=["-char signed"]),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/mtx/vec.c", extra_cflags=["-char signed"]),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/mtx/mtxvec.c", extra_cflags=["-char signed"]),
         ],
     ),
     DolphinLib(

@@ -314,7 +314,7 @@ asm u32 PSMTXInverse(register Mtx src, register Mtx inv) {
     li r3, 0
     blr
 skip_return:
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
     fres f0, f7
 #else
     ps_res f0, f7
@@ -466,7 +466,7 @@ void MTXRotRad(Mtx m, char axis, f32 rad) {
     MTXRotTrig(m, axis, sinA, cosA);
 }
 
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
 // The later SDK's paired-single versions, from melee's mtx.c: mtx.h maps MTXRotTrig, MTXTrans
 // and MTXScale to them, and the C versions become C_MTXRotTrig, C_MTXTrans and C_MTXScale.
 void PSMTXRotTrig(register Mtx m, register char axis, register f32 sinA, register f32 cosA) {
@@ -624,7 +624,7 @@ void MTXRotAxisRad(Mtx m, Vec *axis, f32 rad) {
     m[2][3] = 0;
 }
 
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
 void PSMTXTrans(register Mtx m, register f32 xT, register f32 yT, register f32 zT) {
     register f32 c0 = 0.0F;
     register f32 c1 = 1.0F;
@@ -682,7 +682,7 @@ void MTXTransApply(Mtx src, Mtx dst, f32 xT, f32 yT, f32 zT) {
     dst[2][3] = (src[2][3] + zT);
 }
 
-#if VERSION == VERSION_PAL
+#if VERSION >= VERSION_DEMO
 asm void PSMTXScale(register Mtx m, register f32 xS, register f32 yS, register f32 zS) {
     nofralloc
     lfs f0, 0.0F
