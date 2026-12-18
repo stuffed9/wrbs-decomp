@@ -88,6 +88,11 @@ A demo split whose function calls show raw `-0x...(r13)` operands may have the s
 The demo's mtx library is PAL's: the same code instruction for instruction, the same order (`mtx.c`, `mtxvec.c`, `mtx44.c`, `vec.c`) and the same `.sdata2`, so its splits took PAL's boundaries and its paired-single functions PAL's names (`PSMTXRotTrig`, `PSMTXTrans`, `PSMTXScale`, `PSMTXMultVecSR`, `PSVECMag`).
 It was built with GC/1.2.5n like PAL's (its epilogues put `mtlr` after `addi r1`), while the demo's card library, which links with GC/1.2.5, wasn't.
 
+The SI library's `SIBios.c` has three revisions, one for JP and US, one for the demo and one for PAL, all built with GC/1.2.5.
+PAL's is the Nov 2001 revision in pikmin's source (`OS_BUILD_VERSION >= 20011112`): type probing, polling handlers, buffered input, and `SIGetStatus(chan)`.
+The demo's is a Sep 2001 revision that no reference decomp has: the same design, with `SIGetStatus(void)` checking all four channels, a `SIGetResponseRaw` that returns nothing, no `InputBufferVcount`, and an interrupt handler that waits up to 65 microseconds for the polled channels' input and stores how long it waited in a global (`RDSTWaitTime`).
+In the demo and PAL, `__PADFixBits` is defined in `SIBios.c`, and the demo's `.sbss` split of OSResetSW ended 0x18 bytes late, over SIBios's statics.
+
 Linked from its split objects alone, each version gives its original DOL byte for byte.
 
 The port runs once.

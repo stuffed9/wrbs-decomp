@@ -2,6 +2,7 @@
 #define _DOLPHIN_OSSERIAL_H
 
 #include <dolphin/hw_regs.h>
+#include <version.h>
 
 #define CHAN_NONE -1
 
@@ -66,7 +67,11 @@ void SITransferCommands();
 unsigned long SISetXY(unsigned long x, unsigned long y);
 unsigned long SIEnablePolling(unsigned long poll);
 unsigned long SIDisablePolling(unsigned long poll);
+#if VERSION >= VERSION_DEMO
+int SIGetResponse(long chan, void * data);
+#else
 void SIGetResponse(long chan, void * data);
+#endif
 int SITransfer(long chan, void * output, unsigned long outputBytes, void * input, unsigned long inputBytes, 
                 void (* callback)(long, unsigned long, struct OSContext *), long long time);
 

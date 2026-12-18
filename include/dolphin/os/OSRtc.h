@@ -53,6 +53,8 @@ void OSSetLanguage(unsigned char language);
 // Not in the 2001-05 SDK headers
 u32 OSGetProgressiveMode(void);
 void OSSetProgressiveMode(u32 mode);
+u16 OSGetWirelessID(s32 channel);
+void OSSetWirelessID(s32 channel, u16 id);
 
 #ifdef __cplusplus
 }

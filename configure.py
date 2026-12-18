@@ -653,7 +653,7 @@ config.libs = [
     DolphinLib(
         "si",
         [
-            Object(MatchingFor("GWRE01", "GWRJ01"), "dolphin/si/SIBios.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/si/SIBios.c"),
         ],
     ),
     DolphinLib(
