@@ -110,7 +110,7 @@ The EXI and card libraries follow pikmin's source too.
 The demo's `EXIBios.c` is the US one; PAL's is pikmin's Nov 2001 revision (`OS_BUILD_VERSION >= 20011112`), where `EXIProbe` and `EXIAttach` wrap the static `__EXIProbe` and `__EXIAttach` and cache the device ID, built with GC/1.2.5.
 The demo's `CARDBios.c` and `CARDMount.c` have pikmin's Oct 2001 blocks (`>= 20011002`: interrupts disabled in `__CARDStart`, `GameChoice` checks in `CARDProbe`, `CARDProbeEx` and `CARDMountAsync`), and PAL's the Nov 2001 blocks as well (the disk ID in each `CARDControl`, the card ID check in `DoMount` and the vendor ID).
 PAL's vendor ID, `__CARDVendorID`, is the only content of `CARDNet.c`, whose `.sdata` follows Pad's, as in pikmin's demo build; the JP, US and demo SDKs don't have that unit.
-The demo's `dvdfs.c` is PAL's: the same panic line numbers, `DVDOpenDir`'s warning for a missing directory, and built with `-char signed` (`DEMO_CHAR_SIGNED` in `configure.py`).
+The demo's `dvdfs.c` is PAL's: the same panic line numbers, `DVDOpenDir`'s warning for a missing directory, and built with `-char signed` like its `fstload.c` (`DEMO_CHAR_SIGNED` in `configure.py`).
 The demo's `OS.c` is the US one (`$Revision: 45 $`, built Sep 8 2001) with four of PAL's additions in `OSInit`: `__OSStartTime`, `OSInitAlarm`, the `HID2` write-pipe bit cleared and `__OSInitMemoryProtection`, and `ClearArena` at the end; it lacks PAL's `BI2DebugFlagHolder` and its debug info handling.
 
 Linked from its split objects alone, each version gives its original DOL byte for byte.

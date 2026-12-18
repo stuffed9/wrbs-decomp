@@ -323,7 +323,7 @@ def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
 # PAL's later SDK (Nov 2001) built a few files with -char signed, as pikmin's builds of the
 # Oct to Dec 2001 SDKs do (OSUartExi.c, dvdfs.c, fstload.c).
 PAL_CHAR_SIGNED = ["-char signed"] if config.version == "GWRP01" else []
-# The demo's SDK (Sep 2001) already built dvdfs.c that way.
+# The demo's SDK (Sep 2001) already built dvdfs.c and fstload.c that way.
 DEMO_CHAR_SIGNED = ["-char signed"] if config.version in ("WR0925KUS", "GWRP01") else []
 
 
@@ -643,7 +643,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/dvd/dvd.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/dvd/dvdqueue.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/dvd/dvderror.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01", "GWRP01"), "dolphin/dvd/fstload.c", extra_cflags=PAL_CHAR_SIGNED),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "dolphin/dvd/fstload.c", extra_cflags=DEMO_CHAR_SIGNED),
         ],
     ),
     DolphinLib(
