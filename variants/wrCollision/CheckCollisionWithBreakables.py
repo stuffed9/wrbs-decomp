@@ -79,7 +79,258 @@ VARIANTS = {'def2': [('    BreakableDefinition* def;\n', ''),
                '                dz = probe->pos.z - breakable->position.z;\n'
                '                if (dx * dx + dz * dz >')],
  'k3 if front': [('                    front = dist > 0.0f ? 1 : 0;\n                    if (front) {',
-                  '                    if (dist > 0.0f) {')]}
+                  '                    if (dist > 0.0f) {')],
+ 'absf only': [('void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {',
+                'static inline f32 AbsF(f32 x) {\n'
+                '    if (x >= 0.0f) {\n'
+                '        return x;\n'
+                '    }\n'
+                '    return -x;\n'
+                '}\n'
+                '\n'
+                'void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {'),
+               ('if (ABS(breakable->position.y - probe->pos.y) >', 'if (AbsF(breakable->position.y - probe->pos.y) >'),
+               ('if (ABS(dist) > half)', 'if (AbsF(dist) > half)'),
+               ('if (ABS(dx * breakable->quat.z + dz * breakable->quat.w) >',
+                'if (AbsF(dx * breakable->quat.z + dz * breakable->quat.w) >'),
+               ('if (ABS(breakable->position.y - p->pos.y) >', 'if (AbsF(breakable->position.y - p->pos.y) >'),
+               ('    f32 dx;\n    f32 dy;\n    f32 dz;\n', ''),
+               ('    f32 x;\n', '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 x;\n')],
+ 'def = NULL init': [('void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {',
+                      'static inline f32 AbsF(f32 x) {\n'
+                      '    if (x >= 0.0f) {\n'
+                      '        return x;\n'
+                      '    }\n'
+                      '    return -x;\n'
+                      '}\n'
+                      '\n'
+                      'void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {'),
+                     ('if (ABS(breakable->position.y - probe->pos.y) >',
+                      'if (AbsF(breakable->position.y - probe->pos.y) >'),
+                     ('if (ABS(dist) > half)', 'if (AbsF(dist) > half)'),
+                     ('if (ABS(dx * breakable->quat.z + dz * breakable->quat.w) >',
+                      'if (AbsF(dx * breakable->quat.z + dz * breakable->quat.w) >'),
+                     ('if (ABS(breakable->position.y - p->pos.y) >', 'if (AbsF(breakable->position.y - p->pos.y) >'),
+                     ('    f32 dx;\n    f32 dy;\n    f32 dz;\n', ''),
+                     ('    f32 x;\n', '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 x;\n'),
+                     ('    BreakableDefinition* def;\n', '    BreakableDefinition* def = NULL;\n')],
+ 'def = table before loop': [('void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {',
+                              'static inline f32 AbsF(f32 x) {\n'
+                              '    if (x >= 0.0f) {\n'
+                              '        return x;\n'
+                              '    }\n'
+                              '    return -x;\n'
+                              '}\n'
+                              '\n'
+                              'void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {'),
+                             ('if (ABS(breakable->position.y - probe->pos.y) >',
+                              'if (AbsF(breakable->position.y - probe->pos.y) >'),
+                             ('if (ABS(dist) > half)', 'if (AbsF(dist) > half)'),
+                             ('if (ABS(dx * breakable->quat.z + dz * breakable->quat.w) >',
+                              'if (AbsF(dx * breakable->quat.z + dz * breakable->quat.w) >'),
+                             ('if (ABS(breakable->position.y - p->pos.y) >',
+                              'if (AbsF(breakable->position.y - p->pos.y) >'),
+                             ('    f32 dx;\n    f32 dy;\n    f32 dz;\n', ''),
+                             ('    f32 x;\n', '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 x;\n'),
+                             ('    right = probe->rightBottomPoint;\n',
+                              '    right = probe->rightBottomPoint;\n    def = BreakableDefinitions;\n')],
+ 'def = table, += type': [('void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {',
+                           'static inline f32 AbsF(f32 x) {\n'
+                           '    if (x >= 0.0f) {\n'
+                           '        return x;\n'
+                           '    }\n'
+                           '    return -x;\n'
+                           '}\n'
+                           '\n'
+                           'void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {'),
+                          ('if (ABS(breakable->position.y - probe->pos.y) >',
+                           'if (AbsF(breakable->position.y - probe->pos.y) >'),
+                          ('if (ABS(dist) > half)', 'if (AbsF(dist) > half)'),
+                          ('if (ABS(dx * breakable->quat.z + dz * breakable->quat.w) >',
+                           'if (AbsF(dx * breakable->quat.z + dz * breakable->quat.w) >'),
+                          ('if (ABS(breakable->position.y - p->pos.y) >',
+                           'if (AbsF(breakable->position.y - p->pos.y) >'),
+                          ('    f32 dx;\n    f32 dy;\n    f32 dz;\n', ''),
+                          ('    f32 x;\n', '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 x;\n'),
+                          ('        def = &BreakableDefinitions[type];\n',
+                           '        def = BreakableDefinitions;\n        def += type;\n')],
+ 'def = table, = &def[type]': [('void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {',
+                                'static inline f32 AbsF(f32 x) {\n'
+                                '    if (x >= 0.0f) {\n'
+                                '        return x;\n'
+                                '    }\n'
+                                '    return -x;\n'
+                                '}\n'
+                                '\n'
+                                'void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {'),
+                               ('if (ABS(breakable->position.y - probe->pos.y) >',
+                                'if (AbsF(breakable->position.y - probe->pos.y) >'),
+                               ('if (ABS(dist) > half)', 'if (AbsF(dist) > half)'),
+                               ('if (ABS(dx * breakable->quat.z + dz * breakable->quat.w) >',
+                                'if (AbsF(dx * breakable->quat.z + dz * breakable->quat.w) >'),
+                               ('if (ABS(breakable->position.y - p->pos.y) >',
+                                'if (AbsF(breakable->position.y - p->pos.y) >'),
+                               ('    f32 dx;\n    f32 dy;\n    f32 dz;\n', ''),
+                               ('    f32 x;\n', '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 x;\n'),
+                               ('        def = &BreakableDefinitions[type];\n',
+                                '        def = BreakableDefinitions;\n        def = &def[type];\n')],
+ 'chained before loop': [('void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {',
+                          'static inline f32 AbsF(f32 x) {\n'
+                          '    if (x >= 0.0f) {\n'
+                          '        return x;\n'
+                          '    }\n'
+                          '    return -x;\n'
+                          '}\n'
+                          '\n'
+                          'void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {'),
+                         ('if (ABS(breakable->position.y - probe->pos.y) >',
+                          'if (AbsF(breakable->position.y - probe->pos.y) >'),
+                         ('if (ABS(dist) > half)', 'if (AbsF(dist) > half)'),
+                         ('if (ABS(dx * breakable->quat.z + dz * breakable->quat.w) >',
+                          'if (AbsF(dx * breakable->quat.z + dz * breakable->quat.w) >'),
+                         ('if (ABS(breakable->position.y - p->pos.y) >',
+                          'if (AbsF(breakable->position.y - p->pos.y) >'),
+                         ('    f32 dx;\n    f32 dy;\n    f32 dz;\n', ''),
+                         ('    f32 x;\n', '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 x;\n'),
+                         ('    right = probe->rightBottomPoint;\n',
+                          '    right = probe->rightBottomPoint;\n'
+                          '    breakable = BreakableArray;\n'
+                          '    def = BreakableDefinitions;\n')],
+ 'for init def': [('void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {',
+                   'static inline f32 AbsF(f32 x) {\n'
+                   '    if (x >= 0.0f) {\n'
+                   '        return x;\n'
+                   '    }\n'
+                   '    return -x;\n'
+                   '}\n'
+                   '\n'
+                   'void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {'),
+                  ('if (ABS(breakable->position.y - probe->pos.y) >',
+                   'if (AbsF(breakable->position.y - probe->pos.y) >'),
+                  ('if (ABS(dist) > half)', 'if (AbsF(dist) > half)'),
+                  ('if (ABS(dx * breakable->quat.z + dz * breakable->quat.w) >',
+                   'if (AbsF(dx * breakable->quat.z + dz * breakable->quat.w) >'),
+                  ('if (ABS(breakable->position.y - p->pos.y) >', 'if (AbsF(breakable->position.y - p->pos.y) >'),
+                  ('    f32 dx;\n    f32 dy;\n    f32 dz;\n', ''),
+                  ('    f32 x;\n', '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 x;\n'),
+                  ('    for (i = 0; i < NumBreakables; i++) {',
+                   '    for (i = 0, def = BreakableDefinitions; i < NumBreakables; i++) {')],
+ 'def in kind tests': [('void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {',
+                        'static inline f32 AbsF(f32 x) {\n'
+                        '    if (x >= 0.0f) {\n'
+                        '        return x;\n'
+                        '    }\n'
+                        '    return -x;\n'
+                        '}\n'
+                        '\n'
+                        'void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {'),
+                       ('if (ABS(breakable->position.y - probe->pos.y) >',
+                        'if (AbsF(breakable->position.y - probe->pos.y) >'),
+                       ('if (ABS(dist) > half)', 'if (AbsF(dist) > half)'),
+                       ('if (ABS(dx * breakable->quat.z + dz * breakable->quat.w) >',
+                        'if (AbsF(dx * breakable->quat.z + dz * breakable->quat.w) >'),
+                       ('if (ABS(breakable->position.y - p->pos.y) >', 'if (AbsF(breakable->position.y - p->pos.y) >'),
+                       ('    f32 dx;\n    f32 dy;\n    f32 dz;\n', ''),
+                       ('    f32 x;\n', '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 x;\n'),
+                       ('        def = &BreakableDefinitions[type];\n', ''),
+                       ('        if (breakable->field14_0x54 == 2) {',
+                        '        if ((def = &BreakableDefinitions[type], breakable->field14_0x54 == 2)) {')],
+ 'defs local': [('void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {',
+                 'static inline f32 AbsF(f32 x) {\n'
+                 '    if (x >= 0.0f) {\n'
+                 '        return x;\n'
+                 '    }\n'
+                 '    return -x;\n'
+                 '}\n'
+                 '\n'
+                 'void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {'),
+                ('if (ABS(breakable->position.y - probe->pos.y) >', 'if (AbsF(breakable->position.y - probe->pos.y) >'),
+                ('if (ABS(dist) > half)', 'if (AbsF(dist) > half)'),
+                ('if (ABS(dx * breakable->quat.z + dz * breakable->quat.w) >',
+                 'if (AbsF(dx * breakable->quat.z + dz * breakable->quat.w) >'),
+                ('if (ABS(breakable->position.y - p->pos.y) >', 'if (AbsF(breakable->position.y - p->pos.y) >'),
+                ('    f32 dx;\n    f32 dy;\n    f32 dz;\n', ''),
+                ('    f32 x;\n', '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 x;\n'),
+                ('    BreakableDefinition* def;\n', '    BreakableDefinition* def;\n    BreakableDefinition* defs;\n'),
+                ('    right = probe->rightBottomPoint;\n',
+                 '    right = probe->rightBottomPoint;\n    defs = BreakableDefinitions;\n'),
+                ('        def = &BreakableDefinitions[type];\n', '        def = &defs[type];\n')],
+ 'defs local first': [('void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {',
+                       'static inline f32 AbsF(f32 x) {\n'
+                       '    if (x >= 0.0f) {\n'
+                       '        return x;\n'
+                       '    }\n'
+                       '    return -x;\n'
+                       '}\n'
+                       '\n'
+                       'void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {'),
+                      ('if (ABS(breakable->position.y - probe->pos.y) >',
+                       'if (AbsF(breakable->position.y - probe->pos.y) >'),
+                      ('if (ABS(dist) > half)', 'if (AbsF(dist) > half)'),
+                      ('if (ABS(dx * breakable->quat.z + dz * breakable->quat.w) >',
+                       'if (AbsF(dx * breakable->quat.z + dz * breakable->quat.w) >'),
+                      ('if (ABS(breakable->position.y - p->pos.y) >', 'if (AbsF(breakable->position.y - p->pos.y) >'),
+                      ('    f32 dx;\n    f32 dy;\n    f32 dz;\n', ''),
+                      ('    f32 x;\n', '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 x;\n'),
+                      ('    Breakable* breakable;\n', '    BreakableDefinition* defs;\n    Breakable* breakable;\n'),
+                      ('    right = probe->rightBottomPoint;\n',
+                       '    right = probe->rightBottomPoint;\n    defs = BreakableDefinitions;\n'),
+                      ('        def = &BreakableDefinitions[type];\n', '        def = &defs[type];\n')],
+ 'defs init': [('void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {',
+                'static inline f32 AbsF(f32 x) {\n'
+                '    if (x >= 0.0f) {\n'
+                '        return x;\n'
+                '    }\n'
+                '    return -x;\n'
+                '}\n'
+                '\n'
+                'void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {'),
+               ('if (ABS(breakable->position.y - probe->pos.y) >', 'if (AbsF(breakable->position.y - probe->pos.y) >'),
+               ('if (ABS(dist) > half)', 'if (AbsF(dist) > half)'),
+               ('if (ABS(dx * breakable->quat.z + dz * breakable->quat.w) >',
+                'if (AbsF(dx * breakable->quat.z + dz * breakable->quat.w) >'),
+               ('if (ABS(breakable->position.y - p->pos.y) >', 'if (AbsF(breakable->position.y - p->pos.y) >'),
+               ('    f32 dx;\n    f32 dy;\n    f32 dz;\n', ''),
+               ('    f32 x;\n', '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 x;\n'),
+               ('    Breakable* breakable;\n',
+                '    BreakableDefinition* defs = BreakableDefinitions;\n    Breakable* breakable;\n'),
+               ('        def = &BreakableDefinitions[type];\n', '        def = &defs[type];\n')],
+ 'absf': [('void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {',
+           'static inline f32 AbsF(f32 x) {\n'
+           '    if (x >= 0.0f) {\n'
+           '        return x;\n'
+           '    }\n'
+           '    return -x;\n'
+           '}\n'
+           '\n'
+           'void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {'),
+          ('if (ABS(breakable->position.y - probe->pos.y) >', 'if (AbsF(breakable->position.y - probe->pos.y) >'),
+          ('if (ABS(dist) > half)', 'if (AbsF(dist) > half)'),
+          ('if (ABS(dx * breakable->quat.z + dz * breakable->quat.w) >',
+           'if (AbsF(dx * breakable->quat.z + dz * breakable->quat.w) >'),
+          ('if (ABS(breakable->position.y - p->pos.y) >', 'if (AbsF(breakable->position.y - p->pos.y) >'),
+          ('if (ABS(y - breakable->position.y) > def->unk4)', 'if (AbsF(y - breakable->position.y) > def->unk4)'),
+          ('    f32 dx;\n    f32 dy;\n    f32 dz;\n', ''),
+          ('    f32 x;\n', '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 x;\n')],
+ 'absf def2': [('void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {',
+                'static inline f32 AbsF(f32 x) {\n'
+                '    if (x >= 0.0f) {\n'
+                '        return x;\n'
+                '    }\n'
+                '    return -x;\n'
+                '}\n'
+                '\n'
+                'void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {'),
+               ('if (ABS(breakable->position.y - probe->pos.y) >', 'if (AbsF(breakable->position.y - probe->pos.y) >'),
+               ('if (ABS(dist) > half)', 'if (AbsF(dist) > half)'),
+               ('if (ABS(dx * breakable->quat.z + dz * breakable->quat.w) >',
+                'if (AbsF(dx * breakable->quat.z + dz * breakable->quat.w) >'),
+               ('if (ABS(breakable->position.y - p->pos.y) >', 'if (AbsF(breakable->position.y - p->pos.y) >'),
+               ('if (ABS(y - breakable->position.y) > def->unk4)', 'if (AbsF(y - breakable->position.y) > def->unk4)'),
+               ('    f32 dx;\n    f32 dy;\n    f32 dz;\n', ''),
+               ('    f32 x;\n', '    f32 dx;\n    f32 dy;\n    f32 dz;\n    f32 x;\n'),
+               ('    BreakableDefinition* def;\n', ''),
+               ('    Breakable* breakable;\n', '    Breakable* breakable;\n    BreakableDefinition* def;\n')]}
 
 TRIED = {'def2': "2026-12-19: 71/0 against the source's 0/0",
  'dxfirst': "2026-12-19: 0/0 against the source's 0/0",
@@ -96,4 +347,17 @@ TRIED = {'def2': "2026-12-19: 71/0 against the source's 0/0",
  'k2 inv->rr': "2026-12-19: 0/0 against the source's 0/0",
  'k2 pen->rr': "2026-12-19: 0/0 against the source's 0/0",
  'cpu dxdz': "2026-12-19: 113/2 against the source's 0/0",
- 'k3 if front': "2026-12-19: 55/55 against the source's 0/0"}
+ 'k3 if front': "2026-12-19: 55/55 against the source's 0/0",
+ 'absf only': "2026-12-19: 0/0 against the source's 0/0",
+ 'def = NULL init': "2026-12-19: 0/0 against the source's 0/0",
+ 'def = table before loop': "2026-12-19: 0/0 against the source's 0/0",
+ 'def = table, += type': "2026-12-19: 0/0 against the source's 0/0",
+ 'def = table, = &def[type]': "2026-12-19: 0/0 against the source's 0/0",
+ 'chained before loop': "2026-12-19: 0/0 against the source's 0/0",
+ 'for init def': "2026-12-19: 0/0 against the source's 0/0",
+ 'def in kind tests': "2026-12-19: 0/0 against the source's 0/0",
+ 'defs local': "2026-12-19: 0/0 against the source's 0/0",
+ 'defs local first': "2026-12-19: 0/0 against the source's 0/0",
+ 'defs init': "2026-12-19: 0/0 against the source's 0/0",
+ 'absf': "2026-12-19: 0/0 against the source's 0/0",
+ 'absf def2': "2026-12-19: 71/0 against the source's 0/0"}

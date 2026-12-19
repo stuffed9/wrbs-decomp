@@ -1121,33 +1121,46 @@ static void BreakBreakable(JetSki* jetSki, Breakable* breakable, HullPoint* p) {
     }
 }
 
-// The breakables (kind 12). Kind 2 is a sphere, 3 a thin wall (crossed segments for the CPU racers), 4 a cylinder.
+// fabricated: a value inline with two returns, not the ABS macro. Each call's parameter is one more copy merged
+// beside x, y and z in CheckCollisionWithBreakables, which JP's registers need, and two returns leave nothing in
+// the frame (wrRaceLogic.c's AbsF, one return of a ternary, leaves two words per call).
+static inline f32 AbsF(f32 x) {
+    if (x >= 0.0f) {
+        return x;
+    }
+    return -x;
+}
+
+// The breakables (kind 12). Kind 2 is a sphere, 3 a thin wall (crossed segments for the CPU racers), 4 a cylinder,
+// which JP doesn't have.
 // The jet ski breaks them when it is fast enough or in turbo, otherwise they are solid.
-// TODO: JP (without the kind 4 case) differs only in its registers (104 lines against JP's copy).
-// GPRs: def declared right after breakable gives all of JP's (65 left) but breaks the US build's (0 to 71), so
-// the two builds' sources declare def in different places.
-// FPRs: x, y and z are coloured first in JP (f31-f29) because they are left for a third simplify scan, as in the US
-// build, where the kind 4 case's dx, dz and dist webs and two more merged copies live beside them; without
-// that case they need 5 more neighbours each (2 with dx, dy and dz declared before x, which the US build
-// keeps matching), and no declaration order, reuse of the float locals in kind 3 or dead print gives them.
+// TODO: def's declaration is a guess in both builds: JP's registers need it numbered above apex, left and right, and
+// the US build's below them, and nothing else tried changes that order (def as an expression, a second
+// assignment, a block local), so it is declared in two places. dx, dy and dz are declared before x for JP's
+// registers too.
 void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     Breakable* breakable;
+#if VERSION == VERSION_JPN
+    BreakableDefinition* def;
+#endif
+    f32 dx;
+    f32 dy;
+    f32 dz;
     f32 x;
     f32 y;
     f32 z;
     HullPoint* apex;
     HullPoint* left;
     HullPoint* right;
+#if VERSION >= VERSION_USA
     BreakableDefinition* def;
+#endif
     s16 i;
     s16 speed;
     HullPoint* p;
     HullPoint* q;
     s16 type;
     s16 k;
-    f32 dx;
-    f32 dy;
-    f32 dz;
     f32 dist;
     f32 rr;
     f32 inv;
@@ -1238,7 +1251,7 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                 if (ex * ex + ez * ez > breakable->sphereRadius * breakable->sphereRadius) {
                     continue;
                 }
-                if (ABS(breakable->position.y - probe->pos.y) > breakable->float_0x44) {
+                if (AbsF(breakable->position.y - probe->pos.y) > breakable->float_0x44) {
                     continue;
                 }
                 prevPos.x = probe->prevPos.x;
@@ -1274,7 +1287,7 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                     dx = p->pos.x - breakable->position.x;
                     dz = p->pos.z - breakable->position.z;
                     dist = dx * breakable->quat.x + dz * breakable->quat.y;
-                    if (ABS(dist) > half) {
+                    if (AbsF(dist) > half) {
                         continue;
                     }
                     front = dist > 0.0f ? 1 : 0;
@@ -1294,10 +1307,10 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                     if (along < 0.0f || along > half) {
                         continue;
                     }
-                    if (ABS(dx * breakable->quat.z + dz * breakable->quat.w) > breakable->sphereRadius) {
+                    if (AbsF(dx * breakable->quat.z + dz * breakable->quat.w) > breakable->sphereRadius) {
                         continue;
                     }
-                    if (ABS(breakable->position.y - p->pos.y) > breakable->float_0x44) {
+                    if (AbsF(breakable->position.y - p->pos.y) > breakable->float_0x44) {
                         continue;
                     }
                     if ((impact = -p->vel.x * ex - p->vel.z * ez) < 0.0f) {
@@ -1340,7 +1353,7 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
             if (dist > rr) {
                 continue;
             }
-            if (ABS(y - breakable->position.y) > def->unk4) {
+            if (AbsF(y - breakable->position.y) > def->unk4) {
                 continue;
             }
             dist = sqrtf(dist);

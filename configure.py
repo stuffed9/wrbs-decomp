@@ -551,7 +551,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrRace.c"),
             Object(MatchingFor("GWRJ01", "GWRE01", "WR0925KUS", "GWRP01"), "wrCourse.c"),
             Object(MatchingFor("GWRJ01", "GWRE01", "WR0925KUS", "GWRP01"), "wrCourseCull.c"),
-            Object(MatchingFor("GWRE01", "WR0925KUS", "GWRP01"), "wrCollision.c"),
+            Object(MatchingFor("GWRJ01", "GWRE01", "WR0925KUS", "GWRP01"), "wrCollision.c"),
             Object(MatchingFor("GWRJ01", "GWRE01", "WR0925KUS", "GWRP01"), "image.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrGuiDrawText.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wave.c"),
