@@ -1123,9 +1123,13 @@ static void BreakBreakable(JetSki* jetSki, Breakable* breakable, HullPoint* p) {
 
 // The breakables (kind 12). Kind 2 is a sphere, 3 a thin wall (crossed segments for the CPU racers), 4 a cylinder.
 // The jet ski breaks them when it is fast enough or in turbo, otherwise they are solid.
-// TODO: JP (without the kind 4 case) differs only in its registers: x, y and z get f31-f29 there, which
-// mwcc_explain.py says needs them numbered after the hoisted constants; no declaration order does it.
-// Declaring def right after breakable gives JP's GPRs (apex, left, right below def) but breaks the US build's.
+// TODO: JP (without the kind 4 case) differs only in its registers (104 lines against JP's copy).
+// GPRs: def declared right after breakable gives all of JP's (65 left) but breaks the US build's (0 to 71), so
+// the two builds' sources declare def in different places.
+// FPRs: x, y and z are coloured first in JP (f31-f29) because they are left for a third simplify scan, as in the US
+// build, where the kind 4 case's dx, dz and dist webs and two more merged copies live beside them; without
+// that case they need 5 more neighbours each (2 with dx, dy and dz declared before x, which the US build
+// keeps matching), and no declaration order, reuse of the float locals in kind 3 or dead print gives them.
 void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     Breakable* breakable;
     f32 x;
