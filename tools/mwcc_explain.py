@@ -318,7 +318,7 @@ def against_source(unit, fn, src, cflags, path, version):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
-    return out, f"-i {os.path.dirname(src) or '.'} -i src " + cflags
+    return out, f"-i {os.path.dirname(src) or '.'} -i src " + vd.version_cflags(cflags, version, unit)
 
 
 def orig_and_ours(unit, fn, ours_obj, version):

@@ -31,6 +31,19 @@ import sys
 import tempfile
 
 VERSIONS = ("GWRJ01", "GWRP01", "WR0925KUS")
+VERSION_NUMBERS = {"GWRJ01": 0, "GWRE01": 1, "WR0925KUS": 2, "GWRP01": 3}   # configure.py's, include/version.h's
+
+
+def version_cflags(cflags, version, unit=""):
+    """A game unit's cflags from build.ninja, as `version`'s build passes them: its VERSION define and its include
+    directory. Without them, a source's #if VERSION blocks compile as the configured build (US) has them, and a
+    variant inside a PAL-only block scores the same as the source (WaveBGInit, 2026-12-19).
+    A library unit can differ in more (a compiler, -char signed): for those, configure.py --version V."""
+    if unit.startswith(("dolphin/", "TRK", "MetroTRK")):
+        print(f"warning: {unit} may have other flags in {version} (compiler, -char): only VERSION and the "
+              f"include directory are changed; configure.py --version {version} for the exact ones", file=sys.stderr)
+    cflags = re.sub(r"-DVERSION=\d+", f"-DVERSION={VERSION_NUMBERS[version]}", cflags)
+    return re.sub(r"build/\w+/include", f"build/{version}/include", cflags)
 OBJDUMP = os.path.join("build", "binutils", "powerpc-eabi-objdump.exe")
 # D-form opcodes whose low 16 bits are an immediate (addi, addis, loads, stores, cmpi...).
 DFORM = set(range(7, 16)) | set(range(24, 30)) | set(range(32, 56))
@@ -239,7 +252,7 @@ def against(a):
     unit, fn, path = a.against
     addr, words = copy_of(fn, a.version)
     target = word_lines(words)
-    compiler = tv.Compiler(unit, reader=lambda obj, f: elf_function(obj, f) or [])
+    compiler = tv.Compiler(unit, reader=lambda obj, f: elf_function(obj, f) or [], version=a.version)
     with open(os.path.join("src", unit + compiler.ext), encoding="utf-8") as f:
         unit_text = f.read()
     with open(path, encoding="utf-8") as f:

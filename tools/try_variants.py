@@ -49,8 +49,10 @@ Options:
                      once it holds over 100, which this measures. Printed as `gen`, with `kept`, how many of
                      them the final code keeps; --sort gen ranks by gen first
   --version V        score against the function's copy in another build (GWRJ01, GWRP01 or WR0925KUS, as version_diff.py
-                     finds it) instead of the original asm: write that build's function in a file of its own
-                     (variants/<unit>/<function>.<version>.c) and pass it with --src; a --src file without an
+                     finds it) instead of the original asm, compiling with V's VERSION define and include directory,
+                     so that src/<unit>.c's #if VERSION blocks are V's (needs build.ninja configured for GWRE01).
+                     A function that the source doesn't yet write for V can go in a file of its own
+                     (variants/<unit>/<function>.<version>.c), passed with --src; a --src file without an
                      #include is the function alone, put in place of the one in src/<unit>.c. The lines compared
                      are version_diff.py's: offsets, branch targets and the frame size are masked, so `masked` is
                      the wrong lines with registers and `left` without; --region-lines is not available
@@ -119,8 +121,9 @@ def retry(f, tries=6):
 class Compiler:
     """Compiles a unit's text with the unit's flags from build.ninja, each thread in a temp dir of its own."""
 
-    def __init__(self, unit, mw_version=None, reader=None):
+    def __init__(self, unit, mw_version=None, reader=None, version=None):
         # reader(obj, fn) -> lines of fn in the object ([] if it isn't there), instead of dtk's disassembly
+        # version: compile with that build's VERSION define and include directory (version_diff.version_cflags)
         self.reader = reader
         text = open(os.path.join(ROOT, "build.ninja"), encoding="utf-8").read().replace("$\n", "")
         target = os.path.join(BUILD, "src", unit.replace("/", os.sep) + ".o")
@@ -137,7 +140,11 @@ class Compiler:
             sys.exit("%s is a precompiled header rule" % unit)
         # The copy compiles elsewhere, so the unit's own directory goes first, where -cwd source would look.
         flags = ["-i", os.path.dirname(os.path.join(ROOT, "src", unit)), "-i", os.path.join(ROOT, "src")]
-        it = iter(shlex.split(" ".join(props["cflags"].split())))
+        cflags = " ".join(props["cflags"].split())
+        if version:
+            import version_diff as vd
+            cflags = vd.version_cflags(cflags, version, unit)
+        it = iter(shlex.split(cflags))
         for a in it:
             flags += [a, os.path.join(ROOT, next(it))] if a in ("-i", "-ir", "-I") else [a]
         exe = [os.path.join(ROOT, "build", "compilers", mw_version or props["mw_version"], "mwcceppc.exe")]
@@ -1069,7 +1076,7 @@ class Runner:
         self.args = args
         if args.version:
             import version_diff as vd
-            self.compiler = Compiler(args.unit, args.mw_version, reader=vd.object_lines)
+            self.compiler = Compiler(args.unit, args.mw_version, reader=vd.object_lines, version=args.version)
             self.target_addr, words = vd.copy_of(args.function, args.version)
             self.scorer = Scorer(args.unit, args.function, vd.word_lines(words))
         else:

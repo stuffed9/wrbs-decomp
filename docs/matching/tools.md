@@ -111,7 +111,9 @@ It compiles each variant with the unit's flags from `build.ninja` in a temp dir 
   It is for a block that the original cuts at another statement (see "Blocks" in [scheduling.md](scheduling.md)): a block is cut at a statement once it holds over 100 generated instructions.
   Seen here: BuildHandstandPose's spellings of its first elbow block, ranked by `gen` to the `ey` line, found the nested stores that bring it from 106 to 100.
 - **`--keep`** writes the best variant into the source file.
-- **`--version GWRJ01`** (or `GWRP01`) scores against the function's copy in that build instead of the original asm, as `version_diff.py --against` does: pass that build's function with `--src` (a file without an `#include` is the function alone, put in place of the one in `src/<unit>.c`).
+- **`--version GWRJ01`** (or `GWRP01`) scores against the function's copy in that build instead of the original asm, as `version_diff.py --against` does.
+It compiles with that build's `VERSION` define and include directory, so the source's `#if VERSION` blocks are that build's, with `build.ninja` configured for GWRE01; `mwcc_explain.py`, `mwcc_whatif.py` and `mwcc_sched.py` `--against-version` and `version_diff.py --against` do too (before 2026-12-19 they compiled the US blocks, so a variant inside a PAL-only block scored the same as the source).
+A function that the source doesn't write for that build yet can go in a file with `--src` (a file without an `#include` is the function alone, put in place of the one in `src/<unit>.c`).
   The lines are `version_diff.py`'s, with offsets, branch targets and the frame size masked, so `masked` counts the registers and `left` doesn't.
 - **`--mw-version GC/1.2.5n`** compiles with another compiler from `build/compilers`, to check whether a spelling that doesn't match would with a nearby version.
   Seen here: the 15 spellings of RaiseCrouchDip's clamp rank the same with GC/1.0, 1.1, 1.2.5 and 1.2.5n; 1.2.5n adds only its 2-line epilogue difference (`mtlr` after the `addi r1`).
