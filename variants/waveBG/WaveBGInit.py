@@ -344,7 +344,250 @@ VARIANTS = {'PAL: enum local wrap, set before prompt': [('    s32 i;\n    PAD_ST
                                      ('descriptorArray[14].textureHeader->wrapS = GX_CLAMP;',
                                       'descriptorArray[14].textureHeader->wrapS = wrap;'),
                                      ('descriptorArray[14].textureHeader->wrapT = GX_CLAMP;',
-                                      'descriptorArray[14].textureHeader->wrapT = wrap;')]}
+                                      'descriptorArray[14].textureHeader->wrapT = wrap;')],
+ 'PAL: inline s16 local, P = prompt = 0': [('void WaveBGInit(void) {\n',
+                                            'static inline void ClearPrompt(void) {\n'
+                                            '    s16 prompt;\n'
+                                            '\n'
+                                            '    ProgressiveScanPrompt = prompt = 0;\n'
+                                            '}\n'
+                                            '\n'
+                                            'void WaveBGInit(void) {\n'),
+                                           ('        ProgressiveScanPrompt = 0;\n'
+                                            '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                                            '        ClearPrompt();\n'
+                                            '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n')],
+ 'PAL: inline s16 param, P = prompt = 0': [('void WaveBGInit(void) {\n',
+                                            'static inline void SetPrompt(s16 prompt) {\n'
+                                            '    ProgressiveScanPrompt = prompt = 0;\n'
+                                            '}\n'
+                                            '\n'
+                                            'void WaveBGInit(void) {\n'),
+                                           ('        ProgressiveScanPrompt = 0;\n'
+                                            '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                                            '        SetPrompt(0);\n'
+                                            '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n')],
+ 'PAL: inline s16 local, return prompt = 0': [('void WaveBGInit(void) {\n',
+                                               'static inline s16 NoPrompt(void) {\n'
+                                               '    s16 prompt;\n'
+                                               '\n'
+                                               '    return prompt = 0;\n'
+                                               '}\n'
+                                               '\n'
+                                               'void WaveBGInit(void) {\n'),
+                                              ('        ProgressiveScanPrompt = 0;\n'
+                                               '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                                               '        ProgressiveScanPrompt = NoPrompt();\n'
+                                               '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n')],
+ 'PAL: inline u8 local, P = prompt = 0': [('void WaveBGInit(void) {\n',
+                                           'static inline void ClearPrompt(void) {\n'
+                                           '    u8 prompt;\n'
+                                           '\n'
+                                           '    ProgressiveScanPrompt = prompt = 0;\n'
+                                           '}\n'
+                                           '\n'
+                                           'void WaveBGInit(void) {\n'),
+                                          ('        ProgressiveScanPrompt = 0;\n'
+                                           '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                                           '        ClearPrompt();\n'
+                                           '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n')],
+ 'PAL: inline s32 local, P = prompt = 0': [('void WaveBGInit(void) {\n',
+                                            'static inline void ClearPrompt(void) {\n'
+                                            '    s32 prompt;\n'
+                                            '\n'
+                                            '    ProgressiveScanPrompt = prompt = 0;\n'
+                                            '}\n'
+                                            '\n'
+                                            'void WaveBGInit(void) {\n'),
+                                           ('        ProgressiveScanPrompt = 0;\n'
+                                            '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                                            '        ClearPrompt();\n'
+                                            '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n')],
+ 'chain T = S = 0': [('        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapS = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapT = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapS = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapT = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapS = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapT = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapS = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapT = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapS = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapT = GX_CLAMP;\n',
+                      '        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapT = '
+                      'WaveBGTexPalette->descriptorArray[10].textureHeader->wrapS = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapT = '
+                      'WaveBGTexPalette->descriptorArray[11].textureHeader->wrapS = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapT = '
+                      'WaveBGTexPalette->descriptorArray[12].textureHeader->wrapS = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapT = '
+                      'WaveBGTexPalette->descriptorArray[13].textureHeader->wrapS = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapT = '
+                      'WaveBGTexPalette->descriptorArray[14].textureHeader->wrapS = GX_CLAMP;\n')],
+ 'chain S = T = 0': [('        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapS = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapT = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapS = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapT = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapS = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapT = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapS = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapT = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapS = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapT = GX_CLAMP;\n',
+                      '        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapS = '
+                      'WaveBGTexPalette->descriptorArray[10].textureHeader->wrapT = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapS = '
+                      'WaveBGTexPalette->descriptorArray[11].textureHeader->wrapT = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapS = '
+                      'WaveBGTexPalette->descriptorArray[12].textureHeader->wrapT = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapS = '
+                      'WaveBGTexPalette->descriptorArray[13].textureHeader->wrapT = GX_CLAMP;\n'
+                      '        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapS = '
+                      'WaveBGTexPalette->descriptorArray[14].textureHeader->wrapT = GX_CLAMP;\n')],
+ 'tex loop': [('        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[0], 0);\n'
+               '        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[1], 1);\n'
+               '        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[2], 2);\n'
+               '        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[3], 3);\n'
+               '        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[4], 4);\n'
+               '        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[5], 5);\n'
+               '        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[6], 6);\n',
+               '        for (i = 0; i < 7; i++) {\n'
+               '            TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[i], i);\n'
+               '        }\n')],
+ 'tex loop + loop i stores': [('        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[0], 0);\n'
+                               '        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[1], 1);\n'
+                               '        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[2], 2);\n'
+                               '        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[3], 3);\n'
+                               '        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[4], 4);\n'
+                               '        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[5], 5);\n'
+                               '        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[6], 6);\n',
+                               '        for (i = 0; i < 7; i++) {\n'
+                               '            TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[i], i);\n'
+                               '        }\n'),
+                              ('        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapS = GX_CLAMP;\n'
+                               '        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapT = GX_CLAMP;\n'
+                               '        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapS = GX_CLAMP;\n'
+                               '        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapT = GX_CLAMP;\n'
+                               '        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapS = GX_CLAMP;\n'
+                               '        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapT = GX_CLAMP;\n'
+                               '        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapS = GX_CLAMP;\n'
+                               '        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapT = GX_CLAMP;\n'
+                               '        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapS = GX_CLAMP;\n'
+                               '        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapT = GX_CLAMP;\n',
+                               '        for (i = 10; i < 15; i++) {\n'
+                               '            WaveBGTexPalette->descriptorArray[i].textureHeader->wrapS = GX_CLAMP;\n'
+                               '            WaveBGTexPalette->descriptorArray[i].textureHeader->wrapT = GX_CLAMP;\n'
+                               '        }\n')],
+ 'P = FALSE': [('        ProgressiveScanPrompt = 0;\n        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                '        ProgressiveScanPrompt = FALSE;\n'
+                '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n')],
+ 'P after load': [('        ProgressiveScanPrompt = 0;\n        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                   '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n'
+                   '        ProgressiveScanPrompt = 0;\n')],
+ 'loop i stores from 0': [('        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapS = GX_CLAMP;\n'
+                           '        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapT = GX_CLAMP;\n'
+                           '        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapS = GX_CLAMP;\n'
+                           '        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapT = GX_CLAMP;\n'
+                           '        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapS = GX_CLAMP;\n'
+                           '        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapT = GX_CLAMP;\n'
+                           '        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapS = GX_CLAMP;\n'
+                           '        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapT = GX_CLAMP;\n'
+                           '        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapS = GX_CLAMP;\n'
+                           '        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapT = GX_CLAMP;\n',
+                           '        for (i = 0; i < 5; i++) {\n'
+                           '            WaveBGTexPalette->descriptorArray[10 + i].textureHeader->wrapS = GX_CLAMP;\n'
+                           '            WaveBGTexPalette->descriptorArray[10 + i].textureHeader->wrapT = GX_CLAMP;\n'
+                           '        }\n')],
+ 'while loop stores': [('        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapS = GX_CLAMP;\n'
+                        '        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapT = GX_CLAMP;\n'
+                        '        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapS = GX_CLAMP;\n'
+                        '        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapT = GX_CLAMP;\n'
+                        '        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapS = GX_CLAMP;\n'
+                        '        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapT = GX_CLAMP;\n'
+                        '        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapS = GX_CLAMP;\n'
+                        '        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapT = GX_CLAMP;\n'
+                        '        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapS = GX_CLAMP;\n'
+                        '        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapT = GX_CLAMP;\n',
+                        '        i = 10;\n'
+                        '        while (i < 15) {\n'
+                        '            WaveBGTexPalette->descriptorArray[i].textureHeader->wrapS = GX_CLAMP;\n'
+                        '            WaveBGTexPalette->descriptorArray[i].textureHeader->wrapT = GX_CLAMP;\n'
+                        '            i++;\n'
+                        '        }\n')],
+ 's16 x loopdepth probe': [('    s32 i;\n    PAD_STACK(8);\n', '    s32 i;\n    s16 x;\n    PAD_STACK(8);\n'),
+                           ('        ProgressiveScanPrompt = 0;\n'
+                            '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                            '        x = 0;\n'
+                            '        ProgressiveScanPrompt = x;\n'
+                            '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n'),
+                           ('        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapS = GX_CLAMP;\n'
+                            '        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapT = GX_CLAMP;\n'
+                            '        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapS = GX_CLAMP;\n'
+                            '        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapT = GX_CLAMP;\n'
+                            '        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapS = GX_CLAMP;\n'
+                            '        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapT = GX_CLAMP;\n'
+                            '        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapS = GX_CLAMP;\n'
+                            '        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapT = GX_CLAMP;\n'
+                            '        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapS = GX_CLAMP;\n'
+                            '        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapT = GX_CLAMP;\n',
+                            '        for (i = 10; i < 15; i++) {\n'
+                            '            WaveBGTexPalette->descriptorArray[i].textureHeader->wrapS = x;\n'
+                            '            WaveBGTexPalette->descriptorArray[i].textureHeader->wrapT = x;\n'
+                            '        }\n')],
+ 'file, then P': [('        ProgressiveScanPrompt = 0;\n        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                   '        file = "LoadScr/intro.tpl";\n'
+                   '        ProgressiveScanPrompt = 0;\n'
+                   '        WaveLoadTPL(&WaveBGTexPalette, file);\n')],
+ 'P, then file': [('        ProgressiveScanPrompt = 0;\n        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                   '        ProgressiveScanPrompt = 0;\n'
+                   '        file = "LoadScr/intro.tpl";\n'
+                   '        WaveLoadTPL(&WaveBGTexPalette, file);\n')],
+ 'filename local, then P': [('    s32 i;\n    PAD_STACK(8);\n', '    s32 i;\n    char* filename;\n    PAD_STACK(8);\n'),
+                            ('        ProgressiveScanPrompt = 0;\n'
+                             '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                             '        filename = "LoadScr/intro.tpl";\n'
+                             '        ProgressiveScanPrompt = 0;\n'
+                             '        WaveLoadTPL(&WaveBGTexPalette, filename);\n')],
+ 'P, then filename local': [('    s32 i;\n    PAD_STACK(8);\n', '    s32 i;\n    char* filename;\n    PAD_STACK(8);\n'),
+                            ('        ProgressiveScanPrompt = 0;\n'
+                             '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                             '        ProgressiveScanPrompt = 0;\n'
+                             '        filename = "LoadScr/intro.tpl";\n'
+                             '        WaveLoadTPL(&WaveBGTexPalette, filename);\n')],
+ 'block filename, then P': [('        ProgressiveScanPrompt = 0;\n'
+                             '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                             '        {\n'
+                             '            char* filename = "LoadScr/intro.tpl";\n'
+                             '\n'
+                             '            ProgressiveScanPrompt = 0;\n'
+                             '            WaveLoadTPL(&WaveBGTexPalette, filename);\n'
+                             '        }\n')],
+ 'block filename, P first': [('        ProgressiveScanPrompt = 0;\n'
+                              '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                              '        ProgressiveScanPrompt = 0;\n'
+                              '        {\n'
+                              '            char* filename = "LoadScr/intro.tpl";\n'
+                              '\n'
+                              '            WaveLoadTPL(&WaveBGTexPalette, filename);\n'
+                              '        }\n')],
+ 'inline returns P = 0': [('void WaveBGInit(void) {\n',
+                           'static inline s16 ClearPrompt(void) {\n'
+                           '    return ProgressiveScanPrompt = 0;\n'
+                           '}\n'
+                           '\n'
+                           'void WaveBGInit(void) {\n'),
+                          ('        ProgressiveScanPrompt = 0;\n'
+                           '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                           '        ClearPrompt();\n        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n')],
+ 'inline s16 param set in body': [('void WaveBGInit(void) {\n',
+                                   'static inline void SetPrompt(s16 prompt) {\n'
+                                   '    ProgressiveScanPrompt = prompt;\n'
+                                   '}\n'
+                                   '\n'
+                                   'void WaveBGInit(void) {\n'),
+                                  ('        ProgressiveScanPrompt = 0;\n'
+                                   '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n',
+                                   '        SetPrompt(FALSE);\n'
+                                   '        WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");\n')]}
 
 TRIED = {'PAL: enum local wrap, set before prompt': "2026-12-19: 13/3 against the source's 0/0; PAL arm, scored on GWRP01 with "
                                             'func_diff: none below 115 except ones that drop the kept zero (structure '
@@ -366,8 +609,9 @@ TRIED = {'PAL: enum local wrap, set before prompt': "2026-12-19: 13/3 against th
                    'except ones that drop the kept zero (structure differs)',
  'PAL: andassign': "2026-12-19: 0/0 against the source's 0/0; PAL arm, scored on GWRP01 with func_diff: none below 115 "
                    'except ones that drop the kept zero (structure differs)',
- 'PAL: loop const': "2026-12-19: 50/50 against the source's 0/0; PAL arm, scored on GWRP01 with func_diff: none below "
-                    '115 except ones that drop the kept zero (structure differs)',
+ 'PAL: loop const': "2026-12-19: 50/50 against the source's 0/0; PAL (try_variants --version GWRP01): 115 or worse "
+                    '(chained wrap stores, loops over the descriptors unroll to the same code, P = FALSE; the TEXGet '
+                    'calls as a loop 31/33, P after the load 15/8)',
  'PAL: loop wrap local': "2026-12-19: 63/53 against the source's 0/0; PAL arm, scored on GWRP01 with func_diff: none "
                          'below 115 except ones that drop the kept zero (structure differs)',
  'PAL: inline returns 0': "2026-12-19: 0/0 against the source's 0/0; PAL arm, scored on GWRP01 with func_diff: none "
@@ -410,4 +654,77 @@ TRIED = {'PAL: enum local wrap, set before prompt': "2026-12-19: 13/3 against th
  'PAL: wrap = P = 0 int': "2026-12-19: 13/3 against the source's 0/0; PAL: 5 masked on GWRP01; a wrap local chained "
                           'with ProgressiveScanPrompt and read by the ten stores; fakematch',
  'PAL: P = wrap = 0 GXTexWrapMode': "2026-12-19: 13/3 against the source's 0/0; PAL: 5 masked on GWRP01; a wrap local "
-                                    'chained with ProgressiveScanPrompt and read by the ten stores; fakematch'}
+                                    'chained with ProgressiveScanPrompt and read by the ten stores; fakematch',
+ 'PAL: inline s16 local, P = prompt = 0': "2026-12-19: 0/0 against the source's 0/0; PAL: s16 variants match GWRP01 (0 "
+                                          "masked, func_diff 0 with symbols masked); u8 and s32 give 115. An inline's "
+                                          's16 local or parameter is an @ object inside the coalesce window, so value '
+                                          "numbering merges the prompt's and the stores' li 0 into its li; the chain "
+                                          'keeps the IR from propagating it. The local means nothing: fakematch; '
+                                          'fakematch',
+ 'PAL: inline s16 param, P = prompt = 0': "2026-12-19: 0/0 against the source's 0/0; PAL: s16 variants match GWRP01 (0 "
+                                          "masked, func_diff 0 with symbols masked); u8 and s32 give 115. An inline's "
+                                          's16 local or parameter is an @ object inside the coalesce window, so value '
+                                          "numbering merges the prompt's and the stores' li 0 into its li; the chain "
+                                          'keeps the IR from propagating it. The local means nothing: fakematch; '
+                                          'fakematch',
+ 'PAL: inline s16 local, return prompt = 0': "2026-12-19: 0/0 against the source's 0/0; PAL: s16 variants match GWRP01 "
+                                             '(0 masked, func_diff 0 with symbols masked); u8 and s32 give 115. An '
+                                             "inline's s16 local or parameter is an @ object inside the coalesce "
+                                             "window, so value numbering merges the prompt's and the stores' li 0 into "
+                                             'its li; the chain keeps the IR from propagating it. The local means '
+                                             'nothing: fakematch; fakematch',
+ 'PAL: inline u8 local, P = prompt = 0': "2026-12-19: 0/0 against the source's 0/0; PAL: s16 variants match GWRP01 (0 "
+                                         "masked, func_diff 0 with symbols masked); u8 and s32 give 115. An inline's "
+                                         's16 local or parameter is an @ object inside the coalesce window, so value '
+                                         "numbering merges the prompt's and the stores' li 0 into its li; the chain "
+                                         'keeps the IR from propagating it. The local means nothing: fakematch; '
+                                         'fakematch',
+ 'PAL: inline s32 local, P = prompt = 0': "2026-12-19: 0/0 against the source's 0/0; PAL: s16 variants match GWRP01 (0 "
+                                          "masked, func_diff 0 with symbols masked); u8 and s32 give 115. An inline's "
+                                          's16 local or parameter is an @ object inside the coalesce window, so value '
+                                          "numbering merges the prompt's and the stores' li 0 into its li; the chain "
+                                          'keeps the IR from propagating it. The local means nothing: fakematch; '
+                                          'fakematch',
+ 'chain T = S = 0': "2026-12-19: 0/0 against the source's 0/0; PAL (try_variants --version GWRP01): 115 or worse "
+                    '(chained wrap stores, loops over the descriptors unroll to the same code, P = FALSE; the TEXGet '
+                    'calls as a loop 31/33, P after the load 15/8)',
+ 'chain S = T = 0': "2026-12-19: 12/12 against the source's 0/0; PAL (try_variants --version GWRP01): 115 or worse "
+                    '(chained wrap stores, loops over the descriptors unroll to the same code, P = FALSE; the TEXGet '
+                    'calls as a loop 31/33, P after the load 15/8)',
+ 'tex loop': "2026-12-19: 47/34 against the source's 0/0; PAL (try_variants --version GWRP01): 115 or worse (chained "
+             'wrap stores, loops over the descriptors unroll to the same code, P = FALSE; the TEXGet calls as a loop '
+             '31/33, P after the load 15/8)',
+ 'tex loop + loop i stores': "2026-12-19: 97/84 against the source's 0/0; PAL (try_variants --version GWRP01): 115 or "
+                             'worse (chained wrap stores, loops over the descriptors unroll to the same code, P = '
+                             'FALSE; the TEXGet calls as a loop 31/33, P after the load 15/8)',
+ 'P = FALSE': "2026-12-19: 0/0 against the source's 0/0; PAL (try_variants --version GWRP01): 115 or worse (chained "
+              'wrap stores, loops over the descriptors unroll to the same code, P = FALSE; the TEXGet calls as a loop '
+              '31/33, P after the load 15/8)',
+ 'P after load': "2026-12-19: 0/0 against the source's 0/0; PAL (try_variants --version GWRP01): 115 or worse (chained "
+                 'wrap stores, loops over the descriptors unroll to the same code, P = FALSE; the TEXGet calls as a '
+                 'loop 31/33, P after the load 15/8)',
+ 'loop i stores from 0': "2026-12-19: 50/50 against the source's 0/0; PAL (try_variants --version GWRP01): 115 or "
+                         'worse (chained wrap stores, loops over the descriptors unroll to the same code, P = FALSE; '
+                         'the TEXGet calls as a loop 31/33, P after the load 15/8)',
+ 'while loop stores': "2026-12-19: 50/50 against the source's 0/0; PAL (try_variants --version GWRP01): 115 or worse "
+                      '(chained wrap stores, loops over the descriptors unroll to the same code, P = FALSE; the TEXGet '
+                      'calls as a loop 31/33, P after the load 15/8)',
+ 's16 x loopdepth probe': "2026-12-19: 51/51 against the source's 0/0; PAL (try_variants --version GWRP01): 115 or "
+                          'worse (chained wrap stores, loops over the descriptors unroll to the same code, P = FALSE; '
+                          'the TEXGet calls as a loop 31/33, P after the load 15/8)',
+ 'file, then P': "2026-12-19: 0/0 against the source's 0/0; PAL: 115, the file name in a local (file, filename, block "
+                 'local) changes nothing',
+ 'P, then file': "2026-12-19: 0/0 against the source's 0/0; PAL: 115, the file name in a local (file, filename, block "
+                 'local) changes nothing',
+ 'filename local, then P': "2026-12-19: 50/50 against the source's 0/0; PAL: 115, the file name in a local (file, "
+                           'filename, block local) changes nothing',
+ 'P, then filename local': "2026-12-19: 50/50 against the source's 0/0; PAL: 115, the file name in a local (file, "
+                           'filename, block local) changes nothing',
+ 'block filename, then P': "2026-12-19: 0/0 against the source's 0/0; PAL: 115, the file name in a local (file, "
+                           'filename, block local) changes nothing',
+ 'block filename, P first': "2026-12-19: 0/0 against the source's 0/0; PAL: 115, the file name in a local (file, "
+                            'filename, block local) changes nothing',
+ 'inline returns P = 0': "2026-12-19: 0/0 against the source's 0/0; PAL: 115; an inline's parameter set from a "
+                         'constant is propagated',
+ 'inline s16 param set in body': "2026-12-19: 0/0 against the source's 0/0; PAL: 115; an inline's parameter set from a "
+                                 'constant is propagated'}

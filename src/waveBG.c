@@ -294,20 +294,18 @@ void WaveBGInit(void) {
     case INTRO_MOVIE_STATE:
     case STATE_7:
     default:
-        // TODO: PAL (no progressive scan) still differs here in registers only, so waveBG.c links from its split
-        // there: the zero kept across WaveLoadTPL for the GX_CLAMP stores is r29 in PAL and r31 here, and
-        // mwcc_explain.py --version GWRP01 says that the original numbered it after the WaveLinearizeTexData call
-        // (or among the IR's temps), which no ordinary source does. With the store after WaveLoadTPL, the rest of
-        // the function matches but the zero is r0. mwcc_whatif.py finds no single decision (taking the scheduler's
-        // other pick: 14 wrong, 2 masked). No change with a `filename` local, `if (0) {} else`, `FALSE`; a loop
-        // over descriptors 10 to 14 unrolls to the same code with worse registers (169).
-        // The zero must be numbered before the pool bases, so it is a named local or an IR object in the original,
-        // not a codegen `li`: allocate_object_registers numbers every object before any codegen temp. A `wrap`
-        // local read by the ten stores and set inside a chain with the prompt (`ProgressiveScanPrompt = wrap =
-        // GX_CLAMP;`, an inner assignment the IR doesn't propagate) gives 5 masked: only the prompt's `sth` keeps a
-        // `li r0` of its own (its s16 conversion). Left out as a fakematch; plain locals, enum/pointer types,
-        // ternaries, `&&`, inlines and the US block kept dead under `if (FALSE)` all propagate the zero away
-        // (variants/waveBG/WaveBGInit.py).
+        // TODO: PAL (no progressive scan) still differs here in registers only (115 lines, 0 masked), so waveBG.c
+        // links from its split there: the zero kept across WaveLoadTPL for the prompt and the GX_CLAMP stores is
+        // r29 in PAL and r31 here. The original's zero is an object, numbered before the pool bases, that holds the
+        // first `li 0`: value numbering merges a later `li` only into a register inside the coalesce window (an @
+        // object or a temp, not a named local), so the prompt's and the ten stores' zeros all went into it.
+        // Matches with the zero in an inline's s16 local or parameter set in a chain with the prompt
+        // (`static inline void ClearPrompt(void) { s16 prompt; ProgressiveScanPrompt = prompt = 0; }`): the chain
+        // keeps the IR from propagating it, s16 needs no conversion for the `sth` (u8 and s32 give 115). Left out
+        // as a fakematch: the local means nothing. So was `ProgressiveScanPrompt = wrap = GX_CLAMP;` with a named
+        // `wrap` read by the stores (5 masked). Plain locals, chained or looped stores, a file name local, dead US
+        // blocks and inlines with constant arguments all propagate the zero away (variants/waveBG/WaveBGInit.py).
+        // A natural source needs an s16 variable with a meaning, a later web or an inline's, set with the prompt.
 #if VERSION == VERSION_PAL
         ProgressiveScanPrompt = 0;
         WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");
