@@ -529,7 +529,7 @@ config.libs = [
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrSaveData.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "THPDraw.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrjetskishadow.c"),
-            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS"), "MTHPMain.c"),
+            Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "MTHPMain.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrTransition.c"),
             Object(MatchingFor("GWRE01", "GWRJ01", "WR0925KUS", "GWRP01"), "wrReward.c"),
             Object(MatchingFor("GWRJ01", "GWRE01", "WR0925KUS", "GWRP01"), "wrGroundTracks.c"),

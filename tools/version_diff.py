@@ -156,11 +156,22 @@ def disasm(words, addr):
 
 
 def copy_of(fn, version, syms=None, us=None, v=None):
-    """(address, words) of fn's copy in another build, trimmed to the function as --show aligns it."""
+    """(address, words) of fn's copy in another build, trimmed to the function as --show aligns it.
+    When the build's own symbols.txt names fn (the port keeps the US names), that symbol is the copy: the search by
+    masked words can land on a neighbour when the build changed the function (PAL's MTHPAdvanceFrameAndDecode)."""
+    v = v or Version(version)
+    own = os.path.join("config", version, "symbols.txt")
+    if os.path.exists(own):
+        for line in open(own):
+            m = re.match(r"(\S+) = \.text:0x([0-9A-Fa-f]+); // type:function size:0x([0-9A-Fa-f]+)", line)
+            if m and m.group(1) == fn:
+                a, n = int(m.group(2), 16), int(m.group(3), 16) // 4
+                if a in v.addr:
+                    i = v.addr.index(a)
+                    return a, list(v.words[i:i + n])
     addr, size = (syms or symbols())[fn]
     us = us or load_dol(dol_path("GWRE01"))
     mw = [mask(w) for w in read_words(us, addr, size // 4)]
-    v = v or Version(version)
     found = v.locate(mw)
     if found is None:
         sys.exit(f"{fn} not found in {version}")
