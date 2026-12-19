@@ -11,10 +11,8 @@ A function queued in several versions is one source: a pick takes all of its row
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-3 rows: 0 open, 0 improved, 3 stuck, 0 data-blocked (GWRE01 0, GWRJ01 1, WR0925KUS 0, GWRP01 2).
+1 rows: 0 open, 0 improved, 1 stuck, 0 data-blocked (GWRE01 0, GWRJ01 0, WR0925KUS 0, GWRP01 1).
 
 | version | unit | function | wrong | kind | left | proof | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GWRP01 | MTHPMain | MTHPAdvanceFrameAndDecode | 11 | struct | 8 |  | 0x244 | 1 | 2026-12-18 | stuck |  |  | scheduling only; PAL-only spellings in TODO |
-| GWRJ01 | wrCollision | CheckCollisionWithBreakables | 105 | regs |  | equiv | 0x980 | 1 | 2026-12-18 | stuck |  |  | registers only; JP decl order breaks US, no FPR order |
-| GWRP01 | waveBG | WaveBGInit | 115 | regs |  | equiv | 0xF40 | 1 | 2026-12-18 | stuck |  |  | registers only; zero's colouring, no spelling |
+| GWRP01 | waveBG | WaveBGInit | 115 | regs |  | equiv | 0xF40 | 2 | 2026-12-19 | stuck |  |  | registers only; zero is an @ object's li; s16 inline chain matches (fakematch) |
