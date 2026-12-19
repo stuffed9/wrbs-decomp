@@ -1134,9 +1134,9 @@ static inline f32 AbsF(f32 x) {
 // The breakables (kind 12). Kind 2 is a sphere, 3 a thin wall (crossed segments for the CPU racers), 4 a cylinder,
 // which JP doesn't have.
 // The jet ski breaks them when it is fast enough or in turbo, otherwise they are solid.
-// TODO: def's declaration is a guess in both builds: JP's registers need it numbered above apex, left and right, and
-// the US build's below them, and nothing else tried changes that order (def as an expression, a second
-// assignment, a block local), so it is declared in two places. dx, dy and dz are declared before x for JP's
+// TODO: def declared in two places may be a fakematch (accepted by the user, 2026-12-19): JP's registers need it
+// numbered above apex, left and right, and the US build's below them, and nothing else tried changes that order
+// (def as an expression, a second assignment, a block local). dx, dy and dz are declared before x for JP's
 // registers too.
 void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     Breakable* breakable;
