@@ -363,10 +363,10 @@ void MTHPSetStreaming(MTHPPlayer* p, s32 streaming) {
 s32 MTHPCalcNeedMemory(MTHPPlayer* p) {
     s32 total = 0;
     u32 ySize;
+    u32 uvSize;
     u32 bufSize;
     MvmFrame* frames;
     u32 i;
-    PAD_STACK(8);
 
     p->maxFrameSize = 0;
     p->compression = 0.0f;
@@ -390,13 +390,14 @@ s32 MTHPCalcNeedMemory(MTHPPlayer* p) {
         p->numBuffers = p->numFrames;
     }
     ySize = p->width * p->height;
+    uvSize = ySize / 4;
     p->desc.width = p->width;
     p->desc.height = p->height;
     total += ySize * 2;
     p->desc.sampling = 4;
-    total += ySize / 4 * 2;
+    total += uvSize * 2;
     p->desc.unk0 = 0;
-    total += ySize / 4 * 2;
+    total += uvSize * 2;
     total += THPCalcDecodeWorkSize(&p->desc, p->height);
     p->curFrame = 0;
     p->readIdx = 0;
