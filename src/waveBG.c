@@ -301,6 +301,13 @@ void WaveBGInit(void) {
         // the function matches but the zero is r0. mwcc_whatif.py finds no single decision (taking the scheduler's
         // other pick: 14 wrong, 2 masked). No change with a `filename` local, `if (0) {} else`, `FALSE`; a loop
         // over descriptors 10 to 14 unrolls to the same code with worse registers (169).
+        // The zero must be numbered before the pool bases, so it is a named local or an IR object in the original,
+        // not a codegen `li`: allocate_object_registers numbers every object before any codegen temp. A `wrap`
+        // local read by the ten stores and set inside a chain with the prompt (`ProgressiveScanPrompt = wrap =
+        // GX_CLAMP;`, an inner assignment the IR doesn't propagate) gives 5 masked: only the prompt's `sth` keeps a
+        // `li r0` of its own (its s16 conversion). Left out as a fakematch; plain locals, enum/pointer types,
+        // ternaries, `&&`, inlines and the US block kept dead under `if (FALSE)` all propagate the zero away
+        // (variants/waveBG/WaveBGInit.py).
 #if VERSION == VERSION_PAL
         ProgressiveScanPrompt = 0;
         WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");

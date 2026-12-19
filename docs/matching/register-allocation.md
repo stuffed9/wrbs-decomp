@@ -175,6 +175,8 @@ Unsolved register problems with a mechanism worth knowing; each function's `TODO
 - AddCourseOutBuoys_ByDifficulty: two IR CSE temps of globals coloured after the named locals beside them, first in the original; `--replay` with the two temps moved last gives every register.
 - UpdateJetSkiLodsAndViewMatrices: the frame puts `m` and `t` under the inline slots, but the loop reading `m` needs its counter numbered after the loop's induction values.
 - UpdateRaceLogic: the pool base's degree (above), solved with prints that may be fakematches; two IR CSE temps of its first rank loop are left swapped.
+- WaveBGInit (PAL): a `0` stored before a call and kept in a saved register for ten stores after it is coloured before the two pool bases in ours, after them in the original; it needs a number below the pool bases, which only an object (named local or `@` object) gets, since `allocate_object_registers` numbers every object, pool bases last, before any codegen temp.
+  A local read by the ten stores and set as the inner target of a chain (`P = wrap = 0;`, not propagated) gives every register but the first store's, which keeps its own `li` for its `s16` conversion; plain locals of any type, ternaries, `&&` and inlines are propagated away.
 
 Solved since they were listed here (2026-12-07 audit): SetupTutorialMenuScreenSprites (the count assigned in the loop test, [regalloc-case-log-3.md](regalloc-case-log-3.md)), ComputeRiderRestOffsets (a block cut, [scheduling.md](scheduling.md)), DrawTurboHUD (a print, [dead-values.md](dead-values.md)), and GetFallenCamBehindDirMaybe below.
 AddWaterClipTevStages was solved on 2026-12-08 by a `u8` local initialised from an `int` expression ([regalloc-parameters.md](regalloc-parameters.md)).
